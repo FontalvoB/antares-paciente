@@ -27,6 +27,7 @@ import {
 } from "../state/goal-change";
 import "../wellness.css";
 import { VitaEntry } from "../vita";
+import { track } from "../../../services/analytics/analytics-service";
 
 type Stage = "confirm" | "form" | "done";
 
@@ -108,6 +109,7 @@ export function WellnessGoalPage() {
       }
       setGate(localGate);
       setResult(changePlanObjective(draft, preview));
+      track({ name: "plan_generado" });
       setStage("done");
     } catch {
       setGenerateError(true);

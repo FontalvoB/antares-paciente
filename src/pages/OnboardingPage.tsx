@@ -27,6 +27,7 @@ import {
   savePlanSnapshot,
 } from "../features/wellness/state/wellness-home-store";
 import { emergencyContactsError } from "../utils/emergencyContacts";
+import { track } from "../services/analytics/analytics-service";
 import {
   EmailStep,
   EmergencyStep,
@@ -198,6 +199,7 @@ export function OnboardingPage() {
       wellnessOnboardingService.saveDraft(next);
       return next;
     });
+    if (existingAccount) track({ name: "registro_completado" }, { onceKey: "registro_completado" });
     setStage(existingAccount ? "objective" : "password");
   };
 
@@ -209,6 +211,8 @@ export function OnboardingPage() {
         email.trim().toLowerCase(),
         password,
       );
+      // KAN-177: alta completada (cuenta lista); sigue el objetivo.
+      track({ name: "registro_completado" }, { onceKey: "registro_completado" });
       setStage("objective");
     } catch (cause) {
       setError(
@@ -286,6 +290,7 @@ export function OnboardingPage() {
           vegetarian: withTerms.vegetarian,
           dairyFree: withTerms.dairyFree,
         }, now);
+        track({ name: "plan_generado" });
         try {
           requestGeneration(snapshot);
         } catch {

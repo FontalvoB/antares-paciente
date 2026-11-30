@@ -63,6 +63,7 @@ import type { EmergencyCountry } from "../utils/emergencyNumbers";
 import { loadEmergencyCityDirectory, resolveEmergencyCityRouting } from "../utils/emergencyCityRouting";
 import type { EmergencyCityDirectory, EmergencyService } from "../utils/emergencyCityRouting";
 import type { SosCoordinates } from "../services/sos/sos-service";
+import { track } from "../services/analytics/analytics-service";
 import {
   SOS_COUNTDOWN_SECONDS,
   SOS_EVENT,
@@ -155,6 +156,13 @@ export function PanicOverlay() {
   const [countdownDone, setCountdownDone] = useState(false);
   const [remaining, setRemaining] = useState(SOS_COUNTDOWN_SECONDS);
   const countdownResolved = useRef(false);
+  /** KAN-177: un `sos_activado` por apertura del SOS, sea por cuenta atrás o confirmación. */
+  const sosTracked = useRef(false);
+  const trackSosActivated = () => {
+    if (sosTracked.current) return;
+    sosTracked.current = true;
+    track({ name: "sos_activado" });
+  };
   const inCountdown = panicOpen && panicEntry === "countdown" && !countdownDone && !sosActive;
 
   useEffect(() => {
@@ -267,6 +275,7 @@ export function PanicOverlay() {
       setCountdownDone(false);
       setRemaining(SOS_COUNTDOWN_SECONDS);
       countdownResolved.current = false;
+      sosTracked.current = false;
     }
   }, [panicOpen]);
 
@@ -396,6 +405,7 @@ export function PanicOverlay() {
       showToast(t("SOS cancelado. No se envió ningún aviso."), "ok");
       return;
     }
+    trackSosActivated();
     setCountdownDone(true);
     setHelpView("medical");
     if (result === "called_contact") {
@@ -451,6 +461,7 @@ export function PanicOverlay() {
       setRealAlert(alert);
       setFastPoll(true);
       activateSos();
+      trackSosActivated();
     } catch (err) {
       if (err instanceof SosServiceError) {
         if (err.status === 429) {

@@ -13,12 +13,15 @@ import type { HealthAvailability, HealthDay, HealthErrorCode, HealthPermission }
 import { useApp } from "./AppContext";
 import { getAccessToken, onSessionInvalid } from "../utils/authApi";
 import { sessionUserId } from "../utils/sessionIdentity";
+import { trackAppleSync, trackHealthDayRecorded } from "../services/analytics/producers";
 import { HEALTH_ENABLED } from "../utils/features";
 import { readWellnessConsent, requireWellnessConsent } from "../features/wellness/privacy/privacy-consent-store";
 
 const RESUME_THROTTLE_MS = 2_000;
 const saveErrorCodes = ["save-failed", "save-unavailable", "save-rejected"] as const;
 type SaveError = (typeof saveErrorCodes)[number];
+/** Códigos que no son un fallo de sincronización (KAN-177): sin Salud, sin datos o ajustes. */
+const APPLE_SYNC_NOT_ERRORS: ReadonlySet<string> = new Set(["web", "not-installed", "unavailable", "no-data", "settings-failed"]);
 
 function permissionRequestsFor(key: string | null) {
   try { return key ? Math.max(0, Number(localStorage.getItem(key)) || 0) : 0; }
@@ -140,6 +143,12 @@ function useHealthSession(userId: string | null, active: boolean) {
           }
           saved.current.set(day.date, fingerprint);
           saveErrors.current.delete(day.date);
+          if (source) {
+            trackHealthDayRecorded(source, day.date, [
+              ...(input.steps !== undefined ? ["steps" as const] : []),
+              ...(input.sleepMinutes !== undefined ? ["sleep" as const] : []),
+            ]);
+          }
         } catch (cause) {
           if (!current()) return;
           const code = cause instanceof HealthError
@@ -152,9 +161,12 @@ function useHealthSession(userId: string | null, active: boolean) {
       const saveError = saveErrorCodes.find(code => remaining.has(code));
       if (saveError) throw new HealthError(saveError);
       if (current()) setLastSync(now);
+      if (source === "apple-health") trackAppleSync(true, now);
     } catch (cause) {
       if (!current()) return;
       const code = cause instanceof HealthError ? cause.code : "read-failed";
+      // KAN-177: fallos reales de lectura/guardado; disponibilidad y ajustes no son error de sync.
+      if (source === "apple-health" && !APPLE_SYNC_NOT_ERRORS.has(code)) trackAppleSync(false, now);
       if (!saveErrorCodes.some(saveCode => saveCode === code) && code !== "settings-failed") {
         setSummary([]);
         if (code === "permission-denied") setPermission("denied");

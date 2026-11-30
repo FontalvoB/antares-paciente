@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import { localizedError } from '../../utils/localizedError';
 import { toLocalISODate } from '../../utils/dates';
 import { recordWeight } from '../../services/program/metrics-history-service';
+import { trackManualWeight } from '../../services/analytics/producers';
 import { getAccessToken, onSessionInvalid } from '../../utils/authApi';
 import { weightFormError } from './weight-record-validation';
 
@@ -30,6 +31,7 @@ export function WeightRecordModal({ onClose, onSaved }: { onClose: () => void; o
     try {
       await recordWeight(Number(weight.trim().replace(',', '.')), date);
       saved.current = true;
+      trackManualWeight();
       setOpen(false);
     } catch (cause) {
       setError(cause);

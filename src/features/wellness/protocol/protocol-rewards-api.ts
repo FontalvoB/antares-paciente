@@ -1,6 +1,7 @@
 import { apiFetch } from "../../../utils/apiClient";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import type { ProtocolStepId } from "../state/wellness-home-store";
+import { observeProtocolProgress, trackProtocolCompleted, trackProtocolStep } from "../../../services/analytics/producers";
 
 const BASE = "/api/v1/people/me/protocol-rewards";
 export const PROTOCOL_REWARDS_UPDATED = "wellness-protocol-rewards-updated";
@@ -24,8 +25,10 @@ export interface ProtocolRewards {
   receipt?: { step: ProtocolStepId; amount: number; created: boolean } | null;
 }
 
-export function getProtocolRewards(account: string, signal?: AbortSignal) {
-  return apiFetch<ProtocolRewards>(BASE, { expectedUserId: account, signal, cache: "no-store" });
+export async function getProtocolRewards(account: string, signal?: AbortSignal) {
+  const snapshot = await apiFetch<ProtocolRewards>(BASE, { expectedUserId: account, signal, cache: "no-store" });
+  if (motorPlanUserId() === account) observeProtocolProgress(account, snapshot);
+  return snapshot;
 }
 
 async function writeProtocolRewards(account: string, action: "steps" | "close", data: object) {
@@ -33,6 +36,10 @@ async function writeProtocolRewards(account: string, action: "steps" | "close", 
     method: "POST", expectedUserId: account, body: data,
   });
   if (motorPlanUserId() !== account) throw new Error("Protocol account changed");
+  // KAN-177: solo hechos confirmados por el servidor (recibo nuevo / cierre).
+  if (action === "steps" && result.receipt?.created) trackProtocolStep(result.today.localDate, result.receipt.step);
+  if (action === "close" && result.today.closed) trackProtocolCompleted(result.today.localDate);
+  observeProtocolProgress(account, result);
   window.dispatchEvent(new CustomEvent(PROTOCOL_REWARDS_UPDATED, { detail: { account, result } }));
   return result;
 }

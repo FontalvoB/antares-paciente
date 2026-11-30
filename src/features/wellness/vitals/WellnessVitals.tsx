@@ -24,6 +24,7 @@ import type { VitalWindow } from "./vitals-trend";
 import "../protocol/wellness-protocol.css";
 import "./wellness-vitals.css";
 import { VitaEntry } from "../vita";
+import { trackVitalRecorded } from "../../../services/analytics/producers";
 
 function latestDay(vitals: Vitals, metric: VitalMetric) {
   const days = vitals[metric] ?? {};
@@ -148,6 +149,7 @@ function VitalsContent({ owner }: { owner: string }) {
     try {
       const measuredAt = new Date();
       const vitals = await saveVital(owner, metric, reading, source, measuredAt);
+      trackVitalRecorded(metric, source);
       setLedger({ vitals, error: false });
       setNow(measuredAt);
       setRaw("");

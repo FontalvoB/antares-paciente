@@ -20,6 +20,8 @@ import { requestLanguage } from "../utils/requestLanguage";
 import { ApiError } from "../utils/apiClient";
 import { localizedError } from "../utils/localizedError";
 import { isInitialBatteryComplete } from "../utils/initialBattery";
+import { track } from "../services/analytics/analytics-service";
+import { toLocalISODate } from "../utils/dates";
 import {
   fetchMyAssignments,
   fetchMyResults,
@@ -245,6 +247,8 @@ export function TestsPage() {
       if (!detail.questions.length) throw new Error("No questions");
       setOpenQuestions(detail.questions);
       setQuestionsLanguage(lang);
+      // KAN-177: preguntas de la batería en pantalla (una vez por evaluación y día).
+      track({ name: "bateria_pregunta_mostrada" }, { onceKey: `bateria:${openAssignmentId}:${toLocalISODate()}` });
       if (detail.name?.trim()) setOpenTitle({ text: detail.name, language: lang });
     }).catch(error => {
       if (!cancelled) setQuestionsError({ language: lang, error });
@@ -326,6 +330,7 @@ export function TestsPage() {
         if (!Array.isArray(payload)) throw new Error("Missing assessment draft");
         await startMyTest(item.assignmentId);
         await submitMyTest(item.assignmentId, payload);
+        track({ name: "bateria_completada" }, { onceKey: `bateria_ok:${item.assignmentId}` });
         setAssignments(prev => prev?.map(a => a.id === item.assignmentId
           ? { ...a, status: "completed", completedAt: new Date().toISOString() } : a) ?? null);
         localStorage.removeItem(item.draftKey + ":ready");

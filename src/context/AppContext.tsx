@@ -6,6 +6,7 @@ import { upsertVoiceMessage as mergeVoiceMessage } from "../utils/voiceMessages"
 import { App } from "@capacitor/app";
 import { resetSessionQueryCache } from "../utils/queryClient";
 import { sessionUserId } from "../utils/sessionIdentity";
+import { trackAiConsult } from "../services/analytics/producers";
 import { queueVitaWelcome } from "../utils/vitaWelcome";
 import { Capacitor } from "@capacitor/core";
 import {
@@ -1121,6 +1122,8 @@ export function AppProvider({
         if (!isCurrent()) return null;
         const canonical = result.answer ?? result.reply;
         if (!canonical?.trim()) throw new Error("Empty chat response");
+        // KAN-177: el chat general de Vita cuenta como consulta de bienestar.
+        if (!attachments?.length) trackAiConsult("wellness");
         const final: ChatMessage = {
           ...live,
           text: canonical,

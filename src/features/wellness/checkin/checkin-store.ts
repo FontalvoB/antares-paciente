@@ -4,6 +4,7 @@ import type { DailyCheckin } from "./close-day";
 import { ApiError } from "../../../utils/apiClient";
 import { MOTOR_CLOSURE_CONFIRMED, cachedMotorPerson, confirmStoredMotorClosure, motorPlanUserId, sendMotorClosure } from "../calendar/motor-plan-api";
 import { readWellnessConsent } from "../privacy/privacy-consent-store";
+import { trackProtocolCompleted } from "../../../services/analytics/producers";
 
 export interface SavedCheckin {
   date: string;
@@ -100,6 +101,8 @@ export function syncMotorCheckins(account: string) {
     if (!inScope(record) || record.serverDay === undefined) return false;
     try {
       await sendMotorClosure(account, personId, record.serverDay, record.input);
+      // KAN-177: cierre del día aceptado por el motor (409 = ya registrado: no se recuenta).
+      if (motorPlanUserId() === account) trackProtocolCompleted(record.date);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409 && error.code === "log_already_recorded") return "conflict";
       throw error;

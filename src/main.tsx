@@ -12,8 +12,11 @@ import "./theme/global.css";
 import "./theme/medical-sources.css";
 import { applyTabletLayoutClass } from "./utils/viewport";
 import App from "./App.tsx";
+import { startAnalytics } from "./services/analytics/analytics-service";
 
 applyTabletLayoutClass();
+// KAN-177: despacho de la cola de analítica (inicio, red, primer/segundo plano).
+startAnalytics();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

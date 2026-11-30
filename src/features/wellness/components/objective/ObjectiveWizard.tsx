@@ -6,6 +6,7 @@ import { OBJECTIVE_STEP, evaluateGate } from "../../domain";
 import type { GateIssue, GateResult, ObjectiveDraft, WellnessGoal } from "../../domain";
 import { loadUnitPrefs } from "../../vitals/unit-prefs";
 import { GateNotice } from "./GateNotice";
+import { track } from "../../../../services/analytics/analytics-service";
 import { ActivityStep } from "./steps/ActivityStep";
 import { DataStep, dataIssues, issueParams, readMeasurements } from "./steps/DataStep";
 import { GenerateAction, GenerateStep } from "./steps/GenerateStep";
@@ -89,6 +90,7 @@ export function ObjectiveWizard({ draft, onChange, gate, generating, onGenerate,
   const errorId = useId();
   const content = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const goalTracked = useRef(false);
   const [navigation, setNavigation] = useState<{ step: number; field?: string }>({
     step: OBJECTIVE_STEP.goal,
   });
@@ -171,6 +173,11 @@ export function ObjectiveWizard({ draft, onChange, gate, generating, onGenerate,
     if (issue) {
       setError({ ...issue });
       return;
+    }
+    // KAN-177: objetivo confirmado (una vez por recorrido del asistente).
+    if (step === OBJECTIVE_STEP.goal && !goalTracked.current) {
+      goalTracked.current = true;
+      track({ name: "objetivo_elegido" });
     }
     goToStep(step + 1);
   };

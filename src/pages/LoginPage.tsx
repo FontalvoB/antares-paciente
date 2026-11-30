@@ -41,6 +41,8 @@ import {
 } from "../utils/authApi";
 import { BrandWordmark } from "../components/BrandWordmark";
 import type { UserProfile } from "../types";
+import { claimAnonymousEvents, track } from "../services/analytics/analytics-service";
+import { toLocalISODate } from "../utils/dates";
 
 type LoginMode = "login" | "first" | "recovery" | "email-recovery";
 type FirstStep = "id" | "contacts" | "otp";
@@ -129,6 +131,8 @@ export function LoginPage() {
     setBusyMessage("Buscando tu identificación…");
     try {
       const result = await lookupId(doc);
+      // KAN-177: inicio de registro (activación por primera vez), aún sin sesión.
+      if (mode === "first") track({ name: "registro_iniciado" }, { onceKey: `registro:${toLocalISODate()}` });
       setLookup(result);
       setContact(null);
       setDevCode(null);
@@ -215,6 +219,8 @@ export function LoginPage() {
         return;
       }
       await verifyOtp(idInput.trim(), code, remember);
+      // KAN-177: el inicio anónimo se liga a la cuenta activada en este flujo.
+      claimAnonymousEvents();
       setBusy(false);
       const seed: Partial<UserProfile> = lookup
         ? {

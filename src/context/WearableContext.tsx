@@ -65,6 +65,7 @@ import { wearingInfoUpdate } from "../utils/wearing";
 import { useT } from "../i18n/I18nContext";
 import { useApp } from "./AppContext";
 import { BLE_BACKGROUND_ENABLED, WEARABLE_ENABLED } from "../utils/features";
+import { trackBleDayRecorded } from "../services/analytics/producers";
 import type {
   DeviceDescriptor,
   DeviceInfo,
@@ -424,6 +425,9 @@ export function WearableProvider({ children }: { children: ReactNode }) {
           await recordDeviceMetrics(upload.input);
           if (snapshot.accountId !== accountRef.current) return;
           lastIngestPayload.current.set(upload.id, upload.key);
+          // KAN-177: una medición por día y tipo (sin valores).
+          trackBleDayRecorded(upload.day, upload.kind === "sleep" ? ["sleep"]
+            : upload.input.steps !== undefined ? ["steps"] : []);
         }
         lastIngestAt.current = now;
         // Una lectura llegada durante el POST conserva su ingreso pendiente.

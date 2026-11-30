@@ -17,6 +17,8 @@ interface ImportMetaEnv {
   readonly VITE_VITA_GENERAL_DOCUMENT_TYPE_ID?: string;
   /** `"true"` habilita las herramientas de dev en un build de pruebas (`sync:dev`). */
   readonly VITE_DEV_TOOLS?: string;
+  /** `"false"` apaga la captura y el envío de analítica del piloto (KAN-177). Por defecto activo. */
+  readonly VITE_ANALYTICS_ENABLED?: string;
 }
 
 interface ImportMeta {

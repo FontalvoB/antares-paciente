@@ -26,6 +26,7 @@ import {
   requireLegalConsent,
 } from "../../utils/legalConsents";
 import type { ChatLanguage } from "../../utils/threadApi";
+import { trackAiConsult, vitaModulo } from "../analytics/producers";
 import type {
   ChatResult,
   ChatSendOptions,
@@ -102,7 +103,7 @@ export async function sendChatMessage(
   const expectedUserId = legalConsentOwner();
   await requireLegalConsent("chat", language, signal);
   try {
-    return await apiFetch<ChatResult>(CHAT_PATH, {
+    const result = await apiFetch<ChatResult>(CHAT_PATH, {
       method: "POST",
       ...(attachmentIds?.length ? { expectedUserId, timeoutMs: 65_000 } : {}),
       ...(signal ? { signal } : {}),
@@ -115,6 +116,9 @@ export async function sendChatMessage(
         ...(options?.moduleContext ? { moduleContext: options.moduleContext } : {}),
       },
     });
+    // KAN-177: consulta IA respondida; solo viaja el módulo, nunca el texto.
+    trackAiConsult(vitaModulo(options?.moduleContext?.module));
+    return result;
   } catch (error) {
     throw toFriendlyChatError(error);
   }
