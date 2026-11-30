@@ -124,3 +124,42 @@ Cuenta de prueba en producción: `paciente.prueba@mediquer.com` / `Demo1234!`
 - Evidencia visual de esta entrega: `docs/qa/` y las capturas adjuntas en Jira.
 - Bitácora de la operación multiagente: `.ai/operations/2026-11-30-jira-swarm/`
   (registro de tareas, agentes y evidencias).
+
+---
+
+## 9. Armonización de módulos — estado final
+
+Los **6 módulos** ya siguen el lenguaje visual del Inicio:
+
+| Módulo                   | Commit                                                    |
+| ------------------------ | --------------------------------------------------------- |
+| Medicamentos             | `08fbca4` (+ `bf48448` cabecera con blur al hacer scroll) |
+| Comunidad                | `3459aa1` (+ `92d3eb5` limpieza sobre FAB/SOS)            |
+| Nutrición (Dieta de hoy) | `9e4c62a`                                                 |
+| Ejercicio                | `50f3c6b`                                                 |
+| Signos vitales           | `1f7ddf6`                                                 |
+| Protocolo diario         | `8dab390`                                                 |
+
+### Patrón aplicado (reutilizable)
+
+- **Superficie del plan**: tarjetas con degradado suave, radio grande y borde tenue
+  (clase base `wh-plan-*` y el CSS compartido `wellness-plan-surface.css`).
+- **Pills de estado** en cabeceras de módulo, con icono + etiqueta.
+- **Anillos / barras** para progreso, con número grande y texto pequeño.
+- **Rejilla de módulos** de 2 columnas con arte y copy corto.
+- **CTA pill** para la acción principal, siempre visible.
+- **Estados vacío / carga / error** legibles, con el mismo espaciado y tipografía.
+
+### Reglas para seguir migrando
+
+1. No cambiar lógica, navegación ni endpoints: **solo** estructura visual y CSS.
+2. Reutilizar tokens y clases existentes antes de crear nuevas; nada de colores hardcodeados.
+3. Ionic-first; foco visible, contraste AA, objetivos táctiles ≥ 44 px.
+4. Comprobar en móvil estrecho (360 px) que nada se solapa con el FAB ni con SOS.
+5. Un commit por módulo, con capturas antes/después.
+
+### Verificación
+
+- `vitest`: páginas + comunidad **191/191**; `i18n` sin claves faltantes; gate completo en verde.
+- Revisión visual automática (`vision-reviewer`) sobre capturas: se corrigieron la textura de puntos
+  en Comunidad, el último post bajo el FAB/SOS y la cabecera pegajosa de Medicamentos.
