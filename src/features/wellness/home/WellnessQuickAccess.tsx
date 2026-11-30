@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { arrowForward, chevronForward, fitnessOutline, medicalOutline, moonOutline, nutritionOutline } from "ionicons/icons";
 import nutritionPhoto from "../../../assets/home/shortcut-nutrition.webp";
@@ -7,19 +6,18 @@ import sleepPhoto from "../../../assets/home/shortcut-sleep.webp";
 import medicationsPhoto from "../../../assets/home/shortcut-medications.webp";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
-import { WellnessPreview } from "./WellnessFrame";
 
 const shortcuts = [
   { title: "Nutrición", description: "Planifica, come y logra tus metas", image: nutritionPhoto, icon: nutritionOutline, screen: "wellness-diet" },
   { title: "Rutina de ejercicios", description: "Entrena a tu ritmo", image: exercisePhoto, icon: fitnessOutline, screen: "wellness-exercise" },
   { title: "Sueño", description: "Registra tu descanso", image: sleepPhoto, icon: moonOutline, screen: "wellness-checkin" },
-  { title: "Medicamentos", description: "Próximamente", image: medicationsPhoto, icon: medicalOutline, screen: null },
+  // KAN-135: el acceso ya existente deja de ser "Próximamente"; no se añaden más accesos a Inicio.
+  { title: "Medicamentos", description: "Tomas, inventario y control", image: medicationsPhoto, icon: medicalOutline, screen: "medications" },
 ] as const;
 
 export function WellnessQuickAccess() {
   const { t } = useI18n();
   const { navigate } = useApp();
-  const [medicationsOpen, setMedicationsOpen] = useState(false);
   return (
     <section className="wh-quick" aria-labelledby="wh-quick-title">
       <div className="wh-quick-header">
@@ -37,8 +35,7 @@ export function WellnessQuickAccess() {
             fill="clear"
             aria-label={t(title)}
             aria-description={t(description)}
-            aria-haspopup={screen ? undefined : "dialog"}
-            onClick={() => screen ? navigate(screen) : setMedicationsOpen(true)}
+            onClick={() => navigate(screen)}
           >
             <span className="wh-shortcut-content">
               <img className="wh-shortcut-photo" src={image} alt="" width="640" height="360" />
@@ -54,7 +51,6 @@ export function WellnessQuickAccess() {
           </IonButton>
         ))}
       </div>
-      <WellnessPreview title="Medicamentos" open={medicationsOpen} onClose={() => setMedicationsOpen(false)} icon={medicalOutline} />
     </section>
   );
 }

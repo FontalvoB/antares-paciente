@@ -244,11 +244,14 @@ describe("Resumen del plan", () => {
     fireEvent.click(screen.getByLabelText("Volver a Inicio"));
     expect(state.navigate).toHaveBeenLastCalledWith("home");
   });
-  it("muestra los módulos pendientes sin navegar a rutas retiradas", () => {
+  it("abre Medicamentos y Comunidad como módulos habilitados (KAN-135)", () => {
     seedPlan(0);
     render(<WellnessPlan />);
     fireEvent.click(screen.getByText("Medicamentos"));
-    expect(screen.getByText("Próximamente")).toBeTruthy();
-    expect(state.navigate).not.toHaveBeenCalled();
+    expect(state.navigate).toHaveBeenLastCalledWith("medications");
+    fireEvent.click(screen.getByText("Comunidad"));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
+    // Sin "Reto del día": la copia de Comunidad ya no promete retos.
+    expect(screen.queryByText(/Retos/)).toBeNull();
   });
 });

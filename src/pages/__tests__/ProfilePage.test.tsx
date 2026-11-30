@@ -153,6 +153,14 @@ describe("ProfilePage v5.1", () => {
     ]);
   });
 
+  it("entra a Comunidad y Medicamentos desde Mi plan (KAN-135)", () => {
+    renderPage();
+
+    fireEvent.click(screen.getByText("Comunidad"));
+    fireEvent.click(screen.getByText("Control de medicamentos"));
+    expect(navigateMock.mock.calls).toEqual([["com"], ["medications"]]);
+  });
+
   it("omite los accesos fuera del mapa", () => {
     renderPage();
 

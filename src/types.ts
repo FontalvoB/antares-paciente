@@ -10,7 +10,10 @@ export type Screen =
   | "wellness-exercise"
   | "wellness-privacy"
   | "wellness-year"
-  | "prof";
+  | "prof"
+  // KAN-135: módulos reactivados, entrada desde menú/perfil/plan.
+  | "com"
+  | "medications";
 
 // TODO KAN-146: los m?dulos legados todav?a emiten estos identificadores.
 // Son entradas compatibles para navigate() y se resuelven en Inicio.
@@ -25,12 +28,10 @@ export type NavigationTarget =
   | "health-accessory"
   | "chat"
   | "medical-sources"
-  | "medications"
   | "avatar"
   | "prog"
   | `program-${ProgramTaskId}`
   | "program-racha"
-  | "com"
   | "room"
   | "body";
 
@@ -44,6 +45,8 @@ export type TabId =
       | "wellness-privacy"
       | "wellness-vitals"
       | "wellness-year"
+      | "com"
+      | "medications"
     >
   | "sos";
 
