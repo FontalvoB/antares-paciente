@@ -9,7 +9,7 @@ import { formatDateForDisplay, formatLocalizedDate, toLocalISODate } from "../..
 import { GENERATION_ARTIFACTS, type GenerationInboxItem } from "../generation/generation-store";
 import type { PaidGeneration } from "../generation/wellness-journey-api";
 import { MOTOR_PLAN_STATE } from "../calendar/motor-plan-api";
-import { useMotorDay } from "../calendar/useMotorDay";
+import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
 import { useGeneration } from "../generation/useGeneration";
 import { WellnessFrame, WellnessPreview } from "./WellnessFrame";
 import "./wellness-home.css";
@@ -59,7 +59,7 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
   const planDay = motor.kind === "ready" ? motor.day.today : motor.kind === "legacy" ? data.day : null;
   const streak = data.rewards.account ? data.rewards.snapshot?.streak ?? null : data.streakDays;
   const motorLabel = motor.kind === "ready" ? MOTOR_PLAN_STATE[motor.day.status.state]
-    : motor.kind === "locked" ? MOTOR_PLAN_STATE.locked
+    : motor.kind === "locked" ? motor.contentReview ? CONTENT_REVIEW_NOTICE : MOTOR_PLAN_STATE.locked
       : motor.kind === "loading" ? "Consultando el plan…"
         : motor.kind === "unlinked" ? "Tu cuenta no tiene un plan vinculado." : "Día del plan no disponible";
   const [podcastOpen, setPodcastOpen] = useState(false);

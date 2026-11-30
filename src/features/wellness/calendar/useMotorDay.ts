@@ -4,8 +4,11 @@ import { syncMotorCheckins } from "../checkin/checkin-store";
 import { cachedMotorDay, clearCachedMotorDay, isCurrentMotorDay, MOTOR_ADJUSTMENT_CHANGED, MOTOR_CLOSURE_CONFIRMED, motorPlanUserId, readMotorDay, type MotorDay } from "./motor-plan-api";
 
 type MotorDayState =
-  | { kind: "legacy" | "loading" | "unlinked" | "locked" | "error" }
+  | { kind: "legacy" | "loading" | "unlinked" | "error" }
+  | { kind: "locked"; contentReview?: boolean }
   | { kind: "ready"; day: MotorDay; stale?: boolean };
+
+export const CONTENT_REVIEW_NOTICE = "Parte de tu plan está pendiente de revisión profesional.";
 
 interface MotorDayOptions {
   historyDays?: number;
@@ -20,7 +23,7 @@ export function useMotorDay({ historyDays = 28, includeMenu = false }: MotorDayO
     let controller: AbortController | undefined;
     let lastGood = cachedMotorDay(account);
     const unavailable = () => {
-      const day = lastGood && lastGood.aiAdjustment?.status !== "applied" && isCurrentMotorDay(lastGood)
+      const day = lastGood && !lastGood.requiresLiveContentReview && lastGood.aiAdjustment?.status !== "applied" && isCurrentMotorDay(lastGood)
         ? lastGood : cachedMotorDay(account);
       setLoaded({ account, value: day ? { kind: "ready", day, stale: true } : { kind: "error" } });
     };
@@ -49,7 +52,8 @@ export function useMotorDay({ historyDays = 28, includeMenu = false }: MotorDayO
             lastGood = undefined;
             clearCachedMotorDay(account);
             const kind = error.status === 404 ? "unlinked" : error.status === 409 ? "locked" : "error";
-            setLoaded({ account, value: { kind } });
+            setLoaded({ account, value: kind === "locked"
+              ? { kind, contentReview: error.code === "content_review_unavailable" } : { kind } });
           } else {
             unavailable();
           }
