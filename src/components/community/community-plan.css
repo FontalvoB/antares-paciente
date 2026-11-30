@@ -224,3 +224,7 @@ body:not(.community-dark) .community-screen .com-discover-header {
 }
 body:not(.community-dark) .community-screen .com-discover-header::before { border-color: var(--wm-pill-line); box-shadow: none; }
 body:not(.community-dark) .community-screen .com-discover-header .com-banner-sub { color: var(--wm-muted); }
+
+/* Holgura inferior: la última publicación puede subir por encima del FAB y del SOS. */
+.community-screen .com-scroll { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 236px); }
+body:not(.community-dark) .community-screen .com-scroll { background: transparent; }
