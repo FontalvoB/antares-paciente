@@ -56,6 +56,9 @@ export interface MotorAiDecision {
 }
 
 export interface MotorDay {
+  requiresLiveContentReview?: boolean;
+  contentVersions?: Partial<Record<"food-catalog" | "exercise-catalog", number>>;
+  unavailableContent?: ("food-catalog" | "exercise-catalog")[];
   aiAdjustmentAvailable?: boolean;
   aiAdjustment?: MotorAiDecision;
   mealPlan?: MotorMealPlan;
@@ -168,7 +171,9 @@ export async function readMotorDay(expectedUserId: string, signal: AbortSignal, 
   if (signal.aborted || motorPlanUserId() !== expectedUserId) throw new DOMException("Session changed", "AbortError");
   const personId = day.sync?.personId;
   const syncedAt = new Date().toISOString();
-  if (day.timeZoneId && readWellnessConsent("sensitive-data", expectedUserId)) {
+  if (day.requiresLiveContentReview) {
+    clearCachedMotorDay(expectedUserId);
+  } else if (day.timeZoneId && readWellnessConsent("sensitive-data", expectedUserId)) {
     try {
       const { today, todayLocalDate, timeZoneId, status, logStatus, streak, engine_ver, params_version } = day;
       localStorage.setItem(cacheKey(expectedUserId), JSON.stringify({
