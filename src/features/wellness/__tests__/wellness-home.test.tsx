@@ -229,6 +229,28 @@ describe("WellnessHome (KAN-142)", () => {
   });
 });
 
+describe("Accesos a Comunidad y Medicamentos (KAN-135)", () => {
+  it("Inicio no tiene acceso directo a Medicamentos", () => {
+    seedPlan(0);
+    render(<WellnessHome />);
+    const grid = document.querySelector(".wh-quick-grid") as HTMLElement;
+    expect(within(grid).queryByLabelText("Medicamentos")).toBeNull();
+    expect(screen.queryByText("Tomas, inventario y control")).toBeNull();
+  });
+
+  it("el menú Más opciones abre Comunidad y Medicamentos", () => {
+    seedPlan(0);
+    render(<WellnessHome />);
+    fireEvent.click(screen.getByLabelText("Más opciones"));
+    const menu = screen.getByRole("dialog");
+    fireEvent.click(within(menu).getByText("Control de medicamentos"));
+    expect(state.navigate).toHaveBeenLastCalledWith("medications");
+    fireEvent.click(screen.getByLabelText("Más opciones"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Comunidad"));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
+  });
+});
+
 describe("Resumen del plan", () => {
   it("conserva los destinos de protocolo, nutrición, actividad y evaluación", () => {
     seedPlan(0);

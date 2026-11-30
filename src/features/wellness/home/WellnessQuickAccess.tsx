@@ -1,9 +1,8 @@
 import { IonButton, IonIcon } from "@ionic/react";
-import { arrowForward, chevronForward, fitnessOutline, medicalOutline, moonOutline, nutritionOutline } from "ionicons/icons";
+import { arrowForward, chevronForward, fitnessOutline, moonOutline, nutritionOutline } from "ionicons/icons";
 import nutritionPhoto from "../../../assets/home/shortcut-nutrition.webp";
 import exercisePhoto from "../../../assets/home/shortcut-exercise.webp";
 import sleepPhoto from "../../../assets/home/shortcut-sleep.webp";
-import medicationsPhoto from "../../../assets/home/shortcut-medications.webp";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 
@@ -11,8 +10,7 @@ const shortcuts = [
   { title: "Nutrición", description: "Planifica, come y logra tus metas", image: nutritionPhoto, icon: nutritionOutline, screen: "wellness-diet" },
   { title: "Rutina de ejercicios", description: "Entrena a tu ritmo", image: exercisePhoto, icon: fitnessOutline, screen: "wellness-exercise" },
   { title: "Sueño", description: "Registra tu descanso", image: sleepPhoto, icon: moonOutline, screen: "wellness-checkin" },
-  // KAN-135: el acceso ya existente deja de ser "Próximamente"; no se añaden más accesos a Inicio.
-  { title: "Medicamentos", description: "Tomas, inventario y control", image: medicationsPhoto, icon: medicalOutline, screen: "medications" },
+  // KAN-135: Medicamentos no tiene acceso directo en Inicio; se entra por el menú o por Perfil.
 ] as const;
 
 export function WellnessQuickAccess() {

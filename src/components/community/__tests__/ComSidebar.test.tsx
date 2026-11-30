@@ -9,7 +9,7 @@ vi.mock('../../../i18n/I18nContext', () => ({ useI18n: () => ({ t: (s: string) =
 describe('ComSidebar (KAN-135)', () => {
   it('vuelve a la pantalla que abrió Comunidad, no siempre a Inicio', () => {
     render(<ComSidebar me={null} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Volver a la app' }))
+    fireEvent.click(screen.getByLabelText('Volver a la app'))
     expect(app.navigate).toHaveBeenCalledWith('prof')
   })
 })

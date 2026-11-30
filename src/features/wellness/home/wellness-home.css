@@ -229,6 +229,10 @@
 }
 .wh-quick-all ion-icon { font-size: 16px; }
 .wh-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(9px, 2.5vw, 16px); }
+/* KAN-135: Medicamentos salió de Inicio (entra por menú/perfil). Con un número
+   impar de accesos, el último ocupa la fila completa con la misma altura de foto. */
+.wh-quick-grid > .wh-shortcut:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.wh-quick-grid > .wh-shortcut:last-child:nth-child(odd) .wh-shortcut-photo { aspect-ratio: 32 / 9; }
 .wh-screen .wh-shortcut {
   display: block;
   min-width: 0;
@@ -379,7 +383,9 @@ body:has(.wh-screen-home) ion-toast.wellness-reminder-toast { --button-color: va
   .wh-screen-home .wh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 650px) and (min-height: 600px) {
-  .wh-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wh-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wh-quick-grid > .wh-shortcut:last-child:nth-child(odd) { grid-column: auto; }
+  .wh-quick-grid > .wh-shortcut:last-child:nth-child(odd) .wh-shortcut-photo { aspect-ratio: 16 / 9; }
   .wh-shortcut-copy { padding: 22px 12px 12px; }
   .wh-shortcut-copy strong { font-size: clamp(13px, 2.15vw, 16px); }
   .wh-shortcut-badge { inset-inline-start: 12px; }

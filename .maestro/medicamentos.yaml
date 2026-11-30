@@ -1,6 +1,6 @@
-# KAN-135 · Medicamentos: entrada desde Perfil y desde el acceso existente de
-# Inicio (ya no "Próximamente"); pestañas Hoy / Inventario / Historial y
-# captura por foto. Independiente de los planes de nutrición/ejercicio.
+# KAN-135 · Medicamentos: sin acceso directo en Inicio; entrada desde el menú
+# "Más opciones", Tu Plan y Perfil; "Volver" regresa al origen; pestañas
+# Hoy / Inventario / Historial y captura por foto.
 appId: com.coppadresd.app
 name: "KAN-135 Medicamentos (ES)"
 tags:
@@ -14,19 +14,43 @@ tags:
       camera: allow
 - runFlow: subflows/login.yaml
 
-# 1) Acceso existente de Inicio: abre el módulo, no un aviso "Próximamente".
-- scrollUntilVisible:
-    element: "Tomas, inventario y control"
-    direction: DOWN
-    timeout: 15000
-- tapOn: "Tomas, inventario y control"
+# 1) Inicio no ofrece acceso directo; se entra por el menú "Más opciones".
+- assertNotVisible: "Tomas, inventario y control"
+- tapOn: "Más opciones"
+- tapOn: "Control de medicamentos"
 - extendedWaitUntil:
     visible: "Mi medicación"
     timeout: 20000
-- assertNotVisible: "Próximamente"
-- tapOn: "Inicio"
+- tapOn: "Volver"
+- extendedWaitUntil:
+    visible: "Accesos rápidos"
+    timeout: 15000
 
-# 2) Entrada desde Perfil › Mi plan.
+# 2) Desde Tu Plan, "Volver" regresa a Tu Plan (también tras cambiar de pestaña).
+- tapOn: "Ver todos"
+- extendedWaitUntil:
+    visible: "Tu Plan de Bienestar"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Recordatorios, control y adherencia."
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Recordatorios, control y adherencia."
+- extendedWaitUntil:
+    visible: "Mi medicación"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Inventario"
+    commands:
+      - tapOn: "Inventario"
+- tapOn: "Volver"
+- extendedWaitUntil:
+    visible: "Tu Plan de Bienestar"
+    timeout: 15000
+- tapOn: "Volver a Inicio"
+
+# 3) Entrada desde Perfil › Mi plan.
 - runFlow: subflows/abrir-perfil.yaml
 - scrollUntilVisible:
     element: "Captura por foto, inventario y tomas"

@@ -6,7 +6,7 @@ Comunidad y Medicamentos funcionan en el mapa de navegación v5.1.
 | Flujo | Qué verifica |
 | --- | --- |
 | `comunidad.yaml` | Entrada desde **Perfil › Mi plan**, feed sin "Reto del día", Descubrir/amigos, perfil de Comunidad con badge de puntos y "Volver a la app" de regreso a Perfil (origen). |
-| `medicamentos.yaml` | El acceso existente de Inicio abre el módulo (ya no "Próximamente"), entrada desde **Perfil › Mi plan**, pestañas Hoy / Inventario / Historial y formulario de alta con captura por foto (si el puente nativo `MedicationLabel` está disponible). |
+| `medicamentos.yaml` | Inicio sin acceso directo; entrada desde el menú **Más opciones**, **Tu Plan** y **Perfil › Mi plan**; "Volver" regresa al origen, pestañas Hoy / Inventario / Historial y formulario de alta con captura por foto (si el puente nativo `MedicationLabel` está disponible). |
 | `subflows/login.yaml` | Inicia sesión solo si aparece la pantalla de acceso. |
 | `subflows/abrir-perfil.yaml` | Abre Perfil con la barra inferior. |
 
