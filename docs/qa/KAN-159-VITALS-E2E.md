@@ -1,0 +1,58 @@
+# KAN-159 · QA de signos vitales
+
+La app guarda las capturas de una cuenta conectada en la API. El modo demo
+sigue siendo local. Una cuenta conectada recupera su historial, importa el
+registro previo del dispositivo de forma idempotente y solo retira la copia
+local después de confirmarla. La preferencia de unidad no escribe mediciones.
+
+## Ejecutar
+
+Con las dependencias de la app y los navegadores de Playwright instalados:
+
+```sh
+npx playwright test --config e2e/playwright.kan159.config.mjs --grep @regression
+```
+
+Para aceptación, levantar la API con PostgreSQL aislado. Aplicar primero
+las migraciones del backend hasta `20261126140856_AddMotor365PauseDays`,
+sembrar con `scripts/qa/kan-159/seed.sql` del backend y aplicar la migración
+de KAN-159. El fixture usa la fecha de ensayo 27/11/2026. Si se repite fuera
+de la ventana móvil de 90 días, ajustar las fechas de ambos fixtures.
+
+```sh
+# COP_KAN159_JWT debe coincidir con Jwt:Secret de la API desechable
+# y Jwt:Issuer debe ser kan159-local.
+COP_KAN159_API_URL=http://127.0.0.1:55362 \
+  npx playwright test --config e2e/playwright.kan159.config.mjs --grep '@acceptance|@contract'
+```
+
+La configuración arranca Vite en 127.0.0.1:53159. Se puede usar una instancia
+existente con `COP_KAN159_APP_URL` (solo loopback). Para el ensayo sin
+simulación de sesión, iniciar también Auth y Gateway, sembrar un paciente
+de desarrollo y dirigir Vite al Gateway. Utilizar el usuario de ensayo
+`kan159@example.test` del seed y su contraseña de la configuración local:
+
+```sh
+# Exportar COP_KAN159_BROWSER_EMAIL y COP_KAN159_BROWSER_PASSWORD antes de ejecutar.
+COP_KAN159_APP_URL=http://127.0.0.1:53160 \
+  npx playwright test --config e2e/playwright.kan159.config.mjs --grep @browser --project chromium --headed
+```
+
+## Qué cubre cada ejecución
+
+- **Regresión**. Ocho tipos, presión de dos valores, revisiones por día,
+  corte de día en Bogotá, orden por instante de captura y unidades.
+- **Aceptación real**. Persistencia en contexto limpio del titular,
+  aislamiento de otra cuenta, lectura clínica histórica, migración local e
+  idempotencia tras perder la respuesta de guardado. Inicio de sesión
+  sintético con JWT válido para la API local en estas pruebas.
+- **Contrato real**. Ocho escrituras y lecturas de vuelta con valores
+  canónicos, procedencia, hora, dispositivo y nota.
+- **Navegador visible**. Gateway/Auth reales, historial migrado, validación
+  de presión, guardado con nota y persistencia de valores al cambiar
+  unidades y recargar.
+
+Se guardan capturas y trazas de fallos en `test-results/kan159/`. La
+ejecución usa datos sintéticos. Reconciliar el inventario real de un entorno
+autorizado y probar el flujo Apple Health/BLE en dispositivos físicos antes
+de validar la salida a producción.
