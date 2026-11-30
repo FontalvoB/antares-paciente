@@ -1,0 +1,27 @@
+# Mapa de revisión de tiendas
+
+Abre solo las secciones aplicables. En un preflight, comprueba todas las filas relevantes para el producto y valida plazos, requisitos de SDK y excepciones por fecha, región, cuenta y canal directamente en las fuentes oficiales.
+
+## Playbook de partida
+
+- [Checklist de preenvío](https://github.com/mjmirza/app-store-compliance/blob/147ba13042943737294b22817ac1facb6a7e4ce6/docs/PRE-SUBMISSION-CHECKLIST.md) para organizar evidencias de código, build y tienda.
+- [Patrones por tipo de app](https://github.com/mjmirza/app-store-compliance/blob/147ba13042943737294b22817ac1facb6a7e4ce6/docs/BY-APP-TYPE.md) para buscar salud y bienestar, IA, comunidad o suscripciones cuando estén habilitados.
+- [Alcance del escaneo](https://github.com/mjmirza/app-store-compliance/blob/147ba13042943737294b22817ac1facb6a7e4ce6/docs/WHAT-THE-SCAN-PROVES.md) para separar indicios automáticos de verificaciones manuales. La skill no requiere instalar el escáner ni sus hooks.
+
+## Dónde buscar en ANTARES
+
+Las rutas parten de la raíz de la app. Si una rama no contiene una referencia, verifica el build que se planea entregar en vez de trasladar conclusiones de otra rama.
+
+| Área | Punto de partida | Evidencia que vale para el release |
+| --- | --- | --- |
+| Destino y acceso del revisor | `ios/App/App.xcodeproj/project.pbxproj`, `android/app/build.gradle`, `.github/workflows/ios-testflight.yml`, `docs/IOS_CICD_TESTFLIGHT.md` | ID y destino del binario y backend, cuenta sintética que permite probar el build sin depender de un OTP inaccesible, instrucciones en consola y datos de prueba. Una carga a TestFlight no acredita revisión pública. |
+| Permisos, SDK y datos | `package.json`, lockfile de release, `ios/App/App/Info.plist`, `ios/App/App/en.lproj/InfoPlist.strings`, `ios/App/App/es.lproj/InfoPlist.strings`, `ios/App/App/PrivacyInfo.xcprivacy`, `android/app/src/main/AndroidManifest.xml`, `android/variables.gradle`, `docs/LEGAL_CONSENTS_CLIENT.md` | Informe de privacidad y entitlements del artefacto iOS, manifiesto Android fusionado del release y pruebas de solicitud, denegación y revocación. Contrasta el uso real con los permisos y textos localizados. Verifica las firmas y manifiestos exigidos para SDK iOS y la compatibilidad de las bibliotecas nativas Android con páginas de 16 KB cuando aplique. |
+| Salud, IA y SOS | `ios/App/App/WellnessHealthPlugin.swift`, `android/app/src/main/java/com/coppadresd/app/WellnessHealthPlugin.kt`, `android/healthfitness.config.json`, `docs/health-integration/APP-REVIEW-HEALTH.md`, `src/context/AiDisclosureContext.tsx`, `e2e/sos-location-disclosure.mjs` | Tipos realmente solicitados y leídos o escritos, alternativa manual, destinos de HealthKit/Health Connect y SOS, datos enviados a proveedores de IA y consentimiento previo aplicable. Verifica con datos sintéticos y sin notificar a contactos reales. No uses métricas o estimaciones como claims médicos no respaldados. |
+| Cuenta y borrado | `src/pages/ProfilePage.tsx`, `src/features/wellness/privacy/`, `src/utils/legalLinks.ts`, `e2e/privacy-requests.mjs` | Si la creación de cuentas está disponible, demuestra el inicio del borrado desde la app y el resultado en servidor y proveedores según alcance y retención. Comprueba que el recurso web declarado en Play permite iniciar el trámite sin acceder a la app. Distingue el borrado de cuenta de una solicitud de datos o de limpiar preferencias locales. |
+| Declaraciones y ficha | `docs/release-readiness/stores.md`, `docs/release-readiness/reviews.md`, `docs/release-readiness/marketing.md` | Conciliación del inventario de datos y SDK con la política, App Privacy, Data safety, formularios de salud, clasificación y ficha del build exacto en ES/EN. Los borradores no son declaraciones aprobadas. |
+| Comunidad y pagos | Pantallas, recorridos y servicios activos en el build | Si se incluyen, prueba denuncia, bloqueo y moderación de contenido generado por usuarios. Verifica las reglas de compras digitales para el producto, el flujo, la tienda y la región antes de fijar checkout o prometer una excepción. |
+
+## Fuentes oficiales
+
+- **Apple.** [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) para acceso del revisor, permisos, salud, uso de datos, IA de terceros, comunidad y pagos. [App Privacy](https://developer.apple.com/app-store/app-privacy-details/), [manifiestos de privacidad](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files), [requisitos de SDK de terceros](https://developer.apple.com/support/third-party-SDK-requirements/), [eliminación de cuenta](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion) y [requisitos próximos](https://developer.apple.com/news/upcoming-requirements/).
+- **Google Play.** [Centro de políticas](https://play.google.com/developer-content-policy/), [datos de usuarios](https://support.google.com/googleplay/android-developer/answer/10144311), [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469), [eliminación de cuenta](https://support.google.com/googleplay/android-developer/answer/13327111), [declaración de apps de salud](https://support.google.com/googleplay/android-developer/answer/14738291), [publicación con Health Connect](https://developer.android.com/health-and-fitness/health-connect/publish), [requisitos de API objetivo](https://support.google.com/googleplay/android-developer/answer/11926878) y [páginas de 16 KB](https://developer.android.com/guide/practices/page-sizes).
