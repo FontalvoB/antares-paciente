@@ -158,7 +158,7 @@ function Router() {
         break;
       // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
       default:
-        content = <WellnessHome />;
+        content = <WellnessPlan home />;
     }
   }
 

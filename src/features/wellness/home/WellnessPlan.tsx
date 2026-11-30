@@ -10,7 +10,7 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { WellnessFrame } from "./WellnessFrame";
 import { VitaEntry } from "../vita";
 
-export function WellnessPlan() {
+export function WellnessPlan({ home = false }: { home?: boolean } = {}) {
   const { user, navigate, openTests, openPanic } = useApp();
   const { t } = useI18n();
   const data = useWellnessOverview(user.nombre);
@@ -31,7 +31,7 @@ export function WellnessPlan() {
     { title: "Comunidad", copy: "Publicaciones, amigos y apoyo.", icon: peopleOutline, action: () => navigate("com") },
     { title: "SOS", copy: "Atención y orientación inmediata 24/7.", icon: medicalOutline, action: openPanic },
   ];
-  return <WellnessFrame back>
+  return <WellnessFrame back={!home}>
     <section className="wh-plan-card" aria-labelledby="wh-plan-title">
       <div className="wh-plan-top"><h2 id="wh-plan-title"><IonIcon icon={flagOutline} />{t("Tu Plan de Bienestar")}</h2><span>{day === null ? t("Día del plan no disponible") : t("Semana {week} de {total}", { week: String(Math.ceil(day / 7)), total: String(Math.ceil(data.totalDays / 7)) })}</span></div>
       <div className="wh-plan-objective"><div><h3>{t("Objetivo")}: <span>{t(GOAL_LABEL[data.plan.goal])}</span></h3><p>{motor.kind === "ready" ? t("Plan del Motor 365") : t("Plan personalizado con IA")}</p></div>
