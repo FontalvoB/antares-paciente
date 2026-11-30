@@ -13,6 +13,7 @@ export function PasswordStep({
   onBack,
   busy,
   error,
+  requireLowercase = false,
 }: {
   password: string;
   confirm: string;
@@ -22,6 +23,7 @@ export function PasswordStep({
   onBack: () => void;
   busy: boolean;
   error?: string | null;
+  requireLowercase?: boolean;
 }) {
   const t = useT();
   const requirementsId = useId();
@@ -30,6 +32,7 @@ export function PasswordStep({
   const requirements = [
     { label: t("8 caracteres o más"), met: password.length >= 8 },
     { label: t("Una mayúscula"), met: /\p{Lu}/u.test(password) },
+    ...(requireLowercase ? [{ label: t("Una minúscula"), met: /\p{Ll}/u.test(password) }] : []),
     { label: t("Un número"), met: /\d/.test(password) },
     { label: t("Un símbolo (!, #, $)"), met: /[\p{P}\p{S}]/u.test(password) },
   ];
