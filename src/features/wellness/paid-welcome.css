@@ -1,0 +1,20 @@
+.paid-welcome .wl-title { margin-bottom: 12px; }
+.paid-welcome .wl-summary > p { margin: 0; }
+.paid-welcome .wl-summary > ion-button { margin-inline: 0; }
+.paid-welcome-document {
+  overflow: hidden;
+  border: 1px solid var(--wellness-border);
+  border-radius: 12px;
+}
+.paid-welcome-document-copy {
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.paid-welcome-accept {
+  margin: 4px 12px;
+  min-height: 44px;
+  --checkbox-background-checked: var(--wellness-primary);
+  --border-color-checked: var(--wellness-primary);
+}
+.paid-welcome-accept::part(label) { white-space: normal; overflow-wrap: anywhere; }

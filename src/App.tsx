@@ -1,5 +1,5 @@
 import { LanguageQuerySync } from "./components/LanguageQuerySync";
-import { setupIonicReact, IonApp, IonSpinner } from "@ionic/react";
+import { setupIonicReact, IonApp, IonButton, IonSpinner } from "@ionic/react";
 import {
   AnimatePresence,
   motion,
@@ -9,7 +9,7 @@ import {
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Provider as GraphqlProvider } from "urql";
 import { createCommunityClient } from "./graphql/client";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { queryClient } from "./utils/queryClient";
 import { registerForPush } from "./utils/pushNotifications";
 import { AppProvider, useApp } from "./context/AppContext";
@@ -30,9 +30,12 @@ import { OfflineBanner } from "./components/common/OfflineBanner";
 import { LoginPage } from "./pages/LoginPage";
 import { ConsentPreviewPage } from "./pages/ConsentPreviewPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
-import { getAccessToken } from "./utils/authApi";
+import { getAccessToken, persistAccessToken } from "./utils/authApi";
 import { sessionUserId } from "./utils/sessionIdentity";
 import { WellnessJourneyPage } from "./pages/WellnessJourneyPage";
+import { PaidWelcomePage } from "./pages/PaidWelcomePage";
+import { paidWelcomeConfigured, usePaidWelcomeLink } from "./features/wellness/activation/paid-welcome-link";
+import { readPaidWelcomeStatus } from "./features/wellness/activation/paid-welcome-api";
 import type { PaidGeneration } from "./features/wellness/generation/wellness-journey-api";
 import { TestsPage } from "./pages/TestsPage";
 import { WellnessPlan } from "./features/wellness/home/WellnessPlan";
@@ -65,23 +68,46 @@ setupIonicReact({ mode: "ios" });
 
 const TRANSITION = { duration: 0.26, ease: [0.22, 1, 0.36, 1] } as const;
 
+const paidWelcomeStatusKey = (accountId: string | null) => ["paid-welcome-status", accountId];
+
+function AuthSplash() {
+  return (
+    <div className="screen auth auth-splash">
+      <BrandWordmark className="auth-logo" />
+      <IonSpinner name="crescent" color="primary" style={{ width: 26, height: 26 }} />
+    </div>
+  );
+}
+
 function Router() {
-  const { flow, screen, authLoading, user } = useApp();
+  const { flow, screen, authLoading, user, logout } = useApp();
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
-  const paidJourney =
+  const browserDemo =
     import.meta.env.DEV &&
     import.meta.env.VITE_WELLNESS_JOURNEY_DEMO === "true" &&
     new URLSearchParams(window.location.search).get("wellnessJourney") === "1";
+  const signedInAccountId = flow === "app" && !authLoading ? sessionUserId(getAccessToken()) : null;
+  const checkPaidJourney = paidWelcomeConfigured && !browserDemo && Boolean(signedInAccountId);
+  const paidStatus = useQuery({
+    queryKey: paidWelcomeStatusKey(signedInAccountId),
+    queryFn: ({ signal }) => readPaidWelcomeStatus(signedInAccountId!, signal),
+    enabled: checkPaidJourney,
+    retry: false,
+    staleTime: 60_000,
+  });
+  const paidJourney = browserDemo || checkPaidJourney && paidStatus.data === true;
 
-  if (authLoading) {
+  if (authLoading || checkPaidJourney && paidStatus.isPending) return <AuthSplash />;
+
+  if (checkPaidJourney && paidStatus.isError && paidStatus.data === undefined) {
     return (
-      <div className="screen auth auth-splash">
-        <BrandWordmark className="auth-logo" />
-        <IonSpinner
-          name="crescent"
-          color="primary"
-          style={{ width: 26, height: 26 }}
-        />
+      <div className="screen journey-page">
+        <main className="journey-status">
+          <p role="alert">{t("No pudimos comprobar tu membresía. Intenta de nuevo.")}</p>
+          <IonButton onClick={() => void paidStatus.refetch()} disabled={paidStatus.isFetching}>{t("Reintentar")}</IonButton>
+          <IonButton onClick={logout} fill="clear">{t("Cerrar sesión")}</IonButton>
+        </main>
       </div>
     );
   }
@@ -197,8 +223,9 @@ function Router() {
 }
 
 function Shell() {
-  const { user, flow, navigate, authLoading } = useApp();
+  const { user, flow, navigate, authLoading, finishLogin } = useApp();
   const { lang } = useI18n();
+  const welcome = usePaidWelcomeLink();
   const legalAccess = useAccountLegalAccess(flow === "app" && !authLoading);
   const wellnessOwner = checkinOwner(user);
   const motorAccount = sessionUserId(getAccessToken());
@@ -229,19 +256,35 @@ function Shell() {
     });
   }, [flow, legalAccess.canEnter, lang, navigate, privacyActor]);
 
+  const finishPaidWelcome = (email: string, accessToken: string, name?: string) => {
+    const accountId = sessionUserId(accessToken);
+    if (!accountId) throw new Error("Sesión de activación inválida.");
+    persistAccessToken(accessToken);
+    finishLogin(name ? { email, nombre: name } : { email }, "app");
+    navigate("home");
+    // El Auth acaba de confirmar el vínculo. El cuestionario vuelve a verificar
+    // membresía y consentimientos en su propio servidor en cada operación.
+    queryClient.setQueryData(paidWelcomeStatusKey(accountId), true);
+    welcome.dismiss();
+  };
+
+  const showingWelcome = Boolean(welcome.link);
   return (
     <div className="app-stage">
       <div className="app-shell">
-        {legalAccess.canEnter ? (
+        {!welcome.launchReady || showingWelcome && authLoading ? <AuthSplash />
+          : welcome.link ? <PaidWelcomePage key={welcome.link.id} link={welcome.link} setSubmitting={welcome.setSubmitting}
+            onClose={welcome.dismiss} onLinked={finishPaidWelcome} />
+          : legalAccess.canEnter ? (
           <AccountLegalStatusContext.Provider value={legalAccess.status}>
             <Router />
           </AccountLegalStatusContext.Provider>
         ) : <AccountLegalPrompt access={legalAccess} />}
-        {legalAccess.canEnter && <VoiceOverlay />}
+        {!showingWelcome && legalAccess.canEnter && <VoiceOverlay />}
         <ToastHost />
-        {legalAccess.canEnter && <VitaWelcome />}
+        {!showingWelcome && legalAccess.canEnter && <VitaWelcome />}
         <OfflineBanner />
-        {!authLoading && flow === "app" && legalAccess.canEnter && (
+        {!showingWelcome && !authLoading && flow === "app" && legalAccess.canEnter && (
           <WellnessReminderHost key={wellnessOwner} />
         )}
         {/* KAN-137: SOS global por encima de modales, teclado, video y sesión. */}
