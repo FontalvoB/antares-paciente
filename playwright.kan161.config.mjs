@@ -1,0 +1,24 @@
+import { defineConfig } from "playwright/test";
+
+const localUrl = "http://127.0.0.1:41761";
+const externalUrl = process.env.KAN161_APP_URL;
+
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: "vitals-trend-availability.spec.mjs",
+  forbidOnly: Boolean(process.env.CI),
+  use: {
+    baseURL: externalUrl ?? localUrl,
+    viewport: { width: 390, height: 820 },
+    timezoneId: "America/Bogota",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    { name: "webkit", use: { browserName: "webkit" } },
+  ],
+  webServer: externalUrl ? undefined : {
+    command: "npm run dev -- --host 127.0.0.1 --port 41761 --strictPort",
+    url: localUrl,
+  },
+});
