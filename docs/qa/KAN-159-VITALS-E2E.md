@@ -51,8 +51,8 @@ COP_KAN159_APP_URL=http://127.0.0.1:53160 \
   idempotencia tras perder la respuesta de guardado. El día del historial
   corresponde al perfil (Bogotá) aunque el dispositivo siga en el día
   anterior (Honolulu). Inicio de sesión sintético con JWT válido para la
-  API local en estas pruebas. Con tres días de lecturas de cuenta, la gráfica
-  conserva los datos y no presenta una clasificación de tendencia no aprobada.
+  API local en estas pruebas. La guarda de tendencia con lecturas de cuenta
+  tiene su propio [ensayo KAN-161](KAN-161-VITALS-TRENDS.md).
 - **Contrato real**. Ocho escrituras y lecturas de vuelta con valores
   canónicos, procedencia, hora, dispositivo y nota.
 - **Navegador visible**. Gateway/Auth reales, historial migrado, validación
