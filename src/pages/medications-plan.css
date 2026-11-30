@@ -261,3 +261,12 @@
 .medications-page .medications-stock-actions ion-button { --border-radius: 999px; --color: var(--wm-violet); }
 .medications-page .medications-stock-actions ion-button[fill="outline"] { --border-color: var(--wm-line); }
 .medications-page :is(.medications-stock-ledger > div, .medications-effect-note) { border-top-color: var(--wm-line); }
+
+/* Cabecera fija: velo perlado para que el contenido no se lea por detrás al desplazar. */
+.medications-page .medications-header {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--wm-canvas) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
