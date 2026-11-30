@@ -19,8 +19,9 @@ npx playwright test --config e2e/playwright.kan159.config.mjs --grep @regression
 Para aceptación, levantar la API con PostgreSQL aislado. Aplicar primero
 las migraciones del backend hasta `20261126140856_AddMotor365PauseDays`,
 sembrar con `scripts/qa/kan-159/seed.sql` del backend y aplicar la migración
-de KAN-159. El fixture usa la fecha de ensayo 27/11/2026. Si se repite fuera
-de la ventana móvil de 90 días, ajustar las fechas de ambos fixtures.
+de KAN-159. Los fixtures fijos usan el 26–27/11/2026. Si esas fechas ya no
+están en los últimos siete días del perfil de ensayo, mover juntas las
+fechas del SQL y de Playwright, manteniendo los cortes del calendario.
 
 ```sh
 # COP_KAN159_JWT debe coincidir con Jwt:Secret de la API desechable
