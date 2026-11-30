@@ -44,16 +44,9 @@ que el owner sí quiere conservar.
 
 ## 3. Estado de la armonización de módulos
 
-Trabajo en curso (rama `feat/design-modulos`, **no incluida todavía en esta entrega**):
-
-| Módulo       | Estado                         |
-| ------------ | ------------------------------ |
-| Medicamentos | **Migrado** (commit `08fbca4`) |
-| Comunidad    | En curso                       |
-| Nutrición    | Pendiente                      |
-| Ejercicio    | Pendiente                      |
-| Vitales      | Pendiente                      |
-| Protocolo    | Pendiente                      |
+**Completada**: los 6 módulos (Medicamentos, Comunidad, Nutrición, Ejercicio, Vitales y Protocolo)
+ya siguen el lenguaje visual del Inicio y están en `dev` (PR #78). Commits y patrón reutilizable
+en la **sección 9**.
 
 Criterio aplicado en cada módulo: mismo lenguaje visual que el Inicio (tarjeta degradada, pill de
 estado, anillos, rejilla, CTA pill), más intuitivo (título claro, acción principal visible,
@@ -109,7 +102,7 @@ Cuenta de prueba en producción: `paciente.prueba@mediquer.com` / `Demo1234!`
 
 | Tema                                       | Estado                                                                        |
 | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| Armonización de los 5 módulos restantes    | En curso (rama `feat/design-modulos`)                                         |
+| Armonización de módulos                    | **Completada**: 6/6 en `dev` (PR #78)                                         |
 | "Día del plan no disponible"               | Es **dato**, no diseño: la cuenta demo no tiene plan del Motor 365 asignado   |
 | Productores de analítica (KAN-177)         | Backend desplegado y verificado; el cliente móvil aún no emite los 16 eventos |
 | Flujos Maestro de Comunidad/Medicamentos   | Escritos en `.maestro/`; no ejecutados por la limitación del punto 6.4        |
