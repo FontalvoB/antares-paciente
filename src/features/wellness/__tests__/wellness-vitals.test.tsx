@@ -31,12 +31,15 @@ vi.mock("@ionic/react", () => ({
     <button aria-label={props["aria-label"]} aria-pressed={props["aria-pressed"]} {...{ onClick, type, disabled }}>
       {children}
     </button>,
-  IonInput: ({ label, value, onIonInput }: {
-    label: string; value: string;
+  IonInput: ({ label, value, onIonInput, className, errorText }: {
+    label: string; value: string; className?: string; errorText?: string;
     onIonInput: (event: { detail: { value: string } }) => void;
   }) => (
-    <label>{label}<input value={value} onChange={(event) =>
-      onIonInput({ detail: { value: event.currentTarget.value } })} /></label>
+    <>
+      <label>{label}<input value={value} onChange={(event) =>
+        onIonInput({ detail: { value: event.currentTarget.value } })} /></label>
+      {className?.includes("ion-invalid") && errorText && <div role="alert">{errorText}</div>}
+    </>
   ),
   IonSelect: ({ children, label, value, onIonChange }: {
     children: ReactNode; label: string; value: string;

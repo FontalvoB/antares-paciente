@@ -5640,5 +5640,10 @@
   "El motor revisa cada propuesta. Puedes volver al plan base.": "El motor revisa cada propuesta. Puedes volver al plan base.",
   "Plan del Motor 365": "Plan del Motor 365",
   "Solicitud de borrado verificada": "Solicitud de borrado verificada",
-  "Fecha límite para los datos que podemos borrar": "Fecha límite para los datos que podemos borrar"
+  "Fecha límite para los datos que podemos borrar": "Fecha límite para los datos que podemos borrar",
+  "Medición guardada en tu cuenta.": "Medición guardada en tu cuenta.",
+  "Nota (opcional)": "Nota (opcional)",
+  "Autorreportado": "Autorreportado",
+  "Registro histórico": "Registro histórico",
+  "Quedan mediciones de este dispositivo por sincronizar.": "Quedan mediciones de este dispositivo por sincronizar."
 }

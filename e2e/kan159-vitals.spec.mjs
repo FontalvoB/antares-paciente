@@ -1,0 +1,453 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { expect, test } from "playwright/test";
+
+const liveUrl = process.env.COP_KAN159_API_URL && new URL(process.env.COP_KAN159_API_URL);
+const liveSecret = process.env.COP_KAN159_JWT;
+if (liveUrl && (!["127.0.0.1", "localhost", "[::1]"].includes(liveUrl.hostname) || !liveSecret))
+  throw new Error("KAN-159 requiere una API local y su secreto JWT desechable.");
+
+const owner = "11111111-1111-4111-8111-111111111111";
+const otherOwner = "22222222-2222-4222-8222-222222222222";
+const fixedTime = "2026-11-27T13:00:00.000Z";
+const legacyTime = "2026-11-26T20:13:04.000Z";
+const legacyWeight = {
+  id: "33333333-3333-4333-8333-333333333333",
+  metricCode: "weight", metricName: "Peso", value: 83.25, unitCode: "kg", unitSymbol: "kg",
+  observedAt: legacyTime, source: "patient", sourceChannel: "app_manual",
+  reportedBy: "patient", status: "confirmed",
+};
+
+// Solo sesión y contratos externos sintéticos. No se precarga ni se escribe
+// el almacenamiento de signos vitales y ninguna petición llega a producción.
+async function prepare(context, baseURL, { id = owner, existing = [], dropFirstSave = false } = {}) {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const payload = Buffer.from(JSON.stringify({
+    sub: id, iss: "kan159-local", aud: "app", exp: 4_000_000_000,
+  })).toString("base64url");
+  const signature = liveUrl ? createHmac("sha256", liveSecret).update(header + "." + payload).digest("base64url") : "x";
+  const token = header + "." + payload + "." + signature;
+  await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== baseURL) return route.abort();
+    const reply = (json) => route.fulfill({ json });
+    if (liveUrl && ["/api/v1/me/measurements", "/api/v1/me/vitals"].includes(url.pathname)) {
+      const response = await route.fetch({
+        url: new URL(url.pathname + url.search, liveUrl).href,
+        headers: { ...request.headers(), authorization: "Bearer " + token },
+      });
+      if (dropFirstSave && url.pathname.endsWith("/vitals") && request.method() === "PUT") {
+        dropFirstSave = false;
+        expect(response.status()).toBe(204);
+        return route.abort();
+      }
+      return route.fulfill({ response });
+    }
+    switch (url.pathname) {
+      case "/api/auth/refresh":
+        return reply({ accessToken: token, expiresIn: 86400 });
+      case "/api/auth/me":
+        return reply({ id, firstName: "Paciente", lastName: "QA", roles: ["Patient"], permissions: [] });
+      case "/api/v1/me/patient-profile":
+        return reply({ patientId: id, firstName: "Paciente", lastName: "QA", documentNumber: "SYNTHETIC" });
+      case "/api/v1/me/context":
+      case "/api/v1/telemedicine/me":
+        return reply({ patient: { id, organizationId: id }, clinics: [] });
+      case "/api/v1/appointments/mine":
+        return reply({ items: [], total: 0, page: 1, pageSize: 100, totalPages: 0 });
+      case "/api/v1/telemedicine/requests/mine":
+        return reply([]);
+      case "/api/v1/me/measurements": {
+        if (request.method() !== "GET") return route.fulfill({ status: 405, json: {} });
+        const codes = url.searchParams.get("codes")?.split(",");
+        const items = existing.filter((row) => !codes?.length || codes.includes(row.metricCode));
+        return reply({ items, nextCursor: null, hasNextPage: false });
+      }
+      default:
+        if (url.pathname.startsWith("/api/")) return route.fulfill({ status: 404, json: {} });
+        return route.continue();
+    }
+  });
+}
+
+async function openVitals(page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Más opciones", exact: true }).click();
+  await page.getByRole("button", { name: "Perfil", exact: true }).click();
+  await page.getByRole("region", { name: "Mi plan", exact: true })
+    .getByText("Signos vitales", { exact: true }).click();
+  const heading = page.getByRole("heading", { name: "Signos vitales", exact: true });
+  const consent = page.getByRole("checkbox", { name: /Acepto el uso de mis datos sensibles/ });
+  await expect(heading.or(consent)).toBeVisible();
+  if (await consent.isVisible()) {
+    await consent.click();
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  }
+  await expect(heading).toBeVisible();
+}
+
+const metrics = (page) => page.getByRole("region", { name: "Mediciones", exact: true });
+const history = (page) => page.getByRole("region", { name: "Historial", exact: true });
+const reading = (page, value) => history(page).getByText(value, { exact: true }).locator("xpath=..");
+const input = (page) => page.locator('ion-input[name="vital-value"] input');
+const metric = (page, name) => metrics(page).getByRole("button", { name: new RegExp("^" + name) });
+const metricCard = (page, name) => metrics(page).locator("ion-button").filter({ hasText: new RegExp("^" + name) });
+const save = (page) => page.getByRole("button", { name: "Guardar medición", exact: true }).click();
+
+async function enter(page, value, { diastolic, source } = {}) {
+  if (source && source !== "Manual") {
+    await page.locator(".wv-form ion-select").click();
+    await page.getByRole("radio", { name: source, exact: true }).click();
+    await page.getByRole("button", { name: "Aceptar", exact: true }).click();
+  }
+  await input(page).fill(value);
+  if (diastolic) await page.locator('ion-input[name="vital-diastolic"] input').fill(diastolic);
+  await save(page);
+}
+
+async function selectUnit(page, unit) {
+  await history(page).locator("ion-select").click();
+  const option = page.getByRole("radio", { name: unit, exact: true });
+  await option.click();
+  await expect(option).toBeHidden();
+}
+
+test.describe("KAN-159 · regresión de la UI actual", { tag: "@regression" }, () => {
+  test.beforeEach(async ({ page, context, baseURL }) => {
+    await prepare(context, baseURL);
+    await page.clock.setFixedTime(new Date("2026-11-27T04:50:00.000Z"));
+    await openVitals(page);
+    await page.clock.setFixedTime(new Date(fixedTime));
+  });
+
+  test("registra los ocho tipos con unidades canónicas y vuelve a leerlos al recargar", async ({ page }) => {
+    const cases = [
+      { name: "Frecuencia cardíaca", value: "72", display: "72 lpm" },
+      { name: "Presión arterial", value: "119", diastolic: "79", display: "119/79 mmHg" },
+      { name: "Saturación de oxígeno", value: "98", display: "98 %" },
+      { name: "Pasos", value: "432", display: "432 pasos" },
+      { name: "Sueño", value: "7,25", display: "7,25 h" },
+      { name: "Peso", value: "72", display: "72 kg" },
+      { name: "Temperatura", value: "37", display: "37 °C" },
+      { name: "Glucosa", value: "91", display: "91 mg/dL" },
+    ];
+
+    await expect(metrics(page).getByRole("button")).toHaveCount(cases.length);
+    for (const { name, value, diastolic, display } of cases) {
+      await metric(page, name).click();
+      await enter(page, value, { diastolic });
+      await expect(reading(page, display).getByText("Manual", { exact: true })).toBeVisible();
+      await expect(reading(page, display).locator("time")).toHaveAttribute("datetime", fixedTime);
+    }
+    await openVitals(page);
+    for (const { name, display } of cases) {
+      await expect(metricCard(page, name).getByText(display, { exact: true })).toBeVisible();
+    }
+  });
+
+  test("conserva la última lectura del día y las revisiones con su origen y hora", async ({ page }) => {
+    const observations = [
+      { value: "72", source: "Manual", at: fixedTime },
+      { value: "78", source: "Reloj", at: "2026-11-27T13:15:00.000Z" },
+      { value: "75", source: "Apple", at: "2026-11-27T13:10:00.000Z" },
+    ];
+    for (const { value, source, at } of observations) {
+      await page.clock.setFixedTime(new Date(at));
+      await enter(page, value, { source });
+      await expect(reading(page, value + " lpm").locator("time")).toHaveAttribute("datetime", at);
+      await openVitals(page);
+    }
+    await expect(history(page).locator(".wv-day")).toHaveCount(1);
+    await expect(history(page).locator(".wv-previous li")).toHaveCount(2);
+    await expect(metricCard(page, "Frecuencia cardíaca")).toContainText("78 lpm");
+    await expect(metricCard(page, "Frecuencia cardíaca")).toContainText("Reloj");
+    await expect(history(page).locator("time")).toHaveCount(3);
+    for (const { value, source, at } of observations) {
+      const row = reading(page, value + " lpm");
+      await expect(row.getByText(source, { exact: true })).toBeVisible();
+      await expect(row.locator("time")).toHaveAttribute("datetime", at);
+    }
+  });
+
+  test("cambiar kg/lb y °C/°F no altera las lecturas ni crea revisiones", async ({ page }) => {
+    const cases = [
+      { name: "Peso", value: "72", canonical: "72 kg", display: "158,73 lb", from: "kg", to: "lb" },
+      { name: "Temperatura", value: "37", canonical: "37 °C", display: "98,6 °F", from: "°C", to: "°F" },
+    ];
+    for (const { name, value, canonical, display, from, to } of cases) {
+      await metric(page, name).click();
+      await enter(page, value);
+      await expect(reading(page, canonical)).toBeVisible();
+      await selectUnit(page, to);
+      await expect(reading(page, display)).toBeVisible();
+      await openVitals(page);
+      await metric(page, name).click();
+      await expect(reading(page, display)).toBeVisible();
+      await selectUnit(page, from);
+      await expect(reading(page, canonical).locator("time")).toHaveAttribute("datetime", fixedTime);
+      await expect(history(page).locator("time")).toHaveCount(1);
+    }
+  });
+
+  test("separa las lecturas de dos días locales aunque tengan la misma fecha UTC", async ({ page }) => {
+    for (const [value, at] of [
+      ["71", "2026-11-27T04:59:00.000Z"],
+      ["74", "2026-11-27T05:01:00.000Z"],
+    ]) {
+      await page.clock.setFixedTime(new Date(at));
+      await enter(page, value);
+      await expect(reading(page, value + " lpm").locator("time")).toHaveAttribute("datetime", at);
+    }
+    await openVitals(page);
+    await expect(history(page).locator(".wv-day")).toHaveCount(2);
+    await expect(history(page).getByRole("heading", { name: "Cambios del día" })).toHaveCount(0);
+    await expect(reading(page, "71 lpm").locator("time")).toContainText("26/11/2026");
+    await expect(reading(page, "74 lpm").locator("time")).toContainText("27/11/2026");
+  });
+});
+
+test.describe("KAN-159 · aceptación de vitales de cuenta", { tag: "@acceptance" }, () => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+  test("recupera la lectura recién guardada en una sesión nueva de la misma cuenta", async ({
+    page, context, browser, baseURL,
+  }) => {
+    await prepare(context, baseURL);
+    await page.clock.setFixedTime(new Date(fixedTime));
+    await openVitals(page);
+    const note = "QA aceptación " + randomUUID();
+    const recorded = target => liveUrl
+      ? history(target).locator(".wv-reading").filter({ hasText: note })
+      : reading(target, "77 lpm");
+    if (liveUrl) await page.locator('ion-input[name="vital-note"] input').fill(note);
+    await enter(page, "77");
+    await expect(recorded(page)).toContainText("77 lpm");
+
+    // Control negativo que sí debe pasar: una cuenta distinta no ve el valor.
+    for (const id of [otherOwner, owner]) {
+      const clean = await browser.newContext({ baseURL, locale: "es-CO", timezoneId: "America/Bogota",
+        viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" });
+      try {
+        await prepare(clean, baseURL, { id });
+        const second = await clean.newPage();
+        await second.clock.setFixedTime(new Date(fixedTime));
+        await openVitals(second);
+        if (id === otherOwner) {
+          await expect(history(second).getByText("Sin registros en este período.")).toBeVisible();
+          await expect(recorded(second)).toHaveCount(0);
+        } else {
+          await expect(recorded(second),
+            "El valor guardado debe reaparecer sin reutilizar el almacenamiento del primer navegador").toContainText("77 lpm");
+        }
+      } finally {
+        await clean.close();
+      }
+    }
+  });
+
+  test("muestra una medición clínica existente con su valor, origen y fecha originales", async ({
+    page, context, baseURL,
+  }) => {
+    await prepare(context, baseURL, { existing: [legacyWeight] });
+    await page.clock.setFixedTime(new Date(fixedTime));
+    await openVitals(page);
+    // Verifica que el dato existe en el fixture del endpoint antes de juzgar la UI.
+    const payload = await page.evaluate(async () =>
+      (await fetch("/api/v1/me/measurements?codes=weight")).json());
+    const normalized = payload.items.map(row => ({ ...row, observedAt: new Date(row.observedAt).toISOString() }));
+    expect(normalized).toEqual(expect.arrayContaining([expect.objectContaining(legacyWeight)]));
+    await metric(page, "Peso").click();
+    const row = reading(page, "83,25 kg");
+    await expect(row, "El historial de vitales debe incluir la medición clínica existente").toBeVisible();
+    await expect(row.getByText("Manual", { exact: true })).toBeVisible();
+    await expect(row.locator("time")).toHaveAttribute("datetime", legacyTime);
+  });
+});
+
+test("inicia sesión por Gateway/Auth y registra, convierte y recupera una medición", {
+  tag: "@browser",
+}, async ({ page, context, baseURL }) => {
+  const email = process.env.COP_KAN159_BROWSER_EMAIL;
+  const password = process.env.COP_KAN159_BROWSER_PASSWORD;
+  test.skip(!email || !password, "Requiere las credenciales del paciente local desechable.");
+  await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
+  await context.route("**/*", route =>
+    new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
+  await page.goto("/");
+  const login = page.locator("form.auth-form");
+  await login.locator("ion-input input").first().fill(email);
+  await login.locator("#login-password input").fill(password);
+  const signedIn = page.waitForResponse(response =>
+    new URL(response.url()).pathname === "/api/auth/login" && response.request().method() === "POST");
+  await login.getByRole("button", { name: "Ingresar", exact: true }).click();
+  expect((await signedIn).status()).toBe(200);
+
+  await openVitals(page);
+  await metric(page, "Peso").click();
+  await expect(reading(page, "83,25 kg").getByText("Manual", { exact: true })).toBeVisible();
+  await expect(reading(page, "83,25 kg").locator("time")).toHaveAttribute("datetime", legacyTime);
+
+  await metric(page, "Presión arterial").click();
+  await input(page).fill("70");
+  await page.locator('ion-input[name="vital-diastolic"] input').fill("85");
+  await save(page);
+  await expect(page.getByRole("alert").getByText(/La sistólica debe ser mayor/)).toBeVisible();
+
+  await metric(page, "Peso").click();
+  const note = "QA navegador " + Date.now();
+  await page.locator('ion-input[name="vital-note"] input').fill(note);
+  const saved = page.waitForResponse(response =>
+    new URL(response.url()).pathname === "/api/v1/me/vitals" && response.request().method() === "PUT");
+  await enter(page, "84,25");
+  expect((await saved).status()).toBe(204);
+  const row = history(page).locator(".wv-reading").filter({ hasText: note });
+  await expect(row).toContainText("84,25 kg");
+  await selectUnit(page, "lb");
+  await expect(row).toContainText("185,74 lb");
+  await openVitals(page);
+  await metric(page, "Peso").click();
+  await expect(row).toContainText("185,74 lb");
+  await selectUnit(page, "kg");
+  await expect(row).toContainText("84,25 kg");
+  await history(page).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("vitals-browser.png"), animations: "disabled" });
+});
+
+test("recupera el guardado de cuenta cuando se pierde la respuesta sin duplicar la revisión", {
+  tag: "@acceptance",
+}, async ({ page, context, baseURL }) => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+  await prepare(context, baseURL, { dropFirstSave: true });
+  await page.clock.setFixedTime(new Date(fixedTime));
+  await openVitals(page);
+  const note = "Reintento QA " + randomUUID();
+  await page.locator('ion-input[name="vital-note"] input').fill(note);
+  await enter(page, "76");
+  await expect(page.getByRole("alert").getByText("No se pudo guardar la medición. Inténtalo de nuevo.")).toBeVisible();
+  await save(page);
+  const entries = history(page).locator(".wv-reading").filter({ hasText: note });
+  await expect(entries).toHaveCount(1);
+  await expect(entries).toContainText("76 lpm");
+  await openVitals(page);
+  await expect(entries).toHaveCount(1);
+});
+
+test("importa un registro histórico del dispositivo con la fuente y la hora intactas", {
+  tag: "@acceptance",
+}, async ({ page, context, baseURL }) => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+  await prepare(context, baseURL);
+  await page.clock.setFixedTime(new Date(fixedTime));
+  const key = "wellness.vitals.v1." + owner;
+  await page.addInitScript(({ key, legacyTime }) => {
+    const snapshot = JSON.stringify({ temperature: { "2026-11-26": {
+      value: 36.85, source: "apple", measuredAt: legacyTime, timezoneOffset: 300,
+      date: "2026-11-26", previous: [],
+    } } });
+    if (!sessionStorage.getItem("qa.seeded")) {
+      localStorage.setItem(key, snapshot);
+      sessionStorage.setItem("qa.seeded", "true");
+    }
+  }, { key, legacyTime });
+  await openVitals(page);
+  await metric(page, "Temperatura").click();
+  const row = reading(page, "36,85 °C");
+  await expect(row.getByText("Apple", { exact: true })).toBeVisible();
+  await expect(row.locator("time")).toHaveAttribute("datetime", legacyTime);
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull();
+  await openVitals(page);
+  await metric(page, "Temperatura").click();
+  await expect(row).toHaveCount(1);
+});
+
+test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => {
+  test.use({ timezoneId: "Pacific/Honolulu" });
+
+  test("muestra la lectura en el día del perfil aunque el dispositivo siga en el día anterior", async ({
+    page, context, baseURL,
+  }) => {
+    test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+    await prepare(context, baseURL);
+    const at = "2026-11-27T06:00:00.000Z";
+    await page.clock.setFixedTime(new Date(at)); // 01:00 Bogotá, 20:00 del día anterior en Honolulu.
+    await openVitals(page);
+    const note = "Fecha del perfil " + randomUUID();
+    await page.locator('ion-input[name="vital-note"] input').fill(note);
+    const saved = page.waitForResponse(response =>
+      new URL(response.url()).pathname.endsWith("/me/vitals") && response.request().method() === "PUT");
+    await enter(page, "79");
+    expect((await saved).status()).toBe(204);
+    const row = history(page).locator(".wv-reading").filter({ hasText: note });
+    await expect(row).toContainText("79 lpm");
+    await expect(row.locator("time")).toHaveAttribute("datetime", at);
+    await expect(row.locator("time")).toContainText("27/11/2026");
+  });
+});
+
+test("conserva la gráfica de lecturas de cuenta sin inferir tendencias clínicas", {
+  tag: "@acceptance",
+}, async ({ page, context, baseURL }) => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+  await prepare(context, baseURL);
+  const readings = [4, 3, 2].map((daysAgo, index) => {
+    const timestamp = new Date(Date.now() - daysAgo * 86400000);
+    timestamp.setUTCHours(12, 0, 0, 0);
+    return { measuredAt: timestamp.toISOString(), value: 96 + index };
+  });
+  await page.addInitScript(({ key, readings }) => {
+    if (sessionStorage.getItem("qa.seeded")) return;
+    const oxygen = Object.fromEntries(readings.map(({ measuredAt, value }) => {
+      const date = measuredAt.slice(0, 10);
+      return [date, { date, measuredAt, value, source: "manual", timezoneOffset: 300, previous: [] }];
+    }));
+    localStorage.setItem(key, JSON.stringify({ oxygen }));
+    sessionStorage.setItem("qa.seeded", "true");
+  }, { key: "wellness.vitals.v1." + owner, readings });
+  await openVitals(page);
+  await metric(page, "Saturación de oxígeno").click();
+  const chart = history(page);
+  for (const { measuredAt } of readings)
+    await expect(chart.locator(`time[datetime="${measuredAt}"]`)).toBeVisible();
+  await expect(chart.getByRole("img")).toBeVisible();
+  await expect(chart.getByText("Tendencia no disponible.", { exact: true })).toBeVisible();
+  await expect(chart.getByText(/Tendencia:|Mejorando|Empeorando|Manteniéndose/)).toHaveCount(0);
+});
+
+test("guarda los ocho tipos en la API real y conserva los metadatos de captura", {
+  tag: "@contract",
+}, async ({ page, context, baseURL }) => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+  await prepare(context, baseURL);
+  await page.clock.setFixedTime(new Date(fixedTime));
+  await openVitals(page);
+  const values = [
+    { name: "Frecuencia cardíaca", value: "70", expected: "70 lpm", source: "Reloj", device: "H59 QA" },
+    { name: "Presión arterial", value: "117", diastolic: "78", expected: "117/78 mmHg" },
+    { name: "Saturación de oxígeno", value: "97", expected: "97 %" },
+    { name: "Pasos", value: "620", expected: "620 pasos" },
+    { name: "Sueño", value: "7,25", expected: "7,25 h" },
+    { name: "Peso", value: "78", expected: "78 kg" },
+    { name: "Temperatura", value: "36,9", expected: "36,9 °C" },
+    { name: "Glucosa", value: "90", expected: "90 mg/dL" },
+  ];
+  for (const { name, value, diastolic, expected, source, device } of values) {
+    await metric(page, name).click();
+    if (source) {
+      await page.locator(".wv-form ion-select").click();
+      await page.getByRole("radio", { name: source, exact: true }).click();
+      await page.getByRole("button", { name: "Aceptar", exact: true }).click();
+    }
+    if (device) await page.locator('ion-input[name="vital-device"] input').fill(device);
+    const note = "Contrato QA " + randomUUID();
+    await page.locator('ion-input[name="vital-note"] input').fill(note);
+    const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/me/vitals")
+      && r.request().method() === "PUT");
+    await enter(page, value, { diastolic });
+    expect((await response).status()).toBe(204);
+    const row = history(page).locator(".wv-reading").filter({ hasText: note });
+    await expect(row).toContainText(expected);
+    await expect(row).toContainText(source ?? "Manual");
+    await expect(row.locator("time")).toHaveAttribute("datetime", fixedTime);
+    if (device) await expect(row).toContainText(device);
+  }
+});

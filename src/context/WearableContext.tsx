@@ -58,6 +58,9 @@ import { toWearableError } from "../devices/errors";
 import { openSession } from "../devices/registry";
 import { toHex } from "../devices/util";
 import { programKeys } from "../hooks/queryKeys";
+import { canSyncDeviceVitals, syncVitalTotals, syncWatchPoint, watchPointsForSync } from "../features/wellness/vitals/vitals-devices";
+import { sessionUserId } from "../utils/sessionIdentity";
+import { getAccessToken } from "../utils/authApi";
 import { recordDeviceMetrics } from "../services/program/metrics-history-service";
 import { toLocalISODate } from "../utils/dates";
 import { putNewestSample } from "../utils/samples";
@@ -271,6 +274,7 @@ export function WearableProvider({ children }: { children: ReactNode }) {
   const dayStore = useRef<DayStore>(newDayStore(toLocalISODate()));
   const ingestDirty = useRef(false);
   const ingestInFlight = useRef(false);
+  const lastVitalPoints = useRef(new Map<string, string>());
   const lastIngestAt = useRef(0);
   const lastIngestPayload = useRef(new Map<string, string>());
   // Espejo de `samples`: syncAll decide qué medir sin depender del render.
@@ -293,6 +297,7 @@ export function WearableProvider({ children }: { children: ReactNode }) {
     dayStore.current = newDayStore(toLocalISODate());
     setToday(EMPTY_TOTALS);
     lastIngestPayload.current.clear();
+    lastVitalPoints.current.clear();
     setLastSyncAt(null);
   }, []);
 
@@ -308,6 +313,7 @@ export function WearableProvider({ children }: { children: ReactNode }) {
     setToday(totalsOf(snapshot.day));
     setLastSyncAt(snapshot.lastSyncAt);
     lastIngestPayload.current.clear();
+    lastVitalPoints.current.clear();
     ingestDirty.current = Object.keys(snapshot.days).length > 0;
   }, []);
 
@@ -418,16 +424,42 @@ export function WearableProvider({ children }: { children: ReactNode }) {
 
       ingestInFlight.current = true;
       try {
-        for (const upload of buildDeviceMetricUploads(snapshot)) {
+        const userId = sessionUserId(getAccessToken());
+        const syncVitals = userId === snapshot.accountId && canSyncDeviceVitals(snapshot.accountId);
+        const uploads = buildDeviceMetricUploads(snapshot);
+        let vitalPending = false;
+        if (syncVitals) {
+          try {
+            for (const sample of watchPointsForSync(snapshot)) {
+              if (snapshot.accountId !== accountRef.current) return;
+              const key = JSON.stringify([snapshot.accountId, snapshot.deviceId, sample.metric,
+                toLocalISODate(new Date(sample.ts))]);
+              const value = JSON.stringify([sample.ts, sample.value, sample.value2]);
+              if (lastVitalPoints.current.get(key) === value) continue;
+              await syncWatchPoint(snapshot.accountId, sample);
+              lastVitalPoints.current.set(key, value);
+            }
+            for (const upload of uploads) {
+              if (snapshot.accountId !== accountRef.current) return;
+              const key = "vitals:" + upload.id;
+              if (lastIngestPayload.current.get(key) === upload.key) continue;
+              await syncVitalTotals(snapshot.accountId, upload.input, "watch", snapshot.deviceId);
+              lastIngestPayload.current.set(key, upload.key);
+            }
+          } catch {
+            vitalPending = true;
+          }
+        }
+        for (const upload of uploads) {
           if (snapshot.accountId !== accountRef.current) return;
           if (lastIngestPayload.current.get(upload.id) === upload.key) continue;
-          await recordDeviceMetrics(upload.input);
+          await recordDeviceMetrics(upload.input, userId === snapshot.accountId ? { expectedUserId: userId } : {});
           if (snapshot.accountId !== accountRef.current) return;
           lastIngestPayload.current.set(upload.id, upload.key);
         }
         lastIngestAt.current = now;
         // Una lectura llegada durante el POST conserva su ingreso pendiente.
-        ingestDirty.current = snapshotRef.current !== snapshot;
+        ingestDirty.current = vitalPending || snapshotRef.current !== snapshot;
         void queryClient.invalidateQueries({
           queryKey: programKeys.metricsHistory,
         });
@@ -467,6 +499,7 @@ export function WearableProvider({ children }: { children: ReactNode }) {
     if (dayStore.current.date !== day) {
       dayStore.current = newDayStore(day);
       lastIngestPayload.current.clear();
+      lastVitalPoints.current.clear();
     }
     // El diagnóstico no modifica el snapshot real que espera subir al servidor.
     const current = dayStore.current;

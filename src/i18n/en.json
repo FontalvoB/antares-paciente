@@ -5640,5 +5640,10 @@
   "El motor revisa cada propuesta. Puedes volver al plan base.": "The engine checks every proposal. You can return to the base plan.",
   "Plan del Motor 365": "Motor 365 plan",
   "Solicitud de borrado verificada": "Deletion request verified",
-  "Fecha límite para los datos que podemos borrar": "Deadline for data we can delete"
+  "Fecha límite para los datos que podemos borrar": "Deadline for data we can delete",
+  "Medición guardada en tu cuenta.": "Measurement saved to your account.",
+  "Nota (opcional)": "Note (optional)",
+  "Autorreportado": "Self-reported",
+  "Registro histórico": "Historical record",
+  "Quedan mediciones de este dispositivo por sincronizar.": "There are still measurements on this device to sync."
 }
