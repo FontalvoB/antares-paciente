@@ -12,7 +12,6 @@ const trendOwner = "16100000-0000-4000-8000-000000000001";
 const emptyTrendOwner = "16100000-0000-4000-8000-000000000002";
 const fixedTime = "2026-11-27T13:00:00.000Z";
 const legacyTime = "2026-11-26T20:13:04.000Z";
-const fixedConsentAt = new Date(Date.parse(fixedTime) - 86400000).toISOString();
 const legacyWeight = {
   id: "33333333-3333-4333-8333-333333333333",
   metricCode: "weight", metricName: "Peso", value: 83.25, unitCode: "kg", unitSymbol: "kg",
@@ -31,26 +30,24 @@ function patientToken(id) {
 
 // Solo sesión y contratos externos sintéticos. El historial de cuenta pasa a la API local.
 async function prepare(context, baseURL, {
-  id = owner, lang = "es", consentAt = fixedConsentAt, existing = [], dropFirstSave = false,
+  id = owner, existing = [], dropFirstSave = false, trendLanguage,
 } = {}) {
   const token = patientToken(id);
-  // No depender del orden entre el reloj de Playwright y el script de inicio.
-  await context.addInitScript(({ id, lang, at }) => {
-    localStorage.setItem("antares_lang", lang);
+  await context.addInitScript(({ id, trendLanguage }) => {
+    localStorage.setItem("antares_lang", trendLanguage ?? "es");
+    if (!trendLanguage) return;
+    const at = new Date().toISOString();
     localStorage.setItem(`copp.wellness-privacy.audit.v1.${at}.00000000.e2e`, JSON.stringify({
       action: "accepted", actor: id, scope: "sensitive-data", version: "2026-11-25-draft.1", acceptedAt: at, at,
     }));
-  }, { id, lang, at: consentAt });
+  }, { id, trendLanguage });
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin !== baseURL) return route.abort();
     const reply = (json) => route.fulfill({ json });
     if (liveUrl && ["/api/v1/me/measurements", "/api/v1/me/vitals"].includes(url.pathname)) {
-      const headers = request.headers();
-      // Un caso histórico lee /measurements directamente; /vitals usa el JWT enviado por la app.
-      if (url.pathname.endsWith("/measurements") && !headers.authorization)
-        headers.authorization = "Bearer " + token;
+      const headers = trendLanguage ? request.headers() : { ...request.headers(), authorization: "Bearer " + token };
       const response = await route.fetch({
         url: new URL(url.pathname + url.search, liveUrl).href,
         headers,
@@ -90,43 +87,18 @@ async function prepare(context, baseURL, {
   });
 }
 
-const trendCopy = {
-  es: {
-    menu: "Más opciones", profile: "Perfil", plan: "Mi plan", vitals: "Signos vitales",
-    consent: /Acepto el uso de mis datos sensibles/, next: "Continuar",
-    metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
-    watch: "Reloj", revisions: "Cambios del día",
-    empty: "Sin registros en este período.",
-    few: "No hay datos suficientes para mostrar una tendencia.",
-    unavailable: "Tendencia no disponible.",
-    disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
-    category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
-  },
-  en: {
-    menu: "More options", profile: "Profile", plan: "My plan", vitals: "Vital signs",
-    consent: /I agree to the use of my sensitive data/, next: "Continue",
-    metrics: "Measurements", history: "History", days: n => `${n} days`,
-    watch: "Watch", revisions: "Changes that day",
-    empty: "No records in this period.",
-    few: "Not enough data to show a trend.",
-    unavailable: "Trend unavailable.",
-    disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
-    category: /Trend:|Improving|Worsening|Steady/i,
-  },
-};
-
-async function openVitals(page, copy = trendCopy.es) {
+async function openVitals(page) {
   await page.goto("/");
-  await page.getByRole("button", { name: copy.menu, exact: true }).click();
-  await page.getByRole("button", { name: copy.profile, exact: true }).click();
-  await page.getByRole("region", { name: copy.plan, exact: true })
-    .getByText(copy.vitals, { exact: true }).click();
-  const heading = page.getByRole("heading", { name: copy.vitals, exact: true });
-  const consent = page.getByRole("checkbox", { name: copy.consent });
+  await page.getByRole("button", { name: "Más opciones", exact: true }).click();
+  await page.getByRole("button", { name: "Perfil", exact: true }).click();
+  await page.getByRole("region", { name: "Mi plan", exact: true })
+    .getByText("Signos vitales", { exact: true }).click();
+  const heading = page.getByRole("heading", { name: "Signos vitales", exact: true });
+  const consent = page.getByRole("checkbox", { name: /Acepto el uso de mis datos sensibles/ });
   await expect(heading.or(consent)).toBeVisible();
   if (await consent.isVisible()) {
     await consent.click();
-    await page.getByRole("button", { name: copy.next, exact: true }).click();
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
   }
   await expect(heading).toBeVisible();
 }
@@ -428,6 +400,29 @@ test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => 
   });
 });
 
+const trendCopy = {
+  es: {
+    menu: "Más opciones", profile: "Perfil", plan: "Mi plan", vitals: "Signos vitales",
+    metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
+    watch: "Reloj", revisions: "Cambios del día",
+    empty: "Sin registros en este período.",
+    few: "No hay datos suficientes para mostrar una tendencia.",
+    unavailable: "Tendencia no disponible.",
+    disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
+    category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
+  },
+  en: {
+    menu: "More options", profile: "Profile", plan: "My plan", vitals: "Vital signs",
+    metrics: "Measurements", history: "History", days: n => `${n} days`,
+    watch: "Watch", revisions: "Changes that day",
+    empty: "No records in this period.",
+    few: "Not enough data to show a trend.",
+    unavailable: "Trend unavailable.",
+    disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
+    category: /Trend:|Improving|Worsening|Steady/i,
+  },
+};
+
 // Valores sintéticos para comprobar transporte y presentación. No son criterios de tendencia.
 const trendMetrics = [
   { metric: "heartRate", es: "Frecuencia cardíaca", en: "Heart rate", value: 72 },
@@ -466,13 +461,20 @@ async function seedTrendReadings(request) {
 }
 
 async function openAccountHistory(page, copy) {
+  await page.goto("/");
+  await page.getByRole("button", { name: copy.menu, exact: true }).click();
+  await page.locator("ion-popover").getByRole("button", { name: copy.profile, exact: true }).click();
+  await expect(page.getByRole("heading", { name: copy.profile, exact: true, level: 1 })).toBeVisible();
   const [response] = await Promise.all([
     page.waitForResponse(response => response.request().method() === "GET" &&
       new URL(response.url()).pathname === "/api/v1/me/vitals"),
-    openVitals(page, copy),
+    page.getByRole("region", { name: copy.plan, exact: true })
+      .getByText(copy.vitals, { exact: true }).click(),
   ]);
   expect(response.status()).toBe(200);
   expect(await response.request().headerValue("authorization")).toMatch(/^Bearer /);
+  // La tarjeta de Perfil también se llama Signos vitales, como encabezado h3.
+  await expect(page.getByRole("heading", { name: copy.vitals, exact: true, level: 1 })).toBeVisible();
   return page.getByRole("region", { name: copy.history, exact: true });
 }
 
@@ -483,7 +485,7 @@ test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" 
       page, context, baseURL, request,
     }) => {
       const dates = await seedTrendReadings(request);
-      await prepare(context, baseURL, { id: trendOwner, lang, consentAt: new Date().toISOString() });
+      await prepare(context, baseURL, { id: trendOwner, trendLanguage: lang });
       const chart = await openAccountHistory(page, copy);
       const cards = page.getByRole("region", { name: copy.metrics, exact: true });
       const rows = chart.locator(".wv-days > li");
@@ -516,7 +518,7 @@ test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" 
     });
 
     test(`${lang}: un titular sin lecturas no ve gráfica ni tendencia`, async ({ page, context, baseURL }) => {
-      await prepare(context, baseURL, { id: emptyTrendOwner, lang, consentAt: new Date().toISOString() });
+      await prepare(context, baseURL, { id: emptyTrendOwner, trendLanguage: lang });
       const chart = await openAccountHistory(page, copy);
       await expect(chart.getByText(copy.empty, { exact: true })).toBeVisible();
       await expect(chart.getByRole("img")).toHaveCount(0);
