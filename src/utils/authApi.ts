@@ -47,7 +47,7 @@ export class HttpStatusError extends Error {
  * del proxy de Vite (mismo origen → la cookie HttpOnly de refresh funciona
  * sin CORS). El application es el código de la app móvil: "app".
  */
-async function post(path: string, body?: unknown): Promise<Response> {
+async function post(path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   // Timeout defensivo (10 s): en WebView nativo una IP inalcanzable puede
   // dejar el fetch colgado para siempre y con él el splash de arranque.
   const res = await fetch(path, {
@@ -55,7 +55,7 @@ async function post(path: string, body?: unknown): Promise<Response> {
     headers: body ? { "Content-Type": "application/json" } : undefined,
     credentials: "include",
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(10000),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
   });
 
   if (!res.ok) {
@@ -73,8 +73,8 @@ async function post(path: string, body?: unknown): Promise<Response> {
   return res;
 }
 
-async function postJson<T>(path: string, body?: unknown): Promise<T> {
-  return (await post(path, body)).json() as Promise<T>;
+async function postJson<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  return (await post(path, body, signal)).json() as Promise<T>;
 }
 
 export async function requestPasswordReset(
@@ -112,7 +112,19 @@ export async function loginUser(
   password: string,
   rememberMe: boolean,
 ): Promise<LoginResult> {
-  const result = await postJson<LoginResult>(
+  const result = await authenticateEmail(email, password, rememberMe);
+  persistAccessToken(result.accessToken);
+  return result;
+}
+
+/** Permite completar una vinculación antes de establecer la sesión en la app. */
+export function authenticateEmail(
+  email: string,
+  password: string,
+  rememberMe: boolean,
+  signal?: AbortSignal,
+): Promise<LoginResult> {
+  return postJson<LoginResult>(
     `${getAuthBaseUrl()}/api/auth/login`,
     {
       email: email.trim(),
@@ -120,9 +132,8 @@ export async function loginUser(
       application: getApplicationCode(),
       rememberMe,
     },
+    signal,
   );
-  persistAccessToken(result.accessToken);
-  return result;
 }
 
 /**

@@ -222,7 +222,7 @@ interface AppState {
   connectWearable: (name: string) => void;
   disconnectWearable: () => void;
   completeStep: (id: ProgramTaskId, pts: number) => void;
-  logout: () => void;
+  logout: () => void | Promise<void>;
   // ── Citas/telemedicina reales (modo sesión) ──
   /** Modo real: hay sesión JWT (los datos de citas vienen del backend). */
   realMode: boolean;
@@ -1667,8 +1667,9 @@ export function AppProvider({
         setChat([createWelcomeMessage(defaultUser.nombre, lang)]);
         // logoutUser borra el token antes de esperar la red. Las caches se
         // limpian de inmediato aunque el servidor de logout no responda.
-        void logoutUser();
+        const logoutRequest = logoutUser();
         onResetSessionCache?.();
+        return logoutRequest;
       },
       realMode,
       upcomingAppointments: builtReal?.upcoming ?? null,

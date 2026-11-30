@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import { IonButton, IonSpinner } from "@ionic/react";
-import { LanguageToggle } from "../components/LanguageToggle";
 import { Screen, Scroll } from "../components/Screen";
 import { useApp } from "../context/AppContext";
+import { PaidJourneyMasthead } from "../features/wellness/components/PaidJourneyMasthead";
 import { ObjectiveWizard } from "../features/wellness/components/objective";
 import { EMPTY_OBJECTIVE_DRAFT } from "../features/wellness/domain";
 import type { ObjectiveDraft } from "../features/wellness/domain";
@@ -17,7 +17,6 @@ import {
 } from "../features/wellness/generation/wellness-journey-api";
 import { useI18n } from "../i18n/I18nContext";
 import { ApiError } from "../utils/apiClient";
-import { BRAND_NAME } from "../utils/brand";
 import "../features/wellness/wellness.css";
 import "../features/wellness/paid-journey.css";
 import "../features/wellness/paid-journey-setup.css";
@@ -44,9 +43,10 @@ export function WellnessJourneyPage({ userId, children }: {
     retry: false,
     refetchInterval: (query) => isPreparing(query.state.data?.status) ? 1000 : false,
   });
-  const [draft, setDraft] = useState<ObjectiveDraft>(() => ({
-    ...EMPTY_OBJECTIVE_DRAFT, name: user.nombre, email: user.email,
-  }));
+  const [edits, setEdits] = useState<Partial<ObjectiveDraft>>({});
+  // El perfil puede llegar después del vínculo. Conserva las respuestas
+  // explícitas del usuario, incluso si decide borrar un valor precargado.
+  const draft = { ...EMPTY_OBJECTIVE_DRAFT, name: user.nombre, email: user.email, ...edits };
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<"submit" | "retry" | null>(null);
   const locked = useRef(false);
@@ -56,7 +56,7 @@ export function WellnessJourneyPage({ userId, children }: {
   const changeDraft = (patch: Partial<ObjectiveDraft>) => {
     submissionId.current = null;
     setActionError(null);
-    setDraft((previous) => ({ ...previous, ...patch }));
+    setEdits((previous) => ({ ...previous, ...patch }));
   };
 
   async function updateGeneration(action: "submit" | "retry") {
@@ -92,13 +92,7 @@ export function WellnessJourneyPage({ userId, children }: {
     return (
       <Screen className="journey-page journey-setup" hideNav>
         <Scroll className="journey-scroll" noNav>
-          <header className="journey-masthead">
-            <div className="journey-brand">
-              <img src={`${import.meta.env.BASE_URL}LogoIndividual.png`} alt="" width={25} height={25} />
-              <div><strong>{BRAND_NAME}</strong><small>{t("Flujo de prueba")}</small></div>
-            </div>
-            <LanguageToggle />
-          </header>
+          <PaidJourneyMasthead subtitle={t("Flujo de prueba")} />
           <div className="onb-stack">
             <ObjectiveWizard
               presentation="paid"
@@ -134,10 +128,10 @@ export function WellnessJourneyPage({ userId, children }: {
         {generation.isError && (
           <div className="journey-status" data-status="failed">
             <p role="alert">
-              {t(generation.error instanceof ApiError &&
-                (generation.error.code === "journey_unavailable" || generation.error.code === "consent_required")
-                ? "Confirma tu membresía y acepta la versión vigente de los documentos para continuar."
-                : "No pudimos consultar tu plan. Intenta de nuevo.")}
+              {generation.error instanceof ApiError &&
+                ["journey_unavailable", "consent_required", "membership_inactive"].includes(generation.error.code ?? "")
+                ? t("Confirma tu membresía y acepta la versión vigente de los documentos para continuar.")
+                : t("No pudimos consultar tu plan. Intenta de nuevo.")}
             </p>
             <IonButton fill="outline" disabled={generation.isFetching} onClick={() => void generation.refetch()}>{t("Reintentar conexión")}</IonButton>
             <IonButton fill="clear" onClick={logout}>{t("Cerrar sesión")}</IonButton>
