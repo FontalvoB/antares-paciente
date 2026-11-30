@@ -6,7 +6,9 @@ import {
   MotionConfig,
   useReducedMotion,
 } from "framer-motion";
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Provider as GraphqlProvider } from "urql";
+import { createCommunityClient } from "./graphql/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./utils/queryClient";
 import { registerForPush } from "./utils/pushNotifications";
@@ -55,6 +57,8 @@ import { WellnessReminderHost } from "./features/wellness/notifications/Wellness
 import { WellnessVitals } from "./features/wellness/vitals/WellnessVitals";
 import { checkinOwner, syncMotorCheckins } from "./features/wellness/checkin/checkin-store";
 import { ProfilePage } from "./pages/ProfilePage";
+import { CommunityPage } from "./pages/CommunityPage";
+import { MedicationsPage } from "./pages/MedicationsPage";
 import { BrandWordmark } from "./components/BrandWordmark";
 
 setupIonicReact({ mode: "ios" });
@@ -144,6 +148,13 @@ function Router() {
         break;
       case "prof":
         content = <ProfilePage />;
+        break;
+      // KAN-135: Comunidad y Medicamentos, independientes del programa retirado.
+      case "com":
+        content = <CommunityPage />;
+        break;
+      case "medications":
+        content = <MedicationsPage />;
         break;
       // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
       default:
@@ -243,11 +254,15 @@ function Shell() {
   );
 }
 
-function resetSessionCache() {
-  queryClient.clear();
-}
-
 export default function App() {
+  // KAN-135: Comunidad vuelve al mapa y necesita su cliente urql. Se recrea en
+  // cada transición de sesión para no servir cache ni WS de la cuenta anterior.
+  const [communityClient, setCommunityClient] = useState(createCommunityClient);
+  const resetSessionCache = useCallback(() => {
+    queryClient.clear();
+    setCommunityClient(createCommunityClient());
+  }, []);
+
   if (
     __DEV_TOOLS__ &&
     new URLSearchParams(window.location.search).has("consent-test")
@@ -268,23 +283,25 @@ export default function App() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <LanguageQuerySync />
-        <IonApp>
-          <LegalConsentProvider>
-            <AiDisclosureProvider>
-              <AppProvider onResetSessionCache={resetSessionCache}>
-                <WearableProvider>
-                  <MotionConfig reducedMotion="user">
-                    <Shell />
-                  </MotionConfig>
-                </WearableProvider>
-              </AppProvider>
-            </AiDisclosureProvider>
-          </LegalConsentProvider>
-        </IonApp>
-      </I18nProvider>
-    </QueryClientProvider>
+    <GraphqlProvider value={communityClient}>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider>
+          <LanguageQuerySync />
+          <IonApp>
+            <LegalConsentProvider>
+              <AiDisclosureProvider>
+                <AppProvider onResetSessionCache={resetSessionCache}>
+                  <WearableProvider>
+                    <MotionConfig reducedMotion="user">
+                      <Shell />
+                    </MotionConfig>
+                  </WearableProvider>
+                </AppProvider>
+              </AiDisclosureProvider>
+            </LegalConsentProvider>
+          </IonApp>
+        </I18nProvider>
+      </QueryClientProvider>
+    </GraphqlProvider>
   );
 }

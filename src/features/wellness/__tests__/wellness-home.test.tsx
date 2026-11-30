@@ -229,6 +229,28 @@ describe("WellnessHome (KAN-142)", () => {
   });
 });
 
+describe("Accesos a Comunidad y Medicamentos (KAN-135)", () => {
+  it("Inicio no tiene acceso directo a Medicamentos", () => {
+    seedPlan(0);
+    render(<WellnessHome />);
+    const grid = document.querySelector(".wh-quick-grid") as HTMLElement;
+    expect(within(grid).queryByLabelText("Medicamentos")).toBeNull();
+    expect(screen.queryByText("Tomas, inventario y control")).toBeNull();
+  });
+
+  it("el menú Más opciones abre Comunidad y Medicamentos", () => {
+    seedPlan(0);
+    render(<WellnessHome />);
+    fireEvent.click(screen.getByLabelText("Más opciones"));
+    const menu = screen.getByRole("dialog");
+    fireEvent.click(within(menu).getByText("Control de medicamentos"));
+    expect(state.navigate).toHaveBeenLastCalledWith("medications");
+    fireEvent.click(screen.getByLabelText("Más opciones"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Comunidad"));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
+  });
+});
+
 describe("Resumen del plan", () => {
   it("conserva los destinos de protocolo, nutrición, actividad y evaluación", () => {
     seedPlan(0);
@@ -244,11 +266,14 @@ describe("Resumen del plan", () => {
     fireEvent.click(screen.getByLabelText("Volver a Inicio"));
     expect(state.navigate).toHaveBeenLastCalledWith("home");
   });
-  it("muestra los módulos pendientes sin navegar a rutas retiradas", () => {
+  it("abre Medicamentos y Comunidad como módulos habilitados (KAN-135)", () => {
     seedPlan(0);
     render(<WellnessPlan />);
     fireEvent.click(screen.getByText("Medicamentos"));
-    expect(screen.getByText("Próximamente")).toBeTruthy();
-    expect(state.navigate).not.toHaveBeenCalled();
+    expect(state.navigate).toHaveBeenLastCalledWith("medications");
+    fireEvent.click(screen.getByText("Comunidad"));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
+    // Sin "Reto del día": la copia de Comunidad ya no promete retos.
+    expect(screen.queryByText(/Retos/)).toBeNull();
   });
 });

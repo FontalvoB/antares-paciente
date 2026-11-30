@@ -32,17 +32,21 @@ vi.mock("../../utils/appointmentsApi", () => ({
 const retiredRoutes = [
   "chat", "hc", "book", "edu", "infinito", "program-podcast", "room",
   "avatar", "body", "medical-sources", "nut", "bt", "health-accessory",
-  "medications", "com", "prog", "program-nut", "program-vitals",
+  "prog", "program-nut", "program-vitals",
   "program-ejercicio", "program-nutraceutico", "program-emocional",
   "program-racha", "marketplace",
 ] as const;
 
 function Harness() {
-  const { screen: current, navigate, openBookingWizard } = useApp();
+  const { screen: current, navigate, openBookingWizard, moduleReturnTo } = useApp();
   return (
     <div>
       <span data-testid="screen">{current}</span>
+      <span data-testid="return">{moduleReturnTo}</span>
       <button type="button" onClick={() => navigate("prof")}>Perfil</button>
+      <button type="button" onClick={() => navigate("wellness-plan")}>Plan</button>
+      <button type="button" onClick={() => navigate("com")}>Comunidad</button>
+      <button type="button" onClick={() => navigate("medications")}>Medicamentos</button>
       <button type="button" onClick={openBookingWizard}>Citas desde CTA</button>
       {retiredRoutes.map((target) => (
         <button key={target} type="button" onClick={() => navigate(target as NavigationTarget)}>
@@ -74,5 +78,27 @@ describe("AppContext - rutas retiradas del mapa v5.1", () => {
       fireEvent.click(screen.getByRole("button", { name: target }));
       expect(screen.getByTestId("screen").textContent).toBe("home");
     }
+  });
+
+  it("habilita Comunidad y Medicamentos y recuerda la pantalla de origen (KAN-135)", async () => {
+    render(
+      <I18nProvider>
+        <AppProvider>
+          <Harness />
+        </AppProvider>
+      </I18nProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId("screen")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Perfil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Comunidad" }));
+    expect(screen.getByTestId("screen").textContent).toBe("com");
+    expect(screen.getByTestId("return").textContent).toBe("prof");
+    // Saltar entre módulos no pisa el origen real.
+    fireEvent.click(screen.getByRole("button", { name: "Medicamentos" }));
+    expect(screen.getByTestId("screen").textContent).toBe("medications");
+    expect(screen.getByTestId("return").textContent).toBe("prof");
+    fireEvent.click(screen.getByRole("button", { name: "Plan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Medicamentos" }));
+    expect(screen.getByTestId("return").textContent).toBe("wellness-plan");
   });
 });

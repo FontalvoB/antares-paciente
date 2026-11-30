@@ -1,0 +1,9 @@
+# Subflujo: desde Inicio abre Perfil con la barra inferior.
+appId: com.coppadresd.app
+---
+- tapOn:
+    text: "Perfil"
+    index: 0
+- extendedWaitUntil:
+    visible: "Mi plan"
+    timeout: 15000

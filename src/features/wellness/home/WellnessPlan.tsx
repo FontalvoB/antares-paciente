@@ -7,14 +7,13 @@ import { IonButton, IonIcon, IonProgressBar } from "@ionic/react";
 import { arrowForward, barbellOutline, barChartOutline, checkmark, chevronForward, flagOutline, leafOutline, medicalOutline, moonOutline, peopleOutline, restaurantOutline, trophyOutline } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
-import { WellnessFrame, WellnessPreview } from "./WellnessFrame";
+import { WellnessFrame } from "./WellnessFrame";
 import { VitaEntry } from "../vita";
 
 export function WellnessPlan() {
   const { user, navigate, openTests, openPanic } = useApp();
   const { t } = useI18n();
   const data = useWellnessOverview(user.nombre);
-  const [preview, setPreview] = useState("");
   const motor = useMotorDay();
   const account = motorPlanUserId();
   const day = motor.kind === "ready" ? motor.day.today : motor.kind === "legacy" ? data.day : null;
@@ -28,8 +27,8 @@ export function WellnessPlan() {
   ];
   const modules = [
     { title: "Nutrición", copy: "Planes, menús y seguimiento con IA.", icon: leafOutline, action: () => navigate("wellness-diet") },
-    { title: "Medicamentos", copy: "Recordatorios, control y adherencia.", icon: medicalOutline, action: () => setPreview("Medicamentos") },
-    { title: "Comunidad", copy: "Retos, soporte y avanza juntos.", icon: peopleOutline, action: () => setPreview("Comunidad") },
+    { title: "Medicamentos", copy: "Recordatorios, control y adherencia.", icon: medicalOutline, action: () => navigate("medications") },
+    { title: "Comunidad", copy: "Publicaciones, amigos y apoyo.", icon: peopleOutline, action: () => navigate("com") },
     { title: "SOS", copy: "Atención y orientación inmediata 24/7.", icon: medicalOutline, action: openPanic },
   ];
   return <WellnessFrame back>
@@ -49,7 +48,6 @@ export function WellnessPlan() {
       <span className="wh-plan-progress-copy"><strong>{t("Tu Progreso")}</strong><span>{day === null ? t("Día del plan no disponible") : `${t("{day} de {total} días", { day: String(day), total: String(data.totalDays) })} · ${t("{percent}% del objetivo", { percent: String(progress) })}`}</span>{day !== null && <IonProgressBar value={day / data.totalDays} aria-label={t("Progreso del plan")} />}</span><IonIcon icon={chevronForward} />
     </IonButton>
     <section className="wh-modules" aria-label={t("Accesos rápidos")}>{modules.map(module => <IonButton fill="clear" className={`wh-module${module.title === "SOS" ? " wh-module-sos" : ""}`} key={module.title} onClick={module.action}><span className="wh-module-copy"><IonIcon icon={module.icon} /><strong>{t(module.title)}</strong><span>{t(module.copy)}</span></span><span className="wh-module-art" aria-hidden="true"><WellnessModuleArt kind={module.title} /></span></IonButton>)}</section>
-    <WellnessPreview title={preview} open={!!preview} onClose={() => setPreview("")} />
     {/* KAN-167: panel único de Vita, abierto por el orbe y el compositor de WellnessFrame. */}
     <VitaEntry module="plan" docked={false} />
   </WellnessFrame>;

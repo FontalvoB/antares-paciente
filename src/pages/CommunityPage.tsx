@@ -32,6 +32,7 @@ import {
 } from "ionicons/icons";
 import { Screen, Scroll } from "../components/Screen";
 import { useApp } from "../context/AppContext";
+import { useWellnessOverview } from "../features/wellness/home/useWellnessOverview";
 import { takeCommunityShareDraftContent, type CommunityShareDraft } from "../utils/communityShareDraft";
 import { useI18n } from "../i18n/I18nContext";
 import {
@@ -281,8 +282,14 @@ function BrandIcon({ path, size = 20 }: { path: string; size?: number }) {
 }
 
 export function CommunityPage() {
-  const { showToast, pointsTotal, user } = useApp();
+  const { showToast, user } = useApp();
   const { t, lang } = useI18n();
+  // KAN-135: los puntos del perfil son el mismo balance que Inicio/protocolo
+  // (recompensas del servidor o historial local), nunca el contador del
+  // programa retirado. Con cuenta y sin snapshot todavía → "—", no un 0 falso.
+  const wellness = useWellnessOverview(user.nombre);
+  const pointsTotal =
+    wellness.rewards.account && !wellness.rewards.snapshot ? null : wellness.points;
   const {
     me,
     blockedProfileIds,

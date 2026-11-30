@@ -1,0 +1,101 @@
+# KAN-135 · Medicamentos: sin acceso directo en Inicio; entrada desde el menú
+# "Más opciones", Tu Plan y Perfil; "Volver" regresa al origen; pestañas
+# Hoy / Inventario / Historial y captura por foto.
+appId: com.coppadresd.app
+name: "KAN-135 Medicamentos (ES)"
+tags:
+  - kan-135
+  - medicamentos
+  - android
+---
+- launchApp:
+    stopApp: true
+    permissions:
+      camera: allow
+- runFlow: subflows/login.yaml
+
+# 1) Inicio no ofrece acceso directo; se entra por el menú "Más opciones".
+- assertNotVisible: "Tomas, inventario y control"
+- tapOn: "Más opciones"
+- tapOn: "Control de medicamentos"
+- extendedWaitUntil:
+    visible: "Mi medicación"
+    timeout: 20000
+- tapOn: "Volver"
+- extendedWaitUntil:
+    visible: "Accesos rápidos"
+    timeout: 15000
+
+# 2) Desde Tu Plan, "Volver" regresa a Tu Plan (también tras cambiar de pestaña).
+- tapOn: "Ver todos"
+- extendedWaitUntil:
+    visible: "Tu Plan de Bienestar"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Recordatorios, control y adherencia."
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Recordatorios, control y adherencia."
+- extendedWaitUntil:
+    visible: "Mi medicación"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Inventario"
+    commands:
+      - tapOn: "Inventario"
+- tapOn: "Volver"
+- extendedWaitUntil:
+    visible: "Tu Plan de Bienestar"
+    timeout: 15000
+- tapOn: "Volver a Inicio"
+
+# 3) Entrada desde Perfil › Mi plan.
+- runFlow: subflows/abrir-perfil.yaml
+- scrollUntilVisible:
+    element: "Captura por foto, inventario y tomas"
+    direction: DOWN
+    timeout: 15000
+- takeScreenshot: "screenshots/medicamentos-01-perfil-entrada"
+- tapOn: "Captura por foto, inventario y tomas"
+- extendedWaitUntil:
+    visible: "Mi medicación"
+    timeout: 20000
+
+# Si el servidor no habilita el módulo para la cuenta, se documenta el estado.
+- runFlow:
+    when:
+      visible: "Control de medicamentos no disponible"
+    commands:
+      - takeScreenshot: "screenshots/medicamentos-00-no-disponible"
+
+# Módulo habilitado: pestañas y captura por foto.
+- runFlow:
+    when:
+      visible: "Inventario"
+    commands:
+      - takeScreenshot: "screenshots/medicamentos-02-hoy"
+      - tapOn: "Inventario"
+      - waitForAnimationToEnd
+      - takeScreenshot: "screenshots/medicamentos-03-inventario"
+      - tapOn: "Historial"
+      - waitForAnimationToEnd
+      - takeScreenshot: "screenshots/medicamentos-04-historial"
+      - tapOn: "Hoy"
+      - runFlow:
+          when:
+            visible: "Añadir medicamento"
+          commands:
+            - tapOn:
+                text: "Añadir medicamento"
+                index: 0
+            - waitForAnimationToEnd
+            # El botón de foto solo aparece si el puente nativo MedicationLabel
+            # está disponible en el dispositivo.
+            - runFlow:
+                when:
+                  visible: "Tomar foto del empaque"
+                commands:
+                  - takeScreenshot: "screenshots/medicamentos-05-captura-foto"
+            - takeScreenshot: "screenshots/medicamentos-06-formulario"
+            - tapOn: "Cancelar"

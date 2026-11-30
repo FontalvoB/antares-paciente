@@ -55,6 +55,8 @@ export function WellnessFrame({ children, inbox, back = false, homeComposer }: {
         <IonItem button onClick={() => navigate("protocol")}>{t("Protocolo de hoy")}</IonItem>
         <IonItem button onClick={() => navigate("wellness-checkin")}>{t("Cerrar el día")}</IonItem>
         <IonItem button onClick={openTests}>{t("Continuar cuestionarios")}</IonItem>
+        <IonItem button onClick={() => navigate("com")}>{t("Comunidad")}</IonItem>
+        <IonItem button onClick={() => navigate("medications")}>{t("Control de medicamentos")}</IonItem>
         <IonItem button onClick={() => navigate("prof")}>{t("Perfil")}</IonItem>
         <IonItem button onClick={() => navigate("wellness-notifications")}>{t("Notificaciones")}</IonItem>
         <IonItem button onClick={openPanic}>{t("SOS")}</IonItem>

@@ -141,6 +141,11 @@ interface AppState {
   pointsToday: number;
   pointsTotal: number;
   vitalsReturnTo: "protocol" | "prof";
+  /**
+   * Pantalla desde la que se abrió Comunidad o Medicamentos (KAN-135). Ambos
+   * módulos se entran desde menú/perfil/plan y vuelven a su origen.
+   */
+  moduleReturnTo: Screen;
   navigate: (
     s: NavigationTarget,
     sourceSection?: MedicalSourceSectionId,
@@ -362,6 +367,7 @@ export function AppProvider({
   const [vitalsReturnTo, setVitalsReturnTo] = useState<"protocol" | "prof">(
     "protocol",
   );
+  const [moduleReturnTo, setModuleReturnTo] = useState<Screen>("home");
   const [toast, setToast] = useState<ToastState | null>(null);
   const showToast = useCallback((message: string, kind: ToastKind = "ok") => {
     setToast({ id: Date.now(), message, kind });
@@ -1393,12 +1399,21 @@ export function AppProvider({
       pointsToday,
       pointsTotal,
       vitalsReturnTo,
+      moduleReturnTo,
       dismissVitaWelcome: () => setVitaWelcomePending(false),
       navigate: (target) => {
         switch (target) {
           case "wellness-vitals":
             if (screen !== target)
               setVitalsReturnTo(screen === "prof" ? "prof" : "protocol");
+            setScreen(target);
+            return;
+          // KAN-135: Comunidad y Medicamentos vuelven al mapa v5.1 como
+          // módulos independientes del programa retirado.
+          case "com":
+          case "medications":
+            if (screen !== "com" && screen !== "medications")
+              setModuleReturnTo(screen);
             setScreen(target);
             return;
           case "home":
@@ -1681,6 +1696,7 @@ export function AppProvider({
       screen,
       toast,
       vitalsReturnTo,
+      moduleReturnTo,
       showToast,
       panicOpen,
       panicEntry,

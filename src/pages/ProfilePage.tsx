@@ -20,6 +20,8 @@ import {
   languageOutline,
   leafOutline,
   logOutOutline,
+  medicalOutline,
+  peopleOutline,
   trashOutline,
   chevronForward,
   optionsOutline,
@@ -518,6 +520,22 @@ export function ProfilePage() {
                       sub: "Registra y consulta tus mediciones",
                       tone: "sky",
                       action: () => navigate("wellness-vitals"),
+                    },
+                    // KAN-135: módulos independientes del plan; su única
+                    // entrada fija está aquí y en el menú, no en Inicio.
+                    {
+                      icon: peopleOutline,
+                      title: "Comunidad",
+                      sub: "Publicaciones, perfil y amigos",
+                      tone: "lilac",
+                      action: () => navigate("com"),
+                    },
+                    {
+                      icon: medicalOutline,
+                      title: "Control de medicamentos",
+                      sub: "Captura por foto, inventario y tomas",
+                      tone: "mint",
+                      action: () => navigate("medications"),
                     },
                   ].map((item) => (
                     <IonItem

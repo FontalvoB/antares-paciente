@@ -32294,6 +32294,10 @@ body.community-dark :is(.com-scope-btn.on,.cpm-type.on) { background: #214c3e; c
 .com-app-return img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; }
 body.community-dark .com-app-return img { background: #eef8f4; }
 .com-app-return:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+/* KAN-135: el retorno es IonButton; el host conserva el diseño y la parte interna no añade relleno. */
+ion-button.com-app-return { --background: transparent; --background-hover: transparent; --background-activated: var(--g1); --color: var(--tx); --padding-start: 0; --padding-end: 0; --padding-top: 0; --padding-bottom: 0; --border-radius: inherit; --box-shadow: none; margin: 0; text-transform: none; letter-spacing: normal; }
+ion-button.com-app-return::part(native) { gap: 1px; }
+ion-button.com-app-return.ion-focused { outline: 2px solid var(--teal); outline-offset: 3px; }
 .community-screen:has(.compf-edit-screen) .com-app-return { display: none; }
 
 .com-app-exit-top { padding: 8px 14px 0; }
@@ -33697,6 +33701,9 @@ ion-card.nutrition-recommendations { margin: 20px 0; border: 1px solid var(--bd)
 .medications-page { background: var(--wellness-bg-start); }
 .medications-header { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); color: var(--wellness-navy); background: var(--wellness-surface); border-bottom: 1px solid var(--wellness-border); }
 .medications-heading-row { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+.medications-back { --color: var(--tx); --padding-start: 0; --padding-end: 0; --border-radius: 50%; width: 44px; height: 44px; min-height: 44px; flex: 0 0 44px; margin: 0 -6px 0 -8px; }
+@media (max-width: 440px) { .medications-header:has(.medications-back) .medications-heading-icon { display: none; } }
+@media (max-width: 360px) { .medications-header:has(.medications-back) { gap: 6px; } .medications-header:has(.medications-back) .medications-heading-row { gap: 4px; } .medications-header:has(.medications-back) .medications-heading-row h1 { font-size: 16px; overflow-wrap: normal; } }
 .medications-heading-row h1 { min-width: 0; margin: 0; font-size: 19px; font-weight: 750; line-height: 1.25; letter-spacing: -.5px; overflow-wrap: anywhere; }
 .medications-heading-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; color: var(--brand-green); background: var(--wellness-success-bg); }
 .medications-heading-icon ion-icon { font-size: 22px; }
