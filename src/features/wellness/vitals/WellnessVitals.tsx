@@ -22,6 +22,7 @@ import type { VitalDay, VitalMetric, VitalReading, Vitals, VitalSource, VitalVal
 import { calendarDays, VITAL_WINDOWS, vitalHistory, vitalSeries } from "./vitals-trend";
 import type { VitalWindow } from "./vitals-trend";
 import "../protocol/wellness-protocol.css";
+import "../wellness-plan-surface.css";
 import "./wellness-vitals.css";
 import { VitaEntry } from "../vita";
 import { captureVital, fetchVitals, importLocalVitals, putVital, vitalsApiEnabled } from "./vitals-api";
