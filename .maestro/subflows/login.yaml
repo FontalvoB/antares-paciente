@@ -1,0 +1,19 @@
+# Subflujo: inicia sesión SOLO si la app está en la pantalla de acceso.
+# Las credenciales llegan por variables de entorno (-e); nunca en el repo.
+appId: com.coppadresd.app
+---
+- runFlow:
+    when:
+      visible: "Ingresar"
+    commands:
+      - tapOn: "nombre@example.com"
+      - inputText: ${MAESTRO_EMAIL}
+      - hideKeyboard
+      - tapOn: "Tu contraseña actual"
+      - inputText: ${MAESTRO_PASSWORD}
+      - hideKeyboard
+      - tapOn: "Ingresar"
+# Inicio (WellnessHome) confirma que la sesión entró al flujo `app`.
+- extendedWaitUntil:
+    visible: "Accesos rápidos"
+    timeout: 45000

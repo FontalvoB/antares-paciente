@@ -1,0 +1,6 @@
+# Configuración del workspace Maestro (KAN-135). `maestro test .maestro` ejecuta
+# solo los flujos raíz; los subflujos se invocan con runFlow.
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: false
