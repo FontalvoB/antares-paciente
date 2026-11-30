@@ -137,3 +137,34 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- Lenguaje de Tu Plan (WellnessPlan) ---- */
+.wl-diet-scroll .wl-diet-notice {
+  margin: 4px 0 0;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: var(--wm-tile);
+  color: var(--wm-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.wl-diet-scroll .wl-diet-body h2 { color: var(--wm-ink); font-weight: 700; letter-spacing: -.02em; }
+.wl-diet-scroll .wl-diet-body h2 ion-icon { color: var(--wm-stage-ink); vertical-align: -2px; }
+.wl-diet-scroll .wl-diet-body p { color: var(--wm-muted); }
+.wl-diet-scroll .wl-diet-water.wp-card ion-button[fill="outline"]:not(.wl-diet-back) {
+  --background: var(--wm-cta);
+  --border-width: 0;
+  --color: var(--wm-cta-ink);
+  --box-shadow: 0 4px 12px #4f63c433;
+  margin-top: 6px;
+  font-weight: 700;
+}
+.wl-diet-scroll .wl-diet-summary .wl-diet-energy { color: var(--wm-accent); letter-spacing: -.02em; }
+.wl-diet-scroll .wl-diet-log { border-top-color: var(--wm-line); }
+.wl-diet-scroll .wl-diet-log strong { color: var(--wm-ink); }
+.wl-diet-scroll .wl-chip { border-color: var(--wm-line); color: var(--wm-ink); }
+.wl-diet-scroll .wl-chip.is-selected { border-color: var(--wm-ring); background: var(--wm-pill-bg); color: var(--wm-pill-ink); }
+.wl-diet-scroll .wl-diet-ingredients li { padding: 6px 10px; border-radius: 12px; background: var(--wm-tile); color: var(--wm-ink); }
+.wl-diet-scroll .wl-diet-body ion-chip { --background: var(--wm-pill-bg); --color: var(--wm-pill-ink); border-color: var(--wm-pill-line); }
+.wl-diet-scroll .wl-diet-body ion-button::part(native):focus-visible { outline-color: var(--wm-accent); }
+.wl-diet-modal .wl-diet-dialog ion-button:not([fill]) { --border-radius: 999px; --background: var(--wm-cta); --color: var(--wm-cta-ink); }
