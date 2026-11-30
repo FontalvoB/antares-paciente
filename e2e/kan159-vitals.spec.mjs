@@ -360,6 +360,59 @@ test("importa un registro histórico del dispositivo con la fuente y la hora int
   await expect(row).toHaveCount(1);
 });
 
+test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => {
+  test.use({ timezoneId: "Pacific/Honolulu" });
+
+  test("muestra la lectura en el día del perfil aunque el dispositivo siga en el día anterior", async ({
+    page, context, baseURL,
+  }) => {
+    test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+    await prepare(context, baseURL);
+    const at = "2026-11-27T06:00:00.000Z";
+    await page.clock.setFixedTime(new Date(at)); // 01:00 Bogotá, 20:00 del día anterior en Honolulu.
+    await openVitals(page);
+    const note = "Fecha del perfil " + randomUUID();
+    await page.locator('ion-input[name="vital-note"] input').fill(note);
+    const saved = page.waitForResponse(response =>
+      new URL(response.url()).pathname.endsWith("/me/vitals") && response.request().method() === "PUT");
+    await enter(page, "79");
+    expect((await saved).status()).toBe(204);
+    const row = history(page).locator(".wv-reading").filter({ hasText: note });
+    await expect(row).toContainText("79 lpm");
+    await expect(row.locator("time")).toHaveAttribute("datetime", at);
+    await expect(row.locator("time")).toContainText("27/11/2026");
+  });
+});
+
+test("conserva la gráfica de lecturas de cuenta sin inferir tendencias clínicas", {
+  tag: "@acceptance",
+}, async ({ page, context, baseURL }) => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
+  await prepare(context, baseURL);
+  const readings = [4, 3, 2].map((daysAgo, index) => {
+    const timestamp = new Date(Date.now() - daysAgo * 86400000);
+    timestamp.setUTCHours(12, 0, 0, 0);
+    return { measuredAt: timestamp.toISOString(), value: 96 + index };
+  });
+  await page.addInitScript(({ key, readings }) => {
+    if (sessionStorage.getItem("qa.seeded")) return;
+    const oxygen = Object.fromEntries(readings.map(({ measuredAt, value }) => {
+      const date = measuredAt.slice(0, 10);
+      return [date, { date, measuredAt, value, source: "manual", timezoneOffset: 300, previous: [] }];
+    }));
+    localStorage.setItem(key, JSON.stringify({ oxygen }));
+    sessionStorage.setItem("qa.seeded", "true");
+  }, { key: "wellness.vitals.v1." + owner, readings });
+  await openVitals(page);
+  await metric(page, "Saturación de oxígeno").click();
+  const chart = history(page);
+  for (const { measuredAt } of readings)
+    await expect(chart.locator(`time[datetime="${measuredAt}"]`)).toBeVisible();
+  await expect(chart.getByRole("img")).toBeVisible();
+  await expect(chart.getByText("Tendencia no disponible.", { exact: true })).toBeVisible();
+  await expect(chart.getByText(/Tendencia:|Mejorando|Empeorando|Manteniéndose/)).toHaveCount(0);
+});
+
 test("guarda los ocho tipos en la API real y conserva los metadatos de captura", {
   tag: "@contract",
 }, async ({ page, context, baseURL }) => {

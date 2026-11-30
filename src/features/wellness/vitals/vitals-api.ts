@@ -48,8 +48,8 @@ export function putVital(owner: string, capture: VitalCapture, signal?: AbortSig
   return apiFetch<void>(endpoint, { method: "PUT", body: capture, expectedUserId: owner, signal });
 }
 
-export async function fetchVitals(owner: string, signal?: AbortSignal): Promise<Vitals> {
-  const days = await apiGet<ServerDay[]>(endpoint, { expectedUserId: owner, signal });
+export async function fetchVitals(owner: string, signal?: AbortSignal): Promise<{ vitals: Vitals; today: string }> {
+  const { today, days } = await apiGet<{ today: string; days: ServerDay[] }>(endpoint, { expectedUserId: owner, signal });
   const vitals: Vitals = {};
   const reading = (metric: VitalMetric, row: ServerReading): VitalReading => ({
     value: metric === "bloodPressure" && row.diastolic !== null
@@ -67,7 +67,7 @@ export async function fetchVitals(owner: string, signal?: AbortSignal): Promise<
       previous: day.previous.map(item => reading(day.metric, item)),
     };
   }
-  return vitals;
+  return { vitals, today };
 }
 
 /** ID determinista limitado a un registro de la misma cuenta, incluso tras un reintento. */

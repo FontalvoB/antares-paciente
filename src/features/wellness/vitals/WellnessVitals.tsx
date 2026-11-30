@@ -68,7 +68,9 @@ export function WellnessVitals() {
 
 function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   const { t, lang } = useI18n();
-  const [ledger, setLedger] = useState(() => server ? { vitals: {} as Vitals, error: false } : readLedger(owner));
+  const [ledger, setLedger] = useState<{ vitals: Vitals; error: boolean; today?: string }>(
+    () => server ? { vitals: {}, error: false } : readLedger(owner),
+  );
   const [loading, setLoading] = useState(server);
   const [reload, setReload] = useState(0);
   const [migrationError, setMigrationError] = useState(false);
@@ -106,8 +108,8 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
           if (abort.signal.aborted) return;
           setMigrationError(true);
         }
-        const vitals = await fetchVitals(owner, abort.signal);
-        if (!abort.signal.aborted) setLedger({ vitals, error: false });
+        const history = await fetchVitals(owner, abort.signal);
+        if (!abort.signal.aborted) setLedger({ ...history, error: false });
       } catch {
         if (!abort.signal.aborted) setLedger(old => ({ ...old, error: true }));
       } finally {
@@ -147,7 +149,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   const showUnit = (unit: string) => unit === "pasos" ? t("pasos") : unit === "lpm" ? t("lpm") : unit;
   const unit = showUnit(displayUnit(metric, prefs));
   const meta = VITAL_METRICS[metric];
-  const history = vitalHistory(ledger.vitals, metric, windowDays, now);
+  const history = vitalHistory(ledger.vitals, metric, windowDays, ledger.today ?? now);
   const pressure = metric === "bloodPressure";
   const value = parseNumberInput(raw.trim());
   const second = parseNumberInput(secondRaw.trim());

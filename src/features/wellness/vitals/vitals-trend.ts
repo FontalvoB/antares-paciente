@@ -4,8 +4,8 @@ import type { VitalDay, VitalMetric, Vitals, VitalValue } from "./vitals-store";
 export const VITAL_WINDOWS = [7, 30, 90] as const;
 export type VitalWindow = typeof VITAL_WINDOWS[number];
 
-export function vitalHistory(vitals: Vitals, metric: VitalMetric, days: VitalWindow, now = new Date()): VitalDay[] {
-  const today = toLocalISODate(now);
+export function vitalHistory(vitals: Vitals, metric: VitalMetric, days: VitalWindow, day: Date | string = new Date()): VitalDay[] {
+  const today = typeof day === "string" ? day : toLocalISODate(day);
   const start = addDaysToISO(today, 1 - days);
   return Object.values(vitals[metric] ?? {})
     .filter(({ date }) => date >= start && date <= today)

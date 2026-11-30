@@ -4,6 +4,9 @@ La app guarda las capturas de una cuenta conectada en la API. El modo demo
 sigue siendo local. Una cuenta conectada recupera su historial, importa el
 registro previo del dispositivo de forma idempotente y solo retira la copia
 local después de confirmarla. La preferencia de unidad no escribe mediciones.
+Publicar primero la migración y la API, luego la app. El build acepta
+`VITE_WELLNESS_VITALS_API_ENABLED=false` si se necesita conservar el flujo
+local mientras el servidor todavía no ofrece el contrato.
 
 ## Ejecutar
 
@@ -44,8 +47,11 @@ COP_KAN159_APP_URL=http://127.0.0.1:53160 \
   corte de día en Bogotá, orden por instante de captura y unidades.
 - **Aceptación real**. Persistencia en contexto limpio del titular,
   aislamiento de otra cuenta, lectura clínica histórica, migración local e
-  idempotencia tras perder la respuesta de guardado. Inicio de sesión
-  sintético con JWT válido para la API local en estas pruebas.
+  idempotencia tras perder la respuesta de guardado. El día del historial
+  corresponde al perfil (Bogotá) aunque el dispositivo siga en el día
+  anterior (Honolulu). Inicio de sesión sintético con JWT válido para la
+  API local en estas pruebas. Con tres días de lecturas de cuenta, la gráfica
+  conserva los datos y no presenta una clasificación de tendencia no aprobada.
 - **Contrato real**. Ocho escrituras y lecturas de vuelta con valores
   canónicos, procedencia, hora, dispositivo y nota.
 - **Navegador visible**. Gateway/Auth reales, historial migrado, validación
