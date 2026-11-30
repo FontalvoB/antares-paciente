@@ -5622,6 +5622,8 @@
   "Plan en pausa": "Plan paused",
   "Plan en mantenimiento": "Maintenance plan",
   "Plan bloqueado": "Plan locked",
+  "Parte de tu plan está pendiente de revisión profesional.": "Part of your plan is pending professional review.",
+  "Aviso de bienestar pendiente de revisión.": "Wellness notice pending review.",
   "Consultando el plan…": "Loading the plan…",
   "Día del plan no disponible": "Plan day unavailable",
   "Última sincronización: {time}": "Last synced: {time}",

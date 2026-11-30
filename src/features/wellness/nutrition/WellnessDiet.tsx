@@ -10,7 +10,7 @@ import { analyzeFoodImage } from "../../../utils/foodAiApi";
 import type { FoodAnalysisResult } from "../../../utils/foodAiApi";
 import { getWellnessHomeData, localISODate } from "../state/wellness-home-store";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
-import { useMotorDay } from "../calendar/useMotorDay";
+import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
@@ -220,6 +220,9 @@ function WellnessDietDay({ today }: { today: Date }) {
         </header>
 
         <div className="wl-diet-body">
+          {motor.kind === "ready" && motor.day.unavailableContent?.includes("food-catalog") && (
+            <p role="status">{t(CONTENT_REVIEW_NOTICE)}</p>
+          )}
           <section className="wp-card wl-diet-summary">
             <h2>{t("Resumen del día")}</h2>
             {plan && <p className="wl-diet-energy">{energy(plan.total.kcal)}</p>}
@@ -231,7 +234,8 @@ function WellnessDietDay({ today }: { today: Date }) {
               </>
             ) : (
               <p role="status">{motor.kind === "loading" ? t("Consultando el plan…")
-                : motor.kind === "locked" ? t("Plan bloqueado") : t("Día del plan no disponible")}</p>
+                : motor.kind === "locked" ? t(motor.contentReview ? CONTENT_REVIEW_NOTICE : "Plan bloqueado")
+                  : t("Día del plan no disponible")}</p>
             )}
             {motor.kind === "ready" && !plan && <p role="status">{t("Día del plan no disponible")}</p>}
             <div className="wl-diet-log" role="status">
