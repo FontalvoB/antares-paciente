@@ -6,7 +6,7 @@ appId: ${APP_ID}
     when:
       visible: "^(Ingresar|Sign in)$"
     commands:
-      - tapOn: "nombre@example.com"
+      - tapOn: "^(nombre|name)@example\\.com$"
       - inputText: ${MAESTRO_EMAIL}
       - hideKeyboard
       - tapOn: "^(Tu contraseña actual|Your current password)$"
@@ -15,5 +15,5 @@ appId: ${APP_ID}
       - tapOn: "^(Ingresar|Sign in)$"
 # La sesión puede abrir Inicio o Tu Plan de Bienestar.
 - extendedWaitUntil:
-    visible: "^(Accesos rápidos|Quick access|Tu Plan de Bienestar|Your Wellness Plan)$"
+    visible: "^(Accesos rápidos|Quick actions|Tu Plan de Bienestar|Your Wellness Plan)$"
     timeout: 45000

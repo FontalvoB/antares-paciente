@@ -43,6 +43,6 @@ tags: [kan-173]
 - inputText: ${MAESTRO_PASSWORD}
 - hideKeyboard
 - tapOn: "^(Crear cuenta|Create account)$"
-- tapOn: "^(Acepto el uso de mis datos sensibles|I consent to the use of my sensitive data).*"
+- tapOn: "^(Acepto el uso de mis datos sensibles|I agree to the use of my sensitive data).*"
 - tapOn: "^(Continuar|Continue)$"
 - assertVisible: "^(Tu objetivo|Your goal)$"
