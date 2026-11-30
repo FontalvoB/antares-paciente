@@ -35,6 +35,7 @@ import type {
   MedicationDose, MedicationStatus,
   MedicationTreatment, RecordMedicationDoseRequest,
 } from "../utils/medicationsApi";
+import "./medications-plan.css";
 
 const treatmentLabels = { active: "Activo", paused: "Pausado", completed: "Finalizado" } as const;
 const doseLabels = { pending: "Pendiente", taken: "Tomado", omitted: "Omitido", cancelled: "Cancelado" } as const;

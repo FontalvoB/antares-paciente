@@ -25,6 +25,7 @@ import { FOODS, MEAL_IDS } from "./meal-catalog";
 import type { FoodId, MealId } from "./meal-catalog";
 import "../wellness.css";
 import "../protocol/wellness-protocol.css";
+import "../wellness-plan-surface.css";
 import "./wellness-diet.css";
 import { VitaEntry } from "../vita";
 
@@ -200,7 +201,7 @@ function WellnessDietDay({ today }: { today: Date }) {
 
   return (
     <Screen>
-      <Scroll className="wp-scroll">
+      <Scroll className="wp-scroll wl-diet-scroll">
         <header className="wp-hero">
           <div className="wp-hero-top">
             <IonButton

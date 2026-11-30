@@ -325,3 +325,54 @@
   outline-offset: 2px;
   border-radius: 12px;
 }
+
+/* =====================================================================
+   Lenguaje de "Tu Plan de Bienestar": la cabecera y las tarjetas vienen de
+   wellness-plan-surface.css; aquí, aviso, métricas, gráfica y foco.
+   ===================================================================== */
+.wv-notice {
+  color: var(--wm-ink);
+  background: var(--wm-pill-bg);
+}
+.wv-scroll .wv-hero { align-items: center; gap: 12px; }
+.wv-scroll .wv-hero .wp-title { margin: 0; }
+.wv-scroll .wv-content { color: var(--wm-ink); }
+.wv-scroll .wv-content h2 { color: var(--wm-ink); font-weight: 700; letter-spacing: -.02em; }
+
+/* Métricas como la rejilla de módulos del plan; la elegida, en pill lavanda. */
+.wv-scroll .wv-metric {
+  min-height: 64px;
+  --border-radius: var(--wm-radius);
+  --border-color: var(--wm-line);
+  --background: var(--wm-surface);
+  --background-hover: var(--wm-pill-bg);
+  --color: var(--wm-ink);
+}
+.wv-scroll .wv-metric[aria-pressed="true"] {
+  --border-color: var(--wm-ring);
+  --background: var(--wm-card);
+  --color: var(--wm-icon-ink);
+}
+.wv-scroll .wv-metric-content > strong { color: var(--wm-accent); }
+.wv-scroll :is(.wv-empty, .wv-meta time, .wv-dates, .wv-trend p) { color: var(--wm-muted); }
+.wv-scroll .wv-error {
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--wellness-error-bg);
+}
+.wv-scroll .wv-previous li { border-color: var(--wm-line); }
+.wv-scroll .wv-grid { stroke: var(--wm-line); }
+.wv-scroll .wv-series { color: var(--wm-accent); }
+.wv-scroll .wv-series-1 { color: var(--wm-violet); }
+.wv-scroll .wv-key { border-top-color: var(--wm-accent); }
+.wv-scroll .wv-key-1 { border-top-color: var(--wm-violet); }
+.wv-scroll .wv-history ion-segment-button { --indicator-color: var(--wm-cta); --color-checked: var(--wm-cta-ink); --border-radius: 999px; }
+
+.wv-scroll .wv-content :is(ion-button, ion-input, ion-select, ion-segment-button):focus-within,
+.wv-scroll .wv-content [tabindex="-1"]:focus-visible,
+.wv-scroll .wv-back:focus-within,
+.wv-scroll .wv-hero h1:focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+.wv-scroll .wv-metric:focus-within { border-radius: var(--wm-radius); }

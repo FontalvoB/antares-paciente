@@ -333,3 +333,133 @@ ion-button.wx-back {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Lenguaje de "Tu Plan de Bienestar" (WellnessPlan): tarjeta degradada,
+   pill de estado, anillo del temporizador y CTA pill. Solo presentación.
+   ===================================================================== */
+.wx-scroll.wx-scroll {
+  background: var(--wm-backdrop), var(--wm-canvas);
+  color: var(--wm-ink);
+}
+.wx-scroll :is(.wx-hero, .wx-session-head) {
+  margin: 12px 14px 14px;
+  padding: 16px 15px 18px;
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+}
+.wx-scroll :is(.wx-hero h1, .wx-session-head h1) {
+  color: var(--wm-ink);
+  font-family: "Inter", sans-serif;
+  font-size: clamp(20px, 5.4vw, 24px);
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.wx-scroll .wx-eyebrow {
+  display: inline-flex;
+  margin-bottom: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--wm-pill-line);
+  border-radius: 24px;
+  color: var(--wm-violet);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+.wx-scroll ion-button.wx-back {
+  --border-radius: 50%;
+  --border-width: 0;
+  --background: var(--wm-icon-bg);
+  --color: var(--wm-icon-ink);
+}
+.wx-scroll ion-button.wx-back::part(native):focus-visible { outline: 3px solid var(--wm-accent); outline-offset: 2px; }
+/* Semana como pill de estado (IonBadge color="light" fija su color con !important). */
+.wx-scroll ion-badge.wx-badge.ion-color {
+  --ion-color-base: var(--wm-pill-bg) !important;
+  --ion-color-contrast: var(--wm-pill-ink) !important;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  white-space: normal;
+  text-align: center;
+}
+.wx-scroll .wx-meta { color: var(--wm-muted); font-weight: 600; }
+.wx-scroll .wx-deload {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--wm-tile);
+  color: var(--wm-violet);
+}
+
+.wx-scroll .wx-card {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius);
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.wx-scroll .wx-card h2 { color: var(--wm-ink); font-family: "Inter", sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.wx-scroll :is(.wx-body, .wx-tech p, .wx-legal) { color: var(--wm-muted); }
+.wx-scroll .wx-ex-num {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--wm-stage-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wm-stage-ink);
+}
+.wx-scroll .wx-dose { color: var(--wm-violet); }
+.wx-scroll .wx-tech { border-top-color: var(--wm-line); }
+.wx-scroll .wx-tech summary { color: var(--wm-accent); }
+.wx-scroll .wx-unlocks li { border-radius: 14px; background: var(--wm-tile); color: var(--wm-ink); }
+.wx-scroll .wx-progress {
+  height: 9px;
+  border-radius: 20px;
+  --background: var(--wm-track);
+  --progress-background: var(--wm-progress);
+}
+.wx-scroll ion-range { --bar-background-active: var(--wm-ring); --knob-background: var(--wm-surface-solid); --pin-background: var(--wm-violet); }
+.wx-scroll ion-toggle { --track-background: var(--wm-ring-track); --track-background-checked: var(--wm-ring); }
+.wx-scroll ion-range { --bar-background: var(--wm-track); }
+
+/* Temporizador como el anillo del plan. */
+.wx-scroll .wx-timer {
+  width: 176px;
+  height: 176px;
+  margin: 8px auto 14px;
+  padding: 0;
+  justify-content: center;
+  border: 8px solid var(--wm-ring-track);
+  border-radius: 50%;
+  background: var(--wm-surface-solid);
+  box-shadow: inset 0 0 0 4px var(--wm-surface-solid), 0 0 0 1px var(--wm-line);
+}
+.wx-scroll .wx-timer ion-icon { color: var(--wm-stage-ink); }
+.wx-scroll .wx-timer strong { color: var(--wm-icon-ink); font-family: "Inter", sans-serif; font-size: 40px; }
+.wx-scroll .wx-timer span { color: var(--wm-muted); }
+
+/* Acción principal: CTA pill; las demás en pill con borde lavanda. */
+.wx-scroll :is(.wx-start, .wx-session-actions, .wx-done) ion-button,
+.wx-scroll .wx-card ion-button {
+  min-height: 44px;
+  --border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.wx-scroll ion-button:not([fill]):not(.wx-back) {
+  --background: var(--wm-cta);
+  --background-activated: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --box-shadow: 0 4px 12px #4f63c433;
+}
+.wx-scroll ion-button[fill="outline"]:not(.wx-back) { --border-color: var(--wm-line); --background: var(--wm-surface-solid); --color: var(--wm-violet); }
+.wx-scroll ion-button[fill="clear"]:not(.wx-back) { --color: var(--wm-violet); }
+.wx-scroll ion-button:not(.wx-back)::part(native):focus-visible { outline: 3px solid var(--wm-accent); outline-offset: 2px; }
+.wx-scroll .wx-done > ion-icon { color: var(--wm-ring); }
+.wx-scroll .wx-done h1 { color: var(--wm-ink); font-family: "Inter", sans-serif; }
+/* En la sesión guiada la técnica va fuera de tarjeta: mismo margen lateral. */
+.wx-scroll .wx-tech:not(.wx-card .wx-tech) { margin: 0 16px; padding-inline: 4px; }
