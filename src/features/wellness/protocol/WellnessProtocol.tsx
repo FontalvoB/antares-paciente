@@ -31,6 +31,7 @@ import {
 } from "../state/wellness-home-store";
 import "../wellness.css";
 import "./wellness-protocol.css";
+import "../wellness-plan-surface.css";
 import { VitaEntry } from "../vita";
 
 const STEP_META: Record<
@@ -153,7 +154,7 @@ export function WellnessProtocol() {
 
   return (
     <Screen>
-      <Scroll className="wp-scroll">
+      <Scroll className="wp-scroll wp-protocol-scroll">
         <header className="wp-hero">
           <div className="wp-hero-top">
             <IonButton
