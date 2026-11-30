@@ -27,7 +27,7 @@ import {
   savePlanSnapshot,
 } from "../features/wellness/state/wellness-home-store";
 import { emergencyContactsError } from "../utils/emergencyContacts";
-import { track } from "../services/analytics/analytics-service";
+import { analyticsOwner, track } from "../services/analytics/analytics-service";
 import {
   EmailStep,
   EmergencyStep,
@@ -206,13 +206,14 @@ export function OnboardingPage() {
   const submitPassword = async () => {
     setError(null);
     setBusy(true);
+    const analyticsAccount = analyticsOwner();
     try {
       await wellnessOnboardingService.createAccount(
         email.trim().toLowerCase(),
         password,
       );
       // KAN-177: alta completada (cuenta lista); sigue el objetivo.
-      track({ name: "registro_completado" }, { onceKey: "registro_completado" });
+      track({ name: "registro_completado" }, { onceKey: "registro_completado", owner: analyticsAccount });
       setStage("objective");
     } catch (cause) {
       setError(
@@ -261,6 +262,7 @@ export function OnboardingPage() {
         showToast(t("Revisa lo que falta para generar tu plan."), "warn");
         return;
       }
+      const analyticsAccount = analyticsOwner();
       const result = await wellnessOnboardingService.generatePlan(withTerms);
       setGate(result.status);
       setDraft(withTerms);
@@ -290,7 +292,7 @@ export function OnboardingPage() {
           vegetarian: withTerms.vegetarian,
           dairyFree: withTerms.dairyFree,
         }, now);
-        track({ name: "plan_generado" });
+        track({ name: "plan_generado" }, { owner: analyticsAccount });
         try {
           requestGeneration(snapshot);
         } catch {

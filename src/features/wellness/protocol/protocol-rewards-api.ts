@@ -37,8 +37,8 @@ async function writeProtocolRewards(account: string, action: "steps" | "close", 
   });
   if (motorPlanUserId() !== account) throw new Error("Protocol account changed");
   // KAN-177: solo hechos confirmados por el servidor (recibo nuevo / cierre).
-  if (action === "steps" && result.receipt?.created) trackProtocolStep(result.today.localDate, result.receipt.step);
-  if (action === "close" && result.today.closed) trackProtocolCompleted(result.today.localDate);
+  if (action === "steps" && result.receipt?.created) trackProtocolStep(result.today.localDate, result.receipt.step, { owner: account });
+  if (action === "close" && result.today.closed) trackProtocolCompleted(result.today.localDate, { owner: account });
   observeProtocolProgress(account, result);
   window.dispatchEvent(new CustomEvent(PROTOCOL_REWARDS_UPDATED, { detail: { account, result } }));
   return result;

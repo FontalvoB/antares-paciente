@@ -25,6 +25,7 @@ import "../protocol/wellness-protocol.css";
 import "./wellness-vitals.css";
 import { VitaEntry } from "../vita";
 import { trackVitalRecorded } from "../../../services/analytics/producers";
+import { analyticsOwner } from "../../../services/analytics/analytics-service";
 
 function latestDay(vitals: Vitals, metric: VitalMetric) {
   const days = vitals[metric] ?? {};
@@ -146,10 +147,12 @@ function VitalsContent({ owner }: { owner: string }) {
     saveInProgress.current = true;
     setPending(true);
     clearFeedback();
+    // KAN-177: la cuenta se fija antes de esperar el guardado (lock por dueño).
+    const analyticsAccount = analyticsOwner();
     try {
       const measuredAt = new Date();
       const vitals = await saveVital(owner, metric, reading, source, measuredAt);
-      trackVitalRecorded(metric, source);
+      trackVitalRecorded(metric, source, { owner: analyticsAccount });
       setLedger({ vitals, error: false });
       setNow(measuredAt);
       setRaw("");

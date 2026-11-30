@@ -65,6 +65,32 @@ const onlyFields = (v: unknown, ...allowed: string[]) =>
 const str = (v: Record<string, unknown>, k: string) =>
   typeof v[k] === "string" ? (v[k] as string) : null;
 
+/**
+ * `Utf8JsonReader.TryGetDateTimeOffset` (System.Text.Json) valida el
+ * calendario: rechaza 2026-02-30 o 25:00, mientras `new Date()` de JS los
+ * normaliza. Se replica esa comprobación sobre los componentes del texto.
+ */
+function validCalendar(ts: string): boolean {
+  const m =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,7})?)?Z$/.exec(
+      ts,
+    );
+  if (!m) return false;
+  const [year, month, day, hour, minute, second] = m
+    .slice(1)
+    .map((part) => Number(part ?? 0));
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return (
+    month >= 1 &&
+    month <= 12 &&
+    day >= 1 &&
+    day <= daysInMonth &&
+    hour <= 23 &&
+    minute <= 59 &&
+    second <= 59
+  );
+}
+
 /** `true` si el servidor aceptaría el cuerpo (como string JSON, igual que en el cable). */
 export function serverAccepts(body: string, now: Date = new Date()): boolean {
   if (new TextEncoder().encode(body).length > 32 * 1024) return false;
@@ -90,7 +116,7 @@ function acceptsEvent(item: unknown, now: Date): boolean {
   if (id[14] !== "4") return false; // versión 4
   if (!"89abAB".includes(id[19])) return false; // variante RFC 4122
   const ts = str(e, "occurredAt");
-  if (!ts || !ts.endsWith("Z")) return false;
+  if (!ts || !ts.endsWith("Z") || !validCalendar(ts)) return false;
   const at = new Date(ts);
   if (
     Number.isNaN(at.getTime()) ||

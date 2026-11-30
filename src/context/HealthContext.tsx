@@ -147,7 +147,7 @@ function useHealthSession(userId: string | null, active: boolean) {
             trackHealthDayRecorded(source, day.date, [
               ...(input.steps !== undefined ? ["steps" as const] : []),
               ...(input.sleepMinutes !== undefined ? ["sleep" as const] : []),
-            ]);
+            ], { owner: userId });
           }
         } catch (cause) {
           if (!current()) return;
@@ -161,12 +161,12 @@ function useHealthSession(userId: string | null, active: boolean) {
       const saveError = saveErrorCodes.find(code => remaining.has(code));
       if (saveError) throw new HealthError(saveError);
       if (current()) setLastSync(now);
-      if (source === "apple-health") trackAppleSync(true, now);
+      if (source === "apple-health") trackAppleSync(true, now, { owner: userId });
     } catch (cause) {
       if (!current()) return;
       const code = cause instanceof HealthError ? cause.code : "read-failed";
       // KAN-177: fallos reales de lectura/guardado; disponibilidad y ajustes no son error de sync.
-      if (source === "apple-health" && !APPLE_SYNC_NOT_ERRORS.has(code)) trackAppleSync(false, now);
+      if (source === "apple-health" && !APPLE_SYNC_NOT_ERRORS.has(code)) trackAppleSync(false, now, { owner: userId });
       if (!saveErrorCodes.some(saveCode => saveCode === code) && code !== "settings-failed") {
         setSummary([]);
         if (code === "permission-denied") setPermission("denied");

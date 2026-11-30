@@ -102,7 +102,7 @@ export function syncMotorCheckins(account: string) {
     try {
       await sendMotorClosure(account, personId, record.serverDay, record.input);
       // KAN-177: cierre del día aceptado por el motor (409 = ya registrado: no se recuenta).
-      if (motorPlanUserId() === account) trackProtocolCompleted(record.date);
+      if (motorPlanUserId() === account) trackProtocolCompleted(record.date, { owner: account });
     } catch (error) {
       if (error instanceof ApiError && error.status === 409 && error.code === "log_already_recorded") return "conflict";
       throw error;

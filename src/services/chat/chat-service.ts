@@ -27,6 +27,7 @@ import {
 } from "../../utils/legalConsents";
 import type { ChatLanguage } from "../../utils/threadApi";
 import { trackAiConsult, vitaModulo } from "../analytics/producers";
+import { analyticsOwner } from "../analytics/analytics-service";
 import type {
   ChatResult,
   ChatSendOptions,
@@ -101,6 +102,7 @@ export async function sendChatMessage(
   const omitThread = options?.omitThreadId === true;
   if (!omitThread && !threadId.trim()) throw new Error("El threadId no puede estar vacío.");
   const expectedUserId = legalConsentOwner();
+  const analyticsAccount = analyticsOwner();
   await requireLegalConsent("chat", language, signal);
   try {
     const result = await apiFetch<ChatResult>(CHAT_PATH, {
@@ -117,7 +119,7 @@ export async function sendChatMessage(
       },
     });
     // KAN-177: consulta IA respondida; solo viaja el módulo, nunca el texto.
-    trackAiConsult(vitaModulo(options?.moduleContext?.module));
+    trackAiConsult(vitaModulo(options?.moduleContext?.module), { owner: analyticsAccount });
     return result;
   } catch (error) {
     throw toFriendlyChatError(error);

@@ -7,6 +7,7 @@ import { App } from "@capacitor/app";
 import { resetSessionQueryCache } from "../utils/queryClient";
 import { sessionUserId } from "../utils/sessionIdentity";
 import { trackAiConsult } from "../services/analytics/producers";
+import { analyticsOwner, notifyAnalyticsSession } from "../services/analytics/analytics-service";
 import { queueVitaWelcome } from "../utils/vitaWelcome";
 import { Capacitor } from "@capacitor/core";
 import {
@@ -854,6 +855,8 @@ export function AppProvider({
           const restoredUserId = sessionUserId(session.accessToken);
           if (restoredUserId)
             setUser((prev) => ({ ...prev, id: restoredUserId }));
+          // KAN-177: la cola que esperaba sesión sale sin esperar otro disparo.
+          notifyAnalyticsSession();
           try {
             const me = await getMe();
             if (me && isCurrent()) {
@@ -1044,6 +1047,7 @@ export function AppProvider({
       const userId = previous?.userId ?? crypto.randomUUID();
       const botId = previous?.botId ?? crypto.randomUUID();
       let painted = "";
+      const analyticsAccount = analyticsOwner();
       setChatGenerating(true);
       try {
         await requireLegalConsent("chat", lang, controller.signal);
@@ -1123,7 +1127,7 @@ export function AppProvider({
         const canonical = result.answer ?? result.reply;
         if (!canonical?.trim()) throw new Error("Empty chat response");
         // KAN-177: el chat general de Vita cuenta como consulta de bienestar.
-        if (!attachments?.length) trackAiConsult("wellness");
+        if (!attachments?.length) trackAiConsult("wellness", { owner: analyticsAccount });
         const final: ChatMessage = {
           ...live,
           text: canonical,

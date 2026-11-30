@@ -63,7 +63,7 @@ import type { EmergencyCountry } from "../utils/emergencyNumbers";
 import { loadEmergencyCityDirectory, resolveEmergencyCityRouting } from "../utils/emergencyCityRouting";
 import type { EmergencyCityDirectory, EmergencyService } from "../utils/emergencyCityRouting";
 import type { SosCoordinates } from "../services/sos/sos-service";
-import { track } from "../services/analytics/analytics-service";
+import { analyticsOwner, track } from "../services/analytics/analytics-service";
 import {
   SOS_COUNTDOWN_SECONDS,
   SOS_EVENT,
@@ -158,10 +158,10 @@ export function PanicOverlay() {
   const countdownResolved = useRef(false);
   /** KAN-177: un `sos_activado` por apertura del SOS, sea por cuenta atrás o confirmación. */
   const sosTracked = useRef(false);
-  const trackSosActivated = () => {
+  const trackSosActivated = (owner?: string | null) => {
     if (sosTracked.current) return;
     sosTracked.current = true;
-    track({ name: "sos_activado" });
+    track({ name: "sos_activado" }, owner === undefined ? {} : { owner });
   };
   const inCountdown = panicOpen && panicEntry === "countdown" && !countdownDone && !sosActive;
 
@@ -449,6 +449,7 @@ export function PanicOverlay() {
     setView("protocol");
     if (activating || sosActive || rateLimitSecs > 0) return;
     setActivating(true);
+    const analyticsAccount = analyticsOwner();
     try {
       const coords = await getCoordinatesBestEffort({ allowPrompt: false });
       const current = wearableRef.current;
@@ -461,7 +462,7 @@ export function PanicOverlay() {
       setRealAlert(alert);
       setFastPoll(true);
       activateSos();
-      trackSosActivated();
+      trackSosActivated(analyticsAccount);
     } catch (err) {
       if (err instanceof SosServiceError) {
         if (err.status === 429) {

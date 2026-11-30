@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   IonButton,
   IonCheckbox,
@@ -41,8 +41,7 @@ import {
 } from "../utils/authApi";
 import { BrandWordmark } from "../components/BrandWordmark";
 import type { UserProfile } from "../types";
-import { claimAnonymousEvents, track } from "../services/analytics/analytics-service";
-import { toLocalISODate } from "../utils/dates";
+import { claimAnonymousEvents, newActivationAttemptId, notifyAnalyticsSession, track } from "../services/analytics/analytics-service";
 
 type LoginMode = "login" | "first" | "recovery" | "email-recovery";
 type FirstStep = "id" | "contacts" | "otp";
@@ -60,6 +59,11 @@ export function LoginPage() {
   const i18n = useI18n();
   const { t } = i18n;
   const [mode, setMode] = useState<LoginMode>("login");
+  /**
+   * KAN-177: intento de activación vigente. Cada búsqueda de documento abre un
+   * intento nuevo; solo el último (el que llega al OTP) se reclama.
+   */
+  const activationAttempt = useRef<string | null>(null);
   const [firstStep, setFirstStep] = useState<FirstStep>("id");
 
   // Login por correo y contraseña
@@ -111,6 +115,7 @@ export function LoginPage() {
     setBusy(true);
     try {
       await loginUser(loginEmail, pwd, remember);
+      notifyAnalyticsSession();
       setBusy(false);
       finishLogin({ email: loginEmail }, "app");
     } catch (e) {
@@ -132,7 +137,10 @@ export function LoginPage() {
     try {
       const result = await lookupId(doc);
       // KAN-177: inicio de registro (activación por primera vez), aún sin sesión.
-      if (mode === "first") track({ name: "registro_iniciado" }, { onceKey: `registro:${toLocalISODate()}` });
+      if (mode === "first") {
+        activationAttempt.current = newActivationAttemptId();
+        track({ name: "registro_iniciado" }, { attemptId: activationAttempt.current });
+      }
       setLookup(result);
       setContact(null);
       setDevCode(null);
@@ -220,7 +228,8 @@ export function LoginPage() {
       }
       await verifyOtp(idInput.trim(), code, remember);
       // KAN-177: el inicio anónimo se liga a la cuenta activada en este flujo.
-      claimAnonymousEvents();
+      claimAnonymousEvents(activationAttempt.current);
+      activationAttempt.current = null;
       setBusy(false);
       const seed: Partial<UserProfile> = lookup
         ? {
@@ -262,6 +271,8 @@ export function LoginPage() {
   };
 
   const goFirst = (recover = false) => {
+    // KAN-177: cada entrada al flujo de activación es un intento nuevo.
+    activationAttempt.current = null;
     setMode(recover ? "recovery" : "first");
     setNewPassword("");
     setConfirmPassword("");

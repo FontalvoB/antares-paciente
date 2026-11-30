@@ -30,6 +30,7 @@ export function TestWizard({
   reviewing = false,
   initialStep = 0,
   onStepChange,
+  onQuestionShown,
   theme,
   steps,
   answers,
@@ -44,6 +45,8 @@ export function TestWizard({
   reviewing?: boolean;
   initialStep?: number;
   onStepChange?: (step: number) => void;
+  /** Un paso de pregunta (no la introducción) quedó visible. */
+  onQuestionShown?: () => void;
   theme: TestTheme;
   steps: WizardStep[];
   answers: Record<number, number | number[] | string>;
@@ -81,6 +84,13 @@ export function TestWizard({
     setStep(Math.min(resumeRef.current, Math.max(0, steps.length - 1)));
     setDir(1);
   }, [stepSequence, steps.length]);
+
+  const questionShownRef = useRef(onQuestionShown);
+  questionShownRef.current = onQuestionShown;
+  const questionVisible = Boolean(current) && current.kind !== "intro" && !hidden;
+  useEffect(() => {
+    if (questionVisible) questionShownRef.current?.();
+  }, [questionVisible, current?.key]);
 
   // Fidelidad al HTML: la pregunta num responde con su valor por defecto en
   // cuanto se muestra (el stepper parte de ahí), sin exigir tocar +/−.

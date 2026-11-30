@@ -27,12 +27,15 @@ import {
   __readAnalyticsStateForTests,
   __resetAnalyticsForTests,
   buildBatch,
+  analyticsOwner,
   claimAnonymousEvents,
   flushAnalytics,
+  newActivationAttemptId,
   track,
 } from "../analytics-service";
 import type { WireBatch } from "../contract";
 import {
+  observeJourneyGeneration,
   observeProtocolProgress,
   trackAiConsult,
   trackAppleSync,
@@ -189,12 +192,72 @@ describe("mediciones, salud e IA", () => {
   });
 });
 
+describe("dueño capturado antes del await (hallazgo 2)", () => {
+  it("una medición guardada para A no se atribuye a B tras cambiar de cuenta", () => {
+    const owner = analyticsOwner();
+    session.token = "44444444-4444-4444-8444-444444444444";
+    trackVitalRecorded("weight", "manual", { owner });
+    trackManualWeight({ owner });
+    trackAiConsult("vitals", { owner });
+    trackProtocolStep("2026-11-30", "diet", { owner });
+    trackProtocolCompleted("2026-11-30", { owner });
+    trackHealthDayRecorded("health-connect", "2026-11-30", ["steps"], { owner });
+    trackBleDayRecorded("2026-11-30", ["sleep"], { owner });
+    trackAppleSync(true, new Date(), { owner });
+    expect(__readAnalyticsStateForTests().buckets).toEqual({});
+  });
+
+  it("nivel y racha usan la cuenta observada como dueño", () => {
+    const snap = (level: number, streak: number) => ({
+      level,
+      streak,
+      today: { localDate: "2026-11-30" },
+    });
+    observeProtocolProgress(ACCOUNT, snap(1, 2));
+    session.token = "44444444-4444-4444-8444-444444444444";
+    observeProtocolProgress(ACCOUNT, snap(2, 0));
+    expect(__readAnalyticsStateForTests().buckets).toEqual({});
+  });
+});
+
+describe("plan del recorrido de pago (hallazgo 4)", () => {
+  it("emite plan_generado al encontrar lista, tras reabrir la app, una generación vista preparándose", () => {
+    observeJourneyGeneration(ACCOUNT, { generationId: "g1", status: "running" });
+    // Cierre de la app: se pierde todo estado de memoria y de componente.
+    __resetAnalyticsForTests();
+    observeJourneyGeneration(ACCOUNT, { generationId: "g1", status: "ready" });
+    observeJourneyGeneration(ACCOUNT, { generationId: "g1", status: "ready" });
+    expect(queued()).toEqual([{ name: "plan_generado", properties: undefined }]);
+  });
+
+  it("no cuenta un plan que solo se vio ya listo ni el de otra cuenta", () => {
+    observeJourneyGeneration(ACCOUNT, { generationId: "viejo", status: "ready" });
+    observeJourneyGeneration("55555555-5555-4555-8555-555555555555", {
+      generationId: "g2",
+      status: "pending",
+    });
+    observeJourneyGeneration(ACCOUNT, { generationId: "g2", status: "ready" });
+    expect(queued()).toEqual([]);
+  });
+
+  it("una generación fallida que se reintenta cuenta al quedar lista", () => {
+    observeJourneyGeneration(ACCOUNT, { generationId: "g3", status: "pending" });
+    observeJourneyGeneration(ACCOUNT, { generationId: "g3", status: "failed" });
+    observeJourneyGeneration(ACCOUNT, { generationId: "g3", status: "ready" });
+    expect(queued()).toEqual([]);
+    observeJourneyGeneration(ACCOUNT, { generationId: "g3", status: "pending" });
+    observeJourneyGeneration(ACCOUNT, { generationId: "g3", status: "ready" });
+    expect(queued()).toHaveLength(1);
+  });
+});
+
 describe("lote de evidencia", () => {
   it("los 16 eventos producidos forman un lote que el servidor acepta", async () => {
     session.token = null;
-    track({ name: "registro_iniciado" });
+    const attempt = newActivationAttemptId();
+    track({ name: "registro_iniciado" }, { attemptId: attempt });
     session.token = ACCOUNT;
-    claimAnonymousEvents();
+    claimAnonymousEvents(attempt);
     track({ name: "registro_completado" });
     track({ name: "objetivo_elegido" });
     track({ name: "plan_generado" });

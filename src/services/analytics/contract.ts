@@ -122,7 +122,8 @@ export const MAX_BATCH_BYTES = 31 * 1024;
 const UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 /** ISO-8601 UTC con milisegundos opcionales y `Z` final (lo que emite `toISOString`). */
-const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,7})?Z$/;
+/** Forma exacta de `Date.prototype.toISOString()` (milisegundos, `Z`). */
+const CANONICAL_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const MIN_OCCURRED_AT = Date.UTC(2020, 0, 1);
 
 const includes = <T extends string>(
@@ -203,9 +204,14 @@ export function isValidOccurredAt(
   value: unknown,
   now: number = Date.now(),
 ): value is string {
-  if (typeof value !== "string" || !ISO_UTC.test(value)) return false;
+  if (typeof value !== "string" || !CANONICAL_UTC.test(value)) return false;
   const ms = Date.parse(value);
-  return Number.isFinite(ms) && ms >= MIN_OCCURRED_AT && ms <= now + 5 * 60_000;
+  if (!Number.isFinite(ms)) return false;
+  // `Date.parse` normaliza fechas imposibles (2026-02-30 → 2026-03-02) pero el
+  // cliente enviaría la cadena original y el parser C# la rechaza. Solo vale la
+  // forma canónica que el propio cliente genera (`toISOString()`).
+  if (new Date(ms).toISOString() !== value) return false;
+  return ms >= MIN_OCCURRED_AT && ms <= now + 5 * 60_000;
 }
 
 /**

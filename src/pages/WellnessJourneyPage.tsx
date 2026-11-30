@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { track } from "../services/analytics/analytics-service";
+import { observeJourneyGeneration } from "../services/analytics/producers";
 import { IonButton, IonSpinner } from "@ionic/react";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { Screen, Scroll } from "../components/Screen";
@@ -53,17 +53,12 @@ export function WellnessJourneyPage({ userId, children }: {
   const locked = useRef(false);
   const submissionId = useRef<string | null>(null);
   const job = generation.data;
-  const observedPreparing = useRef<string | null>(null);
 
-  // KAN-177: plan generado = la generación que vimos preparándose pasa a lista.
+  // KAN-177: plan generado = una generación vista preparándose (en esta o en
+  // otra apertura de la app, registro persistente por cuenta) pasa a lista.
   useEffect(() => {
-    if (!job) return;
-    if (isPreparing(job.status)) observedPreparing.current = job.generationId;
-    else if (job.status === "ready" && observedPreparing.current === job.generationId) {
-      observedPreparing.current = null;
-      track({ name: "plan_generado" }, { onceKey: `journey:${job.generationId}` });
-    }
-  }, [job]);
+    if (job) observeJourneyGeneration(userId, job);
+  }, [job, userId]);
 
   const changeDraft = (patch: Partial<ObjectiveDraft>) => {
     submissionId.current = null;

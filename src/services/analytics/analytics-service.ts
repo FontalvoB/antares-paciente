@@ -11,8 +11,14 @@
  *   capturarlo y solo se envía con la sesión de esa misma cuenta
  *   (`expectedUserId`). Nunca se transfieren eventos entre cuentas.
  * - Antes de autenticarse solo se admite `registro_iniciado`; queda en un
- *   cubo anónimo que `claimAnonymousEvents()` liga a la primera sesión del
- *   mismo flujo (activación por OTP). Cualquier otro login lo descarta.
+ *   cubo anónimo ligado al identificador aleatorio del intento de activación
+ *   (`attemptId`). `claimAnonymousEvents(attemptId)` liga SOLO ese intento a la
+ *   cuenta que completa el OTP; los demás intentos (abandonados, quizá de otra
+ *   persona en el mismo dispositivo) se descartan, igual que ante cualquier
+ *   otro login.
+ * - Operaciones asíncronas: el productor captura el dueño (`analyticsOwner()`)
+ *   ANTES del `await` y lo pasa en `owner`; si al capturar la sesión ya es de
+ *   otra cuenta, el evento se descarta en lugar de atribuirse a la nueva.
  * - Lotes de ≤50 eventos y ≤32 KiB; un lote por ciclo con ≥6,5 s entre
  *   envíos (el servidor admite 10 lotes/min por usuario).
  * - Dedupe por `eventId`: un reintento reenvía los mismos UUID y timestamp
@@ -22,8 +28,12 @@
  *   jitter (429 espera ≥60 s). 400/413 → se parte el lote a la mitad
  *   conservando UUID y timestamp; un evento aislado que sigue fallando se
  *   descarta. 403/415/otros 4xx → se descarta el lote (no es reintentable).
- * - Crecimiento acotado: 500 eventos por cuenta (desaloja el más viejo) y
- *   TTL de 7 días (24 h para el cubo anónimo).
+ * - Crecimiento acotado: 500 eventos por cuenta, presupuesto global de 1500
+ *   eventos y 256 KiB entre todas las cuentas (desaloja siempre lo más viejo)
+ *   y TTL de 7 días (24 h para el cubo anónimo).
+ * - Persistencia: la copia en memoria es la fuente efectiva. Si `setItem`
+ *   falla (cuota, almacén bloqueado), la cola sigue en memoria y se reintenta
+ *   persistirla en cada lectura hasta que el almacén vuelva a aceptarla.
  *
  * `VITE_ANALYTICS_ENABLED=false` apaga la captura y el envío (por defecto
  * activo en todos los modos, incluido producción).
@@ -53,6 +63,9 @@ export const ANALYTICS_ENABLED =
 
 export const ANALYTICS_STORAGE_KEY = "copp_analytics_queue_v1";
 export const ANALYTICS_MAX_EVENTS_PER_ACCOUNT = 500;
+/** Presupuesto global (todas las cuentas y el cubo anónimo). */
+export const ANALYTICS_MAX_EVENTS_TOTAL = 1500;
+export const ANALYTICS_MAX_STORED_CHARS = 256 * 1024;
 export const ANALYTICS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const ANALYTICS_ANON_TTL_MS = 24 * 60 * 60 * 1000;
 /** Ventana de memoria de `onceKey`. */
@@ -64,6 +77,8 @@ export const ANALYTICS_DEBOUNCE_MS = 4_000;
 export const ANALYTICS_MIN_SEND_INTERVAL_MS = 6_500;
 export const ANALYTICS_BACKOFF_CAP_MS = 5 * 60_000;
 export const ANALYTICS_RATE_LIMIT_WAIT_MS = 60_000;
+/** Reintento mientras haya cola de alguna cuenta y aún no haya sesión. */
+export const ANALYTICS_SESSION_POLL_MS = 30_000;
 
 /** Cubo de eventos capturados sin sesión (solo `registro_iniciado`). */
 const ANON = "anon";
@@ -78,6 +93,8 @@ interface QueuedEvent {
   properties?: Record<string, string>;
   /** Momento de encolado (ms) para el TTL local; no viaja. */
   queuedAt: number;
+  /** Intento de activación (solo cubo anónimo); no viaja. */
+  attemptId?: string;
 }
 
 interface AnalyticsState {
@@ -93,6 +110,14 @@ export interface TrackOptions {
    */
   onceKey?: string;
   now?: Date;
+  /**
+   * Dueño de la operación capturado con `analyticsOwner()` ANTES de cualquier
+   * `await`. Si se indica, el evento solo se encola si la sesión vigente sigue
+   * siendo esa cuenta (`null` = la operación empezó sin sesión → se descarta).
+   */
+  owner?: string | null;
+  /** Intento de activación al que pertenece un `registro_iniciado` anónimo. */
+  attemptId?: string;
 }
 
 export type FlushOutcome =
@@ -112,16 +137,42 @@ export type FlushOutcome =
 // Persistencia
 // ---------------------------------------------------------------------------
 
+/**
+ * Última versión escrita: es la fuente efectiva (el disco solo se lee al
+ * arrancar). Si el almacén rechazó la última escritura (`persistPending`), se
+ * reintenta en cada lectura; una copia vieja de disco nunca oculta eventos ya
+ * aceptados por `track()`.
+ */
 let memoryState: AnalyticsState | null = null;
+let persistPending = false;
 
 function emptyState(): AnalyticsState {
   return { v: 1, buckets: {}, once: {} };
 }
 
+function cloneState(state: AnalyticsState): AnalyticsState {
+  return JSON.parse(JSON.stringify(state)) as AnalyticsState;
+}
+
+/** Intenta persistir; deja `persistPending` según el resultado. */
+function persist(state: AnalyticsState): void {
+  try {
+    localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(state));
+    persistPending = false;
+  } catch {
+    persistPending = true;
+  }
+}
+
 function readState(): AnalyticsState {
+  if (memoryState) {
+    // Reconciliación: si el almacén vuelve a aceptar escrituras, se pone al día.
+    if (persistPending) persist(memoryState);
+    return cloneState(memoryState);
+  }
   try {
     const raw = localStorage.getItem(ANALYTICS_STORAGE_KEY);
-    if (!raw) return memoryState ?? emptyState();
+    if (!raw) return emptyState();
     const parsed: unknown = JSON.parse(raw);
     if (
       !parsed ||
@@ -138,17 +189,48 @@ function readState(): AnalyticsState {
     };
   } catch {
     // Almacén bloqueado o corrupto: la cola vive en memoria esta sesión.
-    return memoryState ?? emptyState();
+    return emptyState();
   }
 }
 
+/** El llamador cede `state`: no debe mutarlo después de escribirlo. */
 function writeState(state: AnalyticsState): void {
   memoryState = state;
-  try {
-    localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Almacén lleno o bloqueado: se conserva en memoria.
+  // Almacén lleno o bloqueado: la copia en memoria sigue siendo la fuente.
+  persist(memoryState);
+}
+
+/**
+ * Presupuesto de la cola: 500 por cuenta y, entre todas las cuentas, 1500
+ * eventos y 256 KiB serializados. Desaloja siempre lo más viejo (`queuedAt`),
+ * sin importar la cuenta, antes de que la cuota del almacén decida por azar.
+ */
+function enforceBudget(
+  buckets: Record<string, QueuedEvent[]>,
+): Record<string, QueuedEvent[]> {
+  const ranked: { event: QueuedEvent; size: number }[] = [];
+  for (const events of Object.values(buckets)) {
+    for (const event of events.slice(-ANALYTICS_MAX_EVENTS_PER_ACCOUNT))
+      ranked.push({ event, size: JSON.stringify(event).length + 1 });
   }
+  ranked.sort((a, b) => b.event.queuedAt - a.event.queuedAt);
+  const keep = new Set<QueuedEvent>();
+  let chars = 0;
+  for (const item of ranked) {
+    if (
+      keep.size >= ANALYTICS_MAX_EVENTS_TOTAL ||
+      chars + item.size > ANALYTICS_MAX_STORED_CHARS
+    )
+      break;
+    keep.add(item.event);
+    chars += item.size;
+  }
+  const result: Record<string, QueuedEvent[]> = {};
+  for (const [owner, events] of Object.entries(buckets)) {
+    const kept = events.filter((event) => keep.has(event));
+    if (kept.length) result[owner] = kept;
+  }
+  return result;
 }
 
 /** Purga eventos vencidos/invalidos y `onceKey` caducadas. */
@@ -172,7 +254,11 @@ function prune(state: AnalyticsState, now: number): AnalyticsState {
     )
     .sort(([, a], [, b]) => b - a)
     .slice(0, MAX_ONCE_KEYS);
-  return { v: 1, buckets, once: Object.fromEntries(entries) };
+  return {
+    v: 1,
+    buckets: enforceBudget(buckets),
+    once: Object.fromEntries(entries),
+  };
 }
 
 /** Cuenta del JWT vigente. Nunca lanza: la analítica no puede romper un flujo. */
@@ -182,6 +268,15 @@ function currentUserId(): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Dueño de una operación asíncrona: se captura ANTES del primer `await` y se
+ * pasa como `owner` al productor, para que un cambio de cuenta durante la
+ * espera no atribuya el hecho de A a la sesión de B.
+ */
+export function analyticsOwner(): string | null {
+  return currentUserId();
 }
 
 // ---------------------------------------------------------------------------
@@ -209,7 +304,16 @@ export function track(
       return false;
     }
     const userId = currentUserId();
-    const owner = userId ?? (PRE_AUTH_EVENTS.has(input.name) ? ANON : null);
+    // La operación empezó con otra cuenta (o sin sesión): no se reatribuye.
+    if (
+      options.owner !== undefined &&
+      (!options.owner || options.owner !== userId)
+    )
+      return false;
+    const anonymous = !userId && PRE_AUTH_EVENTS.has(input.name);
+    // Un inicio anónimo sin intento de activación no se podría reclamar con seguridad.
+    if (anonymous && !options.attemptId) return false;
+    const owner = userId ?? (anonymous ? ANON : null);
     // Sin sesión (modo demo) no hay a quién atribuir el evento.
     if (!owner) return false;
 
@@ -226,12 +330,14 @@ export function track(
       occurredAt: now.toISOString(),
       queuedAt: now.getTime(),
       ...(properties ? { properties } : {}),
+      ...(owner === ANON ? { attemptId: options.attemptId } : {}),
     };
     const bucket = state.buckets[owner] ?? [];
     if (!bucket.some((queued) => queued.eventId === event.eventId))
       bucket.push(event);
-    // Crecimiento acotado: desaloja lo más viejo.
-    state.buckets[owner] = bucket.slice(-ANALYTICS_MAX_EVENTS_PER_ACCOUNT);
+    state.buckets[owner] = bucket;
+    // Crecimiento acotado: desaloja lo más viejo (por cuenta y global).
+    state.buckets = enforceBudget(state.buckets);
     writeState(state);
     scheduleFlush(ANALYTICS_DEBOUNCE_MS);
     return true;
@@ -241,25 +347,55 @@ export function track(
 }
 
 /**
- * Liga los eventos anónimos (inicio de registro) a la cuenta recién
- * activada en el MISMO flujo. Llamar justo después de la verificación OTP.
+ * Liga a la cuenta recién activada SOLO el inicio de registro de este intento
+ * de activación (`attemptId`). Los inicios de otros intentos se descartan: no
+ * hay forma de saber de quién eran. Llamar justo después del OTP. Nunca lanza.
  */
-export function claimAnonymousEvents(): void {
+export function claimAnonymousEvents(
+  attemptId: string | null | undefined,
+): void {
   if (!ANALYTICS_ENABLED) return;
-  const userId = currentUserId();
-  if (!userId) return;
-  const state = prune(readState(), Date.now());
-  const anon = state.buckets[ANON];
-  if (!anon?.length) return;
-  const target = state.buckets[userId] ?? [];
-  const known = new Set(target.map((event) => event.eventId));
-  state.buckets[userId] = [
-    ...target,
-    ...anon.filter((event) => !known.has(event.eventId)),
-  ].slice(-ANALYTICS_MAX_EVENTS_PER_ACCOUNT);
-  delete state.buckets[ANON];
-  writeState(state);
-  scheduleFlush(ANALYTICS_DEBOUNCE_MS);
+  try {
+    const userId = currentUserId();
+    if (!userId) return;
+    const state = prune(readState(), Date.now());
+    const anon = state.buckets[ANON];
+    if (!anon?.length) return;
+    delete state.buckets[ANON];
+    const mine = attemptId
+      ? anon.filter((event) => event.attemptId === attemptId)
+      : [];
+    if (mine.length) {
+      const target = state.buckets[userId] ?? [];
+      const known = new Set(target.map((event) => event.eventId));
+      const claimed = mine
+        .filter((event) => !known.has(event.eventId))
+        .map((event): QueuedEvent => {
+          const copy = { ...event };
+          delete copy.attemptId;
+          return copy;
+        });
+      state.buckets[userId] = [...target, ...claimed];
+      state.buckets = enforceBudget(state.buckets);
+    }
+    writeState(state);
+    scheduleFlush(ANALYTICS_DEBOUNCE_MS);
+  } catch {
+    // La analítica nunca interrumpe el login.
+  }
+}
+
+/** Identificador aleatorio de un intento de activación (no viaja al backend). */
+export function newActivationAttemptId(): string {
+  return newEventId();
+}
+
+/**
+ * Avisa de que hay una sesión disponible (login, restauración): despacha la
+ * cola pendiente sin esperar a otra captura, foco o cambio de red.
+ */
+export function notifyAnalyticsSession(): void {
+  scheduleFlush(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -380,7 +516,15 @@ export function flushAnalytics(): Promise<FlushOutcome> {
 async function runFlush(): Promise<FlushOutcome> {
   const now = Date.now();
   const userId = currentUserId();
-  if (!userId) return "no-session";
+  if (!userId) {
+    // Cola de alguna cuenta esperando sesión: vuelve a mirar sin depender de
+    // otra captura (arranque con restauración de sesión demorada).
+    const waiting = Object.entries(prune(readState(), now).buckets).some(
+      ([owner, events]) => owner !== ANON && events.length > 0,
+    );
+    if (waiting) scheduleFlush(ANALYTICS_SESSION_POLL_MS);
+    return "no-session";
+  }
 
   let state = prune(readState(), now);
   // Un login que no vino del flujo de activación no reclama el inicio anónimo.
@@ -508,6 +652,7 @@ export function __resetAnalyticsForTests(): void {
   nextAllowedAt = 0;
   batchLimit = MAX_EVENTS_PER_BATCH;
   memoryState = null;
+  persistPending = false;
   autoFlushStarted = false;
 }
 
