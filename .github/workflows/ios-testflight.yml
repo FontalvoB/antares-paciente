@@ -89,6 +89,12 @@ jobs:
       - name: Tests (vitest)
         run: npm test
 
+      - name: Instalar Chromium y WebKit para E2E
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Regresión E2E de tendencias de signos vitales
+        run: npm run test:e2e:vitals
+
       - name: i18n (es/en)
         run: npm run i18n:check
 
