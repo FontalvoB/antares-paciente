@@ -1,0 +1,351 @@
+import { expect, test } from "playwright/test";
+import { copy, installFixture } from "./fixtures/kan173.mjs";
+
+const scenarios = [
+  { lang: "es", locale: "es-CO", timeZoneId: "America/Bogota", midnight: "2026-11-30T05:00:00Z" },
+  { lang: "en", locale: "en-US", timeZoneId: "Europe/Madrid", midnight: "2026-11-29T23:00:00Z" },
+];
+
+function controls(page, t) {
+  const by = (role, label) => page.getByRole(role, { name: t(label), exact: true });
+  return {
+    by,
+    button: (label) => by("button", label),
+    heading: (label) => by("heading", label),
+    advance: () => by("button", "Continuar").click(),
+    text: (label, params) => page.getByText(t(label, params), { exact: true }),
+  };
+}
+
+async function setUp(page, baseURL, scenario, activation = false) {
+  const { lang, timeZoneId, midnight } = scenario;
+  await page.clock.setFixedTime(new Date(Date.parse(midnight) - 60_000));
+  const fixture = await installFixture(page.context(), baseURL, lang, { activation, timeZoneId });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", lang);
+  return fixture;
+}
+
+async function activate(page, ui, { checkTerms = false } = {}) {
+  const { advance, button, by, heading, text } = ui;
+  await expect(button("Abrir SOS de emergencia")).toHaveCount(0);
+  await button("Activa tu cuenta").click();
+  await page.locator("#login-first-id input").fill("QA");
+  await button("Confirmar identidad").click();
+  await page.getByRole("radio").first().click();
+  await page.locator("#login-otp-0").fill("123456");
+  await button("Verificar y entrar").click();
+  await expect(page.locator(".onb-head-title").and(heading("Correo"))).toBeVisible();
+  await page.locator('ion-input[name="email"] input').fill("ana.qa@example.invalid");
+  await advance();
+  await expect(text("Contactos de emergencia")).toBeVisible();
+  const contact = page.locator(".emergency-contact-card-primary ion-input input");
+  await contact.nth(0).fill("Contacto QA");
+  await contact.nth(1).fill("3001234567");
+  await advance();
+  await expect(text("Términos de bienestar")).toBeVisible();
+  if (checkTerms) {
+    await expect(button("Continuar")).toBeDisabled();
+    await expect(text("Términos de bienestar")).toBeVisible();
+    await expect(text("Crea tu contraseña")).toBeHidden();
+  }
+  await page.getByRole("checkbox").first().click();
+  await advance();
+  await expect(text("Crea tu contraseña")).toBeVisible();
+  await page.locator('ion-input[name="new-password"] input').fill("Segura123!");
+  await page.locator('ion-input[name="confirm-password"] input').fill("Segura123!");
+  await button("Crear cuenta").click();
+  await by("checkbox", "Acepto el uso de mis datos sensibles para mi plan de bienestar.").click();
+  await advance();
+  await expect(heading("Tu objetivo")).toBeVisible();
+}
+
+async function objective(page, ui, lang, { checkGates = false } = {}) {
+  const { advance, button, heading, text } = ui;
+  const t = copy(lang);
+  await button("Bajar de peso").click();
+  await advance();
+  await expect(heading("Tus datos")).toBeVisible();
+  await button("Femenino").click();
+  const field = (name) => page.locator(`ion-input[data-wl-field="${name}"] input`);
+  const values = lang === "en"
+    ? { heightCm: 65, weightKg: 159, waistCm: 32, targetWeightKg: 143 }
+    : { heightCm: 165, weightKg: 72, waistCm: 82, targetWeightKg: 65 };
+  await field("name").fill("Ana");
+  await field("age").fill(checkGates ? "17" : "34");
+  for (const [name, value] of Object.entries(values)) await field(name).fill(String(value));
+
+  if (checkGates) {
+    await advance();
+    await expect(text("Esta versión es para mayores de 18 años.")).toBeVisible();
+    await expect(field("age")).toBeFocused();
+    await field("age").fill("34");
+    await field("weightKg").fill(lang === "en" ? "105" : "48");
+    await expect(text("Con tu IMC actual no se recomienda un objetivo de bajar o definir. Elige subir masa muscular o consulta a un profesional.")).toBeVisible();
+  }
+  await advance();
+  await expect(heading("Actividad y ritmo")).toBeVisible();
+  await page.locator(".wl-option").filter({ hasText: t("Ligero") }).click();
+  await advance();
+  await expect(heading("Preferencias de alimentación")).toBeVisible();
+  await advance();
+  const screenings = [
+    ["Seguridad del ejercicio", 7, "Marcaste una respuesta de seguridad del ejercicio. Consulta primero a tu profesional de la salud y confírmalo para continuar."],
+    ["Seguridad de la nutrición", 6, "Marcaste una respuesta de seguridad de la nutrición. Consulta primero a un profesional y confírmalo para continuar."],
+  ];
+  for (const [title, count, hold] of screenings) {
+    await expect(heading(title)).toBeVisible();
+    const questions = page.locator(".wl-question");
+    for (let index = 0; index < count; index++) {
+      await questions.nth(index).getByRole("button", { name: t(checkGates && index === 0 ? "Sí" : "No"), exact: true }).click();
+    }
+    if (checkGates) {
+      await advance();
+      await expect(text(hold)).toBeVisible();
+      await expect(heading(title)).toBeVisible();
+      await questions.first().getByRole("button", { name: t("No"), exact: true }).click();
+    }
+    await advance();
+  }
+  await expect(heading("Términos y aviso de bienestar")).toBeVisible();
+  const terms = page.locator('ion-checkbox[data-wl-field="terms"]');
+  if (checkGates) {
+    await terms.click();
+    await advance();
+    await expect(text("Falta aceptar los términos y el aviso de bienestar.")).toBeVisible();
+    await expect(button("Generar mi plan")).toHaveCount(0);
+    await terms.click();
+  }
+  await advance();
+  await expect(heading("Revisa tus elecciones")).toBeVisible();
+}
+
+async function cancelSOS(page, ui) {
+  const { by } = ui;
+  await page.getByRole("button", { name: /^(SOS|Abrir SOS de emergencia|Open emergency SOS)$/ }).first().click();
+  const dialog = by("dialog", "Asistencia de emergencia SOS");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button").and(ui.button("Cancelar SOS")).first().click();
+  await expect(dialog).toBeHidden();
+}
+
+async function formContrast(form) {
+  return form.getByRole("heading").evaluate((text) => {
+    const luminance = (rgb) => {
+      const rgba = rgb.match(/^rgba?\((\d+), (\d+), (\d+)(?:, 1)?\)$/);
+      if (!rgba) throw new Error("Se esperaba un color opaco: " + rgb);
+      return rgba.slice(1).reduce((total, value, index) => {
+        const srgb = Number(value) / 255;
+        const linear = srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        return total + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+    };
+    const levels = [getComputedStyle(text).color, getComputedStyle(text.closest("form")).backgroundColor]
+      .map(luminance);
+    return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
+  });
+}
+
+for (const scenario of scenarios) {
+  const { lang, locale, timeZoneId, midnight } = scenario;
+  const t = copy(lang);
+  test.describe(`KAN-173 ${lang} / ${timeZoneId}`, () => {
+    test.use({ locale, timezoneId: timeZoneId, reducedMotion: "reduce", actionTimeout: 8_000 });
+
+    test("KAN173-01 activación, objetivo, plan, ejercicio, dieta, vitales, cofre y cierre offline", async ({ page, baseURL }) => {
+      test.setTimeout(120_000);
+      const ui = controls(page, t);
+      const { by, button, heading, text } = ui;
+      const fixture = await setUp(page, baseURL, scenario, true);
+      await activate(page, ui);
+      await objective(page, ui, lang);
+      await button("Generar mi plan").click();
+      await expect(heading("Tu Plan de Bienestar")).toBeVisible();
+      await cancelSOS(page, ui);
+      await expect(page.locator(".wh-plan-progress-copy")).toContainText(t("{day} de {total} días", { day: 1, total: 365 }));
+      await button("Continuar mi plan").click();
+      await expect(button("Cofre bloqueado")).toBeDisabled();
+      await cancelSOS(page, ui);
+
+      const card = (label) => page.locator(".wp-card").filter({ has: page.getByRole("heading", { name: label }) });
+      await card(t("Ejercicio")).getByRole("button", { name: t("Abrir módulo"), exact: true }).click();
+      await expect(heading("Antes de empezar")).toBeVisible();
+      await cancelSOS(page, ui);
+      await button("Empezar sesión").click();
+      await expect(page.getByRole("timer")).toBeVisible();
+      await cancelSOS(page, ui);
+      await expect(page.getByRole("timer")).toBeVisible();
+      await button("Terminar sesión").click();
+      await expect(heading("Sesión completada")).toBeVisible();
+      await button("Volver al protocolo").click();
+
+      await card(t("Dieta")).getByRole("button", { name: t("Abrir módulo"), exact: true }).click();
+      await expect(heading("Dieta de hoy")).toBeVisible();
+      await cancelSOS(page, ui);
+      await by("region", "Desayuno").getByRole("button", { name: t("Lo comí"), exact: true }).click();
+      await expect.poll(() => fixture.writes.steps.map(({ step }) => step)).toEqual(["exercise", "diet"]);
+      await button("Volver al protocolo").click();
+
+      await button("Abrir signos vitales").click();
+      await expect(heading("Signos vitales")).toBeFocused();
+      await cancelSOS(page, ui);
+      const history = by("region", "Historial");
+      const unitPopover = page.locator("ion-popover").filter({ has: page.getByRole("radio") });
+      const chooseUnit = async (unit) => {
+        await history.locator("ion-select").click();
+        await unitPopover.getByRole("radio", { name: unit, exact: true }).click();
+        await expect(unitPopover).toHaveCount(0);
+      };
+      await page.context().setOffline(true);
+      for (const [metric, value, canonical, unit, converted] of [
+        ["Peso", "72", "kg", "lb", /158[,.]73 lb/],
+        ["Temperatura", "37", "°C", "°F", /98[,.]6 °F/],
+      ]) {
+        await by("region", "Mediciones").getByRole("button", { name: new RegExp("^" + t(metric)) }).click();
+        await expect(heading(metric)).toBeFocused();
+        if (lang === "en") await chooseUnit(canonical);
+        const input = page.locator('ion-input[name="vital-value"] input');
+        await input.pressSequentially(value);
+        await expect(input).toHaveValue(value);
+        await button("Guardar medición").click();
+        await expect(history.getByText(`${value} ${canonical}`, { exact: true })).toBeVisible();
+        await chooseUnit(unit);
+        await expect(history.getByText(converted)).toBeVisible();
+      }
+      await page.context().setOffline(false);
+      await button("Volver al protocolo").click();
+      await button("Marcar como hecho").first().click();
+      await expect(text("{done} de {total} pasos", { done: 3, total: 5 })).toBeVisible();
+      await button("Marcar como hecho").first().click();
+      await expect(text("{done} de {total} pasos", { done: 4, total: 5 })).toBeVisible();
+      await button("Abrir mi cofre").click();
+      await expect(text("¡Cofre abierto!")).toBeVisible();
+      await button("Seguir").click();
+      await expect(text("Cofre abierto hoy. Vuelve mañana.")).toBeVisible();
+      await button("Cerrar el día").click();
+      const form = by("form", "Registro de hoy");
+      await expect(form).toBeVisible();
+      expect(await formContrast(form)).toBeGreaterThanOrEqual(4.5);
+      await cancelSOS(page, ui);
+      await expect(page.locator(".wc-scroll time")).toHaveAttribute("datetime", "2026-11-29");
+      const submit = form.getByRole("button", { name: t("Cerrar el día"), exact: true });
+      await submit.click();
+      await expect(form.getByRole("alert").filter({ hasText: t("Revisa los valores e indica si hiciste ejercicio.") })).toBeFocused();
+      for (const [field, value] of [
+        ["Adherencia (%)", "75"], ["Horas de sueño", "7.5"], ["Energía (1–5)", "4"], ["Dolor (0–10)", "0"],
+      ]) {
+        const input = form.getByRole("spinbutton", { name: t(field), exact: true });
+        await input.pressSequentially(value);
+        await expect(input).toHaveValue(value);
+      }
+      const radio = by("radio", "Sí");
+      await radio.focus();
+      await page.keyboard.press("Space");
+      await expect(radio).toBeChecked();
+      await page.context().setOffline(true);
+      await submit.click();
+      await expect(heading("Día cerrado")).toBeFocused();
+      await expect(text("Guardado en este dispositivo. Se sincronizará al volver la conexión.")).toBeVisible();
+      expect(fixture.writes.closures).toEqual([]);
+      await page.context().setOffline(false);
+      await expect(text("Cierre sincronizado.")).toBeVisible();
+      expect(fixture.writes.closures).toEqual([{
+        path: expect.stringMatching(/\/logs\/1\?createIfAbsent=true$/),
+        body: { adh: 0.75, sleep: 7.5, energy: 4, pain: 0, sym: [], w: null, waist: null, ex: true },
+      }]);
+      await button("Volver al inicio").click();
+      await expect(heading("Tu Plan de Bienestar")).toBeVisible();
+      fixture.nextDay();
+      await page.clock.setFixedTime(new Date(Date.parse(midnight) + 60_000));
+      await page.reload();
+      await expect(page.locator(".wh-plan-progress-copy")).toContainText(t("{day} de {total} días", { day: 2, total: 365 }));
+      await button("Continuar mi plan").click();
+      await expect(text("{done} de {total} pasos", { done: 0, total: 5 })).toBeVisible();
+      await expect(button("Cofre bloqueado")).toBeDisabled();
+      await button("Volver al inicio").click();
+      await button("Más opciones").click();
+      await button("Cerrar el día").click();
+      await expect(form).toBeVisible();
+      await expect(page.locator(".wc-scroll time")).toHaveAttribute("datetime", "2026-11-30");
+      await by("navigation", "Navegación principal").getByRole("button", { name: t("Perfil"), exact: true }).click();
+      const plan = by("region", "Mi plan");
+      await plan.getByText(t("Signos vitales"), { exact: true }).click();
+      await by("region", "Mediciones").getByRole("button", { name: new RegExp("^" + t("Peso")) }).click();
+      await expect(history.getByText(/158[,.]73 lb/)).toBeVisible();
+      await by("region", "Mediciones").getByRole("button", { name: new RegExp("^" + t("Temperatura")) }).click();
+      await expect(history.getByText(/98[,.]6 °F/)).toBeVisible();
+      await button("Volver al perfil").click();
+      await plan.getByText(t("Año 365"), { exact: true }).click();
+      await expect(heading("Año 365")).toBeFocused();
+      await expect(text("Racha más larga").locator("..")).toContainText(t("1 día"));
+      expect(fixture.writes.closures).toHaveLength(1);
+      expect(fixture.writes.activation).toEqual(["/api/auth/verify-otp"]);
+      expect(fixture.writes.sos).toEqual([]);
+    });
+
+    test("KAN173-02 bloqueos de edad, IMC, PAR-Q, NQS y términos", async ({ page, baseURL }) => {
+      test.setTimeout(75_000);
+      await setUp(page, baseURL, scenario, true);
+      const ui = controls(page, t);
+      await activate(page, ui, { checkTerms: true });
+      await objective(page, ui, lang, { checkGates: true });
+      await expect(ui.button("Generar mi plan")).toBeDisabled();
+    });
+
+    test("KAN173-03 Comunidad, Medicamentos y regreso a Perfil", async ({ page, baseURL }) => {
+      await setUp(page, baseURL, scenario);
+      const ui = controls(page, t);
+      const { by, button, heading, text } = ui;
+      await button("Más opciones").click();
+      await page.locator("ion-popover").getByRole("button", { name: t("Perfil"), exact: true }).click();
+      const plan = by("region", "Mi plan");
+      await expect(plan).toBeVisible();
+      await cancelSOS(page, ui);
+      await plan.getByText(t("Comunidad"), { exact: true }).click();
+      await expect(heading("Comunidad")).toBeVisible();
+      await expect(button("Publicar")).toBeVisible();
+      await expect(text("Reto del día")).toHaveCount(0);
+      await cancelSOS(page, ui);
+      await button("Volver a la app").click();
+      await expect(plan).toBeVisible();
+      await plan.getByText(t("Control de medicamentos"), { exact: true }).click();
+      await expect(heading("Mi medicación")).toBeVisible();
+      await expect(heading("Sin medicamentos activos")).toBeVisible();
+      await cancelSOS(page, ui);
+      for (const [value, label] of [["inventory", "Inventario"], ["history", "Historial"]]) {
+        const tab = page.locator(`ion-segment-button[value="${value}"]`);
+        await expect(tab).toHaveText(t(label));
+        await tab.click();
+        await expect(tab).toHaveClass(/segment-button-checked/);
+      }
+      await button("Volver").click();
+      await expect(plan).toBeVisible();
+    });
+
+    test("KAN173-04 SOS en preferencias, privacidad, Año 365 y cambio de objetivo", async ({ page, baseURL }) => {
+      const fixture = await setUp(page, baseURL, scenario);
+      const ui = controls(page, t);
+      const { by, button, heading, text, advance } = ui;
+      await button("Más opciones").click();
+      await page.locator("ion-popover").getByRole("button", { name: t("Notificaciones"), exact: true }).click();
+      await expect(heading("Preferencias de notificaciones")).toBeVisible();
+      await cancelSOS(page, ui);
+      await button("Volver al perfil").click();
+      await text("Privacidad y datos").click();
+      await expect(heading("Privacidad y datos")).toBeVisible();
+      await cancelSOS(page, ui);
+      await button("Volver al perfil").click();
+      const plan = by("region", "Mi plan");
+      await plan.getByText(t("Año 365"), { exact: true }).click();
+      await by("checkbox", "Acepto el uso de mis datos sensibles para mi plan de bienestar.").click();
+      await advance();
+      await expect(heading("Año 365")).toBeFocused();
+      await cancelSOS(page, ui);
+      await by("navigation", "Navegación principal").getByRole("button", { name: t("Perfil"), exact: true }).click();
+      await plan.getByText(t("Cambiar objetivo"), { exact: true }).click();
+      await expect(heading("Antes de cambiar tu objetivo")).toBeVisible();
+      await cancelSOS(page, ui);
+      expect(fixture.writes.sos).toEqual([]);
+    });
+  });
+}

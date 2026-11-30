@@ -5,7 +5,7 @@ const externalUrl = process.env.KAN161_APP_URL;
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: "vitals-trend-availability.spec.mjs",
+  testMatch: ["vitals-trend-availability.spec.mjs", "kan173-matrix.spec.mjs"],
   forbidOnly: Boolean(process.env.CI),
   use: {
     baseURL: externalUrl ?? localUrl,
