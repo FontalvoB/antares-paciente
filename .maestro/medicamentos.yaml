@@ -2,6 +2,8 @@
 # "Más opciones", Tu Plan y Perfil; "Volver" regresa al origen; pestañas
 # Hoy / Inventario / Historial y captura por foto.
 appId: com.coppadresd.app
+env:
+  APP_ID: com.coppadresd.app
 name: "KAN-135 Medicamentos (ES)"
 tags:
   - kan-135

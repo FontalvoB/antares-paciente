@@ -1,0 +1,48 @@
+appId: ${APP_ID}
+name: "KAN-173 · Activación y compuerta de términos"
+tags: [kan-173]
+---
+- launchApp:
+    stopApp: true
+- tapOn: "^(Activa tu cuenta|Activate your account)$"
+- tapOn:
+    id: login-first-id
+- inputText: ${QA_DOCUMENT}
+- hideKeyboard
+- tapOn: "^(Confirmar identidad|Confirm identity)$"
+- tapOn: ${QA_MASKED_CONTACT}
+- tapOn:
+    id: login-otp-0
+- inputText: ${QA_OTP}
+- tapOn: "^(Verificar y entrar|Verify and enter)$"
+- tapOn: "^(Correo electrónico|Email)$"
+- inputText: ${MAESTRO_EMAIL}
+- hideKeyboard
+- tapOn: "^(Continuar|Continue)$"
+- assertVisible: "^(Contactos de emergencia|Emergency contacts)$"
+- tapOn:
+    id: ".*-name$"
+- inputText: "QA"
+- hideKeyboard
+- tapOn:
+    id: ".*-cel$"
+- inputText: ${QA_EMERGENCY_PHONE}
+- hideKeyboard
+- tapOn: "^(Continuar|Continue)$"
+- assertVisible: "^(Términos de bienestar|Wellness terms)$"
+- assertVisible:
+    text: "^(Continuar|Continue)$"
+    enabled: false
+- tapOn: "^(He leído y acepto los términos de bienestar\\.|I have read and accept the wellness terms\\.)$"
+- tapOn: "^(Continuar|Continue)$"
+- assertVisible: "^(Crea tu contraseña|Create your password)$"
+- tapOn: "^(Nueva contraseña|New password)$"
+- inputText: ${MAESTRO_PASSWORD}
+- hideKeyboard
+- tapOn: "^(Confirmar contraseña|Confirm password)$"
+- inputText: ${MAESTRO_PASSWORD}
+- hideKeyboard
+- tapOn: "^(Crear cuenta|Create account)$"
+- tapOn: "^(Acepto el uso de mis datos sensibles|I consent to the use of my sensitive data).*"
+- tapOn: "^(Continuar|Continue)$"
+- assertVisible: "^(Tu objetivo|Your goal)$"

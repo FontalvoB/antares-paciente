@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+name: "KAN-173 · Dieta y Año 365"
+tags: [kan-173]
+---
+- launchApp:
+    stopApp: true
+- runFlow: ../subflows/login.yaml
+- runFlow: ../subflows/abrir-perfil.yaml
+- scrollUntilVisible:
+    element: "^(Plan nutricional|Nutrition plan)$"
+    direction: DOWN
+- tapOn: "^(Plan nutricional|Nutrition plan)$"
+- assertVisible: "^(Dieta de hoy|Today’s diet)$"
+- runFlow: ../subflows/kan173-cancelar-sos.yaml
+- scrollUntilVisible:
+    element: "^(Lo comí|I ate it)$"
+    direction: DOWN
+- tapOn:
+    text: "^(Lo comí|I ate it)$"
+    index: 0
+- assertVisible: "^(1 de 4 comidas registradas|1 of 4 meals logged)$"
+- tapOn: "^(Perfil|Profile)$"
+- scrollUntilVisible:
+    element: "^(Año 365|Year 365)$"
+    direction: DOWN
+- tapOn: "^(Año 365|Year 365)$"
+- assertVisible: "^(Calendario del plan|Plan calendar)$"
+- scrollUntilVisible:
+    element: "^(Racha más larga|Longest streak)$"
+    direction: UP
+- assertVisible: "^(Racha más larga|Longest streak)$"
