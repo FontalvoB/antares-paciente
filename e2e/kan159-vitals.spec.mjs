@@ -8,6 +8,8 @@ if (liveUrl && (!["127.0.0.1", "localhost", "[::1]"].includes(liveUrl.hostname) 
 
 const owner = "11111111-1111-4111-8111-111111111111";
 const otherOwner = "22222222-2222-4222-8222-222222222222";
+const trendOwner = "16100000-0000-4000-8000-000000000001";
+const emptyTrendOwner = "16100000-0000-4000-8000-000000000002";
 const fixedTime = "2026-11-27T13:00:00.000Z";
 const legacyTime = "2026-11-26T20:13:04.000Z";
 const legacyWeight = {
@@ -17,25 +19,39 @@ const legacyWeight = {
   reportedBy: "patient", status: "confirmed",
 };
 
-// Solo sesión y contratos externos sintéticos. No se precarga ni se escribe
-// el almacenamiento de signos vitales y ninguna petición llega a producción.
-async function prepare(context, baseURL, { id = owner, existing = [], dropFirstSave = false } = {}) {
+function patientToken(id) {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
   const payload = Buffer.from(JSON.stringify({
     sub: id, iss: "kan159-local", aud: "app", exp: 4_000_000_000,
   })).toString("base64url");
   const signature = liveUrl ? createHmac("sha256", liveSecret).update(header + "." + payload).digest("base64url") : "x";
-  const token = header + "." + payload + "." + signature;
-  await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
+  return header + "." + payload + "." + signature;
+}
+
+// Solo sesión y contratos externos sintéticos. El historial de cuenta pasa a la API local.
+async function prepare(context, baseURL, {
+  id = owner, existing = [], dropFirstSave = false, trendLanguage,
+} = {}) {
+  const token = patientToken(id);
+  await context.addInitScript(({ id, trendLanguage }) => {
+    localStorage.setItem("antares_lang", trendLanguage ?? "es");
+    if (!trendLanguage) return;
+    const at = new Date().toISOString();
+    localStorage.setItem(`copp.wellness-privacy.audit.v1.${at}.00000000.e2e`, JSON.stringify({
+      action: "accepted", actor: id, scope: "sensitive-data", version: "2026-11-25-draft.1", acceptedAt: at, at,
+    }));
+  }, { id, trendLanguage });
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin !== baseURL) return route.abort();
     const reply = (json) => route.fulfill({ json });
     if (liveUrl && ["/api/v1/me/measurements", "/api/v1/me/vitals"].includes(url.pathname)) {
+      const headers = trendLanguage ? request.headers() : { ...request.headers(), authorization: "Bearer " + token };
       const response = await route.fetch({
         url: new URL(url.pathname + url.search, liveUrl).href,
-        headers: { ...request.headers(), authorization: "Bearer " + token },
+        headers,
+        maxRedirects: 0,
       });
       if (dropFirstSave && url.pathname.endsWith("/vitals") && request.method() === "PUT") {
         dropFirstSave = false;
@@ -384,33 +400,132 @@ test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => 
   });
 });
 
-test("conserva la gráfica de lecturas de cuenta sin inferir tendencias clínicas", {
-  tag: "@acceptance",
-}, async ({ page, context, baseURL }) => {
-  test.skip(!liveUrl, "Requiere PostgreSQL y la API local.");
-  await prepare(context, baseURL);
-  const readings = [4, 3, 2].map((daysAgo, index) => {
-    const timestamp = new Date(Date.now() - daysAgo * 86400000);
-    timestamp.setUTCHours(12, 0, 0, 0);
-    return { measuredAt: timestamp.toISOString(), value: 96 + index };
-  });
-  await page.addInitScript(({ key, readings }) => {
-    if (sessionStorage.getItem("qa.seeded")) return;
-    const oxygen = Object.fromEntries(readings.map(({ measuredAt, value }) => {
-      const date = measuredAt.slice(0, 10);
-      return [date, { date, measuredAt, value, source: "manual", timezoneOffset: 300, previous: [] }];
-    }));
-    localStorage.setItem(key, JSON.stringify({ oxygen }));
-    sessionStorage.setItem("qa.seeded", "true");
-  }, { key: "wellness.vitals.v1." + owner, readings });
-  await openVitals(page);
-  await metric(page, "Saturación de oxígeno").click();
-  const chart = history(page);
-  for (const { measuredAt } of readings)
-    await expect(chart.locator(`time[datetime="${measuredAt}"]`)).toBeVisible();
-  await expect(chart.getByRole("img")).toBeVisible();
-  await expect(chart.getByText("Tendencia no disponible.", { exact: true })).toBeVisible();
-  await expect(chart.getByText(/Tendencia:|Mejorando|Empeorando|Manteniéndose/)).toHaveCount(0);
+const trendCopy = {
+  es: {
+    menu: "Más opciones", profile: "Perfil", plan: "Mi plan", vitals: "Signos vitales",
+    metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
+    watch: "Reloj", revisions: "Cambios del día",
+    empty: "Sin registros en este período.",
+    few: "No hay datos suficientes para mostrar una tendencia.",
+    unavailable: "Tendencia no disponible.",
+    disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
+    category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
+  },
+  en: {
+    menu: "More options", profile: "Profile", plan: "My plan", vitals: "Vital signs",
+    metrics: "Measurements", history: "History", days: n => `${n} days`,
+    watch: "Watch", revisions: "Changes that day",
+    empty: "No records in this period.",
+    few: "Not enough data to show a trend.",
+    unavailable: "Trend unavailable.",
+    disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
+    category: /Trend:|Improving|Worsening|Steady/i,
+  },
+};
+
+// Valores sintéticos para comprobar transporte y presentación. No son criterios de tendencia.
+const trendMetrics = [
+  { metric: "heartRate", es: "Frecuencia cardíaca", en: "Heart rate", value: 72 },
+  { metric: "bloodPressure", es: "Presión arterial", en: "Blood pressure", value: 119, diastolic: 79 },
+  { metric: "oxygen", es: "Saturación de oxígeno (SpO₂)", en: "Oxygen saturation (SpO₂)", value: 97 },
+  { metric: "steps", es: "Pasos", en: "Steps", value: 432 },
+  { metric: "sleep", es: "Sueño", en: "Sleep", value: 7 },
+  { metric: "weight", es: "Peso", en: "Weight", value: 72 },
+  { metric: "temperature", es: "Temperatura", en: "Temperature", value: 37 },
+  { metric: "glucose", es: "Glucosa", en: "Glucose", value: 91 },
+];
+
+async function seedTrendReadings(request) {
+  const endpoint = new URL("/api/v1/me/vitals", liveUrl).href;
+  const options = { headers: { authorization: "Bearer " + patientToken(trendOwner) }, maxRedirects: 0 };
+  const response = await request.get(endpoint, options);
+  expect(response.status(), "La API debe reconocer al paciente sintético de KAN-161").toBe(200);
+  const { today } = await response.json();
+  expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  // Los rangos de historial contienen 1, 2 y 3 días respectivamente. La
+  // revisión del día más reciente no debe contarse como un día adicional.
+  const dates = [1, 14, 45].map(daysAgo =>
+    new Date(Date.parse(today + "T12:00:00Z") - daysAgo * 86400000).toISOString());
+  const revision = dates[0].replace("T12:", "T11:");
+  for (const [index, { metric, value, diastolic }] of trendMetrics.entries()) {
+    for (const [entry, observedAt] of [...dates, revision].entries()) {
+      const dayKey = observedAt.slice(0, 10).replaceAll("-", "");
+      const id = `16100000-0000-4000-8000-${dayKey}${index}${entry}00`;
+      const saved = await request.put(endpoint, { ...options, data: {
+        id, metric, value, diastolic, observedAt, source: entry === 0 ? "watch" : "manual",
+      } });
+      expect(saved.status(), `Captura ${metric} de ${observedAt}`).toBe(204);
+    }
+  }
+  return dates;
+}
+
+async function openAccountHistory(page, copy) {
+  await page.goto("/");
+  await page.getByRole("button", { name: copy.menu, exact: true }).click();
+  await page.locator("ion-popover").getByRole("button", { name: copy.profile, exact: true }).click();
+  await expect(page.getByRole("heading", { name: copy.profile, exact: true, level: 1 })).toBeVisible();
+  const [response] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === "GET" &&
+      new URL(response.url()).pathname === "/api/v1/me/vitals"),
+    page.getByRole("region", { name: copy.plan, exact: true })
+      .getByText(copy.vitals, { exact: true }).click(),
+  ]);
+  expect(response.status()).toBe(200);
+  expect(await response.request().headerValue("authorization")).toMatch(/^Bearer /);
+  // La tarjeta de Perfil también se llama Signos vitales, como encabezado h3.
+  await expect(page.getByRole("heading", { name: copy.vitals, exact: true, level: 1 })).toBeVisible();
+  return page.getByRole("region", { name: copy.history, exact: true });
+}
+
+test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" }, () => {
+  test.skip(!liveUrl, "Requiere PostgreSQL y la API local con el fixture de KAN-161.");
+  for (const [lang, copy] of Object.entries(trendCopy)) {
+    test(`${lang}: mantiene los estados de historial sin clasificar las ocho mediciones`, async ({
+      page, context, baseURL, request,
+    }) => {
+      const dates = await seedTrendReadings(request);
+      await prepare(context, baseURL, { id: trendOwner, trendLanguage: lang });
+      const chart = await openAccountHistory(page, copy);
+      const cards = page.getByRole("region", { name: copy.metrics, exact: true });
+      const rows = chart.locator(".wv-days > li");
+      const status = chart.getByRole("status");
+      await expect(cards.getByRole("button")).toHaveCount(trendMetrics.length);
+
+      for (const entry of trendMetrics) {
+        await test.step(entry.metric, async () => {
+          await cards.getByText(entry[lang], { exact: true }).click();
+          for (const [index, days] of [7, 30, 90].entries()) {
+            await chart.getByText(copy.days(days), { exact: true }).click();
+            await expect(rows).toHaveCount(index + 1);
+            await expect(rows.nth(index).locator("time").first()).toHaveAttribute("datetime", dates[index]);
+            await expect(rows.first()).toContainText(copy.watch);
+            await expect(rows.first().getByRole("heading", { name: copy.revisions })).toBeVisible();
+            await expect(rows.first().locator(".wv-previous time")).toHaveAttribute(
+              "datetime", dates[0].replace("T12:", "T11:"),
+            );
+            await expect(chart.getByRole("img")).toBeVisible();
+            await expect(chart.getByText(copy.category)).toHaveCount(0);
+            if (index < 2) {
+              await expect(status).toHaveText(copy.few);
+            } else {
+              await expect(status).toContainText(copy.unavailable);
+              await expect(status).toContainText(copy.disclaimer);
+            }
+          }
+        });
+      }
+    });
+
+    test(`${lang}: un titular sin lecturas no ve gráfica ni tendencia`, async ({ page, context, baseURL }) => {
+      await prepare(context, baseURL, { id: emptyTrendOwner, trendLanguage: lang });
+      const chart = await openAccountHistory(page, copy);
+      await expect(chart.getByText(copy.empty, { exact: true })).toBeVisible();
+      await expect(chart.getByRole("img")).toHaveCount(0);
+      await expect(chart.getByRole("status")).toHaveCount(0);
+      await expect(chart.getByText(copy.category)).toHaveCount(0);
+    });
+  }
 });
 
 test("guarda los ocho tipos en la API real y conserva los metadatos de captura", {
