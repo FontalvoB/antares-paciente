@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+name: "KAN-173 · Ejercicio y cancelación de SOS"
+tags: [kan-173]
+---
+- launchApp:
+    stopApp: true
+- runFlow: ../subflows/login.yaml
+- runFlow: ../subflows/abrir-perfil.yaml
+- scrollUntilVisible:
+    element: "^(Plan de ejercicios|Exercise plan)$"
+    direction: DOWN
+- tapOn: "^(Plan de ejercicios|Exercise plan)$"
+- assertVisible: "^(Antes de empezar|Before you start)$"
+- tapOn: "^(Empezar sesión|Start session)$"
+- assertVisible: "^(Ejercicio|Exercise) 1 (de|of) [0-9]+$"
+- runFlow: ../subflows/kan173-cancelar-sos.yaml
+- assertVisible: "^(Ejercicio|Exercise) 1 (de|of) [0-9]+$"
+- tapOn: "^(Salir de la sesión|Exit session)$"

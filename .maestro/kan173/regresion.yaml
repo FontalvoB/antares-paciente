@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+name: "KAN-173 · Comunidad y medicamentos desde Perfil"
+tags: [kan-173]
+---
+- launchApp:
+    stopApp: true
+- runFlow: ../subflows/login.yaml
+- runFlow: ../subflows/abrir-perfil.yaml
+- scrollUntilVisible:
+    element: "^(Publicaciones, perfil y amigos|Posts, profile and friends)$"
+    direction: DOWN
+- tapOn: "^(Publicaciones, perfil y amigos|Posts, profile and friends)$"
+- extendedWaitUntil:
+    visible: "^(Para ti|For you)$"
+    timeout: 15000
+- assertNotVisible: "^(Reto del día|Daily challenge)$"
+- tapOn: "^(Volver a la app|Back to app)$"
+- assertVisible: "^(Mi plan|My plan)$"
+- scrollUntilVisible:
+    element: "^(Captura por foto, inventario y tomas|Photo capture, inventory and doses)$"
+    direction: DOWN
+- tapOn: "^(Captura por foto, inventario y tomas|Photo capture, inventory and doses)$"
+- assertVisible: "^(Mi medicación|My medication)$"
+- tapOn: "^(Inventario|Inventory)$"
+- tapOn: "^(Historial|History)$"
+- tapOn: "^(Volver|Back)$"
+- assertVisible: "^(Mi plan|My plan)$"

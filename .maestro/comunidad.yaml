@@ -1,6 +1,8 @@
 # KAN-135 · Comunidad: entrada desde Perfil, feed sin reto del día, amigos,
 # perfil con puntos Wellness y "Volver a la app" regresa al origen (Perfil).
 appId: com.coppadresd.app
+env:
+  APP_ID: com.coppadresd.app
 name: "KAN-135 Comunidad (ES)"
 tags:
   - kan-135
