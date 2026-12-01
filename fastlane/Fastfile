@@ -179,7 +179,11 @@ def build_release_ipa(build_number)
   FileUtils.mkdir_p(output_dir)
   ipa_name = "#{APP_NAME.gsub(' ', '')}-#{build_number}.ipa"
   xcargs = "CURRENT_PROJECT_VERSION=#{build_number}"
-  if File.file?(repo_path("ios/App/App/GoogleService-Info.plist"))
+  push = File.file?(repo_path("ios/App/App/GoogleService-Info.plist"))
+  if ENV["AGENTIC_WELCOME_RELEASE"] == "true"
+    xcargs += " PAID_WELCOME_LINK_HOST=agenticwellness.ai"
+    xcargs += " PUSH_CODE_SIGN_ENTITLEMENTS=App/#{push ? 'PaidWelcomePush' : 'PaidWelcome'}.entitlements"
+  elsif push
     xcargs += " PUSH_CODE_SIGN_ENTITLEMENTS=App/PushNotifications.entitlements"
   end
 
@@ -232,6 +236,10 @@ end
 
 # Firma + archive + IPA. Devuelve la ruta del .ipa.
 def archive_and_export!(api_key, build_number)
+  if ENV["AGENTIC_WELCOME_RELEASE"] == "true"
+    sh("node", repo_path("scripts/check-ios-upload-destination.mjs"),
+       repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER, "agentic")
+  end
   install_signing_assets(api_key)
   ipa = build_release_ipa(build_number)
   # Validar el binario exportado antes de subirlo: el nombre del archivo no
@@ -239,6 +247,9 @@ def archive_and_export!(api_key, build_number)
   actual_build = get_ipa_info_plist_value(ipa: ipa, key: "CFBundleVersion").to_s
   unless actual_build == build_number.to_s
     UI.user_error!("El IPA contiene build #{actual_build.inspect}; se esperaba #{build_number}. No se subirá a TestFlight.")
+  end
+  if ENV["AGENTIC_WELCOME_RELEASE"] == "true"
+    sh("bash", repo_path("scripts/check-ios-welcome-signature.sh"), ipa)
   end
   UI.success("✅ CFBundleVersion del IPA verificado: #{actual_build}")
   UI.success("✅ IPA generado: #{ipa}")
@@ -291,7 +302,8 @@ platform :ios do
 
     # Comprobar la copia sincronizada que Xcode empaqueta, no el .env local.
     sh("node", repo_path("scripts/check-ios-upload-destination.mjs"),
-       repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER)
+       repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER,
+       ENV["AGENTIC_WELCOME_RELEASE"] == "true" ? "agentic" : "legacy")
     api_key = asc_api_key
 
     # 4) Número de build único y creciente (TestFlight + 1 salvo BUILD_NUMBER).

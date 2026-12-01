@@ -15,17 +15,33 @@ const legacy = {
 };
 const script = fileURLToPath(new URL('./check-ios-upload-destination.mjs', import.meta.url));
 
-function check(t, contents, bundle = legacyBundle) {
+function check(t, contents, bundle = legacyBundle, lane) {
   const temp = mkdtempSync(join(tmpdir(), 'ios-upload-target-'));
   t.after(() => rmSync(temp, { recursive: true, force: true }));
   const manifest = join(temp, 'ios-release-target.json');
   if (contents !== undefined) {
     writeFileSync(manifest, typeof contents === 'string' ? contents : JSON.stringify(contents));
   }
-  const result = spawnSync(process.execPath, [script, manifest, bundle], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [script, manifest, bundle, ...(lane ? [lane] : [])], { encoding: 'utf8' });
   assert.ifError(result.error);
   return result;
 }
+
+test('an explicitly selected Agentic build can reuse the existing iOS app record', t => {
+  const agentic = { ...legacy,
+    gateway: 'https://erp.agenticwellness.ai', web: 'https://www.agenticwellness.ai',
+    paidWelcome: 'https://agenticwellness.ai',
+  };
+  assert.equal(check(t, agentic).status, 1, 'pushes must not silently switch the upload destination');
+  const result = check(t, agentic, legacyBundle, 'agentic');
+  assert.equal(result.status, 0, result.stderr);
+  for (const overrides of [
+    { paidWelcome: '' }, { paidWelcome: 'https://www.agenticwellness.ai' },
+    { gateway: legacy.gateway }, { web: legacy.web }, { mode: 'staging' },
+  ]) assert.equal(check(t, { ...agentic, ...overrides }, legacyBundle, 'agentic').status, 1);
+  assert.equal(check(t, agentic, 'another.app', 'agentic').status, 1);
+  assert.equal(check(t, legacy, legacyBundle, 'unknown').status, 1);
+});
 
 test('a production build with legacy gateway, web, and bundle is allowed', t => {
   const result = check(t, legacy);
@@ -37,6 +53,7 @@ test('a production build with legacy gateway, web, and bundle is allowed', t => 
 test('an Agentic or mixed build must not upload with the legacy bundle', t => {
   for (const overrides of [
     { gateway: 'https://erp.agenticwellness.ai', web: 'https://www.agenticwellness.ai' },
+    { paidWelcome: 'https://agenticwellness.ai' },
     { gateway: 'https://erp.agenticwellness.ai' },
     { web: 'https://agenticwellness.ai' },
     { gateway: 'https://erp.coppadresd.com.example.test' },
