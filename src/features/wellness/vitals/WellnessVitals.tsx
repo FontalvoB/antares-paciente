@@ -5,7 +5,10 @@ import {
   IonBadge, IonButton, IonIcon, IonInput, IonSegment, IonSegmentButton,
   IonSelect, IonSelectOption,
 } from "@ionic/react";
-import { arrowBackOutline } from "ionicons/icons";
+import {
+  arrowBackOutline, checkmarkCircle, chevronForward, fitnessOutline, footstepsOutline,
+  heartOutline, moonOutline, scaleOutline, speedometerOutline, thermometerOutline, waterOutline,
+} from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -32,6 +35,12 @@ const sourceLabels: Readonly<Record<string, string>> = {
   ...VITAL_SOURCES, device: "Dispositivo", "health-connect": "Health Connect",
   patient: "Autorreportado", professional: "Consulta médica", lab: "Laboratorio",
   legacy: "Registro histórico", checkin: "Autorreportado",
+};
+
+const metricIcons: Record<VitalMetric, string> = {
+  heartRate: heartOutline, bloodPressure: speedometerOutline, oxygen: fitnessOutline,
+  steps: footstepsOutline, sleep: moonOutline, weight: scaleOutline,
+  temperature: thermometerOutline, glucose: waterOutline,
 };
 
 function latestDay(vitals: Vitals, metric: VitalMetric) {
@@ -281,11 +290,15 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
           {VITAL_METRIC_IDS.map((id) => {
             const latest = latestDay(ledger.vitals, id);
             return (
-              <li key={id}>
-                <IonButton className="wv-metric" fill="outline" aria-pressed={id === metric}
+              <li key={id} data-metric={id}>
+                <IonButton className={id === metric ? "wv-metric is-selected" : "wv-metric"} fill="outline" aria-pressed={id === metric}
                   aria-controls="wv-detail" onClick={() => selectMetric(id)}>
                   <span className="wv-metric-content">
-                    <span>{t(VITAL_METRICS[id].label)}</span>
+                    <span className="wv-metric-icons" aria-hidden="true">
+                      <IonIcon className="wv-symbol" icon={metricIcons[id]} />
+                      <IonIcon className="wv-selection" icon={id === metric ? checkmarkCircle : chevronForward} />
+                    </span>
+                    <span className="wv-metric-label">{t(VITAL_METRICS[id].label)}</span>
                     {latest
                       ? <><strong>{formatValue(id, latest.value)}</strong>{details(latest, latest.date)}</>
                       : <span className="wv-empty">{t(ledger.error ? "No disponible" : "Sin registros")}</span>}
@@ -297,8 +310,11 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
         </ul>
       </section>
 
-      <section className="wp-card wv-detail" id="wv-detail" aria-labelledby="wv-detail-title">
-        <h2 ref={formTitle} tabIndex={-1} id="wv-detail-title">{t(meta.label)}</h2>
+      <section className="wp-card wv-detail" id="wv-detail" data-metric={metric} aria-labelledby="wv-detail-title">
+        <h2 ref={formTitle} tabIndex={-1} id="wv-detail-title">
+          <IonIcon className="wv-symbol" icon={metricIcons[metric]} aria-hidden="true" />
+          {t(meta.label)}
+        </h2>
         <form className="wv-form" noValidate onSubmit={submit}>
           <h3>{t("Registrar medición")}</h3>
           <div className={pressure ? "wv-fields wv-fields-pressure" : "wv-fields"}>

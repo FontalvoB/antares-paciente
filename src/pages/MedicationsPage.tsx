@@ -10,6 +10,7 @@ import {
   listOutline, notificationsOutline, pulseOutline, refreshOutline, timeOutline,
 } from "ionicons/icons";
 import { Capacitor } from "@capacitor/core";
+import medicationArtwork from "../assets/quick-access/medications.png";
 import { captureMedicationLabel, matchesMedicationLabel } from "../services/media/medication-label";
 import { FoodPhotoStage } from "../components/nutrition/FoodPhotoStage";
 import { Screen, Scroll } from "../components/Screen";
@@ -348,7 +349,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     </header>
     <Scroll className="medications-scroll">
       {loading ? <section className="medications-loading" role="status" aria-label={t("Cargando medicamentos")}><IonSkeletonText animated style={{ width: "55%", height: 24 }} /><IonSkeletonText animated style={{ width: "100%", height: 122 }} /><IonSkeletonText animated style={{ width: "100%", height: 122 }} /></section> :
-      unavailable ? <section className="medications-state"><IonIcon icon={medicalOutline} aria-hidden="true" /><h2>{t("Control de medicamentos no disponible")}</h2><IonButton onClick={() => navigate("prof")}>{t("Ir a mi perfil")}</IonButton></section> :
+      unavailable ? <section className="medications-state"><img className="medications-state-art" src={medicationArtwork} alt="" /><h2>{t("Control de medicamentos no disponible")}</h2><IonButton onClick={() => navigate("prof")}>{t("Ir a mi perfil")}</IonButton></section> :
       query.isError || !workspace ? <section className="medications-state" role="alert"><IonIcon icon={refreshOutline} aria-hidden="true" /><h2>{t(accessDenied ? "No tienes acceso a este módulo." : "No pudimos cargar tus medicamentos")}</h2>{accessDenied ? <IonButton onClick={() => navigate("prof")}>{t("Ir a mi perfil")}</IonButton> : <IonButton onClick={() => { void query.refetch(); }}>{t("Reintentar")}</IonButton>}</section> :
       <>
         <IonSegment className="medications-tabs" value={tab} onIonChange={event => { setTab(String(event.detail.value ?? "today")); setActionError(null); }} aria-label={t("Secciones de medicamentos")}>
@@ -400,7 +401,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           </div>}
           {showEmptyToday ? (
             <section className="medications-state">
-              <IonIcon icon={medicalOutline} aria-hidden="true" />
+              <img className="medications-state-art" src={medicationArtwork} alt="" />
               <h2>{t("Sin medicamentos activos")}</h2>
               {capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}
             </section>
@@ -454,7 +455,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             {treatment.instructions && <p className="medications-instructions">{treatment.instructions}</p>}
             <div className="medications-treatment-meta"><span>{formatDateForDisplay(treatment.startDate)}{treatment.endDate ? ` — ${formatDateForDisplay(treatment.endDate)}` : ""}</span><span>{t(treatment.origin === "patient_reported" ? "Registrado por ti" : treatment.origin === "staff_recorded" ? "Registrado por tu equipo" : "Registro anterior")}</span></div>
             {capabilities.canManage && treatment.origin === "patient_reported" && treatment.status !== "completed" && <div className="medications-treatment-actions"><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, treatment.status === "paused" ? "active" : "paused")}><IonIcon icon={treatment.status === "paused" ? playOutline : pauseOutline} slot="start" />{t(treatment.status === "paused" ? "Reanudar" : "Pausar")}</IonButton><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, "completed")}>{t("Finalizar")}</IonButton></div>}
-          </article>) : <section className="medications-state"><IonIcon icon={medicalOutline} aria-hidden="true" /><h3>{t("Aún no tienes medicamentos registrados")}</h3>{capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}</section>}
+          </article>) : <section className="medications-state"><img className="medications-state-art" src={medicationArtwork} alt="" /><h3>{t("Aún no tienes medicamentos registrados")}</h3>{capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}</section>}
         </section>}
         {tab === "inventory" && owner && <PatientMedicationInventory owner={owner} canManage={capabilities.canManage}/>}
         {tab === "effects" && owner && <PatientMedicationEffects owner={owner} canManage={capabilities.canManage} treatments={workspace.treatments}/>}

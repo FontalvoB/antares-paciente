@@ -58,6 +58,7 @@ PROMPT-CONTEXT.md
 
 # --- Artefactos locales de validación (no publicar) ---
 .artifacts/
+/artifacts/
 
 # --- QA, Pruebas E2E y Capturas Visuales (Playwright / Puppeteer / Cypress) ---
 .shots/

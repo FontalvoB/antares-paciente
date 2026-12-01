@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { IonButton, IonDatetime, IonIcon, IonItem, IonList, IonPopover, IonToggle } from "@ionic/react";
 import { LocalNotifications } from "@capacitor/local-notifications";
-import { arrowBackOutline, notificationsOutline, shieldCheckmarkOutline } from "ionicons/icons";
+import { arrowBackOutline, calendarOutline, flameOutline, giftOutline, notificationsOutline, shieldCheckmarkOutline, sparklesOutline } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -20,10 +20,10 @@ import "./wellness-notifications.css";
 import { VitaEntry } from "../vita";
 
 const DETAILS = {
-  protocol: ["Recordatorio del protocolo", "A la hora elegida, si aún no has empezado."],
-  chest: ["Cofre listo", "Al completar los primeros cuatro pasos y cuando ya sea la hora elegida."],
-  streak: ["Racha en riesgo", "A la hora de cierre, si todavía te faltan pasos."],
-  ai: ["Pregunta de la IA", "Hasta una vez al día. Puedes posponer el aviso."],
+  protocol: ["Recordatorio del protocolo", "A la hora elegida, si aún no has empezado.", calendarOutline],
+  chest: ["Cofre listo", "Al completar los primeros cuatro pasos y cuando ya sea la hora elegida.", giftOutline],
+  streak: ["Racha en riesgo", "A la hora de cierre, si todavía te faltan pasos.", flameOutline],
+  ai: ["Pregunta de la IA", "Hasta una vez al día. Puedes posponer el aviso.", sparklesOutline],
 } as const;
 
 type TimeField = "time" | "quietStart" | "quietEnd";
@@ -103,11 +103,12 @@ export function WellnessNotifications() {
           </header>
 
           {REMINDER_TYPES.map((type) => {
-            const [label, description] = DETAILS[type];
+            const [label, description, icon] = DETAILS[type];
             const pref = prefs[type];
             return (
               <section className="wn-card" key={type} aria-labelledby={`wn-${type}`}>
                 <h2 className="wn-card-heading" id={`wn-${type}`}>
+                  <IonIcon className="wn-reminder-icon" icon={icon} aria-hidden="true" />
                   <IonToggle
                     labelPlacement="start"
                     justify="space-between"

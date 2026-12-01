@@ -1,6 +1,7 @@
 import { localizedError } from "../utils/localizedError";
 import { personOutline } from "ionicons/icons";
 import communityLogo from "../assets/LogoIndividual.png";
+import communityArtwork from "../assets/quick-access/community.png";
 import "../components/community/community-plan.css";
 import { newestFirst } from '../utils/community-feed';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -912,9 +913,12 @@ export function CommunityPage() {
                   <>
                     <div className="com-feed-header" ref={heroRef}>
                       <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={communityLogo} alt="Agentic Wellness IA" /></span><div><span className="com-feed-eyebrow">Agentic Wellness IA</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
-                      <IonButton fill="clear" onClick={() => { setBlockedUsersOpen(true); retryBlockedProfiles(); }} style={{ minHeight: 44, fontSize: 13 }}>
-                        <IonIcon icon={banOutline} slot="start" />{t('Usuarios bloqueados')}
-                      </IonButton>
+                      <div className="com-feed-tools">
+                        <IonButton fill="clear" onClick={() => { setBlockedUsersOpen(true); retryBlockedProfiles(); }}>
+                          <IonIcon icon={banOutline} slot="start" />{t('Usuarios bloqueados')}
+                        </IonButton>
+                        <img src={communityArtwork} alt="" width="84" height="58" />
+                      </div>
                     </div>
                       <div className="com-me-scope-row com-feed-sticky-tabs">
                         <div className="com-scope">

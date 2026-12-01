@@ -182,6 +182,13 @@
 .medications-page .medications-dose-next {
   border-color: var(--wm-ring);
 }
+.medications-state-art {
+  width: 100px; height: 92px;
+  object-fit: contain;
+  border-radius: 32px;
+  background: radial-gradient(ellipse, #e6ddf6, transparent 73%);
+  filter: drop-shadow(0 5px 6px #54458620);
+}
 .medications-page .medications-state > ion-icon {
   width: 64px;
   height: 64px;

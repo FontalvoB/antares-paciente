@@ -37,6 +37,9 @@ body:not(.community-dark) .community-screen {
 }
 
 /* Cabecera del feed = tarjeta principal degradada con pill y CTA pill. */
+.com-feed-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
+.com-feed-tools ion-button { min-height: 44px; min-width: 0; font-size: 13px; }
+.com-feed-tools img { flex: none; object-fit: contain; filter: drop-shadow(0 4px 4px #493d6422); }
 body:not(.community-dark)
   .community-screen.community-feed-active
   .com-feed-header {
@@ -44,7 +47,7 @@ body:not(.community-dark)
   padding: 16px 15px;
   border: 1px solid var(--wm-line);
   border-radius: var(--wm-radius-lg);
-  background: var(--wm-card);
+  background: radial-gradient(ellipse at 91% 105%, #ccc1ec 0%, transparent 51%), linear-gradient(120deg,#fcf8ff,#ece4f3 70%,#e0e1f7);
   box-shadow: var(--wm-shadow);
 }
 body:not(.community-dark)

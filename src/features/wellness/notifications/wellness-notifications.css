@@ -44,11 +44,23 @@
 }
 
 .wn-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   font-size: 1rem;
 }
+.wn-reminder-icon {
+  flex: none;
+  padding: 8px;
+  border-radius: 12px;
+  font-size: 18px;
+  background: linear-gradient(130deg,#f3eafa,#e3e1f8);
+  color: var(--wm-violet);
+}
 
 .wn-card-heading ion-toggle {
+  flex: 1; min-width: 0;
   display: flex;
   min-block-size: 44px;
 }

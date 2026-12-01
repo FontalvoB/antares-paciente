@@ -63,7 +63,18 @@ async function runJourney(browser, url, width) {
         generation = ready;
         return reply(generation, 202);
       }
-      return reply([]);
+      if (path === "/api/v1/people/me/plan") {
+        const name = { es: "Movilidad", en: "Mobility" };
+        return reply({
+          real: true, today: 1, todayLocalDate: "2026-11-24",
+          status: { state: "active" }, logStatus: "open", streak: 0,
+          exercise: {
+            type: "mobility", name, week: 1, level: 1, minutes: 5, deload: false,
+            phase: { name, level: 1 }, items: [], nextUnlocks: [],
+          },
+        });
+      }
+      return reply({ code: "no_fixture" }, 404);
     });
 
     const button = (name) => page.getByRole("button", { name, exact: true });
@@ -124,7 +135,7 @@ async function runJourney(browser, url, width) {
     }
     await button("Cambiar idioma a English").click();
     await heading("Your data");
-    await expect(field("heightCm")).toHaveAccessibleDescription("1.65 m = 165 cm");
+    await expect(field("heightCm")).toHaveAccessibleName("Height (in)");
     await button("Switch language to Español").click();
     await button("Femenino").click();
     for (const [name, value] of Object.entries({ age: 35, heightCm: 165, weightKg: 74, waistCm: 88 })) {

@@ -1,0 +1,338 @@
+/* Identidad de las pantallas que acompañan al plan. Los estados clínicos,
+   alertas y acciones destructivas mantienen sus propios colores semánticos. */
+.app-shell .screen:is(.pf-reference, .wn-screen, .wy-screen, .auth, .journey-page, .ht-page),
+.app-shell .screen > .screen-scroll:is(.wc-scroll, .wellness-privacy-scroll, .pf-scroll, .wx-scroll, .wv-scroll, .wl-diet-scroll, .wp-protocol-scroll),
+.app-shell .onb-page .onb-body {
+  background: var(--wm-backdrop), var(--wm-canvas);
+}
+
+:is(.wn-screen, .wy-screen, .wellness-privacy-scroll, .wc-scroll, .journey-setup) {
+  --wellness-navy: var(--wm-ink);
+  --wellness-primary: var(--wm-violet);
+  --wellness-action: var(--wm-accent);
+  --wellness-accent: var(--wm-pill-bg);
+  --wellness-border: var(--wm-line);
+  --wellness-muted: var(--wm-muted);
+  --wellness-surface: var(--wm-surface-solid);
+  --wellness-shadow: var(--wm-shadow);
+}
+
+/* La barra comparte la silueta de la entrada de Vita. SOS conserva su
+   ubicación central y un tratamiento propio, también con el teclado abierto. */
+.app-shell .bnav.premium-nav {
+  width: min(calc(100% - 24px), 540px);
+  max-width: none;
+  inset: auto;
+  transform: none;
+  flex-basis: 66px;
+  align-self: center;
+  margin: 8px auto max(10px, env(safe-area-inset-bottom));
+  height: 66px;
+  padding: 5px 7px;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--wm-line);
+  border-radius: 34px;
+  background: linear-gradient(110deg, #eee1ef 0%, #eae7f6 45%, #dbe4fa 100%);
+  box-shadow: inset 0 1px 0 #fffc, 0 5px 18px #45346122;
+}
+.app-shell .premium-nav.bnav ion-button.ni {
+  min-height: 44px;
+  height: 52px;
+  margin: 0;
+  --border-radius: 28px;
+  --color: var(--wm-muted);
+}
+.app-shell .premium-nav.bnav ion-button.ni.on {
+  --background: var(--wm-surface-solid);
+  --color: var(--wm-violet);
+  --box-shadow: 0 2px 6px #49376b18;
+}
+.app-shell .premium-nav.bnav .ni.on .ni-ico::after { content: none; }
+.app-shell .premium-nav.bnav ion-button.ni-center {
+  width: min(49px, 100%);
+  height: 49px;
+  justify-self: center;
+  transform: none;
+  border: 0;
+  --background: linear-gradient(145deg, #995475, #723751);
+  --color: white;
+  --border-radius: 50%;
+  box-shadow: 0 3px 9px #72375133;
+}
+.app-shell .premium-nav .ni-center .premium-nav-content { gap: 1px; color: white; }
+.app-shell .premium-nav .ni-center .ni-ico { width: auto; height: 20px; font-size: 20px; background: transparent; box-shadow: none; }
+.app-shell .bnav.premium-nav .ni.on .ni-ico { background: transparent; color: var(--wm-violet); box-shadow: none; }
+.app-shell .screen-scroll:not(.no-nav):not(.chat-list) + .bnav.premium-nav::before { content: none; }
+.app-shell .premium-nav ion-button::part(native):focus-visible {
+  outline: 2px solid var(--wm-violet);
+  outline-offset: -3px;
+}
+
+/* Perfil: la identidad del paciente ocupa la tarjeta principal; el plan y
+   las preferencias se leen como grupos de acciones, con una sola superficie. */
+.pf-screen.pf-reference .pf-heading::before { content: none; }
+.pf-reference .pf-heading { color: var(--wm-ink); }
+.pf-reference .pf-header-actions {
+  padding: 2px;
+  border-radius: 30px;
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.pf-reference .pf-header-actions ion-button { --color: var(--wm-icon-ink); }
+.pf-screen.pf-reference .pf-identity {
+  background: radial-gradient(ellipse at 105% 110%, #8888cf 1%, transparent 57%),
+    linear-gradient(115deg, #322856, #51487d 72%, #706898);
+  border: 1px solid #5c4c82;
+  border-radius: var(--wm-radius-lg);
+  box-shadow: 0 9px 23px -10px #45366388;
+  overflow: hidden;
+  isolation: isolate;
+}
+.pf-reference .pf-identity::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 155px; height: 210px; right: -85px; top: -68px;
+  border-radius: 50%; transform: rotate(-35deg);
+  border: 1px solid #ece2ff42;
+  box-shadow: 0 0 0 11px #ece2ff13, 0 0 0 27px #ece2ff10;
+}
+.pf-reference .pf-identity .pf-person h2 {
+  color: white; font-size: clamp(18px, 5vw, 23px); letter-spacing: -.035em;
+}
+.pf-reference .pf-identity :is(.pf-patient-label, .pf-city, .pf-doc, .pf-doc span) {
+  color: #f1e9ff; font-size: 12px;
+}
+.pf-screen.pf-reference .pf-monogram {
+  background: linear-gradient(140deg,#f7ecff,#b6b5ef);
+  color: #413364; border: 2px solid #fff9;
+  box-shadow: 0 0 0 4px #ffffff18;
+}
+.pf-reference .pf-patient-label, .pf-reference .pf-chevron { color: var(--wm-violet); }
+.pf-screen.pf-reference .pf-avatar-feature {
+  --background: linear-gradient(108deg, #fff 6%, #ece4f5 60%, #d2dafa);
+  --box-shadow: var(--wm-shadow);
+}
+.pf-reference .pf-avatar-feature::part(native) { border-color: var(--wm-line); }
+.pf-reference .pf-care .pf-section-title { border-color: var(--wm-ring); }
+.pf-reference .pf-care .pf-menu, .pf-reference .pf-account .pf-account-menu {
+  padding: 3px 8px;
+  background: var(--wm-surface);
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius);
+  overflow: hidden;
+}
+.pf-reference :is(.pf-care,.pf-account) .pf-menu .pf-menu-row {
+  --background: transparent;
+  --color: var(--wm-ink);
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.pf-reference .pf-menu .pf-menu-row + .pf-menu-row { border-top: 1px solid var(--wm-line); }
+.pf-reference .pf-care ion-label h3 { font-size: 14px; }
+.pf-reference .pf-care ion-label p { font-size: 12px; color: var(--wm-muted); }
+.pf-reference .pf-menu-icon { border-radius: 50%; }
+
+/* La cabecera agrupa navegación y contexto. El halo recuerda la rueda del
+   plan y queda detrás del contenido, sin interceptar toques. */
+:is(.wn-content .wn-header, .wy-screen .wy-header, .wellness-privacy > header,
+    .wc-scroll .wp-hero, .onb-page .onb-head) {
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: radial-gradient(circle at 103% 0%, transparent 35px, #cabbe547 36px 48px, transparent 49px), var(--wm-card);
+  color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+}
+.wn-content .wn-header, .wellness-privacy > header { padding: 16px 18px; }
+.wy-screen .wy-header { padding: 12px; margin-block: max(12px, env(safe-area-inset-top)) 14px; }
+.wn-header h1, .wy-screen .wy-header h1, .wellness-privacy h1 {
+  font-family: var(--ion-font-family);
+  letter-spacing: -.035em;
+}
+.wy-screen .wy-metrics dd { color: var(--wm-violet); }
+.wy-screen .wy-period { border-radius: 24px; background: var(--wm-tile); }
+.wn-content .wn-card, .wy-screen .wy-card, .wellness-privacy .wellness-privacy-card {
+  background: var(--wm-surface);
+  border-radius: var(--wm-radius);
+  box-shadow: var(--wm-shadow);
+}
+.wn-card .wn-times, .wn-card .wn-time { background: transparent; --background: transparent; }
+.wn-card ion-toggle { --track-background-checked: var(--wm-violet); }
+.wellness-privacy-choice ion-checkbox, .wc-scroll ion-checkbox { --checkbox-background-checked: var(--wm-violet); --border-color-checked: var(--wm-violet); }
+.wc-scroll ion-radio { --color-checked: var(--wm-violet); }
+.wc-scroll .wp-hero { margin: 12px 0; padding: 16px; }
+.wc-scroll .wp-hero :is(h1,p,.wp-eyebrow) { color: var(--wm-ink); }
+.wc-scroll .wc-card { border: 1px solid var(--wm-line); border-radius: var(--wm-radius); box-shadow: var(--wm-shadow); }
+.wc-scroll .wc-card ion-button:not([fill]), .wn-actions ion-button:not([fill]),
+.wellness-privacy-card ion-button:not([fill]):not([color]) {
+  --background: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --border-radius: 24px;
+}
+
+/* Acceso, bienvenida de membresía y cuestionario de objetivos. */
+.auth.auth-kb .auth-title strong, .auth.auth-kb .auth-underline { color: var(--wm-violet); }
+.auth .auth-form .auth-input { --background: var(--wm-surface-solid); --border-color: var(--wm-line); }
+.auth .auth-body .auth-submit, .journey-setup .journey-status ion-button:not([fill]) {
+  --background: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --border-radius: 28px;
+}
+.auth .auth-body .auth-activate { --border-color: var(--wm-line); --color: var(--wm-violet); --border-radius: 28px; }
+.onb-page .onb-head {
+  margin: max(10px, env(safe-area-inset-top)) 12px 0;
+  padding: 14px 18px;
+}
+.onb-head :is(.onb-head-title,.onb-head-brand,.onb-head-sub) { color: var(--wm-ink); }
+.journey-setup .wl-paid-heading { background: var(--wm-card); border-color: var(--wm-line); }
+.journey-setup .wl-paid-progress ion-progress-bar { --progress-background: var(--wm-cta); }
+.journey-setup .journey-masthead ion-button { --border-radius: 22px; --color: var(--wm-violet); }
+
+/* Evaluaciones: conservar los acentos por dimensión en las respuestas y los
+   resultados, y darles una misma cabecera de alto contraste. */
+.ht-page .hero.ht-hero {
+  background: var(--wm-card);
+  color: var(--wm-ink);
+  border-bottom: 1px solid var(--wm-line);
+  border-radius: 0 0 var(--wm-radius-lg) var(--wm-radius-lg);
+}
+.ht-page .ht-list { background: transparent; }
+.ht-page .ht-list-card, .ht-page .ht-confirm-panel {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius);
+  box-shadow: var(--wm-shadow);
+}
+
+/* Las superficies auxiliares también aparecen encima de otros módulos. */
+ion-modal.vita-panel-modal { --background: var(--wm-canvas); }
+.medications-capture-modal { --background: var(--wm-canvas); }
+.sos-protocol .sos-action-dock { border-color: var(--wm-line); }
+
+/* Fotografías ya presentes en los atajos del Inicio. La transición a perla
+   sobre el lado del texto permite usar el mismo recurso en ambos idiomas. */
+.app-shell .wl-diet-scroll .wp-hero,
+.app-shell .wx-scroll .wx-hero,
+.app-shell .wc-scroll .wp-hero {
+  background-color: var(--wm-canvas);
+  background-image: linear-gradient(100deg, #f7f4fa 25%, #f3eff8f5 43%, #eeebf5a6 62%, #ebdef31a 85%),
+                    var(--module-photo);
+  background-repeat: no-repeat;
+  background-position: center, right center;
+  background-size: cover, auto 100%;
+}
+.wl-diet-scroll { --module-photo: url("../assets/home/shortcut-nutrition.webp"); }
+.wx-scroll { --module-photo: url("../assets/home/shortcut-exercise.webp"); }
+.wc-scroll { --module-photo: url("../assets/home/shortcut-sleep.webp"); }
+.wc-scroll .wp-hero { min-height: 94px; align-content: center; }
+.wc-scroll .wp-title { margin: 0; font: 700 24px/1.2 var(--ion-font-family); letter-spacing: -.035em; }
+.wc-scroll .wp-eyebrow { width: fit-content; padding: 3px 9px; border-radius: 18px; background: var(--wm-pill-bg); }
+.vita-panel-modal .vita-panel { background: var(--wm-backdrop), var(--wm-canvas); }
+.vita-panel .vita-panel-head { background: linear-gradient(110deg,#483972,#5566aa); color: white; }
+.vita-panel .vita-msg-user .vita-bubble, .vita-panel ion-button.vita-panel-send:not(.button-disabled) {
+  background: var(--wm-cta);
+  --background: var(--wm-cta);
+  color: white;
+}
+.sos-protocol :is(.sos-shared,.sos-services) {
+  background: var(--wm-surface-solid);
+  color: var(--wm-ink);
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  box-shadow: var(--wm-shadow);
+}
+
+/* Comunidad y SOS conservan sus barras y estados propios. */
+body:not(.community-dark) .community-screen .com-main-nav {
+  background: linear-gradient(110deg, #eee1ef, #eae7f6 45%, #dbe4fa);
+  border-top: 1px solid var(--wm-line);
+}
+body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current {
+  --background: var(--wm-surface-solid);
+  --color: var(--wm-violet);
+  --border-radius: 22px;
+}
+.sos-screen.sos-reference .sos-topbar {
+  background: linear-gradient(115deg, #352544, #5a416d 55%, #704562);
+  border-color: var(--wm-line);
+}
+.sos-reference .sos-topbar::before, .sos-reference .sos-topbar::after {
+  border-radius: 50%;
+  background: transparent;
+  border: 12px solid #f4d6eb24;
+}
+.sos-screen.sos-reference .sos-help-switch { background: var(--wm-tile); border-radius: 22px; }
+.sos-screen.sos-reference:not(.is-hot):not(.is-countdown) { background: var(--wm-backdrop), var(--wm-canvas); }
+.vita-entry-trigger .vita-orb { background: var(--wm-cta); box-shadow: 0 5px 15px #51408338; }
+.vita-entry-trigger .vita-orb-halo { border-color: var(--wm-line); }
+.onb-page .wl-summary .wl-note-info { background: var(--wm-surface); border: 1px solid var(--wm-line); border-radius: 16px; }
+.onb-page .wl-footer ion-button:not([fill]):not([color]) {
+  --background: var(--wm-cta);
+  --color: white;
+  --border-radius: 24px;
+}
+.wc-card .wc-options { gap: 8px; padding-block: 4px; }
+.wc-card .wc-options :is(ion-checkbox,ion-radio) {
+  padding-inline: 11px;
+  background: var(--wm-tile);
+  border: 1px solid var(--wm-line);
+  border-radius: 16px;
+  font-size: 14px;
+}
+.wc-card .wc-options :is(.checkbox-checked,.radio-checked) {
+  background: var(--wm-pill-bg);
+  border-color: var(--wm-ring);
+  color: var(--wm-pill-ink);
+}
+.wc-card ion-input:not(.ion-invalid) {
+  --background: var(--wm-tile);
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --border-color: var(--wm-line);
+  --highlight-color-focused: var(--wm-violet);
+  border-radius: 12px;
+}
+.app-shell .premium-nav.bnav ion-button.ni.on .premium-nav-content { color: var(--wm-violet); }
+.wy-screen .wy-period { --background: var(--wm-track); }
+.ht-page .hero.ht-hero :is(.h2,.ar-hero-copy h1) { color: var(--wm-ink); }
+.ht-page .hero.ht-hero :is(.kicker,.ar-eyebrow,.ht-hero-meta) { color: var(--wm-muted); }
+.ht-page .ht-hero-orbs { opacity: .18; }
+
+/* La misma familia variable en títulos, controles y cifras de seguimiento. */
+.app-shell .screen :is(h1, h2, h3, .h1, .h2, .h3, .display),
+.vita-panel-modal .vita-panel :is(h1, h2, h3) {
+  font-family: var(--ion-font-family);
+  font-optical-sizing: auto;
+}
+.app-shell .screen :is(.wp-title, .wx-title, .pf-person h2, .medications-heading-row h1,
+    .wy-header h1, .wn-header h1, .wh-bubble h1) {
+  font-weight: 705;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+}
+.app-shell :is(.wy-metrics dd, .wx-timer strong, .wh-ring-copy strong, .medications-time) {
+  font-family: var(--ion-font-family);
+  font-variant-numeric: tabular-nums;
+}
+.wp-protocol-scroll .wp-hero,
+.wy-screen .wy-header {
+  background: radial-gradient(ellipse at 96% -25%, #8a7fca99, transparent 56%),
+    linear-gradient(118deg, #36315f, #504878 74%, #57558f);
+  box-shadow: 0 8px 21px -11px #30295580;
+}
+.wp-protocol-scroll .wp-hero :is(.wp-title, .wp-progress-row, .wp-points),
+.wy-screen .wy-header h1 { color: #fff; }
+.wp-protocol-scroll .wp-hero .wp-eyebrow {
+  padding: 0; border: 0; background: transparent;
+  color: #e2d9ff; letter-spacing: .035em;
+}
+.wp-protocol-scroll .wp-hero .wp-back { --background: #ffffff24; --color: white; }
+.wp-protocol-scroll .wp-hero .wp-progress {
+  --background: #ffffff32;
+  --progress-background: linear-gradient(90deg,#e8b9d5,#b0c7ff);
+}
+.wp-protocol-scroll .wp-steps .wp-card { box-shadow: 0 4px 14px -8px #5b477b44; }
+.wp-protocol-scroll .wp-step-ico { border-radius: 14px; border-width: 1px; background: linear-gradient(140deg,#f8f2ff,#e5e2fa); }
+.wy-screen .wy-header { padding-block: 16px; }
+.wy-screen .wy-metrics > div { padding: 12px; background: linear-gradient(145deg,#f6f3fa,#ebe8f6); }
+.wy-screen .wy-metrics dd { margin-top: 5px; font-size: 22px; }
