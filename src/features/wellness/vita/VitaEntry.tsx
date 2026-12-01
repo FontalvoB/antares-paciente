@@ -163,6 +163,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
   // bajo la cabecera y la nota del panel: se mide su borde real (cambia con el
   // ancho, el idioma y la safe area) y se expone como variable CSS.
   const note = useRef<HTMLParagraphElement>(null);
+  const hasVoiceStatus = privateVoice && Boolean(tap.error || tap.result || tap.phase !== "idle");
   const placeOverlays = () => {
     const bottom = note.current?.getBoundingClientRect().bottom;
     // ion-toast suma 10 px a `--ion-safe-area-top`; se deja 8 px de aire.
@@ -178,6 +179,12 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
       document.body.style.removeProperty("--vita-overlay-top");
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !hasVoiceStatus) return;
+    document.body.classList.add("vita-voice-status-open");
+    return () => document.body.classList.remove("vita-voice-status-open");
+  }, [open, hasVoiceStatus]);
 
   useEffect(() => {
     if (!nudge) return;
@@ -438,7 +445,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
             <span>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
           </p>
 
-          {privateVoice && (tap.error || tap.result || tap.phase !== "idle") && (
+          {hasVoiceStatus && (
             <div className="vita-panel-note" role="status">
               {tap.error && <span>{t(tap.error)}</span>}
               {tap.phase === "preparing" && <span>{t("Preparando el micrófono…")}</span>}

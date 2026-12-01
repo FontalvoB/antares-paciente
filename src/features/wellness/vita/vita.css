@@ -590,3 +590,8 @@ ion-modal.vita-panel-modal {
 body.vita-panel-open ion-toast.wellness-reminder-toast {
   --ion-safe-area-top: var(--vita-overlay-top, calc(env(safe-area-inset-top, 0px) + 150px));
 }
+
+/* Un recordatorio de fondo no debe tapar los controles de voz del diálogo. */
+body.vita-voice-status-open ion-toast.wellness-reminder-toast {
+  visibility: hidden;
+}

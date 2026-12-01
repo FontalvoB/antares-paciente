@@ -176,6 +176,9 @@ try {
     await homeMic.click();
     await expect(dialog).toBeVisible();
     await expect(send).toBeVisible();
+    await expect(page.locator("body")).toHaveClass(/vita-voice-status-open/);
+    const reminder = page.locator("ion-toast.wellness-reminder-toast");
+    if (await reminder.count()) await expect(reminder).toHaveCSS("visibility", "hidden");
     assert.equal(sessions, 0, "el micrófono de Inicio no abre la voz vigente");
     assert.equal(uploads, 2, "no enviar durante la grabación");
     await send.click();
@@ -184,6 +187,7 @@ try {
     assert.equal(uploads, 3);
     await dialog.getByRole("button", { name: language === "es" ? "Cerrar Vita" : "Close Vita" }).click();
     await expect(dialog).not.toBeVisible();
+    await expect(page.locator("body")).not.toHaveClass(/vita-voice-status-open/);
     await expect(homeMic).toHaveAccessibleName(language === "es" ? "Tocar para hablar" : "Tap to talk");
     assert.equal(await page.evaluate(() => window.fixtureMicStops), 4);
     assert.equal(sessions, 0);
