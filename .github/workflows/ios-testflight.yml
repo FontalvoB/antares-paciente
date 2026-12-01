@@ -42,12 +42,11 @@ jobs:
           signing_key="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
           trap 'rm -f "$signing_key"' EXIT
           printf '%s' "$ASC_KEY_B64" | base64 --decode > "$signing_key"
-          export APP_STORE_CONNECT_API_KEY_PATH="$signing_key"
           export MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
           echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
           unset ASC_KEY_B64 GH_TOKEN
 
-          bundle exec ruby - <<'RUBY'
+          APP_STORE_CONNECT_API_KEY_PATH="$signing_key" bundle exec ruby - <<'RUBY'
           require "spaceship"
           api = Spaceship::ConnectAPI
           api.token = api::Token.create(
