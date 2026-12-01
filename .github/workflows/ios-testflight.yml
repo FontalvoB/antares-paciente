@@ -21,9 +21,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: maxim-lobanov/setup-xcode@v1
+        if: ${{ !inputs.verify_only }}
         with:
           xcode-version: "27.2"
       - uses: actions/setup-node@v7
+        if: ${{ !inputs.verify_only }}
         with:
           node-version: "24"
       - uses: ruby/setup-ruby@v1
@@ -31,6 +33,7 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
       - name: Verify the exact signed artifact from the successful dry run
+        if: ${{ !inputs.verify_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
