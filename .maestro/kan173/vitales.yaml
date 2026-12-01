@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+name: "KAN-173 · Vitales y unidades"
+tags: [kan-173]
+---
+- launchApp:
+    stopApp: true
+- runFlow: ../subflows/login.yaml
+- runFlow: ../subflows/abrir-perfil.yaml
+- scrollUntilVisible:
+    element: "^(Signos vitales|Vital signs)$"
+    direction: DOWN
+- tapOn: "^(Signos vitales|Vital signs)$"
+- assertVisible: "^(Mediciones|Measurements)$"
+- runFlow: ../subflows/kan173-cancelar-sos.yaml
+- tapOn: "^(Peso|Weight).*"
+- tapOn: "^(Peso|Weight) \\(kg\\)$"
+- inputText: "72"
+- hideKeyboard
+- tapOn: "^(Guardar medición|Save measurement)$"
+- scrollUntilVisible:
+    element: "^(Unidad de visualización|Display unit)$"
+    direction: DOWN
+- tapOn: "^(Unidad de visualización|Display unit)$"
+- tapOn: "^lb$"
+- assertVisible: "^158[,.]73 lb$"
+- scrollUntilVisible:
+    element: "^(Temperatura|Temperature).*"
+    direction: UP
+- tapOn: "^(Temperatura|Temperature).*"
+- tapOn: "^(Temperatura|Temperature) \\(°C\\)$"
+- inputText: "37"
+- hideKeyboard
+- tapOn: "^(Guardar medición|Save measurement)$"
+- scrollUntilVisible:
+    element: "^(Unidad de visualización|Display unit)$"
+    direction: DOWN
+- tapOn: "^(Unidad de visualización|Display unit)$"
+- tapOn: "^°F$"
+- assertVisible: "^98[,.]6 °F$"

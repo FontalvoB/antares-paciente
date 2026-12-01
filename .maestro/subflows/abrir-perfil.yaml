@@ -1,0 +1,14 @@
+# Subflujo: desde Inicio abre Perfil con la barra inferior.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "^(Más opciones|More options)$"
+    commands:
+      - tapOn: "^(Más opciones|More options)$"
+- tapOn:
+    text: "^(Perfil|Profile)$"
+    index: 0
+- extendedWaitUntil:
+    visible: "^(Mi plan|My plan)$"
+    timeout: 15000

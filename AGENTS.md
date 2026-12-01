@@ -30,6 +30,7 @@ App móvil **React 19 + Ionic 8.8 + Capacitor 8 + Vite + TS** del programa COPP-
 | `ionic-responsive`    | cualquier pantalla nueva (mobile-first, tablet, safe areas, gestos)                                       |
 | `ionic-theme`         | colores, design system + convivencia con Ionic/Framer Motion, dark mode                                   |
 | `i18n-translations`   | agregar cualquier texto visible — t() + es.json + en.json; correr `npm run i18n:check` antes de commitear |
+| [`app-store-compliance`](.agents/skills/app-store-compliance/SKILL.md) | revisiones y envíos a App Store o Google Play, y cambios que afecten permisos, datos, SDK, IA, salud, cuenta, pagos o ficha de tienda |
 
 ## Estado real vs estado recomendado (no confundir)
 

@@ -14,6 +14,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        // Sin una variante configurada, no reclamar enlaces de un dominio real.
+        def welcomeHost = System.getenv("PAID_WELCOME_LINK_HOST") ?: "paid-welcome-unconfigured.invalid"
+        if (!(welcomeHost ==~ /[a-zA-Z0-9]+(?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?\.[a-zA-Z]{2,}/)) {
+            throw new GradleException("PAID_WELCOME_LINK_HOST debe ser un host sin puerto ni ruta")
+        }
+        manifestPlaceholders["paidWelcomeLinkHost"] = welcomeHost
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

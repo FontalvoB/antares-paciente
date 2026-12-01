@@ -1,6 +1,7 @@
 import { localizedError } from "../utils/localizedError";
 import { personOutline } from "ionicons/icons";
 import communityLogo from "../assets/LogoIndividual.png";
+import "../components/community/community-plan.css";
 import { newestFirst } from '../utils/community-feed';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -32,6 +33,7 @@ import {
 } from "ionicons/icons";
 import { Screen, Scroll } from "../components/Screen";
 import { useApp } from "../context/AppContext";
+import { useWellnessOverview } from "../features/wellness/home/useWellnessOverview";
 import { takeCommunityShareDraftContent, type CommunityShareDraft } from "../utils/communityShareDraft";
 import { useI18n } from "../i18n/I18nContext";
 import {
@@ -281,8 +283,14 @@ function BrandIcon({ path, size = 20 }: { path: string; size?: number }) {
 }
 
 export function CommunityPage() {
-  const { showToast, pointsTotal, user } = useApp();
+  const { showToast, user } = useApp();
   const { t, lang } = useI18n();
+  // KAN-135: los puntos del perfil son el mismo balance que Inicio/protocolo
+  // (recompensas del servidor o historial local), nunca el contador del
+  // programa retirado. Con cuenta y sin snapshot todavía → "—", no un 0 falso.
+  const wellness = useWellnessOverview(user.nombre);
+  const pointsTotal =
+    wellness.rewards.account && !wellness.rewards.snapshot ? null : wellness.points;
   const {
     me,
     blockedProfileIds,
@@ -732,16 +740,14 @@ export function CommunityPage() {
   return (
     <ErrorBoundary>
       {meLoading && !me ? (
-        <div
-          style={{
-            minHeight: "100dvh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 32,
-          }}
-        >
-          <IonSkeletonText style={{ width: 180, height: 18 }} animated />
+        // Carga legible: tarjeta del plan con marca y texto, no una barra suelta sobre blanco.
+        <div className="com-loading" role="status">
+          <div className="com-loading-card">
+            <span className="com-brand-mark"><img src={communityLogo} alt="" /></span>
+            <strong>{t("Cargando comunidad")}</strong>
+            <IonSkeletonText style={{ width: "70%", height: 12 }} animated />
+            <IonSkeletonText style={{ width: "45%", height: 12 }} animated />
+          </div>
         </div>
       ) : me && me.status === "BANNED" ? (
         <BannedScreen reason={me.banReason} />

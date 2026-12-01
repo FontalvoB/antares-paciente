@@ -1,0 +1,272 @@
+/* =====================================================================
+   Medicamentos con el lenguaje de "Tu Plan de Bienestar" (WellnessPlan).
+   Solo presentación: tarjeta degradada, pills, anillo y CTA pill. Se carga
+   después de global.css y gana por orden con la misma especificidad o más.
+   ===================================================================== */
+
+.medications-page.medications-page {
+  background: var(--wm-backdrop), var(--wm-canvas);
+  color: var(--wm-ink);
+}
+
+/* Cabecera: sin barra blanca; título claro y acciones agrupadas en una pill. */
+.medications-page .medications-header {
+  background: transparent;
+  border-bottom: 0;
+  color: var(--wm-ink);
+}
+.medications-page .medications-heading-row h1 {
+  color: var(--wm-ink);
+  font-size: clamp(19px, 5vw, 23px);
+  letter-spacing: -0.03em;
+}
+.medications-page .medications-back {
+  margin: 0;
+  --background: var(--wm-icon-bg);
+  --color: var(--wm-icon-ink);
+}
+.medications-page .medications-heading-icon {
+  border-radius: 50%;
+  border: 1px solid var(--wm-pill-line);
+  color: var(--wm-stage-ink);
+  background: var(--wm-surface);
+}
+.medications-page .medications-header-actions {
+  border-color: var(--wm-pill-line);
+  border-radius: 24px;
+  background: var(--wm-surface);
+}
+.medications-page .medications-header-actions > ion-button {
+  --border-radius: 50%;
+  --color: var(--wm-icon-ink);
+  --background-hover: var(--wm-pill-bg);
+  --background-activated: var(--wm-pill-bg);
+}
+.medications-page .medications-header-actions > ion-button:last-child {
+  border-left-color: var(--wm-pill-line);
+}
+
+/* Pestañas como pills: la activa usa el mismo degradado que el CTA. */
+.medications-page .medications-tabs {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  --background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.medications-page .medications-tabs ion-segment-button {
+  --border-radius: 16px;
+  --indicator-color: var(--wm-cta);
+  --color: var(--wm-muted);
+  --color-checked: var(--wm-cta-ink);
+  --color-focused: var(--wm-violet);
+  --medications-tab-icon: var(--wm-stage-ink);
+}
+.medications-page .medications-tabs ion-segment-button.segment-button-checked {
+  --color-focused: var(--wm-cta-ink);
+}
+.medications-page
+  .medications-tabs
+  ion-segment-button::part(indicator-background) {
+  background: var(--wm-cta);
+}
+
+/* Semana: rejilla de pills; el día elegido toma el degradado del plan. */
+.medications-page .medications-calendar > p {
+  color: var(--wm-muted);
+  font-weight: 600;
+}
+.medications-page .medications-week .medications-day {
+  min-height: 52px;
+  border: 1px solid var(--wm-line);
+  border-radius: 16px;
+  background: var(--wm-surface);
+  color: var(--wm-ink);
+}
+.medications-page .medications-week .medications-day.is-selected {
+  border-color: transparent;
+  background: var(--wm-cta);
+  color: var(--wm-cta-ink);
+  box-shadow: 0 4px 12px #4f63c433;
+}
+.medications-page .medications-week .medications-day:focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+
+/* Resumen del día = tarjeta principal del plan, con anillo y métricas. */
+.medications-page .medications-overview {
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+}
+.medications-page .medications-overview-main p {
+  display: inline-flex;
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--wm-pill-bg);
+  color: var(--wm-pill-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.medications-page .medications-overview-main > div > strong {
+  color: var(--wm-ink);
+  letter-spacing: -0.02em;
+}
+.medications-page .medications-overview-main small,
+.medications-page .medications-overview > p {
+  color: var(--wm-muted);
+}
+.medications-page .medications-progress-ring {
+  background: conic-gradient(
+    var(--wm-ring) var(--med-progress),
+    var(--wm-ring-track) 0
+  );
+  color: var(--wm-icon-ink);
+}
+.medications-page .medications-progress-ring::before {
+  background: var(--wm-surface-solid);
+}
+.medications-page .medications-metrics > div {
+  border: 0;
+  border-radius: 16px;
+  background: var(--wm-tile);
+}
+.medications-page .medications-metrics ion-icon {
+  color: var(--wm-stage-ink);
+}
+.medications-page .medications-metrics strong {
+  color: var(--wm-ink);
+}
+.medications-page .medications-metrics span {
+  color: var(--wm-muted);
+}
+.medications-page .medications-metrics .medications-metric-stock ion-icon {
+  color: var(--wellness-warning);
+}
+
+/* Acción principal: CTA pill degradada, siempre visible. */
+.medications-page .medications-add,
+.medications-page .medications-scroll > .medications-add,
+.medications-page
+  .medications-state
+  ion-button:not([fill="clear"]):not([fill="outline"]) {
+  min-height: 44px;
+  --border-radius: 999px;
+  --background: var(--wm-cta);
+  --background-activated: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --padding-start: 18px;
+  --padding-end: 18px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.medications-page
+  :is(.medications-add, .medications-state ion-button)::part(
+    native
+  ):focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+
+/* Tarjetas de contenido: superficie perlada con borde lavanda. */
+.medications-page
+  :is(.medications-dose, .medications-treatment, .medications-state) {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius);
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.medications-page .medications-dose-next {
+  border-color: var(--wm-ring);
+}
+.medications-page .medications-state > ion-icon {
+  width: 64px;
+  height: 64px;
+  padding: 14px;
+  border: 4px solid var(--wm-stage-line);
+  border-radius: 50%;
+  color: var(--wm-stage-ink);
+}
+.medications-page
+  :is(
+    .medications-state h2,
+    .medications-state h3,
+    .medications-section-heading h2,
+    .medications-time-group > h3
+  ) {
+  color: var(--wm-ink);
+}
+.medications-page .medications-section-heading > div > ion-icon {
+  color: var(--wm-stage-ink);
+  background: var(--wm-pill-bg);
+}
+.medications-page .medications-dose-quantity {
+  color: var(--wm-violet);
+  background: var(--wm-pill-bg);
+}
+.medications-page .medications-dose-actions ion-button:not([fill]) {
+  --border-radius: 999px;
+  --background: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+}
+.medications-page .medications-dose-actions ion-button[fill="outline"] {
+  --border-radius: 999px;
+  --border-color: var(--wm-line);
+  --color: var(--wm-violet);
+}
+.medications-page .medications-treatment-actions {
+  border-top-color: var(--wm-line);
+}
+.medications-page .medications-treatment-actions ion-button {
+  --color: var(--wm-violet);
+}
+.medications-page .medications-empty-note {
+  padding: 14px 16px;
+  border: 1px dashed var(--wm-line);
+  border-radius: var(--wm-radius);
+  background: var(--wm-surface);
+  color: var(--wm-muted);
+}
+
+/* Carga: esqueletos sobre una tarjeta del plan, no sobre el fondo vacío. */
+.medications-page .medications-loading {
+  padding: 16px;
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+}
+
+/* Toma siguiente, captura y tipo de producto con la paleta del plan. */
+.medications-page .medications-dose-actions .medications-photo-action { --background: var(--wm-cta); --color: var(--wm-cta-ink); }
+.medications-page .medications-dose-next { background: var(--wm-card); box-shadow: var(--wm-shadow); }
+.medications-page .medications-next-label { color: var(--wm-pill-ink); }
+.medications-page .medications-dose-product .medications-product-icon:not(.medications-product-vitamin):not(.medications-product-supplement),
+.medications-page .medications-treatment-heading .medications-product-medication { background: var(--wm-cta); color: var(--wm-cta-ink); }
+.medications-capture-modal .medications-capture-icon { border-radius: 50%; background: var(--wm-cta); }
+.medications-capture-modal .medications-capture-dose { background: var(--wm-pill-bg); }
+.medications-capture-modal .medications-capture ion-button[expand="block"]:not([fill]) { --border-radius: 999px; --background: var(--wm-cta); --color: var(--wm-cta-ink); }
+.medications-capture-modal .medications-capture-manual[fill="outline"] { --border-radius: 999px; --color: var(--wm-violet); --border-color: var(--wm-line); }
+
+/* Inventario y reportes: mismas tarjetas, saldo como fila de progreso del plan. */
+.medications-page :is(.medications-stock-card, .medications-effect-card) {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius);
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.medications-page .medications-stock-card:not(.is-low-stock) .medications-stock-balance { border-radius: 14px; background: var(--wm-tile); }
+.medications-page .medications-stock-actions ion-button { --border-radius: 999px; --color: var(--wm-violet); }
+.medications-page .medications-stock-actions ion-button[fill="outline"] { --border-color: var(--wm-line); }
+.medications-page :is(.medications-stock-ledger > div, .medications-effect-note) { border-top-color: var(--wm-line); }
+
+/* Cabecera fija: velo perlado para que el contenido no se lea por detrás al desplazar. */
+.medications-page .medications-header {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--wm-canvas) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}

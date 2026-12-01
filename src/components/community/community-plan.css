@@ -1,0 +1,230 @@
+/* =====================================================================
+   Comunidad con el lenguaje de "Tu Plan de Bienestar" (WellnessPlan).
+   Solo presentación y solo en tema claro: el modo oscuro de Comunidad
+   (body.community-dark) conserva sus reglas.
+   ===================================================================== */
+
+/* Carga inicial: tarjeta del plan con marca y texto legible. */
+.com-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: var(--wm-backdrop), var(--wm-canvas);
+}
+.com-loading-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 320px);
+  padding: 24px 18px;
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+}
+.com-loading-card strong {
+  font-size: 15px;
+}
+.com-loading-card .com-brand-mark {
+  border-radius: 50%;
+}
+
+body:not(.community-dark) .community-screen {
+  background: var(--wm-backdrop), var(--wm-canvas);
+  color: var(--wm-ink);
+}
+
+/* Cabecera del feed = tarjeta principal degradada con pill y CTA pill. */
+body:not(.community-dark)
+  .community-screen.community-feed-active
+  .com-feed-header {
+  margin: calc(env(safe-area-inset-top, 0px) + 12px) 14px 4px;
+  padding: 16px 15px;
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  box-shadow: var(--wm-shadow);
+}
+body:not(.community-dark)
+  .community-screen.community-feed-active
+  .com-feed-header::after {
+  border-color: var(--wm-pill-line);
+  box-shadow: none;
+  opacity: 0.7;
+}
+body:not(.community-dark) .community-screen .com-brand-mark {
+  border-radius: 50%;
+  background: var(--wm-surface-solid);
+  box-shadow: var(--wm-shadow);
+}
+body:not(.community-dark) .community-screen .com-feed-eyebrow {
+  display: inline-flex;
+  padding: 3px 9px;
+  border: 1px solid var(--wm-pill-line);
+  border-radius: 24px;
+  color: var(--wm-violet);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+body:not(.community-dark) .community-screen .com-feed-heading h1 {
+  margin-top: 6px;
+  color: var(--wm-ink);
+  letter-spacing: -0.03em;
+}
+body:not(.community-dark)
+  .community-screen
+  .com-feed-header
+  > ion-button[fill="clear"] {
+  margin: 8px 0 0;
+  --color: var(--wm-violet);
+  --border-radius: 999px;
+}
+
+/* CTA pill: Publicar, Seguir y botones principales de Comunidad. */
+body:not(.community-dark)
+  .community-screen
+  :is(.com-create-btn, ion-button.bt-pur) {
+  min-height: 44px;
+  --border-radius: 999px;
+  --background: var(--wm-cta);
+  --background-activated: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --box-shadow: 0 4px 12px #4f63c433;
+  font-weight: 700;
+}
+body:not(.community-dark)
+  .community-screen
+  :is(.com-create-btn, ion-button.bt-pur)::part(native):focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+
+/* Selectores Para ti / Siguiendo y Amigos / Descubrir como pills. */
+body:not(.community-dark) .community-screen .com-scope {
+  border: 1px solid var(--wm-line);
+  border-radius: 999px;
+  background: var(--wm-surface);
+}
+body:not(.community-dark) .community-screen .com-scope-btn {
+  border-radius: 999px;
+  color: var(--wm-muted);
+}
+body:not(.community-dark) .community-screen .com-scope-btn.on {
+  background: var(--wm-cta);
+  color: var(--wm-cta-ink);
+  box-shadow: 0 3px 10px #4f63c42e;
+}
+body:not(.community-dark) .community-screen .com-scope-btn:focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+body:not(.community-dark) .community-screen .amg-count {
+  background: var(--wm-pill-bg);
+  color: var(--wm-pill-ink);
+}
+
+/* Tarjetas: publicaciones, filas, banners y detalle con superficie perlada. */
+body:not(.community-dark)
+  .community-screen
+  :is(.com-post, .com-row, .com-club-card, .com-detail, .compf-edit) {
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius);
+  background-color: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+body:not(.community-dark) .community-screen .com-searchbar {
+  border-color: var(--wm-line);
+  border-radius: 999px;
+  background: var(--wm-surface);
+}
+body:not(.community-dark)
+  .community-screen
+  .com-discover-header
+  .com-banner-title {
+  color: var(--wm-ink);
+}
+body:not(.community-dark)
+  .community-screen
+  .com-discover-header
+  .com-banner-title
+  ion-icon,
+body:not(.community-dark) .community-screen .com-banner-sub ion-icon {
+  color: var(--wm-stage-ink);
+}
+
+/* Perfil: portada con el degradado del plan (una foto propia sigue mandando). */
+body:not(.community-dark) .community-screen .compf-cover {
+  background: var(--wm-card), var(--wm-canvas);
+}
+body:not(.community-dark) .community-screen .compf-cover::after {
+  opacity: 0.4;
+}
+body:not(.community-dark) .community-screen .compf-points-badge {
+  border-color: var(--wm-pill-line);
+  background: var(--wm-pill-bg);
+  color: var(--wm-pill-ink);
+}
+body:not(.community-dark) .community-screen .compf-tabs {
+  border-bottom-color: var(--wm-line);
+}
+
+/* Navegación inferior: pestaña actual como pill lavanda. */
+body:not(.community-dark) .community-screen .com-main-nav {
+  border-top-color: var(--wm-line);
+  background: var(--wm-surface-solid);
+}
+body:not(.community-dark) .community-screen .com-main-nav ion-button {
+  --color: var(--wm-muted);
+  --background-hover: var(--wm-pill-bg);
+  --border-radius: 16px;
+}
+body:not(.community-dark)
+  .community-screen
+  .com-main-nav
+  ion-button.is-current {
+  --color: var(--wm-violet);
+  --background: var(--wm-pill-bg);
+}
+body:not(.community-dark)
+  .community-screen
+  .com-main-nav
+  ion-button::part(native):focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: -3px;
+}
+body:not(.community-dark) .community-screen .com-hamb {
+  color: var(--wm-violet);
+  border: 1px solid var(--wm-line);
+}
+
+/* Acceso flotante de crear: por encima del SOS flotante (KAN-137), sin solaparse. */
+.community-screen .comfab-wrap {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 172px);
+}
+body:not(.community-dark) .community-screen .comfab {
+  background: var(--wm-cta);
+  box-shadow: 0 10px 24px #4f63c440;
+}
+
+/* Indicadores en violeta del plan (antes verde azulado). */
+body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current .com-nav-content { color: var(--wm-violet); }
+body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current::after { background: var(--wm-violet); }
+body:not(.community-dark) .community-screen .amg-tabs .com-scope-btn.on { color: var(--wm-cta-ink); border-bottom-color: transparent; background: var(--wm-cta); }
+body:not(.community-dark) .community-screen .compf-tab.on { color: var(--wm-ink); border-bottom-color: var(--wm-violet); }
+
+/* Cabecera de Descubrir/Amigos: misma tarjeta degradada que el feed. */
+body:not(.community-dark) .community-screen .com-discover-header {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  box-shadow: var(--wm-shadow);
+}
+body:not(.community-dark) .community-screen .com-discover-header::before { border-color: var(--wm-pill-line); box-shadow: none; }
+body:not(.community-dark) .community-screen .com-discover-header .com-banner-sub { color: var(--wm-muted); }
+
+/* Holgura inferior: la última publicación puede subir por encima del FAB y del SOS. */
+.community-screen .com-scroll { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 236px); }
+body:not(.community-dark) .community-screen .com-scroll { background: transparent; }

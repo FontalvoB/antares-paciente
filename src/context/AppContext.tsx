@@ -141,6 +141,11 @@ interface AppState {
   pointsToday: number;
   pointsTotal: number;
   vitalsReturnTo: "protocol" | "prof";
+  /**
+   * Pantalla desde la que se abrió Comunidad o Medicamentos (KAN-135). Ambos
+   * módulos se entran desde menú/perfil/plan y vuelven a su origen.
+   */
+  moduleReturnTo: Screen;
   navigate: (
     s: NavigationTarget,
     sourceSection?: MedicalSourceSectionId,
@@ -217,7 +222,7 @@ interface AppState {
   connectWearable: (name: string) => void;
   disconnectWearable: () => void;
   completeStep: (id: ProgramTaskId, pts: number) => void;
-  logout: () => void;
+  logout: () => void | Promise<void>;
   // ── Citas/telemedicina reales (modo sesión) ──
   /** Modo real: hay sesión JWT (los datos de citas vienen del backend). */
   realMode: boolean;
@@ -362,6 +367,7 @@ export function AppProvider({
   const [vitalsReturnTo, setVitalsReturnTo] = useState<"protocol" | "prof">(
     "protocol",
   );
+  const [moduleReturnTo, setModuleReturnTo] = useState<Screen>("home");
   const [toast, setToast] = useState<ToastState | null>(null);
   const showToast = useCallback((message: string, kind: ToastKind = "ok") => {
     setToast({ id: Date.now(), message, kind });
@@ -1393,12 +1399,21 @@ export function AppProvider({
       pointsToday,
       pointsTotal,
       vitalsReturnTo,
+      moduleReturnTo,
       dismissVitaWelcome: () => setVitaWelcomePending(false),
       navigate: (target) => {
         switch (target) {
           case "wellness-vitals":
             if (screen !== target)
               setVitalsReturnTo(screen === "prof" ? "prof" : "protocol");
+            setScreen(target);
+            return;
+          // KAN-135: Comunidad y Medicamentos vuelven al mapa v5.1 como
+          // módulos independientes del programa retirado.
+          case "com":
+          case "medications":
+            if (screen !== "com" && screen !== "medications")
+              setModuleReturnTo(screen);
             setScreen(target);
             return;
           case "home":
@@ -1652,8 +1667,9 @@ export function AppProvider({
         setChat([createWelcomeMessage(defaultUser.nombre, lang)]);
         // logoutUser borra el token antes de esperar la red. Las caches se
         // limpian de inmediato aunque el servidor de logout no responda.
-        void logoutUser();
+        const logoutRequest = logoutUser();
         onResetSessionCache?.();
+        return logoutRequest;
       },
       realMode,
       upcomingAppointments: builtReal?.upcoming ?? null,
@@ -1681,6 +1697,7 @@ export function AppProvider({
       screen,
       toast,
       vitalsReturnTo,
+      moduleReturnTo,
       showToast,
       panicOpen,
       panicEntry,

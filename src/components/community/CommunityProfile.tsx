@@ -67,7 +67,8 @@ export function CommunityProfile({
 }: {
   me: Profile | null
   meLoading: boolean
-  pointsTotal: number
+  /** Balance Wellness; `null` mientras el servidor no lo confirma. */
+  pointsTotal: number | null
   followersCount: number
   followingCount: number
   posts: TimelinePost[]
@@ -285,7 +286,7 @@ export function CommunityProfile({
       <p className="compf-bio">{me?.bio?.trim() || t('Comparte lo que haces con la comunidad.')}</p>
       <div className="compf-secondary-meta">
         <span className="compf-brand-badge"><img src={coppMark} alt="" />Agentic Wellness IA</span>
-        <span className="compf-points-badge"><IonIcon icon={sparklesOutline} /><b>{formatCount(pointsTotal, lang)}</b><span>pts</span></span>
+        <span className="compf-points-badge" role="img" aria-label={pointsTotal == null ? t('Puntos por confirmar') : `${formatCount(pointsTotal, lang)} ${t('pts')}`}><IonIcon icon={sparklesOutline} aria-hidden="true" /><b aria-hidden="true">{pointsTotal == null ? '—' : formatCount(pointsTotal, lang)}</b><span aria-hidden="true">{t('pts')}</span></span>
       </div>
       {meLoading && !me ? <div className="compf-skel" /> : <div className="compf-stat-buttons">
         <div><b>{formatCount(posts.length, lang)}</b><span>{t('publicaciones')}</span></div>

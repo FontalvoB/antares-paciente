@@ -291,3 +291,71 @@ ion-button.wp-back {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Lenguaje de "Tu Plan de Bienestar" (opt-in con .wp-protocol-scroll; la
+   cabecera, tarjetas y CTA vienen de wellness-plan-surface.css).
+   ===================================================================== */
+/* Día del plan como pill de estado (IonBadge color="light" usa !important). */
+.wp-protocol-scroll ion-badge.wp-day.ion-color {
+  --ion-color-base: var(--wm-pill-bg) !important;
+  --ion-color-contrast: var(--wm-pill-ink) !important;
+  max-width: 42%;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+}
+.wp-protocol-scroll .wp-hero-top { align-items: center; }
+.wp-protocol-scroll .wp-progress-row { margin-top: 4px; color: var(--wm-muted); font-weight: 600; }
+.wp-protocol-scroll .wp-points { color: var(--wm-violet); }
+.wp-protocol-scroll .wp-progress { height: 9px; }
+
+/* Pasos: icono en anillo de etapa; al completarse, relleno degradado. */
+.wp-protocol-scroll .wp-steps { padding: 0 14px; gap: 12px; }
+.wp-protocol-scroll .wp-step-ico {
+  width: 42px;
+  height: 42px;
+  border: 4px solid var(--wm-stage-line);
+  border-radius: 50%;
+  background: transparent;
+}
+.wp-protocol-scroll .wp-step-ico ion-icon { color: var(--wm-stage-ink); }
+.wp-protocol-scroll .wp-card.is-done { border-color: var(--wm-ring); background: var(--wm-card); }
+.wp-protocol-scroll .wp-card.is-done .wp-step-ico { border-color: transparent; background: var(--wm-done); }
+.wp-protocol-scroll .wp-card.is-done .wp-step-ico ion-icon { color: var(--wm-cta-ink); }
+.wp-protocol-scroll .wp-step-body h2 { color: var(--wm-ink); font-family: "Inter", sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.wp-protocol-scroll .wp-step-body p { color: var(--wm-muted); }
+.wp-protocol-scroll .wp-moods-label { color: var(--wm-ink); }
+.wp-protocol-scroll .wp-mood { border-color: var(--wm-line); border-radius: 999px; background: var(--wm-surface-solid); color: var(--wm-ink); }
+.wp-protocol-scroll .wp-mood.is-selected { border-color: var(--wm-ring); background: var(--wm-pill-bg); color: var(--wm-pill-ink); }
+.wp-protocol-scroll .wp-mood:focus-visible { outline: 3px solid var(--wm-accent); }
+.wp-protocol-scroll .wp-chest-done { color: var(--wm-violet); }
+.wp-protocol-scroll .wp-primary { height: 48px; }
+
+/* Día completado = tarjeta principal con anillo de logro. */
+.wp-protocol-scroll .wp-day-complete {
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+}
+.wp-protocol-scroll .wp-day-complete ion-icon {
+  width: 46px;
+  height: 46px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--wm-done);
+  color: var(--wm-cta-ink);
+  font-size: 30px;
+}
+.wp-protocol-scroll .wp-day-complete strong { font-family: "Inter", sans-serif; }
+.wp-protocol-scroll .wp-day-complete p { color: var(--wm-muted); }
+.wp-protocol-scroll .wp-legal { color: var(--wm-muted); }
+/* Avisos fuera de la lista (error de carga): mismo margen que los pasos. */
+.wp-protocol-scroll > * > .wp-card:not(.wp-steps .wp-card),
+.wp-protocol-scroll .wp-hero ~ .wp-card { margin: 0 14px 12px; }
+.wp-protocol-scroll .wp-hero ~ .wp-card p { margin: 0 0 4px; color: var(--wm-ink); font-size: 14px; line-height: 1.45; }

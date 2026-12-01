@@ -9,7 +9,7 @@ import { useCommunity } from '../../hooks/useCommunity'
 import type { BlockedProfile, ChatGroup, Message, Post, Profile } from '../../graphql/community'
 
 const app = vi.hoisted(() => ({ showToast: vi.fn(), navigate: vi.fn() }))
-vi.mock('../../context/AppContext', () => ({ useApp: () => ({ ...app, pointsTotal: 0, user: { id: 'me', cedula: 'me' } }) }))
+vi.mock('../../context/AppContext', () => ({ useApp: () => ({ ...app, moduleReturnTo: 'prof', user: { id: 'me', cedula: 'me', nombre: 'Me' } }) }))
 vi.mock('@ionic/react', () => ({
   IonButton: ({ children, disabled, onClick, 'aria-label': label }: ButtonHTMLAttributes<HTMLButtonElement>) => <button disabled={disabled} onClick={onClick} aria-label={label}>{children}</button>,
   IonIcon: () => null, IonBadge: ({ children }: { children: ReactNode }) => <span>{children}</span>,

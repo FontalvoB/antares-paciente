@@ -33,7 +33,7 @@ import {
   type PlannedExercise,
 } from "./exercise-plan";
 import { MOTOR_PLAN_STATE, motorPlanUserId, type MotorExerciseSession } from "../calendar/motor-plan-api";
-import { useMotorDay } from "../calendar/useMotorDay";
+import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
@@ -122,7 +122,10 @@ export function WellnessExercise() {
       server={{ account, day: today, date: todayLocalDate, exercise, fingerprint }} />;
   }
   const loading = motor.kind === "loading";
+  const underReview = motor.kind === "ready" && motor.day.unavailableContent?.includes("exercise-catalog") ||
+    motor.kind === "locked" && motor.contentReview;
   const message = loading ? "Consultando el plan…"
+    : underReview ? CONTENT_REVIEW_NOTICE
     : motor.kind === "locked" ? MOTOR_PLAN_STATE.locked
     : motor.kind === "ready" && motor.day.status.state === "paused" ? MOTOR_PLAN_STATE.paused
     : "Día del plan no disponible";

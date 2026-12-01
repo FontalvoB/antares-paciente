@@ -1,0 +1,59 @@
+# KAN-135 · Comunidad: entrada desde Perfil, feed sin reto del día, amigos,
+# perfil con puntos Wellness y "Volver a la app" regresa al origen (Perfil).
+appId: com.coppadresd.app
+env:
+  APP_ID: com.coppadresd.app
+name: "KAN-135 Comunidad (ES)"
+tags:
+  - kan-135
+  - comunidad
+  - android
+---
+- launchApp:
+    stopApp: true
+- runFlow: subflows/login.yaml
+- runFlow: subflows/abrir-perfil.yaml
+
+# Entrada única desde Perfil › Mi plan (no se añadió acceso en Inicio).
+- scrollUntilVisible:
+    element: "Publicaciones, perfil y amigos"
+    direction: DOWN
+    timeout: 15000
+- takeScreenshot: "screenshots/comunidad-01-perfil-entrada"
+- tapOn: "Publicaciones, perfil y amigos"
+
+# Feed
+- extendedWaitUntil:
+    visible: "Para ti"
+    timeout: 20000
+- assertVisible: "Comunidad"
+- assertVisible: "Publicar"
+- assertNotVisible: "Reto del día"
+- assertNotVisible: "Reto de hoy"
+- assertNotVisible: "Pregunta del día"
+- takeScreenshot: "screenshots/comunidad-02-feed"
+
+# Amigos / Descubrir
+- tapOn: "Descubrir"
+- extendedWaitUntil:
+    visible: "Encuentra, conecta y sigue"
+    timeout: 15000
+- takeScreenshot: "screenshots/comunidad-03-amigos"
+
+# Perfil de Comunidad: badge de puntos (balance Wellness o "—")
+- tapOn:
+    text: "Perfil"
+    index: 0
+- extendedWaitUntil:
+    visible: "pts"
+    timeout: 15000
+- assertVisible: "publicaciones"
+- takeScreenshot: "screenshots/comunidad-04-perfil-puntos"
+
+# Volver a la app → regresa a Perfil (pantalla de origen), no a Inicio.
+- tapOn: "Feed"
+- tapOn: "Volver a la app"
+- extendedWaitUntil:
+    visible: "Mi plan"
+    timeout: 15000
+- takeScreenshot: "screenshots/comunidad-05-volver-origen"

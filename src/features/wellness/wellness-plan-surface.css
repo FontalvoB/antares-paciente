@@ -1,0 +1,109 @@
+/* =====================================================================
+   Superficie "Tu Plan de Bienestar" para los módulos wellness que usan las
+   clases wp-* (protocolo, nutrición, vitales). Cada módulo entra en la lista
+   :is(...) con la clase de su contenedor de scroll; así un módulo migra sin
+   arrastrar a los demás. Solo presentación, tokens --wm-* de variables.css.
+   ===================================================================== */
+
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll).wp-scroll {
+  background: var(--wm-backdrop), var(--wm-canvas);
+}
+
+/* Cabecera = tarjeta principal degradada (wh-plan-card). */
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) .wp-hero {
+  margin: 12px 14px 14px;
+  padding: 16px 15px 18px;
+  border: 1px solid var(--wm-line);
+  border-radius: var(--wm-radius-lg);
+  background: var(--wm-card);
+  color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+}
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) .wp-hero .wp-title {
+  color: var(--wm-ink);
+  font-family: "Inter", sans-serif;
+  font-size: clamp(20px, 5.4vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+/* Etiqueta superior como pill de la cabecera del plan. */
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) .wp-hero .wp-eyebrow {
+  display: inline-flex;
+  margin-bottom: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--wm-pill-line);
+  border-radius: 24px;
+  color: var(--wm-violet);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+/* Botón volver redondo, como los iconos de la barra del Inicio. */
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) .wp-hero :is(.wp-back, .wl-diet-back, .wv-back) {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  --border-radius: 50%;
+  --border-width: 0;
+  --background: var(--wm-icon-bg);
+  --color: var(--wm-icon-ink);
+}
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll)
+  .wp-hero
+  :is(.wp-back, .wl-diet-back, .wv-back)::part(native):focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+
+/* Tarjetas de contenido: superficie perlada con borde lavanda. */
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) .wp-card {
+  border-color: var(--wm-line);
+  border-radius: var(--wm-radius);
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) .wp-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--wm-pill-bg);
+  color: var(--wm-pill-ink);
+}
+
+/* Acción principal: CTA pill; secundarias en pill con borde lavanda. */
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll)
+  ion-button:not([fill]):not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  min-height: 44px;
+  --border-radius: 999px;
+  --background: var(--wm-cta);
+  --background-activated: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --box-shadow: 0 4px 12px #4f63c433;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll)
+  ion-button[fill="outline"]:not(.wp-back):not(.wl-diet-back):not(.wv-metric) {
+  --border-radius: 999px;
+  --border-color: var(--wm-line);
+  --border-width: 1px;
+  --background: var(--wm-surface-solid);
+  --color: var(--wm-violet);
+  text-transform: none;
+}
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll)
+  ion-button[fill="clear"]:not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --color: var(--wm-violet);
+  --border-radius: 999px;
+  text-transform: none;
+}
+
+/* Barras de progreso con la fila "Tu Progreso" del plan. */
+:is(.wl-diet-scroll, .wv-scroll, .wp-protocol-scroll) ion-progress-bar {
+  height: 9px;
+  border-radius: 20px;
+  --background: var(--wm-track);
+  --progress-background: var(--wm-progress);
+}

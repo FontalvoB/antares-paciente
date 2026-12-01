@@ -16,6 +16,8 @@ import { sessionUserId } from "../utils/sessionIdentity";
 import { HEALTH_ENABLED } from "../utils/features";
 import { readWellnessConsent, requireWellnessConsent } from "../features/wellness/privacy/privacy-consent-store";
 
+import { syncVitalTotals } from "../features/wellness/vitals/vitals-devices";
+
 const RESUME_THROTTLE_MS = 2_000;
 const saveErrorCodes = ["save-failed", "save-unavailable", "save-rejected"] as const;
 type SaveError = (typeof saveErrorCodes)[number];
@@ -131,7 +133,17 @@ function useHealthSession(userId: string | null, active: boolean) {
           continue;
         }
         try {
+          let vitalFailed = false;
+          if (source) {
+            try {
+              await syncVitalTotals(userId, input, source === "apple-health" ? "apple" : source, undefined, abort.signal);
+            } catch {
+              vitalFailed = true;
+            }
+          }
+          if (!current() || !hasConsent()) return;
           const persisted = await persistHealthDay(input, userId, abort.signal);
+          if (vitalFailed) throw new HealthError("save-failed");
           updated = true;
           if (!current()) return;
           if (persisted.date !== day.date) {

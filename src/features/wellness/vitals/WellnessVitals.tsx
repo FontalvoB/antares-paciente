@@ -19,11 +19,20 @@ import {
   loadVitals, saveVital, validVitalValue, VITAL_METRIC_IDS, VITAL_METRICS, VITAL_SOURCES,
 } from "./vitals-store";
 import type { VitalDay, VitalMetric, VitalReading, Vitals, VitalSource, VitalValue } from "./vitals-store";
-import { calendarDays, TREND_LABELS, VITAL_WINDOWS, vitalHistory, vitalSeries, vitalTrend } from "./vitals-trend";
+import { calendarDays, VITAL_WINDOWS, vitalHistory, vitalSeries } from "./vitals-trend";
 import type { VitalWindow } from "./vitals-trend";
 import "../protocol/wellness-protocol.css";
+import "../wellness-plan-surface.css";
 import "./wellness-vitals.css";
 import { VitaEntry } from "../vita";
+import { captureVital, fetchVitals, importLocalVitals, putVital, vitalsApiEnabled } from "./vitals-api";
+import type { VitalCapture } from "./vitals-api";
+
+const sourceLabels: Readonly<Record<string, string>> = {
+  ...VITAL_SOURCES, device: "Dispositivo", "health-connect": "Health Connect",
+  patient: "Autorreportado", professional: "Consulta médica", lab: "Laboratorio",
+  legacy: "Registro histórico", checkin: "Autorreportado",
+};
 
 function latestDay(vitals: Vitals, metric: VitalMetric) {
   const days = vitals[metric] ?? {};
@@ -31,9 +40,10 @@ function latestDay(vitals: Vitals, metric: VitalMetric) {
 }
 
 export function WellnessVitals() {
-  const { user, navigate, vitalsReturnTo } = useApp();
+  const { user, navigate, vitalsReturnTo, realMode } = useApp();
   const { t } = useI18n();
   const owner = checkinOwner(user);
+  const server = Boolean(realMode && user?.id && vitalsApiEnabled);
   const back = vitalsReturnTo ?? "protocol";
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
@@ -50,16 +60,25 @@ export function WellnessVitals() {
           </IonButton>
           <h1 className="wp-title" ref={title} tabIndex={-1}>{t("Signos vitales")}</h1>
         </header>
-        <VitalsContent key={owner} owner={owner} />
+        <VitalsContent key={owner + ":" + server} owner={owner} server={server} />
       </Scroll>
       <VitaEntry module="vitals" />
     </Screen>
   );
 }
 
-function VitalsContent({ owner }: { owner: string }) {
+function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   const { t, lang } = useI18n();
-  const [ledger, setLedger] = useState(() => readLedger(owner));
+  const [ledger, setLedger] = useState<{ vitals: Vitals; error: boolean; today?: string }>(
+    () => server ? { vitals: {}, error: false } : readLedger(owner),
+  );
+  const [loading, setLoading] = useState(server);
+  const [reload, setReload] = useState(0);
+  const [migrationError, setMigrationError] = useState(false);
+  const [device, setDevice] = useState("");
+  const [note, setNote] = useState("");
+  const retryCapture = useRef<VitalCapture | null>(null);
+  const request = useRef<AbortController | null>(null);
   const [prefs, setPrefs] = useState(() => loadUnitPrefs(owner));
   const [metric, setMetric] = useState<VitalMetric>("heartRate");
   const [windowDays, setWindowDays] = useState<VitalWindow>(7);
@@ -77,20 +96,50 @@ function VitalsContent({ owner }: { owner: string }) {
   const secondaryInput = useRef<HTMLIonInputElement>(null);
 
   useEffect(() => {
+    if (!server) return;
+    const abort = new AbortController();
+    request.current = abort;
+    setLoading(true);
+    void (async () => {
+      try {
+        try {
+          await importLocalVitals(owner, abort.signal);
+          if (!abort.signal.aborted) setMigrationError(false);
+        } catch {
+          if (abort.signal.aborted) return;
+          setMigrationError(true);
+        }
+        const history = await fetchVitals(owner, abort.signal);
+        if (!abort.signal.aborted) setLedger({ ...history, error: false });
+      } catch {
+        if (!abort.signal.aborted) setLedger(old => ({ ...old, error: true }));
+      } finally {
+        if (!abort.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => abort.abort();
+  }, [owner, server, reload]);
+
+  useEffect(() => {
     const refresh = () => {
-      setLedger(readLedger(owner));
+      if (!server) setLedger(readLedger(owner));
       setNow(new Date());
+    };
+    const onVisibility = () => {
+      refresh();
+      if (server && document.visibilityState === "visible" && !saveInProgress.current)
+        setReload(x => x + 1);
     };
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const timer = window.setTimeout(refresh, Math.max(1, midnight.getTime() - Date.now()));
     window.addEventListener("storage", refresh);
-    document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("storage", refresh);
-      document.removeEventListener("visibilitychange", refresh);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [owner, now]);
+  }, [owner, now, server]);
 
   const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO", {
     maximumFractionDigits: 2,
@@ -101,8 +150,7 @@ function VitalsContent({ owner }: { owner: string }) {
   const showUnit = (unit: string) => unit === "pasos" ? t("pasos") : unit === "lpm" ? t("lpm") : unit;
   const unit = showUnit(displayUnit(metric, prefs));
   const meta = VITAL_METRICS[metric];
-  const history = vitalHistory(ledger.vitals, metric, windowDays, now);
-  const trend = vitalTrend(metric, history);
+  const history = vitalHistory(ledger.vitals, metric, windowDays, ledger.today ?? now);
   const pressure = metric === "bloodPressure";
   const value = parseNumberInput(raw.trim());
   const second = parseNumberInput(secondRaw.trim());
@@ -113,12 +161,17 @@ function VitalsContent({ owner }: { owner: string }) {
     ? "Ingresa dos valores positivos. La sistólica debe ser mayor que la diastólica."
     : "Revisa el valor y la unidad de la medición.");
   const primaryInvalid = error === validation && (pressure ? value === null || value <= 0 : true);
-  const secondaryInvalid = error === validation && pressure &&
+  const secondaryInvalid = error === validation && pressure && !primaryInvalid &&
     (second === null || second <= 0 || (value !== null && value <= second));
 
   function clearFeedback() {
     setError(undefined);
     setSaved(false);
+  }
+
+  function editCapture() {
+    retryCapture.current = null;
+    clearFeedback();
   }
 
   function selectMetric(next: VitalMetric) {
@@ -128,14 +181,16 @@ function VitalsContent({ owner }: { owner: string }) {
       setRaw("");
       setSecondRaw("");
       setSource("manual");
-      clearFeedback();
+      setDevice("");
+      setNote("");
+      editCapture();
     }
     formTitle.current?.focus();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saveInProgress.current || ledger.error) return;
+    if (saveInProgress.current || ledger.error || loading) return;
     if (reading === null || !validVitalValue(metric, reading)) {
       setSaved(false);
       setError(validation);
@@ -148,11 +203,22 @@ function VitalsContent({ owner }: { owner: string }) {
     clearFeedback();
     try {
       const measuredAt = new Date();
-      const vitals = await saveVital(owner, metric, reading, source, measuredAt);
-      setLedger({ vitals, error: false });
+      if (server) {
+        const capture = retryCapture.current ?? captureVital(metric, reading, source, measuredAt.toISOString(), undefined,
+          { device: device.trim() || undefined, note: note.trim() || undefined });
+        retryCapture.current = capture;
+        await putVital(owner, capture, request.current?.signal);
+        retryCapture.current = null;
+        setReload(x => x + 1);
+      } else {
+        const vitals = await saveVital(owner, metric, reading, source, measuredAt);
+        setLedger({ vitals, error: false });
+      }
       setNow(measuredAt);
       setRaw("");
       setSecondRaw("");
+      setDevice("");
+      setNote("");
       setSaved(true);
     } catch {
       setError(t("No se pudo guardar la medición. Inténtalo de nuevo."));
@@ -186,8 +252,10 @@ function VitalsContent({ owner }: { owner: string }) {
     const recordedTime = new Date(Date.parse(entry.measuredAt) - entry.timezoneOffset * 60_000);
     return (
       <span className="wv-meta">
-        <IonBadge className={`wv-source wv-source-${entry.source}`}>{t(VITAL_SOURCES[entry.source])}</IonBadge>
+        <IonBadge className={`wv-source wv-source-${entry.source}`}>{t(sourceLabels[entry.source] ?? "Registro histórico")}</IonBadge>
         <time dateTime={entry.measuredAt}>{formatDateForDisplay(date)} · {time.format(recordedTime)}</time>
+        {entry.device && <span>{entry.device}</span>}
+        {entry.note && <span>{entry.note}</span>}
       </span>
     );
   }
@@ -196,8 +264,18 @@ function VitalsContent({ owner }: { owner: string }) {
     <div className="wv-content">
       <section aria-labelledby="wv-metrics">
         <h2 id="wv-metrics">{t("Mediciones")}</h2>
+        {loading && <p className="wv-message" role="status">{t("Cargando…")}</p>}
+        {migrationError && !ledger.error && (
+          <>
+            <p className="wv-message wv-error" role="alert">{t("Quedan mediciones de este dispositivo por sincronizar.")}</p>
+            <IonButton fill="clear" disabled={loading || pending} onClick={() => setReload(x => x + 1)}>{t("Reintentar")}</IonButton>
+          </>
+        )}
         {ledger.error && (
-          <p className="wv-message wv-error" role="alert">{t("No se pudo leer el historial de signos vitales.")}</p>
+          <>
+            <p className="wv-message wv-error" role="alert">{t("No se pudo leer el historial de signos vitales.")}</p>
+            {server && <IonButton fill="clear" disabled={loading} onClick={() => setReload(x => x + 1)}>{t("Reintentar")}</IonButton>}
+          </>
         )}
         <ul className="wv-metrics">
           {VITAL_METRIC_IDS.map((id) => {
@@ -229,29 +307,41 @@ function VitalsContent({ owner }: { owner: string }) {
             })} labelPlacement="stacked" fill="outline" type="text"
               inputmode={metric === "steps" ? "numeric" : "decimal"} value={raw} required disabled={pending}
               className={primaryInvalid ? "ion-invalid ion-touched" : undefined} errorText={validation}
-              onIonInput={(event) => { setRaw(event.detail.value ?? ""); clearFeedback(); }} />
+              onIonInput={(event) => { setRaw(event.detail.value ?? ""); editCapture(); }} />
             {pressure && (
               <IonInput ref={secondaryInput} name="vital-diastolic" label={t("{measurement} ({unit})", {
                 measurement: t("Diastólica"), unit: meta.unit,
               })} labelPlacement="stacked" fill="outline" type="text" inputmode="decimal"
                 value={secondRaw} required disabled={pending}
                 className={secondaryInvalid ? "ion-invalid ion-touched" : undefined} errorText={validation}
-                onIonInput={(event) => { setSecondRaw(event.detail.value ?? ""); clearFeedback(); }} />
+                onIonInput={(event) => { setSecondRaw(event.detail.value ?? ""); editCapture(); }} />
             )}
           </div>
           <IonSelect label={t("Origen de la medición")} value={source} disabled={pending}
             labelPlacement="stacked" fill="outline" cancelText={t("Cancelar")} okText={t("Aceptar")}
-            onIonChange={(event) => { setSource(event.detail.value); clearFeedback(); }}>
+            onIonChange={(event) => {
+              setSource(event.detail.value);
+              if (event.detail.value === "manual") setDevice("");
+              editCapture();
+            }}>
             {Object.entries(VITAL_SOURCES).map(([id, label]) => (
               <IonSelectOption key={id} value={id}>{t(label)}</IonSelectOption>
             ))}
           </IonSelect>
-          <IonButton className="wp-primary" expand="block" type="submit" disabled={pending || ledger.error}>
+          {server && <>
+            {source !== "manual" && <IonInput name="vital-device" label={t("Dispositivo")} labelPlacement="stacked"
+              fill="outline" maxlength={120} value={device} disabled={pending}
+              onIonInput={event => { setDevice(event.detail.value ?? ""); editCapture(); }} />}
+            <IonInput name="vital-note" label={t("Nota (opcional)")} labelPlacement="stacked" fill="outline"
+              maxlength={600} value={note} disabled={pending}
+              onIonInput={event => { setNote(event.detail.value ?? ""); editCapture(); }} />
+          </>}
+          <IonButton className="wp-primary" expand="block" type="submit" disabled={pending || ledger.error || loading}>
             {t("Guardar medición")}
           </IonButton>
         </form>
-        <p className="wv-message" role="status">{saved ? t("Medición guardada en este dispositivo.") : ""}</p>
-        {error && (
+        <p className="wv-message" role="status">{saved ? t(server ? "Medición guardada en tu cuenta." : "Medición guardada en este dispositivo.") : ""}</p>
+        {error && error !== validation && (
           <p className="wv-message wv-error" ref={errorMessage} tabIndex={-1} role="alert">{error}</p>
         )}
 
@@ -278,17 +368,22 @@ function VitalsContent({ owner }: { owner: string }) {
             ))}
           </IonSegment>
           {!history.length ? (
-            !ledger.error && <p className="wv-empty">{t("Sin registros en este período.")}</p>
+            !ledger.error && !loading && <p className="wv-empty">{t("Sin registros en este período.")}</p>
           ) : (
             <>
               <VitalChart history={history} metric={metric} unit={unit}
                 convert={(value) => toDisplayValue(metric, value, prefs)} format={(value) => number.format(value)} />
-              {trend && (
-                <div className="wv-trend" role="status">
-                  <strong>{t("Tendencia: {trend}", { trend: t(TREND_LABELS[trend]) })}</strong>
-                  <p>{t("La tendencia compara la estabilidad de tus registros. Más estabilidad se muestra como «Mejorando».")}</p>
-                </div>
-              )}
+              {/* KAN-161: no inferir categorías mientras no existan criterios profesionales en el servidor. */}
+              <div className="wv-trend" role="status">
+                {history.length < 3 ? (
+                  <p>{t("No hay datos suficientes para mostrar una tendencia.")}</p>
+                ) : (
+                  <>
+                    <strong>{t("Tendencia no disponible.")}</strong>
+                    <p>{t("La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.")}</p>
+                  </>
+                )}
+              </div>
               <ol className="wv-days">
                 {[...history].reverse().map((day) => (
                   <li key={day.date} className="wv-day">

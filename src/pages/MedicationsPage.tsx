@@ -5,7 +5,7 @@ import {
   IonSkeletonText, IonSpinner, IonContent,
 } from "@ionic/react";
 import {
-  addOutline, calendarOutline, cameraOutline, clipboardOutline, cubeOutline, warningOutline, sunnyOutline, partlySunnyOutline, moonOutline, checkmarkCircleOutline, closeOutline, flaskOutline,
+  addOutline, arrowBackOutline, calendarOutline, cameraOutline, clipboardOutline, cubeOutline, warningOutline, sunnyOutline, partlySunnyOutline, moonOutline, checkmarkCircleOutline, closeOutline, flaskOutline,
   createOutline, leafOutline, medicalOutline, pauseOutline, playOutline,
   listOutline, notificationsOutline, pulseOutline, refreshOutline, timeOutline,
 } from "ionicons/icons";
@@ -35,6 +35,7 @@ import type {
   MedicationDose, MedicationStatus,
   MedicationTreatment, RecordMedicationDoseRequest,
 } from "../utils/medicationsApi";
+import "./medications-plan.css";
 
 const treatmentLabels = { active: "Activo", paused: "Pausado", completed: "Finalizado" } as const;
 const doseLabels = { pending: "Pendiente", taken: "Tomado", omitted: "Omitido", cancelled: "Cancelado" } as const;
@@ -55,7 +56,7 @@ export function MedicationsPage() {
 }
 
 function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof useMedicationCapabilities> }) {
-  const { navigate, showToast } = useApp();
+  const { navigate, showToast, moduleReturnTo } = useApp();
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const owner = capabilities.owner;
@@ -330,6 +331,10 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   return <Screen className="medications-page">
     <header className="medications-header">
       <div className="medications-heading-row">
+        {/* KAN-135: vuelve a la pantalla que abrió el módulo (perfil, plan o menú). */}
+        <IonButton fill="clear" className="medications-back" aria-label={t("Volver")} onClick={() => navigate(moduleReturnTo)}>
+          <IonIcon slot="icon-only" icon={arrowBackOutline} />
+        </IonButton>
         <span className="medications-heading-icon"><IonIcon icon={medicalOutline} aria-hidden="true" /></span>
         <h1>{t("Mi medicación")}</h1>
       </div>

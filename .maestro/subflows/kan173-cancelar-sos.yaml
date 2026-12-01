@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- tapOn: "^(SOS|Abrir SOS de emergencia|Open emergency SOS)$"
+- tapOn:
+    text: "^(Cancelar SOS|Cancel SOS)$"
+    index: 0
+- assertNotVisible: "^(Cancelar SOS|Cancel SOS)$"

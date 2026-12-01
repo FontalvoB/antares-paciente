@@ -19,7 +19,9 @@ export type VitalValue = number | { systolic: number; diastolic: number };
 
 export interface VitalReading {
   value: VitalValue;
-  source: VitalSource;
+  source: string;
+  device?: string;
+  note?: string;
   measuredAt: string;
   timezoneOffset: number;
 }

@@ -8,8 +8,8 @@
   --wellness-primary: #1d4e79;
   --wellness-action: #2c7da0;
   --wellness-on-dark-muted: #d4e4f6;
-  --wellness-dark-glass: rgba(255,255,255,.1);
-  --wellness-dark-track: rgba(255,255,255,.3);
+  --wellness-dark-glass: rgba(255, 255, 255, 0.1);
+  --wellness-dark-track: rgba(255, 255, 255, 0.3);
   --wellness-accent: #dcebfa;
   --wellness-success: #2e7d6b;
   --wellness-success-bg: #e6f4ef;
@@ -17,7 +17,7 @@
   --wellness-warning-bg: #fdf3e1;
   --wellness-error: #b42318;
   --wellness-error-bg: #fdecea;
-  --wellness-shadow: 0 8px 24px rgba(11, 42, 74, .08);
+  --wellness-shadow: 0 8px 24px rgba(11, 42, 74, 0.08);
   --wellness-radius: 22px;
   --wellness-space: 16px;
   --wellness-transition: 200ms ease-out;
@@ -25,6 +25,49 @@
   --wellness-dock-height: 72px;
   --wellness-dock-clearance: 12px;
   --wellness-session-end: #0e4b62;
+  /* Portada de Bienestar: superficies lavanda y contraste de texto. */
+  --wh-home-canvas: #f7f5fc;
+  --wh-home-ink: #20183e;
+  --wh-home-muted: #57506e;
+  --wh-home-accent: #6141a7;
+  --wh-home-line: #e5ddf5;
+  --wh-home-white: #fff;
+  --wh-home-tint: #f0eafb;
+  --wh-home-highlight: #b89ce9;
+  --wh-home-shadow: 0 5px 16px #42246e0d;
+  /* Lenguaje de "Tu Plan de Bienestar" (WellnessPlan) compartido por los módulos:
+     tarjeta degradada, pills de estado, anillos y CTA pill. El CTA y las pills usan
+     tonos más profundos que el Inicio para mantener contraste AA en texto pequeño. */
+  --wm-canvas: #eff0f5;
+  --wm-backdrop:
+    radial-gradient(ellipse at 15% 85%, #fbe7e99c, transparent 55%),
+    radial-gradient(ellipse at 95% 100%, #b8cef770, transparent 60%);
+  --wm-ink: #152e57;
+  --wm-muted: #4f5f74;
+  --wm-accent: #4964c8;
+  --wm-violet: #4b3a9e;
+  --wm-line: #e1d6f3;
+  --wm-card: linear-gradient(145deg, #efedf399 45%, #decff0bb);
+  --wm-surface: #ffffffc7;
+  --wm-surface-solid: #fff;
+  --wm-tile: #f2f5fac9;
+  --wm-pill-bg: #dfd8ff;
+  --wm-pill-ink: #4b3a9e;
+  --wm-pill-line: #e0d3f5;
+  --wm-icon-bg: #dfdfeaa8;
+  --wm-icon-ink: #373792;
+  --wm-ring-track: #d8d1ee;
+  --wm-ring: #a08df3;
+  --wm-stage-line: #e0dcfa;
+  --wm-stage-ink: #6a63c4;
+  --wm-done: linear-gradient(130deg, #cfb8f0, #a08df3);
+  --wm-track: #dce0ff;
+  --wm-progress: linear-gradient(90deg, #ebcbd5, #aca6dd);
+  --wm-cta: linear-gradient(105deg, #7a55bd, #4f63c4);
+  --wm-cta-ink: #fff;
+  --wm-shadow: 0 5px 16px #42246e0d;
+  --wm-radius-lg: 22px;
+  --wm-radius: 18px;
   --macro-carbs: #b7791f;
   --macro-protein: #1d4e79;
   --macro-fat: #2c7da0;
