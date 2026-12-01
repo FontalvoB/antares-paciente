@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => {
               mode,
               gateway: env.VITE_GATEWAY_BASE_URL ?? "",
               web: env.VITE_WEB_BASE_URL ?? "",
+              paidWelcome: env.VITE_PAID_WELCOME_LINK_ORIGIN ?? "",
             }),
           });
         },

@@ -2,7 +2,7 @@
 # iOS · TestFlight — CI/CD de ANTARES Paciente (Ionic + Capacitor 8)
 #
 # Push/merge a `dev` → validaciones (lint, tests, i18n, build web).
-# Solo el payload de Copp Adresd legado puede pasar al upload de TestFlight.
+# Agentic usa la misma ficha solo mediante ejecución manual explícita.
 #
 # Manual: Actions ▸ "iOS · TestFlight" ▸ Run workflow (con opción dry-run).
 #
@@ -33,6 +33,10 @@ on:
   #   branches: [dev, main]
   workflow_dispatch:
     inputs:
+      agentic_welcome:
+        description: "Archivar Agentic Wellness para la ficha iOS existente"
+        type: boolean
+        default: false
       skip_upload:
         description: "Dry run: compilar/archivar sin subir a TestFlight"
         type: boolean
@@ -69,7 +73,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
-      legacy_upload_allowed: ${{ steps.destination.outputs.legacy_upload_allowed }}
+      upload_allowed: ${{ steps.destination.outputs.upload_allowed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -104,22 +108,30 @@ jobs:
       - name: Probar la guarda de destino TestFlight
         run: node --test scripts/check-ios-upload-destination.test.mjs
 
+      - name: Probar bienvenida del bundle de producción
+        run: node e2e/paid-welcome-app.mjs --production
+
       - name: Build web de producción (vite)
         run: npm run build
         env:
           VITE_CHAT_NUTRITION_ENABLED: "true"
 
-      - name: Resolver destino legacy de TestFlight
+      - name: Verificar el destino de TestFlight
         id: destination
         env:
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
+          AGENTIC_WELCOME_RELEASE: ${{ inputs.agentic_welcome }}
         run: |
-          if node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json com.coppadresd.mobile; then
-            echo "legacy_upload_allowed=true" >> "$GITHUB_OUTPUT"
+          lane=legacy
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$AGENTIC_WELCOME_RELEASE" = true ]; then
+            lane=agentic
+          fi
+          if node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json com.coppadresd.mobile "$lane"; then
+            echo "upload_allowed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "legacy_upload_allowed=false" >> "$GITHUB_OUTPUT"
-            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$SKIP_UPLOAD" != "true" ]; then
-              echo "::error::El build solicitado no puede publicarse en la ficha de Copp Adresd (KAN-182)."
+            echo "upload_allowed=false" >> "$GITHUB_OUTPUT"
+            if [ "$lane" = agentic ] || { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$SKIP_UPLOAD" != "true" ]; }; then
+              echo "::error::El build no coincide con el destino iOS solicitado."
               exit 1
             fi
             echo "::notice::El upload legado se omite para este payload (KAN-182)."
@@ -142,7 +154,7 @@ jobs:
     # eventos necesitan que el build de producción coincida con el legado.
     if: >-
       github.event_name != 'pull_request' &&
-      (needs.quality.outputs.legacy_upload_allowed == 'true' ||
+      (needs.quality.outputs.upload_allowed == 'true' ||
        (github.event_name == 'workflow_dispatch' && inputs.skip_upload))
     # La imagen xcode-27 es ARM64 e incluye el SDK de iOS 27.
     runs-on: xcode-27
@@ -236,6 +248,7 @@ jobs:
           BUILD_NUMBER: ${{ inputs.build_number }}
           WAIT_FOR_PROCESSING: "true"
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
+          AGENTIC_WELCOME_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.agentic_welcome }}
         run: |
           set -euo pipefail
           if [ "$SKIP_UPLOAD" = "true" ]; then

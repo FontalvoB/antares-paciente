@@ -7,7 +7,8 @@ import { build, createServer, preview } from "vite";
 import { installWelcomeBridge } from "./paid-welcome-bridge.mjs";
 
 const expect = playwrightExpect.configure({ timeout: 5_000 });
-const welcomeOrigin = "https://welcome.example.invalid";
+const production = process.argv.includes("--production");
+const welcomeOrigin = production ? "https://agenticwellness.ai" : "https://welcome.example.invalid";
 const activation = "/api/auth/paid-activation/demo/app";
 const patientId = "97ec95b1-0622-438e-ad29-a9021b0530c7";
 const otherPatientId = "3ee53e13-e517-47ce-927d-8a68cb476aa1";
@@ -26,14 +27,14 @@ const documents = [
 const invite = (fragmentToken = token, lang = "es", origin = welcomeOrigin) =>
   `${origin}/${lang === "es" ? "activar-membresia" : "activate-membership"}#paymentId=${paymentId}&token=${fragmentToken}&lang=${lang}`;
 
-process.env.VITE_PAID_WELCOME_LINK_ORIGIN = welcomeOrigin;
+if (!production) process.env.VITE_PAID_WELCOME_LINK_ORIGIN = welcomeOrigin;
 process.env.VITE_ENFORCE_ACCOUNT_LEGAL_CONSENTS = "false";
 process.env.VITE_WEB_SAME_ORIGIN = "true";
-const output = process.argv.includes("--build") ? await mkdtemp(join(tmpdir(), "paid-welcome-build-")) : null;
+const output = production || process.argv.includes("--build") ? await mkdtemp(join(tmpdir(), "paid-welcome-build-")) : null;
 const binding = { host: "127.0.0.1", port: 0 };
-const staging = { logLevel: "error", mode: "staging", build: { outDir: output } };
-if (output) await build(staging);
-const server = output ? await preview({ ...staging, preview: binding })
+const release = { logLevel: "error", mode: production ? "production" : "staging", build: { outDir: output } };
+if (output) await build(release);
+const server = output ? await preview({ ...release, preview: binding })
   : await createServer({ logLevel: "error", server: binding });
 if (!output) await server.listen();
 const url = `http://127.0.0.1:${server.httpServer.address().port}/`;
