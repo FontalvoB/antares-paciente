@@ -34,11 +34,17 @@ try {
   await checkout.locator('label.m-plan:has(input[value="monthly"])').click();
   await checkout.getByRole("button", { name: "Continuar a la demostración" }).click();
   await checkout.getByRole("textbox", { name: "Correo electrónico", exact: true }).fill(email);
+  await checkout.locator("#m-card").fill("4242 4242 4242 4242");
+  await checkout.locator("#m-ccname").fill("Agentic Wellness QA");
+  await checkout.locator("#m-exp").fill("12/34");
+  await checkout.locator("#m-csc").fill("123");
   const confirmed = checkout.waitForResponse((response) => response.request().method() === "POST"
     && new URL(response.url()).pathname === "/api/auth/paid-activation/demo/confirm");
   await checkout.getByRole("button", { name: "Confirmar pago simulado" }).click();
   const confirmation = await confirmed;
   assert.equal(confirmation.status(), 202);
+  assert.deepEqual(Object.keys(confirmation.request().postDataJSON()).sort(),
+    ["checkoutKey", "email", "language", "paymentId", "plan", "trial"]);
   const { paymentId } = await confirmation.json();
   await expect(checkout.getByRole("heading", { name: "Revisa tu correo" })).toBeVisible();
 
