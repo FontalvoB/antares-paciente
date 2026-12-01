@@ -42,6 +42,19 @@ COP_KAN159_APP_URL=http://127.0.0.1:53160 \
   npx playwright test --config e2e/playwright.kan159.config.mjs --grep @browser --project chromium --headed
 ```
 
+### Dispositivos simulados, sin iPhone ni reloj
+
+```sh
+npx playwright test --config e2e/playwright.kan159-devices.config.mjs --workers=2
+```
+
+La configuración monta las pantallas y proveedores reales de dispositivos
+en una página exclusiva de QA. No reactiva las rutas retiradas del mapa de
+producción. Simula las respuestas del puente Apple Health, el transporte
+GATT de un R88 y la sesión/API en loopback. Los datos pasan por la lectura,
+normalización, sincronización y vista de signos vitales reales de la app.
+No requiere credenciales, servidor externo ni base de datos.
+
 ## Qué cubre cada ejecución
 
 - **Regresión**. Ocho tipos, presión de dos valores, revisiones por día,
@@ -58,8 +71,28 @@ COP_KAN159_APP_URL=http://127.0.0.1:53160 \
 - **Navegador visible**. Gateway/Auth reales, historial migrado, validación
   de presión, guardado con nota y persistencia de valores al cambiar
   unidades y recargar.
+- **Dispositivos simulados**. Apple Health no lee sin consentimiento de
+  origen, incluso si se retira mientras responde el permiso nativo. Los
+  envíos a vitales respetan la aceptación y el retiro de permisos. Los pasos
+  y el sueño se guardan en sus unidades canónicas.
+  Una respuesta perdida se reintenta con el mismo ID y fecha sin duplicar
+  la captura. El controlador procesa una trama R88 y conserva frecuencia
+  cardíaca, saturación, ambos valores de presión, origen, dispositivo y
+  hora. Se verifica el aislamiento al cambiar de titular, incluso si el
+  JWT se renueva mientras la vista conserva datos de la cuenta anterior.
 
 Se guardan capturas y trazas de fallos en `test-results/kan159/`. La
-ejecución usa datos sintéticos. Reconciliar el inventario real de un entorno
-autorizado y probar el flujo Apple Health/BLE en dispositivos físicos antes
-de validar la salida a producción.
+suite de dispositivos escribe en `test-results/kan159-devices/`. Ambas
+usan datos sintéticos.
+
+## Verificación previa a la salida
+
+El iPhone y el wearable físicos no bloquean la cobertura de KAN-159.
+Cuando un build distribuible vuelva a exponer esas funciones, hacer un
+smoke test físico para confirmar permisos nativos, conexión y captura real.
+Verificar una lectura de Apple Health y otra por Bluetooth con su origen y
+hora, y comprobar que retirar el permiso impide envíos nuevos. Playwright
+con mocks no confirma HealthKit, entitlements, emparejamiento ni firmware.
+
+La reconciliación del inventario histórico con datos representativos de un
+entorno autorizado sigue siendo una comprobación independiente.

@@ -421,11 +421,12 @@ export function WearableProvider({ children }: { children: ReactNode }) {
 
       const snapshot = snapshotRef.current;
       if (!snapshot || snapshot.accountId !== accountRef.current) return;
+      // El JWT puede cambiar antes de que la vista anterior se desmonte.
+      if (sessionUserId(getAccessToken()) !== snapshot.accountId) return;
 
       ingestInFlight.current = true;
       try {
-        const userId = sessionUserId(getAccessToken());
-        const syncVitals = userId === snapshot.accountId && canSyncDeviceVitals(snapshot.accountId);
+        const syncVitals = canSyncDeviceVitals(snapshot.accountId);
         const uploads = buildDeviceMetricUploads(snapshot);
         let vitalPending = false;
         if (syncVitals) {
@@ -453,7 +454,7 @@ export function WearableProvider({ children }: { children: ReactNode }) {
         for (const upload of uploads) {
           if (snapshot.accountId !== accountRef.current) return;
           if (lastIngestPayload.current.get(upload.id) === upload.key) continue;
-          await recordDeviceMetrics(upload.input, userId === snapshot.accountId ? { expectedUserId: userId } : {});
+          await recordDeviceMetrics(upload.input, { expectedUserId: snapshot.accountId });
           if (snapshot.accountId !== accountRef.current) return;
           lastIngestPayload.current.set(upload.id, upload.key);
         }
