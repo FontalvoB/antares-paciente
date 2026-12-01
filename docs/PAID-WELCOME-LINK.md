@@ -23,6 +23,23 @@ uso no coincide, el usuario debe cerrar la sesión explícitamente. El flujo
 continúa al cuestionario existente, que vuelve a verificar la membresía y
 los consentimientos con el servidor.
 
+## Agentic Wellness iOS en la ficha existente
+
+Agentic Wellness reutiliza `XZSSM34MU6.com.coppadresd.mobile` para TestFlight y App Store.
+En Apple Developer, habilita Associated Domains para ese App ID y actualiza
+el perfil App Store de Match antes de firmar. Ejecuta el workflow **iOS ·
+TestFlight** manualmente con `agentic_welcome=true` y, primero,
+`skip_upload=true`. El build de producción contiene
+`VITE_PAID_WELCOME_LINK_ORIGIN=https://agenticwellness.ai`. Fastlane comprueba
+el destino web y que el IPA ya firmado contenga la identidad y dominio correctos.
+En los pushes automáticos no se cambia el destino de upload legado.
+
+El sitio de producción publica AASA para ambas rutas de bienvenida. Antes de
+probar desde Mail o Notas, comprueba que Apple ya recibe el JSON y actualiza
+la instalación a la variante firmada. Esto prueba la apertura, no el alta.
+El alta real todavía depende de los documentos aprobados y el cuestionario
+de producción.
+
 ## Preparar una variante firmada de staging
 
 1. Elegir un único host HTTPS de bienvenida en staging. Publicar en el mismo

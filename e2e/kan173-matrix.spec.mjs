@@ -150,7 +150,12 @@ for (const scenario of scenarios) {
   const { lang, locale, timeZoneId, midnight } = scenario;
   const t = copy(lang);
   test.describe(`KAN-173 ${lang} / ${timeZoneId}`, () => {
-    test.use({ locale, timezoneId: timeZoneId, reducedMotion: "reduce", actionTimeout: 8_000 });
+    test.use({
+      locale,
+      timezoneId: timeZoneId,
+      contextOptions: { reducedMotion: "reduce" },
+      actionTimeout: 8_000,
+    });
 
     test("KAN173-01 activación, objetivo, plan, ejercicio, dieta, vitales, cofre y cierre offline", async ({ page, baseURL }) => {
       test.setTimeout(120_000);
