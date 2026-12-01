@@ -10,17 +10,41 @@ import {
   recentHealthStart, requestHealthPermissions, summarizeHealthData,
 } from "../services/health/health-service";
 import type { HealthAvailability, HealthDay, HealthErrorCode, HealthPermission } from "../services/health/health-service";
+import type { DeviceMetricsInput } from "../services/program/metrics-history-service";
 import { useApp } from "./AppContext";
 import { getAccessToken, onSessionInvalid } from "../utils/authApi";
 import { sessionUserId } from "../utils/sessionIdentity";
 import { HEALTH_ENABLED } from "../utils/features";
 import { readWellnessConsent, requireWellnessConsent } from "../features/wellness/privacy/privacy-consent-store";
 
-import { syncVitalTotals } from "../features/wellness/vitals/vitals-devices";
+import { canSyncDeviceVitals, syncVitalTotals } from "../features/wellness/vitals/vitals-devices";
 
 const RESUME_THROTTLE_MS = 2_000;
 const saveErrorCodes = ["save-failed", "save-unavailable", "save-rejected"] as const;
 type SaveError = (typeof saveErrorCodes)[number];
+const vitalFields = ["steps", "sleepMinutes"] as const;
+type VitalField = (typeof vitalFields)[number];
+type VitalDelivery = { value: number; recordedAt?: string; saved: boolean };
+type DayDelivery = {
+  program: { fingerprint: string; input: DeviceMetricsInput; saved: boolean };
+  vitals: Partial<Record<VitalField, VitalDelivery>>;
+};
+
+function dayDelivery(input: DeviceMetricsInput, previous?: DayDelivery): DayDelivery {
+  const { recordedAt, ...totals } = input;
+  const fingerprint = JSON.stringify(totals);
+  const program = previous?.program.fingerprint === fingerprint ? previous.program : { fingerprint, input, saved: false };
+  const vitals: DayDelivery["vitals"] = {};
+  for (const field of vitalFields) {
+    const value = input[field];
+    if (value === undefined) continue;
+    const prior = previous?.vitals[field];
+    // El resumen de hoy tiene un punto medio distinto en cada lectura. Un
+    // reintento sin cambios debe conservar la fecha y el ID de la captura.
+    vitals[field] = prior?.value === value ? prior : { value, recordedAt, saved: false };
+  }
+  return { program, vitals };
+}
 
 function permissionRequestsFor(key: string | null) {
   try { return key ? Math.max(0, Number(localStorage.getItem(key)) || 0) : 0; }
@@ -43,13 +67,13 @@ function useHealthSession(userId: string | null, active: boolean) {
   const pending = useRef(false);
   const lastAttempt = useRef(-Infinity);
   const controller = useRef<AbortController | null>(null);
-  const saved = useRef(new Map<string, string>());
+  const deliveries = useRef(new Map<string, DayDelivery>());
   const saveErrors = useRef(new Map<string, SaveError>());
 
   useEffect(() => {
     const endSession = () => {
       controller.current?.abort();
-      saved.current.clear();
+      deliveries.current.clear();
       saveErrors.current.clear();
       setSummary([]);
       setLastSync(null);
@@ -107,6 +131,8 @@ function useHealthSession(userId: string | null, active: boolean) {
       setPermission(access);
       if (access === "not-requested") return;
       if (access === "denied") throw new HealthError("permission-denied");
+      // La autorización nativa es asíncrona y no sustituye al consentimiento en la app.
+      if (!hasConsent()) return;
       const from = recentHealthStart(now);
       const samples = await readHealthData(from, now, status);
       if (!current() || !hasConsent()) return;
@@ -115,9 +141,10 @@ function useHealthSession(userId: string | null, active: boolean) {
       setSummary(days);
 
       if (!userId || sessionUserId(getAccessToken()) !== userId) throw new HealthError("save-rejected");
-      for (const date of saveErrors.current.keys()) {
-        if (!days.some(day => day.date === date)) saveErrors.current.delete(date);
-      }
+      const dates = new Set(days.map(day => day.date));
+      for (const date of saveErrors.current.keys()) if (!dates.has(date)) saveErrors.current.delete(date);
+      for (const date of deliveries.current.keys()) if (!dates.has(date)) deliveries.current.delete(date);
+      const canSendVital = () => current() && hasConsent() && canSyncDeviceVitals(userId);
       for (const day of days) {
         if (!current() || !hasConsent()) return;
         if (mode === "retry" && saveErrors.current.get(day.date) !== "save-failed") continue;
@@ -126,38 +153,41 @@ function useHealthSession(userId: string | null, active: boolean) {
           saveErrors.current.delete(day.date);
           continue;
         }
-        const { recordedAt: _recordedAt, ...values } = input;
-        const fingerprint = JSON.stringify(values);
-        if (saved.current.get(day.date) === fingerprint) {
-          saveErrors.current.delete(day.date);
-          continue;
-        }
-        try {
-          let vitalFailed = false;
-          if (source) {
+        const delivery = dayDelivery(input, deliveries.current.get(day.date));
+        deliveries.current.set(day.date, delivery);
+        let vitalFailed = false;
+        if (source) {
+          for (const field of vitalFields) {
+            if (!canSendVital()) break;
+            const pendingVital = delivery.vitals[field];
+            if (!pendingVital || pendingVital.saved) continue;
             try {
-              await syncVitalTotals(userId, input, source === "apple-health" ? "apple" : source, undefined, abort.signal);
+              await syncVitalTotals(userId, { [field]: pendingVital.value, recordedAt: pendingVital.recordedAt },
+                source === "apple-health" ? "apple" : source, undefined, abort.signal);
+              // El consentimiento pudo retirarse mientras se calculaba el ID.
+              if (canSendVital()) pendingVital.saved = true;
             } catch {
               vitalFailed = true;
             }
           }
-          if (!current() || !hasConsent()) return;
-          const persisted = await persistHealthDay(input, userId, abort.signal);
-          if (vitalFailed) throw new HealthError("save-failed");
-          updated = true;
-          if (!current()) return;
-          if (persisted.date !== day.date) {
-            saveErrors.current.set(day.date, "save-rejected");
-            continue;
+        }
+        if (!current() || !hasConsent()) return;
+        try {
+          if (!delivery.program.saved) {
+            const persisted = await persistHealthDay(delivery.program.input, userId, abort.signal);
+            if (!current()) return;
+            if (persisted.date !== day.date) throw new HealthError("save-rejected");
+            delivery.program.saved = true;
+            updated = true;
           }
-          saved.current.set(day.date, fingerprint);
+          if (vitalFailed) throw new HealthError("save-failed");
           saveErrors.current.delete(day.date);
         } catch (cause) {
           if (!current()) return;
           const code = cause instanceof HealthError
             ? saveErrorCodes.find(code => code === cause.code)
             : undefined;
-          saveErrors.current.set(day.date, code ?? "save-failed");
+          saveErrors.current.set(day.date, vitalFailed ? "save-failed" : code ?? "save-failed");
         }
       }
       const remaining = new Set(saveErrors.current.values());
