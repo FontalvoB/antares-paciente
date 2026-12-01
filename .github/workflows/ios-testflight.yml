@@ -91,10 +91,23 @@ jobs:
         run: npm run lint
 
       - name: Tests (vitest)
-        run: npm test
+        run: npm test -- --silent=passed-only
 
-      - name: Instalar Chromium y WebKit para E2E
-        run: npx playwright install --with-deps chromium webkit
+      - name: Preparar APT para las dependencias E2E
+        run: |
+          # El espejo EC2 llegó a consumir 17 minutos descargando paquetes.
+          # Ubuntu 24.04 configura sus repositorios en este archivo deb822.
+          sudo sed -i -E \
+            's#http://[^ /]*ec2\.archive\.ubuntu\.com/ubuntu/?#https://archive.ubuntu.com/ubuntu/#g; s#http://(archive|security)\.ubuntu\.com/ubuntu/?#https://\1.ubuntu.com/ubuntu/#g' \
+            /etc/apt/sources.list.d/ubuntu.sources
+
+      - name: Instalar dependencias del sistema para E2E
+        timeout-minutes: 7
+        run: npx playwright install-deps chromium webkit
+
+      - name: Descargar Chromium y WebKit para E2E
+        timeout-minutes: 5
+        run: npx playwright install chromium webkit
 
       - name: Regresión E2E de tendencias de signos vitales
         run: npm run test:e2e:vitals
