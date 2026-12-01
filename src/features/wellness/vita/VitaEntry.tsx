@@ -139,7 +139,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
   const input = useRef<HTMLIonTextareaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const listEnd = useRef<HTMLDivElement>(null);
-  const homePanelAction = useRef<"send" | "attach" | null>(null);
+  const homePanelAction = useRef<"send" | "attach" | "talk" | null>(null);
   const titleId = `vita-panel-title-${module}`;
   const moduleName = t(MODULE_LABEL[module]);
   const busy = conversation.pending || draft.phase !== null;
@@ -204,7 +204,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
   const opener = useRef<HTMLElement | null>(null);
   const focusTrigger = () => requestAnimationFrame(() => (trigger.current ?? tab.current ?? opener.current)?.focus());
 
-  const openHomePanel = (action: "send" | "attach", origin: HTMLElement) => {
+  const openHomePanel = (action: "send" | "attach" | "talk", origin: HTMLElement) => {
     opener.current = origin;
     homePanelAction.current = action;
     openPanel();
@@ -328,9 +328,13 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
           <IonButton
             type="button"
             className="vita-home-tool vita-home-mic"
-            aria-label={t("Hablar con Vita")}
+            aria-label={privateVoice ? t("Tocar para hablar") : t("Hablar con Vita")}
             aria-haspopup="dialog"
-            onClick={openModuleVoice}
+            onClick={(event) => {
+              // En el piloto, el turno privado vive en el panel: sin voz vigente.
+              if (privateVoice) openHomePanel("talk", ionButtonFocusTarget(event.currentTarget));
+              else openModuleVoice();
+            }}
           >
             <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
           </IonButton>
@@ -367,6 +371,9 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
             // Ionic devuelve el foco a este botón al cerrar el selector.
             if (attachmentButton.current) ionButtonFocusTarget(attachmentButton.current).focus();
             setSheetOpen(true);
+          } else if (action === "talk") {
+            // Sin foco en el texto: el teclado no tapa el estado de la grabación.
+            void tap.start();
           } else if (!action) {
             void input.current?.setFocus();
           }
