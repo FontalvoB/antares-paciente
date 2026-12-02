@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import type { IonAlert } from "@ionic/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ProfilePage } from "../ProfilePage";
 
@@ -11,6 +12,21 @@ vi.mock("../../components/Screen", () => ({
 
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@ionic/react")>()),
+  IonAlert: ({ isOpen, header, message, inputs, buttons, onDidDismiss }: ComponentProps<typeof IonAlert>) => isOpen && (
+    <form role="alertdialog" aria-label={header}>
+      <p>{String(message ?? "")}</p>
+      {inputs?.map((input) => <input key={input.name} name={input.name} aria-label={input.attributes?.["aria-label"]} />)}
+      {buttons?.map((button) => typeof button !== "string" && (
+        <button type="button" key={button.text} onClick={(event) => {
+          const confirmation = new FormData(event.currentTarget.form!).get("confirmation");
+          if (button.handler?.({ confirmation }) === false) return;
+          const dismiss = new CustomEvent("ionAlertDidDismiss", { detail: { role: button.role } });
+          onDidDismiss?.(dismiss as Parameters<NonNullable<typeof onDidDismiss>>[0]);
+        }}>{button.text}</button>
+      ))}
+    </form>
+  ),
+  IonLoading: () => null,
   IonModal: () => null,
 }));
 
@@ -58,6 +74,14 @@ const mockState = vi.hoisted(() => ({
 
 const navigateMock = vi.hoisted(() => vi.fn());
 const openTestsMock = vi.hoisted(() => vi.fn());
+const deletionMock = vi.hoisted(() => ({
+  request: vi.fn(), cleanup: vi.fn(), toast: vi.fn(), logout: vi.fn(),
+}));
+
+vi.mock("../../utils/accountDeletion", () => ({
+  requestAccountDeletion: deletionMock.request,
+  clearDeletedAccountData: deletionMock.cleanup,
+}));
 
 // Mock del endpoint de perfil: el guardado del contacto de emergencia.
 const profileMock = vi.hoisted(() => ({
@@ -86,8 +110,8 @@ vi.mock("../../context/AppContext", () => ({
     },
     navigate: navigateMock,
     openPanic: vi.fn(),
-    showToast: vi.fn(),
-    logout: vi.fn(),
+    showToast: deletionMock.toast,
+    logout: deletionMock.logout,
     openTests: openTestsMock,
     refreshPatientProfile: profileMock.refresh,
   }),
@@ -132,6 +156,11 @@ describe("ProfilePage v5.1", () => {
     openTestsMock.mockClear();
     profileMock.update.mockReset().mockResolvedValue({});
     profileMock.refresh.mockReset().mockResolvedValue(undefined);
+    deletionMock.request.mockReset();
+    deletionMock.cleanup.mockClear();
+    deletionMock.toast.mockClear();
+    deletionMock.logout.mockClear();
+    sessionStorage.removeItem("copp_access_token");
   });
 
   it("muestra los datos y las secciones de bienestar del mapa", () => {
@@ -151,6 +180,43 @@ describe("ProfilePage v5.1", () => {
       ["wellness-exercise"],
       ["wellness-goal"],
     ]);
+  });
+
+  it("exige dos pasos y limpia la sesión cuando el servidor acepta la eliminación", async () => {
+    sessionStorage.setItem("copp_access_token", `x.${btoa(JSON.stringify({ sub: "deletion-test" }))}.x`);
+    deletionMock.request.mockResolvedValue({ purgeAfter: "2027-03-02T00:00:00Z", retentionDays: 90 });
+    renderPage();
+    fireEvent.click(screen.getByText("Eliminar cuenta"));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    const input = screen.getByRole("textbox", { name: "Palabra de confirmación" });
+    fireEvent.change(input, { target: { value: "NO" } });
+    const confirm = screen.getByRole("button", { name: "Eliminar cuenta" });
+    fireEvent.click(confirm);
+    expect(screen.getByText("Palabra incorrecta. Escribe ELIMINAR para confirmar.")).toBeTruthy();
+    expect(deletionMock.request).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: " eliminar " } });
+    fireEvent.click(confirm);
+    await waitFor(() => expect(deletionMock.cleanup).toHaveBeenCalledOnce());
+    expect(deletionMock.request).toHaveBeenCalledExactlyOnceWith("deletion-test");
+    expect(deletionMock.logout).toHaveBeenCalledOnce();
+    expect(deletionMock.toast).toHaveBeenCalledWith("Solicitud de eliminación recibida.", "ok");
+  });
+
+  it("permite cancelar y conserva la sesión si el servidor rechaza la eliminación", async () => {
+    sessionStorage.setItem("copp_access_token", `x.${btoa(JSON.stringify({ sub: "deletion-test" }))}.x`);
+    deletionMock.request.mockRejectedValue(new Error("gateway"));
+    renderPage();
+    fireEvent.click(screen.getByText("Eliminar cuenta"));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(deletionMock.request).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Eliminar cuenta"));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Palabra de confirmación" }), { target: { value: "ELIMINAR" } });
+    fireEvent.click(screen.getByRole("button", { name: "Eliminar cuenta" }));
+    await waitFor(() => expect(deletionMock.toast).toHaveBeenCalledWith(
+      "No se pudo confirmar la eliminación de la cuenta. Inténtalo más tarde.", "err"));
+    expect(deletionMock.logout).not.toHaveBeenCalled();
+    expect(deletionMock.cleanup).not.toHaveBeenCalled();
   });
 
   it("entra a Comunidad y Medicamentos desde Mi plan (KAN-135)", () => {
