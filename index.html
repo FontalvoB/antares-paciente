@@ -2,22 +2,35 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/LogoIndividual.png" />
+    <!-- Marca Agentic Wellness: orbe perla-iris (mismos assets que el ERP). -->
+    <link rel="icon" href="/brand/perla-iris/favicon.ico" sizes="48x48" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/brand/perla-iris/perla-iris.svg"
+    />
+    <link rel="apple-touch-icon" href="/brand/perla-iris/apple-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0b2a4a" />
+    <meta name="theme-color" content="#f5f4fa" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="apple-mobile-web-app-title" content="Agentic Wellness IA" />
     <title>Agentic Wellness IA</title>
     <script>
       /* iPad/tablet: clase inmediata. Por geometría, no por pointer:coarse (el Simulator usa ratón). */
       (function () {
         try {
-          var w = window.innerWidth, h = window.innerHeight;
-          var shortest = Math.min(w, h), longest = Math.max(w, h);
+          var w = window.innerWidth,
+            h = window.innerHeight;
+          var shortest = Math.min(w, h),
+            longest = Math.max(w, h);
           if (shortest >= 600 && longest >= 768) {
             document.documentElement.classList.add("is-tablet");
           }

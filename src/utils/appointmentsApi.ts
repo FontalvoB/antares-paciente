@@ -1,5 +1,6 @@
 import { getAccessToken } from "./authApi";
 import { ApiError, apiFetch, apiGet, apiPost } from "./apiClient";
+import { APPOINTMENTS_ENABLED } from "./appointmentsVisibility";
 
 /**
  * Cliente del módulo de citas/telemedicina del paciente contra el API Gateway
@@ -253,6 +254,7 @@ export class ApiClientError extends Error {
 
 /** Contexto del paciente autenticado (resuelve su patientId por el JWT). */
 export function fetchMyContext(): Promise<PatientContextDto> {
+  if (!APPOINTMENTS_ENABLED) return Promise.resolve({ professional: null, patient: null });
   return api<PatientContextDto>("/api/v1/telemedicine/me");
 }
 

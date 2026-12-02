@@ -18,14 +18,20 @@
  * verbatimModuleSyntax: type imports con `import type`.
  */
 
-import { apiFetch, ApiError } from "../../utils/apiClient";
+import { Capacitor } from "@capacitor/core";
+import { apiFetch, ApiError, refreshAccessToken } from "../../utils/apiClient";
+import { getApiBaseUrl } from "../../utils/apiBaseUrl";
+import { getAccessToken } from "../../utils/authApi";
 import { normalizeThreadHistory } from "../../utils/threadHistoryMetadata";
 import {
   isLegalConsentError,
+  assertLegalConsentOwner,
   legalConsentOwner,
+  legalConsentResponseError,
   requireLegalConsent,
 } from "../../utils/legalConsents";
 import type { ChatLanguage } from "../../utils/threadApi";
+import { readChatStream } from "../../utils/threadApi";
 import type {
   ChatResult,
   ChatSendOptions,
@@ -100,23 +106,85 @@ export async function sendChatMessage(
   const omitThread = options?.omitThreadId === true;
   if (!omitThread && !threadId.trim()) throw new Error("El threadId no puede estar vacío.");
   const expectedUserId = legalConsentOwner();
+  const body = {
+    message: text,
+    ...(omitThread ? {} : { threadId }),
+    supportsVita: true,
+    ...(attachmentIds?.length ? { attachmentIds } : {}),
+    ...(language ? { language } : {}),
+    ...(options?.moduleContext ? { moduleContext: options.moduleContext } : {}),
+  };
   await requireLegalConsent("chat", language, signal);
   try {
-    return await apiFetch<ChatResult>(CHAT_PATH, {
+    const webFetch = (globalThis as typeof globalThis & { CapacitorWebFetch?: typeof fetch }).CapacitorWebFetch;
+    if (options?.onToken && !attachmentIds?.length && (!Capacitor.isNativePlatform() || webFetch)) {
+      return await streamVitaTurn(webFetch ?? fetch, body, omitThread ? "" : threadId, expectedUserId, options.onToken, signal);
+    }
+    // El endpoint JSON admite attachmentIds y funciona con el HTTP nativo sin SSE.
+    const result = await apiFetch<ChatResult>(CHAT_PATH, {
       method: "POST",
-      ...(attachmentIds?.length ? { expectedUserId, timeoutMs: 65_000 } : {}),
+      ...(options?.onToken || attachmentIds?.length ? { expectedUserId } : {}),
+      ...(attachmentIds?.length || options?.onToken ? { timeoutMs: 65_000 } : {}),
       ...(signal ? { signal } : {}),
-      body: {
-        message: text,
-        ...(omitThread ? {} : { threadId }),
-        supportsVita: true,
-        ...(attachmentIds?.length ? { attachmentIds } : {}),
-        ...(language ? { language } : {}),
-        ...(options?.moduleContext ? { moduleContext: options.moduleContext } : {}),
-      },
+      body,
     });
+    return result;
   } catch (error) {
     throw toFriendlyChatError(error);
+  }
+}
+
+async function streamVitaTurn(
+  transport: typeof fetch,
+  payload: object,
+  threadId: string,
+  owner: string | null,
+  onToken: (token: string) => void,
+  callerSignal?: AbortSignal,
+): Promise<ChatResult> {
+  const deadline = AbortSignal.timeout(65_000);
+  const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
+  const send = () => {
+    signal.throwIfAborted();
+    assertLegalConsentOwner(owner);
+    const token = getAccessToken();
+    return transport(`${getApiBaseUrl()}${CHAT_PATH}/stream`, {
+      method: "POST",
+      headers: {
+        Accept: "text/event-stream",
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+      credentials: "include",
+      signal,
+    });
+  };
+  try {
+    let response = await send();
+    // Un 401 anterior al stream se puede reintentar sin duplicar el turno.
+    if (response.status === 401) {
+      await response.body?.cancel();
+      signal.throwIfAborted();
+      assertLegalConsentOwner(owner);
+      if (!await refreshAccessToken()) throw new ApiError({ status: 401, message: "Sesión no disponible." });
+      response = await send();
+    }
+    if (!response.ok) {
+      const consent = await legalConsentResponseError(response);
+      await response.body?.cancel();
+      throw consent ?? new ApiError({ status: response.status, message: CHAT_UNAVAILABLE_MESSAGE });
+    }
+    if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
+      await response.body?.cancel();
+      throw new ApiError({ code: "CHAT_STREAM_INVALID", message: CHAT_UNAVAILABLE_MESSAGE });
+    }
+    return await readChatStream(response.body, threadId, { onToken }, owner, signal);
+  } catch (error) {
+    if (callerSignal?.aborted) throw error;
+    if (deadline.aborted) throw new ApiError({ message: "Request timed out", errorType: "TIMEOUT" });
+    if (error instanceof TypeError) throw new ApiError({ message: CHAT_UNAVAILABLE_MESSAGE, errorType: "network" });
+    throw error;
   }
 }
 

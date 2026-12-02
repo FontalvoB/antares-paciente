@@ -186,14 +186,13 @@ describe("ProfilePage v5.1", () => {
     expect(screen.getByText("See today's routine")).toBeTruthy();
   });
 
-  it("el banner Personaliza tu avatar usa el retrato de doctora existente (KAN-97)", () => {
+  it("el banner Personaliza tu avatar muestra la orbe de Vita, sin retrato de doctora", () => {
     const { container } = renderPage();
 
     const banner = container.querySelector(".pf-avatar-feature");
     expect(banner).toBeTruthy();
-    const doctor = banner?.querySelector("img.pf-avatar-doctor");
-    expect(doctor).toBeTruthy();
-    expect(doctor?.getAttribute("src")).toContain("vita-coach");
+    expect(banner?.querySelector(".perla-orb.pf-avatar-orb")).toBeTruthy();
+    expect(banner?.querySelector('img[src*="vita-coach"]')).toBeNull();
     expect(container.querySelector(".mascot")).toBeNull();
   });
 

@@ -8,7 +8,7 @@
  * amigable en español).
  */
 
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 vi.mock("../../../utils/legalConsents", async (original) => ({
   ...(await original<object>()),
   requireLegalConsent: vi.fn().mockResolvedValue(undefined),
@@ -56,6 +56,44 @@ import {
   sendChatFeedback,
   sendChatMessage,
 } from "../chat-service";
+
+describe("Vita — POST /api/v1/chat/stream", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("usa el gateway, pinta fragmentos y devuelve la respuesta canónica", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(
+      'event: message\ndata: {"type":"token","content":"Hola"}\n\n' +
+      'event: done\ndata: {"thread_id":"server-thread","answer":"Hola, soy Vita."}\n\n',
+      { headers: { "Content-Type": "text/event-stream" } },
+    ));
+    vi.stubGlobal("fetch", fetch);
+    const onToken = vi.fn();
+    const result = await sendChatMessage(" Hola ", "", "es", [], undefined, {
+      omitThreadId: true,
+      moduleContext: { module: "home", summary: { day: 1 } },
+      onToken,
+    });
+    const [url, request] = fetch.mock.calls[0];
+    expect(url).toMatch(/\/api\/v1\/chat\/stream$/);
+    expect(request.headers.Accept).toBe("text/event-stream");
+    expect(JSON.parse(request.body)).toEqual({
+      message: "Hola", supportsVita: true, language: "es", moduleContext: { module: "home", summary: { day: 1 } },
+    });
+    expect(onToken).toHaveBeenCalledWith("Hola");
+    expect(result).toMatchObject({ reply: "Hola, soy Vita.", threadId: "server-thread" });
+  });
+
+  it("conserva el error tipado de un turno que se corta después de emitir texto", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(
+      'event: message\ndata: {"type":"token","content":"Hola"}\n\n',
+      { headers: { "Content-Type": "text/event-stream" } },
+    ));
+    vi.stubGlobal("fetch", fetch);
+    await expect(sendChatMessage("Hola", "", "es", [], undefined, { omitThreadId: true, onToken: vi.fn() }))
+      .rejects.toMatchObject({ code: "CHAT_STREAM_INTERRUPTED" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("sendChatMessage — POST /api/v1/chat", () => {
   beforeEach(() => {

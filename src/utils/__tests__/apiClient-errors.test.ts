@@ -15,4 +15,10 @@ describe('códigos de negocio del gateway', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: 'No encontrado' }), { status: 404, headers: { 'Content-Type': 'application/json' } })))
     await expect(apiFetch('/api/v1/program/me/snapshot')).rejects.toMatchObject({ status: 404, code: undefined })
   })
+  it('conserva el 404 cuando el gateway declara JSON y devuelve un cuerpo vacío', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, {
+      status: 404, headers: { 'Content-Type': 'application/json' },
+    })))
+    await expect(apiFetch('/api/v1/telemedicine/me')).rejects.toMatchObject({ status: 404, errorType: 'server' })
+  })
 })

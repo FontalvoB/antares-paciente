@@ -7,6 +7,30 @@
 }
 
 :root {
+  /* Agentic Wellness IA — iris operativo de la orbe perla-iris. Mismos valores
+     que el ERP (coppaddresd-front/app/globals.css) para que agente, marca y
+     voz hablen el mismo idioma visual en web y móvil. */
+  --aw-canvas: #f5f4fa;
+  --aw-surface: #ffffff;
+  --aw-surface-2: #faf9fd;
+  --aw-line: #e6e4f1;
+  --aw-line-strong: #837da6;
+  --aw-ink: #1c1a3a;
+  --aw-muted: #5d5a7a;
+  --aw-iris: #5052d4;
+  --aw-iris-violet: #6650d8;
+  --aw-iris-ink: #4632a8;
+  --aw-iris-soft: #ebe5ff;
+  --aw-iris-glow: #9b83f3;
+  --aw-aqua: #67e8f9;
+  --aw-deep: #1e1b4b;
+  --aw-night: #120f33;
+  --aw-action-gradient: linear-gradient(
+    135deg,
+    var(--aw-iris-violet),
+    var(--aw-iris)
+  );
+
   /* Bienestar premium P1: superficies, semántica y movimiento compartidos. */
   --wellness-bg-start: #f2f7fd;
   --wellness-bg-end: #e4eef9;

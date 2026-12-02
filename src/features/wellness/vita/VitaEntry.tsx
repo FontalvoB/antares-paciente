@@ -47,7 +47,7 @@ import {
   send as sendIcon,
   trashOutline,
 } from "ionicons/icons";
-import vitaPortrait from "../../../assets/vita-coach.png";
+import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { ChatRichText } from "../../../components/ChatRichText";
 import { VitaActions } from "../../../components/chat/VitaActions";
 import { useApp } from "../../../context/AppContext";
@@ -177,9 +177,13 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
   // ancho, el idioma y la safe area) y se expone como variable CSS.
   const note = useRef<HTMLParagraphElement>(null);
   const placeOverlays = () => {
-    const bottom = note.current?.getBoundingClientRect().bottom;
+    const rect = note.current?.getBoundingClientRect();
+    if (!rect?.bottom) return;
     // ion-toast suma 10 px a `--ion-safe-area-top`; se deja 8 px de aire.
-    if (bottom) document.body.style.setProperty("--vita-overlay-top", `${Math.ceil(bottom) - 2}px`);
+    document.body.style.setProperty("--vita-overlay-top", `${Math.ceil(rect.bottom) - 2}px`);
+    // El SOS rápido se aloja en la franja fija de la nota (nunca sobre los
+    // mensajes): se expone su borde superior real.
+    document.body.style.setProperty("--vita-note-top", `${Math.round(rect.top)}px`);
   };
   useEffect(() => {
     if (!open) return;
@@ -189,6 +193,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
       window.removeEventListener("resize", placeOverlays);
       document.body.classList.remove("vita-panel-open");
       document.body.style.removeProperty("--vita-overlay-top");
+      document.body.style.removeProperty("--vita-note-top");
     };
   }, [open]);
 
@@ -289,6 +294,10 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
     }
   };
 
+  // El historial restaurado no conserva el texto libre (privacidad): esas
+  // entradas no se pintan como burbujas vacías ni con textos de relleno.
+  const visibleMessages = conversation.messages.filter((message) =>
+    message.role === "user" ? Boolean(message.text || message.promptKey || message.attachments) : Boolean(message.text || message.actions?.length));
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
@@ -413,7 +422,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
         >
           <header className="vita-panel-head">
             <span className="vita-panel-avatar" aria-hidden="true">
-              <img src={vitaPortrait} alt="" />
+              <PerlaOrb size="sm" expressive state={conversation.pending ? "thinking" : "idle"} />
             </span>
             <div className="vita-panel-identity">
               <h2 id={titleId}>Vita</h2>
@@ -455,7 +464,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
             </p>
 
             <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
-              {!conversation.messages.length && (
+              {!visibleMessages.length && (
                 <div className="vita-panel-empty">
                   <p>{t("Pregúntame sobre lo que ves en esta pantalla.")}</p>
                   <div className="vita-panel-prompts">
@@ -467,7 +476,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
                   </div>
                 </div>
               )}
-              {conversation.messages.map((message) => {
+              {visibleMessages.map((message) => {
                 const isUser = message.role === "user";
                 return (
                   <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}`}>
@@ -479,12 +488,8 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
                         </IonChip>
                       ) : null}
                       {isUser
-                        ? <p className={message.text || message.promptKey ? undefined : "vita-msg-private"}>
-                            {message.text || (message.promptKey ? t(message.promptKey) : t("Mensaje enviado. Tu texto no se guarda en este dispositivo."))}
-                          </p>
-                        : message.text
-                          ? <ChatRichText text={chatTextForDisplay(message.text)} />
-                          : <p className="vita-msg-private">{t("Respuesta no guardada en este dispositivo.")}</p>}
+                        ? (message.text || message.promptKey) && <p>{message.text || t(message.promptKey!)}</p>
+                        : message.text && <ChatRichText text={chatTextForDisplay(message.text)} />}
                       {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
                     </div>
                     <span className="vita-msg-time">{time(message.at)}</span>

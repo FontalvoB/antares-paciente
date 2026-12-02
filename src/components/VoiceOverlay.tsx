@@ -18,13 +18,13 @@ import {
   IonIcon,
   IonInput,
   IonModal,
-  IonSpinner,
 } from "@ionic/react";
 import { call, chevronBack, mic, micOff } from "ionicons/icons";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { createVoiceMicLevel } from "../utils/voiceMicLevel";
 import { readAgentOutputLevel } from "../utils/agentLevel";
 import { VoiceOrb } from "./VoiceOrb";
+import { PerlaOrb } from "./brand/PerlaOrb";
 import type { VoicePhase } from "./VoiceOrb";
 import { useApp } from "../context/AppContext";
 import { isSosUtterance, requestSos } from "../features/wellness/sos/sos-store";
@@ -247,9 +247,6 @@ function VoiceShell({
                 <IonIcon icon={call} />
               </IonButton>
             </form>
-            <div className="vc-foot">
-              {t("La transcripción se muestra en este chat durante la sesión.")}
-            </div>
           </div>
         </div>
       </IonModal>
@@ -267,7 +264,7 @@ function VoiceShell({
             aria-label={t("Restaurar llamada")}
           >
             <span className="vcp-avatar" aria-hidden="true">
-              <IonIcon icon={muted ? micOff : mic} />
+              <PerlaOrb size="xs" state={muted ? "muted" : phase === "unavailable" ? "muted" : phase} />
             </span>
             <span className="vcp-text">
               <span className="vcp-title">{t("Llamada con Vita")}</span>
@@ -823,7 +820,7 @@ export function VoiceOverlay() {
       >
         <div className="overlay overlay-voice">
           <div className="voice-orb vc-orb is-unavailable" aria-hidden="true">
-            <IonIcon icon={micOff} className="vc-orb-ico" />
+            <PerlaOrb className="voice-orb-visual" size="xl" state="muted" />
           </div>
           <div className="display vc-title">
             {t("Voz no disponible en este dispositivo")}
@@ -849,9 +846,9 @@ export function VoiceOverlay() {
     <>
       {mode === "idle" ? (
         <IonModal isOpen={voiceOpen} className="voice-modal">
-          <div className="overlay overlay-voice" role="status">
-            <IonSpinner name="crescent" />
-            {t("Comprobando autorización…")}
+          <div className="overlay overlay-voice vc-checking" role="status">
+            <PerlaOrb size="lg" expressive state="connecting" />
+            <span className="vc-status is-connecting">{t("Comprobando autorización…")}</span>
           </div>
         </IonModal>
       ) : mode === "fallback-choice" ? (

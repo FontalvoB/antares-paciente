@@ -3,7 +3,7 @@ import welcomeSrc from "../assets/mascot/copp-dog-welcome.png";
 import pointingSrc from "../assets/mascot/copp-dog-pointing.png";
 import thinkingSrc from "../assets/mascot/copp-dog-thinking.png";
 import successSrc from "../assets/mascot/copp-dog-success.png";
-import markSrc from "../assets/LogoIndividual.png";
+import { PERLA_MARK_SRC } from "./brand/assets";
 
 const poseSources = {
   idle: idleSrc,
@@ -36,7 +36,7 @@ export function Mascot({
       aria-hidden="true"
     >
       <img className="mascot-character" src={poseSources[pose]} alt="" decoding="async" />
-      <img className="mascot-mark" src={markSrc} alt="" />
+      <img className="mascot-mark" src={PERLA_MARK_SRC} alt="" />
     </div>
   );
 }

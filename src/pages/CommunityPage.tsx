@@ -1,6 +1,6 @@
 import { localizedError } from "../utils/localizedError";
 import { personOutline } from "ionicons/icons";
-import communityLogo from "../assets/LogoIndividual.png";
+import { PERLA_MARK_SRC } from "../components/brand/assets";
 import communityArtwork from "../assets/quick-access/community.png";
 import "../components/community/community-plan.css";
 import { newestFirst } from '../utils/community-feed';
@@ -744,7 +744,7 @@ export function CommunityPage() {
         // Carga legible: tarjeta del plan con marca y texto, no una barra suelta sobre blanco.
         <div className="com-loading" role="status">
           <div className="com-loading-card">
-            <span className="com-brand-mark"><img src={communityLogo} alt="" /></span>
+            <span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="" /></span>
             <strong>{t("Cargando comunidad")}</strong>
             <IonSkeletonText style={{ width: "70%", height: 12 }} animated />
             <IonSkeletonText style={{ width: "45%", height: 12 }} animated />
@@ -912,7 +912,7 @@ export function CommunityPage() {
                 {tab === "feed" && (
                   <>
                     <div className="com-feed-header" ref={heroRef}>
-                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={communityLogo} alt="Agentic Wellness IA" /></span><div><span className="com-feed-eyebrow">Agentic Wellness IA</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
+                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="Agentic Wellness IA" /></span><div><span className="com-feed-eyebrow">Agentic Wellness IA</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
                       <div className="com-feed-tools">
                         <IonButton fill="clear" onClick={() => { setBlockedUsersOpen(true); retryBlockedProfiles(); }}>
                           <IonIcon icon={banOutline} slot="start" />{t('Usuarios bloqueados')}

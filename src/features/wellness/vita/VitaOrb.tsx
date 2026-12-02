@@ -4,13 +4,14 @@
  * Dos estados: orbe flotante (por defecto) y pestaña compacta minimizada que
  * sigue visible en el borde y vuelve a orbe al tocarla. Encima del orbe puede
  * aparecer el aviso proactivo diario. La entrada usa Framer Motion y respeta
- * `prefers-reduced-motion`; el halo solo anima `transform`/`opacity` (60 fps).
+ * `prefers-reduced-motion`. La presencia de Vita es la orbe perla-iris
+ * (parpadeo y flotación propios de `PerlaOrb`).
  */
 import type { Ref } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { chevronBack, close } from "ionicons/icons";
-import vitaPortrait from "../../../assets/vita-coach.png";
+import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { useI18n } from "../../../i18n/I18nContext";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -75,7 +76,7 @@ export function VitaOrb({
             <IonButton ref={tabRef} fill="clear" className="vita-dock-tab" aria-label={t("Mostrar a Vita")} onClick={onRestore}>
               <span className="vita-dock-tab-content">
                 <IonIcon icon={chevronBack} aria-hidden="true" />
-                <img src={vitaPortrait} alt="" aria-hidden="true" />
+                <PerlaOrb size="xs" />
               </span>
             </IonButton>
           </motion.div>
@@ -106,8 +107,7 @@ export function VitaOrb({
               onClick={onOpen}
             >
               <span className="vita-orb">
-                <span className={`vita-orb-halo${reduced ? "" : " is-breathing"}`} aria-hidden="true" />
-                <img src={vitaPortrait} alt="" aria-hidden="true" />
+                <PerlaOrb size="md" expressive />
               </span>
             </button>
           </motion.div>

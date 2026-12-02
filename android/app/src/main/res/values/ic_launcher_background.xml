@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Fondo del icono adaptativo: índigo profundo de Agentic Wellness (perla-iris). -->
+    <color name="ic_launcher_background">#1E1B4B</color>
+    <!-- Fondo del splash: lienzo claro de Agentic Wellness, igual que el acceso. -->
+    <color name="splash_background">#F5F4FA</color>
 </resources>

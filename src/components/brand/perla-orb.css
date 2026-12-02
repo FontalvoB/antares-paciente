@@ -1,0 +1,329 @@
+/* Orbe perla-iris (PerlaOrb.tsx). Composición y parpadeo heredados del ERP
+   (`app/login/presence.css`); aquí se añaden los estados del agente de voz:
+   reposo, conectando, escuchando, pensando, hablando y silenciado.
+   Solo se anima transform, opacity y filter. */
+
+.perla-orb {
+  --perla-box: 72px;
+  --perla-zoom: 1;
+  --perla-level: 0;
+  --perla-wave: var(--aw-iris-glow);
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--perla-box);
+  height: var(--perla-box);
+  pointer-events: none;
+  user-select: none;
+}
+
+.perla-xs {
+  --perla-box: 32px;
+  --perla-zoom: 1.22;
+}
+.perla-sm {
+  --perla-box: 44px;
+  --perla-zoom: 1.2;
+}
+.perla-md {
+  --perla-box: 72px;
+  --perla-zoom: 1.1;
+}
+.perla-lg {
+  --perla-box: 152px;
+}
+.perla-xl {
+  --perla-box: min(232px, 60vw);
+}
+
+.perla-orb .perla-frame,
+.perla-orb img.perla-base,
+.perla-orb .perla-layers,
+.perla-orb .perla-layers img {
+  max-width: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.perla-frame {
+  transform: scale(calc(var(--perla-zoom) * (1 + var(--perla-level) * 0.09)));
+  transform-origin: 50% 49%;
+  transition: filter 320ms ease-out;
+}
+
+.perla-orb img.perla-base,
+.perla-orb .perla-layers img {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: 50% 50%;
+  -webkit-user-drag: none;
+}
+
+.perla-orb img.perla-base[data-hidden] {
+  opacity: 0;
+}
+.perla-layers {
+  opacity: 0;
+}
+.perla-layers[data-ready] {
+  opacity: 1;
+}
+
+/* Mirada por estado. Por defecto, ojos abiertos. */
+.perla-layers [data-layer^="eyes-"] {
+  opacity: 0;
+}
+.perla-layers [data-layer="eyes-open"] {
+  opacity: 1;
+}
+.perla-orb:is(.is-thinking) [data-layer="eyes-gaze"],
+.perla-orb:is(.is-connecting, .is-muted) [data-layer="eyes-half"] {
+  opacity: 1;
+}
+.perla-orb:is(.is-thinking, .is-connecting, .is-muted)
+  [data-layer="eyes-open"] {
+  opacity: 0;
+}
+
+/* Sombra de contacto: ancla la orbe al suelo y respira con ella. */
+.perla-shadow {
+  position: absolute;
+  inset: 80% 22% 8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--aw-deep) 34%, transparent),
+    transparent 70%
+  );
+  z-index: -1;
+}
+.perla-xs .perla-shadow,
+.perla-sm .perla-shadow {
+  display: none;
+}
+
+/* Ondas: anillos concéntricos centrados en el cuerpo de la orbe. */
+.perla-waves {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+}
+.perla-waves i {
+  grid-area: 1 / 1;
+  width: calc(57% * var(--perla-zoom));
+  aspect-ratio: 1;
+  margin-top: -2%;
+  border-radius: 50%;
+  border: max(1.5px, calc(var(--perla-box) * 0.012)) solid var(--perla-wave);
+  background: radial-gradient(
+    circle,
+    transparent 58%,
+    color-mix(in srgb, var(--perla-wave) 22%, transparent)
+  );
+  opacity: 0;
+}
+
+.perla-orb.is-speaking {
+  --perla-wave: var(--aw-aqua);
+}
+.perla-orb.is-muted .perla-frame {
+  filter: saturate(0.45) brightness(1.04);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .perla-frame {
+    animation: perla-float 7s ease-in-out infinite;
+  }
+  .perla-shadow {
+    animation: perla-shadow 7s ease-in-out infinite;
+  }
+  .perla-layers img {
+    transition: opacity 200ms ease-out;
+  }
+
+  /* Parpadeo: solo con la mirada abierta (reposo, escuchar, hablar). */
+  .perla-orb[data-blink]:not(.is-thinking, .is-connecting, .is-muted)
+    [data-layer="eyes-open"] {
+    animation: perla-blink-open 160ms steps(1) both;
+  }
+  .perla-orb[data-blink]:not(.is-thinking, .is-connecting, .is-muted)
+    [data-layer="eyes-half"] {
+    animation: perla-blink-half 160ms steps(1) both;
+  }
+  .perla-orb[data-blink]:not(.is-thinking, .is-connecting, .is-muted)
+    [data-layer="eyes-closed"] {
+    animation: perla-blink-closed 160ms steps(1) both;
+  }
+
+  /* Conectando: un único pulso lento, como quien toma aire. */
+  .perla-orb.is-connecting .perla-frame {
+    animation: perla-wake 1.8s ease-in-out infinite;
+  }
+  .perla-orb.is-connecting .perla-waves i:first-child {
+    animation: perla-breathe 1.8s ease-in-out infinite;
+  }
+
+  /* Escuchando: ondas que llegan hacia la orbe (entran, no salen) y se
+     intensifican con la voz del paciente. */
+  .perla-orb.is-listening .perla-waves i {
+    animation: perla-listen 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .perla-orb.is-listening .perla-waves i:nth-child(2) {
+    animation-delay: -0.8s;
+  }
+  .perla-orb.is-listening .perla-waves i:nth-child(3) {
+    animation-delay: -1.6s;
+  }
+
+  /* Pensando: mirada de lado, balanceo pausado y un anillo que orbita. */
+  .perla-orb.is-thinking .perla-frame {
+    animation: perla-ponder 3.2s ease-in-out infinite;
+  }
+  .perla-orb.is-thinking .perla-waves i:first-child {
+    opacity: 0.85;
+    border-color: transparent;
+    border-top-color: var(--perla-wave);
+    border-right-color: color-mix(in srgb, var(--perla-wave) 40%, transparent);
+    background: none;
+    transform: scale(1.14);
+    animation: perla-orbit 1.6s linear infinite;
+  }
+
+  /* Hablando: ondas que salen de la orbe, más rápidas y en aqua; el cuerpo
+     late con el volumen real de la voz de Vita. */
+  .perla-orb.is-speaking .perla-frame {
+    animation:
+      perla-float 7s ease-in-out infinite,
+      perla-talk 0.9s ease-in-out infinite;
+  }
+  .perla-orb.is-speaking .perla-waves i {
+    animation: perla-speak 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .perla-orb.is-speaking .perla-waves i:nth-child(2) {
+    animation-delay: -0.5s;
+  }
+  .perla-orb.is-speaking .perla-waves i:nth-child(3) {
+    animation-delay: -1s;
+  }
+}
+
+/* Movimiento reducido: sin capas ni ondas animadas; el estado se lee por un
+   halo estático (escuchar/hablar) o la saturación (silencio). */
+@media (prefers-reduced-motion: reduce) {
+  .perla-orb:is(.is-listening, .is-speaking, .is-thinking)
+    .perla-waves
+    i:first-child {
+    opacity: 0.45;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes perla-float {
+  50% {
+    translate: 0 -3%;
+  }
+}
+@keyframes perla-shadow {
+  50% {
+    opacity: 0.65;
+    transform: scale(0.9);
+  }
+}
+@keyframes perla-wake {
+  50% {
+    opacity: 0.82;
+  }
+}
+@keyframes perla-breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(1.02);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.16);
+  }
+}
+@keyframes perla-listen {
+  0% {
+    opacity: 0;
+    transform: scale(calc(1.7 + var(--perla-level) * 0.3));
+  }
+  35% {
+    opacity: calc(0.35 + var(--perla-level) * 0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes perla-speak {
+  0% {
+    opacity: calc(0.45 + var(--perla-level) * 0.45);
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(calc(1.55 + var(--perla-level) * 0.45));
+  }
+}
+@keyframes perla-ponder {
+  0%,
+  100% {
+    rotate: -3deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: 3deg;
+    translate: 0 -2%;
+  }
+}
+@keyframes perla-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes perla-talk {
+  50% {
+    scale: 1.025;
+  }
+}
+@keyframes perla-blink-open {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  80% {
+    opacity: 0;
+  }
+}
+@keyframes perla-blink-half {
+  0%,
+  42%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes perla-blink-closed {
+  0%,
+  70% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 1;
+  }
+}

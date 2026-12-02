@@ -1,5 +1,5 @@
 import { createSseParser } from "./sse";
-import { apiFetch } from "./apiClient";
+import { ApiError, apiFetch } from "./apiClient";
 import { sessionUserId } from "./sessionIdentity";
 import { normalizeThreadHistory } from "./threadHistoryMetadata";
 import type { ClearedThread, ThreadHistoryMetadata } from "./threadHistoryMetadata";
@@ -343,15 +343,26 @@ export async function streamChatMessage(
     throw new Error(`Error al enviar mensaje (${res.status})`);
   }
 
+  return readChatStream(res.body, threadId, callbacks, owner, signal);
+}
+
+/** Consume el contrato SSE común del gateway y consolida la respuesta final. */
+export async function readChatStream(
+  body: ReadableStream<Uint8Array>,
+  threadId: string,
+  callbacks: StreamCallbacks,
+  owner: string | null,
+  signal?: AbortSignal,
+): Promise<ChatResult> {
   let reply = "";
-  let answer: string | null = null;
+  const terminal: { answer: string | null } = { answer: null };
   let suggestions: ChatSuggestion[] | null = null;
   let outThreadId = threadId;
   let executionId: string | undefined;
   let streamError: string | null = null;
   let completed = false;
   let actions: VitaAction[] = [];
-  const reader = res.body.getReader();
+  const reader = body.getReader();
   const decoder = new TextDecoder();
   const parser = createSseParser((event, data) => {
     let parsed: Record<string, unknown>;
@@ -365,7 +376,7 @@ export async function streamChatMessage(
     }
     if (type === "done") {
       completed = true;
-      if (typeof parsed.answer === "string") answer = parsed.answer;
+      if (typeof parsed.answer === "string") terminal.answer = parsed.answer;
       suggestions = normalizeSuggestions(parsed.suggestions);
       actions = normalizeVitaActions(parsed.actions);
     }
@@ -389,11 +400,12 @@ export async function streamChatMessage(
     await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
-  if (!completed && !streamError) throw new Error("La respuesta se interrumpió. Inténtalo de nuevo.");
-  if (streamError) throw new Error(streamError);
-  if (!reply && !answer) throw new Error("El agente no respondió.");
+  if (streamError) throw new ApiError({ code: "CHAT_STREAM_FAILED", message: streamError });
+  if (!completed) throw new ApiError({ code: "CHAT_STREAM_INTERRUPTED", message: "La respuesta se interrumpió. Inténtalo de nuevo." });
+  const { answer } = terminal;
+  if (!reply.trim() && !answer?.trim()) throw new ApiError({ code: "CHAT_EMPTY_RESPONSE", message: "El agente no respondió." });
   return {
-    reply: answer || reply,
+    reply: answer?.trim() ? answer : reply,
     answer,
     threadId: outThreadId,
     executionId,

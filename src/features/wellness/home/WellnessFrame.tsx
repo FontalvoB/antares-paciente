@@ -6,6 +6,7 @@ import { PatientMenu } from "../../../components/PatientMenu";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { useVitaPanel } from "../vita";
+import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import "./wellness-home.css";
 
 export function WellnessFrame({ children, inbox, back = false, homeComposer }: { children: ReactNode; inbox?: ReactNode; back?: boolean; homeComposer?: ReactNode }) {
@@ -26,11 +27,10 @@ export function WellnessFrame({ children, inbox, back = false, homeComposer }: {
           } />
           <div className={homeComposer ? "wh-home-hero" : undefined}>
             <div className="wh-welcome">
-              <button type="button" className="wh-orb-button" onClick={askVita} aria-label={homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><span className="wh-orb" /></button>
+              <button type="button" className="wh-orb-button" onClick={askVita} aria-label={homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><PerlaOrb size="md" expressive className="wh-orb-perla" /></button>
               <div className="wh-bubble">
                 <p>{homeComposer && <strong className="wh-home-vita-name">{t("Vita")}</strong>}{t("Tu Agente de Bienestar IA")}</p>
                 <h1>{name ? t("¡Hola, {name}!", { name }) : t("¡Hola!")}</h1>
-                <span className="wh-orbit" aria-hidden="true" />
               </div>
             </div>
             {homeComposer}
