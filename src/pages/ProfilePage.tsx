@@ -37,7 +37,7 @@ import { NotificationsModal } from "../components/notifications/NotificationsMod
 import { BrandWordmark } from "../components/BrandWordmark";
 import { PatientMenu } from "../components/PatientMenu";
 import { BRAND_NAME } from "../utils/brand";
-import vitaPortrait from "../assets/vita-coach.png";
+import { PerlaOrb } from "../components/brand/PerlaOrb";
 import { AvatarPage } from "./AvatarPage";
 import { Screen, Scroll } from "../components/Screen";
 import { useApp } from "../context/AppContext";
@@ -427,16 +427,9 @@ export function ProfilePage() {
                       {t("Haz que tu experiencia sea única.")}
                     </span>
                   </span>
-                  {/* KAN-97: el banner usa el retrato de doctora ya existente
-                      en el repo (src/assets/vita-coach.png, scrubs teal y
-                      estetoscopio, fondo transparente). Sin assets nuevos. */}
-                  <img
-                    src={vitaPortrait}
-                    alt=""
-                    aria-hidden="true"
-                    className="pf-avatar-doctor"
-                    decoding="async"
-                  />
+                  {/* Agentic Wellness: el banner muestra la orbe perla-iris
+                      (la presencia de Vita); sin retratos de personas. */}
+                  <PerlaOrb size="md" expressive className="pf-avatar-orb" />
                   <span className="pf-avatar-next">
                     <IonIcon icon={chevronForward} aria-hidden="true" />
                   </span>

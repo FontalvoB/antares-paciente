@@ -274,11 +274,10 @@ ion-modal.vita-panel-modal {
   align-items: center;
   gap: 8px;
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 6px 12px 12px;
-  background: color-mix(in srgb, var(--aw-surface) 88%, transparent);
-  color: var(--aw-ink);
-  border-bottom: 1px solid var(--aw-line);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
+  background: linear-gradient(110deg, var(--aw-deep) 0%, var(--aw-iris-ink) 52%, var(--aw-iris) 100%);
+  color: var(--wh);
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--aw-deep) 60%, transparent);
 }
 .vita-panel-avatar {
   display: grid;
@@ -304,7 +303,7 @@ ion-modal.vita-panel-modal {
 .vita-panel-identity p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: var(--aw-muted);
+  color: color-mix(in srgb, var(--wh) 82%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -316,15 +315,18 @@ ion-modal.vita-panel-modal {
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
-  --color: var(--aw-iris-ink);
+  --color: var(--wh);
   --border-radius: 50%;
 }
-/* Deshabilitado por superficie (criterio global), sobre la cabecera clara. */
+.vita-panel ion-button.vita-panel-icon:focus-visible {
+  outline-color: var(--wh);
+}
+/* Deshabilitado por superficie (criterio global), sobre la cabecera iris. */
 .vita-panel ion-button.vita-panel-icon.button-disabled,
 .vita-panel ion-button.vita-panel-icon.button-disabled::part(native) {
   --background: transparent;
   background: transparent;
-  color: color-mix(in srgb, var(--aw-muted) 55%, transparent);
+  color: color-mix(in srgb, var(--wh) 45%, transparent);
 }
 .vita-panel-note {
   display: flex;
@@ -564,4 +566,56 @@ ion-modal.vita-panel-modal {
    y la nota del panel (`--vita-overlay-top` lo mide VitaEntry al presentarse). */
 body.vita-panel-open ion-toast.wellness-reminder-toast {
   --ion-safe-area-top: var(--vita-overlay-top, calc(env(safe-area-inset-top, 0px) + 150px));
+}
+
+/* Historial: la nota es una franja fija y solo el registro desplaza (así el
+   SOS alojado junto a la nota nunca pisa un mensaje). El historial sigue
+   siendo el bloque que cede altura al teclado. */
+ion-modal.vita-panel-modal .vita-panel-history,
+.vita-panel-history {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+ion-modal.vita-panel-modal .vita-panel-log {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+ion-modal.vita-panel-modal .vita-panel .vita-panel-head {
+  background: linear-gradient(110deg, var(--aw-deep) 0%, var(--aw-iris-ink) 52%, var(--aw-iris) 100%);
+}
+.vita-panel-note {
+  flex: none;
+  min-height: 44px;
+  align-items: center;
+}
+
+/* SOS con el panel abierto: deja de flotar sobre los mensajes y se aloja a la
+   derecha de la nota fija, siempre visible y con objetivo táctil de 44 px. */
+body.vita-panel-open .vita-panel-note {
+  padding-right: 76px;
+}
+/* Solo mientras el panel es el modal superior: si otro modal (consentimiento,
+   detalle) se presenta encima, el SOS vuelve a su posición flotante normal. */
+body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos-layer ion-button.sos-quick-access {
+  top: var(--vita-note-top, calc(env(safe-area-inset-top, 0px) + 84px));
+  bottom: auto;
+  right: 18px;
+  width: 64px;
+  height: 44px;
+  --border-radius: 22px;
+  border-radius: 22px;
+  border-width: 2px;
+  box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--panic) 32%, transparent);
+}
+body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos-quick-access-content {
+  flex-direction: row;
+  gap: 4px;
+}
+body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos-quick-access-content ion-icon {
+  font-size: 16px;
 }

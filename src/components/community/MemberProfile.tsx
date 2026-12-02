@@ -1,4 +1,4 @@
-import coppMark from "../../assets/LogoIndividual.png";
+import { PERLA_MARK_SRC } from "../brand/assets";
 import { CommunityVideo } from "./CommunityVideo";
 import { ProfileTimeline, type TimelineActions } from "./ProfileTimeline";
 import { IonAlert, IonButton, IonIcon, IonSpinner } from '@ionic/react'
@@ -99,7 +99,7 @@ export function MemberProfile({
           </div>
         </div>
         <p className="compf-bio">{profile.bio?.trim() || t('Comparte lo que hace con la comunidad.')}</p>
-        <div className="compf-secondary-meta"><span className="compf-brand-badge"><img src={coppMark} alt="" />Agentic Wellness IA</span></div>
+        <div className="compf-secondary-meta"><span className="compf-brand-badge"><img src={PERLA_MARK_SRC} alt="" />Agentic Wellness IA</span></div>
         <div className="compf-stat-buttons">
           <div><b>{formatCount(profile.posts.length)}</b><span>{t('publicaciones')}</span></div>
           <button type="button" onClick={() => onShowList('followers')}><b>{formatCount(followersCount)}</b><span>{t('seguidores')}</span></button>

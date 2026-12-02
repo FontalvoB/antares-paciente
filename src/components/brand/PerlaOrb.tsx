@@ -35,7 +35,7 @@ interface PerlaOrbProps {
   style?: CSSProperties;
 }
 
-const BASE = `${import.meta.env.BASE_URL}brand/perla-iris`;
+import { PERLA_BASE as BASE } from "./assets";
 const LAYERS = [
   "ring-back",
   "body",

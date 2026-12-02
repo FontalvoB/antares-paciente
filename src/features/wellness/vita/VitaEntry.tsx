@@ -177,9 +177,13 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
   // ancho, el idioma y la safe area) y se expone como variable CSS.
   const note = useRef<HTMLParagraphElement>(null);
   const placeOverlays = () => {
-    const bottom = note.current?.getBoundingClientRect().bottom;
+    const rect = note.current?.getBoundingClientRect();
+    if (!rect?.bottom) return;
     // ion-toast suma 10 px a `--ion-safe-area-top`; se deja 8 px de aire.
-    if (bottom) document.body.style.setProperty("--vita-overlay-top", `${Math.ceil(bottom) - 2}px`);
+    document.body.style.setProperty("--vita-overlay-top", `${Math.ceil(rect.bottom) - 2}px`);
+    // El SOS rápido se aloja en la franja fija de la nota (nunca sobre los
+    // mensajes): se expone su borde superior real.
+    document.body.style.setProperty("--vita-note-top", `${Math.round(rect.top)}px`);
   };
   useEffect(() => {
     if (!open) return;
@@ -189,6 +193,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
       window.removeEventListener("resize", placeOverlays);
       document.body.classList.remove("vita-panel-open");
       document.body.style.removeProperty("--vita-overlay-top");
+      document.body.style.removeProperty("--vita-note-top");
     };
   }, [open]);
 

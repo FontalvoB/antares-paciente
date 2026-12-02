@@ -27591,22 +27591,13 @@ formularios y lógica de guardado conservan su comportamiento. */
   top: -5px;
 }
 
-/* KAN-97: retrato de doctora del banner "Personaliza tu avatar".
-   Asset existente: src/assets/vita-coach.png (ver comentario en ProfilePage). */
-.pf-avatar-doctor {
+/* Banner "Personaliza tu avatar": la orbe perla-iris de Vita. */
+.pf-avatar-orb.perla-orb {
+  --perla-box: 96px;
   position: absolute;
-  right: 26px;
+  right: 40px;
   top: 50%;
-  transform: translateY(-50%);
-  height: 108px;
-  width: auto;
-  max-width: 44%;
-  object-fit: contain;
-  object-position: 50% 0;
-  pointer-events: none;
-  filter: drop-shadow(
-    0 10px 16px color-mix(in srgb, var(--pur) 24%, transparent)
-  );
+  margin-top: -48px;
 }
 .pf-avatar-next {
   position: absolute;
@@ -35561,4 +35552,197 @@ ion-alert.ht-confirm-alert { --background: var(--wh); --max-width: min(360px, 90
   .auth-step.is-active {
     transform: none;
   }
+}
+
+/* ==========================================================================
+   Agentic Wellness IA — marca perla-iris (orbe) y agente de voz.
+   Va al final para ganar a los bloques heredados de CoppAddresd.
+   ========================================================================== */
+
+/* Marca: orbe + nombre. La orbe se dimensiona por contexto. */
+.brand-wordmark strong {
+  color: var(--aw-ink);
+}
+.auth-logo {
+  filter: none;
+  gap: 2px;
+}
+.auth-logo .perla-orb {
+  --perla-box: clamp(96px, 30vw, 132px);
+  --perla-zoom: 1.05;
+}
+.auth-splash .auth-logo .perla-orb {
+  --perla-box: clamp(136px, 42vw, 184px);
+}
+.auth-splash {
+  background:
+    radial-gradient(ellipse at 30% 38%, color-mix(in srgb, var(--aw-iris-glow) 30%, transparent), transparent 55%),
+    radial-gradient(ellipse at 80% 90%, color-mix(in srgb, var(--aw-aqua) 22%, transparent), transparent 45%),
+    var(--aw-canvas);
+}
+.auth-splash ion-spinner {
+  color: var(--aw-iris);
+}
+.hm-wordmark .perla-orb {
+  --perla-box: 40px;
+}
+@media (max-width: 360px) {
+  .hm-wordmark .perla-orb {
+    --perla-box: 32px;
+  }
+  .auth-logo .perla-orb {
+    --perla-box: 88px;
+  }
+}
+
+/* Agente de voz: escena iris del ERP en lugar del cielo azul heredado. */
+.overlay-voice {
+  background:
+    radial-gradient(ellipse at 28% 34%, color-mix(in srgb, var(--aw-iris-glow) 34%, transparent), transparent 56%),
+    radial-gradient(ellipse at 88% 86%, color-mix(in srgb, var(--aw-aqua) 26%, transparent), transparent 46%),
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, #ead4f5 60%, transparent), transparent 45%),
+    var(--aw-canvas);
+  color: var(--aw-ink);
+}
+.vc-brand {
+  color: var(--aw-ink);
+  letter-spacing: 0.2px;
+  font-size: 14px;
+}
+.vc-brand > span {
+  color: var(--aw-muted);
+}
+ion-button.vc-back {
+  --background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
+  --color: var(--aw-iris-ink);
+}
+.vc-orb,
+.vc-orb:has(.voice-orb-visual) {
+  width: min(70vw, 280px);
+  height: min(70vw, 280px);
+}
+.vc-orb .voice-orb-visual.perla-orb {
+  --perla-box: min(70vw, 280px);
+  border-radius: 0;
+}
+.vc-orb.is-muted,
+.vc-orb.is-unavailable {
+  filter: none;
+  opacity: 1;
+}
+.vc-status {
+  color: var(--aw-ink);
+  font-weight: 600;
+  text-align: center;
+  transition: opacity 200ms ease-out;
+}
+.vc-status.is-thinking,
+.vc-status.is-connecting {
+  color: var(--aw-iris-ink);
+}
+.vc-transcript {
+  border-color: var(--aw-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--aw-surface) 78%, transparent);
+  color: var(--aw-ink);
+  box-shadow: 0 10px 28px -18px color-mix(in srgb, var(--aw-deep) 40%, transparent);
+  text-align: center;
+  text-wrap: pretty;
+}
+.vc-controls {
+  border-color: var(--aw-line);
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--aw-surface) 88%, transparent);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--aw-iris) 10%, transparent);
+}
+ion-input.vc-input {
+  color: var(--aw-ink);
+  font-size: 16px;
+  --placeholder-color: var(--aw-muted);
+}
+ion-button.vc-mute {
+  --background: var(--aw-iris-soft);
+  --color: var(--aw-iris-ink);
+}
+ion-button.vc-mute[aria-pressed="true"] {
+  --background: var(--aw-iris-ink);
+  --color: var(--wh);
+}
+ion-button.vc-btn:focus-visible,
+ion-button.vc-back:focus-visible {
+  outline-color: var(--aw-iris);
+}
+.vc-checking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.vc-checking .vc-status {
+  font-size: 17px;
+}
+ion-button.vc-use-chat {
+  --background: var(--aw-action-gradient);
+  --color: var(--wh);
+}
+
+/* Llamada en segundo plano: barra iris con la orbe como avatar. */
+.vita-call-pill {
+  background: linear-gradient(100deg, var(--aw-night) 0%, var(--aw-deep) 46%, var(--aw-iris-ink) 100%);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--aw-deep) 34%, transparent);
+}
+.vita-call-pill .vcp-avatar {
+  background: none;
+  overflow: visible;
+}
+.vita-call-pill .vcp-avatar::after {
+  border-color: color-mix(in srgb, var(--aw-aqua) 55%, transparent);
+}
+.vita-call-pill .vcp-mute[aria-pressed="true"] {
+  color: var(--aw-iris-ink);
+}
+
+/* Retratos sustituidos por la orbe (bienvenida, programa, análisis). */
+.vita-welcome-orb {
+  display: grid;
+  place-items: center;
+  height: min(30dvh, 240px);
+  background:
+    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--aw-iris-glow) 30%, transparent), transparent 62%),
+    var(--aw-canvas);
+}
+.program-setup-portrait {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--aw-iris-glow) 32%, transparent), transparent 64%),
+    var(--aw-canvas);
+}
+.program-setup-portrait .perla-orb {
+  --perla-box: min(150px, 100%);
+  margin-top: -14px;
+}
+.apa-avatar {
+  background: var(--aw-iris-soft);
+  overflow: visible;
+}
+.apa-avatar .perla-orb {
+  --perla-box: 54px;
+}
+
+/* Las etiquetas de IonCheckbox no hacen salto de línea por defecto en Ionic 8
+   y desbordaban en horizontal (p. ej. consentimiento de IA a 320/390). */
+ion-checkbox::part(label) {
+  white-space: normal;
+  line-height: 1.4;
+}
+ion-checkbox[label-placement="end"] {
+  max-width: 100%;
+}
+
+/* Placeholder largo en 320: elipsis en vez de corte seco. */
+ion-input.vc-input input,
+.vita-home-composer ion-input input {
+  text-overflow: ellipsis;
 }

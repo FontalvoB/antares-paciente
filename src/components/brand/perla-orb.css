@@ -57,7 +57,11 @@
 
 .perla-orb img.perla-base,
 .perla-orb .perla-layers img {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
   object-fit: contain;
+  object-position: 50% 50%;
   -webkit-user-drag: none;
 }
 

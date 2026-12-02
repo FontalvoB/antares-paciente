@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import logoIcon from '../assets/LogoIndividual.png'
+import { PERLA_MARK_SRC } from "./brand/assets";
 import { useT } from '../i18n/I18nContext'
 import { IonButton, IonIcon } from '@ionic/react'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -109,7 +109,7 @@ export function ProtocolWheel({
 
       <div className={`wheel-core${complete ? ' complete' : ''}`}>
         {onOpenProgram && <IonButton fill="clear" className="wheel-node-action" aria-label={t("Abrir protocolo diario")} onClick={onOpenProgram} />}
-        <img className="wheel-logo" src={logoIcon} alt="" aria-hidden="true" />
+        <img className="wheel-logo" src={PERLA_MARK_SRC} alt="" aria-hidden="true" />
         <strong className="wheel-core-count">{count}<span>/{total}</span></strong>
         <span className="wheel-core-title">{title}</span>
         <span className="wheel-core-dots" aria-hidden="true"><i /><i /><i /></span>

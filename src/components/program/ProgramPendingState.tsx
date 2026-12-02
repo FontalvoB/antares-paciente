@@ -2,7 +2,7 @@ import { IonButton, IonCard, IonCardContent, IonChip, IonIcon, IonProgressBar, I
 import { arrowBackOutline, checkmarkOutline, clipboardOutline, heartOutline, pauseOutline, refreshOutline, shieldCheckmarkOutline, sparklesOutline, timeOutline } from 'ionicons/icons'
 import { useT } from '../../i18n/I18nContext'
 import type { ProgramState } from '../../hooks/useProgram'
-import vitaPortrait from '../../assets/vita-coach.png'
+import { PerlaOrb } from "../brand/PerlaOrb";
 import { useReducedMotion } from 'framer-motion'
 
 export function ProgramPendingState({ loading, state, message, onTests, onRetry, completedAssessments, onHome }: {
@@ -24,7 +24,7 @@ export function ProgramPendingState({ loading, state, message, onTests, onRetry,
       <header className="program-setup-top"><span>{t('Mi programa')}</span><IonChip>{pendingTests ? t('Plan pendiente') : t('Pendiente de confirmación clínica')}</IonChip></header>
       <div className="program-setup-hero">
         <div><h1>{pendingClinical ? t('Tus evaluaciones ya están completas') : t('Tu plan empieza contigo')}</h1><p>{pendingClinical ? t('El siguiente paso es preparar y confirmar tu plan. Aquí lo encontrarás cuando esté listo.') : t('Conocer tu salud y tus hábitos nos ayuda a construir un programa pensado para ti.')}</p></div>
-        <div className="program-setup-portrait"><img src={vitaPortrait} alt="" /><span><IonIcon icon={sparklesOutline} />Vita</span></div>
+        <div className="program-setup-portrait"><PerlaOrb size="lg" expressive /><span><IonIcon icon={sparklesOutline} />Vita</span></div>
       </div>
       <IonCard className="program-setup-progress"><IonCardContent>
         <div className="program-setup-progress-top"><span className="program-setup-icon"><IonIcon icon={pendingClinical ? checkmarkOutline : clipboardOutline} /></span><div><h2>{pendingClinical ? t('Tu punto de partida está listo') : t('Tu punto de partida')}</h2>{count !== null && <p>{t('{completed} de {total} evaluaciones', { completed: String(count), total: '9' })}</p>}</div></div>

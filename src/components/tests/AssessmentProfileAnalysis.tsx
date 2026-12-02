@@ -8,7 +8,7 @@ import { formatDateForDisplay, toLocalISODate } from "../../utils/dates";
 import type { MeResult } from "../../utils/healthTestsApi";
 import { ApiError } from "../../utils/apiClient";
 import { isLegalConsentError, legalConsentMessage } from "../../utils/legalConsents";
-import vitaPortrait from "../../assets/vita-coach.png";
+import { PerlaOrb } from "../brand/PerlaOrb";
 
 export function AssessmentProfileAnalysis({ results }: { results: MeResult[] }) {
   const { t, lang } = useI18n();
@@ -71,7 +71,7 @@ export function AssessmentProfileAnalysis({ results }: { results: MeResult[] }) 
   return (
     <section className="assessment-profile-analysis" aria-label={t("Análisis de mi perfil")}>
       <div className="apa-heading">
-        <IonAvatar className="apa-avatar"><img src={vitaPortrait} alt={t('Vita, tu coach de bienestar')} /></IonAvatar>
+        <IonAvatar className="apa-avatar"><PerlaOrb size="sm" expressive label={t('Vita, tu coach de bienestar')} /></IonAvatar>
         <div className="apa-heading-copy">
           <span className="apa-kicker">{t('VITA · TU COACH')}</span>
           <h2>{t('Empecemos por ti')}</h2>

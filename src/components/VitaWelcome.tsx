@@ -8,7 +8,7 @@ import { sessionUserId } from '../utils/sessionIdentity';
 import { fetchMyAssignments } from '../utils/healthTestsApi';
 import { isInitialBatteryComplete } from '../utils/initialBattery';
 import { acknowledgeVitaWelcome, queueVitaWelcome, vitaWelcomeState } from '../utils/vitaWelcome';
-import vitaPortrait from '../assets/vita-coach.png';
+import { PerlaOrb } from "./brand/PerlaOrb";
 
 /** Bienvenida inicial: espera la batería requerida y no se reactiva al consultar resultados antiguos. */
 export function VitaWelcome() {
@@ -62,7 +62,7 @@ export function VitaWelcome() {
         <IonButton fill="clear" className="vita-close" aria-label={t('Cerrar')} onClick={dismiss}>
           <IonIcon slot="icon-only" icon={close} />
         </IonButton>
-        <img src={vitaPortrait} alt={t('Vita, tu coach de bienestar')} />
+        <div className="vita-welcome-orb"><PerlaOrb size="xl" expressive label={t('Vita, tu coach de bienestar')} /></div>
         <div className="vita-welcome-copy">
           <span className="kicker">{t('Tu camino empieza aquí')}</span>
           <h2 id="vita-welcome-title">{t('Bienvenido {nombre} al programa Agentic Wellness IA.', { nombre: user.nombre.trim().split(/\s+/)[0] || t('Participante') })}</h2>
