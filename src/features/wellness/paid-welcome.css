@@ -18,3 +18,110 @@
   --border-color-checked: var(--wellness-primary);
 }
 .paid-welcome-accept::part(label) { white-space: normal; overflow-wrap: anywhere; }
+
+/* Respeta los bordes curvos y la muesca en horizontal. */
+.paid-welcome-screen .journey-scroll {
+  padding-inline: max(clamp(10px, 3.7vw, 24px), env(safe-area-inset-left, 0px))
+    max(clamp(10px, 3.7vw, 24px), env(safe-area-inset-right, 0px));
+}
+
+.paid-welcome--invalid {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 5vw, 24px);
+  border-radius: var(--wellness-radius);
+  box-shadow: var(--wellness-shadow);
+}
+.paid-welcome--invalid > * { margin: 0; }
+.paid-welcome--invalid .paid-welcome-invalid-icon {
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  border-radius: 14px;
+  color: var(--wellness-primary);
+  background: var(--wellness-accent);
+}
+.paid-welcome-eyebrow {
+  margin-bottom: -10px;
+  color: var(--wellness-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.paid-welcome--invalid .wl-title {
+  margin: 0;
+  color: var(--wellness-navy);
+  font-size: clamp(22px, 6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.paid-welcome--invalid .wl-title:focus { outline: none; }
+.paid-welcome-lead {
+  color: var(--wellness-navy);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.paid-welcome-help {
+  padding: 14px;
+  border: 1px solid var(--wellness-border);
+  border-radius: 16px;
+  background: var(--wellness-bg-start);
+}
+.paid-welcome-help h2,
+.paid-welcome-signin h2 {
+  margin: 0 0 10px;
+  color: var(--wellness-navy);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.paid-welcome-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paid-welcome-step;
+}
+.paid-welcome-steps li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  color: var(--wellness-navy);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  counter-increment: paid-welcome-step;
+}
+.paid-welcome-steps li::before {
+  content: counter(paid-welcome-step);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--wellness-surface);
+  background: var(--wellness-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.paid-welcome-signin {
+  padding-top: 16px;
+  border-top: 1px solid var(--wellness-border);
+}
+.paid-welcome-signin p {
+  margin: -4px 0 12px;
+  color: var(--wellness-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.paid-welcome-signin ion-button {
+  --border-radius: 13px;
+  --border-color: var(--wellness-primary);
+  --color: var(--wellness-primary);
+  min-height: 48px;
+  margin: 0;
+}

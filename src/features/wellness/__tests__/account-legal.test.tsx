@@ -40,8 +40,8 @@ function status(accepted: boolean, versionId = "current-terms") {
   };
 }
 
-function Application({ active }: { active: boolean }) {
-  const access = useAccountLegalAccess(active);
+function Application({ active, membership = false }: { active: boolean; membership?: boolean }) {
+  const access = useAccountLegalAccess(active, membership);
   return access.canEnter ? <p>Inicio de prueba</p> : <AccountLegalPrompt access={access} />;
 }
 
@@ -122,5 +122,66 @@ describe("documentos legales de cuenta", () => {
       expect.objectContaining({ body: expect.objectContaining({ versionId: "new-terms" }) }));
     expect(state.apiFetch).toHaveBeenNthCalledWith(6, expect.stringContaining("/acceptances"),
       expect.objectContaining({ body: expect.objectContaining({ versionId: "current-privacy" }) }));
+  });
+});
+
+describe("documentos legales de una membresía pagada", () => {
+  const unavailable = Object.assign(new Error("Unavailable"), { code: "ACCOUNT_LEGAL_DOCUMENT_UNAVAILABLE", status: 503 });
+  const app = (queryClient: QueryClient, membership: boolean) =>
+    <QueryClientProvider client={queryClient}><Application active membership={membership} /></QueryClientProvider>;
+
+  beforeEach(() => {
+    vi.stubEnv("VITE_ENFORCE_ACCOUNT_LEGAL_CONSENTS", "false");
+    state.account = "account-a";
+    state.apiFetch.mockReset();
+    state.logout.mockReset();
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("sin membresía y con el flag apagado, la cuenta entra sin consultar documentos", () => {
+    render(app(new QueryClient(), false));
+    expect(screen.getByText("Inicio de prueba")).toBeTruthy();
+    expect(state.apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("exige los documentos publicados aunque el flag esté apagado y luego entra", async () => {
+    state.apiFetch.mockResolvedValueOnce(status(false)).mockResolvedValueOnce({ id: "receipt" })
+      .mockResolvedValueOnce(status(true));
+    render(app(new QueryClient(), true));
+    expect(screen.queryByText("Inicio de prueba")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Tu membresía está activa" })).toBeTruthy();
+    expect(await screen.findByText("Texto exacto")).toBeTruthy();
+    expect(screen.getByText(/revisa y acepta los Términos y la Política de privacidad/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Aceptar y continuar" }));
+    expect(await screen.findByText("Inicio de prueba")).toBeTruthy();
+  });
+
+  it("sin documentos publicados muestra la membresía vinculada, reintento y cierre de sesión", async () => {
+    state.apiFetch.mockRejectedValueOnce(unavailable).mockResolvedValueOnce(status(false));
+    render(app(new QueryClient(), true));
+    expect(await screen.findByText("Tu cuenta ya está vinculada a tu membresía.")).toBeTruthy();
+    expect(screen.queryByText(/revisa y acepta/)).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByText("Inicio de prueba")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    expect(state.logout).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("Texto exacto")).toBeTruthy();
+  });
+
+  it("no entra con un estado sin documentos aunque no exija aceptación", async () => {
+    state.apiFetch.mockResolvedValueOnce({ locale: "es", enforcementEnabled: false, acceptanceRequired: false, documents: [] });
+    render(app(new QueryClient(), true));
+    expect(await screen.findByText("Tu cuenta ya está vinculada a tu membresía.")).toBeTruthy();
+    expect(screen.queryByText("Inicio de prueba")).toBeNull();
+  });
+
+  it("un fallo de red no se presenta como documentos pendientes de publicar", async () => {
+    state.apiFetch.mockRejectedValueOnce(new Error("Sin conexión"));
+    render(app(new QueryClient(), true));
+    expect((await screen.findByRole("alert")).textContent)
+      .toBe("No pudimos comprobar los documentos de tu cuenta. Intenta de nuevo.");
+    expect(screen.queryByText("Tu cuenta ya está vinculada a tu membresía.")).toBeNull();
   });
 });

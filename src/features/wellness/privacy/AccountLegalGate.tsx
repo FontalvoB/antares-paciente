@@ -26,9 +26,20 @@ interface AccountLegalStatus {
 const path = "/api/v1/me/account-legal-consents";
 export const AccountLegalStatusContext = createContext<AccountLegalStatus | null>(null);
 
-export function useAccountLegalAccess(active: boolean) {
+const unavailableCode = "ACCOUNT_LEGAL_DOCUMENT_UNAVAILABLE";
+const errorCode = (error: unknown) =>
+  typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+const allAccepted = (status: AccountLegalStatus) =>
+  status.documents.length > 0 && status.documents.every(item => Boolean(item.receiptId));
+
+/**
+ * `membership`: cuenta con membresía pagada vinculada. Se exige aceptar los
+ * documentos publicados aunque el flag global de este build esté apagado, y
+ * nunca se entra sin un recibo por documento (si faltan documentos, se espera).
+ */
+export function useAccountLegalAccess(active: boolean, membership = false) {
   const { lang } = useI18n();
-  const enabled = active && import.meta.env.VITE_ENFORCE_ACCOUNT_LEGAL_CONSENTS === "true";
+  const enabled = active && (membership || import.meta.env.VITE_ENFORCE_ACCOUNT_LEGAL_CONSENTS === "true");
   const accountId = enabled ? sessionUserId(getAccessToken()) : null;
   const status = useQuery({
     queryKey: ["account-legal-consents", accountId, lang],
@@ -41,11 +52,17 @@ export function useAccountLegalAccess(active: boolean) {
   });
 
   const verified = status.isFetchedAfterMount && !status.isError ? status.data : undefined;
+  const accepted = verified !== undefined && !verified.acceptanceRequired && (!membership || allAccepted(verified));
+  const loading = Boolean(accountId) && (status.isFetching || status.isPending);
   return {
     accountId,
+    membership: enabled && membership,
     status: enabled ? verified ?? null : null,
-    canEnter: !enabled || (verified !== undefined && !verified.acceptanceRequired),
-    loading: Boolean(accountId) && (status.isFetching || status.isPending),
+    canEnter: !enabled || accepted,
+    loading,
+    // Documentos sin publicar: el servidor lo indica, o una membresía recibe un estado sin documentos pendientes.
+    unavailable: enabled && !loading && (errorCode(status.error) === unavailableCode
+      || membership && verified !== undefined && !accepted && !verified.documents.some(item => !item.receiptId)),
     reload: status.refetch,
   };
 }
@@ -64,7 +81,12 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
     <Screen hideNav>
       <Scroll className="wellness-privacy-scroll" noNav>
         <main className="wellness-privacy">
-          <h1 ref={title} tabIndex={-1}>{t("Documentos de la cuenta")}</h1>
+          <h1 ref={title} tabIndex={-1}>
+            {access.membership ? t("Tu membresía está activa") : t("Documentos de la cuenta")}
+          </h1>
+          {access.membership && !access.unavailable && (
+            <p>{t("Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.")}</p>
+          )}
           {pending && access.accountId && access.status ? (
             <PendingDocument
               key={access.accountId + ":" + pending.document.versionId}
@@ -75,6 +97,12 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
             />
           ) : access.loading ? (
             <p role="status"><IonSpinner name="crescent" /> {t("Comprobando los documentos de tu cuenta…")}</p>
+          ) : access.membership && access.unavailable ? (
+            <>
+              <p role="status">{t("Tu cuenta ya está vinculada a tu membresía.")}</p>
+              <p>{t("Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.")}</p>
+              <IonButton onClick={() => void access.reload()}>{t("Reintentar")}</IonButton>
+            </>
           ) : (
             <>
               <p role="alert">{t("No pudimos comprobar los documentos de tu cuenta. Intenta de nuevo.")}</p>

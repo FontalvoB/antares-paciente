@@ -81,18 +81,16 @@ try {
     await fill("Nombre", "Ana");
     await fill("Apellido", "Prueba");
     await next();
-    await fill("Nombre del contacto de emergencia", "Contacto sintético");
-    await fill("Teléfono del contacto de emergencia", "+57 300 123 4567");
-    await next();
-    await expect(page.getByRole("checkbox")).toHaveCount(2);
-    for (const check of await page.getByRole("checkbox").all()) {
-      await expect(check).not.toBeChecked();
-      await check.click();
-    }
-    await next();
     await fill("Nueva contraseña", password);
     await fill("Confirmar contraseña", password);
     await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+    // Términos y privacidad se aceptan ya con sesión, antes del cuestionario.
+    await heading("Tu membresía está activa");
+    for (let index = 0; index < 2; index++) {
+      await page.getByRole("checkbox").click();
+      await page.getByRole("button", { name: "Aceptar y continuar", exact: true }).click();
+      if (index === 0) await expect(page.getByRole("checkbox")).not.toBeChecked();
+    }
   }
   await heading("Tu objetivo");
   await page.getByRole("button", { name: "Bajar de peso", exact: true }).click();
@@ -120,7 +118,7 @@ try {
   await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();
 
   await page.evaluate((url) => window.__deliverPaidWelcomeLink(url), launchUrl);
-  await expect(page.getByRole("alert").getByText("Este enlace ya no funciona.")).toBeVisible();
+  await expect(page.getByRole("alert").getByText("No es posible continuar la activación con este enlace.")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar", exact: true }).click();
   await heading("Protocolo de hoy");
   console.log(`PASS (${browser.browserType().name()}, ${returning ? "existing" : "new"} account) simulated checkout → SMTP HTML/text → in-app goal → generated Home → one-time link`);

@@ -4,20 +4,14 @@ import type { PaidInvitation } from "./paid-welcome-link";
 
 const base = "/api/auth/paid-activation/demo/app";
 
-export type PaidWelcomeDocument = { code: string; title: string; content: string; versionId: string };
-type WelcomeBase = { email: string; setupTicket: string };
-export type WelcomeSetup = WelcomeBase & (
-  | { status: "setup_required"; documents: [PaidWelcomeDocument, PaidWelcomeDocument] }
-  | { status: "sign_in_required" }
-);
-export type PaidSignup = {
-  firstName: string;
-  lastName: string;
-  emergencyName: string;
-  emergencyPhone: string;
-  password: string;
-  versionIds: string[];
+// La cuenta se crea con nombre y contraseña. Términos, privacidad, contacto de
+// emergencia y cuestionario se piden después, dentro de la app y con sesión.
+export type WelcomeSetup = {
+  email: string;
+  setupTicket: string;
+  status: "account_setup_required" | "sign_in_required";
 };
+export type PaidAccountSignup = { firstName: string; lastName: string; password: string };
 
 async function request<T>(route: string, body: object, signal?: AbortSignal, token?: string): Promise<T> {
   const response = await fetch(getAuthBaseUrl() + base + route, {
@@ -45,22 +39,16 @@ async function request<T>(route: string, body: object, signal?: AbortSignal, tok
 }
 
 export async function preparePaidWelcome(invitation: PaidInvitation, signal: AbortSignal) {
-  const setup = await request<WelcomeSetup>("/prepare", invitation, signal);
+  const setup = await request<WelcomeSetup>("/prepare-account", invitation, signal);
   if (typeof setup.email !== "string" || !setup.email
     || typeof setup.setupTicket !== "string" || !setup.setupTicket
-    || setup.status !== "sign_in_required" && setup.status !== "setup_required")
+    || setup.status !== "sign_in_required" && setup.status !== "account_setup_required")
     throw new Error("Respuesta de activación inválida.");
-  if (setup.status === "setup_required" && (
-    !Array.isArray(setup.documents) || setup.documents.length !== 2
-    || setup.documents.some((doc) => !doc || typeof doc.title !== "string" || !doc.title
-      || typeof doc.content !== "string" || !doc.content || typeof doc.versionId !== "string" || !doc.versionId)
-    || setup.documents[0].versionId === setup.documents[1].versionId
-  )) throw new ApiError({ status: 503, code: "consent_unavailable", message: "Documentos no disponibles." });
-  return setup;
+  return { status: setup.status, email: setup.email, setupTicket: setup.setupTicket } satisfies WelcomeSetup;
 }
 
-export async function completePaidWelcome(setupTicket: string, signup: PaidSignup, signal: AbortSignal) {
-  const result = await request<{ status: "linked" }>("/complete", { setupTicket, ...signup }, signal);
+export async function completePaidWelcome(setupTicket: string, signup: PaidAccountSignup, signal: AbortSignal) {
+  const result = await request<{ status: "linked" }>("/complete-account", { setupTicket, ...signup }, signal);
   if (result.status !== "linked") throw new Error("Respuesta de activación inválida.");
 }
 
