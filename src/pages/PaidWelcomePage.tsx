@@ -1,4 +1,5 @@
-import { IonAccordion, IonAccordionGroup, IonButton, IonCheckbox, IonInput, IonItem, IonLabel, IonSpinner } from "@ionic/react";
+import { IonAccordion, IonAccordionGroup, IonButton, IonCheckbox, IonIcon, IonInput, IonItem, IonLabel, IonSpinner } from "@ionic/react";
+import { linkOutline } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Screen, Scroll } from "../components/Screen";
@@ -93,7 +94,7 @@ export function PaidWelcomePage({
   const sameAccount = existing && currentSession && matchesEmail(user.email ?? "", setup.email);
   const mustSignOut = currentSession && !sameAccount;
   const messages: Record<Failure, string> = {
-    invalid: "Este enlace ya no funciona.",
+    invalid: "No es posible continuar la activación con este enlace.",
     network: "No pudimos continuar. Revisa tu conexión e intenta de nuevo.",
     documents: "Los documentos de esta activación no están disponibles. Intenta de nuevo.",
     rate: "Espera un momento e intenta de nuevo.",
@@ -180,26 +181,32 @@ export function PaidWelcomePage({
     setStep((value) => value + 1);
   };
   const back = () => { setError(null); setStep((value) => value - 1); };
-  const heading = blockingError || !setup ? t("Activa tu membresía")
+  const invalidLink = blockingError === "invalid";
+  const heading = invalidLink ? t("No pudimos abrir este enlace")
+    : blockingError || !setup ? t("Activa tu membresía")
     : mustSignOut ? t("Confirma la cuenta de tu membresía")
     : existing ? t("Ya tienes una cuenta")
     : linked ? t("Tu cuenta está lista")
     : t(stepTitles[step]);
 
   return (
-    <Screen className="journey-page journey-setup" hideNav>
+    <Screen className="journey-page journey-setup paid-welcome-screen" hideNav>
       <Scroll ref={scroll} className="journey-scroll" noNav>
         <PaidJourneyMasthead subtitle={t("Bienvenida")} />
-        <main className="journey-status paid-welcome">
+        <main className={`journey-status paid-welcome${invalidLink ? " paid-welcome--invalid" : ""}`}>
           {setup && !existing && !linked && !mustSignOut && !blockingError && <WellnessStepper current={step + 1} total={4} />}
+          {invalidLink && <>
+            <IonIcon className="paid-welcome-invalid-icon" icon={linkOutline} aria-hidden="true" />
+            <p className="paid-welcome-eyebrow">{t("Activa tu membresía")}</p>
+          </>}
           <h1 ref={title} tabIndex={-1} className="wl-title">{heading}</h1>
 
-          {blockingError ? (
+          {invalidLink ? (
+            <InvalidWelcomeLink message={t(messages.invalid)} signedIn={currentSession} busy={busy} onClose={onClose} />
+          ) : blockingError ? (
             <>
               <p role="alert">{t(messages[blockingError])}</p>
-              {blockingError === "invalid"
-                ? <p>{t("Si ya activaste tu membresía, inicia sesión. Si no, solicita otro enlace desde la confirmación del pago.")}</p>
-                : <IonButton expand="block" fill="outline" onClick={refresh}>{t("Reintentar")}</IonButton>}
+              <IonButton expand="block" fill="outline" onClick={refresh}>{t("Reintentar")}</IonButton>
             </>
           ) : !setup ? (
             <p role="status"><IonSpinner name="crescent" aria-hidden="true" /> {t("Abriendo tu acceso…")}</p>
@@ -267,12 +274,43 @@ export function PaidWelcomePage({
             </form>
           ) : null}
 
-          <IonButton expand="block" fill="clear" disabled={busy} onClick={onClose}>
-            {blockingError === "invalid" && !currentSession ? t("Iniciar sesión") : t("Cerrar")}
-          </IonButton>
+          {!invalidLink && <IonButton expand="block" fill="clear" disabled={busy} onClick={onClose}>{t("Cerrar")}</IonButton>}
         </main>
       </Scroll>
     </Screen>
+  );
+}
+
+const invalidLinkSteps = [
+  "Busca el correo de bienvenida más reciente de tu membresía.",
+  "Ábrelo en la app de correo de tu teléfono y toca el botón para abrir la app.",
+  "Si sigue sin abrirse, pide ayuda a soporte e indica el correo con el que compraste tu membresía.",
+] as const;
+
+// No se infiere la causa: el servidor no la expone y cualquier motivo sería una suposición.
+function InvalidWelcomeLink({ message, signedIn, busy, onClose }: {
+  message: string; signedIn: boolean; busy: boolean; onClose: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <>
+      <p role="alert" className="paid-welcome-lead">{message}</p>
+      <section className="paid-welcome-help" aria-labelledby="paid-welcome-help-title">
+        <h2 id="paid-welcome-help-title">{t("¿Aún no tienes cuenta?")}</h2>
+        <ol className="paid-welcome-steps" role="list">
+          {invalidLinkSteps.map((text) => <li key={text}>{t(text)}</li>)}
+        </ol>
+      </section>
+      <section className="paid-welcome-signin" aria-labelledby={signedIn ? undefined : "paid-welcome-signin-title"}>
+        {!signedIn && <>
+          <h2 id="paid-welcome-signin-title">{t("¿Ya activaste tu membresía?")}</h2>
+          <p>{t("Inicia sesión con el correo de tu membresía.")}</p>
+        </>}
+        <IonButton expand="block" fill="outline" disabled={busy} onClick={onClose}>
+          {signedIn ? t("Cerrar") : t("Iniciar sesión")}
+        </IonButton>
+      </section>
+    </>
   );
 }
 

@@ -5660,7 +5660,6 @@
   "Tu nombre": "Tu nombre",
   "Apellido": "Apellido",
   "Revisa y acepta": "Revisa y acepta",
-  "Este enlace ya no funciona.": "Este enlace ya no funciona.",
   "No pudimos continuar. Revisa tu conexión e intenta de nuevo.": "No pudimos continuar. Revisa tu conexión e intenta de nuevo.",
   "Los documentos de esta activación no están disponibles. Intenta de nuevo.": "Los documentos de esta activación no están disponibles. Intenta de nuevo.",
   "Espera un momento e intenta de nuevo.": "Espera un momento e intenta de nuevo.",
@@ -5670,7 +5669,6 @@
   "Confirma la cuenta de tu membresía": "Confirma la cuenta de tu membresía",
   "Ya tienes una cuenta": "Ya tienes una cuenta",
   "Tu cuenta está lista": "Tu cuenta está lista",
-  "Si ya activaste tu membresía, inicia sesión. Si no, solicita otro enlace desde la confirmación del pago.": "Si ya activaste tu membresía, inicia sesión. Si no, solicita otro enlace desde la confirmación del pago.",
   "Abriendo tu acceso…": "Abriendo tu acceso…",
   "Esta invitación es para {email}. Cierra sesión para continuar.": "Esta invitación es para {email}. Cierra sesión para continuar.",
   "Cerrar sesión y continuar": "Cerrar sesión y continuar",
@@ -5684,5 +5682,13 @@
   "Incluye el código de país, por ejemplo +57.": "Incluye el código de país, por ejemplo +57.",
   "Acepto {document}": "Acepto {document}",
   "No pudimos comprobar tu membresía. Intenta de nuevo.": "No pudimos comprobar tu membresía. Intenta de nuevo.",
-  "Vincula tu membresía a esta cuenta para continuar.": "Vincula tu membresía a esta cuenta para continuar."
+  "Vincula tu membresía a esta cuenta para continuar.": "Vincula tu membresía a esta cuenta para continuar.",
+  "No pudimos abrir este enlace": "No pudimos abrir este enlace",
+  "No es posible continuar la activación con este enlace.": "No es posible continuar la activación con este enlace.",
+  "¿Aún no tienes cuenta?": "¿Aún no tienes cuenta?",
+  "Busca el correo de bienvenida más reciente de tu membresía.": "Busca el correo de bienvenida más reciente de tu membresía.",
+  "Ábrelo en la app de correo de tu teléfono y toca el botón para abrir la app.": "Ábrelo en la app de correo de tu teléfono y toca el botón para abrir la app.",
+  "Si sigue sin abrirse, pide ayuda a soporte e indica el correo con el que compraste tu membresía.": "Si sigue sin abrirse, pide ayuda a soporte e indica el correo con el que compraste tu membresía.",
+  "¿Ya activaste tu membresía?": "¿Ya activaste tu membresía?",
+  "Inicia sesión con el correo de tu membresía.": "Inicia sesión con el correo de tu membresía."
 }

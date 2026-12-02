@@ -157,7 +157,7 @@ try {
     await page.waitForLoadState("networkidle");
     await page.evaluate((link) => window.__deliverPaidWelcomeLink(link), invite(token, "en", "https://untrusted.example.invalid"));
     await page.evaluate((link) => window.__deliverPaidWelcomeLink(link), invite(expiredToken));
-    await expect(page.getByText("Este enlace ya no funciona.", { exact: true })).toBeVisible();
+    await expect(page.getByText("No es posible continuar la activación con este enlace.", { exact: true })).toBeVisible();
     await page.evaluate((link) => window.__deliverPaidWelcomeLink(link), invite(token, "en"));
     await expect(page.getByRole("heading", { name: "You already have an account" })).toBeVisible();
     await expect(page.getByLabel("Membership email")).toHaveValue(email);

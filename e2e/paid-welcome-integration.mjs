@@ -120,7 +120,7 @@ try {
   await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();
 
   await page.evaluate((url) => window.__deliverPaidWelcomeLink(url), launchUrl);
-  await expect(page.getByRole("alert").getByText("Este enlace ya no funciona.")).toBeVisible();
+  await expect(page.getByRole("alert").getByText("No es posible continuar la activación con este enlace.")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar", exact: true }).click();
   await heading("Protocolo de hoy");
   console.log(`PASS (${browser.browserType().name()}, ${returning ? "existing" : "new"} account) simulated checkout → SMTP HTML/text → in-app goal → generated Home → one-time link`);
