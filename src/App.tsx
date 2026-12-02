@@ -71,6 +71,31 @@ const TRANSITION = { duration: 0.26, ease: [0.22, 1, 0.36, 1] } as const;
 
 const paidWelcomeStatusKey = (accountId: string | null) => ["paid-welcome-status", accountId];
 
+/** Misma consulta (y caché) para el gate legal del Shell y para el Router. */
+function usePaidJourneyStatus(active = true) {
+  const { flow, authLoading } = useApp();
+  const browserDemo =
+    import.meta.env.DEV &&
+    import.meta.env.VITE_WELLNESS_JOURNEY_DEMO === "true" &&
+    new URLSearchParams(window.location.search).get("wellnessJourney") === "1";
+  const signedInAccountId = active && flow === "app" && !authLoading ? sessionUserId(getAccessToken()) : null;
+  const checkPaidJourney = paidWelcomeConfigured && !browserDemo && Boolean(signedInAccountId);
+  const paidStatus = useQuery({
+    queryKey: paidWelcomeStatusKey(signedInAccountId),
+    queryFn: ({ signal }) => readPaidWelcomeStatus(signedInAccountId!, signal),
+    enabled: checkPaidJourney,
+    retry: false,
+    staleTime: 60_000,
+  });
+  return {
+    browserDemo,
+    checkPaidJourney,
+    paidStatus,
+    // Solo una membresía confirmada por el servidor; la demo de navegador no tiene backend legal.
+    linkedMembership: checkPaidJourney && paidStatus.data === true,
+  };
+}
+
 function AuthSplash() {
   return (
     <div className="screen auth auth-splash">
@@ -90,20 +115,8 @@ function Router() {
   const { flow, screen, authLoading, user, logout } = useApp();
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
-  const browserDemo =
-    import.meta.env.DEV &&
-    import.meta.env.VITE_WELLNESS_JOURNEY_DEMO === "true" &&
-    new URLSearchParams(window.location.search).get("wellnessJourney") === "1";
-  const signedInAccountId = flow === "app" && !authLoading ? sessionUserId(getAccessToken()) : null;
-  const checkPaidJourney = paidWelcomeConfigured && !browserDemo && Boolean(signedInAccountId);
-  const paidStatus = useQuery({
-    queryKey: paidWelcomeStatusKey(signedInAccountId),
-    queryFn: ({ signal }) => readPaidWelcomeStatus(signedInAccountId!, signal),
-    enabled: checkPaidJourney,
-    retry: false,
-    staleTime: 60_000,
-  });
-  const paidJourney = browserDemo || checkPaidJourney && paidStatus.data === true;
+  const { browserDemo, checkPaidJourney, paidStatus, linkedMembership } = usePaidJourneyStatus();
+  const paidJourney = browserDemo || linkedMembership;
 
   if (authLoading || checkPaidJourney && paidStatus.isPending) return <AuthSplash />;
 
@@ -233,20 +246,26 @@ function Shell() {
   const { user, flow, navigate, authLoading, finishLogin } = useApp();
   const { lang } = useI18n();
   const welcome = usePaidWelcomeLink();
-  const legalAccess = useAccountLegalAccess(flow === "app" && !authLoading);
+  // Una membresía pagada no entra al cuestionario ni al plan sin aceptar los
+  // documentos publicados, aunque el flag global de este build esté apagado.
+  // Con un enlace de bienvenida abierto la sesión actual puede no ser la de la membresía.
+  const { linkedMembership, checkPaidJourney, paidStatus } = usePaidJourneyStatus(!welcome.link);
+  const legalAccess = useAccountLegalAccess(flow === "app" && !authLoading, linkedMembership);
+  // Mientras se confirma la membresía no se sincroniza ni se registra push.
+  const appReady = legalAccess.canEnter && !(checkPaidJourney && paidStatus.data === undefined);
   const wellnessOwner = checkinOwner(user);
   const motorAccount = sessionUserId(getAccessToken());
   const privacyActor = wellnessPrivacyActor(user);
 
   useEffect(() => {
-    if (flow !== "app" || !legalAccess.canEnter) return;
+    if (flow !== "app" || !appReady) return;
     const sync = () => {
       if (motorAccount) void syncMotorCheckins(motorAccount);
     };
     sync();
     window.addEventListener("online", sync);
     return () => window.removeEventListener("online", sync);
-  }, [flow, legalAccess.canEnter, motorAccount]);
+  }, [flow, appReady, motorAccount]);
 
   // Inset global del teclado virtual (una sola instancia para toda la app).
   useKeyboardInset();
@@ -255,13 +274,13 @@ function Shell() {
   useTabletLayout();
 
   useEffect(() => {
-    if (flow !== "app" || !legalAccess.canEnter || !readWellnessConsent("notifications", privacyActor))
+    if (flow !== "app" || !appReady || !readWellnessConsent("notifications", privacyActor))
       return;
     void registerForPush({
       language: lang,
       onOpenHome: () => navigate("home"),
     });
-  }, [flow, legalAccess.canEnter, lang, navigate, privacyActor]);
+  }, [flow, appReady, lang, navigate, privacyActor]);
 
   const finishPaidWelcome = (email: string, accessToken: string, name?: string) => {
     const accountId = sessionUserId(accessToken);
@@ -269,8 +288,8 @@ function Shell() {
     persistAccessToken(accessToken);
     finishLogin(name ? { email, nombre: name } : { email }, "app");
     navigate("home");
-    // El Auth acaba de confirmar el vínculo. El cuestionario vuelve a verificar
-    // membresía y consentimientos en su propio servidor en cada operación.
+    // El Auth acaba de confirmar el vínculo. Antes del cuestionario se piden los
+    // documentos de la cuenta; el servidor vuelve a verificarlos en cada operación.
     queryClient.setQueryData(paidWelcomeStatusKey(accountId), true);
     welcome.dismiss();
   };
@@ -289,11 +308,11 @@ function Shell() {
               </AccountLegalStatusContext.Provider>
             ) : <AccountLegalPrompt access={legalAccess} />}
         </div>
-        {!showingWelcome && legalAccess.canEnter && <VoiceOverlay />}
+        {!showingWelcome && appReady && <VoiceOverlay />}
         <ToastHost />
-        {!showingWelcome && legalAccess.canEnter && <VitaWelcome />}
+        {!showingWelcome && appReady && <VitaWelcome />}
         <OfflineBanner />
-        {!showingWelcome && !authLoading && flow === "app" && legalAccess.canEnter && (
+        {!showingWelcome && !authLoading && flow === "app" && appReady && (
           <WellnessReminderHost key={wellnessOwner} />
         )}
         {/* KAN-137: SOS global por encima de modales, teclado, video y sesión. */}
