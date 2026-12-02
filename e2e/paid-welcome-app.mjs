@@ -21,9 +21,10 @@ const jwtFor = (sub) => `fixture.${Buffer.from(JSON.stringify({ sub, exp: Date.n
 const jwt = jwtFor(patientId);
 const otherJwt = jwtFor(otherPatientId);
 const documents = [
-  { code: "terms", versionId: "13b07ba7-9681-4c1c-b3d3-906ed3bceb20", title: "Terms for QA", content: "Fixture terms" },
-  { code: "privacy", versionId: "56fc3940-e5c1-407f-9c7b-7d6396ac8e04", title: "Privacy for QA", content: "Fixture privacy" },
+  { scope: "account-terms", versionId: "13b07ba7-9681-4c1c-b3d3-906ed3bceb20", title: "Terms for QA", content: "Fixture terms" },
+  { scope: "account-privacy", versionId: "56fc3940-e5c1-407f-9c7b-7d6396ac8e04", title: "Privacy for QA", content: "Fixture privacy" },
 ];
+const legal = "/api/v1/me/account-legal-consents";
 const invite = (fragmentToken = token, lang = "es", origin = welcomeOrigin) =>
   `${origin}/${lang === "es" ? "activar-membresia" : "activate-membership"}#paymentId=${paymentId}&token=${fragmentToken}&lang=${lang}`;
 
@@ -46,6 +47,9 @@ async function scenario(options, exercise) {
   let linked = false;
   let session = options.otherAccount ? otherJwt : null;
   let failOnce = Boolean(options.retry);
+  // Una cuenta existente ya aceptó; una nueva acepta dentro de la app, después de vincularse.
+  const receipts = new Set(options.returning ? documents.map((doc) => doc.versionId) : []);
+  let published = !options.unpublished;
   try {
     await context.addInitScript(installWelcomeBridge, options);
     await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
@@ -54,8 +58,10 @@ async function scenario(options, exercise) {
       const path = new URL(request.url()).pathname;
       const body = request.postDataJSON();
       const reply = (json, status = 200) => route.fulfill({ json, status });
-      if (path.startsWith(activation) || path === "/api/auth/logout") calls.push([path, body]);
-      if (path === activation + "/prepare") {
+      if (path.startsWith(activation) || path.startsWith(legal) || path === "/api/auth/logout") calls.push([path, body]);
+      if (path === activation + "/prepare" || path === activation + "/complete")
+        throw new Error("The staged app flow must not use the legacy single-step endpoints");
+      if (path === activation + "/prepare-account") {
         assert.equal(request.headers().authorization, undefined, "The invitation does not use an ambient session");
         if (body?.token === expiredToken) return reply({ code: "invalid_activation_link" }, 400);
         if (failOnce) {
@@ -65,14 +71,10 @@ async function scenario(options, exercise) {
         assert.deepEqual(body, { paymentId, token });
         return reply(options.returning
           ? { status: "sign_in_required", email, setupTicket: ticket }
-          : { status: "setup_required", email, setupTicket: ticket, documents });
+          : { status: "account_setup_required", email, setupTicket: ticket });
       }
-      if (path === activation + "/complete") {
-        assert.deepEqual(body, {
-          setupTicket: ticket, firstName: "Ana", lastName: "Prueba", emergencyName: "Sam Prueba",
-          emergencyPhone: "+573001234567", password: "Welcome123!",
-          versionIds: documents.map((doc) => doc.versionId),
-        });
+      if (path === activation + "/complete-account") {
+        assert.deepEqual(body, { setupTicket: ticket, firstName: "Ana", lastName: "Prueba", password: "Welcome123!" });
         linked = true;
         return reply({ status: "linked" });
       }
@@ -108,12 +110,27 @@ async function scenario(options, exercise) {
         assert.equal(request.headers().authorization, "Bearer " + jwt);
         return reply({ hasPaidJourney: linked });
       }
+      if (path === legal) {
+        assert.equal(request.headers().authorization, "Bearer " + jwt);
+        if (!published) return reply({ code: "ACCOUNT_LEGAL_DOCUMENT_UNAVAILABLE" }, 503);
+        const items = documents.map(({ scope, versionId, title, content }) => ({
+          scope, receiptId: receipts.has(versionId) ? "receipt-" + scope : null, acceptedAt: null,
+          document: { versionId, version: "1.0", title, content, locale: "es" },
+        }));
+        return reply({ locale: "es", enforcementEnabled: true,
+          acceptanceRequired: items.some((item) => !item.receiptId), documents: items });
+      }
+      if (path === legal + "/acceptances") {
+        assert.equal(request.headers().authorization, "Bearer " + jwt);
+        receipts.add(body.versionId);
+        return reply({ id: "receipt" });
+      }
       if (path === "/api/v1/wellness/journey/latest") return reply({ code: "no_generation" }, 404);
       return reply([]);
     });
     const page = await context.newPage();
     await page.goto(url);
-    await exercise(page, calls);
+    await exercise(page, calls, () => { published = true; });
     assert.equal(await page.evaluate(([a, b]) =>
       [location.href, JSON.stringify(localStorage), JSON.stringify(sessionStorage)].some(value => value.includes(a) || value.includes(b)),
     [token, ticket]), false, "Only the ordinary app session is persisted, not activation credentials");
@@ -128,29 +145,46 @@ const goal = (page, name = "Tu objetivo") => expect(page.getByRole("heading", { 
 
 try {
   await scenario({ launchUrl: invite(), duplicateLaunchEvent: true }, async (page, calls) => {
-    await expect.poll(() => calls.filter(([p]) => p.endsWith("/prepare")).length,
+    await expect.poll(() => calls.filter(([p]) => p.endsWith("/prepare-account")).length,
       { message: "A cold-start welcome link should prepare its setup exactly once" }).toBe(1);
     await expect(page.getByLabel("Correo de tu membresía")).toHaveValue(email);
     await expect(page.getByLabel("Correo de tu membresía")).not.toBeEditable();
     await fill(page, "Nombre", "Ana");
     await fill(page, "Apellido", "Prueba");
     await next(page);
-    await fill(page, "Nombre del contacto de emergencia", "Sam Prueba");
-    await fill(page, "Teléfono del contacto de emergencia", "+57 300 123 4567");
-    await next(page);
-    await expect(page.getByRole("button", { name: "Continuar", exact: true })).toBeDisabled();
-    for (const checkbox of await page.getByRole("checkbox").all()) {
-      await expect(checkbox).not.toBeChecked();
-      await checkbox.click();
+    await fill(page, "Nueva contraseña", "Welcome123!");
+    await fill(page, "Confirmar contraseña", "Welcome123!");
+    await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Tu membresía está activa", exact: true })).toBeVisible();
+    for (const text of ["Fixture terms", "Fixture privacy"]) {
+      await expect(page.getByText(text, { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Tu objetivo" })).toHaveCount(0);
+      await page.getByRole("checkbox").click();
+      await page.getByRole("button", { name: "Aceptar y continuar", exact: true }).click();
     }
+    await goal(page);
+    assert.equal(calls.filter(([path]) => path.endsWith("/complete-account")).length, 1);
+    assert.equal(calls.filter(([path]) => path.endsWith("/acceptances")).length, 2);
+  });
+  console.log("PASS cold start, duplicate event, name+password account, in-app legal accepts and goal");
+
+  await scenario({ launchUrl: invite(), unpublished: true }, async (page, calls, publish) => {
+    await fill(page, "Nombre", "Ana");
+    await fill(page, "Apellido", "Prueba");
     await next(page);
     await fill(page, "Nueva contraseña", "Welcome123!");
     await fill(page, "Confirmar contraseña", "Welcome123!");
     await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
-    await goal(page);
-    assert.equal(calls.filter(([path]) => path.endsWith("/complete")).length, 1);
+    await expect(page.getByRole("heading", { name: "Tu membresía está activa", exact: true })).toBeVisible();
+    await expect(page.getByText("Tu cuenta ya está vinculada a tu membresía.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Cerrar sesión", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tu objetivo" })).toHaveCount(0);
+    publish();
+    await page.getByRole("button", { name: "Reintentar", exact: true }).click();
+    await expect(page.getByText("Fixture terms", { exact: true })).toBeVisible();
+    assert.equal(calls.filter(([path]) => path.endsWith("/acceptances")).length, 0);
   });
-  console.log("PASS cold start, duplicate event, in-app account setup, legal accepts and goal");
+  console.log("PASS membership linked while legal documents are unpublished, then retry");
 
   await scenario({ returning: true }, async (page, calls) => {
     await expect.poll(() => page.evaluate(() => typeof window.__deliverPaidWelcomeLink)).toBe("function");
@@ -165,7 +199,7 @@ try {
     await fill(page, "Password", "Welcome123!");
     await page.getByRole("button", { name: "Sign in and continue", exact: true }).click();
     await goal(page, "Your goal");
-    assert.deepEqual(calls.filter(([p]) => p.endsWith("/prepare")).map(([, body]) => body.token), [expiredToken, token]);
+    assert.deepEqual(calls.filter(([p]) => p.endsWith("/prepare-account")).map(([, body]) => body.token), [expiredToken, token]);
     await page.reload();
     await goal(page);
   });
@@ -174,7 +208,7 @@ try {
   await scenario({ launchUrl: invite(), retry: true }, async (page, calls) => {
     await page.getByRole("button", { name: "Reintentar", exact: true }).click();
     await expect(page.getByLabel("Correo de tu membresía")).toHaveValue(email);
-    assert.equal(calls.filter(([path]) => path.endsWith("/prepare")).length, 2);
+    assert.equal(calls.filter(([path]) => path.endsWith("/prepare-account")).length, 2);
   });
   console.log("PASS connection failure and retry");
 

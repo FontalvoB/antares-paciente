@@ -1,4 +1,4 @@
-import { IonAccordion, IonAccordionGroup, IonButton, IonCheckbox, IonIcon, IonInput, IonItem, IonLabel, IonSpinner } from "@ionic/react";
+import { IonButton, IonIcon, IonInput, IonSpinner } from "@ionic/react";
 import { linkOutline } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -16,17 +16,16 @@ import { ApiError } from "../utils/apiClient";
 import { authenticateEmail, ensureFreshAccessToken, getAccessToken, HttpStatusError } from "../utils/authApi";
 import "../features/wellness/paid-welcome.css";
 
-type Failure = "invalid" | "network" | "documents" | "rate" | "password" | "details" | "login";
-const initialDetails = { firstName: "", lastName: "", emergencyName: "", emergencyPhone: "" };
-const isPhone = (text: string) => /^\+[1-9]\d{7,14}$/.test(text);
-const normalizePhone = (text: string) => text.trim().replace(/[\s()-]/g, "");
+type Failure = "invalid" | "network" | "rate" | "password" | "details" | "login";
+const initialDetails = { firstName: "", lastName: "" };
 const matchesEmail = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-const stepTitles = ["Tu nombre", "Contacto de emergencia", "Revisa y acepta", "Crea tu contraseña"] as const;
+// Solo nombre y contraseña: los documentos, el contacto de emergencia y el
+// cuestionario se piden dentro de la app una vez publicada la versión vigente.
+const stepTitles = ["Tu nombre", "Crea tu contraseña"] as const;
 
 function failureReason(error: unknown): Failure {
   if (error instanceof ApiError) {
     if (error.code === "invalid_activation_link" || error.status === 404) return "invalid";
-    if (error.code === "consent_unavailable") return "documents";
     if (error.code === "invalid_contact_details") return "details";
     if (error.code === "password_policy") return "password";
     if (error.status === 429) return "rate";
@@ -53,7 +52,6 @@ export function PaidWelcomePage({
   const [attempt, setAttempt] = useState(0);
   const [step, setStep] = useState(0);
   const [details, setDetails] = useState(initialDetails);
-  const [accepted, setAccepted] = useState<string[]>([]);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
@@ -96,10 +94,9 @@ export function PaidWelcomePage({
   const messages: Record<Failure, string> = {
     invalid: "No es posible continuar la activación con este enlace.",
     network: "No pudimos continuar. Revisa tu conexión e intenta de nuevo.",
-    documents: "Los documentos de esta activación no están disponibles. Intenta de nuevo.",
     rate: "Espera un momento e intenta de nuevo.",
     password: "La contraseña no cumple los requisitos.",
-    details: "Completa los nombres y verifica el teléfono de emergencia.",
+    details: "Completa tu nombre y tu apellido.",
     login: "No pudimos iniciar sesión. Revisa tu contraseña e intenta de nuevo.",
   };
   const blockingError = loadError ?? (error === "invalid" ? error : null);
@@ -112,7 +109,6 @@ export function PaidWelcomePage({
     setSetup(null);
     setLoadError(null);
     setError(null);
-    setAccepted([]);
     setAttempt((value) => value + 1);
   };
 
@@ -127,8 +123,8 @@ export function PaidWelcomePage({
       await operation(controller.signal);
     } catch (failure) {
       if (!controller.signal.aborted) {
-        if (failure instanceof ApiError && ["document_version_changed", "sign_in_required"].includes(failure.code ?? "")) {
-          if (failure.code === "document_version_changed") setStep(2);
+        if (failure instanceof ApiError && failure.code === "sign_in_required") {
+          // La cuenta ya existe: volver a preparar ofrece iniciar sesión.
           setPassword("");
           setConfirmation("");
           refresh();
@@ -145,15 +141,11 @@ export function PaidWelcomePage({
 
   async function submit(signal: AbortSignal) {
     if (!setup || mustSignOut) return;
-    if (!existing && !linked && setup.status === "setup_required") {
-      if (setup.documents.some((doc) => !accepted.includes(doc.versionId))) return;
+    if (!existing && !linked && setup.status === "account_setup_required") {
       await completePaidWelcome(setup.setupTicket, {
         firstName: details.firstName.trim(),
         lastName: details.lastName.trim(),
-        emergencyName: details.emergencyName.trim(),
-        emergencyPhone: normalizePhone(details.emergencyPhone),
         password,
-        versionIds: setup.documents.map((doc) => doc.versionId),
       }, signal);
       if (signal.aborted) return;
       setLinked(true);
@@ -173,10 +165,7 @@ export function PaidWelcomePage({
 
   const next = (event: FormEvent) => {
     event.preventDefault();
-    const valid = step === 0 ? details.firstName.trim() && details.lastName.trim()
-      : step === 1 ? details.emergencyName.trim() && isPhone(normalizePhone(details.emergencyPhone))
-      : setup?.status === "setup_required" && setup.documents.every((doc) => accepted.includes(doc.versionId));
-    if (!valid) { setError("details"); return; }
+    if (!details.firstName.trim() || !details.lastName.trim()) { setError("details"); return; }
     setError(null);
     setStep((value) => value + 1);
   };
@@ -194,7 +183,7 @@ export function PaidWelcomePage({
       <Scroll ref={scroll} className="journey-scroll" noNav>
         <PaidJourneyMasthead subtitle={t("Bienvenida")} />
         <main className={`journey-status paid-welcome${invalidLink ? " paid-welcome--invalid" : ""}`}>
-          {setup && !existing && !linked && !mustSignOut && !blockingError && <WellnessStepper current={step + 1} total={4} />}
+          {setup && !existing && !linked && !mustSignOut && !blockingError && <WellnessStepper current={step + 1} total={stepTitles.length} />}
           {invalidLink && <>
             <IonIcon className="paid-welcome-invalid-icon" icon={linkOutline} aria-hidden="true" />
             <p className="paid-welcome-eyebrow">{t("Activa tu membresía")}</p>
@@ -220,7 +209,7 @@ export function PaidWelcomePage({
           ) : existing || linked ? (
             <form className="wl-summary" aria-busy={busy} onSubmit={(event) => { event.preventDefault(); void run(submit); }}>
               <p>{sameAccount ? t("Vincula tu membresía a esta cuenta para continuar.")
-                : existing ? t("Inicia sesión para activar tu membresía.") : t("Inicia sesión para elegir tu objetivo.")}</p>
+                : existing ? t("Inicia sesión para activar tu membresía.") : t("Inicia sesión para continuar con tu membresía.")}</p>
               <IonInput className="auth-input" type="email" label={t("Correo de tu membresía")} labelPlacement="stacked"
                 autocomplete="username" readonly value={setup.email} />
               {!sameAccount && <IonInput className="auth-input" label={t("Contraseña")} labelPlacement="stacked"
@@ -231,48 +220,20 @@ export function PaidWelcomePage({
                 {busy ? t("Ingresando…") : sameAccount ? t("Vincular y continuar") : t("Iniciar sesión y continuar")}
               </IonButton>
             </form>
-          ) : setup.status === "setup_required" && step === 3 ? (
+          ) : step === 1 ? (
             <PasswordStep password={password} confirm={confirmation} onPasswordChange={setPassword}
               onConfirmChange={setConfirmation} onSubmit={() => void run(submit)} onBack={back}
               busy={busy} error={error ? messages[error] : null} requireLowercase />
-          ) : setup.status === "setup_required" ? (
+          ) : (
             <form className="wl-summary" onSubmit={next}>
-              {step === 0 && <>
-                <IonInput className="auth-input" label={t("Correo de tu membresía")} labelPlacement="stacked"
-                  type="email" readonly value={setup.email} />
-                <WelcomeInput label={t("Nombre")} value={details.firstName} autocomplete="given-name" onChange={change("firstName")} />
-                <WelcomeInput label={t("Apellido")} value={details.lastName} autocomplete="family-name" onChange={change("lastName")} />
-              </>}
-              {step === 1 && <>
-                <WelcomeInput label={t("Nombre del contacto de emergencia")} value={details.emergencyName} onChange={change("emergencyName")} />
-                <WelcomeInput label={t("Teléfono del contacto de emergencia")} value={details.emergencyPhone} type="tel"
-                  maxlength={24} onChange={change("emergencyPhone")} />
-                <p className="wl-sub">{t("Incluye el código de país, por ejemplo +57.")}</p>
-              </>}
-              {step === 2 && (
-                <div className="wl-summary">
-                  {setup.documents.map((doc) => (
-                    <div className="paid-welcome-document" key={doc.versionId}>
-                      <IonAccordionGroup>
-                        <IonAccordion>
-                          <IonItem slot="header"><IonLabel className="ion-text-wrap">{doc.title}</IonLabel></IonItem>
-                          <div slot="content" className="paid-welcome-document-copy" lang={link.language}>{doc.content}</div>
-                        </IonAccordion>
-                      </IonAccordionGroup>
-                      <IonCheckbox className="paid-welcome-accept" checked={accepted.includes(doc.versionId)}
-                        onIonChange={(event) => setAccepted((values) => event.detail.checked
-                          ? [...new Set([...values, doc.versionId])] : values.filter((id) => id !== doc.versionId))}>
-                        {t("Acepto {document}", { document: doc.title })}
-                      </IonCheckbox>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <IonInput className="auth-input" label={t("Correo de tu membresía")} labelPlacement="stacked"
+                type="email" readonly value={setup.email} />
+              <WelcomeInput label={t("Nombre")} value={details.firstName} autocomplete="given-name" onChange={change("firstName")} />
+              <WelcomeInput label={t("Apellido")} value={details.lastName} autocomplete="family-name" onChange={change("lastName")} />
               {error && <p role="alert" className="wl-note wl-note-danger">{t(messages[error])}</p>}
-              <IonButton type="submit" expand="block" disabled={step === 2 && accepted.length !== 2}>{t("Continuar")}</IonButton>
-              {step > 0 && <IonButton fill="clear" onClick={back}>{t("Volver")}</IonButton>}
+              <IonButton type="submit" expand="block">{t("Continuar")}</IonButton>
             </form>
-          ) : null}
+          )}
 
           {!invalidLink && <IonButton expand="block" fill="clear" disabled={busy} onClick={onClose}>{t("Cerrar")}</IonButton>}
         </main>
@@ -314,12 +275,12 @@ function InvalidWelcomeLink({ message, signedIn, busy, onClose }: {
   );
 }
 
-function WelcomeInput({ label, value, type = "text", maxlength = 100, autocomplete = "off", onChange }: {
-  label: string; value: string; type?: "text" | "tel"; maxlength?: number;
-  autocomplete?: "off" | "given-name" | "family-name";
+function WelcomeInput({ label, value, autocomplete, onChange }: {
+  label: string; value: string;
+  autocomplete: "given-name" | "family-name";
   onChange: (value: string) => void;
 }) {
-  return <IonInput className="auth-input" label={label} labelPlacement="stacked" type={type}
-    autocomplete={autocomplete} maxlength={maxlength} value={value} required
+  return <IonInput className="auth-input" label={label} labelPlacement="stacked" type="text"
+    autocomplete={autocomplete} maxlength={100} value={value} required
     onIonInput={(event) => onChange(event.detail.value ?? "")} />;
 }
