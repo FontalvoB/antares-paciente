@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { completePaidWelcome, preparePaidWelcome } from "../activation/paid-welcome-api";
+import { completePaidWelcome, preparePaidWelcome, sendPaidActivationOtp, verifyPaidActivationOtp } from "../activation/paid-welcome-api";
 
 vi.mock("../../../utils/apiBaseUrl", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../utils/apiBaseUrl")>()),
@@ -48,5 +48,31 @@ describe("activación de membresía por etapas", () => {
     vi.stubGlobal("fetch", reply({ code: "invalid_activation_link" }, 400));
     await expect(preparePaidWelcome({ paymentId: "p", token: "t" }, new AbortController().signal))
       .rejects.toMatchObject({ status: 400, code: "invalid_activation_link" });
+  });
+
+  it("solicita un OTP de activación por correo y conserva la aceptación genérica", async () => {
+    const fetch = reply({ expiresIn: 300 }, 202);
+    vi.stubGlobal("fetch", fetch);
+    await expect(sendPaidActivationOtp(" a@example.invalid ", "es", new AbortController().signal))
+      .resolves.toEqual({ expiresIn: 300 });
+    expect(sent(fetch)).toMatchObject({
+      url: "https://auth.example.invalid/api/auth/activation/send-otp",
+      body: { email: "a@example.invalid", language: "es" },
+    });
+  });
+
+  it("convierte la prueba de correo al mismo ticket de alta y conserva el código de error", async () => {
+    const setup = { status: "account_setup_required", email: "a@example.invalid", setupTicket: "ticket" };
+    const fetch = reply(setup);
+    vi.stubGlobal("fetch", fetch);
+    const signal = new AbortController().signal;
+    await expect(verifyPaidActivationOtp(setup.email, "123456", signal)).resolves.toEqual(setup);
+    expect(sent(fetch)).toMatchObject({
+      url: "https://auth.example.invalid/api/auth/activation/verify-otp",
+      body: { email: setup.email, otp: "123456" },
+    });
+    vi.stubGlobal("fetch", reply({ code: "activation_proof_invalid" }, 401));
+    await expect(verifyPaidActivationOtp(setup.email, "123456", signal))
+      .rejects.toMatchObject({ status: 401, code: "activation_proof_invalid" });
   });
 });

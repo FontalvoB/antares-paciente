@@ -56,6 +56,15 @@ describe("authApi — restoreSession ante refresh definitivo vs red caída", () 
     vi.unstubAllGlobals();
   });
 
+  it("restaura un JWT vigente sin rotar el refresh token al arrancar", async () => {
+    const token = fakeJwt({ exp: Math.floor(Date.now() / 1000) + 600 });
+    localStorage.setItem("copp_access_token", token);
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    await expect(restoreSession()).resolves.toMatchObject({ accessToken: token });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("401 en el refresh: limpia el token y cierra la sesión (null)", async () => {
     const expired = fakeJwt({ exp: Math.floor(Date.now() / 1000) - 60 });
     sessionStorage.setItem("copp_access_token", expired);

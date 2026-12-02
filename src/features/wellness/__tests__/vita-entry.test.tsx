@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaEntry } from "../vita";
@@ -11,6 +11,7 @@ import { localISODate, savePlanSnapshot } from "../state/wellness-home-store";
 import { sendChatMessage } from "../../../services/chat/chat-service";
 import { VITA_DOCK_KEY } from "../vita/dock";
 import { readVitaVoiceOrigin } from "../../../services/chat/vita-origin";
+import { useVitaConversation } from "../vita/useVitaConversation";
 
 // Datos personales sintéticos: ninguno debe aparecer en el payload.
 const PERSONAL = {
@@ -259,6 +260,33 @@ describe("VitaEntry — panel", () => {
     await act(async () => complete({ reply: "Hola, soy Vita.", threadId: "thread" }));
     expect(screen.getByText("Hola, soy Vita.")).toBeTruthy();
     expect(screen.queryByText("Hola, soy Vita")).toBeNull();
+  });
+
+  it("cancela el turno, descarta el borrador e ignora los fragmentos tardíos", async () => {
+    let signal: AbortSignal;
+    let emit: (token: string) => void;
+    let complete: (result: Awaited<ReturnType<typeof sendChatMessage>>) => void;
+    vi.mocked(sendChatMessage).mockImplementationOnce((_message, _thread, _language, _attachments, requestSignal, options) => {
+      signal = requestSignal!;
+      emit = options!.onToken!;
+      return new Promise((resolve) => { complete = resolve; });
+    });
+    const { result } = renderHook(() => useVitaConversation("home"));
+    let send: Promise<boolean>;
+    act(() => { send = result.current.send({ text: "Hola" }); });
+    expect(result.current.thinking).toBe(true);
+    act(() => emit("Primera parte"));
+    expect(result.current.thinking).toBe(false);
+    expect(result.current.pending).toBe(true);
+    act(result.current.cancel);
+    expect(signal!.aborted).toBe(true);
+    expect(result.current.pending).toBe(false);
+    await act(async () => {
+      emit(" texto tardío");
+      complete({ reply: "Respuesta tardía", threadId: "thread" });
+      await expect(send!).resolves.toBe(false);
+    });
+    expect(result.current.messages.map(({ text }) => text)).toEqual(["Hola"]);
   });
 
   it("adjunta una imagen y la envía como adjunto del turno", async () => {
