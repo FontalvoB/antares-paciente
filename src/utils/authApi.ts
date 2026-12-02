@@ -237,6 +237,10 @@ async function restoreSessionOnce(): Promise<LoginResult | null> {
   // Token local previo: si el refresh falla por red caída, la sesión se
   // conserva (modo offline) con este token hasta que el watcher la revalide.
   const existingToken = getAccessToken();
+  const expiry = getTokenExpiry(existingToken);
+  if (existingToken && expiry !== null && expiry > Date.now() + 30_000) {
+    return { accessToken: existingToken, tokenType: "Bearer", expiresIn: Math.floor((expiry - Date.now()) / 1000) };
+  }
   const { status, result } = await sharedRefresh();
   if (status === 401) {
     clearSessionAndNotify();

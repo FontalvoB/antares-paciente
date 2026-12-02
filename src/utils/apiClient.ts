@@ -143,6 +143,15 @@ function parseApiError(
   return new ApiError({ message, status, errorType, code });
 }
 
+async function readApiError(response: Response): Promise<ApiError> {
+  const text = await response.text();
+  let parsed: unknown = text ? { message: text } : null;
+  if (text) {
+    try { parsed = JSON.parse(text); } catch { /* El gateway también devuelve texto. */ }
+  }
+  return parseApiError(response.status, parsed);
+}
+
 // --- Main fetch wrapper ---
 
 export interface ApiFetchOptions extends Omit<RequestInit, "method" | "body"> {
@@ -230,33 +239,19 @@ export async function apiFetch<T>(
       return undefined as T;
     }
 
-    // Parse response body
-    let parsed: unknown = null;
-    const contentType = res.headers.get("content-type") ?? "";
-    if (contentType.includes("application/json")) {
-      parsed = await res.json();
-    } else {
-      const text = await res.text();
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        parsed = { message: text };
-      }
-    }
-
-    assertAccount();
     // 401 → attempt single-flight refresh + retry once
     if (res.status === 401) {
-      // El refresh usa cookie HttpOnly: sin Bearer, no tiene sentido reintentar.
+      const error = await readApiError(res);
+      assertAccount();
       if (path.includes("/api/auth/refresh")) {
-        throw parseApiError(401, parsed);
+        throw error;
       }
 
       const refreshed = await doRefresh();
       assertAccount();
       if (!refreshed) {
         // Refresh failed — session bridge will handle redirect
-        throw parseApiError(401, parsed);
+        throw error;
       }
 
       // Retry original request ONCE with new token
@@ -292,12 +287,9 @@ export async function apiFetch<T>(
 
       if (retryRes.status === 204) return undefined as T;
       if (!retryRes.ok) {
-        let retryParsed: unknown = null;
-        const retryContentType = retryRes.headers.get("content-type") ?? "";
-        if (retryContentType.includes("application/json")) {
-          retryParsed = await retryRes.json();
-        }
-        throw parseApiError(retryRes.status, retryParsed);
+        const error = await readApiError(retryRes);
+        assertAccount();
+        throw error;
       }
 
       const retryResult = (await retryRes.json()) as T;
@@ -307,9 +299,20 @@ export async function apiFetch<T>(
 
     // Non-2xx error
     if (!res.ok) {
-      throw parseApiError(res.status, parsed);
+      const error = await readApiError(res);
+      assertAccount();
+      throw error;
     }
 
+    const contentType = res.headers.get("content-type") ?? "";
+    let parsed: unknown;
+    if (contentType.includes("application/json")) {
+      parsed = await res.json();
+    } else {
+      const text = await res.text();
+      try { parsed = JSON.parse(text); } catch { parsed = { message: text }; }
+    }
+    assertAccount();
     return parsed as T;
   } catch (err) {
     clearTimeout(timeoutId);

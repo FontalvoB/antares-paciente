@@ -16,6 +16,7 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { CHAT_UNAVAILABLE_MESSAGE, sendChatMessage } from "../../../services/chat/chat-service";
 import type { PendingVitaAttachment } from "../../../services/chat/vita-attachments-service";
 import type { UserProfile } from "../../../types";
+import { ApiError } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
 import { isLegalConsentError, legalConsentMessage } from "../../../utils/legalConsents";
 import { sessionUserId } from "../../../utils/sessionIdentity";
@@ -59,6 +60,17 @@ export interface VitaSendInput {
   promptKey?: string;
 }
 
+function visibleHistory(namespace: string | null, module: VitaModuleId) {
+  return loadVitaHistory(namespace, module).filter((message) => !message.redacted);
+}
+
+/**
+ * Contrato para el panel: `send` devuelve true al completar el turno.
+ * `thinking` termina al aparecer el primer texto, `pending` abarca todo el
+ * turno y `messages` actualiza la misma burbuja con cada fragmento.
+ * `error` expone status/code/errorType y `notice` su mensaje de interfaz.
+ * `cancel` aborta el turno y retira el fragmento, `clear` borra el historial.
+ */
 export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSummary) {
   const { user } = useApp();
   const { t, lang } = useI18n();
@@ -72,13 +84,14 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
       purgeVitaHistory();
       purgedThisSession = true;
     }
-    return loadVitaHistory(namespace, module);
+    return visibleHistory(namespace, module);
   });
   const [pending, setPending] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState("");
-  const request = useRef<AbortController | null>(null);
+  const request = useRef<{ controller: AbortController; botId: string } | null>(null);
   const messagesRef = useRef(messages);
-  messagesRef.current = messages;
   const summaryRef = useRef(summary);
   summaryRef.current = summary;
   const scope = `${namespace ?? "memoria"}:${module}`;
@@ -87,22 +100,28 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
 
   // Cambio de cuenta o de módulo: se recarga su historial y se corta el turno en vuelo.
   useEffect(() => {
-    const loaded = loadVitaHistory(namespace, module);
+    const loaded = visibleHistory(namespace, module);
     messagesRef.current = loaded;
     setMessages(loaded);
     setNotice("");
+    setError(null);
+    setPending(false);
+    setThinking(false);
     return () => {
-      request.current?.abort();
+      request.current?.controller.abort();
       request.current = null;
-      setPending(false);
     };
   }, [namespace, module]);
 
-  const commit = useCallback((next: VitaLiveMessage[]) => {
+  const display = useCallback((next: VitaLiveMessage[]) => {
     messagesRef.current = next;
     setMessages(next);
+  }, []);
+
+  const commit = useCallback((next: VitaLiveMessage[]) => {
+    display(next);
     saveVitaHistory(namespace, module, next, termsRef.current);
-  }, [namespace, module]);
+  }, [display, namespace, module]);
 
   const send = useCallback(async ({ text, attachments = [], promptKey }: VitaSendInput) => {
     const value = text.trim();
@@ -111,61 +130,84 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     if (isSosUtterance(value)) requestSos("chat");
     const controller = new AbortController();
     const sourceScope = scopeRef.current;
-    request.current = controller;
+    const botMessage: VitaLiveMessage = { id: crypto.randomUUID(), role: "bot", text: "", at: new Date().toISOString() };
+    const turn = { controller, botId: botMessage.id };
+    request.current = turn;
     setPending(true);
+    setThinking(true);
     setNotice("");
+    setError(null);
     const userMessage: VitaLiveMessage = {
       id: crypto.randomUUID(), role: "user", text: value, at: new Date().toISOString(),
       ...(promptKey ? { promptKey } : {}),
       ...(attachments.length ? { attachments: attachments.length } : {}),
     };
     commit([...messagesRef.current, userMessage]);
-    const isCurrent = () => !controller.signal.aborted && scopeRef.current === sourceScope;
+    const isCurrent = () => request.current === turn && !controller.signal.aborted && scopeRef.current === sourceScope;
+    const withoutDraft = () => messagesRef.current.filter((message) => message.id !== turn.botId);
     try {
       const result = await sendChatMessage(
         value, "", lang,
         attachments.map((file) => file.attachmentId),
         controller.signal,
-        { moduleContext: buildVitaModuleContext(module, summaryRef.current), omitThreadId: true },
+        {
+          moduleContext: buildVitaModuleContext(module, summaryRef.current),
+          omitThreadId: true,
+          onToken: (token) => {
+            if (!isCurrent()) return;
+            botMessage.text += token;
+            if (!botMessage.text.trim()) return;
+            setThinking(false);
+            display([...withoutDraft(), { ...botMessage }]);
+          },
+        },
       );
       if (!isCurrent()) return false;
-      const answer = (result.answer ?? result.reply ?? "").trim();
-      if (!answer) throw new Error("EMPTY_VITA_RESPONSE");
-      commit([...messagesRef.current, {
-        id: crypto.randomUUID(), role: "bot", text: answer, at: new Date().toISOString(),
+      const answer = result?.answer?.trim() || result?.reply?.trim();
+      if (!answer) throw new ApiError({ code: "CHAT_EMPTY_RESPONSE", message: CHAT_UNAVAILABLE_MESSAGE });
+      commit([...withoutDraft(), {
+        ...botMessage, text: answer,
         actions: normalizeVitaActions(result.actions),
       }]);
       return true;
-    } catch (error) {
+    } catch (cause) {
       if (!isCurrent()) return false;
-      if (isLegalConsentError(error)) {
+      setError(cause instanceof ApiError ? cause : new ApiError({ message: CHAT_UNAVAILABLE_MESSAGE }));
+      if (isLegalConsentError(cause)) {
         // Sin autorización no hay turno: se retira el mensaje y se explica.
-        commit(messagesRef.current.filter((message) => message.id !== userMessage.id));
-        setNotice(t(legalConsentMessage(error)));
-        return false;
+        commit(withoutDraft().filter((message) => message.id !== userMessage.id));
+        setNotice(t(legalConsentMessage(cause)));
+      } else {
+        display(withoutDraft());
+        setNotice(t(CHAT_UNAVAILABLE_MESSAGE));
       }
-      commit([...messagesRef.current, {
-        id: crypto.randomUUID(), role: "bot", text: t(CHAT_UNAVAILABLE_MESSAGE),
-        at: new Date().toISOString(), failed: true,
-      }]);
       return false;
     } finally {
-      if (request.current === controller) {
+      if (request.current === turn) {
         request.current = null;
         setPending(false);
+        setThinking(false);
       }
     }
-  }, [commit, lang, module, t]);
+  }, [commit, display, lang, module, t]);
+
+  const cancel = useCallback(() => {
+    const turn = request.current;
+    if (!turn) return;
+    request.current = null;
+    turn.controller.abort();
+    display(messagesRef.current.filter((message) => message.id !== turn.botId));
+    setPending(false);
+    setThinking(false);
+  }, [display]);
 
   const clear = useCallback(() => {
-    request.current?.abort();
-    request.current = null;
-    setPending(false);
+    cancel();
     clearVitaHistory(namespace, module);
-    messagesRef.current = [];
-    setMessages([]);
+    display([]);
     setNotice("");
-  }, [namespace, module]);
+    setError(null);
+  }, [cancel, display, namespace, module]);
 
-  return { messages, pending, notice, send, clear, scope, namespace };
+  return { messages, thinking, pending, error, notice, send, cancel, clear, scope, namespace };
 }

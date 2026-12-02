@@ -219,24 +219,46 @@ describe("VitaEntry — panel", () => {
     expect(readVitaVoiceOrigin()).toEqual({ module: "diet", summary: { mealsLogged: 2, mealsTotal: 4 } });
   });
 
-  it("al reabrir, el texto libre del usuario no se restaura desde el almacenamiento", async () => {
+  it("al reabrir, omite el turno redactado sin mostrar respuestas de relleno", async () => {
     const first = render(<VitaEntry module="home" />);
     fireEvent.click(orb("home")!);
     fireEvent.change(screen.getByLabelText("Escribe un mensaje…"), { target: { value: "Me llamo Ana Torres" } });
     await act(async () => { fireEvent.click(screen.getByLabelText("Enviar")); });
     expect(screen.getByText("Me llamo Ana Torres")).toBeTruthy();
+    expect(screen.getByText("Prueba un paso pequeño hoy.")).toBeTruthy();
     first.unmount();
     render(<VitaEntry module="home" />);
     fireEvent.click(orb("home")!);
     expect(screen.queryByText("Me llamo Ana Torres")).toBeNull();
-    expect(screen.getByText("Mensaje enviado. Tu texto no se guarda en este dispositivo.")).toBeTruthy();
+    expect(screen.queryByText("Mensaje enviado. Tu texto no se guarda en este dispositivo.")).toBeNull();
     // La respuesta a un texto libre tampoco se restaura.
     expect(screen.queryByText("Prueba un paso pequeño hoy.")).toBeNull();
-    expect(screen.getByText("Respuesta no guardada en este dispositivo.")).toBeTruthy();
+    expect(screen.queryByText("Respuesta no guardada en este dispositivo.")).toBeNull();
     const raw = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!)
       .filter((key) => key.startsWith("wellness.vita."))
       .map((key) => localStorage.getItem(key)).join(" ");
-    expect(raw).not.toMatch(/Ana|Torres/);
+    expect(raw).toContain('"redacted":true');
+    expect(raw).not.toMatch(/Ana|Torres|Prueba un paso pequeño/);
+  });
+
+  it("pinta los fragmentos y consolida el texto final en una sola respuesta", async () => {
+    let emit: (token: string) => void;
+    let complete: (result: Awaited<ReturnType<typeof sendChatMessage>>) => void;
+    vi.mocked(sendChatMessage).mockImplementationOnce((_message, _thread, _language, _attachments, _signal, options) => {
+      emit = options!.onToken!;
+      return new Promise((resolve) => { complete = resolve; });
+    });
+    render(<VitaEntry module="home" />);
+    fireEvent.click(orb("home")!);
+    fireEvent.change(screen.getByLabelText("Escribe un mensaje…"), { target: { value: "Hola" } });
+    fireEvent.click(screen.getByLabelText("Enviar"));
+    act(() => emit("Hola, "));
+    expect(screen.getByText("Hola,", { exact: true })).toBeTruthy();
+    act(() => emit("soy Vita"));
+    expect(screen.getByText("Hola, soy Vita")).toBeTruthy();
+    await act(async () => complete({ reply: "Hola, soy Vita.", threadId: "thread" }));
+    expect(screen.getByText("Hola, soy Vita.")).toBeTruthy();
+    expect(screen.queryByText("Hola, soy Vita")).toBeNull();
   });
 
   it("adjunta una imagen y la envía como adjunto del turno", async () => {

@@ -144,6 +144,8 @@ html.kb-open .vita-dock {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* La orbe perla-iris es el agente: flota sola sobre un halo suave que la
+   separa del contenido sin convertirla en un botón genérico. */
 .vita-orb {
   position: relative;
   display: grid;
@@ -151,38 +153,16 @@ html.kb-open .vita-dock {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(150deg, var(--brand-green-soft) 0%, var(--teal) 55%, var(--teal-d) 100%);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--teal) 30%, transparent), var(--shadow-sm);
+  background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--aw-iris-soft) 92%, transparent) 0 52%, transparent 72%);
   transition: transform 160ms var(--ease);
+}
+.vita-orb .perla-orb {
+  --perla-box: 70px;
 }
 .vita-entry-trigger:active .vita-orb {
   transform: scale(0.94);
 }
-.vita-orb img {
-  position: relative;
-  z-index: 1;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--wh);
-}
-.vita-orb-halo {
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 2px solid var(--teal-l);
-  opacity: 0.9;
-}
-.vita-orb-halo.is-breathing {
-  animation: vitaBreathe 3.6s var(--ease) infinite;
-}
-@keyframes vitaBreathe {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50% { transform: scale(1.1); opacity: 0.25; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .vita-orb-halo.is-breathing { animation: none; }
   .vita-orb { transition: none; }
 }
 
@@ -194,8 +174,8 @@ ion-button.vita-dock-tab {
   --padding-start: 0;
   --padding-end: 0;
   --border-radius: 22px 0 0 22px;
-  --background: linear-gradient(150deg, var(--brand-green-soft), var(--teal-d));
-  --color: var(--wh);
+  --background: var(--aw-surface);
+  --color: var(--aw-iris-ink);
   --box-shadow: var(--shadow-md);
   box-shadow: var(--shadow-md);
   border-radius: 22px 0 0 22px;
@@ -208,19 +188,15 @@ ion-button.vita-dock-tab {
 .vita-dock-tab-content ion-icon {
   font-size: 14px;
 }
-.vita-dock-tab-content img {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--wh);
+.vita-dock-tab-content .perla-orb {
+  --perla-box: 30px;
 }
 
 .vita-entry-trigger:focus-visible,
 ion-button.vita-dock-tab:focus-visible,
 .vita-nudge ion-button:focus-visible,
 .vita-panel ion-button:focus-visible {
-  outline: 3px solid var(--wellness-action);
+  outline: 3px solid var(--aw-iris);
   outline-offset: 3px;
 }
 
@@ -231,8 +207,8 @@ ion-button.vita-dock-tab:focus-visible,
   width: min(232px, calc(100vw - 96px));
   border-radius: 20px;
   background: var(--wh);
-  border: 1px solid var(--teal-l);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--aw-line);
+  box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--aw-deep) 40%, transparent);
 }
 ion-button.vita-nudge-body {
   flex: 1;
@@ -245,7 +221,7 @@ ion-button.vita-nudge-body {
   --padding-top: 10px;
   --padding-bottom: 10px;
   --color: var(--tx);
-  --background-activated: var(--teal-l);
+  --background-activated: var(--aw-iris-soft);
   text-transform: none;
   letter-spacing: 0;
   white-space: normal;
@@ -262,7 +238,7 @@ ion-button.vita-nudge-body {
 .vita-nudge-text strong {
   font-family: "Space Grotesk", sans-serif;
   font-size: 14px;
-  color: var(--teal-d);
+  color: var(--aw-iris-ink);
 }
 ion-button.vita-nudge-close {
   width: 44px;
@@ -289,34 +265,30 @@ ion-modal.vita-panel-modal {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--g0);
-  color: var(--tx);
+  background: var(--aw-canvas);
+  color: var(--aw-ink);
   font-family: "Inter", system-ui, sans-serif;
 }
 .vita-panel-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 6px 14px 16px;
-  background: linear-gradient(160deg, var(--teal-d) 0%, var(--teal) 62%, var(--brand-green-soft) 100%);
-  color: var(--wh);
-  border-radius: 0 0 24px 24px;
-  box-shadow: var(--shadow-sm);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 6px 12px 12px;
+  background: color-mix(in srgb, var(--aw-surface) 88%, transparent);
+  color: var(--aw-ink);
+  border-bottom: 1px solid var(--aw-line);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 .vita-panel-avatar {
   display: grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--wh) 18%, transparent);
+  width: 48px;
+  height: 48px;
 }
-.vita-panel-avatar img {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
+.vita-panel-avatar .perla-orb {
+  --perla-box: 48px;
 }
 .vita-panel-identity {
   flex: 1;
@@ -332,8 +304,7 @@ ion-modal.vita-panel-modal {
 .vita-panel-identity p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: var(--wh);
-  opacity: 0.9;
+  color: var(--aw-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -345,30 +316,27 @@ ion-modal.vita-panel-modal {
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
-  --color: var(--wh);
+  --color: var(--aw-iris-ink);
   --border-radius: 50%;
 }
-.vita-panel ion-button.vita-panel-icon:focus-visible {
-  outline-color: var(--wh);
-}
-/* Deshabilitado por superficie (criterio global), adaptado a la cabecera teal. */
+/* Deshabilitado por superficie (criterio global), sobre la cabecera clara. */
 .vita-panel ion-button.vita-panel-icon.button-disabled,
 .vita-panel ion-button.vita-panel-icon.button-disabled::part(native) {
   --background: transparent;
   background: transparent;
-  color: color-mix(in srgb, var(--wh) 72%, transparent);
+  color: color-mix(in srgb, var(--aw-muted) 55%, transparent);
 }
 .vita-panel-note {
   display: flex;
   gap: 8px;
   align-items: flex-start;
   margin: 12px 16px 0;
-  padding: 10px 12px;
-  border-radius: 20px;
-  background: var(--teal-l);
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--aw-iris-soft);
   font-size: 12px;
   line-height: 1.45;
-  color: var(--teal-d);
+  color: var(--aw-iris-ink);
 }
 .vita-panel-note ion-icon {
   flex: none;
@@ -380,11 +348,13 @@ ion-modal.vita-panel-modal {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  /* Reserva bajo el último mensaje para el SOS global, que flota encima. */
-  padding: 14px 16px 84px;
+  /* El SOS global se oculta con el panel abierto (ver bloque final): el
+     registro solo reserva su propio aire. */
+  padding: 16px 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  overscroll-behavior: contain;
 }
 .vita-panel-empty p {
   margin: 6px 0 12px;
@@ -402,9 +372,10 @@ ion-modal.vita-panel-modal {
   height: auto;
   --border-radius: 20px;
   --border-width: 1px;
-  --border-color: var(--bd);
-  --background: var(--wh);
-  --color: var(--teal-d);
+  --border-color: var(--aw-line);
+  --background: var(--aw-surface);
+  --background-activated: var(--aw-iris-soft);
+  --color: var(--aw-iris-ink);
   --padding-top: 10px;
   --padding-bottom: 10px;
   --padding-start: 14px;
@@ -429,27 +400,35 @@ ion-modal.vita-panel-modal {
   align-self: flex-start;
   align-items: flex-start;
 }
+/* Burbujas: mismo lenguaje que el compositor de Inicio (radio 20, iris). */
 .vita-bubble {
-  padding: 10px 13px;
+  padding: 10px 14px;
   border-radius: 20px;
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  background: var(--wh);
-  border: 1px solid var(--bd);
-  box-shadow: var(--shadow-sm);
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-line);
+  box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent);
+  animation: vitaBubbleIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .vita-msg-bot .vita-bubble {
-  border-bottom-left-radius: 8px;
+  border-bottom-left-radius: 6px;
+}
+@keyframes vitaBubbleIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vita-bubble { animation: none; }
 }
 .vita-bubble p {
   margin: 0;
 }
 .vita-msg-user .vita-bubble {
-  background: linear-gradient(150deg, var(--teal) 0%, var(--teal-d) 100%);
+  background: var(--aw-action-gradient);
   border-color: transparent;
   color: var(--wh);
-  border-bottom-right-radius: 8px;
+  border-bottom-right-radius: 6px;
 }
 .vita-bubble-failed {
   background: var(--org-l);
@@ -459,12 +438,13 @@ ion-modal.vita-panel-modal {
 .vita-bubble-typing ion-spinner {
   width: 28px;
   height: 16px;
-  color: var(--teal);
+  color: var(--aw-iris);
 }
 .vita-msg-time {
-  margin-top: 3px;
+  margin: 4px 6px 0;
   font-size: 11px;
-  color: var(--mu);
+  font-variant-numeric: tabular-nums;
+  color: var(--aw-muted);
 }
 .vita-panel-draft {
   padding: 8px 16px 0;
@@ -492,10 +472,10 @@ ion-modal.vita-panel-modal {
   gap: 4px;
   margin: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
   padding: 6px;
-  border-radius: 24px;
-  background: var(--wh);
-  border: 1px solid var(--bd);
-  box-shadow: var(--shadow-md);
+  border-radius: 30px;
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-line);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--aw-iris) 10%, transparent);
 }
 .vita-panel ion-button.vita-panel-tool {
   width: 44px;
@@ -504,7 +484,7 @@ ion-modal.vita-panel-modal {
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
-  --color: var(--teal-d);
+  --color: var(--aw-iris-ink);
   --border-radius: 50%;
 }
 .vita-panel-input {
@@ -516,10 +496,10 @@ ion-modal.vita-panel-modal {
   --padding-top: 11px;
   --padding-bottom: 11px;
   --background: transparent;
-  --color: var(--tx);
-  --placeholder-color: var(--mu);
+  --color: var(--aw-ink);
+  --placeholder-color: var(--aw-muted);
   --placeholder-opacity: 1;
-  font-size: 15px;
+  font-size: 16px;
 }
 @media (max-width: 360px) {
   .vita-panel-input {
@@ -546,7 +526,7 @@ ion-modal.vita-panel-modal {
   --padding-start: 0;
   --padding-end: 0;
   --border-radius: 50%;
-  --background: linear-gradient(150deg, var(--brand-green-soft), var(--teal-d));
+  --background: var(--aw-action-gradient);
   --color: var(--wh);
 }
 .vita-panel ion-button.vita-panel-send::part(native) {
@@ -554,14 +534,14 @@ ion-modal.vita-panel-modal {
 }
 .vita-panel ion-button.vita-panel-send.button-disabled,
 .vita-panel ion-button.vita-panel-send.button-disabled::part(native) {
-  --background-hover: var(--teal-l);
-  --background-focused: var(--teal-l);
-  --background-activated: var(--teal-l);
+  --background-hover: var(--aw-iris-soft);
+  --background-focused: var(--aw-iris-soft);
+  --background-activated: var(--aw-iris-soft);
   --background-hover-opacity: 0;
   --background-focused-opacity: 0;
-  --background: var(--teal-l);
-  background: var(--teal-l);
-  color: var(--teal-d);
+  --background: var(--aw-iris-soft);
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
   border-radius: 50%;
 }
 .vita-panel ion-button.vita-panel-tool.button-disabled,
@@ -572,18 +552,13 @@ ion-modal.vita-panel-modal {
 }
 
 /* Foco visible del campo de texto: el compositor entero muestra el anillo
-   (contraste ≥3:1 del teal sobre blanco) cuando el textarea tiene foco. */
+   (contraste ≥3:1 del iris sobre blanco) cuando el textarea tiene foco. */
 .vita-panel-composer:has(.vita-panel-input.has-focus),
 .vita-panel-composer:focus-within {
-  border-color: var(--teal);
-  box-shadow: 0 0 0 2px var(--teal), var(--shadow-md);
+  border-color: var(--aw-iris);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--aw-iris) 32%, transparent);
 }
 
-/* Texto del usuario no persistido (historial restaurado). */
-.vita-msg-user .vita-msg-private {
-  font-style: italic;
-  opacity: 0.92;
-}
 
 /* Recordatorios (KAN-176) con el panel abierto: se colocan bajo la cabecera
    y la nota del panel (`--vita-overlay-top` lo mide VitaEntry al presentarse). */
