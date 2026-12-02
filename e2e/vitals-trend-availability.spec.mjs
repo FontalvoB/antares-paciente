@@ -2,10 +2,15 @@ import { expect, test } from "playwright/test";
 
 const now = new Date("2026-11-27T17:00:00Z");
 const patientId = "11111111-1111-4111-8111-111111111111";
-const token = "x." + Buffer.from(JSON.stringify({
-  sub: patientId,
-  exp: Math.floor(now.getTime() / 1000) + 86400,
-})).toString("base64url") + ".x";
+const token =
+  "x." +
+  Buffer.from(
+    JSON.stringify({
+      sub: patientId,
+      exp: Math.floor(now.getTime() / 1000) + 86400,
+    }),
+  ).toString("base64url") +
+  ".x";
 
 const labels = {
   es: {
@@ -16,7 +21,8 @@ const labels = {
     few: "No hay datos suficientes para mostrar una tendencia.",
     unavailable: "Tendencia no disponible.",
     empty: "Sin registros en este período.",
-    disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
+    disclaimer:
+      "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
     revisions: "Cambios del día",
     watch: "Reloj",
     days: (count) => `${count} días`,
@@ -30,7 +36,8 @@ const labels = {
     few: "Not enough data to show a trend.",
     unavailable: "Trend unavailable.",
     empty: "No records in this period.",
-    disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
+    disclaimer:
+      "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
     revisions: "Changes that day",
     watch: "Watch",
     days: (count) => `${count} days`,
@@ -41,63 +48,132 @@ const labels = {
 async function openHistory(page, lang, withReadings) {
   const copy = labels[lang];
   await page.clock.setFixedTime(now);
-  await page.addInitScript(({ patientId, lang, token, withReadings }) => {
-    localStorage.setItem("antares_lang", lang);
-    localStorage.setItem("copp_access_token", token);
-    const at = new Date().toISOString();
-    localStorage.setItem("copp.ai-disclosure." + patientId, JSON.stringify({
-      version: "2026-11-21-health", acceptedAt: at,
-    }));
-    localStorage.setItem(`copp.wellness-privacy.audit.v1.${at}.00000000.e2e`, JSON.stringify({
-      action: "accepted", actor: patientId, scope: "sensitive-data", version: "2026-11-25-draft.1", acceptedAt: at, at,
-    }));
-    localStorage.setItem("wellness.plan.v1", JSON.stringify({
-      name: "QA", goal: "bajar", startDate: "2026-11-01", createdAt: new Date().toISOString(),
-      totalDays: 365, kcal: 1660, proteinG: 115, carbsG: 201, fatG: 44, waterMl: 2500,
-    }));
-    if (withReadings) {
-      const readings = [
-        ["2026-08-29", 65, "manual"], // fuera del historial de 90 días
-        ["2026-09-12", 68, "manual"],
-        ["2026-11-10", 72, "apple"],
-        ["2026-11-24", 90, "manual"],
-        ["2026-11-27", 91, "watch"],
-      ].map(([date, value, source]) => [date, {
-        date, value, source, measuredAt: date + "T12:00:00Z", timezoneOffset: 300,
-        // Dos lecturas del mismo día no cuentan como dos días en el historial.
-        previous: date === "2026-11-27" ? [{
-          value: 92, source: "manual", measuredAt: date + "T10:00:00Z", timezoneOffset: 300,
-        }] : [],
-      }]);
-      localStorage.setItem("wellness.vitals.v1." + patientId, JSON.stringify({
-        heartRate: Object.fromEntries(readings),
-      }));
-    }
-  }, { patientId, lang, token, withReadings });
+  await page.addInitScript(
+    ({ patientId, lang, token, withReadings }) => {
+      localStorage.setItem("antares_lang", lang);
+      localStorage.setItem("copp_access_token", token);
+      const at = new Date().toISOString();
+      localStorage.setItem(
+        "copp.ai-disclosure." + patientId,
+        JSON.stringify({
+          version: "2026-11-21-health",
+          acceptedAt: at,
+        }),
+      );
+      localStorage.setItem(
+        `copp.wellness-privacy.audit.v1.${at}.00000000.e2e`,
+        JSON.stringify({
+          action: "accepted",
+          actor: patientId,
+          scope: "sensitive-data",
+          version: "2026-11-25-draft.1",
+          acceptedAt: at,
+          at,
+        }),
+      );
+      localStorage.setItem(
+        "wellness.plan.v1",
+        JSON.stringify({
+          name: "QA",
+          goal: "bajar",
+          startDate: "2026-11-01",
+          createdAt: new Date().toISOString(),
+          totalDays: 365,
+          kcal: 1660,
+          proteinG: 115,
+          carbsG: 201,
+          fatG: 44,
+          waterMl: 2500,
+        }),
+      );
+      if (withReadings) {
+        const readings = [
+          ["2026-08-29", 65, "manual"], // fuera del historial de 90 días
+          ["2026-09-12", 68, "manual"],
+          ["2026-11-10", 72, "apple"],
+          ["2026-11-24", 90, "manual"],
+          ["2026-11-27", 91, "watch"],
+        ].map(([date, value, source]) => [
+          date,
+          {
+            date,
+            value,
+            source,
+            measuredAt: date + "T12:00:00Z",
+            timezoneOffset: 300,
+            // Dos lecturas del mismo día no cuentan como dos días en el historial.
+            previous:
+              date === "2026-11-27"
+                ? [
+                    {
+                      value: 92,
+                      source: "manual",
+                      measuredAt: date + "T10:00:00Z",
+                      timezoneOffset: 300,
+                    },
+                  ]
+                : [],
+          },
+        ]);
+        localStorage.setItem(
+          "wellness.vitals.v1." + patientId,
+          JSON.stringify({
+            heartRate: Object.fromEntries(readings),
+          }),
+        );
+      }
+    },
+    { patientId, lang, token, withReadings },
+  );
   await page.route("**/api/**", (route) => {
     const { pathname } = new URL(route.request().url());
     const reply = (json) => route.fulfill({ json });
-    if (pathname === "/api/auth/refresh") return reply({ accessToken: token, expiresIn: 86400 });
-    if (pathname === "/api/auth/me") return reply({ id: patientId, firstName: "QA", roles: ["Patient"], permissions: [] });
-    if (pathname === "/api/v1/me/patient-profile") return reply({ patientId, firstName: "QA", documentNumber: "QA" });
-    if (pathname === "/api/v1/me/context") return reply({ patient: { id: patientId, organizationId: patientId }, clinics: [] });
-    if (pathname === "/api/v1/me/legal-consents") return reply({ locale: lang, scopes: [] });
-    if (pathname.startsWith("/api/v1/people/me/")) return route.fulfill({ status: 404 });
-    if (pathname.endsWith("/messages")) return reply({ messages: [], messageCount: 0, lastMessage: null });
+    if (pathname === "/api/auth/refresh")
+      return reply({ accessToken: token, expiresIn: 86400 });
+    if (pathname === "/api/auth/me")
+      return reply({
+        id: patientId,
+        firstName: "QA",
+        roles: ["Patient"],
+        permissions: [],
+      });
+    if (pathname === "/api/v1/me/patient-profile")
+      return reply({ patientId, firstName: "QA", documentNumber: "QA" });
+    if (pathname === "/api/v1/me/context")
+      return reply({
+        patient: { id: patientId, organizationId: patientId },
+        clinics: [],
+      });
+    if (pathname === "/api/v1/me/legal-consents")
+      return reply({ locale: lang, scopes: [] });
+    if (pathname.startsWith("/api/v1/people/me/"))
+      return route.fulfill({ status: 404 });
+    if (pathname.endsWith("/messages"))
+      return reply({ messages: [], messageCount: 0, lastMessage: null });
     return reply({});
   });
 
   await page.goto("/");
   await page.getByRole("button", { name: copy.menu, exact: true }).click();
-  await page.getByRole("button", { name: copy.profile, exact: true }).click();
+  // El menú es un popover: hay que esperar a que se pinte antes de pulsar.
+  const profileItem = page.getByRole("button", {
+    name: copy.profile,
+    exact: true,
+  });
+  await expect(profileItem).toBeVisible({ timeout: 15000 });
+  await profileItem.click();
   await page.getByText(copy.vitals, { exact: true }).click();
-  await expect(page.getByRole("heading", { name: copy.vitals, exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: copy.vitals, exact: true }),
+  ).toBeVisible();
   return page.getByRole("region", { name: copy.history, exact: true });
 }
 
 for (const [lang, copy] of Object.entries(labels)) {
   test.describe(`KAN-161 (${lang})`, () => {
-    test("conserva el historial sin clasificar tendencias no aprobadas", async ({ page }) => {
+    test("conserva el historial sin clasificar tendencias no aprobadas", async ({
+      page,
+    }) => {
       const history = await openHistory(page, lang, true);
       const rows = history.locator(".wv-days > li");
       const selectDays = (days) =>
@@ -111,7 +187,9 @@ for (const [lang, copy] of Object.entries(labels)) {
       await expect(history.getByRole("status")).toContainText(copy.disclaimer);
       await expect(history.getByRole("img")).toBeVisible();
       await expect(rows.first()).toContainText(copy.watch);
-      await expect(rows.first().getByRole("heading", { name: copy.revisions })).toBeVisible();
+      await expect(
+        rows.first().getByRole("heading", { name: copy.revisions }),
+      ).toBeVisible();
 
       await selectDays(90);
       await expect(rows).toHaveCount(4);
@@ -125,9 +203,13 @@ for (const [lang, copy] of Object.entries(labels)) {
       await expect(history.getByRole("img")).toBeVisible();
     });
 
-    test("muestra el historial vacío sin una tendencia ni una gráfica", async ({ page }) => {
+    test("muestra el historial vacío sin una tendencia ni una gráfica", async ({
+      page,
+    }) => {
       const history = await openHistory(page, lang, false);
-      await expect(history.getByText(copy.empty, { exact: true })).toBeVisible();
+      await expect(
+        history.getByText(copy.empty, { exact: true }),
+      ).toBeVisible();
       await expect(history.getByRole("status")).toHaveCount(0);
       await expect(history.getByRole("img")).toHaveCount(0);
       await expect(history.getByText(copy.classification)).toHaveCount(0);
