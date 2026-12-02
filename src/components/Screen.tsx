@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode, Ref } from 'react'
+import { useContext } from 'react'
+import { PatientFooter } from './patient-footer'
 import { BottomNav } from './BottomNav'
 import '../theme/wellness-premium.css'
 
@@ -15,6 +17,7 @@ export function Screen({
   className?: string
 }) {
   const reducedMotion = useReducedMotion()
+  const patientLayout = useContext(PatientFooter) !== undefined
   return (
     <motion.div
       className={`screen${className ? ` ${className}` : ''}`}
@@ -23,7 +26,7 @@ export function Screen({
       transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
     >
       {children}
-      {!hideNav && <BottomNav dark={darkNav} />}
+      {!hideNav && !patientLayout && <BottomNav dark={darkNav} />}
     </motion.div>
   )
 }

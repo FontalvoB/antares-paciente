@@ -78,6 +78,17 @@ function dayAgo(days: number) {
 }
 
 describe("WellnessVitals", () => {
+  it("el resumen cuenta solo registros de hoy y respeta pasos en cero", async () => {
+    await saveVital("patient", "steps", 0, "manual");
+    await saveVital("patient", "heartRate", 71, "manual", dayAgo(1));
+    render(<WellnessVitals />);
+    const summary = within(screen.getByRole("group", { name: "Mediciones de hoy" }));
+    expect(summary.getByText("0")).toBeTruthy();
+    expect(summary.queryByText("71")).toBeNull();
+    expect(screen.getByText("1/8")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ver mediciones" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Mediciones" }));
+  });
   it.each([["es", "Tus registros son informativos y no reemplazan la orientación de un profesional de la salud. Consúltalo ante cualquier duda."], ["en", "Your records are informational and do not replace a health professional's guidance. Check with one if you have any doubt."]] as const)(
     "muestra el aviso permanente en %s",
     (lang, expected) => {

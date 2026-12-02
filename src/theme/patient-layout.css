@@ -1,0 +1,147 @@
+/* El marco recorta el scroll de todas las rutas antes de la barra del sistema.
+   Los overlays de Ionic viven fuera de este marco y aplican sus propios insets. */
+:root {
+  --app-safe-top: env(safe-area-inset-top, 0px);
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --app-safe-left: env(safe-area-inset-left, 0px);
+  --app-safe-right: env(safe-area-inset-right, 0px);
+}
+.app-safe-viewport, .patient-layout, .patient-page {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.app-safe-viewport {
+  margin: var(--app-safe-top) var(--app-safe-right) 0 var(--app-safe-left);
+  overflow: hidden;
+  overflow: clip;
+}
+.patient-layout { background: var(--wm-canvas); }
+.app-shell:has(.patient-layout) { background: var(--wm-canvas); }
+.app-safe-viewport:has(.patient-layout) { margin-bottom: var(--app-safe-bottom); }
+.kb-open .app-safe-viewport:has(.patient-layout) { margin-bottom: 0; }
+.patient-page { --nav-h: 0px; overflow: hidden; overflow: clip; }
+.patient-page .screen-scroll { overscroll-behavior: contain; }
+.patient-toolbar {
+  display: flex; flex: none; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 4px max(14px, calc((100% - 680px) / 2));
+  background: var(--wm-canvas);
+}
+.wh-header .patient-toolbar { background: transparent; padding: 0 0 8px; }
+.patient-toolbar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 4px; }
+.patient-toolbar-actions ion-button {
+  margin: 0; min-width: 44px; height: 44px;
+  --padding-start: 8px; --padding-end: 8px; --border-radius: 50%;
+  --color: var(--wm-icon-ink); --background: var(--wm-icon-bg);
+  --box-shadow: none; font-size: 16px;
+}
+.patient-toolbar-actions ion-button.patient-sos {
+  --color: #813451; --background: #f5e5ed; --border-radius: 20px;
+  font-size: .75rem; letter-spacing: .045em; font-weight: 750;
+}
+.patient-footer {
+  position: relative;
+  flex: none;
+  padding: 6px 12px 8px;
+  background: var(--wm-canvas);
+}
+.patient-footer > .vita-nudge { position: absolute; z-index: 1; bottom: 100%; right: max(12px, calc((100% - 560px) / 2)); }
+.patient-footer .vita-home-composer {
+  max-width: 560px; margin: 0 auto;
+  background: linear-gradient(110deg, var(--wh-home-tint), var(--wm-surface-solid) 50%, var(--wm-track));
+  border-color: var(--wm-ring-track); box-shadow: var(--wm-shadow);
+}
+.patient-footer .vita-home-tool[hidden], .patient-footer:empty { display: none; }
+.patient-footer .vita-home-history { --background: var(--wm-pill-bg); }
+.kb-open .patient-footer { padding-block: 4px; }
+.kb-open .patient-layout:has(.patient-page :focus-within) .patient-footer { display: none; }
+
+ion-popover.patient-menu {
+  --width: min(332px, calc(100vw - var(--app-safe-left) - var(--app-safe-right) - 24px));
+  --max-height: min(700px, calc(var(--app-viewport-height, 100dvh) - var(--app-safe-top) - var(--app-safe-bottom) - 72px));
+  --background: var(--wh-home-canvas); --box-shadow: 0 14px 48px #31225338;
+  --offset-y: 4px;
+}
+.patient-menu::part(content) { border: 1px solid var(--wm-line); border-radius: 22px; }
+.patient-menu nav { padding: 16px; color: var(--wm-ink); }
+.patient-menu h2 { margin: 0 0 12px 3px; font: 700 1.15rem/1.2 var(--ion-font-family); letter-spacing: -.035em; }
+.patient-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.patient-menu nav ion-button {
+  margin: 0; min-height: 44px; min-width: 0;
+  --padding-start: 10px; --padding-end: 10px; --border-radius: 14px;
+  --color: var(--wm-ink); text-transform: none; letter-spacing: normal; font-size: .82rem;
+}
+.patient-menu nav ion-button::part(native) { justify-content: flex-start; gap: 9px; text-align: start; white-space: normal; }
+.patient-menu nav ion-icon { flex: none; color: var(--wm-violet); font-size: 18px; }
+.patient-menu-row { display: flex; align-items: center; gap: 9px; width: 100%; text-align: start; }
+.patient-menu-icon { display: grid; flex: none; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 9px; background: var(--wm-icon-bg); }
+.patient-menu-sos .patient-menu-icon { background: #f5e5ed; }
+.patient-shortcuts ion-button { --background: var(--wm-surface-solid); --border-color: var(--wm-line); --border-style: solid; --border-width: 1px; font-weight: 650; }
+.patient-menu ion-button[aria-current="page"] { --background: var(--wm-pill-bg); --color: var(--wm-violet); }
+.patient-menu-list { display: grid; margin-block: 10px 6px; padding-block: 6px; border-block: 1px solid var(--wm-line); }
+.patient-shortcuts .patient-menu-sos { grid-column: 1 / -1; --color: #813451; --background: #fbf0f4; --border-color: #eccdd9; }
+.patient-menu .patient-menu-sos ion-icon { color: #813451; }
+@media (prefers-reduced-motion: no-preference) {
+  .patient-menu nav { animation: patient-menu-reveal .16s ease-out; }
+  @keyframes patient-menu-reveal { from { opacity: .4; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+}
+
+/* El marco ya consumió el inset superior. Conservar el espaciado propio de
+   cada módulo sin repetir la altura de la isla dinámica en sus cabeceras. */
+.patient-page .wh-screen .screen-scroll.wh-scroll { padding-top: 8px; }
+.patient-page .wv-notice { padding-top: 6px; }
+.patient-page .wy-header { margin-block-start: 12px; padding-block-start: 16px; }
+.patient-page .medications-header { padding-block-start: 12px; }
+.patient-page .community-screen :is(.com-feed-header, .com-discover-header) { padding-block-start: 16px; }
+.patient-page .community-screen .com-feed-sticky-tabs { top: 0; }
+.app-safe-viewport .auth-lang { top: 12px; }
+.app-safe-viewport .auth-scroll { padding-block-start: 30px; }
+.kb-open .app-safe-viewport .auth-scroll { padding-block-start: 16px; }
+.app-safe-viewport .onb-head { margin-block-start: 10px; padding-block-start: 10px; }
+.app-safe-viewport .screen-scroll.wellness-privacy-scroll { padding-block-start: 16px; }
+.pf-heading .patient-toolbar { padding: 0; background: transparent; }
+.app-safe-viewport .pf-reference .pf-layout { padding-block-start: 12px; }
+.pf-heading .patient-toolbar .hm-wordmark { min-width: 0; }
+.pf-heading .patient-toolbar .hm-wordmark strong { overflow-wrap: anywhere; }
+.app-safe-viewport .journey-scroll { padding-block-start: 10px; }
+
+/* El historial es el único bloque que cede espacio al teclado. Los controles
+   de entrada siguen dentro de la parte visible del WKWebView. */
+ion-modal.vita-panel-modal {
+  --width: min(100%, 540px);
+  --max-width: 100%;
+  --max-height: 100%;
+}
+.vita-panel-modal .vita-panel {
+  box-sizing: border-box; min-height: 0; overflow: hidden;
+  padding-inline: var(--app-safe-left) var(--app-safe-right);
+}
+.vita-panel-modal .vita-panel-head {
+  flex: none; padding-top: calc(8px + var(--app-safe-top)); padding-bottom: 8px;
+}
+.vita-panel-modal .vita-panel-note { flex: none; margin-block-start: 8px; }
+.vita-panel-history { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.vita-panel-modal .vita-panel-log { overflow: visible; }
+.vita-panel-modal .vita-panel-draft { max-height: 25%; overflow-y: auto; }
+.vita-panel-modal .vita-panel-composer { flex: none; margin-bottom: max(8px, var(--app-safe-bottom)); }
+.vita-panel-modal .vita-panel-input { font-size: 16px; max-height: 6.5em; overflow-y: auto; }
+.kb-open .vita-panel-modal .vita-panel-composer { margin-block: 4px; }
+.kb-open .vita-panel-modal .vita-panel-input { max-height: min(6.5em, 21dvh); }
+.vita-panel-modal .vita-panel ion-button.vita-panel-send { background: transparent; border-radius: 50%; }
+body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toast {
+  --ion-safe-area-top: calc(var(--app-safe-top) + 54px);
+}
+@media (max-height: 640px) {
+  .app-safe-viewport .auth-scroll { padding-block-start: 14px; }
+}
+@media (max-height: 500px) {
+  .vita-panel-modal .vita-panel-note { font-size: .72rem; padding-block: 6px; }
+  .vita-panel-modal .vita-panel-log { min-height: 52px; }
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+  .app-stage { padding: 0; }
+  .app-stage .app-shell { width: 100%; height: 100dvh; max-height: 100%; border: 0; border-radius: 0; }
+}

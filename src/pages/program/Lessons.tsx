@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   RecentVitalsDto,
   VitalsPayload,
 } from "../../services/program/types";
 import { IonButton, IonIcon, IonInput, IonSpinner } from "@ionic/react";
 import {
-  batteryHalfOutline,
-  bluetooth,
   heart,
   footstepsOutline,
   moonOutline,
@@ -16,9 +14,7 @@ import {
   waterOutline,
 } from "ionicons/icons";
 import { VITAL_FIELDS } from "../../data/program";
-import { WatchIcon3D } from "../../components/icons3d";
-import { PageHeader } from "../../components/PageHeader";
-import { BrandWordmark } from "../../components/BrandWordmark";
+import { VitalsOverview } from "../../components/VitalsOverview";
 import type { MetricKind } from "../../devices/types";
 import { useWearable } from "../../context/WearableContext";
 import { WEARABLE_ENABLED } from "../../utils/features";
@@ -51,6 +47,7 @@ export function VitalsLesson({
   onComplete: (vitals: VitalsPayload) => void;
 }) {
   const { t, lang } = useI18n();
+  const recordsTitle = useRef<HTMLHeadingElement>(null);
   const { samples, today, syncHistory, info, phase, sessionStale, lastSyncAt } =
     useWearable();
   const [vals, setVals] = useState<Record<string, string>>({});
@@ -255,143 +252,29 @@ export function VitalsLesson({
     }
   };
 
-  /**
-   * Estado de conexión para la fila del hero (verde/ámbar/gris). No basta el
-   * flag de la app: si la sesión dejó de emitir (`sessionStale`) o la fase no
-   * es `connected`, no está realmente conectado.
-   */
-  const connState: "on" | "connecting" | "off" =
-    wearableConnected && !sessionStale && phase === "connected"
-      ? "on"
-      : phase === "scanning" || phase === "connecting" || sessionStale
-        ? "connecting"
-        : "off";
-  const connDot =
-    connState === "on"
-      ? "var(--safe)"
-      : connState === "connecting"
-        ? "var(--org)"
-        : "var(--mu)";
-  const connLabel =
-    connState === "on"
-      ? t("Conectado")
-      : connState === "connecting"
-        ? t("Conectando…")
-        : t("Sin wearable");
-
   return (
     <div className="vitals-workspace">
-      <BrandWordmark className="wearable-brand hm-wordmark" />
-      <PageHeader
-        kicker={t("Bienestar")}
-        title={t("Registrar datos de bienestar")}
-        sub={t("Registra o sincroniza tus datos de bienestar de hoy.")}
-        trailing={
-          WEARABLE_ENABLED ? (
-            <span className={`status-pill ${connState === "on" ? "on" : ""}`}>
-              <span className="dot" style={{ background: connDot }} />
-              {connLabel}
-              {connState === "on" && info.battery !== undefined && (
-                <span className="wearable-battery">
-                  <IonIcon icon={batteryHalfOutline} />
-                  {info.battery}%
-                </span>
-              )}
-            </span>
-          ) : undefined
-        }
-      />
-      {WEARABLE_ENABLED && (
-        <section
-          className={`wearable-showcase ${connState === "on" ? "is-connected" : ""} ${connState === "connecting" ? "is-busy" : ""}`}
-        >
-          <div className="wearable-art" aria-hidden="true">
-            <span className="wearable-leaf wearable-leaf-left" />
-            <span className="wearable-leaf wearable-leaf-right" />
-            <div className="wearable-orbit">
-              <WatchIcon3D size={132} />
-            </div>
-            <span className="wearable-bluetooth">
-              {connState === "connecting" ? (
-                <IonSpinner name="crescent" />
-              ) : (
-                <IonIcon icon={bluetooth} />
-              )}
-            </span>
-          </div>
-          <h2>
-            {connState === "on"
-              ? t("Tu dispositivo está conectado")
-              : connState === "connecting"
-                ? t("Conectando…")
-                : t("Conecta tu accesorio de bienestar")}
-          </h2>
-          <p>
-            {connState === "on"
-              ? t("Tus datos de bienestar en tiempo real.")
-              : t("Mantén el accesorio desbloqueado y cerca del teléfono.")}
-          </p>
-        </section>
-      )}
-      <div className="wearable-summary">
-        {["fc", "spo2", "pa", "sueno", "pasos"].map((id) => {
-          const field = VITAL_FIELDS.find((f) => f.id === id)!;
-          return (
-            <div className="wearable-summary-item" key={id}>
-              <span className="wearable-summary-icon">
-                <IonIcon icon={vitalIconFor(id)} />
-              </span>
-              <span>{t(VITAL_SHORT_LABEL[id] ?? field.label)}</span>
-              <strong>{displayVal(id) || "—"}</strong>
-              <small>{t(field.unit)}</small>
-            </div>
-          );
-        })}
-      </div>
-      {WEARABLE_ENABLED && (
-        <div className="wearable-sync">
-          <IonButton
-            expand="block"
-            className="bt bt-primary"
-            onClick={onOpenWearable}
-          >
-            <IonIcon
-              icon={connState === "on" ? pulseOutline : bluetooth}
-              slot="start"
-            />
-            {connState === "on"
-              ? t("Abrir centro de medición")
-              : t("Ir a conectar el accesorio")}
-          </IonButton>
-          {connState === "on" && !done && (
-            <IonButton
-              expand="block"
-              fill="outline"
-              disabled={syncing}
-              onClick={() => void sync()}
-            >
-              {syncing ? (
-                <IonSpinner slot="start" name="crescent" />
-              ) : (
-                <IonIcon slot="start" icon={bluetooth} />
-              )}
-              {syncing ? t("Leyendo el accesorio…") : t("Sincronizar ahora")}
-            </IonButton>
-          )}
-          {lastSyncAt !== null && (
-            <p className="vitals-sync-stamp">
-              {t("Última sincronización: {when}", {
-                when: agoLabel(lastSyncAt, t),
-              })}
-            </p>
-          )}
-        </div>
+      <VitalsOverview title={t("Registrar datos de bienestar")}
+        wearable={{
+          connected: wearableConnected && !sessionStale && phase === "connected",
+          connecting: phase === "scanning" || phase === "connecting" || sessionStale,
+          battery: info?.battery,
+          onOpen: onOpenWearable,
+        }}
+        reading={id => {
+          const field = VITAL_FIELDS.find(f => f.id === summaryFieldIds[id])!;
+          return { value: displayVal(field.id), unit: t(field.unit) };
+        }}
+        onOpenRecords={() => recordsTitle.current?.focus()}
+        onSync={done ? undefined : sync} syncing={syncing} />
+      {WEARABLE_ENABLED && lastSyncAt !== null && (
+        <p className="vitals-sync-stamp">{t("Última sincronización: {when}", { when: agoLabel(lastSyncAt, t) })}</p>
       )}
       <section className="vitals-records">
         <div className="vitals-records-heading">
           <div>
             <span className="kicker">{t("Registro de mediciones")}</span>
-            <h2>{t("Datos de ahora")}</h2>
+            <h2 ref={recordsTitle} tabIndex={-1}>{t("Datos de ahora")}</h2>
           </div>
           <span>
             {filled}/{VITAL_FIELDS.length}
@@ -481,11 +364,9 @@ const VITAL_MEASURE_KIND: Partial<Record<string, MetricKind>> = {
   spo2: "spo2",
 };
 
-/** Nombre compacto en la tarjeta; el completo queda en `title` (accesible). */
-const VITAL_SHORT_LABEL: Partial<Record<string, string>> = {
-  fc: "FC",
-  pa: "Presión",
-};
+const summaryFieldIds = {
+  heartRate: "fc", bloodPressure: "pa", oxygen: "spo2", sleep: "sueno", steps: "pasos",
+} as const;
 
 function vitalIconFor(id: string) {
   switch (id) {

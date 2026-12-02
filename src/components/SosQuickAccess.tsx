@@ -9,7 +9,7 @@ import "../features/wellness/sos/wellness-sos.css";
 /** Overlays que pueden tapar la barra inferior (Ionic y overlays propios del shell). */
 const COVERING_SELECTOR = [
   "ion-modal:not(.overlay-hidden)",
-  "ion-popover:not(.overlay-hidden)",
+  "ion-popover:not(.patient-menu):not(.overlay-hidden)",
   "ion-action-sheet:not(.overlay-hidden):not(.sos-contact-sheet)",
   "ion-alert:not(.overlay-hidden)",
   ".app-shell .overlay:not(.overlay-panic)",
@@ -22,11 +22,17 @@ const COVERING_SELECTOR = [
 function navSosHidden(): boolean {
   if (document.documentElement.classList.contains("kb-open")) return true;
   if (document.querySelector(COVERING_SELECTOR)) return true;
+  const menu = document.querySelector("ion-popover.patient-menu:not(.overlay-hidden)");
+  if (menu) {
+    const button = menu.querySelector("[data-sos-access]")?.getBoundingClientRect();
+    const panel = menu.shadowRoot?.querySelector('[part="content"]')?.getBoundingClientRect();
+    return !button || !panel || button.height === 0 || button.top < panel.top || button.bottom > panel.bottom;
+  }
   if (document.querySelector(".app-shell .bnav .ni-center")) return false;
   // El plan ofrece SOS en la cabecera y en los accesos rápidos.
   const buttons = document.querySelectorAll(".app-shell [data-sos-access]");
   return !Array.from(buttons).some(button => {
-    const viewport = button.closest(".screen-scroll")?.getBoundingClientRect();
+    const viewport = button.closest(".screen-scroll, .patient-layout")?.getBoundingClientRect();
     if (!viewport) return false;
     const rect = button.getBoundingClientRect();
     return rect.height > 0 && rect.top >= viewport.top && rect.bottom <= viewport.bottom;

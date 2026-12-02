@@ -6,13 +6,14 @@ import {
   IonSelect, IonSelectOption,
 } from "@ionic/react";
 import {
-  arrowBackOutline, checkmarkCircle, chevronForward, fitnessOutline, footstepsOutline,
-  heartOutline, moonOutline, scaleOutline, speedometerOutline, thermometerOutline, waterOutline,
+  arrowBackOutline, checkmarkCircle, chevronForward, footstepsOutline, heart,
+  moonOutline, pulseOutline, scaleOutline, thermometerOutline, waterOutline,
 } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
+import { VitalsOverview } from "../../../components/VitalsOverview";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
-import { formatDateForDisplay } from "../../../utils/dates";
+import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
 import { checkinOwner } from "../checkin/checkin-store";
 import { parseNumberInput } from "../domain/draft";
 import {
@@ -38,7 +39,7 @@ const sourceLabels: Readonly<Record<string, string>> = {
 };
 
 const metricIcons: Record<VitalMetric, string> = {
-  heartRate: heartOutline, bloodPressure: speedometerOutline, oxygen: fitnessOutline,
+  heartRate: heart, bloodPressure: pulseOutline, oxygen: waterOutline,
   steps: footstepsOutline, sleep: moonOutline, weight: scaleOutline,
   temperature: thermometerOutline, glucose: waterOutline,
 };
@@ -54,21 +55,16 @@ export function WellnessVitals() {
   const owner = checkinOwner(user);
   const server = Boolean(realMode && user?.id && vitalsApiEnabled);
   const back = vitalsReturnTo ?? "protocol";
-  const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   return (
     <Screen>
       <div className="wv-notice">
+        <IonButton fill="clear" className="wv-back" onClick={() => navigate(back)}
+          aria-label={t(back === "prof" ? "Volver al perfil" : "Volver al protocolo")}>
+          <IonIcon slot="icon-only" icon={arrowBackOutline} aria-hidden="true" />
+        </IonButton>
         <WellnessGuidance kind="vitals" />
       </div>
       <Scroll className="wp-scroll wv-scroll">
-        <header className="wp-hero wp-hero-top wv-hero">
-          <IonButton fill="clear" className="wv-back" onClick={() => navigate(back)}
-            aria-label={t(back === "prof" ? "Volver al perfil" : "Volver al protocolo")}>
-            <IonIcon slot="icon-only" icon={arrowBackOutline} aria-hidden="true" />
-          </IonButton>
-          <h1 className="wp-title" ref={title} tabIndex={-1}>{t("Signos vitales")}</h1>
-        </header>
         <VitalsContent key={owner + ":" + server} owner={owner} server={server} />
       </Scroll>
       <VitaEntry module="vitals" />
@@ -78,6 +74,9 @@ export function WellnessVitals() {
 
 function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   const { t, lang } = useI18n();
+  const title = useRef<HTMLHeadingElement>(null);
+  const recordsTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   const [ledger, setLedger] = useState<{ vitals: Vitals; error: boolean; today?: string }>(
     () => server ? { vitals: {}, error: false } : readLedger(owner),
   );
@@ -252,9 +251,12 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     }
   }
 
+  function formatNumber(id: VitalMetric, value: VitalValue) {
+    return vitalSeries(value).map(entry => number.format(toDisplayValue(id, entry, prefs))).join("/");
+  }
+
   function formatValue(id: VitalMetric, value: VitalValue) {
-    const values = vitalSeries(value).map((entry) => number.format(toDisplayValue(id, entry, prefs)));
-    return values.join("/") + " " + showUnit(displayUnit(id, prefs));
+    return formatNumber(id, value) + " " + showUnit(displayUnit(id, prefs));
   }
 
   function details(entry: VitalReading, date: string) {
@@ -269,10 +271,22 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     );
   }
 
+  const today = ledger.today ?? toLocalISODate(now);
+  const filled = VITAL_METRIC_IDS.filter(id => ledger.vitals[id]?.[today]).length;
+
   return (
     <div className="wv-content">
+      <VitalsOverview title={t("Signos vitales")} titleRef={title}
+        onOpenRecords={() => recordsTitle.current?.focus()}
+        reading={id => {
+          const entry = ledger.vitals[id]?.[today];
+          return { value: entry && formatNumber(id, entry.value), unit: showUnit(displayUnit(id, prefs)) };
+        }} />
       <section aria-labelledby="wv-metrics">
-        <h2 id="wv-metrics">{t("Mediciones")}</h2>
+        <div className="wv-section-head">
+          <div><span className="vo-kicker">{t("Registro diario")}</span><h2 id="wv-metrics" ref={recordsTitle} tabIndex={-1}>{t("Mediciones")}</h2></div>
+          <IonBadge className="wv-count">{loading || ledger.error ? "—" : filled}/{VITAL_METRIC_IDS.length}</IonBadge>
+        </div>
         {loading && <p className="wv-message" role="status">{t("Cargando…")}</p>}
         {migrationError && !ledger.error && (
           <>
@@ -294,11 +308,9 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
                 <IonButton className={id === metric ? "wv-metric is-selected" : "wv-metric"} fill="outline" aria-pressed={id === metric}
                   aria-controls="wv-detail" onClick={() => selectMetric(id)}>
                   <span className="wv-metric-content">
-                    <span className="wv-metric-icons" aria-hidden="true">
-                      <IonIcon className="wv-symbol" icon={metricIcons[id]} />
-                      <IonIcon className="wv-selection" icon={id === metric ? checkmarkCircle : chevronForward} />
-                    </span>
+                    <IonIcon className="wv-symbol" icon={metricIcons[id]} aria-hidden="true" />
                     <span className="wv-metric-label">{t(VITAL_METRICS[id].label)}</span>
+                    <IonIcon className="wv-selection" icon={id === metric ? checkmarkCircle : chevronForward} aria-hidden="true" />
                     {latest
                       ? <><strong>{formatValue(id, latest.value)}</strong>{details(latest, latest.date)}</>
                       : <span className="wv-empty">{t(ledger.error ? "No disponible" : "Sin registros")}</span>}

@@ -1,6 +1,6 @@
 /**
  * KAN-167 — Vita transversal. Chromium con sesión y respuestas sintéticas.
- * Ejecutar con Vite en 127.0.0.1:5182:
+ * Ejecutar con Vite en 127.0.0.1:5182 y VITE_WELLNESS_JOURNEY_DEMO=true:
  *   COP_E2E_APP_URL=http://127.0.0.1:5182 node e2e/wellness-vita.mjs
  * Capturas fuera del repo (COP_E2E_SHOTS, por defecto .ai/operations/2026-11-25-ola4/kan167).
  */
@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, expect } from "playwright/test";
+import { openVitaHome } from "./fixtures/vita-home.mjs";
 
 const origin = process.env.COP_E2E_APP_URL ?? "http://127.0.0.1:5182";
 const shots = process.env.COP_E2E_SHOTS
@@ -37,26 +38,11 @@ async function noOverflow(page, label) {
   assert.equal(overflow, false, `overflow horizontal en ${label}`);
 }
 
-async function orbVisible(page, module, label) {
-  const orb = page.locator(`[data-vita-module="${module}"] button.vita-entry-trigger`);
-  await expect(orb).toBeVisible();
-  // Espera a que terminen la transición de pantalla y la entrada del orbe.
-  await page.waitForTimeout(500);
-  const box = await orb.boundingBox();
-  const viewport = page.viewportSize();
-  assert.ok(box && box.x >= 0 && box.x + box.width <= viewport.width + 0.5, `orbe fuera del viewport en ${label}`);
-  // No tapa la barra inferior: su borde inferior queda por encima de la nav.
-  const nav = await page.locator("nav.bnav").boundingBox().catch(() => null);
-  if (nav && box.y + box.height > nav.y + 0.5) {
-    await page.screenshot({ path: join(shots, `kan167-FAIL-${label.replace(/\s+/g, "-")}.png`) });
-    assert.fail(`orbe solapa la barra inferior en ${label}: orbe ${JSON.stringify(box)} nav ${JSON.stringify(nav)}`);
-  }
-  const sos = page.locator("ion-button.sos-quick-access");
-  if (await sos.count()) {
-    const sosBox = await sos.boundingBox();
-    if (sosBox) assert.ok(box.y + box.height <= sosBox.y || box.y >= sosBox.y + sosBox.height, `orbe tapa el SOS en ${label}`);
-  }
-  return orb;
+async function footerChat(page, module) {
+  const composer = page.locator(`.patient-footer [data-vita-context="${module}"]`);
+  await expect(composer).toBeVisible();
+  await expect(page.locator(".patient-footer form")).toHaveCount(1);
+  return composer.locator(".vita-home-history");
 }
 
 const ALLOWED_CHAT_KEYS = new Set(["message", "supportsVita", "language", "moduleContext", "attachmentIds"]);
@@ -144,7 +130,7 @@ try {
         return route.fulfill({ status: 404, json: {} });
       });
 
-      await page.goto(origin);
+      await openVitaHome(page, origin);
       // Home (rediseño KAN-121): la entrada única de Vita es el orbe de la
       // cabecera de WellnessFrame; no hay orbe flotante ni aviso en Home.
       const homeOrb = page.locator("button.wh-orb-button");
@@ -216,7 +202,7 @@ try {
 
       // Dieta: orbe, texto + imagen simulada.
       await page.locator(".wh-task-list").getByRole("button", { name: new RegExp(c.home) }).click();
-      const dietOrb = await orbVisible(page, "diet", `diet ${tag}`);
+      const chatButton = await footerChat(page, "diet");
       // Aviso proactivo (una vez al día) en la primera pantalla con orbe.
       const nudge = page.getByText(c.nudge);
       await expect(nudge).toBeVisible();
@@ -225,7 +211,7 @@ try {
       await page.getByRole("button", { name: c.dismiss }).click();
       await expect(nudge).toHaveCount(0);
       await noOverflow(page, `diet ${tag}`);
-      await dietOrb.click();
+      await chatButton.click();
       await dialog.locator("input[data-vita-file-input]").setInputFiles({ name: "plato.png", mimeType: "image/png", buffer: PNG });
       await expect(dialog.getByText(c.image).first()).toBeVisible();
       await dialog.getByRole("textbox", { name: c.input }).fill(lang === "en" ? "Is this plate in my plan?" : "¿Este plato encaja en mi plan?");
@@ -250,9 +236,7 @@ try {
       assertCleanBody(voiceBodies.at(-1), "cuerpo de voz");
       await page.keyboard.press("Escape");
       await page.waitForTimeout(400);
-      if (await page.locator("ion-modal.vita-panel-modal.show-modal").count()) {
-        await page.keyboard.press("Escape");
-      }
+      if (!await dialog.isVisible()) await chatButton.click();
       const sendState = await dialog.locator("ion-button.vita-panel-send").evaluate((el) => ({
         disabled: el.classList.contains("button-disabled"),
         background: getComputedStyle(el.shadowRoot.querySelector(".button-native")).backgroundColor,
@@ -271,28 +255,29 @@ try {
       await expect(page.locator("ion-modal.show-modal")).toHaveCount(0);
 
       // Ejercicio pasa por el consentimiento real de datos sensibles (KAN-157).
-      await page.locator("nav.bnav").getByRole("button", { name: c.exercise }).click();
-      await orbVisible(page, "privacy", `consentimiento ${tag}`);
+      const navigate = async (label) => {
+        await page.getByRole("button", { name: lang === "en" ? "More options" : "Más opciones" }).click();
+        await page.locator(".patient-menu nav").getByRole("button", { name: label, exact: true }).click();
+      };
+      await navigate(c.exercise);
+      await footerChat(page, "privacy");
       await noOverflow(page, `consentimiento ${tag}`);
       await page.getByRole("checkbox", { name: c.consent }).click();
       await page.getByRole("button", { name: c.cont, exact: true }).click();
-      await orbVisible(page, "exercise", `exercise ${tag}`);
+      await footerChat(page, "exercise");
       await noOverflow(page, `exercise ${tag}`);
-      await page.locator("nav.bnav").getByRole("button", { name: c.profile }).click();
-      await orbVisible(page, "profile", `profile ${tag}`);
+      await navigate(c.profile);
+      await footerChat(page, "profile");
       await noOverflow(page, `profile ${tag}`);
       await page.screenshot({ path: join(shots, `kan167-profile-${tag}.png`) });
 
-      // Minimizar a pestaña y restaurar.
-      await page.locator('[data-vita-module="profile"] button.vita-entry-trigger').click();
-      await dialog.getByRole("button", { name: lang === "en" ? "Minimize Vita" : "Minimizar Vita" }).click();
-      const tab = page.getByRole("button", { name: lang === "en" ? "Show Vita" : "Mostrar a Vita" });
-      await expect(tab).toBeVisible();
-      await expect(page.locator("ion-modal.vita-panel-modal.show-modal")).toHaveCount(0);
-      await page.waitForTimeout(500);
-      await page.screenshot({ path: join(shots, `kan167-minimized-${tag}.png`) });
-      await tab.click();
-      await orbVisible(page, "profile", `profile restore ${tag}`);
+      // Se puede cerrar y volver a abrir el historial desde la misma barra.
+      const profileChat = await footerChat(page, "profile");
+      await profileChat.click();
+      await expect(dialog.locator('[data-vita-panel="profile"]')).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(profileChat).toBeFocused();
 
       // Sin pantalla de chat independiente.
       assert.equal(await page.locator(".chat-reference, .chat-list, .chat-composer").count(), 0);

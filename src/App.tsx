@@ -63,6 +63,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { CommunityPage } from "./pages/CommunityPage";
 import { MedicationsPage } from "./pages/MedicationsPage";
 import { BrandWordmark } from "./components/BrandWordmark";
+import { PatientLayout } from "./components/PatientLayout";
 
 setupIonicReact({ mode: "ios" });
 
@@ -77,6 +78,12 @@ function AuthSplash() {
       <IonSpinner name="crescent" color="primary" style={{ width: 26, height: 26 }} />
     </div>
   );
+}
+
+function AssessmentScreen() {
+  const signedIn = Boolean(sessionUserId(getAccessToken()));
+  const access = useAccountLegalAccess(signedIn);
+  return <PatientLayout guidedModule="assessments" allowVita={signedIn && access.canEnter}><TestsPage /></PatientLayout>;
 }
 
 function Router() {
@@ -119,7 +126,7 @@ function Router() {
   } else if (flow === "onboarding") {
     content = <OnboardingPage />;
   } else if (flow === "tests") {
-    content = <TestsPage />;
+    content = <AssessmentScreen />;
   } else {
     switch (screen) {
       case "wellness-plan":
@@ -188,8 +195,8 @@ function Router() {
     }
   }
 
-  const renderScreen = (generation?: PaidGeneration) => (
-    <AnimatePresence mode="wait" initial={false}>
+  const renderScreen = (generation?: PaidGeneration) => {
+    const page = (
       <motion.div
         key={flow === "app" ? `app-${screen}` : flow}
         className="router-page"
@@ -200,14 +207,14 @@ function Router() {
         }
         transition={reducedMotion ? { duration: 0 } : TRANSITION}
       >
-        {generation && screen === "home" ? (
-          <WellnessHome paidGeneration={generation} />
-        ) : (
-          content
-        )}
+        {generation && screen === "home" ? <WellnessHome paidGeneration={generation} /> : content}
       </motion.div>
-    </AnimatePresence>
-  );
+    );
+    // El marco y su barra permanecen montados al navegar entre módulos.
+    // Un overlay de la pantalla saliente no debe retrasar la entrada de la siguiente.
+    return flow === "app" ? <PatientLayout screen={screen}>{page}</PatientLayout>
+      : <AnimatePresence mode="wait" initial={false}>{page}</AnimatePresence>;
+  };
   if (paidJourney && flow === "app") {
     const accountId = sessionUserId(getAccessToken()) ?? user.id;
     return accountId ? (
@@ -272,14 +279,16 @@ function Shell() {
   return (
     <div className="app-stage">
       <div className="app-shell">
-        {!welcome.launchReady || showingWelcome && authLoading ? <AuthSplash />
-          : welcome.link ? <PaidWelcomePage key={welcome.link.id} link={welcome.link} setSubmitting={welcome.setSubmitting}
-            onClose={welcome.dismiss} onLinked={finishPaidWelcome} />
-          : legalAccess.canEnter ? (
-          <AccountLegalStatusContext.Provider value={legalAccess.status}>
-            <Router />
-          </AccountLegalStatusContext.Provider>
-        ) : <AccountLegalPrompt access={legalAccess} />}
+        <div className="app-safe-viewport">
+          {!welcome.launchReady || showingWelcome && authLoading ? <AuthSplash />
+            : welcome.link ? <PaidWelcomePage key={welcome.link.id} link={welcome.link} setSubmitting={welcome.setSubmitting}
+              onClose={welcome.dismiss} onLinked={finishPaidWelcome} />
+            : legalAccess.canEnter ? (
+              <AccountLegalStatusContext.Provider value={legalAccess.status}>
+                <Router />
+              </AccountLegalStatusContext.Provider>
+            ) : <AccountLegalPrompt access={legalAccess} />}
+        </div>
         {!showingWelcome && legalAccess.canEnter && <VoiceOverlay />}
         <ToastHost />
         {!showingWelcome && legalAccess.canEnter && <VitaWelcome />}

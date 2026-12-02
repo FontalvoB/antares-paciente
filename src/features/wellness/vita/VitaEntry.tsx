@@ -15,7 +15,9 @@
  * que devuelve el foco al disparador. La voz reutiliza el agente global
  * (`openVoice`); el texto y las imágenes, el servicio de chat existente.
  */
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { PatientFooter } from "../../../components/patient-footer";
 import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
 import {
   IonActionSheet,
@@ -32,6 +34,7 @@ import {
 import { CameraSource } from "@capacitor/camera";
 import {
   arrowUpOutline,
+  chatbubbleEllipsesOutline,
   attachOutline,
   cameraOutline,
   close,
@@ -58,7 +61,7 @@ import { buildVitaModuleContext } from "./context";
 import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMinimized } from "./dock";
 import { useVitaConversation } from "./useVitaConversation";
-import { VitaOrb } from "./VitaOrb";
+import { VitaNudge, VitaOrb } from "./VitaOrb";
 import { onVitaPanelRequest, setVitaPanelExpanded } from "./panel-store";
 import "./vita.css";
 
@@ -79,6 +82,9 @@ export interface VitaEntryProps {
 
 /** Nombre visible del módulo (clave i18n en español). */
 const MODULE_LABEL: Record<VitaModuleId, string> = {
+  assessments: "Cuestionarios de bienestar",
+  community: "Comunidad",
+  medications: "Medicamentos",
   home: "Inicio",
   protocol: "Protocolo",
   diet: "Dieta",
@@ -95,6 +101,9 @@ const MODULE_LABEL: Record<VitaModuleId, string> = {
 
 /** Sugerencias rápidas por módulo (claves i18n en español). */
 const MODULE_PROMPTS: Record<VitaModuleId, readonly string[]> = {
+  assessments: [],
+  community: [],
+  medications: [],
   home: ["¿Qué me conviene priorizar hoy?", "¿Cómo voy con mi plan esta semana?"],
   protocol: ["¿Cómo completo mi protocolo de hoy?", "¿Qué paso me queda pendiente?"],
   diet: ["¿Qué puedo comer hoy según mi plan?", "Dame ideas para mi próxima comida."],
@@ -117,7 +126,13 @@ const NUDGE_VISIBLE_MS = 8000;
 const ionButtonFocusTarget = (button: HTMLIonButtonElement) =>
   button.shadowRoot?.querySelector<HTMLElement>("[part=native]") ?? button;
 
-export function VitaEntry({ module, summary, docked = true, homeComposer = false }: VitaEntryProps) {
+export function VitaEntry(props: VitaEntryProps) {
+  const footer = useContext(PatientFooter);
+  if (footer === undefined) return <VitaPanel {...props} />;
+  return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer footer />, footer);
+}
+
+function VitaPanel({ module, summary, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
   const { openVoice } = useApp();
   const { t, lang } = useI18n();
   const conversation = useVitaConversation(module, summary);
@@ -135,7 +150,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
   const attachmentButton = useRef<HTMLIonButtonElement>(null);
   const input = useRef<HTMLIonTextareaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const listEnd = useRef<HTMLDivElement>(null);
+  const history = useRef<HTMLDivElement>(null);
   const homePanelAction = useRef<"send" | "attach" | null>(null);
   const titleId = `vita-panel-title-${module}`;
   const moduleName = t(MODULE_LABEL[module]);
@@ -146,15 +161,16 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
 
   // Aviso proactivo: como máximo una vez por día local y por cuenta. Se marca
   // al mostrarse para no insistir aunque no se descarte.
+  const allowNudge = (docked || footer && module !== "home" && module !== "plan") && !minimized && !open;
   useEffect(() => {
-    if (!docked || minimized || !shouldShowVitaNudge(namespace)) return;
+    if (!allowNudge || !shouldShowVitaNudge(namespace)) return;
     const timer = window.setTimeout(() => {
       if (!shouldShowVitaNudge(namespace)) return;
       markVitaNudgeShown(namespace);
       setNudge(true);
     }, NUDGE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [docked, namespace, minimized]);
+  }, [allowNudge, namespace]);
 
   // Con el panel abierto, los recordatorios superiores (KAN-176) se colocan
   // bajo la cabecera y la nota del panel: se mide su borde real (cambia con el
@@ -183,7 +199,8 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
   }, [nudge]);
 
   useEffect(() => {
-    if (open) listEnd.current?.scrollIntoView?.({ block: "end" });
+    const log = history.current;
+    if (open && log && conversation.messages.length) log.scrollTop = log.scrollHeight;
   }, [open, conversation.messages.length, conversation.pending]);
 
   const openPanel = () => {
@@ -199,7 +216,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
 
   // Disparador externo que abrió el panel (modo `docked={false}`): recibe el foco al cerrar.
   const opener = useRef<HTMLElement | null>(null);
-  const focusTrigger = () => requestAnimationFrame(() => (trigger.current ?? tab.current ?? opener.current)?.focus());
+  const focusTrigger = () => requestAnimationFrame(() => (trigger.current ?? tab.current ?? opener.current)?.focus({ preventScroll: true }));
 
   const openHomePanel = (action: "send" | "attach", origin: HTMLElement) => {
     opener.current = origin;
@@ -277,10 +294,12 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
 
   return (
     <>
+      {footer && nudge && !open && <VitaNudge onOpen={openPanel} onDismiss={() => setNudge(false)} />}
       {homeComposer && (
         <form
           className="vita-home-composer"
           data-vita-home-composer
+          data-vita-context={module}
           aria-label={t("Conversación con Vita")}
           tabIndex={-1}
           onSubmit={submitFromHome}
@@ -313,9 +332,15 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
             value={homeText}
             onIonInput={(event) => setHomeText(event.detail.value ?? "")}
           />
+          {footer && !homeText.trim() && <IonButton type="button" fill="clear" className="vita-home-tool vita-home-history"
+            aria-label={t("Abrir chat")} aria-haspopup="dialog"
+            onClick={event => { opener.current = ionButtonFocusTarget(event.currentTarget); openPanel(); }}>
+            <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />
+          </IonButton>}
           <IonButton
             type="submit"
             className="vita-home-tool vita-home-send"
+            hidden={footer && !homeText.trim()}
             aria-label={t("Enviar")}
             aria-haspopup="dialog"
             disabled={busy || !homeText.trim()}
@@ -407,7 +432,7 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
             >
               <IonIcon slot="icon-only" icon={trashOutline} aria-hidden="true" />
             </IonButton>
-            <IonButton
+            {docked && <IonButton
               fill="clear"
               className="vita-panel-icon"
               aria-label={t("Minimizar Vita")}
@@ -417,60 +442,61 @@ export function VitaEntry({ module, summary, docked = true, homeComposer = false
               }}
             >
               <IonIcon slot="icon-only" icon={removeOutline} aria-hidden="true" />
-            </IonButton>
+            </IonButton>}
             <IonButton fill="clear" className="vita-panel-icon" aria-label={t("Cerrar Vita")} onClick={() => setOpen(false)}>
               <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
             </IonButton>
           </header>
 
-          <p ref={note} className="vita-panel-note" role="note">
-            <IonIcon icon={informationCircle} aria-hidden="true" />
-            <span>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
-          </p>
+          <div ref={history} className="vita-panel-history">
+            <p ref={note} className="vita-panel-note" role="note">
+              <IonIcon icon={informationCircle} aria-hidden="true" />
+              <span>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
+            </p>
 
-          <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
-            {!conversation.messages.length && (
-              <div className="vita-panel-empty">
-                <p>{t("Pregúntame sobre lo que ves en esta pantalla.")}</p>
-                <div className="vita-panel-prompts">
-                  {MODULE_PROMPTS[module].map((prompt) => (
-                    <IonButton key={prompt} fill="outline" size="small" disabled={busy} onClick={() => void submit(t(prompt), prompt)}>
-                      {t(prompt)}
-                    </IonButton>
-                  ))}
-                </div>
-              </div>
-            )}
-            {conversation.messages.map((message) => {
-              const isUser = message.role === "user";
-              return (
-                <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}`}>
-                  <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}`} role={message.failed ? "status" : undefined}>
-                    {isUser && message.attachments ? (
-                      <IonChip className="vita-file-chip">
-                        <IonIcon icon={imagesOutline} aria-hidden="true" />
-                        <span>{message.attachments === 1 ? t("1 adjunto") : t("{count} adjuntos", { count: String(message.attachments) })}</span>
-                      </IonChip>
-                    ) : null}
-                    {isUser
-                      ? <p className={message.text || message.promptKey ? undefined : "vita-msg-private"}>
-                          {message.text || (message.promptKey ? t(message.promptKey) : t("Mensaje enviado. Tu texto no se guarda en este dispositivo."))}
-                        </p>
-                      : message.text
-                        ? <ChatRichText text={chatTextForDisplay(message.text)} />
-                        : <p className="vita-msg-private">{t("Respuesta no guardada en este dispositivo.")}</p>}
-                    {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
+            <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
+              {!conversation.messages.length && (
+                <div className="vita-panel-empty">
+                  <p>{t("Pregúntame sobre lo que ves en esta pantalla.")}</p>
+                  <div className="vita-panel-prompts">
+                    {MODULE_PROMPTS[module].map((prompt) => (
+                      <IonButton key={prompt} fill="outline" size="small" disabled={busy} onClick={() => void submit(t(prompt), prompt)}>
+                        {t(prompt)}
+                      </IonButton>
+                    ))}
                   </div>
-                  <span className="vita-msg-time">{time(message.at)}</span>
                 </div>
-              );
-            })}
-            {conversation.pending && (
-              <div className="vita-msg vita-msg-bot" aria-hidden="true">
-                <div className="vita-bubble vita-bubble-typing"><IonSpinner name="dots" /></div>
-              </div>
-            )}
-            <div ref={listEnd} />
+              )}
+              {conversation.messages.map((message) => {
+                const isUser = message.role === "user";
+                return (
+                  <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}`}>
+                    <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}`} role={message.failed ? "status" : undefined}>
+                      {isUser && message.attachments ? (
+                        <IonChip className="vita-file-chip">
+                          <IonIcon icon={imagesOutline} aria-hidden="true" />
+                          <span>{message.attachments === 1 ? t("1 adjunto") : t("{count} adjuntos", { count: String(message.attachments) })}</span>
+                        </IonChip>
+                      ) : null}
+                      {isUser
+                        ? <p className={message.text || message.promptKey ? undefined : "vita-msg-private"}>
+                            {message.text || (message.promptKey ? t(message.promptKey) : t("Mensaje enviado. Tu texto no se guarda en este dispositivo."))}
+                          </p>
+                        : message.text
+                          ? <ChatRichText text={chatTextForDisplay(message.text)} />
+                          : <p className="vita-msg-private">{t("Respuesta no guardada en este dispositivo.")}</p>}
+                      {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
+                    </div>
+                    <span className="vita-msg-time">{time(message.at)}</span>
+                  </div>
+                );
+              })}
+              {conversation.pending && (
+                <div className="vita-msg vita-msg-bot" aria-hidden="true">
+                  <div className="vita-bubble vita-bubble-typing"><IonSpinner name="dots" /></div>
+                </div>
+              )}
+            </div>
           </div>
 
           {(conversation.notice || draft.error || draft.files.length > 0 || draft.phase) && (

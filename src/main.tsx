@@ -13,6 +13,7 @@ import "./theme/medical-sources.css";
 import { applyTabletLayoutClass } from "./utils/viewport";
 import App from "./App.tsx";
 import "./theme/wellness-modules.css";
+import "./theme/patient-layout.css";
 
 applyTabletLayoutClass();
 

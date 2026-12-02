@@ -1,0 +1,123 @@
+.app-shell .screen > .screen-scroll.wv-scroll,
+.app-shell .lesson-vitals .wearable-scroll {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--wm-violet) 16%, transparent) .8px, transparent 1px) 0 0 / 21px 21px,
+    radial-gradient(ellipse at 0 12%, var(--wm-pill-bg), transparent 46%),
+    var(--wm-backdrop), var(--wm-canvas);
+}
+
+.vitals-overview, .lesson-vitals .vitals-workspace {
+  color: var(--wm-ink);
+  font-family: Inter, sans-serif;
+}
+.vo-head { padding: 14px 8px 0; }
+.vo-kicker, .lesson-vitals .vitals-records-heading .kicker {
+  color: var(--wm-violet);
+  font-size: .625rem;
+  font-weight: 750;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.vo-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vo-title-row h1 {
+  margin: 3px 0;
+  color: var(--wm-ink);
+  font: 720 clamp(1.65rem, 6.8vw, 2rem)/1.08 Inter, sans-serif;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.vo-head p, .vitals-overview .wearable-showcase p {
+  margin: 6px 0 0;
+  max-width: none;
+  color: var(--wm-muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.vo-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  border: 3px solid var(--wm-stage-line);
+  border-radius: 999px;
+  --background: var(--wm-surface-solid);
+  --color: var(--wm-ink);
+  box-shadow: var(--wm-shadow);
+  font-size: .64rem;
+}
+.vo-status::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--wm-stage-ink);
+}
+.vo-status[data-state="on"]::before { background: var(--safe); }
+.vo-status[data-state="busy"]::before { background: var(--org); }
+.vo-status span { display: inline-flex; align-items: center; gap: 2px; }
+.vitals-overview .wearable-showcase { padding: 10px 4px 18px; overflow: clip; }
+.vitals-overview .wearable-orbit svg { max-width: 100%; }
+.vitals-overview .wearable-art { height: clamp(156px, 47vw, 192px); }
+.vitals-overview .wearable-orbit {
+  --mod-body: var(--wm-violet);
+  width: clamp(142px, 44vw, 174px);
+  height: auto;
+  aspect-ratio: 1;
+  border-color: var(--wm-ring-track);
+  background: radial-gradient(ellipse at 45% 38%, var(--wm-surface-solid) 40%, var(--wm-stage-line));
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--wm-ring-track) 35%, transparent), 0 12px 24px -8px var(--wm-ring-track);
+}
+.vitals-overview .is-connected .wearable-orbit { border-color: var(--wm-ring) var(--wm-track) var(--wm-ring-track); }
+.vitals-overview .wearable-leaf { background: linear-gradient(145deg, var(--wm-ring-track), var(--wm-ring)); }
+.vitals-overview .wearable-leaf::after { background: var(--wm-progress); }
+.vitals-overview .wearable-bluetooth { right: calc(50% - 96px); background: var(--wm-cta); }
+.vitals-overview .wearable-showcase h2 {
+  margin: 12px 0 0;
+  color: var(--wm-ink);
+  font: 735 1rem/1.25 Inter, sans-serif;
+}
+.vitals-overview .wearable-summary {
+  margin: 0 0 14px; padding: clamp(6px, 2.4vw, 10px);
+  gap: clamp(3px, 1.1vw, 6px);
+  background: var(--wm-surface);
+  box-shadow: var(--wm-shadow);
+}
+.vitals-overview .wearable-summary-item {
+  justify-content: space-between;
+  min-height: 96px;
+  padding-block: 7px;
+  border-color: var(--wm-stage-line);
+  background: linear-gradient(var(--wm-surface-solid), var(--wh-home-tint));
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--wm-ring-track) 55%, transparent);
+  color: var(--wm-ink);
+  font-size: .65rem;
+}
+.vitals-overview .wearable-summary-icon, .vitals-workspace .wearable-summary-icon,
+.wv-metric .wv-symbol {
+  color: var(--wm-violet);
+  background: linear-gradient(130deg, var(--wh-home-tint), var(--wm-pill-bg));
+}
+.vitals-overview .wearable-summary-item strong { font-variant-numeric: tabular-nums; font-size: .84rem; }
+.vitals-overview .wearable-summary-item small { color: var(--wm-muted); font-size: .62rem; }
+@media (max-width: 359px) {
+  .vitals-overview .wearable-summary { grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; }
+  .vitals-overview .wearable-summary-item strong { font-size: .72rem; }
+}
+.vitals-overview .wearable-sync { margin: 0 4px; }
+.vitals-overview ion-button.vo-primary,
+.lesson-vitals .vitals-workspace ion-button.bt-primary {
+  margin: 0;
+  min-height: 48px;
+  --border-radius: 999px;
+  --background: var(--wm-cta);
+  --color: var(--wm-cta-ink);
+  --box-shadow: 0 4px 12px color-mix(in srgb, var(--wm-accent) 22%, transparent);
+  font: 700 .925rem Inter, sans-serif;
+  letter-spacing: normal; text-transform: none;
+}
+.lesson-vitals .vitals-overview { margin-inline: 16px; }
+.lesson-vitals .vitals-record {
+  background: linear-gradient(130deg, var(--wm-surface-solid), var(--wh-home-tint));
+  border-color: var(--wm-line);
+  box-shadow: var(--wm-shadow);
+}
+.lesson-vitals .vitals-record-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.lesson-vitals .vitals-records-heading { color: var(--wm-ink); }

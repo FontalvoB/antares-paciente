@@ -29,13 +29,13 @@ import {
   shieldCheckmarkOutline,
   notificationsOutline,
   menuOutline,
-  globeOutline,
   locationOutline,
   openOutline,
   sparklesOutline,
 } from "ionicons/icons";
 import { NotificationsModal } from "../components/notifications/NotificationsModal";
 import { BrandWordmark } from "../components/BrandWordmark";
+import { PatientMenu } from "../components/PatientMenu";
 import { BRAND_NAME } from "../utils/brand";
 import vitaPortrait from "../assets/vita-coach.png";
 import { AvatarPage } from "./AvatarPage";
@@ -357,39 +357,14 @@ export function ProfilePage() {
           <div className="pf-layout">
             <div className="pf-overview">
               <header className="pf-heading">
-                <div className="pf-topbar">
-                  <BrandWordmark className="hm-wordmark" />
-                  <div className="pf-header-actions">
-                    <IonButton
-                      fill="clear"
-                      aria-label={t("Notificaciones")}
-                      onClick={() => setNotificationsOpen(true)}
-                    >
-                      <IonIcon icon={notificationsOutline} />
-                    </IonButton>
-                    <IonButton
-                      fill="clear"
-                      onClick={toggleLang}
-                      aria-label={t("Idioma")}
-                    >
-                      <IonIcon icon={globeOutline} />
-                      <span>{lang === "es" ? "ES" : "EN"}</span>
-                    </IonButton>
-                    <IonButton
-                      fill="clear"
-                      aria-label={t("Ir a ajustes de cuenta")}
-                      onClick={() => {
-                        accountRef.current?.scrollIntoView({
-                          behavior: reduce ? "instant" : "smooth",
-                          block: "start",
-                        });
-                        accountRef.current?.focus({ preventScroll: true });
-                      }}
-                    >
-                      <IonIcon icon={menuOutline} />
-                    </IonButton>
-                  </div>
-                </div>
+                <PatientMenu onNotifications={() => setNotificationsOpen(true)} leading={<BrandWordmark className="hm-wordmark" />}
+                  extraActions={<IonButton fill="clear" aria-label={t("Ir a ajustes de cuenta")}
+                    onClick={() => {
+                      accountRef.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" });
+                      accountRef.current?.focus({ preventScroll: true });
+                    }}>
+                    <IonIcon slot="icon-only" icon={menuOutline} />
+                  </IonButton>} />
                 <h1>{t("Perfil")}</h1>
                 <p>{t("Tu progreso, nuestra prioridad")}</p>
               </header>

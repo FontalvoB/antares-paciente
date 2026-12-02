@@ -172,7 +172,10 @@ async function runJourney(browser, url, width) {
     await step(8, "Revisa tus elecciones");
 
     await button("Generar mi plan").click();
-    const tab = (name) => page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name, exact: true });
+    const goTo = async (name) => {
+      await button("Más opciones").click();
+      await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name, exact: true }).click();
+    };
     await heading("Protocolo de hoy");
     await expect(page.getByText("Estamos preparando tu plan")).toBeVisible();
     generation = failed;
@@ -186,12 +189,12 @@ async function runJourney(browser, url, width) {
     await button("Cerrar").click();
     await page.locator(".wh-task").filter({hasText:"Nutrición"}).click();
     await heading("Dieta de hoy");
-    await tab("Ejercicio").click();
+    await goTo("Ejercicio");
     // La sesión de prueba aún no ha aceptado el consentimiento del módulo.
     await page.getByRole("checkbox", { name: "Acepto el uso de mis datos sensibles para mi plan de bienestar." }).click();
     await button("Continuar").click();
     await heading("Antes de empezar");
-    await tab("Inicio").click();
+    await goTo("Inicio");
     await heading("Protocolo de hoy");
 
     await page.reload();

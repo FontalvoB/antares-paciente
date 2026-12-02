@@ -337,6 +337,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             </IonButton>
           </div>
         </Scroll>
+        <VitaEntry module="exercise" summary={{ sessionActive: false }} />
       </Screen>
     );
   }
@@ -399,6 +400,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             </IonButton>
           </div>
         </Scroll>
+        <VitaEntry module="exercise" summary={{ sessionActive: true }} />
       </Screen>
     );
   }

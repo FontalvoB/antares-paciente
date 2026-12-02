@@ -146,6 +146,38 @@ async function formContrast(form) {
   });
 }
 
+test("la zona segura reserva sitio para Vita y el teclado en un teléfono pequeño", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await setUp(page, baseURL, scenarios[0]);
+  await page.addStyleTag({ content: ":root { --app-safe-top: 44px; --app-safe-bottom: 20px; }" });
+  const footer = page.locator(".patient-footer form");
+  await expect(footer).toBeVisible();
+  const safe = await page.locator(".app-safe-viewport").boundingBox();
+  expect(safe.y).toBeGreaterThanOrEqual(44);
+  await expect.poll(async () => {
+    const box = await footer.boundingBox();
+    return box ? box.y + box.height : Infinity;
+  }).toBeLessThanOrEqual(548);
+  await page.getByRole("button", { name: "Más opciones" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Perfil", exact: true }).click();
+  await expect(footer).toHaveAttribute("data-vita-context", "profile");
+  await footer.getByRole("button", { name: "Abrir chat" }).click();
+  const panel = page.locator('[data-vita-panel="profile"]');
+  const input = panel.getByRole("textbox");
+  await input.fill("Hola Vita");
+  // WKWebView conserva el alto del documento y reduce el viewport visual con el teclado.
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport, "height", { configurable: true, value: 268 });
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  });
+  await expect(page.locator("html")).toHaveClass(/kb-open/);
+  await expect.poll(async () => {
+    const send = await panel.getByRole("button", { name: "Enviar", exact: true }).boundingBox();
+    return send ? send.y + send.height : Infinity;
+  }).toBeLessThanOrEqual(269);
+  await expect(panel.locator(".vita-panel-history")).toBeVisible();
+});
+
 for (const scenario of scenarios) {
   const { lang, locale, timeZoneId, midnight } = scenario;
   const t = copy(lang);
@@ -272,6 +304,7 @@ for (const scenario of scenarios) {
       await button("Cerrar el día").click();
       await expect(form).toBeVisible();
       await expect(page.locator(".wc-scroll time")).toHaveAttribute("datetime", "2026-11-30");
+      await button("Más opciones").click();
       await by("navigation", "Navegación principal").getByRole("button", { name: t("Perfil"), exact: true }).click();
       const plan = by("region", "Mi plan");
       await plan.getByText(t("Signos vitales"), { exact: true }).click();
@@ -346,6 +379,7 @@ for (const scenario of scenarios) {
       await advance();
       await expect(heading("Año 365")).toBeFocused();
       await cancelSOS(page, ui);
+      await button("Más opciones").click();
       await by("navigation", "Navegación principal").getByRole("button", { name: t("Perfil"), exact: true }).click();
       await plan.getByText(t("Cambiar objetivo"), { exact: true }).click();
       await expect(heading("Antes de cambiar tu objetivo")).toBeVisible();

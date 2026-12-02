@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
 import { getGenerationState, requestGeneration, setNextFailure } from "../generation/generation-store";
@@ -55,7 +55,16 @@ vi.mock("../../../components/LanguageToggle", () => ({
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) => isOpen ? <div role="dialog">{children}</div> : null,
-  IonPopover: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) => isOpen ? <div role="dialog">{children}</div> : null,
+  IonPopover: function Popover({ isOpen, onDidDismiss, children }: {
+    isOpen: boolean; onDidDismiss?: () => void; children: ReactNode;
+  }) {
+    const wasOpen = useRef(false);
+    useEffect(() => {
+      if (wasOpen.current && !isOpen) onDidDismiss?.();
+      wasOpen.current = isOpen;
+    }, [isOpen, onDidDismiss]);
+    return isOpen ? <div role="dialog">{children}</div> : null;
+  },
 }));
 const openInbox = () => fireEvent.click(document.querySelector('ion-button[aria-label="Bandeja"]')!);
 

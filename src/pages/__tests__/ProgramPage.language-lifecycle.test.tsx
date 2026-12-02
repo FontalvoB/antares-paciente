@@ -33,6 +33,7 @@ vi.mock('framer-motion', () => ({ useReducedMotion:()=>true, AnimatePresence: ({
 vi.mock('@ionic/react', () => {
   const Wrap = ({ children, className }: { children?: ReactNode; className?: string }) => <div className={className}>{children}</div>
   return {
+    IonBadge: Wrap,
     IonButton: ({ children, onClick, disabled, className, 'aria-label': label, 'aria-pressed': pressed }: { children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string; 'aria-label'?: string; 'aria-pressed'?: boolean }) => <button className={className} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={pressed}>{children}</button>,
     IonInput: ({ label, value, disabled, onIonInput }: { label: string; value: string; disabled?: boolean; onIonInput: (event: { detail: { value: string } }) => void }) => <label>{label}<input value={value ?? ''} disabled={disabled} onChange={event => onIonInput({ detail: { value: event.target.value } })} /></label>,
     IonTextarea: ({ label, value, className, onIonInput }: { label: string; value: string; className?: string; onIonInput: (event: { detail: { value: string } }) => void }) => <label>{label}<textarea className={className} value={value} onChange={event => onIonInput({ detail: { value: event.target.value } })} /></label>,

@@ -1,7 +1,7 @@
 /* Identidad de las pantallas que acompañan al plan. Los estados clínicos,
    alertas y acciones destructivas mantienen sus propios colores semánticos. */
 .app-shell .screen:is(.pf-reference, .wn-screen, .wy-screen, .auth, .journey-page, .ht-page),
-.app-shell .screen > .screen-scroll:is(.wc-scroll, .wellness-privacy-scroll, .pf-scroll, .wx-scroll, .wv-scroll, .wl-diet-scroll, .wp-protocol-scroll),
+.app-shell .screen > .screen-scroll:is(.wc-scroll, .wellness-privacy-scroll, .pf-scroll, .wx-scroll, .wl-diet-scroll, .wp-protocol-scroll),
 .app-shell .onb-page .onb-body {
   background: var(--wm-backdrop), var(--wm-canvas);
 }

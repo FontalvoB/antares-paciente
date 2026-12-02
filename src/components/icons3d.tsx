@@ -511,7 +511,7 @@ export function MicIcon3D({ size = 48 }: IconProps) {
   </QuickSculpture>;
 }
 
-export function WatchIcon3D({ size = 48 }: IconProps) {
+export function WatchIcon3D({ size = 48, face = "bluetooth" }: IconProps & { face?: "bluetooth" | "time" }) {
   return <QuickSculpture size={size} tone="var(--mod-body)">
     <g transform="rotate(-10 48 48)">
       <rect x="34" y="5" width="29" height="85" rx="10" fill="var(--sculpture-edge)"/>
@@ -519,7 +519,7 @@ export function WatchIcon3D({ size = 48 }: IconProps) {
       <rect x="23" y="23" width="54" height="54" rx="17" fill="var(--sculpture-edge)"/>
       <rect x="19" y="19" width="54" height="54" rx="17" fill="var(--sculpture-face)"/>
       <rect x="25" y="25" width="42" height="42" rx="12" fill="var(--brand-navy)"/>
-      <path d="M46 32 V60 L55 51 L37 39 M46 32 L55 41 L37 53" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d={face === "time" ? "M46 32 V46 L55 51" : "M46 32 V60 L55 51 L37 39 M46 32 L55 41 L37 53"} stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M31 29 H47" stroke="white" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round"/>
     </g>
   </QuickSculpture>;

@@ -28,6 +28,31 @@ export interface VitaOrbProps {
   onDismissNudge: () => void;
 }
 
+export function VitaNudge({ onOpen, onDismiss }: { onOpen: () => void; onDismiss: () => void }) {
+  const { t } = useI18n();
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className="vita-nudge"
+      role="status"
+      initial={reduced ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduced ? 0 : .3, ease: EASE }}
+    >
+      <IonButton fill="clear" className="vita-nudge-body" onClick={onOpen}>
+        <span className="vita-nudge-text">
+          <strong>Vita</strong>
+          <span>{t("Estoy aquí si quieres repasar tu día conmigo.")}</span>
+        </span>
+      </IonButton>
+      <IonButton fill="clear" className="vita-nudge-close" aria-label={t("Descartar aviso de Vita")} onClick={onDismiss}>
+        <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
+      </IonButton>
+    </motion.div>
+  );
+}
+
 export function VitaOrb({
   module, label, open, minimized, nudge, triggerRef, tabRef, onOpen, onRestore, onDismissNudge,
 }: VitaOrbProps) {
@@ -65,24 +90,7 @@ export function VitaOrb({
           >
             <AnimatePresence>
               {nudge && (
-                <motion.div
-                  className="vita-nudge"
-                  role="status"
-                  initial={reduced ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration, ease: EASE }}
-                >
-                  <IonButton fill="clear" className="vita-nudge-body" onClick={onOpen}>
-                    <span className="vita-nudge-text">
-                      <strong>Vita</strong>
-                      <span>{t("Estoy aquí si quieres repasar tu día conmigo.")}</span>
-                    </span>
-                  </IonButton>
-                  <IonButton fill="clear" className="vita-nudge-close" aria-label={t("Descartar aviso de Vita")} onClick={onDismissNudge}>
-                    <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-                  </IonButton>
-                </motion.div>
+                <VitaNudge onOpen={onOpen} onDismiss={onDismissNudge} />
               )}
             </AnimatePresence>
             {/* Excepción Ionic-first justificada: `ion-button` copia los aria-* al

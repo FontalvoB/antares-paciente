@@ -1,6 +1,6 @@
 /**
  * Inicio de bienestar: navegación y entrada de Vita con sesión y red simuladas.
- * En otra terminal: npm run dev -- --host 127.0.0.1 --port 5182
+ * En otra terminal, con VITE_WELLNESS_JOURNEY_DEMO=true: npm run dev -- --host 127.0.0.1 --port 5182
  * Ejecutar: node --test e2e/wellness-home-vita.mjs
  * Capturas opcionales: COP_E2E_SHOTS=/tmp/wellness-home-vita-qa
  */
@@ -9,6 +9,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium, expect } from "playwright/test";
+import { openVitaHome } from "./fixtures/vita-home.mjs";
 
 const origin = process.env.COP_E2E_APP_URL ?? "http://127.0.0.1:5182";
 const channel = process.env.COP_E2E_BROWSER_CHANNEL ?? process.env.COP_E2E_CHANNEL;
@@ -18,7 +19,7 @@ const token = "x." + Buffer.from(JSON.stringify({
   sub: accountId, exp: Math.floor(Date.now() / 1000) + 86400,
 })).toString("base64url") + ".x";
 const answer = "Empieza con un paso pequeño hoy.";
-const names = ["Nutrición", "Rutina de ejercicios", "Sueño", "Medicamentos"];
+const names = ["Nutrición", "Rutina de ejercicios", "Sueño"];
 
 let browser;
 before(async () => {
@@ -93,7 +94,7 @@ async function openHome(t, { width = 390, reducedMotion = "no-preference", lang 
     return route.fulfill({ status: 404, json: {} });
   });
 
-  await page.goto(origin);
+  await openVitaHome(page, origin);
   // No confundir un fallo de sesión con la ausencia de la función nueva.
   await expect(page.getByRole("heading", { name: /^(¡Hola|Hi|Hello)/ })).toBeVisible();
   return { page, chat, voice };
@@ -111,7 +112,7 @@ async function noHorizontalOverflow(page) {
   }), false, "ninguna pantalla debe desplazar horizontalmente");
 }
 
-test("las cuatro tarjetas cargan sus imágenes y se mantienen accesibles en móvil y escritorio", { concurrency: true }, async (t) => {
+test("las tarjetas cargan sus imágenes y se mantienen accesibles en móvil y escritorio", { concurrency: true }, async (t) => {
   await Promise.all([
     { width: 320, reducedMotion: "reduce" },
     { width: 390 },
@@ -120,7 +121,7 @@ test("las cuatro tarjetas cargan sus imágenes y se mantienen accesibles en móv
     const { page } = await openHome(sub, view);
     const quick = quickActions(page, view.lang);
     await expect(quick).toBeVisible({ timeout: 3000 });
-    const labels = view.lang === "en" ? ["Nutrition", "Exercise routine", "Sleep", "Medications"] : names;
+    const labels = view.lang === "en" ? ["Nutrition", "Exercise routine", "Sleep"] : names;
     const bounds = [];
     for (const name of labels) {
       const card = quick.getByRole("button", { name, exact: true });
@@ -164,7 +165,7 @@ test("las cuatro tarjetas cargan sus imágenes y se mantienen accesibles en móv
         try {
           return {
             top: toast.shadowRoot.querySelector(".toast-wrapper").getBoundingClientRect().top,
-            toolbarBottom: document.querySelector(".wh-toolbar").getBoundingClientRect().bottom,
+            toolbarBottom: document.querySelector(".patient-toolbar").getBoundingClientRect().bottom,
           };
         } finally {
           await toast.dismiss();
@@ -181,29 +182,33 @@ test("cada acceso abre el módulo previsto y la medicina conserva su disponibili
   const quick = quickActions(page);
   const open = (name) => quick.getByRole("button", { name, exact: true }).click({ timeout: 3000 });
 
+  const returnHome = async () => {
+    await page.getByRole("button", { name: "Más opciones", exact: true }).click();
+    await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Inicio", exact: true }).click();
+    await expect(quick).toBeVisible();
+  };
+
   await open("Nutrición");
   await expect(page.getByRole("heading", { name: "Dieta de hoy" })).toBeVisible();
-  await page.locator("nav.bnav").getByRole("button", { name: "Inicio", exact: true }).click();
+  await returnHome();
 
   await open("Rutina de ejercicios");
   const consent = page.getByRole("checkbox", { name: "Acepto el uso de mis datos sensibles para mi plan de bienestar." });
   await expect(consent).toBeVisible();
   await consent.click();
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
-  await expect(page.locator('[data-vita-module="exercise"]')).toBeVisible();
-  await page.locator("nav.bnav").getByRole("button", { name: "Inicio", exact: true }).click();
+  await expect(page.locator('[data-vita-context="exercise"]')).toBeVisible();
+  await returnHome();
 
   await open("Sueño");
   await expect(page.getByRole("heading", { name: "Cerrar el día" })).toBeVisible();
   await expect(page.getByLabel("Horas de sueño")).toBeVisible();
-  await page.locator("nav.bnav").getByRole("button", { name: "Inicio", exact: true }).click();
+  await returnHome();
 
-  await open("Medicamentos");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  const preview = page.locator("ion-modal").filter({ has: page.getByRole("heading", { name: "Medicamentos" }) });
-  await expect(preview.getByText("Próximamente", { exact: true })).toBeVisible();
-  await preview.getByRole("button", { name: "Volver", exact: true }).click();
-  await expect(preview).toBeHidden();
+  await page.getByRole("button", { name: "Más opciones" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Control de medicamentos" }).click();
+  await expect(page.locator('[data-vita-context="medications"]')).toBeVisible();
+  await returnHome();
 
   await open("Ver todos");
   await expect(page.getByRole("heading", { name: "Tu Plan de Bienestar" })).toBeVisible();
@@ -218,7 +223,7 @@ test("el compositor de Inicio envía texto a Vita y abre su flujo de micrófono"
   const microphone = composer.getByRole("button", { name: "Hablar con Vita", exact: true });
   const panel = page.locator('[data-vita-panel="home"]');
 
-  await expect(send).toBeDisabled();
+  await expect(send).toBeHidden();
   await expect(microphone).toBeVisible();
   await expect(input).toBeVisible();
   await noHorizontalOverflow(page);

@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useRef, useState, type ReactNode } from "react";
 import { IonButton, IonSpinner } from "@ionic/react";
 import { Screen, Scroll } from "../components/Screen";
+import { PatientLayout } from "../components/PatientLayout";
 import { useApp } from "../context/AppContext";
 import { PaidJourneyMasthead } from "../features/wellness/components/PaidJourneyMasthead";
 import { ObjectiveWizard } from "../features/wellness/components/objective";
@@ -90,7 +91,7 @@ export function WellnessJourneyPage({ userId, children }: {
 
   if (job === null && !generation.isError) {
     return (
-      <Screen className="journey-page journey-setup" hideNav>
+      <PatientLayout guidedModule="goal"><Screen className="journey-page journey-setup" hideNav>
         <Scroll className="journey-scroll" noNav>
           <PaidJourneyMasthead subtitle={t("Flujo de prueba")} />
           <div className="onb-stack">
@@ -108,7 +109,7 @@ export function WellnessJourneyPage({ userId, children }: {
             )}
           </div>
         </Scroll>
-      </Screen>
+      </Screen></PatientLayout>
     );
   }
 
