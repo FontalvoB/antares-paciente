@@ -40,6 +40,12 @@ function status(accepted: boolean, versionId = "current-terms") {
   };
 }
 
+function privacyOf(base: ReturnType<typeof status>) {
+  return { ...base.documents[0], scope: "account-privacy", document: {
+    ...base.documents[0].document, versionId: "current-privacy", title: "Privacidad publicada", content: "Texto privado",
+  } };
+}
+
 function Application({ active, membership = false }: { active: boolean; membership?: boolean }) {
   const access = useAccountLegalAccess(active, membership);
   return access.canEnter ? <p>Inicio de prueba</p> : <AccountLegalPrompt access={access} />;
@@ -92,13 +98,10 @@ describe("documentos legales de cuenta", () => {
   it("comprueba la sesión al restaurar y vuelve a pedir la versión si cambia mientras se lee", async () => {
     const changed = Object.assign(new Error("Version changed"), { code: "ACCOUNT_LEGAL_VERSION_CHANGED" });
     const next = status(false, "new-terms");
-    const privacy = { ...next.documents[0], scope: "account-privacy", document: {
-      ...next.documents[0].document, versionId: "current-privacy", title: "Privacidad publicada", content: "Texto privado",
-    } };
     state.apiFetch.mockResolvedValueOnce(status(false)).mockRejectedValueOnce(changed)
-      .mockResolvedValueOnce({ ...next, documents: [...next.documents, privacy] })
-      .mockResolvedValueOnce({ id: "terms-receipt" }).mockResolvedValueOnce({ ...next, documents: [privacy] })
-      .mockResolvedValueOnce({ id: "privacy-receipt" }).mockResolvedValueOnce(status(true));
+      .mockResolvedValueOnce({ ...next, documents: [...next.documents, privacyOf(next)] })
+      .mockResolvedValueOnce({ id: "terms-receipt" }).mockResolvedValueOnce({ id: "privacy-receipt" })
+      .mockResolvedValueOnce(status(true));
     const queryClient = new QueryClient();
     const app = (active: boolean) => <QueryClientProvider client={queryClient}><Application active={active} /></QueryClientProvider>;
     const view = render(app(false));
@@ -107,21 +110,42 @@ describe("documentos legales de cuenta", () => {
     expect(await screen.findByText("Texto exacto")).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Documentos de la cuenta" }));
 
-    const accept = () => {
-      fireEvent.click(screen.getByRole("checkbox"));
-      fireEvent.click(screen.getByRole("button", { name: "Aceptar y continuar" }));
-    };
-    accept();
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Aceptar y continuar" }));
     await waitFor(() => expect(state.apiFetch).toHaveBeenCalledTimes(3));
-    await waitFor(() => expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false));
-    accept();
+    // AWA-110: la versión nueva y la política llegan juntas, en una sola pantalla y sin marcar.
     expect(await screen.findByText("Texto privado")).toBeTruthy();
-    accept();
+    const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes.map(box => box.checked)).toEqual([false, false]);
+    fireEvent.click(boxes[0]);
+    expect((screen.getByRole("button", { name: "Aceptar y continuar" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(boxes[1]);
+    fireEvent.click(screen.getByRole("button", { name: "Aceptar y continuar" }));
     expect(await screen.findByText("Inicio de prueba")).toBeTruthy();
     expect(state.apiFetch).toHaveBeenNthCalledWith(4, expect.stringContaining("/acceptances"),
       expect.objectContaining({ body: expect.objectContaining({ versionId: "new-terms" }) }));
-    expect(state.apiFetch).toHaveBeenNthCalledWith(6, expect.stringContaining("/acceptances"),
+    expect(state.apiFetch).toHaveBeenNthCalledWith(5, expect.stringContaining("/acceptances"),
       expect.objectContaining({ body: expect.objectContaining({ versionId: "current-privacy" }) }));
+  });
+
+  it("acepta Términos y Privacidad en una pantalla con un recibo por documento y no repite el ya guardado", async () => {
+    const both = status(false);
+    state.apiFetch.mockResolvedValueOnce({ ...both, documents: [...both.documents, privacyOf(both)] })
+      .mockResolvedValueOnce({ id: "terms-receipt" }).mockRejectedValueOnce(new Error("Sin conexión"))
+      .mockResolvedValueOnce({ id: "privacy-receipt" }).mockResolvedValueOnce(status(true));
+    render(<QueryClientProvider client={new QueryClient()}><Application active /></QueryClientProvider>);
+    expect(await screen.findByText("Texto exacto")).toBeTruthy();
+    expect(screen.getByText("Texto privado")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Términos publicados" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Privacidad publicada" })).toBeTruthy();
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    fireEvent.click(screen.getByRole("button", { name: "Aceptar y continuar" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Aceptar y continuar" }));
+    expect(await screen.findByText("Inicio de prueba")).toBeTruthy();
+    const acceptances = state.apiFetch.mock.calls.filter(([url]) => String(url).endsWith("/acceptances"))
+      .map(([, options]) => (options as { body: { versionId: string } }).body.versionId);
+    expect(acceptances).toEqual(["current-terms", "current-privacy", "current-privacy"]);
   });
 });
 

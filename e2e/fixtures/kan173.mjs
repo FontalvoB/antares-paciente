@@ -30,7 +30,11 @@ export async function installFixture(context, baseURL, lang, { activation = fals
     receiptId: null, acceptedAt: null,
   }));
   const logs = [];
-  const writes = { steps: [], closures: [], activation: [], journey: [], sos: [] };
+  const writes = { steps: [], closures: [], activation: [], journey: [], sos: [], contacts: [] };
+  // AWA-110: el alta crea el perfil de paciente sin contacto de emergencia.
+  let patient = activation
+    ? { ...profile, emergencyName: "", emergencyRelationship: "", emergencyPhone: "", emergencyEmail: "" }
+    : profile;
 
   const rewards = (receipt) => ({
     today: { localDate, steps, bonus: 0, closed },
@@ -125,7 +129,14 @@ export async function installFixture(context, baseURL, lang, { activation = fals
         return reply(journey);
       }
       if (path === "/api/auth/me") return reply({ ...profile, id, roles: ["Patient"], permissions: [] });
-      if (path === "/api/v1/me/patient-profile") return reply(profile);
+      if (path === "/api/v1/me/patient-profile") {
+        if (request.method() === "PUT") {
+          const body = request.postDataJSON();
+          writes.contacts.push(body);
+          patient = { ...patient, ...body };
+        }
+        return reply(patient);
+      }
       if (path === "/api/v1/me/context") return reply({ patient: { id, organizationId: id }, clinics: [] });
       if (path === "/api/v1/me/legal-consents") return reply({ locale: lang, scopes: [] });
       if (path === "/api/v1/appointments/mine") return reply({ items: [], total: 0 });

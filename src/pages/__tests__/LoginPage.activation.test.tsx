@@ -5,7 +5,7 @@ import { I18nProvider } from "../../i18n/I18nContext";
 import { LoginPage } from "../LoginPage";
 
 const api = vi.hoisted(() => ({
-  loginUser: vi.fn(), lookupId: vi.fn(), sendRecoveryCode: vi.fn(), recoverPassword: vi.fn(),
+  loginUser: vi.fn(), authenticateEmail: vi.fn(), persistAccessToken: vi.fn(), lookupId: vi.fn(), sendRecoveryCode: vi.fn(), recoverPassword: vi.fn(),
   requestPasswordReset: vi.fn(), HttpStatusError: class extends Error { status = 0; },
 }));
 const app = vi.hoisted(() => ({ finishLogin: vi.fn(), showToast: vi.fn() }));
@@ -95,18 +95,34 @@ describe("paid account activation with a purchase code", () => {
     fillDetails({ code: "abcd1234" });
     expect(valueOf("Activation code")).toBe("ABCD-1234");
     fetchMock.mockResolvedValueOnce(reply({ status: "linked" }, 200));
+    api.authenticateEmail.mockResolvedValueOnce({ accessToken: "new-session" });
     create();
 
-    await screen.findByRole("heading", { name: "Your account is ready" });
+    // AWA-110: la cuenta nueva entra con la contraseña que acaba de crear, por la
+    // misma ruta que el acceso normal (documentos y cuestionario siguen después).
+    await vi.waitFor(() => expect(app.finishLogin).toHaveBeenCalledWith({ email: "buyer@example.invalid" }, "app"));
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(requestAt(1)).toEqual({
       url: base + "/complete-manual",
       body: { email: "buyer@example.invalid", code: "ABCD-1234", firstName: "Ana", lastName: "Prueba", password: "Welcome123!" },
     });
+    expect(api.authenticateEmail).toHaveBeenCalledWith("buyer@example.invalid", "Welcome123!", true, expect.any(AbortSignal));
+    expect(api.persistAccessToken).toHaveBeenCalledWith("new-session");
+    expect(api.persistAccessToken.mock.invocationCallOrder[0]).toBeLessThan(app.finishLogin.mock.invocationCallOrder[0]);
+    expect(screen.queryByRole("heading", { name: "Your account is ready" })).toBeNull();
+  });
+
+  it("if the automatic sign-in fails, the created account goes to the ordinary sign-in", async () => {
+    await reachDetails();
+    fillDetails();
+    fetchMock.mockResolvedValueOnce(reply({ status: "linked" }, 200));
+    api.authenticateEmail.mockRejectedValueOnce(new Error("offline"));
+    create();
+
+    await screen.findByRole("heading", { name: "Your account is ready" });
     expect(screen.getByRole("status").textContent).toBe("Sign in with buyer@example.invalid and the password you just created.");
-    // El alta no abre sesión ni salta el onboarding: se entra por el acceso normal.
     expect(app.finishLogin).not.toHaveBeenCalled();
-    expect(api.loginUser).not.toHaveBeenCalled();
+    expect(api.persistAccessToken).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(valueOf("Email")).toBe("buyer@example.invalid");

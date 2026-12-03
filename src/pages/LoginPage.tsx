@@ -292,6 +292,9 @@ export function LoginPage() {
                   setEmail(activationEmail);
                   setMode("email-recovery");
                 }}
+                onSignedIn={(activationEmail) =>
+                  finishLogin({ email: activationEmail }, "app")
+                }
               />
             </motion.div>
           ) : (

@@ -5739,5 +5739,11 @@
   "{count} más tarde": "{count} later today",
   "Programadas: {count}": "Scheduled: {count}",
   "y {count} más tarde": "and {count} later today",
-  "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.": "Email recovery isn't available right now. Please try again later."
+  "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.": "Email recovery isn't available right now. Please try again later.",
+  "Tú y tu objetivo": "You and your goal",
+  "Tu meta y tus medidas para ajustar el plan a tu punto de partida.": "Your goal and measurements, so we can fit the plan to your starting point.",
+  "Hábitos y seguridad": "Habits and safety",
+  "Tu actividad, tus preferencias y unas preguntas de seguridad antes de empezar.": "Your activity, your preferences and a few safety questions before you start.",
+  "No pudimos cargar tus contactos de emergencia. Intenta de nuevo.": "We couldn't load your emergency contacts. Please try again.",
+  "No pudimos guardar tus contactos de emergencia. Revisa los datos e intenta de nuevo.": "We couldn't save your emergency contacts. Check the details and try again."
 }

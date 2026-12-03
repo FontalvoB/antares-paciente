@@ -64,6 +64,29 @@ export async function updateMyPatientProfile(
   });
 }
 
+/**
+ * Solo contactos de emergencia. Los campos omitidos (aseguradora, fecha de
+ * nacimiento, teléfono…) no cambian: no se envía `clearInsurer`. Un respaldo
+ * vacío borra el respaldo guardado, igual que en Perfil.
+ */
+export async function updateMyEmergencyContacts(
+  primary: PatientEmergencyContact,
+  secondary: PatientEmergencyContact,
+  signal?: AbortSignal,
+): Promise<PatientSelfProfileDto> {
+  return apiFetch<PatientSelfProfileDto>("/api/v1/me/patient-profile", {
+    method: "PUT",
+    body: {
+      emergencyName: primary.name,
+      emergencyRelationship: primary.relationship,
+      emergencyPhone: primary.phone,
+      emergencyEmail: primary.email,
+      secondaryEmergencyContact: secondary,
+    },
+    signal,
+  });
+}
+
 /** Catálogo de aseguradoras administrado por el ERP (GET /api/v1/insurers). */
 export interface InsurerOption {
   id: string;

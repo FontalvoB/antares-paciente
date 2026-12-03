@@ -5739,5 +5739,11 @@
   "{count} más tarde": "{count} más tarde",
   "Programadas: {count}": "Programadas: {count}",
   "y {count} más tarde": "y {count} más tarde",
-  "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.": "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde."
+  "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.": "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.",
+  "Tú y tu objetivo": "Tú y tu objetivo",
+  "Tu meta y tus medidas para ajustar el plan a tu punto de partida.": "Tu meta y tus medidas para ajustar el plan a tu punto de partida.",
+  "Hábitos y seguridad": "Hábitos y seguridad",
+  "Tu actividad, tus preferencias y unas preguntas de seguridad antes de empezar.": "Tu actividad, tus preferencias y unas preguntas de seguridad antes de empezar.",
+  "No pudimos cargar tus contactos de emergencia. Intenta de nuevo.": "No pudimos cargar tus contactos de emergencia. Intenta de nuevo.",
+  "No pudimos guardar tus contactos de emergencia. Revisa los datos e intenta de nuevo.": "No pudimos guardar tus contactos de emergencia. Revisa los datos e intenta de nuevo."
 }

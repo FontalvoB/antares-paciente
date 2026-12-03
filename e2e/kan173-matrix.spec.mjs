@@ -47,8 +47,9 @@ async function setUp(page, baseURL, scenario, activation = false) {
   return fixture;
 }
 
-async function activate(page, ui, { checkTerms = false } = {}) {
+async function activate(page, ui, lang, { checkTerms = false } = {}) {
   const { button, by, heading } = ui;
+  const t = copy(lang);
   await expect(button("Abrir SOS de emergencia")).toHaveCount(0);
   await button("Activa tu cuenta").click();
   await expect(by("form", "Activa tu cuenta")).toBeVisible({ timeout: 15_000 });
@@ -70,21 +71,18 @@ async function activate(page, ui, { checkTerms = false } = {}) {
     await expect(input).toHaveValue(value);
   }
   await button("Crear cuenta").click();
-  await expect(heading("Tu cuenta está lista")).toBeVisible();
-  await button("Iniciar sesión").click();
-  await page.locator("input[type=password]").fill("Segura123!");
-  await button("Ingresar").click();
-  for (const title of ["QA Terms", "QA Privacy"]) {
-    await expect(
-      page.getByRole("heading", { name: title, exact: true }),
-    ).toBeVisible();
+  // AWA-110: la cuenta nueva entra sola y ve los dos documentos en una pantalla.
+  const documents = ["QA Terms", "QA Privacy"].map((title) => page.getByRole("region", { name: title, exact: true }));
+  for (const document of documents) await expect(document).toBeVisible();
+  for (const document of documents) {
     if (checkTerms) {
       await expect(button("Aceptar y continuar")).toBeDisabled();
       await expect(heading("Tu objetivo")).toHaveCount(0);
     }
-    await by("checkbox", "He leído y acepto el documento mostrado.").click();
-    await button("Aceptar y continuar").click();
+    await document.getByRole("checkbox", { name: t("He leído y acepto el documento mostrado."), exact: true }).click();
   }
+  await button("Aceptar y continuar").click();
+  await expect(heading("Tú y tu objetivo")).toBeVisible();
   await expect(heading("Tu objetivo")).toBeVisible();
 }
 
@@ -93,8 +91,9 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
   // El aviso transitorio de Vita puede superponerse al pie del cuestionario.
   const advance = () => button("Continuar").press("Enter");
   const t = copy(lang);
+  const section = (title) => page.getByRole("region", { name: t(title), exact: true });
+  // Pantalla 1 de 3: objetivo, datos y contactos de emergencia.
   await button("Bajar de peso").click();
-  await advance();
   await expect(heading("Tus datos")).toBeVisible();
   await button("Femenino").click();
   const field = (name) =>
@@ -108,6 +107,7 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
   for (const [name, value] of Object.entries(values))
     await field(name).fill(String(value));
 
+  const contacts = section("Contactos de emergencia");
   if (checkGates) {
     await advance();
     await expect(
@@ -116,21 +116,21 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
     await expect(field("age")).toBeFocused();
     await field("age").fill("34");
     await field("weightKg").fill(lang === "en" ? "105" : "48");
-    await expect(
-      text(
-        "Con tu IMC actual no se recomienda un objetivo de bajar o definir. Elige subir masa muscular o consulta a un profesional.",
-      ),
-    ).toBeVisible();
+    await expect(text("Con tu IMC actual no se recomienda un objetivo de bajar o definir. Elige subir masa muscular o consulta a un profesional.")).toBeVisible();
+    await advance();
+    await expect(contacts.getByRole("alert")).toHaveText(t("El contacto principal requiere nombre y teléfono."));
+    await expect(heading("Tú y tu objetivo")).toBeVisible();
   }
+  await expect(contacts.getByText(t("Obligatorio"), { exact: true })).toBeVisible();
+  await contacts.locator('ion-input[id$="-name"] input').first().fill("Luis QA");
+  await contacts.locator('ion-input[id$="-cel"] input').first().fill("3001234567");
   await advance();
+
+  // Pantalla 2 de 3: actividad, preferencias, PAR-Q, NQS y aviso de bienestar.
+  await expect(heading("Hábitos y seguridad")).toBeVisible();
   await expect(heading("Actividad y ritmo")).toBeVisible();
-  await page
-    .locator(".wl-option")
-    .filter({ hasText: t("Ligero") })
-    .click();
-  await advance();
   await expect(heading("Preferencias de alimentación")).toBeVisible();
-  await advance();
+  await page.locator(".wl-option").filter({ hasText: t("Ligero") }).click();
   const screenings = [
     [
       "Seguridad del ejercicio",
@@ -143,9 +143,9 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
       "Marcaste una respuesta de seguridad de la nutrición. Consulta primero a un profesional y confírmalo para continuar.",
     ],
   ];
-  for (const [title, count, hold] of screenings) {
-    await expect(heading(title)).toBeVisible();
-    const questions = page.locator(".wl-question");
+  for (const [title, count] of screenings) {
+    const questions = section(title).locator(".wl-question");
+    await expect(questions).toHaveCount(count);
     for (let index = 0; index < count; index++) {
       await questions
         .nth(index)
@@ -155,16 +155,14 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
         })
         .click();
     }
-    if (checkGates) {
+  }
+  if (checkGates) {
+    for (const [title, , hold] of screenings) {
       await advance();
       await expect(text(hold)).toBeVisible();
-      await expect(heading(title)).toBeVisible();
-      await questions
-        .first()
-        .getByRole("button", { name: t("No"), exact: true })
-        .click();
+      await expect(heading("Hábitos y seguridad")).toBeVisible();
+      await section(title).locator(".wl-question").first().getByRole("button", { name: t("No"), exact: true }).click();
     }
-    await advance();
   }
   await expect(heading("Términos y aviso de bienestar")).toBeVisible();
   const terms = page.locator('ion-checkbox[data-wl-field="terms"]');
@@ -289,7 +287,7 @@ for (const scenario of scenarios) {
       const openPlan = async () => {
         await expect(heading("Tu Plan de Bienestar")).toBeVisible();
       };
-      await activate(page, ui);
+      await activate(page, ui, lang);
       await objective(page, ui, lang);
       await button("Generar mi plan").press("Enter");
       await openPlan();
@@ -506,22 +504,16 @@ for (const scenario of scenarios) {
         "/api/auth/paid-activation/demo/app/complete-manual",
         "/api/auth/login",
       ]);
-      expect(fixture.writes.journey).toEqual([
-        expect.objectContaining({
-          name: "Ana",
-          email: "qa@example.invalid",
-          goal: "bajar",
-          sex: "F",
-          age: 34,
-          activity: 2,
-          parq: Array(7).fill(0),
-          nqs: Array(6).fill(0),
-          terms: {
-            version: expect.any(String),
-            acceptedAt: new Date(Date.parse(midnight) - 60_000).toISOString(),
-          },
-        }),
-      ]);
+      // Solo contactos: el PUT parcial no toca aseguradora ni otros datos del perfil.
+      expect(fixture.writes.contacts).toEqual([{
+        emergencyName: "Luis QA", emergencyRelationship: "", emergencyPhone: "+573001234567", emergencyEmail: "",
+        secondaryEmergencyContact: { name: "", relationship: "", phone: "", email: "" },
+      }]);
+      expect(fixture.writes.journey).toEqual([expect.objectContaining({
+        name: "Ana", email: "qa@example.invalid", goal: "bajar", sex: "F", age: 34, activity: 2,
+        parq: Array(7).fill(0), nqs: Array(6).fill(0),
+        terms: { version: expect.any(String), acceptedAt: new Date(Date.parse(midnight) - 60_000).toISOString() },
+      })]);
       expect(fixture.writes.sos).toEqual([]);
     });
 
@@ -532,7 +524,7 @@ for (const scenario of scenarios) {
       test.setTimeout(75_000);
       await setUp(page, baseURL, scenario, true);
       const ui = controls(page, t);
-      await activate(page, ui, { checkTerms: true });
+      await activate(page, ui, lang, { checkTerms: true });
       await objective(page, ui, lang, { checkGates: true });
       await expect(ui.button("Generar mi plan")).toBeDisabled();
     });

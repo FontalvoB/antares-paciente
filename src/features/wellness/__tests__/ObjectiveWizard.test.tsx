@@ -264,3 +264,80 @@ describe("ObjectiveWizard (KAN-136)", () => {
     );
   });
 });
+
+describe("ObjectiveWizard · membresía (AWA-110)", () => {
+  const headings = (level: number) =>
+    screen.getAllByRole("heading", { level }).map((node) => node.textContent);
+
+  it("agrupa los 8 pasos en dos pantallas de datos y una de revisión", () => {
+    const onGenerate = vi.fn();
+    render(
+      <ObjectiveWizard draft={complete} onChange={vi.fn()} gate={null} generating={false}
+        onGenerate={onGenerate} presentation="paid"
+        extraSection={{ title: "Contactos de emergencia", content: <p>Formulario</p>, error: null }} />,
+    );
+    expect(headings(1)).toEqual(["You and your goal"]);
+    expect(headings(2)).toEqual(["Your goal", "Your data", "Emergency contacts"]);
+    expect(screen.getByText("Formulario")).toBeTruthy();
+    expect(screen.getByText("Step 1 of 3")).toBeTruthy();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuemax")).toBe("3");
+    expect(screen.queryByRole("button", { name: "Go back" })).toBeNull();
+
+    next();
+    expect(headings(1)).toEqual(["Habits and safety"]);
+    expect(headings(2)).toEqual([
+      "Activity and pace", "Food preferences", "Exercise safety", "Nutrition safety", "Terms and wellness notice",
+    ]);
+    expect(screen.getAllByRole("group").length).toBeGreaterThanOrEqual(13);
+    expect(screen.queryByText("Formulario")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Go back" }));
+    expect(headings(1)).toEqual(["You and your goal"]);
+    next();
+    next();
+    expect(headings(1)).toEqual(["Review your choices"]);
+    expect(screen.getByText("Step 3 of 3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Generate my plan" }));
+    expect(onGenerate).toHaveBeenCalledTimes(1);
+  });
+
+  it("no avanza con la sección de contactos incompleta y muestra su error", () => {
+    render(
+      <ObjectiveWizard draft={complete} onChange={vi.fn()} gate={null} generating={false}
+        onGenerate={vi.fn()} presentation="paid"
+        extraSection={{
+          title: "Contactos de emergencia",
+          content: <p>Formulario</p>,
+          error: "El contacto principal requiere nombre y teléfono.",
+        }} />,
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    next();
+    expect(screen.getByRole("alert").textContent).toBe("Your primary contact needs a name and phone number.");
+    expect(headings(1)).toEqual(["You and your goal"]);
+  });
+
+  it("valida cada paso de la pantalla en orden antes que los contactos", () => {
+    render(
+      <ObjectiveWizard draft={{ ...complete, goal: null }} onChange={vi.fn()} gate={null} generating={false}
+        onGenerate={vi.fn()} presentation="paid"
+        extraSection={{ title: "Contactos de emergencia", content: null, error: "El contacto principal requiere nombre y teléfono." }} />,
+    );
+    next();
+    const alerts = screen.getAllByRole("alert").map((node) => node.textContent);
+    expect(alerts).toEqual(["Select your goal."]);
+  });
+
+  it("conserva la compuerta de PAR-Q dentro de la pantalla de seguridad", () => {
+    render(
+      <ObjectiveWizard
+        draft={{ ...complete, parq: [1, 0, 0, 0, 0, 0, 0], doctorConfirmed: false }}
+        onChange={vi.fn()} gate={null} generating={false} onGenerate={vi.fn()} presentation="paid" />,
+    );
+    expect(headings(2)).toEqual(["Your goal", "Your data"]);
+    next();
+    next();
+    expect(screen.getByRole("alert").textContent).toContain("One of your exercise safety answers requires");
+    expect(headings(1)).toEqual(["Habits and safety"]);
+  });
+});
