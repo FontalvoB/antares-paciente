@@ -37,7 +37,7 @@ const renderLogin = () => render(<I18nProvider><LoginPage /></I18nProvider>);
 
 describe("English account access", () => {
   it("localizes a rejected backend login without exposing its Spanish response", async () => {
-    api.loginUser.mockRejectedValue(new api.HttpStatusError("Credenciales inválidas", 401));
+    api.loginUser.mockRejectedValue(new Error("Credenciales inválidas"));
     renderLogin();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "qa@example.invalid" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Example123!" } });
