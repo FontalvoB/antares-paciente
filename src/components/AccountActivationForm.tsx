@@ -386,11 +386,12 @@ export function AccountActivationForm({
           }}
         >
           <div className="auth-field">
-            <label htmlFor="activation-fixed-email">
+            <label id="activation-fixed-email-label" htmlFor="activation-fixed-email">
               {t("Correo de tu membresía")}
             </label>
             <IonInput
               id="activation-fixed-email"
+              aria-labelledby="activation-fixed-email-label"
               className="auth-input auth-input-icon"
               type="email"
               autocomplete="username"
@@ -402,9 +403,10 @@ export function AccountActivationForm({
           </div>
 
           <div className="auth-field">
-            <label htmlFor="activation-first-name">{t("Nombre")}</label>
+            <label id="activation-first-name-label" htmlFor="activation-first-name">{t("Nombre")}</label>
             <IonInput
               id="activation-first-name"
+              aria-labelledby="activation-first-name-label"
               className="auth-input auth-input-icon"
               type="text"
               autocomplete="given-name"
@@ -426,9 +428,10 @@ export function AccountActivationForm({
           </div>
 
           <div className="auth-field">
-            <label htmlFor="activation-last-name">{t("Apellido")}</label>
+            <label id="activation-last-name-label" htmlFor="activation-last-name">{t("Apellido")}</label>
             <IonInput
               id="activation-last-name"
+              aria-labelledby="activation-last-name-label"
               className="auth-input auth-input-icon"
               type="text"
               autocomplete="family-name"
@@ -449,9 +452,10 @@ export function AccountActivationForm({
           </div>
 
           <div className="auth-field">
-            <label htmlFor="activation-code">{t("Código de activación")}</label>
+            <label id="activation-code-label" htmlFor="activation-code">{t("Código de activación")}</label>
             <IonInput
               id="activation-code"
+              aria-labelledby="activation-code-label"
               className="auth-input auth-input-icon"
               type="text"
               inputmode="text"
@@ -479,9 +483,10 @@ export function AccountActivationForm({
           </div>
 
           <div className="auth-field">
-            <label htmlFor="activation-password">{t("Nueva contraseña")}</label>
+            <label id="activation-password-label" htmlFor="activation-password">{t("Nueva contraseña")}</label>
             <IonInput
               id="activation-password"
+              aria-labelledby="activation-password-label"
               className="auth-input auth-input-icon"
               type={showPwd ? "text" : "password"}
               autocomplete="new-password"
@@ -528,9 +533,10 @@ export function AccountActivationForm({
           </ul>
 
           <div className="auth-field">
-            <label htmlFor="activation-confirm">{t("Confirmar contraseña")}</label>
+            <label id="activation-confirm-label" htmlFor="activation-confirm">{t("Confirmar contraseña")}</label>
             <IonInput
               id="activation-confirm"
+              aria-labelledby="activation-confirm-label"
               className="auth-input auth-input-icon"
               type={showPwd ? "text" : "password"}
               autocomplete="new-password"
