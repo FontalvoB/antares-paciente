@@ -5704,5 +5704,18 @@
   "Tu membresía está activa": "Your membership is active",
   "Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.": "Before you start your questionnaire, review and accept the Terms and the Privacy Policy.",
   "Tu cuenta ya está vinculada a tu membresía.": "Your account is linked to your membership.",
-  "Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.": "The Terms and the Privacy Policy aren’t available yet. Once they’re published, you can accept them and start your questionnaire."
+  "Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.": "The Terms and the Privacy Policy aren’t available yet. Once they’re published, you can accept them and start your questionnaire.",
+  "Revisa el correo: no parece una dirección válida.": "Check the email address; it doesn’t look valid.",
+  "Este correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.": "This email already has an account. Sign in or reset your password.",
+  "No encontramos una membresía pagada activa con este correo. Usa el mismo correo con el que compraste tu membresía.": "We couldn’t find an active paid membership for this email. Use the same email you used to buy your membership.",
+  "Ya hay una activación en curso para este correo. Usa el enlace que te enviamos o espera unos minutos antes de pedir otro.": "An activation is already in progress for this email. Use the link we sent you or wait a few minutes before requesting another.",
+  "Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.": "You’ve made too many requests. Wait a few minutes and try again.",
+  "La activación no está disponible en este momento. Inténtalo más tarde.": "Activation isn’t available right now. Please try again later.",
+  "No pudimos enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.": "We couldn’t send the request. Check your connection and try again.",
+  "Revisa tu correo": "Check your email",
+  "Enviamos un enlace de activación a {email}.": "We sent an activation link to {email}.",
+  "Abre el enlace del correo para crear tu contraseña y terminar de activar tu cuenta. Si no lo ves, revisa tu carpeta de spam o promociones.": "Open the link in the email to create your password and finish activating your account. If you don’t see it, check your spam or promotions folder.",
+  "Usar otro correo": "Use a different email",
+  "Escribe el correo con el que compraste tu membresía y te enviaremos un enlace seguro para crear tu contraseña.": "Enter the email you used to buy your membership and we’ll send you a secure link to create your password.",
+  "Enviar enlace de activación": "Send activation link"
 }

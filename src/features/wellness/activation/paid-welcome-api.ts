@@ -59,6 +59,24 @@ export async function preparePaidWelcome(
   );
 }
 
+/**
+ * Pide el enlace de activación para una membresía pagada aún sin cuenta. El
+ * 202 solo confirma el envío: la cuenta se configura desde el enlace del correo.
+ * Los rechazos conservan status y code (ApiError) para mostrar cada motivo.
+ */
+export async function requestPaidAccountActivation(
+  email: string,
+  signal?: AbortSignal,
+) {
+  const result = await request<{ status?: unknown }>(
+    base + "/request-activation",
+    { email: email.trim() },
+    signal,
+  );
+  if (result.status !== "activation_email_requested")
+    throw new Error("Respuesta de activación inválida.");
+}
+
 /** El envío devuelve la misma respuesta para cualquier correo. */
 export async function sendPaidActivationOtp(
   email: string,

@@ -5704,5 +5704,18 @@
   "Tu membresía está activa": "Tu membresía está activa",
   "Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.": "Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.",
   "Tu cuenta ya está vinculada a tu membresía.": "Tu cuenta ya está vinculada a tu membresía.",
-  "Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.": "Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario."
+  "Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.": "Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.",
+  "Revisa el correo: no parece una dirección válida.": "Revisa el correo: no parece una dirección válida.",
+  "Este correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.": "Este correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.",
+  "No encontramos una membresía pagada activa con este correo. Usa el mismo correo con el que compraste tu membresía.": "No encontramos una membresía pagada activa con este correo. Usa el mismo correo con el que compraste tu membresía.",
+  "Ya hay una activación en curso para este correo. Usa el enlace que te enviamos o espera unos minutos antes de pedir otro.": "Ya hay una activación en curso para este correo. Usa el enlace que te enviamos o espera unos minutos antes de pedir otro.",
+  "Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.": "Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.",
+  "La activación no está disponible en este momento. Inténtalo más tarde.": "La activación no está disponible en este momento. Inténtalo más tarde.",
+  "No pudimos enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.": "No pudimos enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
+  "Revisa tu correo": "Revisa tu correo",
+  "Enviamos un enlace de activación a {email}.": "Enviamos un enlace de activación a {email}.",
+  "Abre el enlace del correo para crear tu contraseña y terminar de activar tu cuenta. Si no lo ves, revisa tu carpeta de spam o promociones.": "Abre el enlace del correo para crear tu contraseña y terminar de activar tu cuenta. Si no lo ves, revisa tu carpeta de spam o promociones.",
+  "Usar otro correo": "Usar otro correo",
+  "Escribe el correo con el que compraste tu membresía y te enviaremos un enlace seguro para crear tu contraseña.": "Escribe el correo con el que compraste tu membresía y te enviaremos un enlace seguro para crear tu contraseña.",
+  "Enviar enlace de activación": "Enviar enlace de activación"
 }
