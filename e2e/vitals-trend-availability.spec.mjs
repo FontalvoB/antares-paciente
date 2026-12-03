@@ -130,6 +130,8 @@ async function openHistory(page, lang, withReadings) {
     const reply = (json) => route.fulfill({ json });
     if (pathname === "/api/auth/refresh")
       return reply({ accessToken: token, expiresIn: 86400 });
+    if (pathname === "/api/auth/paid-activation/demo/app/status")
+      return reply({ hasPaidJourney: false });
     if (pathname === "/api/auth/me")
       return reply({
         id: patientId,

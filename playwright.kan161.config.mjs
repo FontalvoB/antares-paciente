@@ -21,6 +21,9 @@ export default defineConfig({
     command: "npm run dev -- --host 127.0.0.1 --port 41761 --strictPort",
     url: localUrl,
     // This regression seeds the local ledger. Server-fed data has its own acceptance suite.
-    env: { VITE_WELLNESS_VITALS_API_ENABLED: "false" },
+    env: {
+      VITE_WELLNESS_VITALS_API_ENABLED: "false",
+      VITE_PAID_WELCOME_LINK_ORIGIN: localUrl,
+    },
   },
 });

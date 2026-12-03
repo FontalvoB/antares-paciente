@@ -59,6 +59,64 @@ export async function preparePaidWelcome(
   );
 }
 
+export type ManualActivationCheck = {
+  status: "eligible";
+  /** false: compra histórica sin código; se activa desde el enlace de bienvenida. */
+  codeAvailable: boolean;
+};
+
+export type ManualActivation = PaidAccountSignup & {
+  email: string;
+  code: string;
+};
+
+/** Código de compra de un solo uso: 8 caracteres en formato XXXX-XXXX. */
+export const ACTIVATION_CODE_PATTERN = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+/** Normaliza lo escrito o pegado a XXXX-XXXX en mayúsculas (sin distinguir mayúsculas). */
+export function formatActivationCode(raw: string) {
+  const chars = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  return chars.length > 4 ? chars.slice(0, 4) + "-" + chars.slice(4) : chars;
+}
+
+/**
+ * Comprueba si el correo tiene una membresía pagada activa sin cuenta. No envía
+ * correos. Los rechazos conservan status y code (ApiError) para cada motivo.
+ */
+export async function checkPaidAccountActivation(
+  email: string,
+  signal?: AbortSignal,
+): Promise<ManualActivationCheck> {
+  const result = await request<{ status?: unknown; codeAvailable?: unknown }>(
+    base + "/check-activation",
+    { email: email.trim() },
+    signal,
+  );
+  if (result.status !== "eligible" || typeof result.codeAvailable !== "boolean")
+    throw new Error("Respuesta de activación inválida.");
+  return { status: "eligible", codeAvailable: result.codeAvailable };
+}
+
+/** Crea la cuenta con el código de compra. El inicio de sesión va aparte. */
+export async function completeManualActivation(
+  activation: ManualActivation,
+  signal?: AbortSignal,
+) {
+  const result = await request<{ status?: unknown }>(
+    base + "/complete-manual",
+    {
+      email: activation.email.trim(),
+      code: formatActivationCode(activation.code),
+      firstName: activation.firstName.trim(),
+      lastName: activation.lastName.trim(),
+      password: activation.password,
+    },
+    signal,
+  );
+  if (result.status !== "linked")
+    throw new Error("Respuesta de activación inválida.");
+}
+
 /** El envío devuelve la misma respuesta para cualquier correo. */
 export async function sendPaidActivationOtp(
   email: string,

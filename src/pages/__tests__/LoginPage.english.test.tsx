@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { I18nProvider } from "../../i18n/I18nContext";
 import { LoginPage } from "../LoginPage";
 
-const api = vi.hoisted(() => ({ loginUser: vi.fn(), lookupId: vi.fn(), sendOtp: vi.fn(), verifyOtp: vi.fn(), sendRecoveryCode: vi.fn(), recoverPassword: vi.fn() }));
+const api = vi.hoisted(() => ({ loginUser: vi.fn(), lookupId: vi.fn(), sendRecoveryCode: vi.fn(), recoverPassword: vi.fn() }));
 const app = vi.hoisted(() => ({ finishLogin: vi.fn(), showToast: vi.fn() }));
 vi.mock("../../utils/authApi", () => api);
 vi.mock("../../context/AppContext", () => ({ useApp: () => app }));
@@ -23,10 +23,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.setItem("antares_lang", "en");
   api.lookupId.mockResolvedValue({ firstName: "María", lastName: "García", documentNumber: "QA-ID", contacts: [{ id: "email-id", type: "Email", label: "ma•••@example.invalid" }, { id: "phone-id", type: "Phone", label: "+57•••4567" }] });
-  api.sendOtp.mockResolvedValue({ expiresInSeconds: 300 });
   api.sendRecoveryCode.mockResolvedValue({ expiresInSeconds: 300 });
   api.recoverPassword.mockResolvedValue(undefined);
-  api.verifyOtp.mockResolvedValue({});
 });
 const renderLogin = () => render(<I18nProvider><LoginPage /></I18nProvider>);
 
@@ -54,21 +52,5 @@ describe("English account access", () => {
     fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Example123!" } });
     fireEvent.click(screen.getByRole("button", { name: "Update password" }));
     await waitFor(() => expect(api.recoverPassword).toHaveBeenCalledWith("QA-ID", "email-id", "123456", "Example123!", "en"));
-  });
-
-  it("localizes the full contact count sentence and preserves identity and contact IDs", async () => {
-    renderLogin();
-    fireEvent.click(screen.getByRole("button", { name: "Activate your account" }));
-    fireEvent.change(screen.getByLabelText("ID number"), { target: { value: "QA-ID" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm identity" }));
-    await screen.findByText("We found 2 contact methods linked to your ID.");
-    expect(screen.getByText("María García")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("radio")[0]);
-    await screen.findByLabelText("Digit 1");
-    fireEvent.change(screen.getByLabelText("Digit 1"), { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify and enter" }));
-    await waitFor(() => expect(app.finishLogin).toHaveBeenCalledWith({ nombre: "María García", cedula: "QA-ID" }));
-    expect(api.sendOtp).toHaveBeenCalledWith("QA-ID", "email-id", "en");
-    expect(api.verifyOtp).toHaveBeenCalledWith("QA-ID", "123456", true);
   });
 });

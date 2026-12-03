@@ -29,20 +29,18 @@ import { localizedError } from "../utils/localizedError";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { AuthSubmitButton } from "../components/AuthSubmitButton";
 import { EmailRecoveryForm } from "../components/EmailRecoveryForm";
+import { AccountActivationForm } from "../components/AccountActivationForm";
 import {
   loginUser,
   lookupId,
-  sendOtp,
-  verifyOtp,
   sendRecoveryCode,
   recoverPassword,
   type ContactMethod,
   type IdLookupResult,
 } from "../utils/authApi";
 import { BrandWordmark } from "../components/BrandWordmark";
-import type { UserProfile } from "../types";
 
-type LoginMode = "login" | "first" | "recovery" | "email-recovery";
+type LoginMode = "login" | "activation" | "recovery" | "email-recovery";
 type FirstStep = "id" | "contacts" | "otp";
 
 /** Transición compartida por los paneles de modo/paso del acceso. */
@@ -72,7 +70,7 @@ export function LoginPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Primer inicio de sesión (ID → contactos → OTP)
+  // Recuperación heredada por identificación (ID → contactos → OTP)
   const [idInput, setIdInput] = useState("");
   const [lookup, setLookup] = useState<IdLookupResult | null>(null);
   const [contact, setContact] = useState<ContactMethod | null>(null);
@@ -83,8 +81,8 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [busyMessage, setBusyMessage] = useState("");
 
-  // Dispara la animación de despliegue del contenido en cada acción del
-  // primer inicio de sesión (buscar identidad, enviar código, verificar).
+  // Dispara la animación de despliegue del contenido en cada acción de la
+  // recuperación por identificación (buscar identidad, enviar código, verificar).
   const [unfoldSeq, setUnfoldSeq] = useState(0);
 
   useEffect(() => {
@@ -148,10 +146,7 @@ export function LoginPage() {
     startAction();
     setBusyMessage("Enviando tu código…");
     try {
-      const result =
-        mode === "recovery"
-          ? await sendRecoveryCode(idInput.trim(), c.id, i18n.lang)
-          : await sendOtp(idInput.trim(), c.id, i18n.lang);
+      const result = await sendRecoveryCode(idInput.trim(), c.id, i18n.lang);
       setContact(c);
       setDevCode(result.devCode ?? null);
       setOtp(["", "", "", "", "", ""]);
@@ -182,47 +177,35 @@ export function LoginPage() {
       showToast(t("Ingresa el código de 6 dígitos"), "warn");
       return;
     }
-    if (mode === "recovery" && !pwdChecks.every((check) => check.ok)) {
+    if (!pwdChecks.every((check) => check.ok)) {
       setFormError(t("Tu contraseña aún no cumple todos los requisitos."));
       return;
     }
-    if (mode === "recovery" && newPassword !== confirmPassword) {
+    if (newPassword !== confirmPassword) {
       setFormError(t("Las contraseñas no coinciden."));
       return;
     }
     startAction();
     setBusyMessage("Verificando tu código…");
     try {
-      if (mode === "recovery") {
-        if (!contact) throw new Error(t("Selecciona un método de contacto."));
-        await recoverPassword(
-          idInput.trim(),
-          contact.id,
-          code,
-          newPassword,
-          i18n.lang,
-        );
-        setBusy(false);
-        setMode("login");
-        setPwd("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setFormError(null);
-        showToast(
-          t("Contraseña actualizada. Inicia sesión con tu nueva contraseña."),
-          "ok",
-        );
-        return;
-      }
-      await verifyOtp(idInput.trim(), code, remember);
+      if (!contact) throw new Error(t("Selecciona un método de contacto."));
+      await recoverPassword(
+        idInput.trim(),
+        contact.id,
+        code,
+        newPassword,
+        i18n.lang,
+      );
       setBusy(false);
-      const seed: Partial<UserProfile> = lookup
-        ? {
-            nombre: `${lookup.firstName} ${lookup.lastName}`.trim(),
-            cedula: lookup.documentNumber,
-          }
-        : { cedula: idInput.trim() };
-      finishLogin(seed);
+      setMode("login");
+      setPwd("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setFormError(null);
+      showToast(
+        t("Contraseña actualizada. Inicia sesión con tu nueva contraseña."),
+        "ok",
+      );
     } catch (e) {
       setBusy(false);
       showToast(localizedError(e, i18n, "Código inválido o expirado"), "err");
@@ -255,8 +238,8 @@ export function LoginPage() {
     if (el instanceof HTMLInputElement) el.focus();
   };
 
-  const goFirst = (recover = false) => {
-    setMode(recover ? "recovery" : "first");
+  const goLegacyRecovery = () => {
+    setMode("recovery");
     setNewPassword("");
     setConfirmPassword("");
     setFirstStep("id");
@@ -269,7 +252,7 @@ export function LoginPage() {
 
   const backFromFirst = () => {
     if (firstStep === "id") {
-      setMode(mode === "recovery" ? "email-recovery" : "login");
+      setMode("email-recovery");
       return;
     }
     if (firstStep === "otp") {
@@ -486,7 +469,7 @@ export function LoginPage() {
                   fill="outline"
                   className="auth-activate"
                   disabled={busy}
-                  onClick={() => goFirst()}
+                  onClick={() => setMode("activation")}
                 >
                   <IonIcon
                     slot="start"
@@ -515,7 +498,22 @@ export function LoginPage() {
               <EmailRecoveryForm
                 initialEmail={email}
                 onBack={() => setMode("login")}
-                onUseLegacyRecovery={() => goFirst(true)}
+                onUseLegacyRecovery={goLegacyRecovery}
+              />
+            </motion.div>
+          ) : mode === "activation" ? (
+            <motion.div key="activation" className="auth-body" {...panelMotion}>
+              <AccountActivationForm
+                initialEmail={email}
+                onBack={() => setMode("login")}
+                onSignIn={(activationEmail) => {
+                  setEmail(activationEmail);
+                  setMode("login");
+                }}
+                onForgotPassword={(activationEmail) => {
+                  setEmail(activationEmail);
+                  setMode("email-recovery");
+                }}
               />
             </motion.div>
           ) : (
@@ -531,11 +529,7 @@ export function LoginPage() {
                 </button>
                 <div>
                   <h1 className="auth-head-title">
-                    {t(
-                      mode === "recovery"
-                        ? "Recupera tu contraseña"
-                        : "Activa tu cuenta",
-                    )}
+                    {t("Recupera tu contraseña")}
                   </h1>
                   <p className="auth-head-sub">
                     {firstStep === "id" &&
@@ -548,20 +542,18 @@ export function LoginPage() {
                 </div>
               </header>
 
-              {mode === "recovery" && (
-                <div className="auth-steps" aria-hidden="true">
-                  {(["id", "contacts", "otp"] as FirstStep[]).map(
-                    (step, index) => (
-                      <span
-                        key={step}
-                        className={`auth-step ${
-                          firstStep === step ? "is-active" : ""
-                        } ${recoveryStepIndex > index ? "is-done" : ""}`}
-                      />
-                    ),
-                  )}
-                </div>
-              )}
+              <div className="auth-steps" aria-hidden="true">
+                {(["id", "contacts", "otp"] as FirstStep[]).map(
+                  (step, index) => (
+                    <span
+                      key={step}
+                      className={`auth-step ${
+                        firstStep === step ? "is-active" : ""
+                      } ${recoveryStepIndex > index ? "is-done" : ""}`}
+                    />
+                  ),
+                )}
+              </div>
 
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -747,157 +739,151 @@ export function LoginPage() {
                         )}
                       </div>
 
-                      {mode === "recovery" && (
-                        <div className="auth-recovery">
-                          <div className="auth-recovery-head">
-                            <span
-                              className="auth-recovery-badge"
-                              aria-hidden="true"
-                            >
-                              <IonIcon icon={shieldCheckmarkOutline} />
-                            </span>
-                            <div>
-                              <strong>{t("Crea tu nueva contraseña")}</strong>
-                              <p>
-                                {t(
-                                  "La usarás para entrar a la app desde ahora.",
-                                )}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="auth-pwd">
-                            <label htmlFor="recovery-password">
-                              {t("Nueva contraseña")}
-                            </label>
-                            <div className="auth-pwd-box">
-                              <input
-                                id="recovery-password"
-                                className="auth-pwd-input"
-                                type={showNewPwd ? "text" : "password"}
-                                autoComplete="new-password"
-                                minLength={8}
-                                maxLength={128}
-                                value={newPassword}
-                                aria-describedby="recovery-reqs"
-                                onChange={(e) => {
-                                  setNewPassword(e.target.value);
-                                  setFormError(null);
-                                }}
-                              />
-                              <button
-                                type="button"
-                                className="auth-pwd-eye"
-                                aria-label={t(
-                                  showNewPwd
-                                    ? "Ocultar contraseña"
-                                    : "Mostrar contraseña",
-                                )}
-                                aria-pressed={showNewPwd}
-                                onClick={() => setShowNewPwd((v) => !v)}
-                              >
-                                <IonIcon icon={showNewPwd ? eyeOff : eye} />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="auth-pwd">
-                            <label htmlFor="recovery-confirm">
-                              {t("Confirmar contraseña")}
-                            </label>
-                            <div className="auth-pwd-box">
-                              <input
-                                id="recovery-confirm"
-                                className="auth-pwd-input"
-                                type={showConfirmPwd ? "text" : "password"}
-                                autoComplete="new-password"
-                                minLength={8}
-                                maxLength={128}
-                                value={confirmPassword}
-                                aria-invalid={
-                                  confirmPassword.length > 0 &&
-                                  confirmPassword !== newPassword
-                                }
-                                onChange={(e) => {
-                                  setConfirmPassword(e.target.value);
-                                  setFormError(null);
-                                }}
-                              />
-                              <button
-                                type="button"
-                                className="auth-pwd-eye"
-                                aria-label={t(
-                                  showConfirmPwd
-                                    ? "Ocultar contraseña"
-                                    : "Mostrar contraseña",
-                                )}
-                                aria-pressed={showConfirmPwd}
-                                onClick={() => setShowConfirmPwd((v) => !v)}
-                              >
-                                <IonIcon icon={showConfirmPwd ? eyeOff : eye} />
-                              </button>
-                            </div>
-                            {confirmPassword.length > 0 &&
-                              confirmPassword !== newPassword && (
-                                <p className="auth-pwd-mismatch" role="alert">
-                                  {t("Las contraseñas no coinciden.")}
-                                </p>
+                      <div className="auth-recovery">
+                        <div className="auth-recovery-head">
+                          <span
+                            className="auth-recovery-badge"
+                            aria-hidden="true"
+                          >
+                            <IonIcon icon={shieldCheckmarkOutline} />
+                          </span>
+                          <div>
+                            <strong>{t("Crea tu nueva contraseña")}</strong>
+                            <p>
+                              {t(
+                                "La usarás para entrar a la app desde ahora.",
                               )}
+                            </p>
                           </div>
+                        </div>
 
-                          <div className="auth-strength" data-score={pwdBars}>
-                            <div
-                              className="auth-strength-bars"
-                              aria-hidden="true"
+                        <div className="auth-pwd">
+                          <label htmlFor="recovery-password">
+                            {t("Nueva contraseña")}
+                          </label>
+                          <div className="auth-pwd-box">
+                            <input
+                              id="recovery-password"
+                              className="auth-pwd-input"
+                              type={showNewPwd ? "text" : "password"}
+                              autoComplete="new-password"
+                              minLength={8}
+                              maxLength={128}
+                              value={newPassword}
+                              aria-describedby="recovery-reqs"
+                              onChange={(e) => {
+                                setNewPassword(e.target.value);
+                                setFormError(null);
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="auth-pwd-eye"
+                              aria-label={t(
+                                showNewPwd
+                                  ? "Ocultar contraseña"
+                                  : "Mostrar contraseña",
+                              )}
+                              aria-pressed={showNewPwd}
+                              onClick={() => setShowNewPwd((v) => !v)}
                             >
-                              {[0, 1, 2, 3].map((bar) => (
-                                <span
-                                  key={bar}
-                                  className={bar < pwdBars ? "on" : ""}
-                                />
-                              ))}
-                            </div>
-                            <span className="auth-strength-label">
-                              {strengthLabel}
-                            </span>
+                              <IonIcon icon={showNewPwd ? eyeOff : eye} />
+                            </button>
                           </div>
+                        </div>
 
-                          <ul className="auth-reqs" id="recovery-reqs">
-                            {pwdChecks.map((check) => (
-                              <li
-                                key={check.key}
-                                className={check.ok ? "ok" : ""}
-                              >
-                                <IonIcon
-                                  icon={
-                                    check.ok ? checkmarkCircle : ellipseOutline
-                                  }
-                                  aria-hidden="true"
-                                />
-                                <span>{check.label}</span>
-                              </li>
+                        <div className="auth-pwd">
+                          <label htmlFor="recovery-confirm">
+                            {t("Confirmar contraseña")}
+                          </label>
+                          <div className="auth-pwd-box">
+                            <input
+                              id="recovery-confirm"
+                              className="auth-pwd-input"
+                              type={showConfirmPwd ? "text" : "password"}
+                              autoComplete="new-password"
+                              minLength={8}
+                              maxLength={128}
+                              value={confirmPassword}
+                              aria-invalid={
+                                confirmPassword.length > 0 &&
+                                confirmPassword !== newPassword
+                              }
+                              onChange={(e) => {
+                                setConfirmPassword(e.target.value);
+                                setFormError(null);
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="auth-pwd-eye"
+                              aria-label={t(
+                                showConfirmPwd
+                                  ? "Ocultar contraseña"
+                                  : "Mostrar contraseña",
+                              )}
+                              aria-pressed={showConfirmPwd}
+                              onClick={() => setShowConfirmPwd((v) => !v)}
+                            >
+                              <IonIcon icon={showConfirmPwd ? eyeOff : eye} />
+                            </button>
+                          </div>
+                          {confirmPassword.length > 0 &&
+                            confirmPassword !== newPassword && (
+                              <p className="auth-pwd-mismatch" role="alert">
+                                {t("Las contraseñas no coinciden.")}
+                              </p>
+                            )}
+                        </div>
+
+                        <div className="auth-strength" data-score={pwdBars}>
+                          <div
+                            className="auth-strength-bars"
+                            aria-hidden="true"
+                          >
+                            {[0, 1, 2, 3].map((bar) => (
+                              <span
+                                key={bar}
+                                className={bar < pwdBars ? "on" : ""}
+                              />
                             ))}
-                          </ul>
+                          </div>
+                          <span className="auth-strength-label">
+                            {strengthLabel}
+                          </span>
+                        </div>
 
-                          {formError && (
-                            <div className="auth-alert" role="alert">
+                        <ul className="auth-reqs" id="recovery-reqs">
+                          {pwdChecks.map((check) => (
+                            <li
+                              key={check.key}
+                              className={check.ok ? "ok" : ""}
+                            >
                               <IonIcon
-                                icon={alertCircleOutline}
+                                icon={
+                                  check.ok ? checkmarkCircle : ellipseOutline
+                                }
                                 aria-hidden="true"
                               />
-                              <span>{formError}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
+                              <span>{check.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {formError && (
+                          <div className="auth-alert" role="alert">
+                            <IonIcon
+                              icon={alertCircleOutline}
+                              aria-hidden="true"
+                            />
+                            <span>{formError}</span>
+                          </div>
+                        )}
+                      </div>
                       {busyBar}
 
                       <AuthSubmitButton
-                        label={t(
-                          mode === "recovery"
-                            ? "Actualizar contraseña"
-                            : "Verificar y entrar",
-                        )}
+                        label={t("Actualizar contraseña")}
                         busyLabel={t("Verificando…")}
                         busy={busy}
                         disabled={otp.join("").length !== 6}
