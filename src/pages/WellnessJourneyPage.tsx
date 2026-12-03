@@ -26,8 +26,6 @@ import "../features/wellness/wellness.css";
 import "../features/wellness/paid-journey.css";
 import "../features/wellness/paid-journey-setup.css";
 
-const PAID_TEST_GOALS = ["bajar"] as const;
-
 function isPreparing(status: JourneyStatus | undefined) {
   return status === "pending" || status === "running";
 }
@@ -118,7 +116,6 @@ export function WellnessJourneyPage({
             <div className="onb-stack">
               <ObjectiveWizard
                 presentation="paid"
-                allowedGoals={PAID_TEST_GOALS}
                 draft={draft}
                 onChange={changeDraft}
                 gate={null}
