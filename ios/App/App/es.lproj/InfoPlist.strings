@@ -3,6 +3,7 @@
 "NSBluetoothPeripheralUsageDescription" = "Agentic Wellness IA usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.";
 "NSCameraUsageDescription" = "Agentic Wellness IA usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.";
 "NSHealthShareUsageDescription" = "Agentic Wellness IA lee, solo con tu permiso, los pasos, la actividad, el sueño y la frecuencia cardíaca que tu accesorio guarda en Salud, para mostrarte tu progreso en el programa de bienestar. No vendemos estos datos ni los usamos para publicidad.";
+"NSHealthUpdateUsageDescription" = "Agentic Wellness IA usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.";
 "NSLocationWhenInUseUsageDescription" = "Agentic Wellness IA usa tu ubicación para identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.";
 "NSSpeechRecognitionUsageDescription" = "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.";
 "NSMicrophoneUsageDescription" = "El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.";
