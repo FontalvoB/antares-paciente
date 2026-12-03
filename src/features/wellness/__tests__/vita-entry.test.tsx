@@ -22,12 +22,16 @@ const PERSONAL = {
   telefono: "+57 300 555 0101",
 };
 
+vi.mock("../../../utils/threadApi", () => ({ fetchThreadState: vi.fn().mockResolvedValue(null) }));
+const testVoiceHistory: { id: string; threadId: string; text: string; role: string; channel: string }[] = [];
 const state = vi.hoisted(() => ({ openVoice: vi.fn(), navigate: vi.fn(), toast: vi.fn() }));
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({
     user: { ...PERSONAL },
     threadId: "proactive-thread",
+    chat: testVoiceHistory,
+    captureHistoryHydrator: () => vi.fn(), captureChatGuard: () => () => true,
     navigate: state.navigate,
     openVoice: state.openVoice,
     openTests: vi.fn(),
@@ -184,6 +188,20 @@ describe("VitaEntry — entrada única en Home (WellnessFrame)", () => {
 });
 
 describe("VitaEntry — panel", () => {
+  it("muestra ambos turnos de voz y excluye otros hilos", () => {
+    testVoiceHistory.push(
+      { id: "u", role: "user", text: "Pregunta hablada", threadId: "proactive-thread", channel: "voice" },
+      { id: "b", role: "bot", text: "Respuesta hablada", threadId: "proactive-thread", channel: "voice" },
+      { id: "x", role: "user", text: "Otro paciente", threadId: "unrelated", channel: "voice" },
+    );
+    try {
+      render(<VitaEntry module="exercise" />);
+      fireEvent.click(orb("exercise")!);
+      expect(screen.getByRole("log").textContent).toContain("Pregunta habladaRespuesta hablada");
+      expect(screen.queryByText("Otro paciente")).toBeNull();
+    } finally { testVoiceHistory.length = 0; }
+  });
+
   it("Escape cierra el panel y el orbe vuelve a aria-expanded=false", () => {
     render(<VitaEntry module="exercise" summary={{ day: 3 }} />);
     fireEvent.click(orb("exercise")!);

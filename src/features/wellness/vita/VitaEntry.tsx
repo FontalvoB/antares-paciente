@@ -49,6 +49,10 @@ import {
 } from "ionicons/icons";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { ChatRichText } from "../../../components/ChatRichText";
+import { useVitaCallLabel } from "./call-label";
+import { VitaWakeSetting } from "./VitaWake";
+import { fetchThreadState } from "../../../utils/threadApi";
+import type { HistoryMessage } from "../../../utils/chatHistory";
 import { VitaActions } from "../../../components/chat/VitaActions";
 import { useApp } from "../../../context/AppContext";
 import { useVitaAttachmentDraft } from "../../../hooks/useVitaAttachmentDraft";
@@ -133,13 +137,40 @@ export function VitaEntry(props: VitaEntryProps) {
 }
 
 function VitaPanel({ module, summary, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
-  const { openVoice } = useApp();
+  const callLabel = useVitaCallLabel();
+  const app = useApp();
+  const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
+  const voiceMessages = (app.chat ?? []).filter(message => message.threadId === threadId && message.channel === "voice");
+  const appRef = useRef(app);
+  appRef.current = app;
   const { t, lang } = useI18n();
   const conversation = useVitaConversation(module, summary);
   const namespace = conversation.namespace;
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open || !threadId || !user?.id) return;
+    const controller = new AbortController();
+    const hydrate = appRef.current.captureHistoryHydrator();
+    const current = appRef.current.captureChatGuard();
+    const load = async () => {
+      let before: number | undefined;
+      const pages: HistoryMessage[][] = [];
+      do {
+        const page = await fetchThreadState(threadId, user.id!, { before, limit: 100, syncVoice: !voiceOpen, signal: controller.signal });
+        if (!page || page.threadId !== threadId || controller.signal.aborted || !current() ||
+            appRef.current.observeChatHistory(page) !== "current") return;
+        pages.push((page.messages ?? []).filter(message => message.channel === "voice"));
+        const next = page.nextCursor;
+        if (!page.hasMore || next == null || next <= (before ?? 0)) break;
+        before = next;
+      } while (!controller.signal.aborted);
+      hydrate(pages.reverse().flat(), false);
+    };
+    void load();
+    return () => controller.abort();
+  }, [open, threadId, user?.id, chatHistoryRevision, voiceOpen]);
   const [minimized, setMinimized] = useState(readVitaMinimized);
   const [nudge, setNudge] = useState(false);
   const [text, setText] = useState("");
@@ -205,8 +236,8 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
 
   useEffect(() => {
     const log = history.current;
-    if (open && log && conversation.messages.length) log.scrollTop = log.scrollHeight;
-  }, [open, conversation.messages.length, conversation.pending]);
+    if (open && log && (conversation.messages.length || voiceMessages.length)) log.scrollTop = log.scrollHeight;
+  }, [open, conversation.messages.length, conversation.pending, voiceMessages.length]);
 
   const openPanel = () => {
     setNudge(false);
@@ -306,7 +337,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
       {footer && nudge && !open && <VitaNudge onOpen={openPanel} onDismiss={() => setNudge(false)} />}
       {homeComposer && (
         <form
-          className="vita-home-composer"
+          className={`vita-home-composer${voiceOpen ? " vita-voice-active" : ""}`}
           data-vita-home-composer
           data-vita-context={module}
           aria-label={t("Conversación con Vita")}
@@ -330,6 +361,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
           >
             <IonIcon slot="icon-only" icon={attachOutline} aria-hidden="true" />
           </IonButton>
+          {voiceOpen && <IonNote className="vita-composer-call-label" role="status">{callLabel || t("Conectando con Vita…")}</IonNote>}
           <IonInput
             key={lang}
             type="text"
@@ -457,6 +489,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
             </IonButton>
           </header>
 
+          <VitaWakeSetting />
           <div ref={history} className="vita-panel-history">
             <p ref={note} className="vita-panel-note" role="note">
               <IonIcon icon={informationCircle} aria-hidden="true" />
@@ -464,7 +497,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
             </p>
 
             <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
-              {!visibleMessages.length && (
+              {!voiceMessages.length && !visibleMessages.length && (
                 <div className="vita-panel-empty">
                   <p>{t("Pregúntame sobre lo que ves en esta pantalla.")}</p>
                   <div className="vita-panel-prompts">
@@ -476,6 +509,9 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
                   </div>
                 </div>
               )}
+              {voiceMessages.map(message => <div key={message.id} className={`vita-msg vita-msg-${message.role === "user" ? "user" : "bot"}`}>
+                <div className="vita-bubble"><ChatRichText text={chatTextForDisplay(message.text)} /></div>
+              </div>)}
               {visibleMessages.map((message) => {
                 const isUser = message.role === "user";
                 return (

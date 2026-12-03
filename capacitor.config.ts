@@ -40,8 +40,9 @@ const config: CapacitorConfig = {
         "Copp Adresd no usa Bluetooth en esta versión. Si en el futuro se activa, solo se usará con tu permiso.",
       NSCameraUsageDescription:
         "Copp Adresd usa la cámara para las consultas de telemedicina y el análisis de comidas.",
+      NSSpeechRecognitionUsageDescription: "Reconocemos «Hey Vita» en el dispositivo para activar la conversación por voz.",
       NSMicrophoneUsageDescription:
-        "Copp Adresd usa el micrófono para las consultas de telemedicina.",
+        "El micrófono permite hablar con Vita, detectar «Hey Vita» dentro de la app y realizar teleconsultas.",
       NSPhotoLibraryUsageDescription:
         "Copp Adresd accede a tus fotos para analizar tus comidas.",
       NSPhotoLibraryAddUsageDescription:

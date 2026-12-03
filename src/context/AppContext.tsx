@@ -1032,6 +1032,7 @@ export function AppProvider({
       image?: ChatImageAttachment,
       retry = false,
       attachments?: PendingVitaAttachment[],
+      channel: ChatMessage["channel"] = "text",
     ): Promise<ChatMessage | null> => {
       if (clearingHistory.current || chatController.current || !text.trim())
         return null;
@@ -1076,6 +1077,7 @@ export function AppProvider({
         }
         retryTurn.current = { text, image, attachments, userId, botId };
         const userMessage: ChatMessage = {
+          channel,
           id: userId,
           role: "user",
           text,
@@ -1085,6 +1087,7 @@ export function AppProvider({
           ...(attachments?.length ? { vitaAttachments: attachments } : {}),
         };
         const live: ChatMessage = {
+          channel,
           id: botId,
           role: "bot",
           text: "",
@@ -1531,7 +1534,7 @@ export function AppProvider({
       sendChat: (text, image, attachments) => {
         void runChatTurn(text, image, false, attachments);
       },
-      sendVoiceMessage: (text, image) => runChatTurn(text, image),
+      sendVoiceMessage: (text, image) => runChatTurn(text, image, false, undefined, "voice"),
       hydrateChat: (messages) => {
         if (messages.length)
           setChat((prev) =>

@@ -6,6 +6,7 @@
 "NSHealthUpdateUsageDescription" = "Copp Adresd uses Health to show your wellness progress. Access in this version is read-only.";
 "NSLocationWhenInUseUsageDescription" = "Copp Adresd uses your location to identify the country's emergency number and share your location with your contact if you activate SOS.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Copp Adresd uses your location to identify the country's emergency number and share your location with your contact if you activate SOS.";
-"NSMicrophoneUsageDescription" = "Copp Adresd uses the microphone for telemedicine consultations.";
+"NSSpeechRecognitionUsageDescription" = "Hey Vita is recognized on your device to start a voice conversation.";
+"NSMicrophoneUsageDescription" = "The microphone lets you talk to Vita, detect Hey Vita inside the app, and join telemedicine visits.";
 "NSPhotoLibraryAddUsageDescription" = "Copp Adresd saves photos of your meals for your nutrition log.";
 "NSPhotoLibraryUsageDescription" = "Copp Adresd accesses your photos to analyze your meals.";

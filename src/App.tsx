@@ -23,6 +23,7 @@ import { useTabletLayout } from "./hooks/useTabletLayout";
 import { PanicOverlay } from "./components/PanicOverlay";
 import { SosQuickAccess } from "./components/SosQuickAccess";
 import { SosLayer } from "./components/SosLayer";
+import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
 import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VitaWelcome } from "./components/VitaWelcome";
 import { ToastHost } from "./components/ToastHost";
@@ -383,6 +384,7 @@ function Shell() {
           )}
         </div>
         {!showingWelcome && appReady && <VoiceOverlay />}
+        {!showingWelcome && appReady && !authLoading && flow === "app" && motorAccount && <VitaWakeHost key={motorAccount} />}
         <ToastHost />
         {!showingWelcome && appReady && <VitaWelcome />}
         <OfflineBanner />

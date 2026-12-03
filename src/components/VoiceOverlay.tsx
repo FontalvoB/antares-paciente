@@ -1,3 +1,4 @@
+import { setVitaCallLabel } from "../features/wellness/vita/call-label";
 import { voiceMessage } from "../utils/voiceMessages";
 import type {
   VoiceMessagePayload,
@@ -135,6 +136,10 @@ function VoiceShell({
   useEffect(() => {
     micLevel.setMuted(muted);
   }, [micLevel, muted]);
+  useEffect(() => {
+    setVitaCallLabel(voiceOpen ? statusLabel : "");
+    return () => setVitaCallLabel("");
+  }, [voiceOpen, statusLabel]);
   const inBackground = voiceOpen && voiceMinimized;
   // La llamada en segundo plano empuja la app hacia abajo (como WhatsApp) en
   // vez de flotar encima del contenido: se marca en <html> mientras dura.
@@ -1164,14 +1169,14 @@ function ElevenVoiceBody({
 
   const label =
     eleven.status !== "connected"
-      ? t("Conectando…")
+      ? t("Conectando con Vita…")
       : eleven.isMuted
         ? t("Micrófono silenciado")
         : thinking
           ? t("Pensando…")
           : eleven.isSpeaking
             ? t("Respondiendo…")
-            : t("Escuchando…");
+            : t("Vita te escucha");
 
   return (
     <VoiceShell
