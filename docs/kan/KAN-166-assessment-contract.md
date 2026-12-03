@@ -2,7 +2,7 @@
 
 Documento de implementación para revisión. **No es el cuestionario aprobado** y no cambia la app. La especificación v5.1 §5.4 y el anexo A identifican 27 preguntas por tema, pero remiten a `bateria-inicial-copp-adresd.html` para los textos y respuestas completos ES/EN. Esa referencia no estaba disponible al preparar este contrato.
 
-[KAN-166 y decisión de producto](https://diomedescerda.atlassian.net/browse/KAN-166?focusedCommentId=10075) · [Contrato actual de preguntas PAR-Q y NQS](../../src/features/wellness/domain/questions.ts) · [Formulario actual](../../src/features/wellness/domain/types.ts)
+[AWA-159 y decisión de producto](https://fyatech.atlassian.net/browse/AWA-159) · [Contrato actual de preguntas PAR-Q y NQS](../../src/features/wellness/domain/questions.ts) · [Formulario actual](../../src/features/wellness/domain/types.ts)
 
 ## Temas que debe cubrir el catálogo
 

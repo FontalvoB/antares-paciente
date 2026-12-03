@@ -2,7 +2,7 @@
 
 ## KAN-168 · Revisión legal de EE. UU.
 
-Entregar al abogado de salud digital los builds de lanzamiento, textos ES/EN de la app, permisos, marketing y tiendas, versiones públicas de Términos y Privacidad, pantallas de alta y compra, política de reembolsos/cancelación y un inventario de datos por proveedor. Incluir la [matriz de mercadeo](marketing.md) y el [inventario de tiendas](stores.md). Identificar para cada evidencia el build, idioma, URL o pantalla y fecha. [KAN-168](https://diomedescerda.atlassian.net/browse/KAN-168)
+Entregar al abogado de salud digital los builds de lanzamiento, textos ES/EN de la app, permisos, marketing y tiendas, versiones públicas de Términos y Privacidad, pantallas de alta y compra, política de reembolsos/cancelación y un inventario de datos por proveedor. Incluir la [matriz de mercadeo](marketing.md) y el [inventario de tiendas](stores.md). Identificar para cada evidencia el build, idioma, URL o pantalla y fecha. [AWA-161](https://fyatech.atlassian.net/browse/AWA-161)
 
 | Pregunta que debe resolver el memorando | Evidencia para la revisión |
 | --- | --- |
@@ -16,7 +16,7 @@ Para el cierre, registrar enlace al memorando firmado, jurisdicciones y versión
 
 ## KAN-174 · Revisión profesional del contenido
 
-**Definición ya aprobada, fuera de alcance.** La decisión del 24 de noviembre no aprueba bajar de peso, ganar masa ni el contenido restante por extensión. [KAN-174](https://diomedescerda.atlassian.net/browse/KAN-174) · [KAN-114](https://diomedescerda.atlassian.net/browse/KAN-114?focusedCommentId=10073)
+**Definición ya aprobada, fuera de alcance.** La decisión del 24 de noviembre no aprueba bajar de peso, ganar masa ni el contenido restante por extensión. [AWA-167](https://fyatech.atlassian.net/browse/AWA-167) · [AWA-107](https://fyatech.atlassian.net/browse/AWA-107)
 
 | Lote para revisión | Evidencia que debe acompañarlo |
 | --- | --- |
@@ -26,6 +26,6 @@ Para el cierre, registrar enlace al memorando firmado, jurisdicciones y versión
 
 El registro del contenido necesita alcance explícito, versión del contenido/reglas, referencia a ejemplos y evidencia, profesional, licencia y jurisdicción, fecha, vigencia, decisión y enlace a la aprobación firmada. No copiar datos de una persona o una aprobación de otro alcance. Si cambian las reglas, un catálogo o los textos que forman parte de un lote aprobado, enviar el nuevo lote a revisión y comprobar el aviso hasta que exista una aprobación vigente para esa versión.
 
-**Brecha de implementación.** En el backend inspeccionado, [`Motor365ProfessionalReview`](https://github.com/LFDIAZDEV2209/agenticwellness-back/blob/5d40dc98/src/CoppAddresd.Domain/Wellness365/Motor365ProfessionalReview.cs) modela decisiones sobre el envío PAR-Q/NQS de una persona. No incluye licencia, vigencia ni versión del contenido. El almacén la consulta para decidir si el envío individual fue aprobado. No crear registros en esa tabla como sustituto de la aprobación de contenido. Coordinar con [KAN-149](https://diomedescerda.atlassian.net/browse/KAN-149) cómo persistir y auditar una aprobación de contenido versionada sin alterar las decisiones de una persona.
+**Brecha de implementación.** En el backend inspeccionado, [`Motor365ProfessionalReview`](https://github.com/LFDIAZDEV2209/agenticwellness-back/blob/5d40dc98/src/CoppAddresd.Domain/Wellness365/Motor365ProfessionalReview.cs) modela decisiones sobre el envío PAR-Q/NQS de una persona. No incluye licencia, vigencia ni versión del contenido. El almacén la consulta para decidir si el envío individual fue aprobado. No crear registros en esa tabla como sustituto de la aprobación de contenido. Coordinar con [AWA-142](https://fyatech.atlassian.net/browse/AWA-142) cómo persistir y auditar una aprobación de contenido versionada sin alterar las decisiones de una persona.
 
 Para el cierre, demostrar con versiones de prueba que ERP muestra revisor, vigencia, alcance y estado del contenido, y que la app muestra el aviso de contenido pendiente cuando falta la aprobación, caduca o la versión cambia. Repetir el caso con aprobación vigente. Registrar las firmas reales en el sistema autorizado después de validar el recorrido.

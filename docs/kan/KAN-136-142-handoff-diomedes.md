@@ -97,7 +97,7 @@ Formato de error propuesto: `{"code":"IDEMPOTENCY_CONFLICT","retryable":false,"i
 
 | Ítem | Entrega o dependencia |
 | --- | --- |
-| [KAN-110](https://diomedescerda.atlassian.net/browse/KAN-110) | Épica Motor 365. El motor produce y versiona los resultados de ejercicio y nutrición. |
-| [KAN-134](https://diomedescerda.atlassian.net/browse/KAN-134) | Modelo y migraciones. Persistencia del envío, generación, artefactos, bandeja y outbox. |
-| [KAN-130](https://diomedescerda.atlassian.net/browse/KAN-130) | Contrato `/v1` y OpenAPI. Operaciones autenticadas, códigos de error e idempotencia. |
-| [KAN-116](https://diomedescerda.atlassian.net/browse/KAN-116) | Membresía y pago web. Confirmación del pago, correo de bienvenida y enlace de activación. |
+| [AWA-8](https://fyatech.atlassian.net/browse/AWA-8) | Épica Motor 365. El motor produce y versiona los resultados de ejercicio y nutrición. |
+| [AWA-127](https://fyatech.atlassian.net/browse/AWA-127) | Modelo y migraciones. Persistencia del envío, generación, artefactos, bandeja y outbox. |
+| [AWA-123](https://fyatech.atlassian.net/browse/AWA-123) | Contrato `/v1` y OpenAPI. Operaciones autenticadas, códigos de error e idempotencia. |
+| [AWA-109](https://fyatech.atlassian.net/browse/AWA-109) | Membresía y pago web. Confirmación del pago, correo de bienvenida y enlace de activación. |
