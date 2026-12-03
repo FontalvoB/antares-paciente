@@ -22,8 +22,15 @@ export async function installFixture(context, baseURL, lang, { activation = fals
   let localDate = "2026-11-29";
   let steps = {};
   let closed = false;
+  let journey = null;
+  const legalDocs = ["account-terms", "account-privacy"].map((scope, index) => ({
+    scope,
+    document: { versionId: `00000000-0000-4000-8000-00000000000${index + 1}`, version: "QA-1",
+      title: index === 0 ? "QA Terms" : "QA Privacy", content: "QA fixture", locale: lang },
+    receiptId: null, acceptedAt: null,
+  }));
   const logs = [];
-  const writes = { steps: [], closures: [], activation: [], sos: [] };
+  const writes = { steps: [], closures: [], activation: [], journey: [], sos: [] };
 
   const rewards = (receipt) => ({
     today: { localDate, steps, bonus: 0, closed },
@@ -78,14 +85,44 @@ export async function installFixture(context, baseURL, lang, { activation = fals
       if (path === "/api/auth/refresh") {
         return signedIn ? reply({ accessToken: token, expiresIn: 86400 }) : reply({}, 401);
       }
-      if (path === "/api/auth/id-lookup") {
-        return reply({ ...profile, contacts: [{ id: "qa-contact", type: "Email", label: profile.email }] });
+      if (path === "/api/auth/paid-activation/demo/app/check-activation" && activation) {
+        writes.activation.push(path);
+        return request.postDataJSON().email === profile.email
+          ? reply({ status: "eligible", codeAvailable: true })
+          : reply({ code: "activation_paid_membership_not_found" }, 404);
       }
-      if (path === "/api/auth/send-otp") return reply({ expiresInSeconds: 300 });
-      if (path === "/api/auth/verify-otp") {
+      if (path === "/api/auth/paid-activation/demo/app/complete-manual" && activation) {
+        writes.activation.push(path);
+        return request.postDataJSON().code === "K7MP-4X9T"
+          ? reply({ status: "linked" })
+          : reply({ code: "invalid_activation_code" }, 400);
+      }
+      if (path === "/api/auth/login" && activation) {
         signedIn = true;
         writes.activation.push(path);
         return reply({ accessToken: token, tokenType: "Bearer", expiresIn: 86400 });
+      }
+      if (path === "/api/auth/paid-activation/demo/app/status") return reply({ hasPaidJourney: activation && signedIn });
+      if (path === "/api/v1/me/account-legal-consents") {
+        return reply({ locale: lang, enforcementEnabled: true,
+          acceptanceRequired: legalDocs.some(item => item.receiptId === null), documents: legalDocs });
+      }
+      if (path === "/api/v1/me/account-legal-consents/acceptances") {
+        const selected = legalDocs.find(item => item.document.versionId === request.postDataJSON().versionId);
+        if (!selected) return reply({}, 400);
+        selected.receiptId = selected.document.versionId;
+        selected.acceptedAt = "2026-11-29T12:00:00Z";
+        return reply({ receiptId: selected.receiptId });
+      }
+      if (path === "/api/v1/wellness/journey/latest") {
+        return journey ? reply(journey) : reply({ code: "no_generation" }, 404);
+      }
+      if (path === "/api/v1/wellness/journey/submissions") {
+        const { submissionId, draft } = request.postDataJSON();
+        writes.journey.push(draft);
+        journey = { submissionId, generationId: id, status: "ready", attempts: 1,
+          exercise: { status: "ready" }, nutrition: { status: "ready" }, inbox: { status: "ready", items: [] } };
+        return reply(journey);
       }
       if (path === "/api/auth/me") return reply({ ...profile, id, roles: ["Patient"], permissions: [] });
       if (path === "/api/v1/me/patient-profile") return reply(profile);

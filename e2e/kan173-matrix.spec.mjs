@@ -27,41 +27,45 @@ async function setUp(page, baseURL, scenario, activation = false) {
 }
 
 async function activate(page, ui, { checkTerms = false } = {}) {
-  const { advance, button, by, heading, text } = ui;
+  const { button, by, heading } = ui;
   await expect(button("Abrir SOS de emergencia")).toHaveCount(0);
   await button("Activa tu cuenta").click();
-  await page.locator("#login-first-id input").fill("QA");
-  await button("Confirmar identidad").click();
-  await page.getByRole("radio").first().click();
-  await page.locator("#login-otp-0").fill("123456");
-  await button("Verificar y entrar").click();
-  await expect(page.locator(".onb-head-title").and(heading("Correo"))).toBeVisible();
-  await page.locator('ion-input[name="email"] input').fill("ana.qa@example.invalid");
-  await advance();
-  await expect(text("Contactos de emergencia")).toBeVisible();
-  const contact = page.locator(".emergency-contact-card-primary ion-input input");
-  await contact.nth(0).fill("Contacto QA");
-  await contact.nth(1).fill("3001234567");
-  await advance();
-  await expect(text("Términos de bienestar")).toBeVisible();
-  if (checkTerms) {
-    await expect(button("Continuar")).toBeDisabled();
-    await expect(text("Términos de bienestar")).toBeVisible();
-    await expect(text("Crea tu contraseña")).toBeHidden();
+  await by("form", "Activa tu cuenta").locator("input[type=email]").fill("qa@example.invalid");
+  await button("Continuar").click();
+  await expect(heading("Crea tu cuenta")).toBeFocused();
+  const signup = by("form", "Crea tu cuenta");
+  for (const [id, value] of Object.entries({
+    "activation-first-name": "Ana",
+    "activation-last-name": "QA",
+    "activation-code": "K7MP-4X9T",
+    "activation-password": "Segura123!",
+    "activation-confirm": "Segura123!",
+  })) {
+    const input = signup.locator(`#${id}.hydrated input`);
+    await input.fill(value);
+    await expect(input).toHaveValue(value);
   }
-  await page.getByRole("checkbox").first().click();
-  await advance();
-  await expect(text("Crea tu contraseña")).toBeVisible();
-  await page.locator('ion-input[name="new-password"] input').fill("Segura123!");
-  await page.locator('ion-input[name="confirm-password"] input').fill("Segura123!");
   await button("Crear cuenta").click();
-  await by("checkbox", "Acepto el uso de mis datos sensibles para mi plan de bienestar.").click();
-  await advance();
+  await expect(heading("Tu cuenta está lista")).toBeVisible();
+  await button("Iniciar sesión").click();
+  await page.locator('input[type=password]').fill("Segura123!");
+  await button("Ingresar").click();
+  for (const title of ["QA Terms", "QA Privacy"]) {
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    if (checkTerms) {
+      await expect(button("Aceptar y continuar")).toBeDisabled();
+      await expect(heading("Tu objetivo")).toHaveCount(0);
+    }
+    await by("checkbox", "He leído y acepto el documento mostrado.").click();
+    await button("Aceptar y continuar").click();
+  }
   await expect(heading("Tu objetivo")).toBeVisible();
 }
 
 async function objective(page, ui, lang, { checkGates = false } = {}) {
-  const { advance, button, heading, text } = ui;
+  const { button, heading, text } = ui;
+  // El aviso transitorio de Vita puede superponerse al pie del cuestionario.
+  const advance = () => button("Continuar").press("Enter");
   const t = copy(lang);
   await button("Bajar de peso").click();
   await advance();
@@ -110,12 +114,11 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
   await expect(heading("Términos y aviso de bienestar")).toBeVisible();
   const terms = page.locator('ion-checkbox[data-wl-field="terms"]');
   if (checkGates) {
-    await terms.click();
     await advance();
     await expect(text("Falta aceptar los términos y el aviso de bienestar.")).toBeVisible();
     await expect(button("Generar mi plan")).toHaveCount(0);
-    await terms.click();
   }
+  await terms.click();
   await advance();
   await expect(heading("Revisa tus elecciones")).toBeVisible();
 }
@@ -194,10 +197,14 @@ for (const scenario of scenarios) {
       const ui = controls(page, t);
       const { by, button, heading, text } = ui;
       const fixture = await setUp(page, baseURL, scenario, true);
+      const openPlan = async () => {
+        await button("Ver mi plan de bienestar").press("Enter");
+        await expect(heading("Tu Plan de Bienestar")).toBeVisible();
+      };
       await activate(page, ui);
       await objective(page, ui, lang);
-      await button("Generar mi plan").click();
-      await expect(heading("Tu Plan de Bienestar")).toBeVisible();
+      await button("Generar mi plan").press("Enter");
+      await openPlan();
       await cancelSOS(page, ui);
       await expect(page.locator(".wh-plan-progress-copy")).toContainText(t("{day} de {total} días", { day: 1, total: 365 }));
       await button("Continuar mi plan").click();
@@ -206,6 +213,10 @@ for (const scenario of scenarios) {
 
       const card = (label) => page.locator(".wp-card").filter({ has: page.getByRole("heading", { name: label }) });
       await card(t("Ejercicio")).getByRole("button", { name: t("Abrir módulo"), exact: true }).click();
+      await expect(heading("Datos sensibles")).toBeVisible();
+      await expect(button("Continuar")).toBeDisabled();
+      await by("checkbox", "Acepto el uso de mis datos sensibles para mi plan de bienestar.").click();
+      await ui.advance();
       await expect(heading("Antes de empezar")).toBeVisible();
       await cancelSOS(page, ui);
       await button("Empezar sesión").click();
@@ -291,10 +302,11 @@ for (const scenario of scenarios) {
         body: { adh: 0.75, sleep: 7.5, energy: 4, pain: 0, sym: [], w: null, waist: null, ex: true },
       }]);
       await button("Volver al inicio").click();
-      await expect(heading("Tu Plan de Bienestar")).toBeVisible();
+      await expect(button("Ver mi plan de bienestar")).toBeVisible();
       fixture.nextDay();
       await page.clock.setFixedTime(new Date(Date.parse(midnight) + 60_000));
       await page.reload();
+      await openPlan();
       await expect(page.locator(".wh-plan-progress-copy")).toContainText(t("{day} de {total} días", { day: 2, total: 365 }));
       await button("Continuar mi plan").click();
       await expect(text("{done} de {total} pasos", { done: 0, total: 5 })).toBeVisible();
@@ -317,7 +329,16 @@ for (const scenario of scenarios) {
       await expect(heading("Año 365")).toBeFocused();
       await expect(text("Racha más larga").locator("..")).toContainText(t("1 día"));
       expect(fixture.writes.closures).toHaveLength(1);
-      expect(fixture.writes.activation).toEqual(["/api/auth/verify-otp"]);
+      expect(fixture.writes.activation).toEqual([
+        "/api/auth/paid-activation/demo/app/check-activation",
+        "/api/auth/paid-activation/demo/app/complete-manual",
+        "/api/auth/login",
+      ]);
+      expect(fixture.writes.journey).toEqual([expect.objectContaining({
+        name: "Ana", email: "qa@example.invalid", goal: "bajar", sex: "F", age: 34, activity: 2,
+        parq: Array(7).fill(0), nqs: Array(6).fill(0),
+        terms: { version: expect.any(String), acceptedAt: new Date(Date.parse(midnight) - 60_000).toISOString() },
+      })]);
       expect(fixture.writes.sos).toEqual([]);
     });
 
