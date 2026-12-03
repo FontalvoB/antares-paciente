@@ -30,6 +30,7 @@ async function activate(page, ui, { checkTerms = false } = {}) {
   const { button, by, heading } = ui;
   await expect(button("Abrir SOS de emergencia")).toHaveCount(0);
   await button("Activa tu cuenta").click();
+  await expect(by("form", "Activa tu cuenta")).toBeVisible({ timeout: 15_000 });
   await by("form", "Activa tu cuenta").locator("input[type=email]").fill("qa@example.invalid");
   await button("Continuar").click();
   await expect(heading("Crea tu cuenta")).toBeFocused();
