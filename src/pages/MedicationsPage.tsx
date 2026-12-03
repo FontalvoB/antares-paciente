@@ -319,6 +319,14 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   const showEmptyToday = isToday && !hasActiveMedication && visibleDoses.length === 0;
   const taken = visibleDoses.filter(dose => dose.status === "taken").length;
   const due = visibleDoses.filter(dose => dose.status === "pending" && Date.parse(dose.scheduledAt) <= now).length;
+  // QA 02-12: el anillo cuenta registradas/total; el titular explica las que
+  // faltan partidas en "ya tocaba" y "más tarde" para que las cifras cuadren.
+  const upcoming = visibleDoses.filter(dose => dose.status === "pending" && Date.parse(dose.scheduledAt) > now).length;
+  const overviewHeadline = visibleDoses.length > 0 && due === 0 && upcoming === 0
+    ? t("Todo registrado")
+    : due > 0
+      ? t(isToday ? "{count} por registrar ahora" : "{count} sin registrar", { count: String(due) })
+      : t(isToday ? "{count} más tarde" : "Programadas: {count}", { count: String(upcoming) });
   const progress = visibleDoses.length ? (taken / visibleDoses.length) * 100 : 0;
   const lowStock = (inventory.data?.items ?? []).filter(isLowMedicationStock);
   const firstLowStock = lowStock[0];
@@ -378,7 +386,8 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
                 <span>{taken}/{visibleDoses.length}</span>
               </div>
               <div><p>{t(isToday ? "Tomas de hoy" : "Tomas programadas")}</p>
-                <strong>{t("{count} por registrar", { count: String(due) })}</strong>
+                <strong>{overviewHeadline}</strong>
+                {due > 0 && upcoming > 0 && <small>{t("y {count} más tarde", { count: String(upcoming) })}</small>}
               </div>
             </div>
             <div className="medications-metrics">
