@@ -835,7 +835,6 @@
   "Femenino": "Femenino",
   "Fibra": "Fibra",
   "Fijado": "Fijado",
-  "Firma capturada · DocuSign": "Firma capturada · DocuSign",
   "Firma digital": "Firma digital",
   "Florida": "Florida",
   "Formación y certificación profesional · Agentic Wellness IA": "Formación y certificación profesional · Agentic Wellness IA",
@@ -5739,5 +5738,6 @@
   "{count} sin registrar": "{count} sin registrar",
   "{count} más tarde": "{count} más tarde",
   "Programadas: {count}": "Programadas: {count}",
-  "y {count} más tarde": "y {count} más tarde"
+  "y {count} más tarde": "y {count} más tarde",
+  "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.": "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde."
 }

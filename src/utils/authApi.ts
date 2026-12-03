@@ -1,5 +1,4 @@
 import { getAuthBaseUrl, getApplicationCode } from "./apiBaseUrl";
-import { ApiError } from "./apiClient";
 
 const ACCESS_TOKEN_KEY = "copp_access_token";
 
@@ -7,25 +6,6 @@ export interface LoginResult {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
-}
-
-export interface ContactMethod {
-  id: string;
-  type: "Email" | "Phone";
-  label: string;
-}
-
-export interface IdLookupResult {
-  patientId: string;
-  firstName: string;
-  lastName: string;
-  documentNumber: string;
-  contacts: ContactMethod[];
-}
-
-export interface SendOtpResult {
-  expiresInSeconds: number;
-  devCode?: string | null;
 }
 
 /**
@@ -73,7 +53,7 @@ async function post(path: string, body?: unknown, signal?: AbortSignal): Promise
   return res;
 }
 
-async function postJson<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function postJson<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   return (await post(path, body, signal)).json() as Promise<T>;
 }
 
@@ -101,7 +81,7 @@ export function persistAccessToken(token: string): void {
   localStorage.setItem(ACCESS_TOKEN_KEY, token);
 }
 
-function clearAccessToken(): void {
+export function clearAccessToken(): void {
   sessionStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(ACCESS_TOKEN_KEY);
 }
@@ -134,79 +114,6 @@ export function authenticateEmail(
     },
     signal,
   );
-}
-
-/**
- * Primer inicio de sesión: consulta los correos y teléfonos asociados a un
- * número de identificación para que el usuario elija por dónde recibe el OTP.
- */
-export async function lookupId(
-  documentNumber: string,
-): Promise<IdLookupResult> {
-  return postJson<IdLookupResult>(`${getAuthBaseUrl()}/api/auth/id-lookup`, {
-    documentNumber,
-    application: getApplicationCode(),
-  });
-}
-
-/** Envía el código OTP al método de contacto elegido. */
-export async function sendOtp(
-  documentNumber: string,
-  contactId: string,
-  language: "es" | "en" = "es",
-): Promise<SendOtpResult> {
-  return postJson<SendOtpResult>(`${getAuthBaseUrl()}/api/auth/send-otp`, {
-    documentNumber,
-    contactId,
-    language,
-  });
-}
-
-/**
- * Define la PRIMERA contraseña de una cuenta OTP (POST /api/auth/set-first-password).
- * Requiere sesión activa (Bearer) y falla si la cuenta ya tiene contraseña.
- */
-export async function setFirstPassword(newPassword: string): Promise<void> {
-  const token = getAccessToken();
-  const res = await fetch(`${getAuthBaseUrl()}/api/auth/set-first-password`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    credentials: "include",
-    body: JSON.stringify({ newPassword }),
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!res.ok) {
-    let message = `No se pudo establecer la contraseña (${res.status})`;
-    try {
-      const body = (await res.json()) as { message?: string };
-      if (body?.message) message = body.message;
-    } catch {
-      /* respuesta sin JSON: se usa el mensaje por defecto */
-    }
-    throw new ApiError({ status: res.status, message });
-  }
-}
-
-/** Verifica el OTP, aprovisiona la cuenta (si es la primera vez) y completa el login. */
-export async function verifyOtp(
-  documentNumber: string,
-  otp: string,
-  rememberMe: boolean,
-): Promise<LoginResult> {
-  const result = await postJson<LoginResult>(
-    `${getAuthBaseUrl()}/api/auth/verify-otp`,
-    {
-      documentNumber,
-      otp,
-      application: getApplicationCode(),
-      rememberMe,
-    },
-  );
-  persistAccessToken(result.accessToken);
-  return result;
 }
 
 /**
@@ -418,13 +325,4 @@ async function performSharedRefresh(): Promise<SharedRefreshResult> {
     if (getAccessToken() !== originalToken) return { status: 409, result: null };
     return { status: 0, result: null };
   }
-}
-
-/** Recuperación real para una cuenta existente; el código nunca inicia sesión ni crea usuarios. */
-export function sendRecoveryCode(documentNumber: string, contactId: string, language: "es" | "en" = "es"): Promise<SendOtpResult> {
-  return postJson(`${getAuthBaseUrl()}/api/auth/recovery-code`, { documentNumber, contactId, language, application: getApplicationCode() });
-}
-export async function recoverPassword(documentNumber: string, contactId: string, otp: string, newPassword: string, language: "es" | "en" = "es"): Promise<void> {
-  await postJson(`${getAuthBaseUrl()}/api/auth/recover-password`, { documentNumber, contactId, otp, newPassword, language, application: getApplicationCode() });
-  clearAccessToken();
 }

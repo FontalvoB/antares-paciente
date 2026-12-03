@@ -8,14 +8,24 @@ import { AuthSubmitButton } from "./AuthSubmitButton";
 interface Props {
   initialEmail: string;
   onBack: () => void;
-  onUseLegacyRecovery: () => void;
+  /**
+   * Compatibilidad temporal (AWA-110): solo existe en builds con
+   * `VITE_LEGACY_ID_RECOVERY=true`. Sin ella, la recuperación es solo por
+   * enlace al correo y un servicio no disponible se informa sin desvíos.
+   */
+  onUseLegacyRecovery?: () => void;
 }
+
+/** Estados del Auth que indican que el envío por correo aún no está habilitado. */
+const RESET_UNAVAILABLE = [404, 405, 503];
 
 export function EmailRecoveryForm({ initialEmail, onBack, onUseLegacyRecovery }: Props) {
   const { lang, t } = useI18n();
   const [email, setEmail] = useState(initialEmail);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<"accepted" | "error" | null>(null);
+  const [result, setResult] = useState<
+    "accepted" | "error" | "unavailable" | null
+  >(null);
 
   async function submit() {
     if (!email.trim() || busy) return;
@@ -25,8 +35,15 @@ export function EmailRecoveryForm({ initialEmail, onBack, onUseLegacyRecovery }:
       await requestPasswordReset(email, lang);
       setResult("accepted");
     } catch (error) {
-      if (error instanceof HttpStatusError && [404, 405, 503].includes(error.status)) {
-        onUseLegacyRecovery();
+      if (
+        error instanceof HttpStatusError &&
+        RESET_UNAVAILABLE.includes(error.status)
+      ) {
+        if (onUseLegacyRecovery) {
+          onUseLegacyRecovery();
+          return;
+        }
+        setResult("unavailable");
         return;
       }
       setResult("error");
@@ -84,6 +101,13 @@ export function EmailRecoveryForm({ initialEmail, onBack, onUseLegacyRecovery }:
             {t("No pudimos solicitar el enlace. Intenta de nuevo.")}
           </p>
         )}
+        {result === "unavailable" && (
+          <p role="alert" className="auth-alert">
+            {t(
+              "La recuperación por correo no está disponible en este momento. Intenta de nuevo más tarde.",
+            )}
+          </p>
+        )}
         <AuthSubmitButton
           type="submit"
           label={t("Enviar enlace")}
@@ -95,9 +119,11 @@ export function EmailRecoveryForm({ initialEmail, onBack, onUseLegacyRecovery }:
         <IonButton type="button" fill="clear" className="auth-link-btn" disabled={busy} onClick={onBack}>
           {t("Volver al inicio de sesión")}
         </IonButton>
-        <IonButton type="button" fill="clear" className="auth-link-btn" disabled={busy} onClick={onUseLegacyRecovery}>
-          {t("Recuperar con identificación")}
-        </IonButton>
+        {onUseLegacyRecovery && (
+          <IonButton type="button" fill="clear" className="auth-link-btn" disabled={busy} onClick={onUseLegacyRecovery}>
+            {t("Recuperar con identificación")}
+          </IonButton>
+        )}
       </form>
     </>
   );
