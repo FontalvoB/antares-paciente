@@ -12,9 +12,18 @@ export type WelcomeSetup = {
   setupTicket: string;
   status: "account_setup_required" | "sign_in_required";
 };
-export type PaidAccountSignup = { firstName: string; lastName: string; password: string };
+export type PaidAccountSignup = {
+  firstName: string;
+  lastName: string;
+  password: string;
+};
 
-async function request<T>(route: string, body: object, signal?: AbortSignal, token?: string): Promise<T> {
+async function request<T>(
+  route: string,
+  body: object,
+  signal?: AbortSignal,
+  token?: string,
+): Promise<T> {
   const response = await fetch(getAuthBaseUrl() + route, {
     method: "POST",
     headers: {
@@ -26,7 +35,9 @@ async function request<T>(route: string, body: object, signal?: AbortSignal, tok
     cache: "no-store",
     redirect: "error",
     referrerPolicy: "no-referrer",
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(12000)])
+      : AbortSignal.timeout(12000),
   });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
@@ -39,14 +50,28 @@ async function request<T>(route: string, body: object, signal?: AbortSignal, tok
   return result as T;
 }
 
-export async function preparePaidWelcome(invitation: PaidInvitation, signal: AbortSignal) {
-  return validateSetup(await request<WelcomeSetup>(base + "/prepare-account", invitation, signal));
+export async function preparePaidWelcome(
+  invitation: PaidInvitation,
+  signal: AbortSignal,
+) {
+  return validateSetup(
+    await request<WelcomeSetup>(base + "/prepare-account", invitation, signal),
+  );
 }
 
 /** El envío devuelve la misma respuesta para cualquier correo. */
-export async function sendPaidActivationOtp(email: string, language: "es" | "en", signal: AbortSignal) {
-  const result = await request<{ expiresIn: number }>(activation + "/send-otp", { email: email.trim(), language }, signal);
-  if (!Number.isInteger(result.expiresIn) || result.expiresIn <= 0) throw new Error("Respuesta de activación inválida.");
+export async function sendPaidActivationOtp(
+  email: string,
+  language: "es" | "en",
+  signal: AbortSignal,
+) {
+  const result = await request<{ expiresIn: number }>(
+    activation + "/send-otp",
+    { email: email.trim(), language },
+    signal,
+  );
+  if (!Number.isInteger(result.expiresIn) || result.expiresIn <= 0)
+    throw new Error("Respuesta de activación inválida.");
   return result;
 }
 
@@ -54,34 +79,85 @@ export async function sendPaidActivationOtp(email: string, language: "es" | "en"
  * El código activation_proof_invalid cubre OTP inválido y falta de pago elegible.
  * Con el ticket verificado se usan completePaidWelcome o redeemPaidWelcome.
  */
-export async function verifyPaidActivationOtp(email: string, otp: string, signal: AbortSignal) {
-  return validateSetup(await request<WelcomeSetup>(activation + "/verify-otp", { email: email.trim(), otp }, signal));
+export async function verifyPaidActivationOtp(
+  email: string,
+  otp: string,
+  signal: AbortSignal,
+) {
+  return validateSetup(
+    await request<WelcomeSetup>(
+      activation + "/verify-otp",
+      { email: email.trim(), otp },
+      signal,
+    ),
+  );
 }
 
-export const membershipPurchaseUrl = new URL("/membresia", "https://agenticwellness.ai").href;
+export const membershipPurchaseUrl = new URL(
+  "/membresia",
+  "https://agenticwellness.ai",
+).href;
 
 function validateSetup(setup: WelcomeSetup) {
-  if (typeof setup.email !== "string" || !setup.email
-    || typeof setup.setupTicket !== "string" || !setup.setupTicket
-    || setup.status !== "sign_in_required" && setup.status !== "account_setup_required")
+  if (
+    typeof setup.email !== "string" ||
+    !setup.email ||
+    typeof setup.setupTicket !== "string" ||
+    !setup.setupTicket ||
+    (setup.status !== "sign_in_required" &&
+      setup.status !== "account_setup_required")
+  )
     throw new Error("Respuesta de activación inválida.");
-  return { status: setup.status, email: setup.email, setupTicket: setup.setupTicket } satisfies WelcomeSetup;
+  return {
+    status: setup.status,
+    email: setup.email,
+    setupTicket: setup.setupTicket,
+  } satisfies WelcomeSetup;
 }
 
-export async function completePaidWelcome(setupTicket: string, signup: PaidAccountSignup, signal: AbortSignal) {
-  const result = await request<{ status: "linked" }>(base + "/complete-account", { setupTicket, ...signup }, signal);
-  if (result.status !== "linked") throw new Error("Respuesta de activación inválida.");
+export async function completePaidWelcome(
+  setupTicket: string,
+  signup: PaidAccountSignup,
+  signal: AbortSignal,
+) {
+  const result = await request<{ status: "linked" }>(
+    base + "/complete-account",
+    { setupTicket, ...signup },
+    signal,
+  );
+  if (result.status !== "linked")
+    throw new Error("Respuesta de activación inválida.");
 }
 
-export async function redeemPaidWelcome(setupTicket: string, accessToken: string, signal: AbortSignal) {
-  const result = await request<{ status: "linked" }>(base + "/redeem", { setupTicket }, signal, accessToken);
-  if (result.status !== "linked") throw new Error("Respuesta de activación inválida.");
+export async function redeemPaidWelcome(
+  setupTicket: string,
+  accessToken: string,
+  signal: AbortSignal,
+) {
+  const result = await request<{ status: "linked" }>(
+    base + "/redeem",
+    { setupTicket },
+    signal,
+    accessToken,
+  );
+  if (result.status !== "linked")
+    throw new Error("Respuesta de activación inválida.");
 }
 
-export async function readPaidWelcomeStatus(expectedUserId: string, signal: AbortSignal) {
+export async function readPaidWelcomeStatus(
+  expectedUserId: string,
+  signal: AbortSignal,
+) {
   try {
-    const status = await apiFetch<{ hasPaidJourney: boolean }>(activation + "/status", { expectedUserId, signal });
-    if (typeof status?.hasPaidJourney !== "boolean") throw new Error("Estado de activación inválido.");
+    // El estado vive en el prefijo de la app de pago (/demo/app/status), no en el de
+    // activación por correo. Apuntarlo mal hacía que un usuario con membresía activa
+    // se tratara como no pagado y la app mostrara «confirma tu membresía».
+    const status = await apiFetch<{ hasPaidJourney: boolean }>(
+      base + "/status",
+      { expectedUserId, signal },
+    );
+    if (typeof status?.hasPaidJourney !== "boolean")
+      throw new Error("Estado de activación inválido.");
     return status.hasPaidJourney;
   } catch (error) {
     // Un gateway sin el módulo de activación conserva el inicio de sesión normal.
