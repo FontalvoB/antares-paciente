@@ -4,6 +4,7 @@
 "NSCameraUsageDescription" = "Agentic Wellness IA uses the camera for telemedicine consultations, meal analysis, and reading medication labels.";
 "NSHealthShareUsageDescription" = "Agentic Wellness IA reads, only with your permission, the steps, activity, sleep and heart rate your wearable saves to Health, to show your progress in the wellness program. We don't sell this data or use it for advertising.";
 "NSLocationWhenInUseUsageDescription" = "Agentic Wellness IA uses your location to identify the country's emergency number and share your location with your contact if you activate SOS.";
-"NSMicrophoneUsageDescription" = "Agentic Wellness IA uses the microphone for telemedicine consultations.";
+"NSSpeechRecognitionUsageDescription" = "Hey Vita is recognized on your device to start a voice conversation.";
+"NSMicrophoneUsageDescription" = "The microphone lets you talk to Vita, detect Hey Vita inside the app, and join telemedicine visits.";
 "NSPhotoLibraryAddUsageDescription" = "Agentic Wellness IA saves photos of your meals for your nutrition log.";
 "NSPhotoLibraryUsageDescription" = "Agentic Wellness IA accesses your photos to analyze your meals.";

@@ -40,8 +40,9 @@ const config: CapacitorConfig = {
         "Agentic Wellness IA usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSCameraUsageDescription:
         "Agentic Wellness IA usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.",
+      NSSpeechRecognitionUsageDescription: "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.",
       NSMicrophoneUsageDescription:
-        "Agentic Wellness IA usa el micrófono para las consultas de telemedicina.",
+        "El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.",
       NSPhotoLibraryUsageDescription:
         "Agentic Wellness IA accede a tus fotos para analizar tus comidas.",
       NSPhotoLibraryAddUsageDescription:

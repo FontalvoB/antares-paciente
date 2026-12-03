@@ -38,8 +38,10 @@
 	<string>Agentic Wellness IA lee, solo con tu permiso, los pasos, la actividad, el sueño y la frecuencia cardíaca que tu accesorio guarda en Salud, para mostrarte tu progreso en el programa de bienestar. No vendemos estos datos ni los usamos para publicidad.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Agentic Wellness IA usa tu ubicación para identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Agentic Wellness IA usa el micrófono para las consultas de telemedicina.</string>
+	<string>El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Agentic Wellness IA guarda las fotos de tus comidas para tu registro nutricional.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

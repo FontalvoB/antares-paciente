@@ -23,6 +23,7 @@ import { useTabletLayout } from "./hooks/useTabletLayout";
 import { PanicOverlay } from "./components/PanicOverlay";
 import { SosQuickAccess } from "./components/SosQuickAccess";
 import { SosLayer } from "./components/SosLayer";
+import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
 import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VitaWelcome } from "./components/VitaWelcome";
 import { ToastHost } from "./components/ToastHost";
@@ -34,7 +35,10 @@ import { getAccessToken, persistAccessToken } from "./utils/authApi";
 import { sessionUserId } from "./utils/sessionIdentity";
 import { WellnessJourneyPage } from "./pages/WellnessJourneyPage";
 import { PaidWelcomePage } from "./pages/PaidWelcomePage";
-import { paidWelcomeConfigured, usePaidWelcomeLink } from "./features/wellness/activation/paid-welcome-link";
+import {
+  paidWelcomeConfigured,
+  usePaidWelcomeLink,
+} from "./features/wellness/activation/paid-welcome-link";
 import { readPaidWelcomeStatus } from "./features/wellness/activation/paid-welcome-api";
 import type { PaidGeneration } from "./features/wellness/generation/wellness-journey-api";
 import { TestsPage } from "./pages/TestsPage";
@@ -50,7 +54,11 @@ import {
   SensitiveDataScreen,
   WellnessPrivacy,
 } from "./features/wellness/privacy/WellnessPrivacy";
-import { AccountLegalPrompt, AccountLegalStatusContext, useAccountLegalAccess } from "./features/wellness/privacy/AccountLegalGate";
+import {
+  AccountLegalPrompt,
+  AccountLegalStatusContext,
+  useAccountLegalAccess,
+} from "./features/wellness/privacy/AccountLegalGate";
 import {
   readWellnessConsent,
   wellnessPrivacyActor,
@@ -58,7 +66,10 @@ import {
 import { WellnessNotifications } from "./features/wellness/notifications/WellnessNotifications";
 import { WellnessReminderHost } from "./features/wellness/notifications/WellnessReminderHost";
 import { WellnessVitals } from "./features/wellness/vitals/WellnessVitals";
-import { checkinOwner, syncMotorCheckins } from "./features/wellness/checkin/checkin-store";
+import {
+  checkinOwner,
+  syncMotorCheckins,
+} from "./features/wellness/checkin/checkin-store";
 import { ProfilePage } from "./pages/ProfilePage";
 import { CommunityPage } from "./pages/CommunityPage";
 import { MedicationsPage } from "./pages/MedicationsPage";
@@ -69,7 +80,10 @@ setupIonicReact({ mode: "ios" });
 
 const TRANSITION = { duration: 0.26, ease: [0.22, 1, 0.36, 1] } as const;
 
-const paidWelcomeStatusKey = (accountId: string | null) => ["paid-welcome-status", accountId];
+const paidWelcomeStatusKey = (accountId: string | null) => [
+  "paid-welcome-status",
+  accountId,
+];
 
 /** Misma consulta (y caché) para el gate legal del Shell y para el Router. */
 function usePaidJourneyStatus(active = true) {
@@ -78,13 +92,20 @@ function usePaidJourneyStatus(active = true) {
     import.meta.env.DEV &&
     import.meta.env.VITE_WELLNESS_JOURNEY_DEMO === "true" &&
     new URLSearchParams(window.location.search).get("wellnessJourney") === "1";
-  const signedInAccountId = active && flow === "app" && !authLoading ? sessionUserId(getAccessToken()) : null;
-  const checkPaidJourney = paidWelcomeConfigured && !browserDemo && Boolean(signedInAccountId);
+  const signedInAccountId =
+    active && flow === "app" && !authLoading
+      ? sessionUserId(getAccessToken())
+      : null;
+  const checkPaidJourney =
+    paidWelcomeConfigured && !browserDemo && Boolean(signedInAccountId);
   const paidStatus = useQuery({
     queryKey: paidWelcomeStatusKey(signedInAccountId),
     queryFn: ({ signal }) => readPaidWelcomeStatus(signedInAccountId!, signal),
     enabled: checkPaidJourney,
-    retry: false,
+    // Un fallo transitorio (token recién restaurado tras recargar) no debe dejar al
+    // usuario en una pantalla de error: reintenta antes de bloquear.
+    retry: 2,
+    retryDelay: 400,
     staleTime: 60_000,
   });
   return {
@@ -100,7 +121,11 @@ function AuthSplash() {
   return (
     <div className="screen auth auth-splash">
       <BrandWordmark className="auth-logo" />
-      <IonSpinner name="crescent" color="primary" style={{ width: 26, height: 26 }} />
+      <IonSpinner
+        name="crescent"
+        color="primary"
+        style={{ width: 26, height: 26 }}
+      />
     </div>
   );
 }
@@ -108,25 +133,43 @@ function AuthSplash() {
 function AssessmentScreen() {
   const signedIn = Boolean(sessionUserId(getAccessToken()));
   const access = useAccountLegalAccess(signedIn);
-  return <PatientLayout guidedModule="assessments" allowVita={signedIn && access.canEnter}><TestsPage /></PatientLayout>;
+  return (
+    <PatientLayout
+      guidedModule="assessments"
+      allowVita={signedIn && access.canEnter}
+    >
+      <TestsPage />
+    </PatientLayout>
+  );
 }
 
 function Router() {
   const { flow, screen, authLoading, user, logout } = useApp();
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
-  const { browserDemo, checkPaidJourney, paidStatus, linkedMembership } = usePaidJourneyStatus();
+  const { browserDemo, checkPaidJourney, paidStatus, linkedMembership } =
+    usePaidJourneyStatus();
   const paidJourney = browserDemo || linkedMembership;
 
-  if (authLoading || checkPaidJourney && paidStatus.isPending) return <AuthSplash />;
+  if (authLoading || (checkPaidJourney && paidStatus.isPending))
+    return <AuthSplash />;
 
   if (checkPaidJourney && paidStatus.isError && paidStatus.data === undefined) {
     return (
       <div className="screen journey-page">
         <main className="journey-status">
-          <p role="alert">{t("No pudimos comprobar tu membresía. Intenta de nuevo.")}</p>
-          <IonButton onClick={() => void paidStatus.refetch()} disabled={paidStatus.isFetching}>{t("Reintentar")}</IonButton>
-          <IonButton onClick={logout} fill="clear">{t("Cerrar sesión")}</IonButton>
+          <p role="alert">
+            {t("No pudimos comprobar tu membresía. Intenta de nuevo.")}
+          </p>
+          <IonButton
+            onClick={() => void paidStatus.refetch()}
+            disabled={paidStatus.isFetching}
+          >
+            {t("Reintentar")}
+          </IonButton>
+          <IonButton onClick={logout} fill="clear">
+            {t("Cerrar sesión")}
+          </IonButton>
         </main>
       </div>
     );
@@ -220,13 +263,22 @@ function Router() {
         }
         transition={reducedMotion ? { duration: 0 } : TRANSITION}
       >
-        {generation && screen === "home" ? <WellnessHome paidGeneration={generation} /> : content}
+        {generation && screen === "home" ? (
+          <WellnessHome paidGeneration={generation} />
+        ) : (
+          content
+        )}
       </motion.div>
     );
     // El marco y su barra permanecen montados al navegar entre módulos.
     // Un overlay de la pantalla saliente no debe retrasar la entrada de la siguiente.
-    return flow === "app" ? <PatientLayout screen={screen}>{page}</PatientLayout>
-      : <AnimatePresence mode="wait" initial={false}>{page}</AnimatePresence>;
+    return flow === "app" ? (
+      <PatientLayout screen={screen}>{page}</PatientLayout>
+    ) : (
+      <AnimatePresence mode="wait" initial={false}>
+        {page}
+      </AnimatePresence>
+    );
   };
   if (paidJourney && flow === "app") {
     const accountId = sessionUserId(getAccessToken()) ?? user.id;
@@ -249,10 +301,16 @@ function Shell() {
   // Una membresía pagada no entra al cuestionario ni al plan sin aceptar los
   // documentos publicados, aunque el flag global de este build esté apagado.
   // Con un enlace de bienvenida abierto la sesión actual puede no ser la de la membresía.
-  const { linkedMembership, checkPaidJourney, paidStatus } = usePaidJourneyStatus(!welcome.link);
-  const legalAccess = useAccountLegalAccess(flow === "app" && !authLoading, linkedMembership);
+  const { linkedMembership, checkPaidJourney, paidStatus } =
+    usePaidJourneyStatus(!welcome.link);
+  const legalAccess = useAccountLegalAccess(
+    flow === "app" && !authLoading,
+    linkedMembership,
+  );
   // Mientras se confirma la membresía no se sincroniza ni se registra push.
-  const appReady = legalAccess.canEnter && !(checkPaidJourney && paidStatus.data === undefined);
+  const appReady =
+    legalAccess.canEnter &&
+    !(checkPaidJourney && paidStatus.data === undefined);
   const wellnessOwner = checkinOwner(user);
   const motorAccount = sessionUserId(getAccessToken());
   const privacyActor = wellnessPrivacyActor(user);
@@ -274,7 +332,11 @@ function Shell() {
   useTabletLayout();
 
   useEffect(() => {
-    if (flow !== "app" || !appReady || !readWellnessConsent("notifications", privacyActor))
+    if (
+      flow !== "app" ||
+      !appReady ||
+      !readWellnessConsent("notifications", privacyActor)
+    )
       return;
     void registerForPush({
       language: lang,
@@ -282,7 +344,11 @@ function Shell() {
     });
   }, [flow, appReady, lang, navigate, privacyActor]);
 
-  const finishPaidWelcome = (email: string, accessToken: string, name?: string) => {
+  const finishPaidWelcome = (
+    email: string,
+    accessToken: string,
+    name?: string,
+  ) => {
     const accountId = sessionUserId(accessToken);
     if (!accountId) throw new Error("Sesión de activación inválida.");
     persistAccessToken(accessToken);
@@ -299,16 +365,26 @@ function Shell() {
     <div className="app-stage">
       <div className="app-shell">
         <div className="app-safe-viewport">
-          {!welcome.launchReady || showingWelcome && authLoading ? <AuthSplash />
-            : welcome.link ? <PaidWelcomePage key={welcome.link.id} link={welcome.link} setSubmitting={welcome.setSubmitting}
-              onClose={welcome.dismiss} onLinked={finishPaidWelcome} />
-            : legalAccess.canEnter ? (
-              <AccountLegalStatusContext.Provider value={legalAccess.status}>
-                <Router />
-              </AccountLegalStatusContext.Provider>
-            ) : <AccountLegalPrompt access={legalAccess} />}
+          {!welcome.launchReady || (showingWelcome && authLoading) ? (
+            <AuthSplash />
+          ) : welcome.link ? (
+            <PaidWelcomePage
+              key={welcome.link.id}
+              link={welcome.link}
+              setSubmitting={welcome.setSubmitting}
+              onClose={welcome.dismiss}
+              onLinked={finishPaidWelcome}
+            />
+          ) : legalAccess.canEnter ? (
+            <AccountLegalStatusContext.Provider value={legalAccess.status}>
+              <Router />
+            </AccountLegalStatusContext.Provider>
+          ) : (
+            <AccountLegalPrompt access={legalAccess} />
+          )}
         </div>
         {!showingWelcome && appReady && <VoiceOverlay />}
+        {!showingWelcome && appReady && !authLoading && flow === "app" && motorAccount && <VitaWakeHost key={motorAccount} />}
         <ToastHost />
         {!showingWelcome && appReady && <VitaWelcome />}
         <OfflineBanner />

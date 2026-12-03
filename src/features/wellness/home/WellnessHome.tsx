@@ -57,7 +57,11 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
   const motor = useMotorDay();
   const syncedDay = motor.kind === "ready" ? motor.day : undefined;
   const planDay = motor.kind === "ready" ? motor.day.today : motor.kind === "legacy" ? data.day : null;
-  const streak = data.rewards.account ? data.rewards.snapshot?.streak ?? null : data.streakDays;
+  // La racha autoritativa es la del Motor 365 (/people/me/plan). El snapshot de
+  // protocol-rewards puede ir por detrás y mostraba 0 con una racha real de 30 (AWA-187).
+  const streak = motor.kind === "ready"
+    ? motor.day.streak
+    : data.rewards.account ? data.rewards.snapshot?.streak ?? null : data.streakDays;
   const motorLabel = motor.kind === "ready" ? MOTOR_PLAN_STATE[motor.day.status.state]
     : motor.kind === "locked" ? motor.contentReview ? CONTENT_REVIEW_NOTICE : MOTOR_PLAN_STATE.locked
       : motor.kind === "loading" ? "Consultando el plan…"
@@ -95,7 +99,7 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
         day: data.day,
         totalDays: data.totalDays,
         adherencePct: data.adherencePct,
-        streakDays: data.streakDays,
+        streakDays: streak ?? data.streakDays,
         level: data.level,
         protocolDone: data.protocolDone,
         protocolTotal: data.protocol.length,

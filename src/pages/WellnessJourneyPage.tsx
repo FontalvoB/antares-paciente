@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import { IonButton, IonSpinner } from "@ionic/react";
 import { Screen, Scroll } from "../components/Screen";
@@ -28,7 +32,10 @@ function isPreparing(status: JourneyStatus | undefined) {
   return status === "pending" || status === "running";
 }
 
-export function WellnessJourneyPage({ userId, children }: {
+export function WellnessJourneyPage({
+  userId,
+  children,
+}: {
   userId: string;
   children: (generation: PaidGeneration) => ReactNode;
 }) {
@@ -42,14 +49,22 @@ export function WellnessJourneyPage({ userId, children }: {
     placeholderData: keepPreviousData,
     staleTime: 0,
     retry: false,
-    refetchInterval: (query) => isPreparing(query.state.data?.status) ? 1000 : false,
+    refetchInterval: (query) =>
+      isPreparing(query.state.data?.status) ? 1000 : false,
   });
   const [edits, setEdits] = useState<Partial<ObjectiveDraft>>({});
   // El perfil puede llegar después del vínculo. Conserva las respuestas
   // explícitas del usuario, incluso si decide borrar un valor precargado.
-  const draft = { ...EMPTY_OBJECTIVE_DRAFT, name: user.nombre, email: user.email, ...edits };
+  const draft = {
+    ...EMPTY_OBJECTIVE_DRAFT,
+    name: user.nombre,
+    email: user.email,
+    ...edits,
+  };
   const [saving, setSaving] = useState(false);
-  const [actionError, setActionError] = useState<"submit" | "retry" | null>(null);
+  const [actionError, setActionError] = useState<"submit" | "retry" | null>(
+    null,
+  );
   const locked = useRef(false);
   const submissionId = useRef<string | null>(null);
   const job = generation.data;
@@ -89,53 +104,82 @@ export function WellnessJourneyPage({ userId, children }: {
     }
   }
 
-  if (job === null && !generation.isError) {
+  // Un 404 significa «todavía no hay plan» (no_generation / journey_unavailable):
+  // es el estado normal de un usuario que ya pagó y aún no respondió el cuestionario.
+  // Solo un 403 (membership_inactive / consent_required) debe bloquear con el aviso de membresía.
+  const noJourneyYet =
+    generation.error instanceof ApiError && generation.error.status === 404;
+  if (job == null && (!generation.isError || noJourneyYet)) {
     return (
-      <PatientLayout guidedModule="goal"><Screen className="journey-page journey-setup" hideNav>
-        <Scroll className="journey-scroll" noNav>
-          <PaidJourneyMasthead subtitle={t("Flujo de prueba")} />
-          <div className="onb-stack">
-            <ObjectiveWizard
-              presentation="paid"
-              allowedGoals={PAID_TEST_GOALS}
-              draft={draft}
-              onChange={changeDraft}
-              gate={null}
-              generating={saving}
-              onGenerate={() => void updateGeneration("submit")}
-            />
-            {actionError === "submit" && (
-              <p className="wl-note wl-note-danger" role="alert">{t("No pudimos guardar tu cuestionario. Revisa tus respuestas e intenta de nuevo.")}</p>
-            )}
-          </div>
-        </Scroll>
-      </Screen></PatientLayout>
+      <PatientLayout guidedModule="goal">
+        <Screen className="journey-page journey-setup" hideNav>
+          <Scroll className="journey-scroll" noNav>
+            <PaidJourneyMasthead subtitle={t("Flujo de prueba")} />
+            <div className="onb-stack">
+              <ObjectiveWizard
+                presentation="paid"
+                allowedGoals={PAID_TEST_GOALS}
+                draft={draft}
+                onChange={changeDraft}
+                gate={null}
+                generating={saving}
+                onGenerate={() => void updateGeneration("submit")}
+              />
+              {actionError === "submit" && (
+                <p className="wl-note wl-note-danger" role="alert">
+                  {t(
+                    "No pudimos guardar tu cuestionario. Revisa tus respuestas e intenta de nuevo.",
+                  )}
+                </p>
+              )}
+            </div>
+          </Scroll>
+        </Screen>
+      </PatientLayout>
     );
   }
 
-  if (job) return children({
-    job,
-    retry: () => void updateGeneration("retry"),
-    retrying: saving,
-    retryError: actionError === "retry",
-  });
+  if (job)
+    return children({
+      job,
+      retry: () => void updateGeneration("retry"),
+      retrying: saving,
+      retryError: actionError === "retry",
+    });
 
   return (
     <Screen className="journey-page" hideNav>
       <Scroll className="journey-scroll" noNav>
         {generation.isPending && (
-          <div className="journey-status" role="status"><IonSpinner name="crescent" aria-hidden="true" /> {t("Consultando tu plan…")}</div>
+          <div className="journey-status" role="status">
+            <IonSpinner name="crescent" aria-hidden="true" />{" "}
+            {t("Consultando tu plan…")}
+          </div>
         )}
         {generation.isError && (
           <div className="journey-status" data-status="failed">
             <p role="alert">
               {generation.error instanceof ApiError &&
-                ["journey_unavailable", "consent_required", "membership_inactive"].includes(generation.error.code ?? "")
-                ? t("Confirma tu membresía y acepta la versión vigente de los documentos para continuar.")
+              [
+                "journey_unavailable",
+                "consent_required",
+                "membership_inactive",
+              ].includes(generation.error.code ?? "")
+                ? t(
+                    "Confirma tu membresía y acepta la versión vigente de los documentos para continuar.",
+                  )
                 : t("No pudimos consultar tu plan. Intenta de nuevo.")}
             </p>
-            <IonButton fill="outline" disabled={generation.isFetching} onClick={() => void generation.refetch()}>{t("Reintentar conexión")}</IonButton>
-            <IonButton fill="clear" onClick={logout}>{t("Cerrar sesión")}</IonButton>
+            <IonButton
+              fill="outline"
+              disabled={generation.isFetching}
+              onClick={() => void generation.refetch()}
+            >
+              {t("Reintentar conexión")}
+            </IonButton>
+            <IonButton fill="clear" onClick={logout}>
+              {t("Cerrar sesión")}
+            </IonButton>
           </div>
         )}
       </Scroll>

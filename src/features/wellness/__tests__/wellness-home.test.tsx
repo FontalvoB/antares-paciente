@@ -11,12 +11,14 @@ import {
   saveProtocolHistory,
   type ProtocolStepId,
 } from "../state/wellness-home-store";
+import type { MotorDay } from "../calendar/motor-plan-api";
 
 const state = vi.hoisted(() => ({
   navigate: vi.fn(),
   openVoice: vi.fn(),
   openTests: vi.fn(),
   lang: "es" as "es" | "en",
+  motor: { kind: "legacy" } as { kind: "legacy" } | { kind: "ready"; day: MotorDay },
 }));
 
 vi.mock("../../../context/AppContext", () => ({
@@ -49,6 +51,11 @@ vi.mock("../../../components/Screen", () => ({
 }));
 vi.mock("../../../components/LanguageToggle", () => ({
   LanguageToggle: () => <span>lang</span>,
+}));
+
+vi.mock("../calendar/useMotorDay", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useMotorDay: () => state.motor,
 }));
 
 // Ionic overlays need a DOM portal in the browser; emulate their open lifecycle here.
@@ -98,6 +105,7 @@ beforeEach(() => {
   window.localStorage.clear();
   vi.clearAllMocks();
   state.lang = "es";
+  state.motor = { kind: "legacy" };
 });
 
 afterEach(() => {
@@ -169,6 +177,22 @@ describe("WellnessHome (KAN-142)", () => {
     expect(document.querySelectorAll(".vita-entry-trigger")).toHaveLength(0);
     fireEvent.click(within(panel).getByLabelText("Hablar con Vita"));
     expect(state.openVoice).toHaveBeenCalled();
+  });
+
+  it("usa la racha del plan 365 cuando protocol-rewards viene atrasado (AWA-187)", () => {
+    seedPlan(30);
+    state.motor = {
+      kind: "ready",
+      day: {
+        today: 31,
+        todayLocalDate: localISODate(new Date()),
+        status: { state: "active" },
+        logStatus: "open",
+        streak: 30,
+      },
+    };
+    render(<WellnessHome />);
+    expect(document.querySelectorAll(".wh-stats > div")[2].textContent).toContain("30 días");
   });
 
   it("se traduce al inglés", () => {
