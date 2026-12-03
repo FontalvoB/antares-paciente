@@ -4316,7 +4316,6 @@
   "La foto se procesa en tu teléfono.": "La foto se procesa en tu teléfono.",
   "{taken} de {total} tomas": "{taken} de {total} tomas",
   "Tomas de hoy": "Tomas de hoy",
-  "{count} por registrar": "{count} por registrar",
   "Tratamientos": "Tratamientos",
   "Pendientes": "Pendientes",
   "Por agotarse": "Por agotarse",
@@ -5724,5 +5723,16 @@
   "Al entrar te pediremos completar tu perfil para empezar tu membresía.": "Al entrar te pediremos completar tu perfil para empezar tu membresía.",
   "Activa tu cuenta desde tu correo de bienvenida": "Activa tu cuenta desde tu correo de bienvenida",
   "La compra de {email} no tiene código de activación. Abre el correo de bienvenida de tu membresía y toca su botón para crear tu cuenta.": "La compra de {email} no tiene código de activación. Abre el correo de bienvenida de tu membresía y toca su botón para crear tu cuenta.",
-  "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra.": "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra."
+  "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra.": "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra.",
+  "El correo o la contraseña no son correctos.": "El correo o la contraseña no son correctos.",
+  "No pudimos conectarnos. Revisa tu conexión a internet e inténtalo de nuevo.": "No pudimos conectarnos. Revisa tu conexión a internet e inténtalo de nuevo.",
+  "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.": "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
+  "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  "Marcar como hecho: {step}": "Marcar como hecho: {step}",
+  "Todo registrado": "Todo registrado",
+  "{count} por registrar ahora": "{count} por registrar ahora",
+  "{count} sin registrar": "{count} sin registrar",
+  "{count} más tarde": "{count} más tarde",
+  "Programadas: {count}": "Programadas: {count}",
+  "y {count} más tarde": "y {count} más tarde"
 }

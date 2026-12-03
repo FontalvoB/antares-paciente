@@ -4316,7 +4316,6 @@
   "La foto se procesa en tu teléfono.": "Your phone processes the photo.",
   "{taken} de {total} tomas": "{taken} of {total} doses",
   "Tomas de hoy": "Today’s doses",
-  "{count} por registrar": "{count} to log",
   "Tratamientos": "Treatments",
   "Pendientes": "Pending",
   "Por agotarse": "Running low",
@@ -5724,5 +5723,16 @@
   "Al entrar te pediremos completar tu perfil para empezar tu membresía.": "After you sign in, we’ll ask you to complete your profile to start your membership.",
   "Activa tu cuenta desde tu correo de bienvenida": "Activate your account from your welcome email",
   "La compra de {email} no tiene código de activación. Abre el correo de bienvenida de tu membresía y toca su botón para crear tu cuenta.": "The purchase for {email} doesn’t have an activation code. Open your membership welcome email and tap its button to create your account.",
-  "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra.": "If you can’t find that email, check spam or promotions, or contact support with your purchase email."
+  "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra.": "If you can’t find that email, check spam or promotions, or contact support with your purchase email.",
+  "El correo o la contraseña no son correctos.": "The email or password is incorrect.",
+  "No pudimos conectarnos. Revisa tu conexión a internet e inténtalo de nuevo.": "We couldn’t connect. Check your internet connection and try again.",
+  "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.": "The service isn’t available right now. Try again in a few minutes.",
+  "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.": "Too many attempts. Wait a few minutes and try again.",
+  "Marcar como hecho: {step}": "Mark as done: {step}",
+  "Todo registrado": "All logged",
+  "{count} por registrar ahora": "{count} to log now",
+  "{count} sin registrar": "{count} not logged",
+  "{count} más tarde": "{count} later today",
+  "Programadas: {count}": "Scheduled: {count}",
+  "y {count} más tarde": "and {count} later today"
 }
