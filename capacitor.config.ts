@@ -35,18 +35,18 @@ const config: CapacitorConfig = {
       // ios/App/App/Info.plist, que sí sobrevive a `cap sync`. Se dejan aquí
       // como documentación/por si una versión futura del CLI sí las aplica.
       NSBluetoothAlwaysUsageDescription:
-        "Copp Adresd no usa Bluetooth en esta versión. Si en el futuro se activa, solo se usará con tu permiso.",
+        "Agentic Wellness IA usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSBluetoothPeripheralUsageDescription:
-        "Copp Adresd no usa Bluetooth en esta versión. Si en el futuro se activa, solo se usará con tu permiso.",
+        "Agentic Wellness IA usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSCameraUsageDescription:
-        "Copp Adresd usa la cámara para las consultas de telemedicina y el análisis de comidas.",
-      NSSpeechRecognitionUsageDescription: "Reconocemos «Hey Vita» en el dispositivo para activar la conversación por voz.",
+        "Agentic Wellness IA usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.",
+      NSSpeechRecognitionUsageDescription: "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.",
       NSMicrophoneUsageDescription:
-        "El micrófono permite hablar con Vita, detectar «Hey Vita» dentro de la app y realizar teleconsultas.",
+        "El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.",
       NSPhotoLibraryUsageDescription:
-        "Copp Adresd accede a tus fotos para analizar tus comidas.",
+        "Agentic Wellness IA accede a tus fotos para analizar tus comidas.",
       NSPhotoLibraryAddUsageDescription:
-        "Copp Adresd guarda las fotos de tus comidas para tu registro nutricional.",
+        "Agentic Wellness IA guarda las fotos de tus comidas para tu registro nutricional.",
     },
   },
   android: {

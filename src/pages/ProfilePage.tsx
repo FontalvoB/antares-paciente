@@ -8,6 +8,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonLoading,
   IonModal,
 } from "@ionic/react";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
@@ -52,9 +53,10 @@ import {
   emergencyContactsError,
   trimEmergencyContact,
 } from "../utils/emergencyContacts";
-import { getWebBaseUrl } from "../utils/apiBaseUrl";
 import { Browser } from "@capacitor/browser";
-import { createAccountDeletionHandoff, restoreSession } from "../utils/authApi";
+import { getAccessToken } from "../utils/authApi";
+import { clearDeletedAccountData, requestAccountDeletion } from "../utils/accountDeletion";
+import { sessionUserId } from "../utils/sessionIdentity";
 import { updateMyPatientProfile } from "../utils/patientProfileApi";
 import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
 import { VitaEntry } from "../features/wellness/vita";
@@ -282,7 +284,10 @@ export function ProfilePage() {
   const accountRef = useRef<HTMLElement>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletion, setDeletion] = useState<{ owner: string; step: "review" | "confirm" } | null>(null);
+  const [invalidConfirmation, setInvalidConfirmation] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deletionInFlight = useRef(false);
   const openPrivacyPolicy = async () => {
     try {
       await Browser.open({
@@ -297,49 +302,36 @@ export function ProfilePage() {
     }
   };
 
-  // La eliminación de la cuenta se completa en el microfrontend web. La app NO pone
-  // ningún token en la URL: pide al backend un código opaco de un solo uso (vida de
-  // segundos) y la web lo canjea por una cookie de sesión HttpOnly. El código va en
-  // el fragmento (#), que no se envía al servidor, y la web lo retira al leerlo.
-  // Se abre en el navegador integrado (SFSafariViewController / Chrome Custom Tabs):
-  // el usuario no sale de la app y las cookies quedan aisladas de ella.
-  const openDeleteAccountWeb = async () => {
-    const webBase = getWebBaseUrl();
-    if (!webBase) {
-      showToast(
-        t("No se pudo abrir el sitio web. Inténtalo más tarde."),
-        "err",
-      );
+  const openAccountDeletion = () => {
+    const owner = sessionUserId(getAccessToken());
+    if (!owner) {
+      showToast(t("Inicia sesión para eliminar tu cuenta."), "err");
       return;
     }
-    try {
-      const code = await createAccountDeletionHandoff();
-      const hash = new URLSearchParams({ code, lang }).toString();
-      // Cache-buster en la query: el navegador integrado comparte caché HTTP con
-      // Safari/Chrome y reutiliza la página previamente visitada, incluso
-      // descartando el fragment (#) — un ?cb distinto fuerza una carga fresca.
-      await Browser.open({
-        url: `${webBase}/eliminar-cuenta?cb=${Date.now()}#${hash}`,
-        presentationStyle: "popover",
-      });
-    } catch {
-      showToast(
-        t("No se pudo abrir el sitio web. Inténtalo más tarde."),
-        "err",
-      );
-    }
+    setInvalidConfirmation(false);
+    setDeletion({ owner, step: "review" });
   };
 
-  // Al cerrar el navegador integrado se revalida la sesión: si la cuenta se
-  // eliminó, el refresh responde 401 y la app vuelve al login (onSessionInvalid).
-  useEffect(() => {
-    const listener = Browser.addListener("browserFinished", () => {
-      void restoreSession();
-    });
-    return () => {
-      void listener.then((l) => l.remove());
-    };
-  }, []);
+  const deleteAccount = async (owner: string) => {
+    if (deletionInFlight.current) return;
+    deletionInFlight.current = true;
+    setDeleting(true);
+    try {
+      const receipt = await requestAccountDeletion(owner);
+      if (sessionUserId(getAccessToken()) !== owner) return;
+      // logout limpia los tokens, el estado de la sesión y las cachés de consultas.
+      void logout();
+      clearDeletedAccountData();
+      showToast(receipt.purgeAfter
+        ? t("Solicitud de eliminación recibida.")
+        : t("Se eliminó tu acceso a esta app."), "ok");
+    } catch {
+      showToast(t("No se pudo confirmar la eliminación de la cuenta. Inténtalo más tarde."), "err");
+    } finally {
+      deletionInFlight.current = false;
+      setDeleting(false);
+    }
+  };
 
   const initials = user.nombre
     .trim()
@@ -664,7 +656,8 @@ export function ProfilePage() {
                   fill="clear"
                   expand="block"
                   className="pf-delete-account"
-                  onClick={() => setDeleteOpen(true)}
+                  onClick={openAccountDeletion}
+                  disabled={deleting}
                 >
                   <IonIcon icon={trashOutline} slot="start" />
                   {t("Eliminar cuenta")}
@@ -689,21 +682,50 @@ export function ProfilePage() {
           <AvatarPage onClose={() => setAvatarOpen(false)} />
         </IonModal>
         <IonAlert
-          isOpen={deleteOpen}
-          onDidDismiss={() => setDeleteOpen(false)}
+          isOpen={deletion?.step === "review"}
+          onDidDismiss={({ detail }) => setDeletion((current) =>
+            current?.step === "review" && detail.role === "continue"
+              ? { ...current, step: "confirm" } : null)}
           header={t("Eliminar cuenta")}
           message={t(
-            "Para eliminar tu cuenta te llevaremos a nuestro sitio web, donde revisarás lo que implica y confirmarás la eliminación.",
+            "Perderás el acceso a esta app y se borrarán sus datos locales en este dispositivo. Si no utilizas tu cuenta en otros servicios de Agentic Wellness IA, se programará la eliminación de tu cuenta tras el plazo de retención de 90 días.",
           )}
           buttons={[
             { text: t("Cancelar"), role: "cancel" },
+            { text: t("Continuar"), role: "continue" },
+          ]}
+        />
+        <IonAlert
+          isOpen={deletion?.step === "confirm"}
+          onDidDismiss={({ detail }) => {
+            setDeletion(null);
+            if (detail.role === "destructive" && deletion?.step === "confirm") {
+              void deleteAccount(deletion.owner);
+            }
+          }}
+          header={t("Confirmar eliminación")}
+          message={invalidConfirmation
+            ? t("Palabra incorrecta. Escribe {word} para confirmar.", { word: t("ELIMINAR") })
+            : t("Escribe {word} para confirmar.", { word: t("ELIMINAR") })}
+          inputs={[{
+            name: "confirmation",
+            placeholder: t("ELIMINAR"),
+            attributes: { "aria-label": t("Palabra de confirmación"), autocomplete: "off" },
+          }]}
+          buttons={[
+            { text: t("Cancelar"), role: "cancel" },
             {
-              text: t("Continuar en la web"),
+              text: t("Eliminar cuenta"),
               role: "destructive",
-              handler: openDeleteAccountWeb,
+              handler: (values: { confirmation?: string }) => {
+                if (values.confirmation?.trim().toUpperCase() === t("ELIMINAR")) return true;
+                setInvalidConfirmation(true);
+                return false;
+              },
             },
           ]}
         />
+        <IonLoading isOpen={deleting} message={t("Solicitando la eliminación de la cuenta…")} />
         {notificationsOpen && (
           <NotificationsModal
             isOpen={notificationsOpen}
