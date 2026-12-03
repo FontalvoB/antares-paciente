@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { completePaidWelcome, preparePaidWelcome, requestPaidAccountActivation, sendPaidActivationOtp, verifyPaidActivationOtp } from "../activation/paid-welcome-api";
+import { completePaidWelcome, preparePaidWelcome, checkPaidAccountActivation, completeManualActivation, formatActivationCode, sendPaidActivationOtp, verifyPaidActivationOtp } from "../activation/paid-welcome-api";
 
 vi.mock("../../../utils/apiBaseUrl", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../utils/apiBaseUrl")>()),
@@ -75,25 +75,53 @@ describe("activación de membresía por etapas", () => {
     await expect(verifyPaidActivationOtp(setup.email, "123456", signal))
       .rejects.toMatchObject({ status: 401, code: "activation_proof_invalid" });
   });
-  it("pide el enlace de activación solo con el correo y acepta el 202", async () => {
-    const fetch = reply({ status: "activation_email_requested" }, 202);
+  it("comprueba la elegibilidad solo con el correo y no envía nada más", async () => {
+    const fetch = reply({ status: "eligible", codeAvailable: true });
     vi.stubGlobal("fetch", fetch);
-    await expect(requestPaidAccountActivation(" a@example.invalid ", new AbortController().signal))
-      .resolves.toBeUndefined();
+    await expect(checkPaidAccountActivation(" a@example.invalid ", new AbortController().signal))
+      .resolves.toEqual({ status: "eligible", codeAvailable: true });
     const request = sent(fetch);
-    expect(request.url).toBe(route + "/request-activation");
+    expect(request.url).toBe(route + "/check-activation");
     expect(request.body).toEqual({ email: "a@example.invalid" });
     expect(request.init.credentials).toBe("omit");
   });
 
-  it("no da por enviada una activación con una respuesta inesperada", async () => {
-    vi.stubGlobal("fetch", reply({ status: "account_setup_required" }, 202));
-    await expect(requestPaidAccountActivation("a@example.invalid")).rejects.toThrow();
+  it("distingue una compra histórica sin código", async () => {
+    vi.stubGlobal("fetch", reply({ status: "eligible", codeAvailable: false }));
+    await expect(checkPaidAccountActivation("a@example.invalid")).resolves.toEqual({ status: "eligible", codeAvailable: false });
+  });
+
+  it("no da por elegible una respuesta inesperada", async () => {
+    vi.stubGlobal("fetch", reply({ status: "eligible" }));
+    await expect(checkPaidAccountActivation("a@example.invalid")).rejects.toThrow();
+    vi.stubGlobal("fetch", reply({ status: "activation_email_requested", codeAvailable: true }));
+    await expect(checkPaidAccountActivation("a@example.invalid")).rejects.toThrow();
   });
 
   it("conserva status y código de cada rechazo de activación", async () => {
     vi.stubGlobal("fetch", reply({ code: "activation_paid_membership_not_found" }, 404));
-    await expect(requestPaidAccountActivation("a@example.invalid"))
+    await expect(checkPaidAccountActivation("a@example.invalid"))
       .rejects.toMatchObject({ status: 404, code: "activation_paid_membership_not_found" });
+  });
+
+  it("normaliza el código a XXXX-XXXX en mayúsculas", () => {
+    expect(formatActivationCode("ab cd-12e4")).toBe("ABCD-12E4");
+    expect(formatActivationCode("abcd")).toBe("ABCD");
+    expect(formatActivationCode("abcde")).toBe("ABCD-E");
+    expect(formatActivationCode("abcd1234zz")).toBe("ABCD-1234");
+  });
+
+  it("completa el alta manual con el cuerpo exacto y exige el vínculo", async () => {
+    const fetch = reply({ status: "linked" });
+    vi.stubGlobal("fetch", fetch);
+    await completeManualActivation({ email: " a@example.invalid ", code: "abcd1234", firstName: " Ana ", lastName: " Prueba ", password: " Welcome123! " });
+    const request = sent(fetch);
+    expect(request.url).toBe(route + "/complete-manual");
+    expect(request.body).toEqual({ email: "a@example.invalid", code: "ABCD-1234", firstName: "Ana", lastName: "Prueba", password: " Welcome123! " });
+    vi.stubGlobal("fetch", reply({ status: "account_setup_required" }));
+    await expect(completeManualActivation({ email: "a@example.invalid", code: "ABCD-1234", firstName: "A", lastName: "B", password: "x" })).rejects.toThrow();
+    vi.stubGlobal("fetch", reply({ code: "invalid_activation_code" }, 400));
+    await expect(completeManualActivation({ email: "a@example.invalid", code: "ABCD-1234", firstName: "A", lastName: "B", password: "x" }))
+      .rejects.toMatchObject({ status: 400, code: "invalid_activation_code" });
   });
 });
