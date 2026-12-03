@@ -99,6 +99,11 @@ export function WellnessProtocol() {
         .map((step) => step.id),
     [data],
   );
+  // Jerarquía: solo el siguiente paso pendiente lleva la acción principal
+  // (CTA sólido); el resto queda en variante outline para no competir.
+  const nextStepId =
+    data.protocol.find((step) => step.id !== "chest" && !step.done)?.id ??
+    (chestUnlocked && !chestDone ? "chest" : null);
 
   const complete = async (id: ProtocolStepId) => {
     if (account) {
@@ -202,10 +207,12 @@ export function WellnessProtocol() {
             const meta = STEP_META[step.id];
             const isChest = step.id === "chest";
             const locked = isChest && !chestUnlocked && !step.done;
+            const isNext = step.id === nextStepId;
             return (
               <li
-                className={`wp-card${step.done ? " is-done" : ""}`}
+                className={`wp-card${step.done ? " is-done" : ""}${isNext ? " is-next" : ""}`}
                 key={step.id}
+                aria-current={isNext ? "step" : undefined}
               >
                 <div className="wp-step-head">
                   <span className="wp-step-ico" aria-hidden="true">
@@ -218,6 +225,9 @@ export function WellnessProtocol() {
                     <p>{t(meta.description)}</p>
                   </div>
                   {step.done && <span className="wp-done">{t("Hecho")}</span>}
+                  {isNext && !locked && (
+                    <span className="wp-done wp-next">{t("Siguiente")}</span>
+                  )}
                 </div>
 
                 {isChest && locked && (
@@ -263,7 +273,13 @@ export function WellnessProtocol() {
                     <IonButton
                       expand="block"
                       className="wp-primary"
+                      fill={isNext ? undefined : "outline"}
                       disabled={locked || !ready || busy || closed}
+                      aria-label={
+                        isChest
+                          ? undefined
+                          : t("Marcar como hecho: {step}", { step: t(step.label) })
+                      }
                       onClick={() => complete(step.id)}
                     >
                       {isChest

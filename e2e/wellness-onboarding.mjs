@@ -597,7 +597,7 @@ async function runFlow(page, baseUrl, width) {
   await shot(page, `16-protocolo-${width}`);
   for (let step = 0; step < 3; step += 1) {
     await page
-      .getByRole("button", { name: "Marcar como hecho", exact: true })
+      .getByRole("button", { name: /^Marcar como hecho: / })
       .first()
       .click();
   }

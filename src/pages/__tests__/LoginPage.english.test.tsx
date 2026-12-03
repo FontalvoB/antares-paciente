@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 import { I18nProvider } from "../../i18n/I18nContext";
 import { LoginPage } from "../LoginPage";
 
-const api = vi.hoisted(() => ({ loginUser: vi.fn(), lookupId: vi.fn(), sendRecoveryCode: vi.fn(), recoverPassword: vi.fn() }));
+const api = vi.hoisted(() => {
+  // Réplica mínima del error HTTP real: loginErrorMessage distingue por status.
+  class HttpStatusError extends Error {
+    readonly status: number;
+    constructor(message: string, status: number) { super(message); this.status = status; }
+  }
+  return { HttpStatusError, loginUser: vi.fn(), lookupId: vi.fn(), sendRecoveryCode: vi.fn(), recoverPassword: vi.fn() };
+});
 const app = vi.hoisted(() => ({ finishLogin: vi.fn(), showToast: vi.fn() }));
 vi.mock("../../utils/authApi", () => api);
 vi.mock("../../context/AppContext", () => ({ useApp: () => app }));
@@ -36,6 +43,14 @@ describe("English account access", () => {
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Example123!" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(app.showToast).toHaveBeenCalledWith("Invalid credentials", "err"));
+  });
+  it("tells a network failure apart from wrong credentials", async () => {
+    api.loginUser.mockRejectedValue(new TypeError("Failed to fetch"));
+    renderLogin();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "qa@example.invalid" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Example123!" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() => expect(app.showToast).toHaveBeenCalledWith("We couldn’t connect. Check your internet connection and try again.", "err"));
   });
   it("requests recovery email in the current English UI language", async () => {
     renderLogin();

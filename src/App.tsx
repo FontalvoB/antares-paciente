@@ -1,12 +1,25 @@
 import { LanguageQuerySync } from "./components/LanguageQuerySync";
-import { setupIonicReact, IonApp, IonButton, IonSpinner } from "@ionic/react";
+import {
+  setupIonicReact,
+  IonApp,
+  IonButton,
+  IonSkeletonText,
+  IonSpinner,
+} from "@ionic/react";
 import {
   AnimatePresence,
   motion,
   MotionConfig,
   useReducedMotion,
 } from "framer-motion";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { Provider as GraphqlProvider } from "urql";
 import { createCommunityClient } from "./graphql/client";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
@@ -49,7 +62,6 @@ import { WellnessDiet } from "./features/wellness/nutrition/WellnessDiet";
 import { WellnessGoalPage } from "./features/wellness/goal/WellnessGoalPage";
 import { WellnessExercise } from "./features/wellness/exercise/WellnessExercise";
 import { WellnessCloseDay } from "./features/wellness/checkin/WellnessCloseDay";
-import { WellnessYearPage } from "./features/wellness/year/WellnessYearPage";
 import {
   SensitiveDataScreen,
   WellnessPrivacy,
@@ -71,8 +83,42 @@ import {
   syncMotorCheckins,
 } from "./features/wellness/checkin/checkin-store";
 import { ProfilePage } from "./pages/ProfilePage";
-import { CommunityPage } from "./pages/CommunityPage";
-import { MedicationsPage } from "./pages/MedicationsPage";
+// Pantallas secundarias pesadas (Comunidad con GraphQL/medios, Medicamentos
+// con cámara/OCR, Año 365 con gráficas): se cargan bajo demanda para aligerar
+// el bundle de arranque. Ningún otro módulo las importa de forma estática.
+const CommunityPage = lazy(() =>
+  import("./pages/CommunityPage").then((m) => ({ default: m.CommunityPage })),
+);
+const MedicationsPage = lazy(() =>
+  import("./pages/MedicationsPage").then((m) => ({
+    default: m.MedicationsPage,
+  })),
+);
+const WellnessYearPage = lazy(() =>
+  import("./features/wellness/year/WellnessYearPage").then((m) => ({
+    default: m.WellnessYearPage,
+  })),
+);
+
+/** Esqueleto mientras llega el chunk de una pantalla diferida. */
+function ScreenSkeleton() {
+  const { t } = useI18n();
+  return (
+    <div className="screen" role="status" aria-label={t("Cargando…")}>
+      <div className="screen-scroll" style={{ padding: 16 }}>
+        <IonSkeletonText animated style={{ width: "55%", height: 28 }} />
+        <IonSkeletonText
+          animated
+          style={{ width: "100%", height: 140, marginTop: 16, borderRadius: 16 }}
+        />
+        <IonSkeletonText
+          animated
+          style={{ width: "100%", height: 140, marginTop: 12, borderRadius: 16 }}
+        />
+      </div>
+    </div>
+  );
+}
 import { BrandWordmark } from "./components/BrandWordmark";
 import { PatientLayout } from "./components/PatientLayout";
 
@@ -266,7 +312,7 @@ function Router() {
         {generation && screen === "home" ? (
           <WellnessHome paidGeneration={generation} />
         ) : (
-          content
+          <Suspense fallback={<ScreenSkeleton />}>{content}</Suspense>
         )}
       </motion.div>
     );

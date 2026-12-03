@@ -115,6 +115,34 @@ describe("WellnessProtocol (KAN-143)", () => {
     expect(state.toast).toHaveBeenCalledWith("+10 puntos", "ok");
   });
 
+  it("solo el siguiente paso lleva la acción principal y cada CTA nombra su paso", () => {
+    render(<WellnessProtocol />);
+    const marks = () =>
+      screen
+        .getAllByText("Marcar como hecho")
+        .map((node) => node.closest("ion-button") as HTMLElement);
+    // `fill` es propiedad del web component (el wrapper React no la refleja).
+    const solid = () =>
+      marks().filter(
+        (button) => (button as HTMLElement & { fill?: string }).fill !== "outline",
+      );
+    expect(marks()).toHaveLength(4);
+    expect(solid()).toHaveLength(1);
+    expect(solid()[0].getAttribute("aria-label")).toBe(
+      "Marcar como hecho: Ejercicio",
+    );
+    expect(
+      document.querySelector('[aria-current="step"] h2')?.textContent,
+    ).toMatch(/Ejercicio/);
+    expect(screen.getByText("Siguiente")).toBeTruthy();
+
+    fireEvent.click(solid()[0]);
+    expect(solid()).toHaveLength(1);
+    expect(solid()[0].getAttribute("aria-label")).toBe(
+      "Marcar como hecho: Dieta",
+    );
+  });
+
   it("la versión reducida del ejercicio también cuenta", () => {
     render(<WellnessProtocol />);
     fireEvent.click(screen.getByText("Hice la versión reducida"));

@@ -262,9 +262,9 @@ for (const scenario of scenarios) {
       }
       await page.context().setOffline(false);
       await button("Volver al protocolo").click();
-      await button("Marcar como hecho").first().click();
+      await page.getByRole("button", { name: new RegExp(`^${t("Marcar como hecho")}: `) }).first().click();
       await expect(text("{done} de {total} pasos", { done: 3, total: 5 })).toBeVisible();
-      await button("Marcar como hecho").first().click();
+      await page.getByRole("button", { name: new RegExp(`^${t("Marcar como hecho")}: `) }).first().click();
       await expect(text("{done} de {total} pasos", { done: 4, total: 5 })).toBeVisible();
       await button("Abrir mi cofre").click();
       await expect(text("¡Cofre abierto!")).toBeVisible();

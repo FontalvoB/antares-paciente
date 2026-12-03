@@ -26,6 +26,7 @@ import {
 import { useApp } from "../context/AppContext";
 import { useI18n } from "../i18n/I18nContext";
 import { localizedError } from "../utils/localizedError";
+import { loginErrorMessage } from "../utils/loginError";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { AuthSubmitButton } from "../components/AuthSubmitButton";
 import { EmailRecoveryForm } from "../components/EmailRecoveryForm";
@@ -111,7 +112,7 @@ export function LoginPage() {
       finishLogin({ email: loginEmail }, "app");
     } catch (e) {
       setBusy(false);
-      const message = localizedError(e, i18n, "Error al iniciar sesión");
+      const message = loginErrorMessage(e, i18n);
       setLoginError(message);
       showToast(message, "err");
     }
@@ -355,11 +356,12 @@ export function LoginPage() {
                 }}
               >
                 <div className="auth-field">
-                  <label htmlFor="login-email">
+                  <label id="login-email-label" htmlFor="login-email">
                     {t("Correo electrónico")}
                   </label>
                   <IonInput
                     id="login-email"
+                    aria-labelledby="login-email-label"
                     className="auth-input auth-input-icon"
                     type="email"
                     inputmode="email"
@@ -384,9 +386,10 @@ export function LoginPage() {
                 </div>
 
                 <div className="auth-field">
-                  <label htmlFor="login-password">{t("Contraseña")}</label>
+                  <label id="login-password-label" htmlFor="login-password">{t("Contraseña")}</label>
                   <IonInput
                     id="login-password"
+                    aria-labelledby="login-password-label"
                     className="auth-input auth-input-icon"
                     type={showPwd ? "text" : "password"}
                     autocomplete="current-password"
@@ -578,11 +581,12 @@ export function LoginPage() {
                       </div>
 
                       <div className="auth-field">
-                        <label htmlFor="login-first-id">
+                        <label id="login-first-id-label" htmlFor="login-first-id">
                           {t("Número de identificación")}
                         </label>
                         <IonInput
                           id="login-first-id"
+                          aria-labelledby="login-first-id-label"
                           className="auth-input"
                           type="text"
                           inputmode="numeric"
