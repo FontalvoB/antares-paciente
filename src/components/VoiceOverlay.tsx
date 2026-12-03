@@ -218,7 +218,10 @@ function VoiceShell({
                 />
               </div>
               <div className={`vc-status is-${phase}`} aria-live="polite">
-                {statusLabel}
+                {/* Clave por fase: el cambio de estado entra con un fundido breve. */}
+                <span key={phase} className="vc-status-text">
+                  {statusLabel}
+                </span>
               </div>
               <div className="vc-transcript" aria-live="polite">
                 {transcriptLine || t("Estoy aquí para acompañarte.")}
@@ -269,7 +272,12 @@ function VoiceShell({
             aria-label={t("Restaurar llamada")}
           >
             <span className="vcp-avatar" aria-hidden="true">
-              <PerlaOrb size="xs" state={muted ? "muted" : phase === "unavailable" ? "muted" : phase} />
+              <PerlaOrb
+                size="xs"
+                expressive
+                state={muted || phase === "unavailable" ? "muted" : phase}
+                level={muted ? undefined : phase === "speaking" ? getOutputVolume : phase === "listening" ? getInputVolume ?? micLevel.getVolume : undefined}
+              />
             </span>
             <span className="vcp-text">
               <span className="vcp-title">{t("Llamada con Vita")}</span>
@@ -286,12 +294,10 @@ function VoiceShell({
                 </span>
               </span>
             </span>
-            <span className="vcp-wave" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
+            <svg className="vcp-wave" viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M0 18q15 -22 30 0t30 0q30 -12 60 0t60 0q15 -22 30 0t30 0q15 -22 30 0t30 0q30 -12 60 0t60 0q15 -22 30 0t30 0" />
+              <path d="M0 18q20 24 40 0t40 0q20 10 40 0t40 0q20 18 40 0t40 0q20 24 40 0t40 0q20 10 40 0t40 0q20 18 40 0t40 0" />
+            </svg>
           </button>
           <button
             type="button"

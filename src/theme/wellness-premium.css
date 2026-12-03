@@ -437,29 +437,135 @@
    WhatsApp). Cubre la zona de la barra de estado, empuja el contenido y deja
    los controles a la altura del pulgar. Sin posición flotante sobre pantallas. */
 html.vita-call-active .app-shell { padding-top:48px; box-sizing:border-box; }
-.vita-call-pill { position:absolute; top:0; left:0; right:0; z-index:60; display:flex; align-items:center; gap:8px; height:calc(48px + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 10px 0 12px; box-sizing:border-box; background:linear-gradient(100deg,#142855 0%,#023467 52%,#1b6f95 100%); color:#fff; box-shadow:0 6px 18px rgba(11,42,74,.28); animation:vcp-in 220ms ease-out; }
-.vita-call-pill .vcp-main { flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:44px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-.vita-call-pill .vcp-avatar { position:relative; flex:0 0 34px; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.16); font-size:18px; }
-.vita-call-pill .vcp-avatar::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:2px solid rgba(143,214,255,.55); animation:vcp-ring 1.8s ease-out infinite; }
-.vita-call-pill .vcp-text { min-width:0; display:flex; flex-direction:column; line-height:1.2; }
-.vita-call-pill .vcp-title { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.vita-call-pill .vcp-sub { display:flex; gap:8px; font-size:12px; color:rgba(255,255,255,.82); white-space:nowrap; }
-.vita-call-pill .vcp-status { overflow:hidden; text-overflow:ellipsis; }
-.vita-call-pill .vcp-time { font-variant-numeric:tabular-nums; }
-.vita-call-pill .vcp-wave { display:flex; align-items:center; gap:3px; height:20px; margin-left:auto; padding-right:4px; }
-.vita-call-pill .vcp-wave i { width:3px; height:6px; border-radius:2px; background:rgba(255,255,255,.85); animation:vcp-wave 1s ease-in-out infinite; }
-.vita-call-pill .vcp-wave i:nth-child(2) { animation-delay:.15s; } .vita-call-pill .vcp-wave i:nth-child(3) { animation-delay:.3s; } .vita-call-pill .vcp-wave i:nth-child(4) { animation-delay:.45s; }
-.vita-call-pill .vcp-btn { flex:0 0 44px; width:44px; height:44px; border:0; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; cursor:pointer; }
-.vita-call-pill .vcp-mute { background:rgba(255,255,255,.18); }
-.vita-call-pill .vcp-mute[aria-pressed="true"] { background:#fff; color:#023467; }
-.vita-call-pill .vcp-hang { background:#d92d20; }
-.vita-call-pill .vcp-hang ion-icon { transform:rotate(135deg); }
-.vita-call-pill.is-muted .vcp-wave i { animation:none; opacity:.4; }
-.vita-call-pill button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
-@keyframes vcp-wave { 0%,100% { height:5px; } 50% { height:18px; } }
-@keyframes vcp-ring { 0% { transform:scale(.9); opacity:.9; } 100% { transform:scale(1.35); opacity:0; } }
-@keyframes vcp-in { from { transform:translateY(-100%); } to { transform:none; } }
-@media (prefers-reduced-motion:reduce) { .vita-call-pill, .vita-call-pill * { animation:none !important; } }
+.vita-call-pill {
+  --vcp-accent: #c7d2fe;
+  --vcp-middle: #393272;
+  --vcp-end: #30275d;
+  --vcp-speed: 5.5s;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: calc(48px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0 12px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 65% 120%, color-mix(in srgb, var(--vcp-accent) 24%, transparent), transparent 55%),
+    linear-gradient(108deg, var(--aw-night) 5%, var(--vcp-middle) 54%, var(--vcp-end));
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--vcp-accent) 55%, transparent), 0 4px 14px #16133336;
+}
+.vita-call-pill.is-listening {
+  --vcp-accent: var(--aw-aqua);
+  --vcp-middle: #39317a;
+  --vcp-end: #095b70;
+  --vcp-speed: 3.4s;
+}
+.vita-call-pill.is-speaking {
+  --vcp-accent: #a5f3fc;
+  --vcp-middle: #6036a5;
+  --vcp-end: #344891;
+  --vcp-speed: 1.85s;
+}
+.vita-call-pill.is-thinking {
+  --vcp-accent: #ddc5ff;
+  --vcp-middle: #532582;
+  --vcp-end: #45369b;
+  --vcp-speed: 4.6s;
+}
+.vita-call-pill:is(.is-unavailable, .is-muted) {
+  --vcp-accent: #ffdc88;
+  --vcp-middle: #38324e;
+  --vcp-end: #35344b;
+}
+.vita-call-pill .vcp-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vcp-avatar {
+  position: relative;
+  flex: 0 0 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff26, transparent 72%);
+}
+.vcp-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--vcp-accent);
+  border-radius: inherit;
+  opacity: .4;
+}
+.vcp-text { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
+.vcp-title, .vcp-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vcp-title { font-size: 14px; font-weight: 700; }
+.vcp-sub { display: flex; align-items: baseline; gap: 7px; font-size: 12px; white-space: nowrap; }
+.vcp-status { color: var(--vcp-accent); font-weight: 600; }
+.vcp-time { color: #f1edf9; font-variant-numeric: tabular-nums; }
+.vcp-wave {
+  display: block;
+  flex: 1 1 24px;
+  min-width: 0;
+  height: 32px;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 89%, transparent);
+}
+.vcp-wave path {
+  fill: none;
+  stroke: var(--vcp-accent);
+  stroke-width: 1.8px;
+  vector-effect: non-scaling-stroke;
+}
+.vcp-wave path + path { stroke: #e2bcff; opacity: .65; stroke-width: 1.2px; }
+.vita-call-pill:is(.is-muted, .is-unavailable) .vcp-wave { transform: scaleY(.16); opacity: .45; }
+.vcp-btn {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+.vcp-mute { background: #ffffff22; box-shadow: inset 0 0 0 1px #ffffff47; }
+.vcp-mute[aria-pressed="true"] { color: var(--aw-night); background: var(--vcp-accent); }
+.vcp-hang { background: linear-gradient(150deg, #e74b53, #ba203a); box-shadow: inset 0 1px #ffffff52; }
+.vcp-hang ion-icon { transform: rotate(135deg); }
+.vita-call-pill button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-call-pill { animation: vcp-in 220ms ease-out; }
+  .vita-call-pill:not(.is-muted, .is-unavailable) .vcp-wave path {
+    animation: vcp-travel var(--vcp-speed) linear infinite;
+  }
+  .vita-call-pill:not(.is-muted, .is-unavailable) .vcp-wave path + path {
+    animation-direction: reverse;
+    animation-duration: calc(var(--vcp-speed) * 1.4);
+  }
+  .vita-call-pill:not(.is-muted, .is-unavailable) .vcp-avatar::after {
+    animation: vcp-ring var(--vcp-speed) ease-out infinite;
+  }
+}
+@keyframes vcp-travel { to { transform: translateX(-100%); } }
+@keyframes vcp-ring { from { transform: scale(.87); opacity: .72; } to { transform: scale(1.22); opacity: 0; } }
+@keyframes vcp-in { from { transform: translateY(-100%); } to { transform: none; } }
 /* ==========================================================================
    Pulido móvil: dock sin desbordes, "Lo que viene" y cabecera/atajos de Vita.
    Capa final y consolidada: sustituye las capas previas del dock (.ni-center

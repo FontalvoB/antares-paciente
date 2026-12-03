@@ -8,6 +8,8 @@
   --perla-zoom: 1;
   --perla-level: 0;
   --perla-wave: var(--aw-iris-glow);
+  /* Amplitud del carácter en reposo (0..1): saltos, inclinación y mirada. */
+  --perla-energy: 1;
   position: relative;
   isolation: isolate;
   display: inline-grid;
@@ -22,10 +24,12 @@
 .perla-xs {
   --perla-box: 32px;
   --perla-zoom: 1.22;
+  --perla-energy: 0.55;
 }
 .perla-sm {
   --perla-box: 44px;
   --perla-zoom: 1.2;
+  --perla-energy: 0.75;
 }
 .perla-md {
   --perla-box: 72px;
@@ -91,6 +95,28 @@
   opacity: 0;
 }
 
+/* Gestos de ojos por fase (`data-eyes`, ver PerlaOrb.tsx): parpadeo y guiño.
+   El guiño recorta las capas a media cara: el ojo izquierdo sigue sonriendo
+   y el derecho se cierra. Solo con la mirada abierta. */
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="half"] [data-layer="eyes-half"],
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="closed"] [data-layer="eyes-closed"],
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="wink-half"] [data-layer="eyes-half"],
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="wink"] [data-layer="eyes-closed"] {
+  opacity: 1;
+}
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="half"] [data-layer="eyes-open"],
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="closed"] [data-layer="eyes-open"] {
+  opacity: 0;
+}
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes^="wink"] [data-layer="eyes-open"] {
+  opacity: 1;
+  clip-path: inset(0 50% 0 0);
+}
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="wink-half"] [data-layer="eyes-half"],
+.perla-orb:not(.is-thinking, .is-connecting, .is-muted)[data-eyes="wink"] [data-layer="eyes-closed"] {
+  clip-path: inset(0 0 0 50%);
+}
+
 /* Sombra de contacto: ancla la orbe al suelo y respira con ella. */
 .perla-shadow {
   position: absolute;
@@ -148,19 +174,31 @@
   .perla-layers img {
     transition: opacity 200ms ease-out;
   }
+  .perla-layers [data-layer^="eyes-"] {
+    transition: opacity 60ms linear;
+  }
 
-  /* Parpadeo: solo con la mirada abierta (reposo, escuchar, hablar). */
-  .perla-orb[data-blink]:not(.is-thinking, .is-connecting, .is-muted)
-    [data-layer="eyes-open"] {
-    animation: perla-blink-open 160ms steps(1) both;
+  .perla-orb:where(.is-idle:not(.is-calm)) :is(.perla-frame, .perla-shadow) {
+    animation: none;
   }
-  .perla-orb[data-blink]:not(.is-thinking, .is-connecting, .is-muted)
-    [data-layer="eyes-half"] {
-    animation: perla-blink-half 160ms steps(1) both;
+  .perla-orb[data-gesture="hop"] .perla-frame {
+    animation: perla-hop var(--perla-duration) ease-in-out;
   }
-  .perla-orb[data-blink]:not(.is-thinking, .is-connecting, .is-muted)
-    [data-layer="eyes-closed"] {
-    animation: perla-blink-closed 160ms steps(1) both;
+  .perla-orb[data-gesture="glance"] .perla-frame {
+    animation: perla-lean var(--perla-duration) ease-in-out;
+  }
+  .perla-orb[data-gesture="glance"] [data-layer^="eyes-"] {
+    animation: perla-glance var(--perla-duration) ease-in-out;
+  }
+  .perla-orb[data-gesture] [data-layer^="ring-"] {
+    transform-origin: 50% 52%;
+    animation: perla-follow var(--perla-duration) ease-in-out;
+  }
+
+  /* Guiño: la cabeza se ladea hacia el ojo que se cierra y rebota. */
+  .perla-orb.is-idle:not(.is-calm)[data-wink] .perla-layers {
+    transform-origin: 50% 60%;
+    animation: perla-wink-tilt 860ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
   }
 
   /* Conectando: un único pulso lento, como quien toma aire. */
@@ -203,6 +241,10 @@
     animation:
       perla-float 7s ease-in-out infinite,
       perla-talk 0.9s ease-in-out infinite;
+  }
+  .perla-orb.is-speaking [data-layer^="ring-"] {
+    transform-origin: 50% 52%;
+    animation: perla-ring-talk 0.9s ease-in-out -0.15s infinite;
   }
   .perla-orb.is-speaking .perla-waves i {
     animation: perla-speak 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
@@ -297,33 +339,51 @@
     scale: 1.025;
   }
 }
-@keyframes perla-blink-open {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  20%,
-  80% {
-    opacity: 0;
+@keyframes perla-ring-talk {
+  50% {
+    rotate: -2deg;
+    translate: 0 1%;
   }
 }
-@keyframes perla-blink-half {
-  0%,
-  42%,
-  100% {
-    opacity: 0;
+
+@keyframes perla-hop {
+  15% { scale: 1.08 0.91; }
+  43% {
+    translate: calc(5% * var(--perla-direction) * var(--perla-energy)) calc(-17% * var(--perla-energy));
+    rotate: calc(8deg * var(--perla-direction) * var(--perla-energy));
+    scale: 0.97 1.05;
   }
-  20%,
-  70% {
-    opacity: 1;
+  73% { translate: 0 0; rotate: 0deg; scale: 1.06 0.94; }
+  86% { translate: 0 calc(-2.5% * var(--perla-energy)); scale: 1; }
+}
+@keyframes perla-lean {
+  35%, 62% {
+    rotate: calc(11deg * var(--perla-direction) * var(--perla-energy));
+    translate: calc(4% * var(--perla-direction) * var(--perla-energy)) -1%;
   }
 }
-@keyframes perla-blink-closed {
+@keyframes perla-glance {
+  24%, 65% { translate: calc(4.5% * var(--perla-direction)) -1%; }
+}
+@keyframes perla-follow {
+  45% { rotate: calc(-7deg * var(--perla-direction) * var(--perla-energy)); }
+  78% { rotate: calc(3deg * var(--perla-direction) * var(--perla-energy)); }
+}
+@keyframes perla-wink-tilt {
   0%,
-  70% {
-    opacity: 0;
+  100% {
+    rotate: 0deg;
+    scale: 1;
   }
-  42% {
-    opacity: 1;
+  22% {
+    rotate: 12deg;
+    scale: 1.025 0.985;
+  }
+  65% {
+    rotate: 8deg;
+    scale: 1;
+  }
+  88% {
+    rotate: -1.5deg;
   }
 }

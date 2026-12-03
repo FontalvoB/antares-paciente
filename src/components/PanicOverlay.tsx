@@ -747,7 +747,7 @@ export function PanicOverlay() {
             transition={{ duration: 0.28 }}
           >
             <header className="sos-topbar">
-              <BrandWordmark className="sos-brand" />
+              <BrandWordmark className="sos-brand" calm />
               <div className="sos-greeting"><h1>{t('Hola, {nombre} 👋', { nombre: user.nombre || t('Persona') })}</h1><p>{t('Tu salud es nuestra prioridad')}</p></div>
               <IonButton
                 fill="clear"

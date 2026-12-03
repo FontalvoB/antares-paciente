@@ -1,3 +1,4 @@
+import "../components/wellness-motion.css";
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -363,7 +364,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
                   total: number.format(plan.exercises.length),
                 })}
               </p>
-              <h1>
+              <h1 className="wm-exercise-enter" key={session.index}>
                 {currentExercise.name[lang]}
               </h1>
             </div>
@@ -373,12 +374,15 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             className="wx-progress"
             aria-label={t("Progreso de la sesión")}
           />
-          <div className="wx-timer" role="timer">
+          <div className="wx-timer" role="timer" data-paused={session.paused}>
+            <svg className="wm-countdown" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <circle key={session.index} cx="50" cy="50" r="47" pathLength="1"
+                strokeDasharray="1" strokeDashoffset={1 - Math.min(1, Math.max(0, remaining / Math.max(1, durationFor(currentExercise))))} />
+            </svg>
             <IonIcon icon={timerOutline} aria-hidden="true" />
             <strong>{clock(remaining)}</strong>
             <span>{session.paused ? t("En pausa") : t("Tiempo restante")}</span>
           </div>
-          <ExerciseTechnique exercise={currentExercise} />
           <div className="wx-session-actions">
             <IonButton fill="outline" expand="block" onClick={togglePause}>
               <IonIcon
@@ -399,6 +403,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
               />
             </IonButton>
           </div>
+          <div key={session.index} className="wm-exercise-enter"><ExerciseTechnique exercise={currentExercise} /></div>
         </Scroll>
         <VitaEntry module="exercise" summary={{ sessionActive: true }} />
       </Screen>

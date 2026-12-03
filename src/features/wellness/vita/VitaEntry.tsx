@@ -18,7 +18,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PatientFooter } from "../../../components/patient-footer";
-import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
+import type { CSSProperties, ChangeEvent, FormEvent, KeyboardEvent } from "react";
 import {
   IonActionSheet,
   IonButton,
@@ -149,6 +149,16 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
   const [open, setOpen] = useState(false);
+  // Resalte de respuesta nueva: solo la que llega con éxito mientras el panel
+  // está abierto. Ni el historial restaurado ni un remontaje lo reproducen, y
+  // al cerrar se descarta para no repetirlo al reabrir.
+  const [seenReplyId, setSeenReplyId] = useState(conversation.replyId);
+  const [freshReplyId, setFreshReplyId] = useState<string | null>(null);
+  if (seenReplyId !== conversation.replyId) {
+    setSeenReplyId(conversation.replyId);
+    setFreshReplyId(open ? conversation.replyId : null);
+  }
+  if (!open && freshReplyId) setFreshReplyId(null);
   useEffect(() => {
     if (!open || !threadId || !user?.id) return;
     const controller = new AbortController();
@@ -450,7 +460,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
         }}
       >
         <section
-          className="vita-panel"
+          className={`vita-panel${conversation.pending ? " is-thinking" : ""}`}
           data-vita-panel={module}
           onKeyDown={(event) => {
             // Escape cierra aunque el foco esté en un control interno.
@@ -509,8 +519,8 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
                 <div className="vita-panel-empty">
                   <p>{t("Pregúntame sobre lo que ves en esta pantalla.")}</p>
                   <div className="vita-panel-prompts">
-                    {MODULE_PROMPTS[module].map((prompt) => (
-                      <IonButton key={prompt} fill="outline" size="small" disabled={busy} onClick={() => void submit(t(prompt), prompt)}>
+                    {MODULE_PROMPTS[module].map((prompt, index) => (
+                      <IonButton key={prompt} fill="outline" size="small" disabled={busy} style={{ "--vita-i": index } as CSSProperties} onClick={() => void submit(t(prompt), prompt)}>
                         {t(prompt)}
                       </IonButton>
                     ))}
@@ -523,7 +533,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
               {visibleMessages.map((message) => {
                 const isUser = message.role === "user";
                 return (
-                  <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}`}>
+                  <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}${!isUser && message.id === freshReplyId ? " vita-msg-fresh" : ""}`}>
                     <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}`} role={message.failed ? "status" : undefined}>
                       {isUser && message.attachments ? (
                         <IonChip className="vita-file-chip">
@@ -542,7 +552,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
               })}
               {conversation.pending && (
                 <div className="vita-msg vita-msg-bot" aria-hidden="true">
-                  <div className="vita-bubble vita-bubble-typing"><IonSpinner name="dots" /></div>
+                  <div className="vita-bubble vita-bubble-typing vita-bubble-thinking"><IonSpinner name="dots" /></div>
                 </div>
               )}
             </div>

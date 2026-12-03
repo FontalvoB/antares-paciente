@@ -70,6 +70,8 @@ function visibleHistory(namespace: string | null, module: VitaModuleId) {
  * turno y `messages` actualiza la misma burbuja con cada fragmento.
  * `error` expone status/code/errorType y `notice` su mensaje de interfaz.
  * `cancel` aborta el turno y retira el fragmento, `clear` borra el historial.
+ * `replyId` es la última respuesta completada con éxito en esta sesión del
+ * hook (nunca una del historial restaurado).
  */
 export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSummary) {
   const { user } = useApp();
@@ -90,6 +92,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState("");
+  const [replyId, setReplyId] = useState<string | null>(null);
   const request = useRef<{ controller: AbortController; botId: string } | null>(null);
   const messagesRef = useRef(messages);
   const summaryRef = useRef(summary);
@@ -105,6 +108,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     setMessages(loaded);
     setNotice("");
     setError(null);
+    setReplyId(null);
     setPending(false);
     setThinking(false);
     return () => {
@@ -169,6 +173,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
         ...botMessage, text: answer,
         actions: normalizeVitaActions(result.actions),
       }]);
+      setReplyId(botMessage.id);
       return true;
     } catch (cause) {
       if (!isCurrent()) return false;
@@ -209,5 +214,5 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     setError(null);
   }, [cancel, display, namespace, module]);
 
-  return { messages, thinking, pending, error, notice, send, cancel, clear, scope, namespace };
+  return { messages, thinking, pending, error, notice, replyId, send, cancel, clear, scope, namespace };
 }

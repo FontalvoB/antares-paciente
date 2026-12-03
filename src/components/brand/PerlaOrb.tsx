@@ -29,6 +29,11 @@ interface PerlaOrbProps {
   expressive?: boolean;
   /** Nivel de audio 0..1 leído en cada frame (voz). No pasa por React. */
   level?: () => number;
+  /**
+   * Presencia serena: sin saltos ni guiños en reposo (p. ej. pantalla SOS).
+   * Por defecto la orbe tiene personalidad: salta, se inclina y guiña.
+   */
+  calm?: boolean;
   /** Texto accesible. Sin él, la orbe es decorativa (`aria-hidden`). */
   label?: string;
   className?: string;
@@ -67,6 +72,7 @@ export function PerlaOrb({
   expressive,
   level,
   label,
+  calm = false,
   className,
   style,
 }: PerlaOrbProps) {
@@ -75,36 +81,84 @@ export function PerlaOrb({
   const [layersReady, setLayersReady] = useState(false);
   const [layersFailed, setLayersFailed] = useState(false);
   const loaded = useRef(new Set<string>());
+  const lively = !calm && state === "idle";
   const wantsLayers =
     (expressive ?? (size !== "xs" && size !== "sm")) &&
     !reduced &&
     !layersFailed;
+  const showLayers = wantsLayers && layersReady;
 
-  // Parpadeo aleatorio (4-9 s), como en el ERP. Solo con ojos abiertos.
+  // Cada gesto termina en reposo antes de elegir otro.
   useEffect(() => {
     const orb = root.current;
-    if (!orb || !layersReady || reduced) return;
-    let next = 0;
-    let end = 0;
-    const blink = () => {
-      next = window.setTimeout(
-        () => {
-          orb.setAttribute("data-blink", "");
-          end = window.setTimeout(() => {
-            orb.removeAttribute("data-blink");
-            blink();
-          }, 160);
-        },
-        4000 + Math.random() * 5000,
-      );
+    if (!orb || !showLayers) return;
+    const timers = new Set<number>();
+    const at = (ms: number, fn: () => void) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
     };
-    blink();
+    const eyes = (phase?: string) =>
+      phase
+        ? orb.setAttribute("data-eyes", phase)
+        : orb.removeAttribute("data-eyes");
+    const blink = (done: () => void) => {
+      eyes("half");
+      at(50, () => eyes("closed"));
+      at(110, () => eyes("half"));
+      at(160, () => {
+        eyes();
+        done();
+      });
+    };
+    const wink = (done: () => void) => {
+      orb.setAttribute("data-wink", "");
+      at(70, () => eyes("wink-half"));
+      at(140, () => eyes("wink"));
+      at(660, () => eyes("wink-half"));
+      at(730, () => eyes());
+      at(860, () => {
+        orb.removeAttribute("data-wink");
+        done();
+      });
+    };
+    const gestures = ["blink", "hop", "glance", "glance", "wink", "hop"] as const;
+    let previous: (typeof gestures)[number] | undefined;
+    const play = () => {
+      const rest = () => at(lively ? 650 + Math.random() ** 1.3 * 2850 : 2500 + Math.random() * 3500, play);
+      if (!lively) {
+        blink(rest);
+        return;
+      }
+      const choices = gestures.filter(gesture => gesture !== previous || gesture === "blink");
+      const gesture = choices[Math.floor(Math.random() * choices.length)];
+      previous = gesture;
+      if (gesture === "wink") wink(rest);
+      else if (gesture === "blink") blink(rest);
+      else {
+        const duration = 800 + Math.round(Math.random() * 650);
+        orb.style.setProperty("--perla-duration", `${duration}ms`);
+        orb.style.setProperty("--perla-direction", Math.random() < 0.5 ? "-1" : "1");
+        orb.dataset.gesture = gesture;
+        at(duration, () => {
+          delete orb.dataset.gesture;
+          rest();
+        });
+      }
+    };
+    at(450 + Math.random() * 850, play);
     return () => {
-      window.clearTimeout(next);
-      window.clearTimeout(end);
-      orb.removeAttribute("data-blink");
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+      delete orb.dataset.gesture;
+      orb.style.removeProperty("--perla-duration");
+      orb.style.removeProperty("--perla-direction");
+      orb.removeAttribute("data-eyes");
+      orb.removeAttribute("data-wink");
     };
-  }, [layersReady, reduced]);
+  }, [showLayers, lively]);
 
   // Nivel de audio → variable CSS por frame, suavizado (ataque rápido, caída
   // lenta) para que la orbe respire con la voz sin temblar ni re-renderizar.
@@ -132,7 +186,13 @@ export function PerlaOrb({
     };
   }, [level, reduced]);
 
-  const classes = ["perla-orb", `perla-${size}`, `is-${state}`, className]
+  const classes = [
+    "perla-orb",
+    `perla-${size}`,
+    `is-${state}`,
+    calm && "is-calm",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -161,7 +221,7 @@ export function PerlaOrb({
           height={800}
           decoding="async"
           draggable={false}
-          data-hidden={layersReady || undefined}
+          data-hidden={showLayers || undefined}
         />
         {wantsLayers && (
           <span className="perla-layers" data-ready={layersReady || undefined}>
