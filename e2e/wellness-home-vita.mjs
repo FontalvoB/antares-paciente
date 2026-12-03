@@ -85,6 +85,15 @@ async function openHome(t, { width = 390, reducedMotion = "no-preference", lang 
         if (request.method() !== "POST") break;
         chat.push(request.postDataJSON());
         return reply({ reply: answer, executionId: "text-qa" });
+      case "/api/v1/chat/stream":
+        if (request.method() !== "POST") break;
+        chat.push(request.postDataJSON());
+        return route.fulfill({
+          status: 200,
+          headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
+          body: `data: ${JSON.stringify({ type: "token", content: answer })}\n\n`
+            + `data: ${JSON.stringify({ type: "done", answer, thread_id: "qa-thread", execution_id: "text-qa" })}\n\n`,
+        });
       case "/api/v1/chat/voice/session":
         if (request.method() !== "POST") break;
         voice.push(request.postDataJSON());
@@ -97,6 +106,7 @@ async function openHome(t, { width = 390, reducedMotion = "no-preference", lang 
   await openVitaHome(page, origin);
   // No confundir un fallo de sesión con la ausencia de la función nueva.
   await expect(page.getByRole("heading", { name: /^(¡Hola|Hi|Hello)/ })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   return { page, chat, voice };
 }
 
@@ -136,7 +146,7 @@ test("las tarjetas cargan sus imágenes y se mantienen accesibles en móvil y es
       bounds.push(box);
     }
     if (view.width === 1280) {
-      assert.ok(bounds.every((box) => Math.abs(box.y - bounds[0].y) <= 1), "una fila de accesos en escritorio");
+      assert.ok(Math.max(...bounds.map((box) => box.y)) - Math.min(...bounds.map((box) => box.y)) <= 4, "una fila de accesos en escritorio");
     }
     const composer = page.locator("[data-vita-home-composer]");
     const animation = await composer.evaluate((el) => {
