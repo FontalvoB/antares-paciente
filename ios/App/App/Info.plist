@@ -36,6 +36,8 @@
 	<string>Agentic Wellness IA usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Agentic Wellness IA lee, solo con tu permiso, los pasos, la actividad, el sueño y la frecuencia cardíaca que tu accesorio guarda en Salud, para mostrarte tu progreso en el programa de bienestar. No vendemos estos datos ni los usamos para publicidad.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Agentic Wellness IA usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Agentic Wellness IA usa tu ubicación para identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
