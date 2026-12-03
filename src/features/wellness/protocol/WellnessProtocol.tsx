@@ -1,3 +1,4 @@
+import { CompletionCheck } from "../components/CompletionCheck";
 import { useMemo, useState } from "react";
 import {
   IonAlert,
@@ -77,6 +78,7 @@ const MOODS = [
 export function WellnessProtocol() {
   const { user, navigate, showToast } = useApp();
   const { t } = useI18n();
+  const [justCompleted, setJustCompleted] = useState<ProtocolStepId>();
   const [chestOpen, setChestOpen] = useState(false);
   const [chestXp, setChestXp] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -112,6 +114,7 @@ export function WellnessProtocol() {
       try {
         const updated = await submitProtocolStep(account, snapshot.today.localDate, id);
         if (!updated.receipt?.created) return;
+        setJustCompleted(id);
         const points = updated.receipt.amount;
         if (id === "chest") {
           setChestXp(points);
@@ -136,6 +139,7 @@ export function WellnessProtocol() {
       }
       return;
     }
+    setJustCompleted(id);
     if (id === "chest") {
       setChestXp(result.pointsEarned);
       setChestOpen(true);
@@ -216,7 +220,7 @@ export function WellnessProtocol() {
               >
                 <div className="wp-step-head">
                   <span className="wp-step-ico" aria-hidden="true">
-                    <IonIcon icon={step.done ? checkmarkCircle : meta.icon} />
+                    {step.done ? <CompletionCheck animate={justCompleted === step.id} /> : <IonIcon icon={meta.icon} />}
                   </span>
                   <div className="wp-step-body">
                     <h2>

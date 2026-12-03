@@ -1,3 +1,5 @@
+import { CompletionCheck } from "../components/CompletionCheck";
+import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { IonButton, IonCheckbox, IonInput, IonLabel, IonListHeader, IonRadio, IonRadioGroup } from "@ionic/react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -53,6 +55,8 @@ export function WellnessCloseDay() {
   const [exercise, setExercise] = useState<"yes" | "no">();
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [saveError, setSaveError] = useState<string>();
+  const [justSaved, setJustSaved] = useState<string>();
+  const saveIdentity = JSON.stringify([scope, key]);
   const [saving, setSaving] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const issue = useRef<HTMLParagraphElement>(null);
@@ -105,6 +109,7 @@ export function WellnessCloseDay() {
         adherence, sleepHours, energy, pain, symptoms, weightKg, waistCm,
         exercised: exercise === "yes",
       }, new Date(), remote?.today, personId);
+      setJustSaved(saveIdentity);
       setRecords({ scope, values: loadCheckins(scope) });
       if (account) void syncMotorCheckins(account);
     } catch (error) {
@@ -136,7 +141,8 @@ export function WellnessCloseDay() {
         {!canSubmit ? <p role="status">{t(motor.kind === "locked" ? "Plan bloqueado" :
           motor.kind === "loading" ? "Consultando el plan…" :
           motor.kind === "unlinked" ? "Tu cuenta no tiene un plan vinculado." : "Día del plan no disponible")}</p> : saved ? (
-          <section className="wp-card wc-card">
+          <section className={`wp-card wc-card${justSaved === saveIdentity ? " wc-fresh" : ""}`}>
+            <div className="wc-saved-mark" aria-hidden="true"><span className="wc-buddy"><PerlaOrb size="sm" calm /></span><CompletionCheck animate={justSaved === saveIdentity} /></div>
             <p className="wc-status" role="status">
               {record?.status === "conflict" ? t("Se conservó el cierre que ya estaba registrado en el servidor.") :
                 (record?.serverDay !== undefined && record.status === "synced") || serverRecorded

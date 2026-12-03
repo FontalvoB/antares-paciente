@@ -280,6 +280,44 @@ describe("VitaEntry — panel", () => {
     expect(screen.queryByText("Hola, soy Vita")).toBeNull();
   });
 
+  it("resalta solo la respuesta recibida con el panel abierto, nunca el historial restaurado", async () => {
+    const fresh = () => document.querySelectorAll(".vita-msg-fresh");
+    const first = render(<VitaEntry module="home" />);
+    fireEvent.click(orb("home")!);
+    await act(async () => { fireEvent.click(screen.getByText("¿Qué me conviene priorizar hoy?")); });
+    expect(fresh()).toHaveLength(1);
+    expect(fresh()[0].textContent).toContain("Prueba un paso pequeño hoy.");
+    // Al cerrar y reabrir no se repite.
+    fireEvent.click(screen.getByLabelText("Cerrar Vita"));
+    fireEvent.click(orb("home")!);
+    expect(screen.getByText("Prueba un paso pequeño hoy.")).toBeTruthy();
+    expect(fresh()).toHaveLength(0);
+    // Un remontaje restaura el historial sin resalte.
+    first.unmount();
+    render(<VitaEntry module="home" />);
+    fireEvent.click(orb("home")!);
+    expect(screen.getByText("Prueba un paso pequeño hoy.")).toBeTruthy();
+    expect(fresh()).toHaveLength(0);
+  });
+
+  it("no resalta una respuesta que llega con el panel cerrado ni un turno fallido", async () => {
+    let complete: (result: Awaited<ReturnType<typeof sendChatMessage>>) => void;
+    vi.mocked(sendChatMessage).mockImplementationOnce(() => new Promise((resolve) => { complete = resolve; }));
+    render(<VitaEntry module="home" />);
+    fireEvent.click(orb("home")!);
+    fireEvent.click(screen.getByText("¿Qué me conviene priorizar hoy?"));
+    fireEvent.click(screen.getByLabelText("Cerrar Vita"));
+    await act(async () => complete({ reply: "Respuesta en segundo plano.", threadId: "thread" }));
+    fireEvent.click(orb("home")!);
+    expect(screen.getByText("Respuesta en segundo plano.")).toBeTruthy();
+    expect(document.querySelector(".vita-msg-fresh")).toBeNull();
+    vi.mocked(sendChatMessage).mockRejectedValueOnce(new Error("503"));
+    fireEvent.change(screen.getByLabelText("Escribe un mensaje…"), { target: { value: "Otra" } });
+    await act(async () => { fireEvent.click(screen.getByLabelText("Enviar")); });
+    expect(await screen.findByText(/no está disponible/)).toBeTruthy();
+    expect(document.querySelector(".vita-msg-fresh")).toBeNull();
+  });
+
   it("cancela el turno, descarta el borrador e ignora los fragmentos tardíos", async () => {
     let signal: AbortSignal;
     let emit: (token: string) => void;

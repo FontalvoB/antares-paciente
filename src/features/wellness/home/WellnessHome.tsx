@@ -1,5 +1,7 @@
 import { GOAL_LABEL, useWellnessOverview } from "./useWellnessOverview";
-import { useState } from "react";
+import { CompletionCheck } from "../components/CompletionCheck";
+import { checkinOwner } from "../checkin/checkin-store";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonProgressBar } from "@ionic/react";
 import { barbellOutline, calendarOutline, checkmark, clipboardOutline, flashOutline, flameOutline, headsetOutline, restaurantOutline } from "ionicons/icons";
@@ -50,6 +52,9 @@ const INBOX_COPY = {
   readonly [string, string]
 >;
 
+// Keep only the most recent Home visit so returning from a task can show its delta.
+let lastHomeProgress: { scope: string; percent: number } | undefined;
+
 export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGeneration }) {
   const { user, navigate, openTests } = useApp();
   const { t, lang } = useI18n();
@@ -75,6 +80,10 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
     return status === "pending" || status === "running";
   });
   const isReady = GENERATION_ARTIFACTS.every((id) => artifacts?.[id].status === "ready");
+  const jobKey = paidGeneration?.job.generationId ?? local.job?.key;
+  const [observedJob, setObservedJob] = useState<string>();
+  useEffect(() => { if (isRunning && jobKey) setObservedJob(jobKey); }, [isRunning, jobKey]);
+  const finishedHere = Boolean(jobKey && isReady && observedJob === jobKey);
   const inbox = paidGeneration?.job.inbox.items ?? local.job?.inbox.map((item) => {
     const [title, body] = INBOX_COPY[item.id];
     return { ...item, title: t(title), body: t(body) };
@@ -85,6 +94,22 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
   });
 
   const percent = Math.round(data.protocolDone / data.protocol.length * 100);
+  const ring = useRef<HTMLSpanElement>(null);
+  const scope = JSON.stringify([data.rewards.account ?? checkinOwner(user), syncedDay?.todayLocalDate ?? toLocalISODate()]);
+  const progressReady = !data.rewards.account || Boolean(data.rewards.snapshot);
+  useLayoutEffect(() => {
+    if (!progressReady) return;
+    const previous = lastHomeProgress;
+    lastHomeProgress = { scope, percent };
+    if (previous?.scope !== scope || previous.percent === percent ||
+        !window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches) return;
+    const sweep = ring.current?.animate?.([
+      { "--wh-completion": `${previous.percent}%` }, { "--wh-completion": `${percent}%` },
+    ], { duration: 620, easing: "cubic-bezier(.22,.8,.28,1)" });
+    // Leaving Home mid-sweep rejects the Web Animations completion promise.
+    void sweep?.finished.catch(() => {});
+    return () => sweep?.cancel();
+  }, [progressReady, scope, percent]);
   const tasks = [
     { id: "podcast", title: "Pódcast del día", subtitle: "Hábitos que transforman", icon: headsetOutline, done: false, action: () => setPodcastOpen(true) },
     { id: "exercise", title: "Ejercicio", subtitle: "Tu rutina de hoy", icon: barbellOutline, done: data.protocol.find(s => s.id === "exercise")!.done, action: () => navigate("wellness-exercise") },
@@ -183,7 +208,7 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
         <section className="wh-daily" aria-labelledby="wh-protocol-title">
           <h2 id="wh-protocol-title">{t("Protocolo de hoy")}</h2>
           <IonButton fill="clear" className="wh-ring-button" onClick={() => navigate("wellness-plan")} aria-label={t("Ver mi plan de bienestar")}>
-            <span className="wh-ring" style={{ "--wh-completion": `${percent}%` } as CSSProperties}>
+            <span ref={ring} className="wh-ring" style={{ "--wh-completion": `${percent}%` } as CSSProperties}>
               <span className="wh-ring-copy"><span>{t("Progreso del día")}</span><strong>{percent}%</strong>
                 <span className="wh-ring-count"><IonIcon icon={checkmark} aria-hidden="true" />{t("{done} de {total}", { done: String(data.protocolDone), total: String(data.protocol.length) })}</span>
               </span>
@@ -259,12 +284,12 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
         >
           {isReady && t("Tu plan y tu bandeja están listos")}
         </div>
-        {artifacts && (isRunning || failed.length > 0) && (
+        {artifacts && (isRunning || finishedHere || failed.length > 0) && (
           <section className="wh-card" aria-label={t("Preparación del plan")}>
-            {isRunning && (
+            {(isRunning || finishedHere) && (
               <>
                 <div className="wh-card-head">
-                  <h2>{t("Estamos preparando tu plan")}</h2>
+                  <h2>{finishedHere ? t("Tu plan y tu bandeja están listos") : t("Estamos preparando tu plan")}</h2>
                 </div>
                 <IonList
                   lines="none"
@@ -279,10 +304,11 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
                     const label = t(ARTIFACT_LABEL[id]);
                     return (
                       <IonItem key={id}>
-                        <div className="wh-generation-row">
+                        <div className="wh-generation-row" data-stage={artifact.status}>
                           <div className="wh-generation-label">
                             <span>{label}</span>
-                            <span>
+                            <span className="wm-stage-status">
+                              {ready && <CompletionCheck animate={observedJob === jobKey} />}
                               {failed ? t("Falló") : ready ? t("Listo") : progress === undefined
                                 ? t("En preparación")
                                 : t("{percent}%", { percent: number.format(progress) })}
@@ -305,6 +331,7 @@ export function WellnessHome({ paidGeneration }: { paidGeneration?: PaidGenerati
                 </IonList>
               </>
             )}
+            {finishedHere && <IonButton className="wm-reveal" expand="block" onClick={() => navigate("wellness-plan")}>{t("Ver mi plan de bienestar")}</IonButton>}
             {failed.length > 0 && (
               <>
                 <div className="wh-generation-error" role="alert">
