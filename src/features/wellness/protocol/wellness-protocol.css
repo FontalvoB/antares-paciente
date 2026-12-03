@@ -359,3 +359,14 @@ ion-button.wp-back {
 .wp-protocol-scroll > * > .wp-card:not(.wp-steps .wp-card),
 .wp-protocol-scroll .wp-hero ~ .wp-card { margin: 0 14px 12px; }
 .wp-protocol-scroll .wp-hero ~ .wp-card p { margin: 0 0 4px; color: var(--wm-ink); font-size: 14px; line-height: 1.45; }
+
+/* Siguiente paso pendiente (QA 02-12): borde de acento + pill "Siguiente".
+   La jerarquía no depende solo del color: el pill nombra el estado y el CTA
+   sólido se reserva para este paso (los demás usan la variante outline). */
+.wp-protocol-scroll .wp-card.is-next {
+  border: 1.5px solid var(--wm-accent);
+}
+.wp-protocol-scroll .wp-done.wp-next {
+  background: var(--wm-accent);
+  color: var(--wm-cta-ink);
+}

@@ -231,7 +231,15 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
   useEffect(() => {
     if (!nudge) return;
     const timer = window.setTimeout(() => setNudge(false), NUDGE_VISIBLE_MS);
-    return () => window.clearTimeout(timer);
+    // El aviso flota sobre el contenido: si la persona desplaza la pantalla
+    // sigue con su tarea y el aviso se retira para no tapar acciones (QA 02-12).
+    // `scroll` no burbujea: se escucha en captura sobre document.
+    const dismissOnScroll = () => setNudge(false);
+    document.addEventListener("scroll", dismissOnScroll, { capture: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("scroll", dismissOnScroll, { capture: true });
+    };
   }, [nudge]);
 
   useEffect(() => {
