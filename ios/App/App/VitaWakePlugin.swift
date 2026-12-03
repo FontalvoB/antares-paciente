@@ -8,9 +8,11 @@ import UIKit
 public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "VitaWakePlugin"
     public let jsName = "VitaWake"
-    public let pluginMethods = ["authorize", "listen", "stop"].map {
-        CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
-    }
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "authorize", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "listen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+    ]
     private let engine = AVAudioEngine()
     private var task: SFSpeechRecognitionTask?
     private var recognizer: SFSpeechRecognizer?
