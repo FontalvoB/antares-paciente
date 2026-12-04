@@ -17,7 +17,10 @@ import {
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { WellnessHomeData } from "../state/wellness-home-store";
-import { WellnessModuleArt } from "./WellnessModuleArt";
+import nutritionPhoto from "../../../assets/home/shortcut-nutrition.webp";
+import medicationsPhoto from "../../../assets/home/shortcut-medications.webp";
+import communityPhoto from "../../../assets/modules/comunidad.webp";
+import sosPhoto from "../../../assets/quick-access/shortcut-sos.webp";
 import { GOAL_LABEL } from "./useWellnessOverview";
 
 /**
@@ -201,6 +204,7 @@ export function WellnessModules() {
       title: "Nutrición",
       copy: "Planes y menús con IA.",
       icon: leafOutline,
+      image: nutritionPhoto,
       action: () => navigate("wellness-diet"),
     },
     {
@@ -208,6 +212,7 @@ export function WellnessModules() {
       title: "Medicamentos",
       copy: "Recordatorios, control y adherencia.",
       icon: medkitOutline,
+      image: medicationsPhoto,
       action: () => navigate("medications"),
     },
     {
@@ -215,46 +220,57 @@ export function WellnessModules() {
       title: "Comunidad",
       copy: "Publicaciones, amigos y apoyo.",
       icon: peopleOutline,
+      image: communityPhoto,
       action: () => navigate("com"),
     },
     {
       id: "sos",
       title: "SOS",
-      copy: "Atención y orientación inmediata 24/7.",
+      copy: "Ayuda y orientación inmediata.",
       icon: notificationsOutline,
+      image: sosPhoto,
       action: openPanic,
     },
   ] as const;
 
   return (
-    <section className="wh-modules" aria-label={t("Accesos rápidos")}>
-      {modules.map((module) => (
-        <IonButton
-          fill="clear"
-          className={`wh-module wh-module-${module.id}`}
-          key={module.id}
-          data-sos-access={module.id === "sos" ? true : undefined}
-          onClick={module.action}
-        >
-          <span className="wh-module-face">
-            <WellnessModuleArt kind={module.id} />
-            <span className="wh-module-copy">
-              <IonIcon
-                className="wh-module-symbol"
-                icon={module.icon}
-                aria-hidden="true"
+    <section className="wh-quick" aria-label={t("Accesos rápidos")}>
+      <div className="wh-quick-grid">
+        {modules.map((module) => (
+          <IonButton
+            fill="clear"
+            className={`wh-shortcut wh-shortcut-${module.id}`}
+            key={module.id}
+            aria-label={t(module.title)}
+            aria-description={t(module.copy)}
+            data-sos-access={module.id === "sos" ? true : undefined}
+            onClick={module.action}
+          >
+            <span className="wh-shortcut-content">
+              <img
+                className="wh-shortcut-photo"
+                src={module.image}
+                alt=""
+                width={640}
+                height={360}
+                draggable={false}
               />
-              <strong>{t(module.title)}</strong>
-              <span className="wh-module-description">{t(module.copy)}</span>
+              <span className="wh-shortcut-copy">
+                <span className="wh-shortcut-badge">
+                  <IonIcon icon={module.icon} aria-hidden="true" />
+                </span>
+                <strong>{t(module.title)}</strong>
+                <span className="wh-shortcut-description">
+                  <span>{t(module.copy)}</span>
+                  <span className="wh-shortcut-arrow">
+                    <IonIcon icon={chevronForward} aria-hidden="true" />
+                  </span>
+                </span>
+              </span>
             </span>
-            <IonIcon
-              className="wh-module-arrow"
-              icon={chevronForward}
-              aria-hidden="true"
-            />
-          </span>
-        </IonButton>
-      ))}
+          </IonButton>
+        ))}
+      </div>
     </section>
   );
 }

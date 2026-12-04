@@ -488,7 +488,7 @@ body:has(.wh-screen-home):not(.vita-panel-open) ion-toast.wellness-reminder-toas
   /* El aviso aparece debajo de la barra para no tapar SOS ni Bandeja. */
   --ion-safe-area-top: calc(max(8px, env(safe-area-inset-top)) + 48px);
 }
-body:has(.wh-screen-home) ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
+ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
 
 @media (min-width: 360px) {
   .wh-screen-home .wh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -528,8 +528,8 @@ body:has(.wh-screen-home) ion-toast.wellness-reminder-toast { --button-color: va
 .wh-screen-compact .wh-header { padding-bottom: 12px; }
 .wh-screen-compact .wh-toolbar { height: 44px; margin-bottom: 4px; }
 .wh-screen-compact .wh-welcome { gap: 10px; padding: 0; align-items: center; }
-.wh-screen-compact .wh-orb-button { width: 52px; height: 52px; flex: 0 0 52px; }
-.wh-screen-compact .wh-orb-button .wh-orb-perla { --perla-box: 50px; }
+.wh-screen-compact .wh-orb-button { width: 60px; height: 60px; flex: 0 0 60px; }
+.wh-screen-compact .wh-orb-button .wh-orb-perla { --perla-box: 56px; }
 .wh-screen-compact .wh-bubble { min-height: 0; padding: 7px 12px; border-radius: 18px; background: transparent; }
 .wh-screen-compact .wh-bubble::before { display: none; }
 .wh-screen-compact .wh-bubble p { margin: 0 0 1px; font-size: 10px; }
@@ -541,3 +541,38 @@ body:has(.wh-screen-home) ion-toast.wellness-reminder-toast { --button-color: va
 .wh-module-copy { width: 68%; }
 .wh-module-community .wh-module-art { width: 60%; }
 .wh-modules { margin-bottom: 14px; }
+
+
+/* Cards verticales del Inicio: foto arriba, cuerpo blanco y badge solapado. */
+.wh-quick { margin-bottom: 14px; }
+.wh-quick-grid { gap: 10px; }
+.wh-shortcut-copy { padding: 20px 10px 10px; gap: 4px; }
+.wh-shortcut-copy strong { font-size: 15px; }
+.wh-shortcut-description { flex: 1; align-items: flex-start; font-size: 12px; text-wrap: balance; }
+.wh-shortcut-badge {
+  inset-inline-start: 10px;
+  width: 34px;
+  height: 34px;
+  background: var(--badge-bg, var(--wh-home-canvas));
+  color: var(--badge-ink, var(--wh-home-accent));
+}
+.wh-shortcut-arrow { width: 24px; height: 24px; }
+.wh-shortcut-nutrition { --badge-bg: #e6f7ee; --badge-ink: #2f8b5f; }
+.wh-shortcut-medications { --badge-bg: #eeebfd; --badge-ink: #5b4bc4; }
+.wh-shortcut-community { --badge-bg: #fbf1dc; --badge-ink: #9a6417; }
+.wh-shortcut-sos { --badge-bg: #fdecef; --badge-ink: #b52a4a; }
+.wh-shortcut-community .wh-shortcut-photo { object-position: 50% 35%; }
+
+/* Volumen de la orbe en la cabecera compacta. */
+.wh-orb-perla .perla-frame { filter: drop-shadow(0 4px 7px rgb(59 44 138 / 0.18)); }
+.wh-orb-perla .perla-frame::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 32% 20%, #ffffffd9, transparent 24%),
+    radial-gradient(circle at 40% 30%, transparent 50%, #4b3a9e2e 78%, #3b2c8a80 100%);
+}
+.wh-orb-perla .perla-shadow { inset: 88% 14% -8%; }
