@@ -199,7 +199,6 @@ for (const scenario of scenarios) {
       const { by, button, heading, text } = ui;
       const fixture = await setUp(page, baseURL, scenario, true);
       const openPlan = async () => {
-        await button("Ver mi plan de bienestar").press("Enter");
         await expect(heading("Tu Plan de Bienestar")).toBeVisible();
       };
       await activate(page, ui);
@@ -303,7 +302,7 @@ for (const scenario of scenarios) {
         body: { adh: 0.75, sleep: 7.5, energy: 4, pain: 0, sym: [], w: null, waist: null, ex: true },
       }]);
       await button("Volver al inicio").click();
-      await expect(button("Ver mi plan de bienestar")).toBeVisible();
+      await expect(heading("Tu Plan de Bienestar")).toBeVisible();
       fixture.nextDay();
       await page.clock.setFixedTime(new Date(Date.parse(midnight) + 60_000));
       await page.reload();
