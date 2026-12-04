@@ -32,39 +32,43 @@ describe("PerlaOrb: guiño y parpadeo", () => {
     return view.container.querySelector<HTMLElement>(".perla-orb")!;
   };
   const advance = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
-  const nextTimer = () => act(() => void vi.advanceTimersToNextTimer());
 
-  it("guiña un ojo en los primeros segundos y vuelve a abrirlo", () => {
-    vi.mocked(Math.random).mockReturnValue(0.7);
+  it("parpadea con cadencia constante", () => {
+    vi.mocked(Math.random).mockReturnValue(0.5);
     const orb = mount();
-    expect(orb.querySelector(".perla-layers")?.hasAttribute("data-ready")).toBe(true);
+    expect(orb.querySelector(".perla-layers")?.hasAttribute("data-ready")).toBe(
+      true,
+    );
     expect(orb.hasAttribute("data-wink")).toBe(false);
 
-    advance(1100);
-    expect(orb.hasAttribute("data-wink")).toBe(true);
-    advance(200);
-    expect(orb.getAttribute("data-eyes")).toBe("wink");
+    advance(3200);
+    expect(orb.getAttribute("data-eyes")).toBe("half");
+    advance(60);
+    expect(orb.getAttribute("data-eyes")).toBe("closed");
+    advance(110);
+    expect(orb.hasAttribute("data-eyes")).toBe(false);
+  });
 
-    advance(700);
+  it("hace un guiño sin dejar de parpadear", () => {
+    vi.mocked(Math.random).mockReturnValue(0.2);
+    const orb = mount();
+    advance(5100);
+    expect(orb.hasAttribute("data-wink")).toBe(true);
+    advance(150);
+    expect(orb.getAttribute("data-eyes")).toBe("wink");
+    advance(800);
     expect(orb.hasAttribute("data-wink")).toBe(false);
     expect(orb.hasAttribute("data-eyes")).toBe(false);
   });
 
-  it("elige gestos independientes y descansa entre ellos", () => {
-    const orb = mount();
-    nextTimer();
-    expect(orb.dataset.gesture).toBe("glance");
-    nextTimer();
-    expect(orb.dataset.gesture).toBeUndefined();
+  it("alterna gestos sin bloquear el parpadeo", () => {
     vi.mocked(Math.random).mockReturnValue(0.99);
-    nextTimer();
-    expect(orb.dataset.gesture).toBe("hop");
-    nextTimer();
+    const orb = mount();
+    advance(8655);
+    expect(orb.dataset.gesture).toBe("glance");
+    advance(1500);
     expect(orb.dataset.gesture).toBeUndefined();
-    advance(500);
     expect(orb.hasAttribute("data-wink")).toBe(false);
-    nextTimer();
-    expect(orb.hasAttribute("data-wink")).toBe(true);
   });
 
   it("fuera de reposo o en modo sereno parpadea sin guiñar", () => {

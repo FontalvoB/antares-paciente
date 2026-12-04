@@ -1,9 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
-import { getGenerationState, requestGeneration, setNextFailure } from "../generation/generation-store";
+import {
+  getGenerationState,
+  requestGeneration,
+  setNextFailure,
+} from "../generation/generation-store";
 import {
   localISODate,
   saveBatteriesCompleted,
@@ -18,7 +29,8 @@ const state = vi.hoisted(() => ({
   openVoice: vi.fn(),
   openTests: vi.fn(),
   lang: "es" as "es" | "en",
-  motor: { kind: "legacy" } as { kind: "legacy" } | { kind: "ready"; day: MotorDay },
+  motor: { kind: "legacy" } as
+    { kind: "legacy" } | { kind: "ready"; day: MotorDay },
 }));
 
 vi.mock("../../../context/AppContext", () => ({
@@ -61,9 +73,16 @@ vi.mock("../calendar/useMotorDay", async (importOriginal) => ({
 // Ionic overlays need a DOM portal in the browser; emulate their open lifecycle here.
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) => isOpen ? <div role="dialog">{children}</div> : null,
-  IonPopover: function Popover({ isOpen, onDidDismiss, children }: {
-    isOpen: boolean; onDidDismiss?: () => void; children: ReactNode;
+  IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
+    isOpen ? <div role="dialog">{children}</div> : null,
+  IonPopover: function Popover({
+    isOpen,
+    onDidDismiss,
+    children,
+  }: {
+    isOpen: boolean;
+    onDidDismiss?: () => void;
+    children: ReactNode;
   }) {
     const wasOpen = useRef(false);
     useEffect(() => {
@@ -73,7 +92,8 @@ vi.mock("@ionic/react", async (importOriginal) => ({
     return isOpen ? <div role="dialog">{children}</div> : null;
   },
 }));
-const openInbox = () => fireEvent.click(document.querySelector('ion-button[aria-label="Bandeja"]')!);
+const openInbox = () =>
+  fireEvent.click(document.querySelector('ion-button[aria-label="Bandeja"]')!);
 
 const ALL: ProtocolStepId[] = [
   "exercise",
@@ -114,13 +134,12 @@ afterEach(() => {
 });
 
 describe("WellnessHome (KAN-142)", () => {
-  it("muestra día, progreso y protocolo sin datos clínicos retirados", () => {
+  it("muestra el plan, el progreso y los módulos sin datos clínicos retirados", () => {
     seedPlan(9);
     render(<WellnessHome />);
-    expect(document.querySelector(".wh-day")?.textContent).toMatch(
-      /Día\s*10\s*de\s*365/,
-    );
-    expect(screen.getByText("0 de 5")).toBeTruthy();
+    expect(screen.getByText("Semana 2 de 53")).toBeTruthy();
+    expect(screen.getByText("0 / 5")).toBeTruthy();
+    expect(screen.getByText(/10 de 365 días/)).toBeTruthy();
     openInbox();
     expect(screen.getByText("0 de 7")).toBeTruthy();
     for (const removed of ["IMC", "HbA1c", "% de grasa"]) {
@@ -131,26 +150,22 @@ describe("WellnessHome (KAN-142)", () => {
   it("no pasa del día 365", () => {
     seedPlan(400);
     render(<WellnessHome />);
-    expect(document.querySelector(".wh-day")?.textContent).toMatch(
-      /Día\s*365\s*de\s*365/,
-    );
-    expect(document.querySelector(".wh-day")?.textContent).not.toMatch(/366/);
+    expect(screen.getByText(/365 de 365 días/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/366/);
   });
 
-  it("abre el resumen del plan al pulsar el círculo", () => {
+  it("abre el Año 365 desde Tu Progreso", () => {
     seedPlan(0);
     render(<WellnessHome />);
-    fireEvent.click(screen.getByLabelText("Ver mi plan de bienestar"));
-    expect(state.navigate).toHaveBeenCalledWith("wellness-plan");
+    fireEvent.click(screen.getByText("Tu Progreso"));
+    expect(state.navigate).toHaveBeenCalledWith("wellness-year");
   });
 
-  it("refleja el estado real de los 5 pasos y los puntos", () => {
+  it("refleja el estado real de los 5 pasos", () => {
     seedPlan(0);
     saveProtocolHistory({ [localISODate(new Date())]: ALL });
     render(<WellnessHome />);
-    expect(screen.getByText("5 de 5")).toBeTruthy();
-    expect(screen.getByText("70 XP")).toBeTruthy();
-    expect(document.querySelector(".wh-ring-copy > strong")?.textContent).toBe("100%");
+    expect(screen.getByText("5 / 5")).toBeTruthy();
   });
 
   it("oculta la tarjeta de cuestionarios al llegar a 7/7", () => {
@@ -173,13 +188,15 @@ describe("WellnessHome (KAN-142)", () => {
     fireEvent.click(orb);
     expect(orb.getAttribute("aria-expanded")).toBe("true");
     expect(state.openVoice).not.toHaveBeenCalled();
-    const panel = document.querySelector<HTMLElement>('[data-vita-panel="home"]')!;
+    const panel = document.querySelector<HTMLElement>(
+      '[data-vita-panel="home"]',
+    )!;
     expect(document.querySelectorAll(".vita-entry-trigger")).toHaveLength(0);
     fireEvent.click(within(panel).getByLabelText("Hablar con Vita"));
     expect(state.openVoice).toHaveBeenCalled();
   });
 
-  it("usa la racha del plan 365 cuando protocol-rewards viene atrasado (AWA-187)", () => {
+  it("usa el día del plan 365 cuando el Motor está listo (AWA-187)", () => {
     seedPlan(30);
     state.motor = {
       kind: "ready",
@@ -192,15 +209,15 @@ describe("WellnessHome (KAN-142)", () => {
       },
     };
     render(<WellnessHome />);
-    expect(document.querySelectorAll(".wh-stats > div")[2].textContent).toContain("30 días");
+    expect(screen.getByText(/31 de 365 días/)).toBeTruthy();
   });
 
   it("se traduce al inglés", () => {
     state.lang = "en";
     seedPlan(0);
     render(<WellnessHome />);
-    expect(screen.getByText("Today's protocol")).toBeTruthy();
-    expect(screen.getByLabelText("View my wellness plan")).toBeTruthy();
+    expect(screen.getByText("Your Wellness Plan")).toBeTruthy();
+    expect(screen.getByText("Continue my plan")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Inbox"));
     expect(screen.getByText("Wellness questionnaires")).toBeTruthy();
   });
@@ -210,15 +227,21 @@ describe("WellnessHome (KAN-142)", () => {
     requestGeneration(seedPlan(0));
     render(<WellnessHome />);
 
-    const generation = screen.getByRole("region", { name: "Preparación del plan" });
-    expect(within(generation).getByText("Estamos preparando tu plan")).toBeTruthy();
+    const generation = screen.getByRole("region", {
+      name: "Preparación del plan",
+    });
+    expect(
+      within(generation).getByText("Estamos preparando tu plan"),
+    ).toBeTruthy();
     for (const label of ["Ejercicio", "Nutrición", "Bandeja"]) {
-      expect(generation.querySelector(`ion-progress-bar[aria-label="${label}"]`)).toBeTruthy();
+      expect(
+        generation.querySelector(`ion-progress-bar[aria-label="${label}"]`),
+      ).toBeTruthy();
     }
     openInbox();
     const inbox = within(screen.getByRole("region", { name: "Bandeja" }));
     expect(inbox.getByText("Preparando tu bandeja")).toBeTruthy();
-    expect(screen.getByText("Protocolo de hoy")).toBeTruthy();
+    expect(screen.getByText("Tu Plan de Bienestar")).toBeTruthy();
 
     act(() => vi.advanceTimersByTime(400));
     expect(within(generation).getByText("44%")).toBeTruthy();
@@ -228,8 +251,14 @@ describe("WellnessHome (KAN-142)", () => {
     expect(inbox.getByText("Tu plan de ejercicio está listo")).toBeTruthy();
     expect(inbox.getByText("Tu plan de nutrición está listo")).toBeTruthy();
     expect(inbox.getByText("Tus cuestionarios")).toBeTruthy();
-    expect(inbox.getByText("Abre Ejercicio para ver tu primera sesión.")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Bandeja" }).querySelectorAll("time[datetime]")).toHaveLength(4);
+    expect(
+      inbox.getByText("Abre Ejercicio para ver tu primera sesión."),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("region", { name: "Bandeja" })
+        .querySelectorAll("time[datetime]"),
+    ).toHaveLength(4);
   });
 
   it("reintenta el fallo desde Inicio sin descartar los mensajes listos", () => {
@@ -239,7 +268,9 @@ describe("WellnessHome (KAN-142)", () => {
     render(<WellnessHome />);
     act(() => vi.advanceTimersByTime(1600));
 
-    expect(screen.getByRole("alert").textContent).toBe("No pudimos preparar tu plan de nutrición");
+    expect(screen.getByRole("alert").textContent).toBe(
+      "No pudimos preparar tu plan de nutrición",
+    );
     expect(screen.getByText("Tus respuestas están guardadas")).toBeTruthy();
     openInbox();
     expect(screen.getByText("Tu plan de ejercicio está listo")).toBeTruthy();
@@ -262,13 +293,17 @@ describe("WellnessHome (KAN-142)", () => {
   });
 });
 
-describe("Accesos a Comunidad y Medicamentos (KAN-135)", () => {
-  it("Inicio no tiene acceso directo a Medicamentos", () => {
+describe("Módulos del nuevo Inicio", () => {
+  it("muestra Nutrición, Medicamentos, Comunidad y SOS", () => {
     seedPlan(0);
     render(<WellnessHome />);
-    const grid = document.querySelector(".wh-quick-grid") as HTMLElement;
-    expect(within(grid).queryByLabelText("Medicamentos")).toBeNull();
-    expect(screen.queryByText("Tomas, inventario y control")).toBeNull();
+    expect(screen.getByText("Medicamentos")).toBeTruthy();
+    expect(screen.getByText("Comunidad")).toBeTruthy();
+    expect(screen.getAllByText("SOS").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByText("Medicamentos"));
+    expect(state.navigate).toHaveBeenLastCalledWith("medications");
+    fireEvent.click(screen.getByText("Comunidad"));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
   });
 
   it("el menú Más opciones abre Comunidad y Medicamentos", () => {

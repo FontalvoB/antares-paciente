@@ -1,6 +1,6 @@
-# KAN-135 · Medicamentos: sin acceso directo en Inicio; entrada desde el menú
-# "Más opciones", Tu Plan y Perfil; "Volver" regresa al origen; pestañas
-# Hoy / Inventario / Historial y captura por foto.
+# Medicamentos: acceso directo desde el grid de Inicio, menú "Más opciones",
+# Tu Plan y Perfil; "Volver" regresa al origen; pestañas Hoy / Inventario /
+# Historial y captura por foto.
 appId: com.coppadresd.app
 env:
   APP_ID: com.coppadresd.app
@@ -16,7 +16,7 @@ tags:
       camera: allow
 - runFlow: subflows/login.yaml
 
-# 1) Inicio no ofrece acceso directo; se entra por el menú "Más opciones".
+# 1) Inicio ofrece Medicamentos en el grid y también en "Más opciones".
 - assertNotVisible: "Tomas, inventario y control"
 - tapOn: "Más opciones"
 - tapOn: "Control de medicamentos"
@@ -25,14 +25,10 @@ tags:
     timeout: 20000
 - tapOn: "Volver"
 - extendedWaitUntil:
-    visible: "Accesos rápidos"
-    timeout: 15000
-
-# 2) Desde Tu Plan, "Volver" regresa a Tu Plan (también tras cambiar de pestaña).
-- tapOn: "Ver todos"
-- extendedWaitUntil:
     visible: "Tu Plan de Bienestar"
     timeout: 15000
+
+# 2) Desde el grid de Inicio se entra directo a Medicamentos y "Volver" regresa.
 - scrollUntilVisible:
     element: "Recordatorios, control y adherencia."
     direction: DOWN

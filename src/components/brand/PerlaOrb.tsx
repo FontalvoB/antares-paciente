@@ -5,10 +5,10 @@ import "./perla-orb.css";
 /**
  * Orbe perla-iris: la presencia de Vita y la marca Agentic Wellness IA.
  *
- * Misma composición que el ERP (`coppaddresd-front/.../brand-orb.tsx`): una
- * imagen base prioritaria y, encima, capas de expresión apiladas en el mismo
- * encuadre (anillo trasero, cuerpo, ojos, anillo delantero) que permiten
- * parpadear y cambiar la mirada sin vídeo ni WebGL.
+ * Misma composición que la orbe del ERP (`coppaddresd-front/.../brand-orb.tsx`):
+ * un cuerpo claro y difuminado con nubes de color y, encima, capas de ojos
+ * apiladas en el mismo encuadre que permiten parpadear y cambiar la mirada sin
+ * vídeo ni WebGL. Sin anillo.
  *
  * Excepción Ionic-first justificada: es una ilustración de marca animada; Ionic
  * no ofrece equivalente (skill `ionic-components` §Excepciones).
@@ -42,13 +42,11 @@ interface PerlaOrbProps {
 
 import { PERLA_BASE as BASE } from "./assets";
 const LAYERS = [
-  "ring-back",
   "body",
   "eyes-open",
   "eyes-half",
   "eyes-closed",
   "eyes-gaze",
-  "ring-front",
 ] as const;
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -88,15 +86,18 @@ export function PerlaOrb({
     !layersFailed;
   const showLayers = wantsLayers && layersReady;
 
-  // Cada gesto termina en reposo antes de elegir otro.
+  // Parpadeo con cadencia constante; los gestos (salto, mirada, guiño) van
+  // aparte para que los ojos nunca pasen demasiado tiempo abiertos.
   useEffect(() => {
     const orb = root.current;
     if (!orb || !showLayers) return;
     const timers = new Set<number>();
+    let stopped = false;
+    let blinking = false;
     const at = (ms: number, fn: () => void) => {
       const id = window.setTimeout(() => {
         timers.delete(id);
-        fn();
+        if (!stopped) fn();
       }, ms);
       timers.add(id);
     };
@@ -105,10 +106,12 @@ export function PerlaOrb({
         ? orb.setAttribute("data-eyes", phase)
         : orb.removeAttribute("data-eyes");
     const blink = (done: () => void) => {
+      blinking = true;
       eyes("half");
       at(50, () => eyes("closed"));
       at(110, () => eyes("half"));
       at(160, () => {
+        blinking = false;
         eyes();
         done();
       });
@@ -124,32 +127,51 @@ export function PerlaOrb({
         done();
       });
     };
-    const gestures = ["blink", "hop", "glance", "glance", "wink", "hop"] as const;
-    let previous: (typeof gestures)[number] | undefined;
-    const play = () => {
-      const rest = () => at(lively ? 650 + Math.random() ** 1.3 * 2850 : 2500 + Math.random() * 3500, play);
+
+    const scheduleBlink = () => {
+      at(2400 + Math.random() * 1600, () => {
+        if (orb.hasAttribute("data-wink")) {
+          at(350, scheduleBlink);
+          return;
+        }
+        blink(scheduleBlink);
+      });
+    };
+
+    const scheduleGesture = () => {
       if (!lively) {
-        blink(rest);
+        at(9000 + Math.random() * 5000, scheduleGesture);
         return;
       }
-      const choices = gestures.filter(gesture => gesture !== previous || gesture === "blink");
-      const gesture = choices[Math.floor(Math.random() * choices.length)];
-      previous = gesture;
-      if (gesture === "wink") wink(rest);
-      else if (gesture === "blink") blink(rest);
-      else {
+      at(4200 + Math.random() * 4500, () => {
+        if (blinking) {
+          at(280, scheduleGesture);
+          return;
+        }
+        const roll = Math.random();
+        const gesture = roll < 0.35 ? "wink" : roll < 0.68 ? "hop" : "glance";
+        if (gesture === "wink") {
+          wink(scheduleGesture);
+          return;
+        }
         const duration = 800 + Math.round(Math.random() * 650);
         orb.style.setProperty("--perla-duration", `${duration}ms`);
-        orb.style.setProperty("--perla-direction", Math.random() < 0.5 ? "-1" : "1");
+        orb.style.setProperty(
+          "--perla-direction",
+          Math.random() < 0.5 ? "-1" : "1",
+        );
         orb.dataset.gesture = gesture;
         at(duration, () => {
           delete orb.dataset.gesture;
-          rest();
+          scheduleGesture();
         });
-      }
+      });
     };
-    at(450 + Math.random() * 850, play);
+
+    scheduleBlink();
+    scheduleGesture();
     return () => {
+      stopped = true;
       timers.forEach((id) => window.clearTimeout(id));
       timers.clear();
       delete orb.dataset.gesture;
@@ -206,11 +228,6 @@ export function PerlaOrb({
         ? { role: "img", "aria-label": label }
         : { "aria-hidden": true })}
     >
-      <span className="perla-waves" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
       <span className="perla-shadow" aria-hidden="true" />
       <span className="perla-frame">
         <img

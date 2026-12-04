@@ -9,7 +9,7 @@ import { useVitaPanel } from "../vita";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import "./wellness-home.css";
 
-export function WellnessFrame({ children, inbox, back = false, homeComposer }: { children: ReactNode; inbox?: ReactNode; back?: boolean; homeComposer?: ReactNode }) {
+export function WellnessFrame({ children, inbox, back = false, homeComposer, compact = false }: { children: ReactNode; inbox?: ReactNode; back?: boolean; homeComposer?: ReactNode; compact?: boolean }) {
   const { user, navigate, openVoice } = useApp();
   const { t } = useI18n();
   const [inboxOpen, setInboxOpen] = useState(false);
@@ -18,7 +18,7 @@ export function WellnessFrame({ children, inbox, back = false, homeComposer }: {
   // VitaEntry (voz, texto e imagen); si la pantalla no monta ese panel, abren la voz.
   const vita = useVitaPanel();
   const askVita = () => { if (!vita.open()) openVoice(); };
-  return <Screen hideNav className={homeComposer ? "wh-screen wh-screen-home" : "wh-screen"}>
+  return <Screen hideNav className={homeComposer ? "wh-screen wh-screen-home" : compact ? "wh-screen wh-screen-compact" : "wh-screen"}>
     <Scroll noNav className="wh-scroll">
       <div className="wh-content">
         <header className="wh-header">
@@ -27,7 +27,7 @@ export function WellnessFrame({ children, inbox, back = false, homeComposer }: {
           } />
           <div className={homeComposer ? "wh-home-hero" : undefined}>
             <div className="wh-welcome">
-              <button type="button" className="wh-orb-button" onClick={askVita} aria-label={homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><PerlaOrb size="md" expressive className="wh-orb-perla" /></button>
+              <button type="button" className="wh-orb-button" onClick={askVita} aria-label={compact || homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><PerlaOrb size="md" expressive className="wh-orb-perla" /></button>
               <div className="wh-bubble">
                 <p>{homeComposer && <strong className="wh-home-vita-name">{t("Vita")}</strong>}{t("Tu Agente de Bienestar IA")}</p>
                 <h1>{name ? t("¡Hola, {name}!", { name }) : t("¡Hola!")}</h1>

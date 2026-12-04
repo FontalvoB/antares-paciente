@@ -100,7 +100,7 @@
 .wh-plan-progress-copy { flex: 1; text-align: left; margin: 0 12px; white-space: normal; }
 .wh-plan-progress-copy strong { display: block; font-size: 11px; margin-bottom: 3px; }
 .wh-plan-progress-copy > span { display: block; font-size: 9px; }
-.wh-plan-progress-copy ion-progress-bar { height: 9px; border-radius: 20px; margin-top: 8px; --background: #dce0ff; --progress-background: linear-gradient(90deg,#ebcbd5,#aca6dd); }
+.wh-plan-progress-copy ion-progress-bar { height: 9px; border-radius: 20px; margin-top: 8px; --background: #dce0ff; --progress-background: var(--wm-violet); }
 .wh-plan-progress > ion-icon { font-size: 19px; color: #6c61ff; }
 .wh-bars { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
 .wh-bars i { width: 7px; height: 14px; border-radius: 2px; background: linear-gradient(100deg,#b4cfff,#6b74fc); box-shadow: 0 3px 5px #8a8bed44; }
@@ -522,3 +522,22 @@ body:has(.wh-screen-home) ion-toast.wellness-reminder-toast { --button-color: va
 .wh-screen-home .wh-orb-button .wh-orb-perla {
   --perla-box: 72px;
 }
+
+
+/* Inicio compacto: el saludo no debe empujar el plan fuera de la primera pantalla. */
+.wh-screen-compact .wh-header { padding-bottom: 12px; }
+.wh-screen-compact .wh-toolbar { height: 44px; margin-bottom: 4px; }
+.wh-screen-compact .wh-welcome { gap: 10px; padding: 0; align-items: center; }
+.wh-screen-compact .wh-orb-button { width: 52px; height: 52px; flex: 0 0 52px; }
+.wh-screen-compact .wh-orb-button .wh-orb-perla { --perla-box: 50px; }
+.wh-screen-compact .wh-bubble { min-height: 0; padding: 7px 12px; border-radius: 18px; background: transparent; }
+.wh-screen-compact .wh-bubble::before { display: none; }
+.wh-screen-compact .wh-bubble p { margin: 0 0 1px; font-size: 10px; }
+.wh-screen-compact .wh-bubble h1 { font-size: 20px; letter-spacing: -0.03em; }
+.wh-plan-top > span { font-size: 11px; }
+.wh-mini-ring > span { max-width: 4.5rem; font-size: 0.64rem; }
+.wh-screen .wh-plan-stages ion-button { font-size: clamp(10px, 2.6vw, 12px); }
+.wh-module-art { width: 50%; }
+.wh-module-copy { width: 68%; }
+.wh-module-community .wh-module-art { width: 60%; }
+.wh-modules { margin-bottom: 14px; }

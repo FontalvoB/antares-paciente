@@ -109,11 +109,21 @@ function ScreenSkeleton() {
         <IonSkeletonText animated style={{ width: "55%", height: 28 }} />
         <IonSkeletonText
           animated
-          style={{ width: "100%", height: 140, marginTop: 16, borderRadius: 16 }}
+          style={{
+            width: "100%",
+            height: 140,
+            marginTop: 16,
+            borderRadius: 16,
+          }}
         />
         <IonSkeletonText
           animated
-          style={{ width: "100%", height: 140, marginTop: 12, borderRadius: 16 }}
+          style={{
+            width: "100%",
+            height: 140,
+            marginTop: 12,
+            borderRadius: 16,
+          }}
         />
       </div>
     </div>
@@ -293,7 +303,7 @@ function Router() {
         break;
       // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
       default:
-        content = <WellnessPlan home />;
+        content = <WellnessHome />;
     }
   }
 
@@ -430,7 +440,11 @@ function Shell() {
           )}
         </div>
         {!showingWelcome && appReady && <VoiceOverlay />}
-        {!showingWelcome && appReady && !authLoading && flow === "app" && motorAccount && <VitaWakeHost key={motorAccount} />}
+        {!showingWelcome &&
+          appReady &&
+          !authLoading &&
+          flow === "app" &&
+          motorAccount && <VitaWakeHost key={motorAccount} />}
         <ToastHost />
         {!showingWelcome && appReady && <VitaWelcome />}
         <OfflineBanner />

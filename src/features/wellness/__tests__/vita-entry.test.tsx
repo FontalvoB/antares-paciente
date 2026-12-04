@@ -1,5 +1,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
+import { useState } from "react";
+import { PatientFooter } from "../../../components/patient-footer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaEntry } from "../vita";
 import { WellnessHome } from "../home/WellnessHome";
@@ -180,7 +182,16 @@ describe("VitaEntry — entrada única en Home (WellnessFrame)", () => {
   });
 
   it("el acceso a adjuntos del compositor abre el mismo panel", () => {
-    render(<WellnessHome />);
+    function HomeWithFooter() {
+      const [footer, setFooter] = useState<HTMLElement | null>(null);
+      return (
+        <PatientFooter.Provider value={footer}>
+          <WellnessHome />
+          <footer ref={setFooter} />
+        </PatientFooter.Provider>
+      );
+    }
+    render(<HomeWithFooter />);
     const composer = screen.getByRole("form", { name: "Conversación con Vita" });
     fireEvent.click(within(composer).getByRole("button", { name: "Adjuntar al chat" }));
     expect(document.querySelectorAll('[data-vita-panel="home"]')).toHaveLength(1);
