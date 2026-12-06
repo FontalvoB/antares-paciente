@@ -151,6 +151,11 @@ interface AppState {
   canGoBack: boolean;
   /** Destino de "volver": última pantalla del historial o la raíz. */
   backTarget: Screen;
+  /**
+   * Destino de "volver" una vez en `backTarget`: lo usa el gesto de borde para
+   * pintar detrás la pantalla anterior con su propia barra.
+   */
+  afterBackTarget: Screen;
   /** Vuelve a la pantalla anterior del historial (aw-ux-base). */
   goBack: () => void;
   navigate: (
@@ -1421,6 +1426,7 @@ export function AppProvider({
       dismissVitaWelcome: () => setVitaWelcomePending(false),
       canGoBack: canGoBackFrom(screen),
       backTarget: popScreen(backStack).target,
+      afterBackTarget: popScreen(popScreen(backStack).stack).target,
       goBack: () => {
         const { target, stack } = popScreen(backStack);
         setBackStack(stack);

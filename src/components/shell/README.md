@@ -35,7 +35,7 @@ mismos estados y los mismos tokens. Change: `openspec/changes/aw-ux-base/`.
 | `BackButton`       | Chevron + nombre del destino (`SCREEN_LABELS`). Lo pinta `PatientLayout` en la barra común de toda pantalla no raíz; no lo dupliques en la página. |
 | `AppHeader`        | Cabecera de pantalla: `back`, `title` (h1) y `actions`. Para vistas nuevas fuera de `PatientLayout`.                                               |
 | `ScreenState`      | `kind="loading"` (skeleton, `aria-busy`), `"empty"` (qué hacer + acción), `"error"` (mensaje + Reintentar, `role="alert"`).                        |
-| `useEdgeSwipeBack` | Gesto de borde izquierdo para volver. Ya montado en `PatientLayout`.                                                                               |
+| `useEdgeSwipeBack` | Gesto de borde izquierdo para volver. Ya montado en `PatientLayout`: mueve el panel entero (barra incluida) y pinta detrás la pantalla de destino (`renderPeek`), sin indicador. |
 | `useHardwareBack`  | Botón atrás de Android vía `ionBackButton` (prioridad 10). Ya montado en `PatientLayout`.                                                          |
 
 ## Navegación
@@ -51,3 +51,12 @@ dentro de una página usa `goBack()`, no un destino fijo.
 2. Renderízala dentro de `PatientLayout` (recibe barra, volver, gesto y atrás).
 3. Usa `ScreenState` para carga/vacío/error y tokens `--ui-*` / `--motion-*`.
 4. Verifica a 390 y 320 px, foco visible y `prefers-reduced-motion`.
+
+### Gesto de volver: pantalla de destino detrás
+
+`PatientLayout` recibe `renderPeek(target)` desde `App` y solo mientras se
+arrastra monta el destino en `.patient-peek` (inerte, `aria-hidden`), con
+`ScreenPeekContext` para que su barra muestre su propio "volver" e
+`InstantEnterContext` para que no anime su entrada. Al completar, la pantalla
+real sustituye a la imagen sin animación (`onSwipeBack`). Si una vista nueva
+anima su entrada, debe respetar `InstantEnterContext`.

@@ -54,6 +54,7 @@ import {
 } from "./features/wellness/activation/paid-welcome-link";
 import { readPaidWelcomeStatus } from "./features/wellness/activation/paid-welcome-api";
 import type { PaidGeneration } from "./features/wellness/generation/wellness-journey-api";
+import type { Screen } from "./types";
 import { TestsPage } from "./pages/TestsPage";
 import { WellnessPlan } from "./features/wellness/home/WellnessPlan";
 import { WellnessHome } from "./features/wellness/home/WellnessHome";
@@ -131,6 +132,7 @@ function ScreenSkeleton() {
 }
 import { BrandWordmark } from "./components/BrandWordmark";
 import { PatientLayout } from "./components/PatientLayout";
+import { InstantEnterContext } from "./components/shell/screen-peek";
 
 setupIonicReact({ mode: "ios" });
 
@@ -200,9 +202,19 @@ function AssessmentScreen() {
 }
 
 function Router() {
-  const { flow, screen, authLoading, user, logout } = useApp();
+  const { flow, screen, authLoading, user, logout, goBack, backTarget } =
+    useApp();
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
+  // Pantalla a la que se llegó con el gesto de volver: ya estaba a la vista
+  // detrás del panel, así que entra sin animación. Se olvida al navegar.
+  const [instantFor, setInstantFor] = useState<Screen | null>(null);
+  if (instantFor !== null && instantFor !== screen) setInstantFor(null);
+  const instantEnter = instantFor === screen;
+  const swipeBack = () => {
+    setInstantFor(backTarget);
+    goBack();
+  };
   const { browserDemo, checkPaidJourney, paidStatus, linkedMembership } =
     usePaidJourneyStatus();
   const paidJourney = browserDemo || linkedMembership;
@@ -231,6 +243,62 @@ function Router() {
     );
   }
 
+  /** Contenido de una pantalla de la app (también el que asoma tras el gesto). */
+  function screenContent(target: Screen): ReactNode {
+    switch (target) {
+      case "wellness-plan":
+        return <WellnessPlan />;
+      case "protocol":
+        return <WellnessProtocol />;
+      case "wellness-diet":
+        return <WellnessDiet />;
+      case "wellness-goal":
+        return (
+          <SensitiveDataScreen>
+            <WellnessGoalPage />
+          </SensitiveDataScreen>
+        );
+      case "wellness-exercise":
+        return (
+          <SensitiveDataScreen>
+            <WellnessExercise />
+          </SensitiveDataScreen>
+        );
+      case "wellness-checkin":
+        return (
+          <SensitiveDataScreen>
+            <WellnessCloseDay />
+          </SensitiveDataScreen>
+        );
+      case "wellness-privacy":
+        return <WellnessPrivacy />;
+      case "wellness-notifications":
+        return <WellnessNotifications />;
+      case "wellness-vitals":
+        return (
+          <SensitiveDataScreen>
+            <WellnessVitals />
+          </SensitiveDataScreen>
+        );
+      case "wellness-year":
+        return (
+          <SensitiveDataScreen>
+            <WellnessYearPage />
+          </SensitiveDataScreen>
+        );
+      case "prof":
+        return <ProfilePage />;
+      // KAN-135: Comunidad y Medicamentos, independientes del programa retirado.
+      case "com":
+        return <CommunityPage />;
+      case "medications":
+        return <MedicationsPage />;
+      // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
+      default:
+        return <WellnessHome />;
+    }
+  }
+
   let content: ReactNode;
 
   if (flow === "login" || (paidJourney && flow === "onboarding")) {
@@ -240,71 +308,7 @@ function Router() {
   } else if (flow === "tests") {
     content = <AssessmentScreen />;
   } else {
-    switch (screen) {
-      case "wellness-plan":
-        content = <WellnessPlan />;
-        break;
-      case "protocol":
-        content = <WellnessProtocol />;
-        break;
-      case "wellness-diet":
-        content = <WellnessDiet />;
-        break;
-      case "wellness-goal":
-        content = (
-          <SensitiveDataScreen>
-            <WellnessGoalPage />
-          </SensitiveDataScreen>
-        );
-        break;
-      case "wellness-exercise":
-        content = (
-          <SensitiveDataScreen>
-            <WellnessExercise />
-          </SensitiveDataScreen>
-        );
-        break;
-      case "wellness-checkin":
-        content = (
-          <SensitiveDataScreen>
-            <WellnessCloseDay />
-          </SensitiveDataScreen>
-        );
-        break;
-      case "wellness-privacy":
-        content = <WellnessPrivacy />;
-        break;
-      case "wellness-notifications":
-        content = <WellnessNotifications />;
-        break;
-      case "wellness-vitals":
-        content = (
-          <SensitiveDataScreen>
-            <WellnessVitals />
-          </SensitiveDataScreen>
-        );
-        break;
-      case "wellness-year":
-        content = (
-          <SensitiveDataScreen>
-            <WellnessYearPage />
-          </SensitiveDataScreen>
-        );
-        break;
-      case "prof":
-        content = <ProfilePage />;
-        break;
-      // KAN-135: Comunidad y Medicamentos, independientes del programa retirado.
-      case "com":
-        content = <CommunityPage />;
-        break;
-      case "medications":
-        content = <MedicationsPage />;
-        break;
-      // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
-      default:
-        content = <WellnessHome />;
-    }
+    content = screenContent(screen);
   }
 
   const renderScreen = (generation?: PaidGeneration) => {
@@ -312,7 +316,11 @@ function Router() {
       <motion.div
         key={flow === "app" ? `app-${screen}` : flow}
         className="router-page"
-        initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.985 }}
+        initial={
+          reducedMotion || instantEnter
+            ? false
+            : { opacity: 0, y: 24, scale: 0.985 }
+        }
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={
           reducedMotion ? { opacity: 1 } : { opacity: 0, y: -14, scale: 0.985 }
@@ -328,8 +336,23 @@ function Router() {
     );
     // El marco y su barra permanecen montados al navegar entre módulos.
     // Un overlay de la pantalla saliente no debe retrasar la entrada de la siguiente.
+    const peek = (target: Screen) => (
+      <div className="router-page">
+        <Suspense fallback={<ScreenSkeleton />}>
+          {generation && target === "home" ? (
+            <WellnessHome paidGeneration={generation} />
+          ) : (
+            screenContent(target)
+          )}
+        </Suspense>
+      </div>
+    );
     return flow === "app" ? (
-      <PatientLayout screen={screen}>{page}</PatientLayout>
+      <PatientLayout screen={screen} renderPeek={peek} onSwipeBack={swipeBack}>
+        <InstantEnterContext.Provider value={instantEnter}>
+          {page}
+        </InstantEnterContext.Provider>
+      </PatientLayout>
     ) : (
       <AnimatePresence mode="wait" initial={false}>
         {page}

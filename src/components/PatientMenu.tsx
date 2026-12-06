@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useContext, useRef, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonPopover } from "@ionic/react";
 import { useReducedMotion } from "framer-motion";
 import {
@@ -12,6 +12,7 @@ import type { Screen } from "../types";
 import { LanguageToggle } from "./LanguageToggle";
 import { BackButton } from "./shell/BackButton";
 import { SCREEN_LABELS } from "./shell/screen-labels";
+import { ScreenPeekContext } from "./shell/screen-peek";
 
 const primary = [
   ["home", "Inicio", homeOutline], ["wellness-diet", "Nutrición", leafOutline],
@@ -26,7 +27,10 @@ const more = [
 export function PatientMenu({ leading, extraActions, onInbox, onNotifications }: {
   leading?: ReactNode; extraActions?: ReactNode; onInbox?: () => void; onNotifications?: () => void;
 }) {
-  const { screen, navigate, openTests, openPanic, canGoBack, backTarget, goBack } = useApp();
+  const app = useApp();
+  const { screen, navigate, openTests, openPanic, goBack } = app;
+  // Detrás del gesto de volver, la barra muestra el "volver" de su propia pantalla.
+  const { canGoBack, backTarget } = useContext(ScreenPeekContext) ?? app;
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const [anchor, setAnchor] = useState<Event>();

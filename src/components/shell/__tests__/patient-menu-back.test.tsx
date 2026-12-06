@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { PatientMenu } from "../../PatientMenu";
+import { ScreenPeekContext } from "../screen-peek";
 
 const app = vi.hoisted(() => ({
   screen: "wellness-privacy",
@@ -45,5 +46,24 @@ describe("volver común de la barra (aw-ux-base)", () => {
     app.canGoBack = false;
     render(<PatientMenu />);
     expect(screen.queryByLabelText(/^Volver a /)).toBeNull();
+  });
+
+  it("detrás del gesto pinta el volver de la pantalla de destino", () => {
+    render(
+      <ScreenPeekContext.Provider value={{ canGoBack: true, backTarget: "home" }}>
+        <PatientMenu />
+      </ScreenPeekContext.Provider>,
+    );
+    expect(screen.getByLabelText("Volver a Inicio")).toBeTruthy();
+    expect(screen.queryByLabelText("Volver a Perfil")).toBeNull();
+  });
+
+  it("si el destino es la raíz, su barra no muestra volver", () => {
+    render(
+      <ScreenPeekContext.Provider value={{ canGoBack: false, backTarget: "home" }}>
+        <PatientMenu />
+      </ScreenPeekContext.Provider>,
+    );
+    expect(screen.queryByLabelText(/^Volver a/)).toBeNull();
   });
 });

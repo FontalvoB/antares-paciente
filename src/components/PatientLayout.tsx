@@ -1,36 +1,124 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useApp } from "../context/AppContext";
+import { canGoBackFrom } from "../navigation/back-stack";
 import { useEdgeSwipeBack } from "./shell/useEdgeSwipeBack";
 import { useHardwareBack } from "./shell/useHardwareBack";
+import { InstantEnterContext, ScreenPeekContext } from "./shell/screen-peek";
 import type { Screen } from "../types";
 import { PatientFooter } from "./patient-footer";
 import { PatientMenu } from "./PatientMenu";
 import { VitaEntry } from "../features/wellness/vita";
 
-export function PatientLayout({ children, screen, guidedModule, allowVita = true }: {
-  children: ReactNode; screen?: Screen; guidedModule?: "assessments" | "goal"; allowVita?: boolean;
+type GuidedModule = "assessments" | "goal";
+
+/**
+ * Escenario del paciente: el marco de la pantalla actual y, solo mientras se
+ * arrastra el gesto de volver, la pantalla de destino pintada detrás.
+ */
+export function PatientLayout({
+  children,
+  screen,
+  guidedModule,
+  allowVita = true,
+  renderPeek,
+  onSwipeBack,
+}: {
+  children: ReactNode;
+  screen?: Screen;
+  guidedModule?: GuidedModule;
+  allowVita?: boolean;
+  /** Contenido de una pantalla para pintarla detrás del gesto (sin él, solo fondo y sombra). */
+  renderPeek?: (target: Screen) => ReactNode;
+  /** Volver al completar el gesto (por defecto `goBack`). */
+  onSwipeBack?: () => void;
 }) {
-  const [footer, setFooter] = useState<HTMLElement | null>(null);
-  const { canGoBack, goBack } = useApp();
-  const layout = useRef<HTMLDivElement>(null);
-  const page = useRef<HTMLDivElement>(null);
+  const { canGoBack, goBack, backTarget, afterBackTarget } = useApp();
+  const stage = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [peeking, setPeeking] = useState(false);
   // Android ya envía "atrás" desde el borde (gestos del sistema): ahí basta el
   // botón atrás; en iOS y web, el gesto de borde lo damos nosotros.
-  const edgeSwipe = canGoBack && !guidedModule && Capacitor.getPlatform() !== "android";
-  useEdgeSwipeBack(page, { enabled: edgeSwipe, onBack: goBack, indicatorHost: layout });
+  const edgeSwipe =
+    canGoBack && !guidedModule && Capacitor.getPlatform() !== "android";
+  useEdgeSwipeBack(panel, {
+    enabled: edgeSwipe,
+    onBack: onSwipeBack ?? goBack,
+    onPeek: setPeeking,
+    progressHost: stage,
+  });
   useHardwareBack({ canGoBack: canGoBack && !guidedModule, onBack: goBack });
-  const pageHasMenu = screen === "home" || screen === "wellness-plan" || screen === "prof";
-  return <PatientFooter.Provider value={footer}>
-    <div className="patient-layout" ref={layout} data-patient-screen={guidedModule ?? screen}>
-      {!guidedModule && !pageHasMenu && <PatientMenu />}
-      <div className="patient-page" ref={page}>{children}</div>
-      {edgeSwipe && <span className="ui-edge-swipe" aria-hidden="true" />}
-      <footer className="patient-footer" ref={setFooter} />
-      {guidedModule ? allowVita && <VitaEntry module={guidedModule} /> : <>
-        {screen === "com" && <VitaEntry module="community" />}
-        {screen === "medications" && <VitaEntry module="medications" />}
-      </>}
+  const peekNav = useMemo(
+    () => ({
+      canGoBack: canGoBackFrom(backTarget),
+      backTarget: afterBackTarget ?? "home",
+    }),
+    [backTarget, afterBackTarget],
+  );
+  return (
+    <div className="patient-stage" ref={stage}>
+      {edgeSwipe && peeking && renderPeek && (
+        <ScreenPeekContext.Provider value={peekNav}>
+          <InstantEnterContext.Provider value>
+            <LayoutFrame screen={backTarget} peek>
+              {renderPeek(backTarget)}
+            </LayoutFrame>
+          </InstantEnterContext.Provider>
+        </ScreenPeekContext.Provider>
+      )}
+      <LayoutFrame
+        ref={panel}
+        screen={screen}
+        guidedModule={guidedModule}
+        allowVita={allowVita}
+      >
+        {children}
+      </LayoutFrame>
     </div>
-  </PatientFooter.Provider>;
+  );
+}
+
+/** Marco de una pantalla: barra común, página, pie compartido y Vita del módulo. */
+function LayoutFrame({
+  children,
+  screen,
+  guidedModule,
+  allowVita = true,
+  peek = false,
+  ref,
+}: {
+  children: ReactNode;
+  screen?: Screen;
+  guidedModule?: GuidedModule;
+  allowVita?: boolean;
+  peek?: boolean;
+  ref?: Ref<HTMLDivElement>;
+}) {
+  const [footer, setFooter] = useState<HTMLElement | null>(null);
+  const pageHasMenu =
+    screen === "home" || screen === "wellness-plan" || screen === "prof";
+  return (
+    <PatientFooter.Provider value={footer}>
+      <div
+        ref={ref}
+        className={peek ? "patient-layout patient-peek" : "patient-layout"}
+        data-patient-screen={guidedModule ?? screen}
+        // La pantalla que asoma es solo imagen: ni foco, ni lector, ni toques.
+        inert={peek || undefined}
+        aria-hidden={peek || undefined}
+      >
+        {!guidedModule && !pageHasMenu && <PatientMenu />}
+        <div className="patient-page">{children}</div>
+        <footer className="patient-footer" ref={setFooter} />
+        {guidedModule ? (
+          allowVita && <VitaEntry module={guidedModule} />
+        ) : (
+          <>
+            {screen === "com" && <VitaEntry module="community" />}
+            {screen === "medications" && <VitaEntry module="medications" />}
+          </>
+        )}
+      </div>
+    </PatientFooter.Provider>
+  );
 }

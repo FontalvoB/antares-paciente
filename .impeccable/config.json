@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-06T17:45:35.817Z",
+        "reason": "Design system del proyecto: Inter autoalojada en src/theme/variables.css (@font-face, --ion-font-family) y compartida con el ERP; el mandato del dueño exige usar los tokens existentes. Hallazgo previo a esta sesión."
+      }
+    ]
+  }
+}

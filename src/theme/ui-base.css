@@ -182,45 +182,44 @@ ion-button.ui-back.ion-activated ion-icon {
   }
 }
 
-/* Gesto de borde: indicador que acompaña al dedo (progreso en --edge-swipe). */
-.ui-edge-swipe {
-  position: absolute;
-  z-index: 5;
-  inset-block-start: 50%;
-  inset-inline-start: 6px;
-  inline-size: 40px;
-  block-size: 40px;
-  margin-block-start: -20px;
-  border-radius: 50%;
-  background: var(--ui-surface-raised);
-  box-shadow: 0 4px 14px var(--ui-scrim);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(calc(var(--edge-swipe, 0) * 64px))
-    scale(calc(0.6 + var(--edge-swipe, 0) * 0.4));
+/* Gesto de borde (aw-ux-base): el panel entero sigue al dedo y, detrás, asoma
+   la pantalla de destino. Sin indicador: el movimiento se explica solo. */
+.patient-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--ui-surface);
 }
-.ui-edge-swipe::before {
+.patient-stage > .patient-layout {
+  z-index: 1;
+}
+/* La pantalla de destino ocupa el escenario entera, quieta bajo el panel. */
+.patient-stage > .patient-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+/* Velo sobre el destino que se aclara a medida que el panel se retira. */
+.patient-stage > .patient-peek::after {
   content: "";
   position: absolute;
   inset: 0;
-  margin: auto;
-  inline-size: 10px;
-  block-size: 10px;
-  border-block-end: 2.5px solid var(--ui-primary);
-  border-inline-start: 2.5px solid var(--ui-primary);
-  transform: translateX(2px) rotate(45deg);
+  z-index: 10;
+  background: var(--ui-scrim);
+  opacity: calc(1 - var(--edge-swipe, 0));
+  pointer-events: none;
 }
-.patient-layout[data-edge-swipe] .ui-edge-swipe {
-  opacity: calc(var(--edge-swipe, 0) * 3);
+.patient-stage[data-edge-swipe] > .patient-layout:not(.patient-peek) {
+  box-shadow: -10px 0 28px var(--ui-scrim);
 }
-.patient-layout[data-edge-swipe="completing"] .ui-edge-swipe,
-.patient-layout[data-edge-swipe="cancelling"] .ui-edge-swipe {
-  opacity: 0;
-  transition: opacity var(--motion-fast) var(--motion-ease-in);
+.patient-stage[data-edge-swipe="completing"] > .patient-peek::after {
+  transition: opacity var(--motion-base) var(--motion-ease-in);
 }
-/* Mientras se arrastra, la pantalla anterior asoma como sombra bajo la página. */
-.patient-layout[data-edge-swipe] .patient-page {
-  box-shadow: -12px 0 24px var(--ui-scrim);
+.patient-stage[data-edge-swipe="cancelling"] > .patient-peek::after {
+  transition: opacity var(--motion-fast) var(--motion-ease-out);
 }
 
 /* Con "volver" en la barra, a anchos estrechos la marca queda solo en la orbe:
