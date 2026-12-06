@@ -1,10 +1,12 @@
+import { Capacitor } from "@capacitor/core";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import en from "../../../i18n/en.json";
 import { SensitiveDataGate, WellnessPrivacy } from "../privacy/WellnessPrivacy";
 import { exportWellnessPrivacyAudit, readWellnessConsent } from "../privacy/privacy-consent-store";
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn(), download: vi.fn() }));
+const mocks = vi.hoisted(() => ({ navigate: vi.fn(), download: vi.fn(), lang: "es" }));
 // KAN-167: el orbe de Vita tiene sus propias pruebas (vita-entry.test.tsx).
 vi.mock("../vita", () => ({ VitaEntry: () => null }));
 vi.mock("../../../context/AppContext", () => ({
@@ -12,9 +14,10 @@ vi.mock("../../../context/AppContext", () => ({
 }));
 vi.mock("../../../i18n/I18nContext", () => ({
   useI18n: () => ({
-    lang: "es",
+    lang: mocks.lang,
     t: (text: string, params: Record<string, string> = {}) =>
-      text.replace(/\{(\w+)\}/g, (_, key) => params[key] ?? ""),
+      (mocks.lang === "en" ? (en as Record<string, string>)[text] ?? text : text)
+        .replace(/\{(\w+)\}/g, (_, key) => params[key] ?? ""),
   }),
 }));
 vi.mock("../../../components/Screen", () => ({
@@ -49,13 +52,18 @@ vi.mock("@ionic/react", () => ({
 
 beforeEach(() => {
   localStorage.clear();
+  mocks.lang = "es";
   vi.clearAllMocks();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
-it("presenta el borrador, los permisos separados y acepta un scope a la vez", () => {
+it("presenta los permisos por separado y acepta un consentimiento a la vez", () => {
   render(<WellnessPrivacy />);
-  expect(screen.getByText("Borrador para revisión legal")).toBeTruthy();
+  expect(screen.queryByText("Borrador para revisión legal")).toBeNull();
+  expect(screen.getAllByText(/^Versión 1\.0/)).toHaveLength(2);
   for (const name of ["Qué recogemos", "Para qué los usamos", "Con quién los compartimos", "Consentimientos y permisos", "Tus datos en este dispositivo"]) {
     expect(screen.getByRole("heading", { name })).toBeTruthy();
   }
@@ -69,11 +77,27 @@ it("presenta el borrador, los permisos separados y acepta un scope a la vez", ()
 
 it("ofrece contexto antes de mostrar un formulario de datos sensibles", () => {
   render(<SensitiveDataGate actor="patient" onBack={vi.fn()}><h1>Formulario</h1></SensitiveDataGate>);
+  expect(screen.queryByText("Borrador para revisión legal")).toBeNull();
   expect(screen.queryByRole("heading", { name: "Formulario" })).toBeNull();
   fireEvent.click(screen.getByRole("checkbox"));
   expect(screen.queryByRole("heading", { name: "Formulario" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
   expect(screen.getByRole("heading", { name: "Formulario" })).toBeTruthy();
+});
+
+it.each(["es", "en"])("muestra la marca vigente en todos los textos de consentimiento (%s)", (lang) => {
+  mocks.lang = lang;
+  vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+
+  const { container } = render(
+    <>
+      <SensitiveDataGate actor="patient" onBack={vi.fn()}><h1>Formulario</h1></SensitiveDataGate>
+      <WellnessPrivacy />
+    </>,
+  );
+
+  expect(container.textContent).not.toMatch(/COPP-ADRESD/i);
+  expect(screen.getAllByText(/Agentic Wellness IA/)).toHaveLength(5);
 });
 
 it("exporta con el actor de la sesión", async () => {
