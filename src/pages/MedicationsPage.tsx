@@ -5,7 +5,7 @@ import {
   IonSkeletonText, IonSpinner, IonContent,
 } from "@ionic/react";
 import {
-  addOutline, arrowBackOutline, calendarOutline, cameraOutline, clipboardOutline, cubeOutline, warningOutline, sunnyOutline, partlySunnyOutline, moonOutline, checkmarkCircleOutline, closeOutline, flaskOutline,
+  addOutline, calendarOutline, cameraOutline, clipboardOutline, cubeOutline, warningOutline, sunnyOutline, partlySunnyOutline, moonOutline, checkmarkCircleOutline, closeOutline, flaskOutline,
   createOutline, leafOutline, medicalOutline, pauseOutline, playOutline,
   listOutline, notificationsOutline, pulseOutline, refreshOutline, timeOutline,
 } from "ionicons/icons";
@@ -57,7 +57,7 @@ export function MedicationsPage() {
 }
 
 function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof useMedicationCapabilities> }) {
-  const { navigate, showToast, moduleReturnTo } = useApp();
+  const { navigate, showToast } = useApp();
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const owner = capabilities.owner;
@@ -340,10 +340,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   return <Screen className="medications-page">
     <header className="medications-header">
       <div className="medications-heading-row">
-        {/* KAN-135: vuelve a la pantalla que abrió el módulo (perfil, plan o menú). */}
-        <IonButton fill="clear" className="medications-back" aria-label={t("Volver")} onClick={() => navigate(moduleReturnTo)}>
-          <IonIcon slot="icon-only" icon={arrowBackOutline} />
-        </IonButton>
+        {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
         <span className="medications-heading-icon"><IonIcon icon={medicalOutline} aria-hidden="true" /></span>
         <h1>{t("Mi medicación")}</h1>
       </div>

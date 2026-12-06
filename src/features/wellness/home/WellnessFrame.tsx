@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonModal } from "@ionic/react";
-import { arrowBackOutline, closeOutline, sparklesOutline } from "ionicons/icons";
+import { closeOutline, sparklesOutline } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
 import { PatientMenu } from "../../../components/PatientMenu";
 import { useApp } from "../../../context/AppContext";
@@ -9,8 +9,8 @@ import { useVitaPanel } from "../vita";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import "./wellness-home.css";
 
-export function WellnessFrame({ children, inbox, back = false, homeComposer, compact = false }: { children: ReactNode; inbox?: ReactNode; back?: boolean; homeComposer?: ReactNode; compact?: boolean }) {
-  const { user, navigate, openVoice } = useApp();
+export function WellnessFrame({ children, inbox, homeComposer, compact = false }: { children: ReactNode; inbox?: ReactNode; homeComposer?: ReactNode; compact?: boolean }) {
+  const { user, openVoice } = useApp();
   const { t } = useI18n();
   const [inboxOpen, setInboxOpen] = useState(false);
   const name = user.nombre?.trim().split(/\s+/)[0];
@@ -22,9 +22,8 @@ export function WellnessFrame({ children, inbox, back = false, homeComposer, com
     <Scroll noNav className="wh-scroll">
       <div className="wh-content">
         <header className="wh-header">
-          <PatientMenu onInbox={inbox ? () => setInboxOpen(true) : undefined} leading={back &&
-            <IonButton fill="clear" className="wh-icon-button wh-back" onClick={() => navigate("home")} aria-label={t("Volver a Inicio")}><IonIcon icon={arrowBackOutline} /></IonButton>
-          } />
+          {/* El volver lo pinta PatientMenu con el historial (aw-ux-base). */}
+          <PatientMenu onInbox={inbox ? () => setInboxOpen(true) : undefined} />
           <div className={homeComposer ? "wh-home-hero" : undefined}>
             <div className="wh-welcome">
               <button type="button" className="wh-orb-button" onClick={askVita} aria-label={compact || homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><PerlaOrb size="md" expressive className="wh-orb-perla" /></button>

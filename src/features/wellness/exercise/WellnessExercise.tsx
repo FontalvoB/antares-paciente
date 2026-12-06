@@ -111,7 +111,6 @@ function sessionRemaining(session: StoredSession): number {
 
 export function WellnessExercise() {
   const motor = useMotorDay();
-  const { navigate } = useApp();
   const { t } = useI18n();
   if (motor.kind === "legacy") return <ExerciseScreen key="legacy" />;
   const account = motorPlanUserId();
@@ -134,10 +133,7 @@ export function WellnessExercise() {
     <Screen>
       <Scroll className="wx-scroll">
         <header className="wx-hero wx-hero-top">
-          <IonButton className="wx-back" fill="outline" onClick={() => navigate("protocol")}
-            aria-label={t("Volver al protocolo")}>
-            <IonIcon icon={arrowBackOutline} slot="icon-only" aria-hidden="true" />
-          </IonButton>
+          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
           <h1>{t("Ejercicio")}</h1>
         </header>
         <div className="wx-card" role="status">

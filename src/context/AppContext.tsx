@@ -84,6 +84,7 @@ import type {
   UserProfile,
 } from "../types";
 import { weekdayMondayIndex } from "../utils/dates";
+import { canGoBackFrom, popScreen, pushScreen } from "../navigation/back-stack";
 import {
   ACTIVE_PROGRAM_TASKS,
   DAY_BONUS_PTS,
@@ -146,6 +147,12 @@ interface AppState {
    * módulos se entran desde menú/perfil/plan y vuelven a su origen.
    */
   moduleReturnTo: Screen;
+  /** Hay pantalla anterior a la que volver (la raíz "home" nunca la tiene). */
+  canGoBack: boolean;
+  /** Destino de "volver": última pantalla del historial o la raíz. */
+  backTarget: Screen;
+  /** Vuelve a la pantalla anterior del historial (aw-ux-base). */
+  goBack: () => void;
   navigate: (
     s: NavigationTarget,
     sourceSection?: MedicalSourceSectionId,
@@ -364,6 +371,14 @@ export function AppProvider({
   const catalogLanguage = useRef(lang);
   const [flow, setFlow] = useState<Flow>("login");
   const [screen, setScreen] = useState<Screen>("home");
+  // Historial de pantallas para "volver" (gesto de borde, chevron y atrás de Android).
+  const [backStack, setBackStack] = useState<Screen[]>([]);
+  // Cualquier vuelta a la raíz (también las que no pasan por navigate, como el
+  // cierre de sesión) deja el historial vacío.
+  useEffect(() => {
+    // Misma referencia si ya está vacía: evita re-renderizar todo el árbol.
+    if (screen === "home") setBackStack((stack) => (stack.length ? [] : stack));
+  }, [screen]);
   const [vitalsReturnTo, setVitalsReturnTo] = useState<"protocol" | "prof">(
     "protocol",
   );
@@ -1404,12 +1419,23 @@ export function AppProvider({
       vitalsReturnTo,
       moduleReturnTo,
       dismissVitaWelcome: () => setVitaWelcomePending(false),
+      canGoBack: canGoBackFrom(screen),
+      backTarget: popScreen(backStack).target,
+      goBack: () => {
+        const { target, stack } = popScreen(backStack);
+        setBackStack(stack);
+        setScreen(target);
+      },
       navigate: (target) => {
+        const go = (to: Screen) => {
+          setBackStack((stack) => pushScreen(stack, screen, to));
+          setScreen(to);
+        };
         switch (target) {
           case "wellness-vitals":
             if (screen !== target)
               setVitalsReturnTo(screen === "prof" ? "prof" : "protocol");
-            setScreen(target);
+            go(target);
             return;
           // KAN-135: Comunidad y Medicamentos vuelven al mapa v5.1 como
           // módulos independientes del programa retirado.
@@ -1417,7 +1443,7 @@ export function AppProvider({
           case "medications":
             if (screen !== "com" && screen !== "medications")
               setModuleReturnTo(screen);
-            setScreen(target);
+            go(target);
             return;
           case "home":
           case "wellness-plan":
@@ -1430,10 +1456,10 @@ export function AppProvider({
           case "wellness-notifications":
           case "wellness-year":
           case "prof":
-            setScreen(target);
+            go(target);
             return;
           default:
-            setScreen("home");
+            go("home");
         }
       },
       openBookingWizard: () => setScreen("home"),
@@ -1693,6 +1719,7 @@ export function AppProvider({
       roomAppointment: null,
     }),
     [
+      backStack,
       vitaWelcomePending,
       authLoading,
       resetPatientSession,

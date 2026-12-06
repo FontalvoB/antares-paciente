@@ -6,7 +6,7 @@ import {
   IonSelect, IonSelectOption,
 } from "@ionic/react";
 import {
-  arrowBackOutline, checkmarkCircle, chevronForward, footstepsOutline, heart,
+  checkmarkCircle, chevronForward, footstepsOutline, heart,
   moonOutline, pulseOutline, scaleOutline, thermometerOutline, waterOutline,
 } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -50,18 +50,13 @@ function latestDay(vitals: Vitals, metric: VitalMetric) {
 }
 
 export function WellnessVitals() {
-  const { user, navigate, vitalsReturnTo, realMode } = useApp();
-  const { t } = useI18n();
+  const { user, realMode } = useApp();
   const owner = checkinOwner(user);
   const server = Boolean(realMode && user?.id && vitalsApiEnabled);
-  const back = vitalsReturnTo ?? "protocol";
   return (
     <Screen>
       <div className="wv-notice">
-        <IonButton fill="clear" className="wv-back" onClick={() => navigate(back)}
-          aria-label={t(back === "prof" ? "Volver al perfil" : "Volver al protocolo")}>
-          <IonIcon slot="icon-only" icon={arrowBackOutline} aria-hidden="true" />
-        </IonButton>
+        {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
         <WellnessGuidance kind="vitals" />
       </div>
       <Scroll className="wp-scroll wv-scroll">

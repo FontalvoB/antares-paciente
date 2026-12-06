@@ -97,15 +97,14 @@ describe("WellnessVitals", () => {
       expect(screen.getByRole("note").textContent).toBe(expected);
     },
   );
-  it("ofrece ocho mediciones, el aviso permanente y volver al protocolo", () => {
+  it("ofrece ocho mediciones y el aviso permanente; el volver es el común", () => {
     render(<WellnessVitals />);
     const metrics = within(screen.getByRole("region", { name: "Mediciones" }));
     expect(metrics.getAllByRole("button")).toHaveLength(8);
     for (const metric of Object.values(VITAL_METRICS)) expect(metrics.getByText(metric.label)).toBeTruthy();
     expect(screen.getByRole("note").textContent).toContain("orientación de un profesional de la salud");
     expect(history().getByText("Sin registros en este período.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Volver al protocolo" }));
-    expect(navigate).toHaveBeenCalledWith("protocol");
+    expect(screen.queryByRole("button", { name: "Volver al protocolo" })).toBeNull();
   });
 
   it("valida y guarda presión con ambos valores y su procedencia", async () => {

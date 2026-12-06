@@ -1,0 +1,232 @@
+/* Primitivos del shell (aw-ux-base). Solo tokens --ui-* y --motion-* de
+   variables.css; sin hex. Guía: src/components/shell/README.md. */
+
+/* Iconografía: dos tamaños y un trazo (ionicons Outline). */
+.ui-icon-sm {
+  font-size: var(--ui-icon-sm);
+  --ionicon-stroke-width: 36px;
+}
+.ui-icon-md {
+  font-size: var(--ui-icon-md);
+  --ionicon-stroke-width: 36px;
+}
+
+/* Botón solo-icono: 44×44 y estados compartidos. */
+ion-button.ui-icon-button {
+  margin: 0;
+  min-inline-size: var(--ui-target);
+  min-block-size: var(--ui-target);
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --border-radius: var(--ui-radius-pill);
+  --color: var(--ui-text);
+  --background-activated: var(--ui-pressed-overlay);
+  --background-activated-opacity: 1;
+  --background-hover: var(--ui-hover-overlay);
+  --background-hover-opacity: 1;
+  --background-focused: transparent;
+  font-size: var(--ui-icon-md);
+}
+
+/* Foco propio y estado desactivado, iguales en todos los primitivos. */
+:is(
+  ion-button.ui-icon-button,
+  ion-button.ui-back,
+  ion-button.ui-state-action
+).ion-focused {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:is(ion-button.ui-icon-button, ion-button.ui-back).button-disabled {
+  opacity: var(--ui-disabled-opacity);
+}
+
+/* Volver: chevron + destino, como en iOS. */
+ion-button.ui-back {
+  flex: none;
+  margin: 0;
+  min-block-size: var(--ui-target);
+  min-inline-size: var(--ui-target);
+  max-inline-size: 60%;
+  --padding-start: 4px;
+  --padding-end: 12px;
+  --border-radius: var(--ui-radius-pill);
+  --color: var(--ui-primary);
+  --background: transparent;
+  --background-activated: var(--ui-pressed-overlay);
+  --background-activated-opacity: 1;
+  --background-hover: var(--ui-hover-overlay);
+  --background-hover-opacity: 1;
+  --box-shadow: none;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+ion-button.ui-back[data-compact] {
+  --padding-end: 4px;
+}
+ion-button.ui-back ion-icon {
+  margin-inline-end: 2px;
+  transition: transform var(--motion-micro) var(--motion-ease-out);
+}
+ion-button.ui-back.ion-activated ion-icon {
+  transform: translateX(-2px);
+}
+.ui-back-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cabecera común. */
+.ui-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-block-size: var(--ui-target);
+  color: var(--ui-text);
+}
+.ui-header-title {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.ui-header-actions {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+/* Estados de pantalla. */
+.ui-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--ui-text-secondary);
+  background: var(--ui-surface-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--wm-radius);
+}
+.ui-state-icon {
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  color: var(--ui-primary);
+  background: var(--ui-primary-soft);
+}
+.ui-state-error .ui-state-icon {
+  color: var(--ui-danger);
+  background: color-mix(
+    in srgb,
+    var(--ui-danger) 10%,
+    var(--ui-surface-raised)
+  );
+}
+.ui-state-title {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--ui-text);
+}
+.ui-state-message {
+  margin: 0;
+  max-inline-size: 36ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.ui-state-action {
+  margin-block-start: 8px;
+  min-block-size: var(--ui-target);
+}
+.ui-state-loading {
+  justify-items: stretch;
+  text-align: start;
+}
+.ui-skeleton {
+  display: block;
+  block-size: 14px;
+  border-radius: 7px;
+  background: linear-gradient(
+    90deg,
+    var(--ui-surface-sunken),
+    var(--ui-primary-soft),
+    var(--ui-surface-sunken)
+  );
+  background-size: 200% 100%;
+}
+.ui-skeleton[data-row="0"] {
+  inline-size: 70%;
+  block-size: 18px;
+}
+.ui-skeleton:last-child {
+  inline-size: 45%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-skeleton {
+    animation: ui-shimmer 1.4s var(--motion-ease-standard) infinite;
+  }
+}
+@keyframes ui-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Gesto de borde: indicador que acompaña al dedo (progreso en --edge-swipe). */
+.ui-edge-swipe {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 50%;
+  inset-inline-start: 6px;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-block-start: -20px;
+  border-radius: 50%;
+  background: var(--ui-surface-raised);
+  box-shadow: 0 4px 14px var(--ui-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--edge-swipe, 0) * 64px))
+    scale(calc(0.6 + var(--edge-swipe, 0) * 0.4));
+}
+.ui-edge-swipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 10px;
+  block-size: 10px;
+  border-block-end: 2.5px solid var(--ui-primary);
+  border-inline-start: 2.5px solid var(--ui-primary);
+  transform: translateX(2px) rotate(45deg);
+}
+.patient-layout[data-edge-swipe] .ui-edge-swipe {
+  opacity: calc(var(--edge-swipe, 0) * 3);
+}
+.patient-layout[data-edge-swipe="completing"] .ui-edge-swipe,
+.patient-layout[data-edge-swipe="cancelling"] .ui-edge-swipe {
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-ease-in);
+}
+/* Mientras se arrastra, la pantalla anterior asoma como sombra bajo la página. */
+.patient-layout[data-edge-swipe] .patient-page {
+  box-shadow: -12px 0 24px var(--ui-scrim);
+}
+
+/* Con "volver" en la barra, a anchos estrechos la marca queda solo en la orbe:
+   el nombre se partía letra a letra a 320 px. */
+@media (max-width: 400px) {
+  .patient-toolbar:has(> .ui-back) .brand-wordmark strong {
+    display: none;
+  }
+}

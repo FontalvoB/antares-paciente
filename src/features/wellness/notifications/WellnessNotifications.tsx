@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { IonButton, IonDatetime, IonIcon, IonItem, IonList, IonPopover, IonToggle } from "@ionic/react";
 import { LocalNotifications } from "@capacitor/local-notifications";
-import { arrowBackOutline, calendarOutline, flameOutline, giftOutline, notificationsOutline, shieldCheckmarkOutline, sparklesOutline } from "ionicons/icons";
+import { calendarOutline, flameOutline, giftOutline, notificationsOutline, shieldCheckmarkOutline, sparklesOutline } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -34,7 +34,7 @@ const TIME_FIELDS = {
 } as const;
 
 export function WellnessNotifications() {
-  const { navigate, showToast, user } = useApp();
+  const { showToast, user } = useApp();
   const { lang, t } = useI18n();
   const owner = checkinOwner(user);
   const [prefs, setPrefs] = useState(() => loadReminderPreferences(owner));
@@ -93,10 +93,7 @@ export function WellnessNotifications() {
       <Scroll className="wn-scroll">
         <main className="wn-content">
           <header className="wn-header">
-            <IonButton fill="clear" className="wn-back" onClick={() => navigate("prof")}>
-              <IonIcon slot="start" icon={arrowBackOutline} aria-hidden="true" />
-              {t("Volver al perfil")}
-            </IonButton>
+            {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
             <h1>{t("Preferencias de notificaciones")}</h1>
             <p><IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />{t("En la pantalla de bloqueo solo verás un aviso genérico.")}</p>
             <p>{t("Usamos la hora local del dispositivo. Si las horas de silencio coinciden, no hay silencio.")}</p>

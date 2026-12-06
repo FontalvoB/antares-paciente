@@ -280,3 +280,63 @@ ion-app {
   --home-card-deep: #00295e;
   --home-cyan: #29c9f0;
 }
+
+/* ---------------------------------------------------------------
+   Base de experiencia (aw-ux-base). Documentación:
+   src/components/shell/README.md.
+   --------------------------------------------------------------- */
+:root {
+  /* Movimiento: entrar con ease-out, salir con ease-in. Solo transform,
+     opacity, filter y color; nunca propiedades de layout. */
+  --motion-micro: 120ms;
+  --motion-fast: 150ms;
+  --motion-base: 180ms;
+  --motion-enter: 220ms;
+  --motion-exit: var(--motion-fast);
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Color semántico sobre la paleta violeta clara vigente (--wm-*, --aw-*).
+     Los componentes nuevos usan solo estos alias, nunca hex. */
+  --ui-surface: var(--wm-canvas);
+  --ui-surface-raised: var(--wm-surface-solid);
+  --ui-surface-sunken: var(--wm-tile);
+  --ui-text: var(--wm-ink);
+  --ui-text-secondary: var(--wm-muted);
+  --ui-primary: var(--wm-violet);
+  --ui-primary-pressed: var(--aw-deep);
+  --ui-primary-soft: var(--wm-pill-bg);
+  --ui-on-primary: var(--wm-cta-ink);
+  --ui-border: var(--wm-line);
+  --ui-border-strong: var(--aw-line-strong);
+  --ui-focus: var(--wm-ink);
+  --ui-success: var(--wellness-success);
+  --ui-success-soft: var(--wellness-success-bg);
+  /* El ámbar de marca da 3.3:1 sobre blanco; se oscurece para texto AA. */
+  --ui-warning: color-mix(in srgb, var(--wellness-warning) 70%, var(--aw-deep));
+  --ui-warning-soft: var(--wellness-warning-bg);
+  --ui-danger: var(--wellness-error);
+  --ui-scrim: color-mix(in srgb, var(--aw-deep) 22%, transparent);
+
+  /* Estados compartidos (pressed, hover, disabled). */
+  --ui-pressed-overlay: color-mix(in srgb, var(--wm-violet) 14%, transparent);
+  --ui-hover-overlay: color-mix(in srgb, var(--wm-violet) 8%, transparent);
+  --ui-disabled-opacity: 0.55;
+
+  /* Iconografía: un solo set (ionicons), dos tamaños, target táctil fijo. */
+  --ui-icon-sm: 20px;
+  --ui-icon-md: 24px;
+  --ui-target: 44px;
+  --ui-radius-control: 14px;
+  --ui-radius-pill: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-micro: 0ms;
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-enter: 0ms;
+  }
+}

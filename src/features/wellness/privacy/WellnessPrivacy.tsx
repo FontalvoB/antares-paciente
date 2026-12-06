@@ -183,7 +183,7 @@ export function WellnessPrivacy() {
       <Scroll className="wellness-privacy-scroll">
         <main className="wellness-privacy">
           <header>
-            <IonButton fill="outline" onClick={() => navigate("prof")}>{t("Volver al perfil")}</IonButton>
+            {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
             <h1 ref={title} tabIndex={-1}>{t("Privacidad y datos")}</h1>
             <p className="wellness-privacy-draft">{t(DRAFT)}</p>
           </header>

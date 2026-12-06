@@ -28,6 +28,8 @@ const state = vi.hoisted(() => ({
   navigate: vi.fn(),
   openVoice: vi.fn(),
   openTests: vi.fn(),
+  goBack: vi.fn(),
+  canGoBack: false,
   lang: "es" as "es" | "en",
   motor: { kind: "legacy" } as
     { kind: "legacy" } | { kind: "ready"; day: MotorDay },
@@ -39,6 +41,9 @@ vi.mock("../../../context/AppContext", () => ({
     navigate: state.navigate,
     openVoice: state.openVoice,
     openTests: state.openTests,
+    canGoBack: state.canGoBack,
+    backTarget: "home",
+    goBack: state.goBack,
   }),
 }));
 
@@ -321,6 +326,8 @@ describe("Módulos del nuevo Inicio", () => {
 
 describe("Resumen del plan", () => {
   it("conserva los destinos de protocolo, nutrición, actividad y evaluación", () => {
+    // Llegada desde Inicio: el volver común (aw-ux-base) usa el historial.
+    state.canGoBack = true;
     seedPlan(0);
     render(<WellnessPlan />);
     fireEvent.click(screen.getByText("Continuar mi plan"));
@@ -332,7 +339,8 @@ describe("Resumen del plan", () => {
     fireEvent.click(screen.getAllByText("Nutrición")[0]);
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-diet");
     fireEvent.click(screen.getByLabelText("Volver a Inicio"));
-    expect(state.navigate).toHaveBeenLastCalledWith("home");
+    expect(state.goBack).toHaveBeenCalled();
+    state.canGoBack = false;
   });
   it("abre Medicamentos y Comunidad como módulos habilitados (KAN-135)", () => {
     seedPlan(0);
