@@ -104,8 +104,18 @@ ion-popover.patient-menu {
 .app-safe-viewport .screen-scroll.wellness-privacy-scroll { padding-block-start: 16px; }
 .pf-heading .patient-toolbar { padding: 0; background: transparent; }
 .app-safe-viewport .pf-reference .pf-layout { padding-block-start: 12px; }
-.pf-heading .patient-toolbar .hm-wordmark { min-width: 0; }
-.pf-heading .patient-toolbar .hm-wordmark strong { overflow-wrap: anywhere; }
+/* Cabecera común (aw-ux-base): Inicio, Plan y Perfil pintan la barra dentro de
+   su página; se recoloca para coincidir al píxel con la del marco (4 px arriba,
+   14 px a los lados) y el volver mide igual en todas las pantallas. */
+.wh-header > .patient-toolbar { margin: -4px -2px 0; }
+.pf-heading > .patient-toolbar { margin: -8px -4px 0; }
+/* Perfil reduce su margen lateral a 12 px por debajo de 375 px. */
+@media (max-width: 374px) { .pf-heading > .patient-toolbar { margin-inline: 2px; } }
+.patient-toolbar > ion-button.ui-back {
+  font: 600 1rem/1.2 var(--ion-font-family);
+  letter-spacing: normal;
+  text-transform: none;
+}
 .app-safe-viewport .journey-scroll { padding-block-start: 10px; }
 
 /* El historial es el único bloque que cede espacio al teclado. Los controles

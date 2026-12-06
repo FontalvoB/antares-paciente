@@ -212,20 +212,30 @@ ion-button.ui-back.ion-activated ion-icon {
   opacity: calc(1 - var(--edge-swipe, 0));
   pointer-events: none;
 }
+/* Panel que se mueve: barra + página. El marco se vuelve transparente durante
+   el gesto para dejar ver el destino; el pie sigue opaco y fijo encima. */
+.patient-screen {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--wm-canvas);
+}
 .patient-stage[data-edge-swipe] > .patient-layout:not(.patient-peek) {
+  background: transparent;
+}
+.patient-stage[data-edge-swipe] > .patient-layout:not(.patient-peek) > .patient-screen {
   box-shadow: -10px 0 28px var(--ui-scrim);
+}
+/* El destino no pinta su pie: el fijo del panel ya ocupa ese sitio. */
+.patient-peek > .patient-footer {
+  visibility: hidden;
 }
 .patient-stage[data-edge-swipe="completing"] > .patient-peek::after {
   transition: opacity var(--motion-base) var(--motion-ease-in);
 }
 .patient-stage[data-edge-swipe="cancelling"] > .patient-peek::after {
   transition: opacity var(--motion-fast) var(--motion-ease-out);
-}
-
-/* Con "volver" en la barra, a anchos estrechos la marca queda solo en la orbe:
-   el nombre se partía letra a letra a 320 px. */
-@media (max-width: 400px) {
-  .patient-toolbar:has(> .ui-back) .brand-wordmark strong {
-    display: none;
-  }
 }

@@ -48,7 +48,7 @@ export function WellnessPlan() {
   });
 
   return (
-    <WellnessFrame>
+    <WellnessFrame title={t("Tu Plan de Bienestar")}>
       <WellnessPlanOverview
         data={data}
         day={day}

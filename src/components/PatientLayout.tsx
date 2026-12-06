@@ -100,15 +100,18 @@ function LayoutFrame({
   return (
     <PatientFooter.Provider value={footer}>
       <div
-        ref={ref}
         className={peek ? "patient-layout patient-peek" : "patient-layout"}
         data-patient-screen={guidedModule ?? screen}
         // La pantalla que asoma es solo imagen: ni foco, ni lector, ni toques.
         inert={peek || undefined}
         aria-hidden={peek || undefined}
       >
-        {!guidedModule && !pageHasMenu && <PatientMenu />}
-        <div className="patient-page">{children}</div>
+        {/* Lo que viaja con el gesto: barra y página. El pie (compositor de
+            Vita) queda fijo, como una barra inferior de iOS. */}
+        <div className="patient-screen" ref={ref}>
+          {!guidedModule && !pageHasMenu && <PatientMenu />}
+          <div className="patient-page">{children}</div>
+        </div>
         <footer className="patient-footer" ref={setFooter} />
         {guidedModule ? (
           allowVita && <VitaEntry module={guidedModule} />

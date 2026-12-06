@@ -467,12 +467,14 @@ function Shell() {
           appReady &&
           !authLoading &&
           flow === "app" &&
-          motorAccount && <VitaWakeHost key={motorAccount} />}
+          motorAccount && <VitaWakeHost key={`vita-wake:${motorAccount}`} />}
         <ToastHost />
         {!showingWelcome && appReady && <VitaWelcome />}
         <OfflineBanner />
         {!showingWelcome && !authLoading && flow === "app" && appReady && (
-          <WellnessReminderHost key={wellnessOwner} />
+          // Prefijo por host: ambos se remontan por cuenta y son hermanos, así
+          // que la key cruda del usuario se repetía (aviso de React).
+          <WellnessReminderHost key={`wellness-reminders:${wellnessOwner}`} />
         )}
         {/* KAN-137: SOS global por encima de modales, teclado, video y sesión. */}
         <SosLayer>

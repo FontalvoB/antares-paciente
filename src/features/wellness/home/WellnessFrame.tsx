@@ -9,7 +9,12 @@ import { useVitaPanel } from "../vita";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import "./wellness-home.css";
 
-export function WellnessFrame({ children, inbox, homeComposer, compact = false }: { children: ReactNode; inbox?: ReactNode; homeComposer?: ReactNode; compact?: boolean }) {
+/**
+ * Marco de Inicio y sus vistas hermanas. `title` sustituye el saludo por el
+ * titular propio de la vista (p. ej. "Tu Plan de Bienestar"), para que no se lea
+ * como un Inicio duplicado.
+ */
+export function WellnessFrame({ children, inbox, homeComposer, compact = false, title }: { children: ReactNode; inbox?: ReactNode; homeComposer?: ReactNode; compact?: boolean; title?: string }) {
   const { user, openVoice } = useApp();
   const { t } = useI18n();
   const [inboxOpen, setInboxOpen] = useState(false);
@@ -29,7 +34,7 @@ export function WellnessFrame({ children, inbox, homeComposer, compact = false }
               <button type="button" className="wh-orb-button" onClick={askVita} aria-label={compact || homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><PerlaOrb size="md" expressive className="wh-orb-perla" /></button>
               <div className="wh-bubble">
                 <p>{homeComposer && <strong className="wh-home-vita-name">{t("Vita")}</strong>}{t("Tu Agente de Bienestar IA")}</p>
-                <h1>{name ? t("¡Hola, {name}!", { name }) : t("¡Hola!")}</h1>
+                <h1>{title ?? (name ? t("¡Hola, {name}!", { name }) : t("¡Hola!"))}</h1>
               </div>
             </div>
             {homeComposer}

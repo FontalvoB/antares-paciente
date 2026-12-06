@@ -69,6 +69,28 @@ Sin overflow en ninguna pantalla. Única respuesta de error: `POST
 - "Tu Plan de Bienestar" desde el menú abre una vista cuyo `h1` es el saludo de Inicio.
 - Perfil a 320 px: la orbe de "Personaliza tu avatar" queda recortada por la tarjeta.
 
+## Ronda 3 (06-12-2026)
+
+Resuelto con la cuenta real (390/320): aviso de Vita fuera de Perfil, Privacidad
+y Notificaciones; cabecera común con las mismas acciones (volver, SOS, avisos,
+más) alineada al píxel en Inicio, Plan, Perfil y módulos (sin marca ni
+hamburguesa en Perfil; el orbe vive en el contenido, no en la barra); claves
+duplicadas (`VitaWakeHost` y `WellnessReminderHost`, hermanos con la key cruda
+del usuario); pie fijo durante el gesto; orbe del avatar entera; Plan con
+titular propio. Medicamentos carga datos reales (4 planes, 7 tomas del día).
+
+Abierto:
+- Medicamentos repite en su cabecera propia idioma y avisos (ES, campana,
+  recargar) bajo la barra común: unificar (P1, S).
+- El aviso de Vita sigue flotando sobre contenido en pantallas de tarea
+  (en Medicamentos tapa "Plan asignado"); es efímero (8 s, se retira al
+  desplazar), pero conviene anclarlo sin superposición (P2, S).
+- "Tu Plan de Bienestar" repite el chip "Tu Plan de Bienestar" dentro de la
+  tarjeta bajo el titular nuevo (P2, S).
+- Backend: `GET /api/v1/me/medications/inventory` devuelve ítems con
+  `"id":"00000000-0000-0000-0000-000000000000"`; si hay varios, colisionan como
+  keys (P1, backend).
+
 ## Priorizado
 
 | Prioridad | Tarea                                                                                                            | Impacto                               | Esfuerzo |

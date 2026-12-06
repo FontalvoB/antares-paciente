@@ -27591,13 +27591,14 @@ formularios y lógica de guardado conservan su comportamiento. */
   top: -5px;
 }
 
-/* Banner "Personaliza tu avatar": la orbe perla-iris de Vita. */
+/* Banner "Personaliza tu avatar": la orbe perla-iris de Vita. Cabe entera en
+   la tarjeta (min-height 78 px): a 96 px el banner la recortaba arriba y abajo. */
 .pf-avatar-orb.perla-orb {
-  --perla-box: 96px;
+  --perla-box: 70px;
   position: absolute;
-  right: 40px;
+  right: 46px;
   top: 50%;
-  margin-top: -48px;
+  margin-top: -35px;
 }
 .pf-avatar-next {
   position: absolute;

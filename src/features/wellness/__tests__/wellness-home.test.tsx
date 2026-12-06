@@ -342,6 +342,12 @@ describe("Resumen del plan", () => {
     expect(state.goBack).toHaveBeenCalled();
     state.canGoBack = false;
   });
+  it("tiene titular propio y no repite el saludo de Inicio", () => {
+    seedPlan(0);
+    render(<WellnessPlan />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tu Plan de Bienestar");
+    expect(screen.queryByText(/¡Hola/)).toBeNull();
+  });
   it("abre Medicamentos y Comunidad como módulos habilitados (KAN-135)", () => {
     seedPlan(0);
     render(<WellnessPlan />);

@@ -122,6 +122,9 @@ const MODULE_PROMPTS: Record<VitaModuleId, readonly string[]> = {
   year: ["¿Cómo leo mi calendario del año?", "¿Qué me dice mi resumen del mes?"],
 };
 
+/** Módulos donde el aviso proactivo no aparece (no compiten con la tarea). */
+const QUIET_NUDGE_MODULES: ReadonlySet<string> = new Set(["home", "plan", "profile", "privacy", "notifications"]);
+
 /** Retraso del aviso proactivo para no competir con la entrada de la pantalla. */
 const NUDGE_DELAY_MS = 900;
 /** El aviso se retira solo para no tapar contenido de forma prolongada. */
@@ -202,7 +205,9 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
 
   // Aviso proactivo: como máximo una vez por día local y por cuenta. Se marca
   // al mostrarse para no insistir aunque no se descarte.
-  const allowNudge = (docked || footer && module !== "home" && module !== "plan") && !minimized && !open;
+  // En Inicio, Plan y pantallas de ajustes (Perfil, Privacidad, Notificaciones)
+  // el globo sería ruido sobre listas interactivas: allí no se muestra.
+  const allowNudge = (docked || footer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
   useEffect(() => {
     if (!allowNudge || !shouldShowVitaNudge(namespace)) return;
     const timer = window.setTimeout(() => {
