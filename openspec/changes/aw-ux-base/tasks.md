@@ -30,6 +30,7 @@ Rama `feat/aw-ux-consistency` (desde `dev`). Sin push, merge ni deploy.
 - [x] 4.1 Web 390/320 con Playwright y toques emulados: capturas antes/después, sin overflow, consola sin errores nuevos, foco visible.
 - [x] 4.2 Medidas de bundle y primera interacción antes/después (`backlog.md`).
 - [x] 4.3 Gates: `npm test -- --run`, `npm run lint`, `npm run i18n:check`, `npm run build`.
+- [x] 4.5 Web con la cuenta real sobre `coppaddresd_qa` (390/320): contenido real, volver y gesto; resultados en `backlog.md`.
 - [ ] 4.4 **Pendiente nativo** (sin credenciales; el APK instalado no lleva estos cambios). Para validarlo:
 
   ```bash

@@ -35,18 +35,45 @@ transferidos antes de Inicio (`index` 555 KB, `ionic` 250 KB, `three` 248 KB,
 | Muro de consentimiento        | "Volver" propio a Inicio                                                                                      | Se mantiene (es una decisión, no navegación)  |
 | Cerrar el día / Ejercicio     | CTA "Volver al inicio / al protocolo" al terminar                                                             | Se mantienen (acción de cierre de flujo)      |
 
+## Validación con datos reales (06-12-2026)
+
+Cuenta real de QA contra el stack local (gateway 5080, base `coppaddresd_qa`,
+snapshot de producción del día), 390×844 y 320×640, rama en `de971a6`.
+
+| Pantalla | Contenido real | Volver |
+| --- | --- | --- |
+| Inicio | Semana 5 de 53, "Plan del Motor 365", 35 de 365 días (10 %) | — |
+| Perfil | Nombre, iniciales y documento cargados (el vacío anterior era de la maqueta) | → Inicio |
+| Nutrición | Día 35, 2.018 kcal (meta 2.060), macros y fibra | → Inicio |
+| Ejercicio | "Cardio suave", semana 5, día 35 (tras el muro de datos sensibles) | → Inicio |
+| Signos vitales | Registro manual (desde Protocolo) | → Protocolo de hoy |
+| Año 365 | Adherencia media 85 %, racha más larga 1 día | → Inicio |
+| Medicamentos | "no disponible": el servidor lo apaga (ver abajo) | → Inicio |
+
+Gesto al 25/50/75 %: panel con barra en 98/195/293 px (390) y 80/160/240 px
+(320), Inicio real pintado detrás, sin indicador, completa a Inicio.
+Sin overflow en ninguna pantalla. Única respuesta de error: `POST
+/api/auth/refresh` 401 antes del login (esperado, no hay sesión previa).
+
 ## Lo roto / dudoso encontrado
 
-- "Tu Plan de Bienestar" desde el menú abre una vista cuyo `h1` es "¡Hola, Paciente!": se lee como Inicio duplicado.
-- Comunidad sin backend: estado de error "Ups, algo salió mal" con la cabecera atenuada y FAB activo encima.
-- Ejercicio, Signos vitales y Cerrar el día muestran el muro "Datos sensibles" en cada sesión nueva (esperado), pero sin indicar desde qué módulo se llegó.
-- Avisos de React por claves duplicadas en Inicio cuando paciente y organización comparten id (dato de prueba, conviene endurecer las keys).
+- **Medicamentos apagado por servidor**: `GET /api/v1/me/capabilities` →
+  `{"policyVersion":"medications-v1:off","modules":{"medications":{"enabled":false,"canView":false,...}}}`.
+  El front respeta la política; para validarlo hay que activarla en el backend.
+- **Gateway degradado**: `/health` → `{"status":"Degraded","clusters":{"Community":"Unhealthy","Telemedicine":"Unhealthy"}}`.
+  Comunidad no se pudo validar con datos reales.
+- **Claves duplicadas de React con datos reales** (no era solo la maqueta): la clave
+  repetida es el id del usuario de `/api/auth/me` (`01a0cb1a-…`), al entrar en Inicio.
+- **Muro "Datos sensibles"** en esta rama aún dice "Borrador para revisión legal" y
+  guarda la aceptación en el dispositivo; el arreglo vive en `fix/AWA-191-consent-v1`.
+- "Tu Plan de Bienestar" desde el menú abre una vista cuyo `h1` es el saludo de Inicio.
+- Perfil a 320 px: la orbe de "Personaliza tu avatar" queda recortada por la tarjeta.
 
 ## Priorizado
 
 | Prioridad | Tarea                                                                                                            | Impacto                               | Esfuerzo |
 | --------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
-| P0        | Validación nativa de rebanadas A/B (Android atrás + gesto iOS) con sesión real                                   | Confirma lo entregado en dispositivo  | S        |
+| P0        | Validación nativa de rebanadas A/B (Android atrás + gesto iOS); web ya validada con datos reales                                   | Confirma lo entregado en dispositivo  | S        |
 | P0        | Carga diferida de `three` (248 KB gz) y `voice` (152 KB gz) fuera del arranque                                   | −25 % JS inicial, Inicio antes        | M        |
 | P1        | Comunidad: sustituir el "Volver a la app" flotante por el volver común; revisar su barra de tabs propia          | Consistencia, un solo patrón          | S        |
 | P1        | "Tu Plan de Bienestar": título propio o fusionar con Inicio                                                      | Evita pantalla duplicada              | S        |
