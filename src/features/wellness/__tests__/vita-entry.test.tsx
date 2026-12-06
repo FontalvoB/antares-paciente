@@ -402,4 +402,26 @@ describe("VitaEntry — aviso proactivo", () => {
     act(() => { vi.advanceTimersByTime(1000); });
     expect(screen.queryByText("Estoy aquí si quieres repasar tu día conmigo.")).toBeNull();
   });
+
+  it("no flota sobre Perfil ni otras pantallas de ajustes, sí sobre una tarea", () => {
+    vi.useFakeTimers();
+    function InFooter({ module }: { module: ComponentProps<typeof VitaEntry>["module"] }) {
+      const [footer, setFooter] = useState<HTMLElement | null>(null);
+      return (
+        <PatientFooter.Provider value={footer}>
+          <VitaEntry module={module} />
+          <footer ref={setFooter} />
+        </PatientFooter.Provider>
+      );
+    }
+    for (const module of ["profile", "privacy", "notifications"] as const) {
+      const view = render(<InFooter module={module} />);
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(screen.queryByText("Estoy aquí si quieres repasar tu día conmigo.")).toBeNull();
+      view.unmount();
+    }
+    render(<InFooter module="diet" />);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText("Estoy aquí si quieres repasar tu día conmigo.")).toBeTruthy();
+  });
 });

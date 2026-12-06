@@ -29,13 +29,11 @@ import {
   pulseOutline,
   shieldCheckmarkOutline,
   notificationsOutline,
-  menuOutline,
   locationOutline,
   openOutline,
   sparklesOutline,
 } from "ionicons/icons";
 import { NotificationsModal } from "../components/notifications/NotificationsModal";
-import { BrandWordmark } from "../components/BrandWordmark";
 import { PatientMenu } from "../components/PatientMenu";
 import { BRAND_NAME } from "../utils/brand";
 import { PerlaOrb } from "../components/brand/PerlaOrb";
@@ -281,7 +279,6 @@ export function ProfilePage() {
   const aiDisclosureAccepted = aiDisclosureAcceptedForAccount();
   const locale = lang === "en" ? "en-US" : "es-ES";
   const reduce = useReducedMotion();
-  const accountRef = useRef<HTMLElement>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [deletion, setDeletion] = useState<{ owner: string; step: "review" | "confirm" } | null>(null);
@@ -349,14 +346,9 @@ export function ProfilePage() {
           <div className="pf-layout">
             <div className="pf-overview">
               <header className="pf-heading">
-                <PatientMenu onNotifications={() => setNotificationsOpen(true)} leading={<BrandWordmark className="hm-wordmark" />}
-                  extraActions={<IonButton fill="clear" aria-label={t("Ir a ajustes de cuenta")}
-                    onClick={() => {
-                      accountRef.current?.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" });
-                      accountRef.current?.focus({ preventScroll: true });
-                    }}>
-                    <IonIcon slot="icon-only" icon={menuOutline} />
-                  </IonButton>} />
+                {/* Cabecera común (aw-ux-base): volver, SOS, avisos y más; sin marca ni
+                    accesos propios, igual que el resto de pantallas del paciente. */}
+                <PatientMenu onNotifications={() => setNotificationsOpen(true)} />
                 <h1>{t("Perfil")}</h1>
                 <p>{t("Tu progreso, nuestra prioridad")}</p>
               </header>
@@ -528,8 +520,6 @@ export function ProfilePage() {
 
               <section
                 className="pf-account"
-                ref={accountRef}
-                tabIndex={-1}
                 aria-labelledby="pf-account-title"
               >
                 <div className="pf-section-title">

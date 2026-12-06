@@ -5,9 +5,9 @@ import {
   IonSkeletonText, IonSpinner, IonContent,
 } from "@ionic/react";
 import {
-  addOutline, arrowBackOutline, calendarOutline, cameraOutline, clipboardOutline, cubeOutline, warningOutline, sunnyOutline, partlySunnyOutline, moonOutline, checkmarkCircleOutline, closeOutline, flaskOutline,
+  addOutline, calendarOutline, cameraOutline, clipboardOutline, cubeOutline, warningOutline, sunnyOutline, partlySunnyOutline, moonOutline, checkmarkCircleOutline, closeOutline, flaskOutline,
   createOutline, leafOutline, medicalOutline, pauseOutline, playOutline,
-  listOutline, notificationsOutline, pulseOutline, refreshOutline, timeOutline,
+  alarmOutline, listOutline, pulseOutline, refreshOutline, timeOutline,
 } from "ionicons/icons";
 import { Capacitor } from "@capacitor/core";
 import medicationArtwork from "../assets/quick-access/medications.png";
@@ -19,7 +19,6 @@ import { MedicationForm } from "../components/medications/MedicationForm";
 import { MedicationReminderSettings } from "../components/medications/MedicationReminderSettings";
 import { PatientMedicationHistory } from "../components/medications/PatientMedicationHistory";
 import {PatientMedicationEffects} from "../components/medications/PatientMedicationEffects";
-import { LanguageToggle } from "../components/LanguageToggle";
 import { useApp } from "../context/AppContext";
 import { useI18n } from "../i18n/I18nContext";
 import { fetchMyInventory, isLowMedicationStock } from "../utils/medicationMonitoringApi";
@@ -57,7 +56,7 @@ export function MedicationsPage() {
 }
 
 function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof useMedicationCapabilities> }) {
-  const { navigate, showToast, moduleReturnTo } = useApp();
+  const { navigate, showToast } = useApp();
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const owner = capabilities.owner;
@@ -340,20 +339,12 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   return <Screen className="medications-page">
     <header className="medications-header">
       <div className="medications-heading-row">
-        {/* KAN-135: vuelve a la pantalla que abrió el módulo (perfil, plan o menú). */}
-        <IonButton fill="clear" className="medications-back" aria-label={t("Volver")} onClick={() => navigate(moduleReturnTo)}>
-          <IonIcon slot="icon-only" icon={arrowBackOutline} />
-        </IonButton>
+        {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
         <span className="medications-heading-icon"><IonIcon icon={medicalOutline} aria-hidden="true" /></span>
         <h1>{t("Mi medicación")}</h1>
       </div>
-      <div className="medications-header-actions"><LanguageToggle />
-        {quickDoseActions && capabilities.canManage && (
-          <IonButton fill="clear" aria-label={t("Recordatorios de medicación")} onClick={() => setSettingsOpen(true)}>
-            <IonIcon slot="icon-only" icon={notificationsOutline} />
-          </IonButton>
-        )}
-        <IonButton fill="clear" aria-label={t("Actualizar medicamentos")} disabled={loading || query.isFetching} onClick={() => { void capabilities.refresh(); void refresh(); }}><IonIcon slot="icon-only" icon={refreshOutline} /></IonButton></div>
+      {/* Idioma, avisos y "más" viven en la barra común (aw-ux-base); el módulo
+          no repite acciones: recordatorios y actualizar van en el contenido. */}
     </header>
     <Scroll className="medications-scroll">
       {loading ? <section className="medications-loading" role="status" aria-label={t("Cargando medicamentos")}><IonSkeletonText animated style={{ width: "55%", height: 24 }} /><IonSkeletonText animated style={{ width: "100%", height: 122 }} /><IonSkeletonText animated style={{ width: "100%", height: 122 }} /></section> :
@@ -367,6 +358,16 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           <IonSegmentButton value="effects"><IonIcon icon={pulseOutline} aria-hidden="true" /><span>{t("Reportes")}</span></IonSegmentButton>
           <IonSegmentButton value="history"><IonIcon icon={timeOutline} aria-hidden="true" /><span>{t("Historial")}</span></IonSegmentButton>
         </IonSegment>
+        <div className="medications-secondary-actions">
+          {quickDoseActions && capabilities.canManage && (
+            <IonButton fill="clear" size="small" aria-label={t("Recordatorios de medicación")} onClick={() => setSettingsOpen(true)}>
+              <IonIcon slot="start" icon={alarmOutline} aria-hidden="true" />{t("Recordatorios")}
+            </IonButton>
+          )}
+          <IonButton fill="clear" size="small" aria-label={t("Actualizar medicamentos")} disabled={loading || query.isFetching} onClick={() => { void capabilities.refresh(); void refresh(); }}>
+            <IonIcon slot="start" icon={refreshOutline} aria-hidden="true" />{t("Actualizar")}
+          </IonButton>
+        </div>
         {tab === "today" && <>
           <div className="medications-calendar">
             <p>{new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(new Date(`${date}T12:00:00`))}</p>

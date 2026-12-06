@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useContext, useRef, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonPopover } from "@ionic/react";
 import { useReducedMotion } from "framer-motion";
 import {
@@ -10,6 +10,9 @@ import { useApp } from "../context/AppContext";
 import { useI18n } from "../i18n/I18nContext";
 import type { Screen } from "../types";
 import { LanguageToggle } from "./LanguageToggle";
+import { BackButton } from "./shell/BackButton";
+import { SCREEN_LABELS } from "./shell/screen-labels";
+import { ScreenPeekContext } from "./shell/screen-peek";
 
 const primary = [
   ["home", "Inicio", homeOutline], ["wellness-diet", "Nutrición", leafOutline],
@@ -24,7 +27,10 @@ const more = [
 export function PatientMenu({ leading, extraActions, onInbox, onNotifications }: {
   leading?: ReactNode; extraActions?: ReactNode; onInbox?: () => void; onNotifications?: () => void;
 }) {
-  const { screen, navigate, openTests, openPanic } = useApp();
+  const app = useApp();
+  const { screen, navigate, openTests, openPanic, goBack } = app;
+  // Detrás del gesto de volver, la barra muestra el "volver" de su propia pantalla.
+  const { canGoBack, backTarget } = useContext(ScreenPeekContext) ?? app;
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const [anchor, setAnchor] = useState<Event>();
@@ -52,6 +58,8 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
     </IonButton>
   );
   return <div className="patient-toolbar">
+    {/* Volver común (aw-ux-base): en toda pantalla con historial, antes de la marca. */}
+    {canGoBack && <BackButton label={SCREEN_LABELS[backTarget]} onBack={goBack} compact={Boolean(leading)} />}
     {leading}
     <div className="patient-toolbar-actions">
       {extraActions}

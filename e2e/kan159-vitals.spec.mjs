@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { expect, test } from "playwright/test";
+import { SENSITIVE_CONSENT_VERSION } from "./consent-version.mjs";
 
 const liveUrl = process.env.COP_KAN159_API_URL && new URL(process.env.COP_KAN159_API_URL);
 const liveSecret = process.env.COP_KAN159_JWT;
@@ -33,14 +34,14 @@ async function prepare(context, baseURL, {
   id = owner, existing = [], dropFirstSave = false, trendLanguage,
 } = {}) {
   const token = patientToken(id);
-  await context.addInitScript(({ id, trendLanguage }) => {
+  await context.addInitScript(({ id, trendLanguage, consentVersion }) => {
     localStorage.setItem("antares_lang", trendLanguage ?? "es");
     if (!trendLanguage) return;
     const at = new Date().toISOString();
     localStorage.setItem(`copp.wellness-privacy.audit.v1.${at}.00000000.e2e`, JSON.stringify({
-      action: "accepted", actor: id, scope: "sensitive-data", version: "2026-11-25-draft.1", acceptedAt: at, at,
+      action: "accepted", actor: id, scope: "sensitive-data", version: consentVersion, acceptedAt: at, at,
     }));
-  }, { id, trendLanguage });
+  }, { id, trendLanguage, consentVersion: SENSITIVE_CONSENT_VERSION });
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());

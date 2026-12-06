@@ -563,16 +563,6 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
 .wh-shortcut-sos { --badge-bg: #fdecef; --badge-ink: #b52a4a; }
 .wh-shortcut-community .wh-shortcut-photo { object-position: 50% 35%; }
 
-/* Volumen de la orbe en la cabecera compacta. */
-.wh-orb-perla .perla-frame { filter: drop-shadow(0 4px 7px rgb(59 44 138 / 0.18)); }
-.wh-orb-perla .perla-frame::after {
-  content: "";
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 32% 20%, #ffffffd9, transparent 24%),
-    radial-gradient(circle at 40% 30%, transparent 50%, #4b3a9e2e 78%, #3b2c8a80 100%);
-}
-.wh-orb-perla .perla-shadow { inset: 88% 14% -8%; }
+/* El volumen de la orbe vive en PerlaOrb (.perla-volume, aw-ux-base); aquí solo
+   se separa la sombra de contacto del saludo. */
+.wh-orb-perla .perla-shadow { inset: 90% 18% -4%; }

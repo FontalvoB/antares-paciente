@@ -48,12 +48,21 @@ export function WellnessPlan() {
   });
 
   return (
-    <WellnessFrame back>
+    <WellnessFrame title={t("Tu Plan de Bienestar")}>
       <WellnessPlanOverview
         data={data}
         day={day}
         motorReady={motor.kind === "ready"}
         statusLabel={motorStatus ? t(motorStatus) : undefined}
+        // El titular ya dice "Tu Plan de Bienestar": la tarjeta informa del día.
+        cardLabel={
+          day === null
+            ? t("Objetivo")
+            : t("Día {day} de {total}", {
+                day: String(day),
+                total: String(data.totalDays),
+              })
+        }
       />
       {account &&
         motor.kind === "ready" &&

@@ -1,7 +1,7 @@
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useRef, useState } from "react";
 import { IonButton, IonChip, IonIcon, IonInput, IonModal, IonProgressBar, IonSpinner } from "@ionic/react";
-import { arrowBackOutline, cameraOutline, checkmarkCircle, waterOutline } from "ionicons/icons";
+import { cameraOutline, checkmarkCircle, waterOutline } from "ionicons/icons";
 import { CameraCapture } from "../../../components/CameraCapture";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
@@ -97,7 +97,7 @@ export function WellnessDiet() {
 }
 
 function WellnessDietDay({ today }: { today: Date }) {
-  const { user, navigate, showToast } = useApp();
+  const { user, showToast } = useApp();
   const { t, lang } = useI18n();
   const home = getWellnessHomeData(user?.nombre ?? "", today);
   const motor = useMotorDay({ includeMenu: true });
@@ -204,14 +204,7 @@ function WellnessDietDay({ today }: { today: Date }) {
       <Scroll className="wp-scroll wl-diet-scroll">
         <header className="wp-hero">
           <div className="wp-hero-top">
-            <IonButton
-              className="wl-diet-back"
-              fill="outline"
-              onClick={() => navigate("protocol")}
-              aria-label={t("Volver al protocolo")}
-            >
-              <IonIcon icon={arrowBackOutline} slot="icon-only" aria-hidden="true" />
-            </IonButton>
+            {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
             <div>
               {displayDay !== null && <p className="wp-eyebrow">{t("Día {day}", { day: format(displayDay) })}</p>}
               <h1 className="wp-title">{t("Dieta de hoy")}</h1>

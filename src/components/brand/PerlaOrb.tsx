@@ -265,6 +265,9 @@ export function PerlaOrb({
             ))}
           </span>
         )}
+        {/* Volumen (aw-ux-base): terminador, caída de borde, rebote y
+            especular sobre la ilustración plana para que se lea como esfera. */}
+        <span className="perla-volume" aria-hidden="true" />
       </span>
     </span>
   );

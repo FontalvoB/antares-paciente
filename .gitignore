@@ -125,3 +125,6 @@ GoogleService-Info.plist
 
 # Configuración local de firma Android
 /android/key.properties
+
+# Impeccable: la config se versiona; la caché del hook es local (rutas y sesiones).
+.impeccable/hook.cache.json

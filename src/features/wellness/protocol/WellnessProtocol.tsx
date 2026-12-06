@@ -8,7 +8,6 @@ import {
   IonProgressBar,
 } from "@ionic/react";
 import {
-  arrowBackOutline,
   barbellOutline,
   checkmarkCircle,
   giftOutline,
@@ -166,14 +165,7 @@ export function WellnessProtocol() {
       <Scroll className="wp-scroll wp-protocol-scroll">
         <header className="wp-hero">
           <div className="wp-hero-top">
-            <IonButton
-              className="wp-back"
-              fill="outline"
-              onClick={() => navigate("home")}
-              aria-label={t("Volver al inicio")}
-            >
-              <IonIcon icon={arrowBackOutline} slot="icon-only" aria-hidden="true" />
-            </IonButton>
+            {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
             <div>
               <p className="wp-eyebrow">{t("Protocolo diario")}</p>
               <h1 className="wp-title">{t("Tu día de bienestar")}</h1>

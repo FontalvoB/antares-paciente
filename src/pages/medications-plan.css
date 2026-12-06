@@ -31,19 +31,25 @@
   color: var(--wm-stage-ink);
   background: var(--wm-surface);
 }
-.medications-page .medications-header-actions {
-  border-color: var(--wm-pill-line);
-  border-radius: 24px;
-  background: var(--wm-surface);
+/* Acciones secundarias del módulo (recordatorios, actualizar): dentro del
+   contenido, bajo las pestañas; la barra común no se repite. */
+.medications-page .medications-secondary-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-block: 4px 0;
 }
-.medications-page .medications-header-actions > ion-button {
-  --border-radius: 50%;
-  --color: var(--wm-icon-ink);
-  --background-hover: var(--wm-pill-bg);
-  --background-activated: var(--wm-pill-bg);
+.medications-page .medications-secondary-actions > :first-child:not(:only-child) {
+  margin-inline-end: auto;
 }
-.medications-page .medications-header-actions > ion-button:last-child {
-  border-left-color: var(--wm-pill-line);
+.medications-page .medications-secondary-actions ion-button {
+  margin: 0;
+  min-height: var(--ui-target);
+  --color: var(--ui-primary);
+  --border-radius: var(--ui-radius-pill);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 /* Pestañas como pills: la activa usa el mismo degradado que el CTA. */

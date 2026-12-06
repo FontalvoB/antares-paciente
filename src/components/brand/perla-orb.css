@@ -125,16 +125,51 @@
   clip-path: inset(0 0 0 50%);
 }
 
+/* Volumen (aw-ux-base). La ilustración tiene luz plana y se leía como un
+   disco; estas capas, recortadas al disco del asset (inset 4.6 %), dan la
+   esfera: luz desde arriba-izquierda, terminador abajo-derecha, caída de
+   borde, rebote violeta bajo la orbe y un especular suave lejos de los ojos.
+   Va dentro de .perla-frame para seguir flotación, saltos y escala de voz. */
+.perla-volume {
+  --perla-light: color-mix(in srgb, var(--aw-surface) 92%, transparent);
+  --perla-core-shade: color-mix(in srgb, var(--aw-deep) 20%, transparent);
+  --perla-edge-shade: color-mix(in srgb, var(--aw-deep) 40%, transparent);
+  position: absolute;
+  inset: 4.6%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    /* Especular principal: suave, alargado, arriba a la izquierda. */
+    radial-gradient(ellipse 27% 17% at 34% 21%, var(--perla-light), transparent 100%),
+    /* Núcleo del especular, algo más nítido para que se lea a 72 px. */
+    radial-gradient(ellipse 9% 6% at 32% 19%, var(--aw-surface), transparent 100%),
+    /* Brillo de ventana secundario, muy tenue. */
+    radial-gradient(ellipse 10% 6% at 70% 14%, color-mix(in srgb, var(--aw-surface) 45%, transparent), transparent 100%),
+    /* Luz de rebote del suelo (violeta del entorno). */
+    radial-gradient(ellipse 58% 26% at 56% 97%, color-mix(in srgb, var(--aw-iris-glow) 30%, transparent), transparent 75%),
+    /* Terminador: el lado contrario a la luz cae a sombra. */
+    radial-gradient(circle at 34% 27%, transparent 36%, var(--perla-core-shade) 70%, var(--perla-edge-shade) 100%);
+  box-shadow:
+    /* Caída de borde abajo-derecha. */
+    inset calc(var(--perla-box) * -0.06) calc(var(--perla-box) * -0.09) calc(var(--perla-box) * 0.14) color-mix(in srgb, var(--aw-deep) 24%, transparent),
+    /* Rim de luz arriba-izquierda. */
+    inset calc(var(--perla-box) * 0.025) calc(var(--perla-box) * 0.035) calc(var(--perla-box) * 0.06) color-mix(in srgb, var(--aw-surface) 60%, transparent);
+}
+
+/* A 32 px solo cuentan terminador y especular. */
+.perla-xs .perla-volume {
+  box-shadow: none;
+}
+
 /* Sombra de contacto: ancla la orbe al suelo y respira con ella. */
 .perla-shadow {
   position: absolute;
-  inset: 80% 22% 8%;
+  inset: 86% 20% 4%;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--aw-deep) 34%, transparent),
-    transparent 70%
-  );
+  background:
+    radial-gradient(ellipse 46% 40% at 50% 50%, color-mix(in srgb, var(--aw-deep) 34%, transparent), transparent 100%),
+    radial-gradient(ellipse, color-mix(in srgb, var(--aw-deep) 18%, transparent), transparent 70%);
+  filter: blur(calc(var(--perla-box) * 0.015));
   z-index: -1;
 }
 .perla-xs .perla-shadow,

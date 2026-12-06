@@ -183,9 +183,8 @@ describe("WellnessProtocol (KAN-143)", () => {
     expect(screen.getByText(/bonus de cierre/)).toBeTruthy();
   });
 
-  it("vuelve al inicio", () => {
+  it("delega el volver en la barra común (aw-ux-base)", () => {
     render(<WellnessProtocol />);
-    fireEvent.click(screen.getByLabelText("Volver al inicio"));
-    expect(state.navigate).toHaveBeenCalledWith("home");
+    expect(screen.queryByLabelText("Volver al inicio")).toBeNull();
   });
 });

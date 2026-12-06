@@ -81,7 +81,6 @@ import {
   CommunityFab,
   type FabAction,
 } from "../components/community/CommunityFab";
-import { ComSidebar } from "../components/community/ComSidebar";
 import { CommunityProfile } from "../components/community/CommunityProfile";
 import { NewChatModal } from "../components/community/NewChatModal";
 import { MediaLightbox } from "../components/community/MediaLightbox";
@@ -1945,7 +1944,7 @@ export function CommunityPage() {
             {([{id:"feed",label:"Feed",icon:globeOutline},{id:"amigos",label:"Descubrir",icon:peopleOutline},{id:"clubes",label:"Clubes",icon:peopleIcon},{id:"chat",label:"Chats",icon:chatbubblesOutline},{id:"perfil",label:"Perfil",icon:personOutline}] as const).map(item => <IonButton key={item.id} fill="clear" className={tab === item.id && !viewingId ? "is-current" : undefined} aria-current={tab === item.id && !viewingId ? "page" : undefined} onClick={() => handleFab(item.id)}><span className="com-nav-content"><IonIcon icon={item.icon} /><span>{t(item.label)}</span></span></IonButton>)}
           </nav>
 
-          <ComSidebar me={me} hidden={false} />
+          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
 
           <ComposePostModal
             onQueue={draft => {queuePost(draft); showPublishedPost()}}

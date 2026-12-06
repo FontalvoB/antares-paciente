@@ -1,5 +1,5 @@
 import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from "@ionic/react";
-import { arrowBackOutline, calendarOutline } from "ionicons/icons";
+import { calendarOutline } from "ionicons/icons";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -19,7 +19,7 @@ import { VitaEntry } from "../vita";
 const EMPTY_HISTORY: CalendarHistory = {};
 
 export function WellnessYearPage() {
-  const { user, navigate } = useApp();
+  const { user } = useApp();
   const { t, lang } = useI18n();
   const reducedMotion = useReducedMotion();
   const locale = lang === "en" ? "en-US" : "es-ES";
@@ -83,9 +83,7 @@ export function WellnessYearPage() {
     <Screen className="wy-screen">
       <Scroll className="wy-scroll">
         <header className="wy-header">
-          <IonButton className="wy-back" fill="clear" aria-label={t("Volver a Inicio")} onClick={() => navigate("home")}>
-            <IonIcon slot="icon-only" icon={arrowBackOutline} aria-hidden="true" />
-          </IonButton>
+          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
           <h1 ref={title} tabIndex={-1}>{t("Año 365")}</h1>
           {selectedMonth && (
             <IonButton
