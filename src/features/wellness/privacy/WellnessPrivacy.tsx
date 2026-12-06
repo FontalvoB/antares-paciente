@@ -42,22 +42,65 @@ const SCOPES: Record<WellnessConsentScope, { title: string; label: string; descr
   },
 };
 
+/** Qué recogemos, para qué y con quién: misma jerarquía en el muro y en "Privacidad y datos". */
+function DataNotice({ level }: { level: 2 | 3 }) {
+  const { t } = useI18n();
+  const Heading = level === 2 ? "h2" : "h3";
+  const items: [string, string][] = [
+    ["Qué recogemos", SENSITIVE],
+    ["Para qué los usamos", PURPOSE],
+    ["Con quién los compartimos", SHARING],
+  ];
+  return (
+    <div className="wellness-privacy-notice">
+      {items.map(([title, body]) => (
+        <section key={title} className="wellness-privacy-section">
+          <Heading>{t(title)}</Heading>
+          <p>{t(body)}</p>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function ConsentChoice({ scope, actor, onChange }: {
   scope: WellnessConsentScope;
   actor: string;
   onChange?: () => void;
 }) {
   const { t } = useI18n();
-  const detail = useId();
+  const id = useId();
+  const description = `${id}-description`;
+  const meta = `${id}-meta`;
   const [error, setError] = useState(false);
   const receipt = readWellnessConsent(scope, actor);
   const copy = SCOPES[scope];
 
   return (
     <div className="wellness-privacy-choice">
-      <div id={detail}>
-        <p>{t(copy.description)}</p>
-        <p className="wellness-privacy-meta">
+      <p id={description}>{t(copy.description)}</p>
+      <div className="wellness-privacy-consent">
+        <IonCheckbox
+          labelPlacement="end"
+          justify="start"
+          checked={Boolean(receipt)}
+          aria-describedby={`${description} ${meta}`}
+          onIonChange={(event) => {
+            try {
+              saveWellnessConsent(scope, actor, event.detail.checked);
+              if (scope === "notifications" && !event.detail.checked) void unregisterPushDevice();
+              setError(false);
+              onChange?.();
+            } catch {
+              setError(true);
+              event.target.checked = Boolean(receipt);
+            }
+          }}
+        >
+          {t(copy.label)}
+        </IonCheckbox>
+      </div>
+      <p id={meta} className="wellness-privacy-meta" data-state={receipt ? "accepted" : "pending"}>
           {t("Versión {version}", { version: WELLNESS_CONSENT_VERSIONS[scope] })}
           {" · "}
           {receipt ? (
@@ -65,25 +108,7 @@ function ConsentChoice({ scope, actor, onChange }: {
               {t("Aceptado el {date}", { date: formatDateForDisplay(toLocalISODate(new Date(receipt.acceptedAt))) })}
             </time>
           ) : t("Pendiente de aceptación.")}
-        </p>
-      </div>
-      <IonCheckbox
-        checked={Boolean(receipt)}
-        aria-describedby={detail}
-        onIonChange={(event) => {
-          try {
-            saveWellnessConsent(scope, actor, event.detail.checked);
-            if (scope === "notifications" && !event.detail.checked) void unregisterPushDevice();
-            setError(false);
-            onChange?.();
-          } catch {
-            setError(true);
-            event.target.checked = Boolean(receipt);
-          }
-        }}
-      >
-        {t(copy.label)}
-      </IonCheckbox>
+      </p>
       {error && <p role="alert" className="wellness-privacy-error">{t(SAVE_ERROR)}</p>}
     </div>
   );
@@ -98,17 +123,26 @@ export function SensitiveDataGate({ actor, onBack, standalone = false, children 
   const { t } = useI18n();
   const [ready, setReady] = useState(() => Boolean(readWellnessConsent("sensitive-data", actor)));
   const [, refresh] = useState(0);
+  const hint = useId();
   const receipt = readWellnessConsent("sensitive-data", actor);
   if (ready && receipt) return children;
   const content = (
-    <section className="wellness-privacy-card">
+    <section className="wellness-privacy-card wellness-privacy-gate">
       {standalone ? <h1>{t("Datos sensibles")}</h1> : <h2>{t("Datos sensibles")}</h2>}
-      <p>{t(SENSITIVE)}</p>
-      <p>{t(PURPOSE)}</p>
-      <p>{t(SHARING)}</p>
+      <DataNotice level={standalone ? 2 : 3} />
       <ConsentChoice scope="sensitive-data" actor={actor} onChange={() => refresh((value) => value + 1)} />
-      <IonButton expand="block" disabled={!receipt} onClick={() => setReady(true)}>{t("Continuar")}</IonButton>
-      <IonButton fill="clear" onClick={onBack}>{t("Volver")}</IonButton>
+      <div className="wellness-privacy-actions">
+        <IonButton
+          expand="block"
+          disabled={!receipt}
+          aria-describedby={receipt ? undefined : hint}
+          onClick={() => setReady(true)}
+        >
+          {t("Continuar")}
+        </IonButton>
+        {!receipt && <p id={hint} className="wellness-privacy-hint">{t("Marca la casilla para continuar.")}</p>}
+        <IonButton fill="clear" onClick={onBack}>{t("Volver")}</IonButton>
+      </div>
     </section>
   );
   return standalone ? (
@@ -187,12 +221,7 @@ export function WellnessPrivacy() {
 
           <AccountLegalSummary />
           <section className="wellness-privacy-card">
-            <h2>{t("Qué recogemos")}</h2>
-            <p>{t(SENSITIVE)}</p>
-            <h2>{t("Para qué los usamos")}</h2>
-            <p>{t(PURPOSE)}</p>
-            <h2>{t("Con quién los compartimos")}</h2>
-            <p>{t(SHARING)}</p>
+            <DataNotice level={2} />
           </section>
 
           <section className="wellness-privacy-card">
