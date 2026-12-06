@@ -1,9 +1,9 @@
 import type { UserProfile } from "../../../types";
 
 export const WELLNESS_CONSENT_VERSIONS = {
-  "sensitive-data": "2026-11-25-draft.1",
-  "apple-health": "2026-11-25-draft.1",
-  notifications: "2026-11-25-draft.1",
+  "sensitive-data": "1.0",
+  "apple-health": "1.0",
+  notifications: "1.0",
 } as const;
 
 export type WellnessConsentScope = keyof typeof WELLNESS_CONSENT_VERSIONS;

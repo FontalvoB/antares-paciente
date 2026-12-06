@@ -1,8 +1,35 @@
+/* Consentimiento y "Privacidad y datos". El texto legal manda: medida cómoda,
+   subtítulos que permiten escanear y un único control destacado por decisión. */
+
+.wellness-privacy-scroll {
+  --privacy-gutter: 14px;
+  --privacy-ink: var(--wellness-navy);
+  --privacy-muted: var(--wellness-muted);
+  --privacy-accent: var(--wm-violet, var(--wellness-primary));
+  --privacy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .screen-scroll.wellness-privacy-scroll {
   background: var(--wellness-bg-start);
-  padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-    calc(92px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-  scroll-padding-block: 16px calc(92px + env(safe-area-inset-bottom));
+  padding: 16px max(var(--privacy-gutter), env(safe-area-inset-right))
+    calc(28px + env(safe-area-inset-bottom))
+    max(var(--privacy-gutter), env(safe-area-inset-left));
+  scroll-padding-block: 24px 40px;
+  /* Bordes difuminados: el texto no se corta en seco bajo la barra superior y
+     el desvanecido inferior avisa de que hay más contenido. En reposo solo
+     cubren el relleno del contenedor, así que nunca ocultan texto. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 14px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+}
+
+/* El aviso flotante de Vita compite con la decisión y tapaba "Volver" a 320px. */
+.patient-layout:has(.wellness-privacy-scroll) .patient-footer > .vita-nudge {
+  display: none;
 }
 
 .wellness-privacy {
@@ -14,88 +41,177 @@
 
 .wellness-privacy-card {
   display: grid;
-  gap: 8px;
+  gap: 20px;
   min-inline-size: 0;
-  padding: var(--wellness-space);
-  color: var(--wellness-navy);
+  padding: 20px 18px;
+  color: var(--privacy-ink);
   background: var(--wellness-surface);
   border: 1px solid var(--wellness-border);
   border-radius: var(--wellness-radius);
 }
 
-.wellness-privacy h1, .wellness-privacy-card h1 {
-  margin: 8px 0;
+.wellness-privacy h1,
+.wellness-privacy-card h1 {
+  margin: 0;
   font-size: 1.65rem;
-  line-height: 1.2;
-  color: var(--wellness-navy);
-}
-
-.wellness-privacy-card h2, .wellness-privacy-card h3 {
-  margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.35;
-}
-
-.wellness-privacy-card p, .wellness-privacy-draft {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--wellness-muted);
-}
-
-.wellness-privacy-draft {
-  color: var(--wellness-navy);
   font-weight: 700;
+  line-height: 1.15;
+  color: var(--privacy-ink);
+  text-wrap: balance;
 }
 
-.wellness-privacy-card p + h2 {
-  margin-block-start: 8px;
+.wellness-privacy > header h1 {
+  margin-block-start: 12px;
 }
 
+.wellness-privacy-card :is(h2, h3) {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--privacy-ink);
+  text-wrap: balance;
+}
+
+.wellness-privacy-card p {
+  margin: 0;
+  max-inline-size: 65ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--privacy-muted);
+  text-wrap: pretty;
+}
+
+/* Bloques de aviso: título pegado a su párrafo, aire entre bloques. */
+.wellness-privacy-notice {
+  display: grid;
+  gap: 18px;
+}
+
+.wellness-privacy-section {
+  display: grid;
+  gap: 4px;
+}
+
+/* Permisos: cada uno en su propio bloque tintado. */
 .wellness-privacy-scope {
-  border-block-start: 1px solid var(--wellness-border);
-  padding-block-start: 12px;
-  margin-block-start: 4px;
+  display: grid;
+  gap: 12px;
+  padding: 16px 14px;
+  background: var(--wm-tile, #f2f5fa);
+  border-radius: 16px;
 }
 
 .wellness-privacy-choice {
   display: grid;
-  gap: 8px;
-  margin-block-start: 4px;
+  gap: 12px;
 }
 
-.wellness-privacy-choice .wellness-privacy-meta {
-  margin-block-start: 6px;
-  font-size: 0.82rem;
+/* La casilla de consentimiento es el control principal: bloque con borde
+   completo, casilla delante del texto y estado marcado visible. */
+.wellness-privacy-consent {
+  border: 1.5px solid var(--wellness-border);
+  border-radius: 16px;
+  background: var(--wm-surface-solid, #fff);
+  transition:
+    border-color 180ms var(--privacy-ease),
+    background-color 180ms var(--privacy-ease);
 }
 
-.wellness-privacy-choice ion-checkbox {
+.wellness-privacy-consent:has(ion-checkbox.checkbox-checked) {
+  border-color: var(--privacy-accent);
+  background: color-mix(
+    in srgb,
+    var(--wm-pill-bg, #dfd8ff) 38%,
+    var(--wm-surface-solid, #fff)
+  );
+}
+
+.wellness-privacy-consent:has(ion-checkbox.ion-focused),
+.wellness-privacy-consent:has(ion-checkbox:focus-visible) {
+  outline: 2px solid var(--privacy-ink);
+  outline-offset: 2px;
+}
+
+.wellness-privacy-consent ion-checkbox {
   display: flex;
-  min-block-size: 44px;
-  max-inline-size: 100%;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 12px 14px;
   white-space: normal;
+  --size: 24px;
+  --border-radius: 7px;
+  --border-width: 2px;
+  --border-color: var(--privacy-muted);
+  --checkbox-background-checked: var(--privacy-accent);
+  --border-color-checked: var(--privacy-accent);
+  --checkmark-color: #fff;
+}
+
+.wellness-privacy-consent ion-checkbox::part(label) {
+  white-space: normal;
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.4;
-  --border-color: var(--wellness-muted);
+  color: var(--privacy-ink);
 }
 
-.wellness-privacy-choice ion-checkbox::part(label) {
-  white-space: normal;
+/* El foco ya lo dibuja el bloque; evita el doble anillo del host. */
+.wellness-privacy-consent ion-checkbox.ion-focused,
+.wellness-privacy-consent ion-checkbox:focus-visible {
+  outline: none;
 }
 
-.wellness-privacy ion-button, .wellness-privacy-card ion-button {
-  min-block-size: 44px;
-  min-inline-size: 44px;
-  margin-inline: 0;
-  white-space: normal;
+/* Etiqueta de versión y estado, legible y no confundible con texto legal. */
+.wellness-privacy-card .wellness-privacy-meta {
+  justify-self: start;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--wm-pill-ink, var(--privacy-accent));
+  background: var(--wm-pill-bg, #dfd8ff);
+  /* Radio moderado: a 320px la etiqueta puede partir en dos líneas. */
+  border-radius: 10px;
 }
 
-.wellness-privacy ion-button::part(native), .wellness-privacy-card ion-button::part(native) {
-  min-block-size: 44px;
+.wellness-privacy-card .wellness-privacy-meta[data-state="accepted"] {
+  /* El verde de éxito da 4.35:1 en texto pequeño; se oscurece para AA. */
+  color: color-mix(in srgb, var(--wellness-success) 78%, #000);
+  background: var(--wellness-success-bg);
 }
 
+/* Acciones del muro. */
 .wellness-privacy-actions {
   display: grid;
-  gap: 4px;
+  gap: 6px;
+}
+
+.wellness-privacy ion-button,
+.wellness-privacy-card ion-button {
+  min-block-size: 48px;
+  min-inline-size: 44px;
+  margin: 0;
+  white-space: normal;
+}
+
+.wellness-privacy ion-button::part(native),
+.wellness-privacy-card ion-button::part(native) {
+  min-block-size: 48px;
+}
+
+/* Desactivado: conserva la superficie gris global pero baja el texto a tono
+   secundario y marca un borde discontinuo para que no parezca un botón activo. */
+.wellness-privacy-card ion-button.button-disabled:not([fill])::part(native) {
+  color: var(--privacy-muted);
+  border: 1.5px dashed color-mix(in srgb, var(--privacy-muted) 45%, transparent);
+}
+
+.wellness-privacy-card .wellness-privacy-hint {
+  text-align: center;
+  justify-self: center;
+  font-size: 0.875rem;
 }
 
 .wellness-privacy-delete {
@@ -110,10 +226,8 @@
 
 .wellness-privacy ion-button.ion-focused,
 .wellness-privacy-card ion-button.ion-focused,
-.wellness-privacy-choice ion-checkbox:focus-visible,
-.wellness-privacy-choice ion-checkbox.ion-focused,
 .wellness-privacy-alert button:focus-visible {
-  outline: 2px solid var(--wellness-navy);
+  outline: 2px solid var(--privacy-ink);
   outline-offset: 2px;
 }
 
@@ -124,4 +238,31 @@
 
 .wellness-privacy-receipt {
   overflow-wrap: anywhere;
+}
+
+/* Móviles estrechos: se recupera ancho útil para el texto legal. */
+@media (max-width: 359px) {
+  .wellness-privacy-scroll {
+    --privacy-gutter: 8px;
+  }
+
+  .wellness-privacy-card {
+    gap: 18px;
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
+
+  .wellness-privacy-scope {
+    padding: 14px 12px;
+  }
+
+  .wellness-privacy-consent ion-checkbox {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wellness-privacy-consent {
+    transition: none;
+  }
 }
