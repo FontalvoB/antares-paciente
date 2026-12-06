@@ -8,6 +8,12 @@
         "value": "inter",
         "createdAt": "2026-12-06T17:45:35.817Z",
         "reason": "Design system del proyecto: Inter autoalojada en src/theme/variables.css (@font-face, --ion-font-family) y compartida con el ERP; el mandato del dueño exige usar los tokens existentes. Hallazgo previo a esta sesión."
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-06T18:00:32.165Z",
+        "reason": "Fuente display del design system existente (clase .display en variables.css desde 0345883, usada en 8 hojas de bienestar); el mandato exige conservar los tokens. Hallazgo previo a esta sesión."
       }
     ]
   }
