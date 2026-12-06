@@ -32281,32 +32281,17 @@ body.community-dark :is(.com-scope-btn.on,.cpm-type.on) { background: #214c3e; c
 .com-comments-modal.com-dark-surface { --pur: #78dfbb; --pur-d: #46c99b; --pur-l: #193f34; }
 .com-comments-modal.com-dark-surface .poll-opt.mine .poll-opt-fill i { background: #245c49; }
 
-.com-app-return { position: absolute; z-index: 46; bottom: calc(84px + env(safe-area-inset-bottom)); left: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 7px 12px 7px 9px; border: 1px solid var(--bd); border-radius: 14px; background: var(--wh); color: var(--tx); box-shadow: 0 4px 14px rgb(0 60 48 / 12%); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
-.com-app-return ion-icon { width: 17px; height: 17px; color: var(--teal); }
-.com-app-return img { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; }
-body.community-dark .com-app-return img { background: #eef8f4; }
-.com-app-return:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 /* KAN-135: el retorno es IonButton; el host conserva el diseño y la parte interna no añade relleno. */
-ion-button.com-app-return { --background: transparent; --background-hover: transparent; --background-activated: var(--g1); --color: var(--tx); --padding-start: 0; --padding-end: 0; --padding-top: 0; --padding-bottom: 0; --border-radius: inherit; --box-shadow: none; margin: 0; text-transform: none; letter-spacing: normal; }
-ion-button.com-app-return::part(native) { gap: 1px; }
-ion-button.com-app-return.ion-focused { outline: 2px solid var(--teal); outline-offset: 3px; }
-.community-screen:has(.compf-edit-screen) .com-app-return { display: none; }
 
 .com-app-exit-top { padding: 8px 14px 0; }
 .com-app-exit-top button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--tx); cursor: pointer; }
 .com-app-exit-top ion-icon { width: 24px; height: 24px; }
-.com-app-return.com-app-return-compact { width: 46px; height: 46px; min-height: 46px; padding: 7px; justify-content: center; border-radius: 50%; animation: community-banner-enter 180ms ease-out both; }
-.com-app-return-compact img { width: 30px; height: 30px; }
-@media (prefers-reduced-motion: reduce) { .com-app-return.com-app-return-compact { animation: none; } }
 
 button.compf-cover { display: block; width: 100%; padding: 0; border: 0; text-align: inherit; cursor: pointer; }
 .compf-photo-button { display: inline-flex; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .compf-photo-button:disabled, button.compf-cover:disabled { opacity: 1; cursor: default; }
 .compf-photo-button:focus-visible, button.compf-cover:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 
-.com-app-return.com-app-return-compact { width: 58px; height: 58px; min-height: 58px; padding: 8px; gap: 1px; border-radius: 50%; }
-.com-app-return-compact > ion-icon { width: 20px; height: 20px; flex-shrink: 0; color: var(--teal); }
-.com-app-return-compact > img { width: 27px; height: 27px; flex-shrink: 0; }
 
 .com-club-post-label { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 7px; background: #e0f2e9; color: #005c48; font-size: 11px; font-weight: 650; line-height: 1.2; }
 .com-club-post-label ion-icon { width: 13px; height: 13px; font-size: 13px; }
@@ -33699,9 +33684,6 @@ ion-card.nutrition-recommendations { margin: 20px 0; border: 1px solid var(--bd)
 .medications-heading-row h1 { min-width: 0; margin: 0; font-size: 19px; font-weight: 750; line-height: 1.25; letter-spacing: -.5px; overflow-wrap: anywhere; }
 .medications-heading-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; color: var(--brand-green); background: var(--wellness-success-bg); }
 .medications-heading-icon ion-icon { font-size: 22px; }
-.medications-header-actions { display: flex; flex-shrink: 0; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--wellness-border); border-radius: 16px; background: var(--wellness-bg-start); }
-.medications-header-actions > ion-button { margin: 0; min-width: 44px; height: 44px; min-height: 44px; --padding-start: 8px; --padding-end: 8px; --border-radius: 12px; --color: var(--wellness-primary); --background-hover: var(--wellness-accent); --background-activated: var(--wellness-accent); }
-.medications-header-actions > ion-button:last-child { border-left: 1px solid var(--wellness-border); border-radius: 0; }
 @media (max-width: 359px) {
   .medications-heading-icon { display: none; }
   .medications-heading-row h1 { font-size: 18px; }

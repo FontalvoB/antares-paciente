@@ -48,7 +48,9 @@
   padding: 6px 12px 8px;
   background: var(--wm-canvas);
 }
-.patient-footer > .vita-nudge { position: absolute; z-index: 1; bottom: 100%; right: max(12px, calc((100% - 560px) / 2)); }
+/* Aviso proactivo de Vita: ocupa su sitio encima del compositor (la página se
+   acorta mientras se ve) en lugar de flotar sobre filas accionables. */
+.patient-footer > .vita-nudge { position: relative; margin: 0 max(0px, calc((100% - 560px) / 2)) 8px auto; }
 .patient-footer .vita-home-composer {
   max-width: 560px; margin: 0 auto;
   background: linear-gradient(110deg, var(--wh-home-tint), var(--wm-surface-solid) 50%, var(--wm-track));

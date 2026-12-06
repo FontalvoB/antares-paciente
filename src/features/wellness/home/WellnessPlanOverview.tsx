@@ -32,11 +32,14 @@ export function WellnessPlanOverview({
   day,
   motorReady,
   statusLabel,
+  cardLabel,
 }: {
   data: WellnessHomeData;
   day: number | null;
   motorReady: boolean;
   statusLabel?: string;
+  /** Rótulo de la tarjeta; en la vista del plan sustituye al nombre (ya es el titular). */
+  cardLabel?: string;
 }) {
   const { navigate, openTests } = useApp();
   const { t } = useI18n();
@@ -81,7 +84,7 @@ export function WellnessPlanOverview({
         <div className="wh-plan-top">
           <h2 id="wh-plan-title">
             <IonIcon icon={flagOutline} />
-            {t("Tu Plan de Bienestar")}
+            {cardLabel ?? t("Tu Plan de Bienestar")}
           </h2>
           <span>
             {day === null

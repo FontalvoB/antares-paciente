@@ -347,6 +347,8 @@ describe("Resumen del plan", () => {
     render(<WellnessPlan />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tu Plan de Bienestar");
     expect(screen.queryByText(/¡Hola/)).toBeNull();
+    // La tarjeta no repite el titular: informa del día (o del objetivo).
+    expect(document.getElementById("wh-plan-title")?.textContent).not.toContain("Tu Plan de Bienestar");
   });
   it("abre Medicamentos y Comunidad como módulos habilitados (KAN-135)", () => {
     seedPlan(0);

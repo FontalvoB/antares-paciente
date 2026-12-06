@@ -91,6 +91,21 @@ Abierto:
   `"id":"00000000-0000-0000-0000-000000000000"`; si hay varios, colisionan como
   keys (P1, backend).
 
+## Ronda 4 (06-12-2026)
+
+Cerrado (cuenta real, 390/320): Medicamentos sin cabecera propia de acciones
+(idioma y avisos en la barra común; "Recordatorios" y "Actualizar" como
+acciones secundarias bajo las pestañas); aviso de Vita dentro del pie, encima
+del compositor, sin superponerse a la página en ninguna pantalla de tarea;
+tarjeta del Plan con "Día N de 365" en lugar de repetir el titular; Comunidad
+sin el "Volver a la app" flotante (componente `ComSidebar` retirado). Año 365 y
+Signos vitales ya usaban solo la barra común (Año 365 conserva "Ver calendario",
+que es una acción de su contenido).
+
+Abierto: Comunidad no se pudo ver con datos (el clúster Community del gateway
+local responde 502 y la pantalla se queda en "Cargando comunidad"); el ítem de
+inventario con id vacío sigue pendiente de backend.
+
 ## Priorizado
 
 | Prioridad | Tarea                                                                                                            | Impacto                               | Esfuerzo |
