@@ -1,4 +1,5 @@
 import { expect, test } from "playwright/test";
+import { SENSITIVE_CONSENT_VERSION } from "./consent-version.mjs";
 
 const now = new Date("2026-11-27T17:00:00Z");
 const patientId = "11111111-1111-4111-8111-111111111111";
@@ -49,7 +50,7 @@ async function openHistory(page, lang, withReadings) {
   const copy = labels[lang];
   await page.clock.setFixedTime(now);
   await page.addInitScript(
-    ({ patientId, lang, token, withReadings }) => {
+    ({ patientId, lang, token, withReadings, consentVersion }) => {
       localStorage.setItem("antares_lang", lang);
       localStorage.setItem("copp_access_token", token);
       const at = new Date().toISOString();
@@ -66,7 +67,7 @@ async function openHistory(page, lang, withReadings) {
           action: "accepted",
           actor: patientId,
           scope: "sensitive-data",
-          version: "2026-11-25-draft.1",
+          version: consentVersion,
           acceptedAt: at,
           at,
         }),
@@ -123,7 +124,7 @@ async function openHistory(page, lang, withReadings) {
         );
       }
     },
-    { patientId, lang, token, withReadings },
+    { patientId, lang, token, withReadings, consentVersion: SENSITIVE_CONSENT_VERSION },
   );
   await page.route("**/api/**", (route) => {
     const { pathname } = new URL(route.request().url());

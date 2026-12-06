@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium, expect } from "playwright/test";
+import { SENSITIVE_CONSENT_VERSION } from "./consent-version.mjs";
 
 const origin = "http://127.0.0.1:5181";
 const output = process.env.KAN147_SCREENSHOTS ??
@@ -113,7 +114,7 @@ try {
             consoleErrors.push(message.text());
           }
         });
-        await page.addInitScript(({ id, lang, token }) => {
+        await page.addInitScript(({ id, lang, token, consentVersion }) => {
           const now = new Date();
           const startDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"),
             String(now.getDate()).padStart(2, "0")].join("-");
@@ -130,9 +131,9 @@ try {
           // Debe coincidir con WELLNESS_CONSENT_VERSIONS["sensitive-data"] (privacy-consent-store.ts).
           const at = now.toISOString();
           localStorage.setItem(`copp.wellness-privacy.audit.v1.${at}.00000000.e2e`, JSON.stringify({
-            action: "accepted", actor: id, scope: "sensitive-data", version: "2026-11-25-draft.1", acceptedAt: at, at,
+            action: "accepted", actor: id, scope: "sensitive-data", version: consentVersion, acceptedAt: at, at,
           }));
-        }, { id, lang, token });
+        }, { id, lang, token, consentVersion: SENSITIVE_CONSENT_VERSION });
         await page.route("**/api/**", (route) => {
           const { pathname } = new URL(route.request().url());
           const reply = (json) => route.fulfill({ json });
