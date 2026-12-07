@@ -45,6 +45,10 @@ on:
         description: "Forzar número de build (vacío = último de TestFlight + 1)"
         type: string
         required: false
+      pilot_analytics:
+        description: "Build del piloto: habilitar la medición opcional (AWA-170)"
+        type: boolean
+        default: false
 
 # Nunca dos despliegues en paralelo (evita números de build duplicados).
 concurrency:
@@ -128,6 +132,8 @@ jobs:
         run: npm run build
         env:
           VITE_CHAT_NUTRITION_ENABLED: "true"
+          # AWA-170: solo una ejecución manual del build piloto muestra el opt-in de analítica.
+          VITE_PILOT_ANALYTICS: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_analytics && 'true' || 'false' }}
 
       - name: Verificar el destino de TestFlight
         id: destination
