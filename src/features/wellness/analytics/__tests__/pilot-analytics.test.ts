@@ -444,3 +444,68 @@ describe("pilot analytics catalog producers", () => {
       .toEqual(["bateria_completada"]);
   });
 });
+
+describe("pilot analytics sign-up events", () => {
+  const LATER = "2026-12-07T15:20:00.000Z";
+
+  async function sent(pilot: Pilot) {
+    start(pilot);
+    wake();
+    await advance();
+    return fetchMock.mock.calls.flatMap((_, index) => request(index).body.events as { name: string; occurredAt: string }[]);
+  }
+
+  it("keeps the start on the device until the opt-in in the same flow, then sends it with its real time", async () => {
+    const pilot = await moduleForTest();
+    pilot.notePilotSignupStart(OWNER);
+    vi.setSystemTime(new Date(LATER));
+    pilot.notePilotSignupStart(OWNER);
+    expect(await sent(pilot)).toEqual([]);
+    expect(Object.keys(localStorage)).toEqual([`antares.pilot-analytics.signup.v1.${encodeURIComponent(OWNER)}`]);
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.recordPilotSignupCompleted(OWNER);
+    pilot.recordPilotSignupCompleted(OWNER);
+    await advance();
+    const events = fetchMock.mock.calls.flatMap((_, index) => request(index).body.events as { name: string; occurredAt: string }[]);
+    expect(events.map(({ name, occurredAt }) => ({ name, occurredAt }))).toEqual([
+      { name: "registro_iniciado", occurredAt: DATE },
+      { name: "registro_completado", occurredAt: expect.any(String) },
+    ]);
+    expect(Date.parse(events[1].occurredAt)).toBeGreaterThanOrEqual(Date.parse(LATER));
+    const calls = fetchMock.mock.calls.length;
+    pilot.notePilotSignupStart(OWNER);
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(calls);
+  });
+
+  it("records the start immediately when the account already accepted", async () => {
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotSignupStart(OWNER);
+    expect((await sent(pilot)).map((event) => event.name)).toEqual(["registro_iniciado"]);
+  });
+
+  it("discards the pending start if the questionnaire is sent without opting in, and never measures it later", async () => {
+    const pilot = await moduleForTest();
+    pilot.notePilotSignupStart(OWNER);
+    pilot.recordPilotSignupCompleted(OWNER);
+    expect(JSON.stringify(localStorage)).not.toContain(DATE);
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotSignupStart(OWNER);
+    expect(await sent(pilot)).toEqual([]);
+  });
+
+  it("expires an abandoned start, scopes it to the account, and clears it with local data", async () => {
+    const pilot = await moduleForTest();
+    pilot.notePilotSignupStart(OWNER);
+    pilot.notePilotSignupStart(OTHER);
+    expect(localStorage.getItem(`antares.pilot-analytics.signup.v1.${encodeURIComponent(OTHER)}`)).toBeNull();
+    pilot.clearPilotAnalyticsData(OWNER);
+    expect(localStorage.length).toBe(0);
+
+    pilot.notePilotSignupStart(OWNER);
+    vi.setSystemTime(new Date(Date.parse(DATE) + 31 * 24 * 60 * 60_000));
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    expect(await sent(pilot)).toEqual([]);
+  });
+});

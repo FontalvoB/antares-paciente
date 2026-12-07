@@ -71,13 +71,16 @@ it("está apagado por defecto y explica el aviso, el destino y la retirada", () 
   // Qué se envía y qué nunca, en grupos con su propio subtítulo.
   const sent = screen.getByRole("heading", { name: "Enviamos avisos sobre" }).parentElement!;
   expect(within(sent).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+    "Cuándo empezaste y terminaste tu registro",
     "Tu plan y el protocolo diario",
     "Evaluaciones",
     "Mediciones que registras",
     "Sincronización con Apple Health",
     "Consultas a Vita y uso de SOS",
   ]);
-  expect(within(sent).getByText(/lleva la hora y, a veces, una categoría/)).toBeTruthy();
+  const detail = within(sent).getByText(/lleva la hora y, a veces, una categoría/).textContent;
+  // La hora de inicio del registro se guarda antes de aceptar: el aviso dice que solo sale si aceptas.
+  expect(detail).toContain("La hora en que empezaste tu registro solo se envía si aceptas antes de terminarlo.");
   const never = screen.getByRole("heading", { name: "Nunca enviamos" }).parentElement!;
   expect(never.textContent).toMatch(/Tus respuestas, los valores de tus mediciones, el texto de tus mensajes, tu ubicación, tus contactos, tu nombre, tu correo, tu teléfono ni tu dirección/);
   const withdraw = screen.getByText(/en Privacidad y datos/).textContent;
@@ -134,10 +137,12 @@ it("tiene todos los textos en español e inglés", () => {
   expect(screen.getByRole("checkbox", { name: "I agree to share app usage notices to measure the pilot." })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "We send notices about" })).toBeTruthy();
   expect(screen.getByText("Questions to Vita and SOS use")).toBeTruthy();
+  expect(screen.getByText("When you started and finished signing up")).toBeTruthy();
+  expect(screen.getByText(/The time you started signing up is sent only if you accept before you finish\.$/)).toBeTruthy();
   expect(screen.getByRole("heading", { name: "We never send" })).toBeTruthy();
   expect(screen.getByText(/^Your answers, your measurement values, the text of your messages/)).toBeTruthy();
   expect(screen.getByText(/applies only to this account on this device/)).toBeTruthy();
-  for (const key of Object.keys(en).filter((key) => /piloto|Activada|Desactivada|tu preferencia/.test(key))) {
+  for (const key of Object.keys(en).filter((key) => /piloto|Activada|Desactivada|tu preferencia|tu registro/.test(key))) {
     expect((es as Record<string, string>)[key]).toBe(key);
   }
 });
