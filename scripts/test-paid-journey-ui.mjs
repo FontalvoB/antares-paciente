@@ -258,18 +258,18 @@ async function runJourney(browser, url, width) {
       await button("Más opciones").click();
       await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name, exact: true }).click();
     };
-    await heading("Protocolo de hoy");
+    await heading("¡Hola, Ana!");
     await expect(page.getByText("Estamos preparando tu plan")).toBeVisible();
     generation = failed;
     await expect(button("Reintentar")).toBeVisible();
     await expect(page.getByText("No pudimos preparar tu plan de nutrición")).toBeVisible();
     await button("Reintentar").click();
-    await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();
+    await heading("Tu plan y tu bandeja están listos");
     await button("Bandeja").click();
     await heading("Bandeja");
     await expect(page.getByText("Mensaje persistido")).toBeVisible();
     await button("Cerrar").click();
-    await page.locator(".wh-task").filter({hasText:"Nutrición"}).click();
+    await page.getByRole("region", { name: "Tu Plan de Bienestar" }).getByRole("button", { name: "Nutrición", exact: true }).click();
     await heading("Dieta de hoy");
     await goTo("Ejercicio");
     // La sesión de prueba aún no ha aceptado el consentimiento del módulo.
@@ -277,10 +277,11 @@ async function runJourney(browser, url, width) {
     await button("Continuar").click();
     await heading("Antes de empezar");
     await goTo("Inicio");
-    await heading("Protocolo de hoy");
+    await heading("¡Hola, Ana!");
 
     await page.reload();
-    await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();
+    // Tras recargar solo queda el aviso de estado; la tarjeta es para quien vio la preparación.
+    await expect(page.getByText("Tu plan y tu bandeja están listos", { exact: true })).toBeVisible();
     await button("Bandeja").click();
     await expect(page.getByText("Mensaje persistido")).toBeVisible();
     await button("Cerrar").click();
@@ -300,7 +301,7 @@ async function runJourney(browser, url, width) {
     await button("Más opciones").click();
     await button("Cambiar idioma a English").click();
     await page.keyboard.press("Escape");
-    await heading("Today's protocol");
+    await heading("Hi, Ana!");
     await button("Inbox").click();
     await heading("Inbox");
   } catch (error) {
@@ -313,7 +314,8 @@ async function runJourney(browser, url, width) {
 }
 
 // El servidor sirve la app real. Todas las peticiones a la API están simuladas.
-Object.assign(process.env, { VITE_WELLNESS_JOURNEY_DEMO: "true", VITE_GATEWAY_BASE_URL: "http://127.0.0.1:1" });
+// El muro de consentimiento se abre en desarrollo (AWA-191); el recorrido valida el de producción.
+Object.assign(process.env, { VITE_WELLNESS_JOURNEY_DEMO: "true", VITE_GATEWAY_BASE_URL: "http://127.0.0.1:1", VITE_WELLNESS_CONSENT_GATE: "on" });
 if (pilot) process.env.VITE_PILOT_ANALYTICS = "true";
 if (screenshots) await mkdir(screenshots, { recursive: true });
 const cacheDir = await mkdtemp(join(tmpdir(), "antares-journey-e2e-"));
