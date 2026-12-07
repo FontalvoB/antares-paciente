@@ -1,30 +1,25 @@
 # =============================================================================
 # iOS · TestFlight — CI/CD de ANTARES Paciente (Ionic + Capacitor 8)
 #
-# Push/merge a `dev` → validaciones (lint, tests, i18n, build web) y, si el
-# build de producción declara un destino iOS soportado, firma + upload a
-# TestFlight sin intervención manual. El carril (Agentic Wellness o legado) se
-# deduce del manifiesto `dist/ios-release-target.json` del propio build.
+# Push/merge a `dev` → build web (tsc + vite) → firma + archive + upload a
+# TestFlight. El carril (Agentic Wellness o legado) se deduce del manifiesto
+# `dist/ios-release-target.json` del propio build, sin casillas manuales.
+#
+# Las validaciones largas (vitest, i18n, E2E) corren en paralelo en
+# `.github/workflows/validate.yml` y NO bloquean la publicación en `dev`.
+# En pull requests solo corre ese workflow de validaciones.
 #
 # Manual: Actions ▸ "iOS · TestFlight" ▸ Run workflow (con opción dry-run).
 #
 # Requisitos (una sola vez): secretos APP_STORE_CONNECT_*, APPLE_TEAM_ID,
-# MATCH_PASSWORD y MATCH_GIT_BASIC_AUTHORIZATION, más el repo privado de
-# certificados. Paso a paso: docs/IOS_CICD_TESTFLIGHT.md
+# MATCH_PASSWORD y MATCH_GIT_BASIC_AUTHORIZATION, más el repo de certificados.
+# Paso a paso: docs/IOS_CICD_TESTFLIGHT.md
 # =============================================================================
 
 name: iOS · TestFlight
 
 on:
   push:
-    branches: [dev]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".agents/**"
-      - "android/**"
-  # En PRs hacia dev solo corre el job de validaciones (sin secretos ni upload).
-  pull_request:
     branches: [dev]
     paths-ignore:
       - "docs/**"
@@ -69,13 +64,14 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1) Validaciones + build web de producción (rápido, en Linux).
+  # 1) Build web de producción (~1 min). Es el único gate del upload: `npm run
+  #    build` incluye `tsc -b`, y las guardas de release fallan cerrado.
   # ---------------------------------------------------------------------------
-  quality:
-    name: Validaciones (lint · tests · i18n · build web)
+  build:
+    name: Build web de producción
     # Imagen fija (no `ubuntu-latest`): evita migraciones sorpresa de runner.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     outputs:
       upload_allowed: ${{ steps.destination.outputs.upload_allowed }}
       lane: ${{ steps.destination.outputs.lane }}
@@ -92,56 +88,11 @@ jobs:
       - name: Instalar dependencias (yarn.lock)
         run: yarn install --frozen-lockfile
 
-      - name: Lint (oxlint)
-        run: npm run lint
-
-      - name: Tests (vitest)
-        run: npm test -- --silent=passed-only
-
-      - name: Preparar APT para las dependencias E2E
-        run: |
-          # El espejo EC2 llegó a consumir 17 minutos descargando paquetes.
-          # Ubuntu 24.04 configura sus repositorios en este archivo deb822.
-          sudo sed -i -E \
-            's#http://[^ /]*ec2\.archive\.ubuntu\.com/ubuntu/?#https://archive.ubuntu.com/ubuntu/#g; s#http://(archive|security)\.ubuntu\.com/ubuntu/?#https://\1.ubuntu.com/ubuntu/#g' \
-            /etc/apt/sources.list.d/ubuntu.sources
-
-      - name: Instalar dependencias del sistema para E2E
-        # Red de los runners: reintenta caídas transitorias (ECONNRESET) antes de fallar.
-        timeout-minutes: 15
-        run: |
-          for attempt in 1 2 3; do
-            npx playwright install-deps chromium webkit && exit 0
-            echo "::warning::Intento $attempt falló; reintentando en $((attempt * 15)) s"
-            sleep $((attempt * 15))
-          done
-          exit 1
-
-      - name: Descargar Chromium y WebKit para E2E
-        # Red de los runners: reintenta caídas transitorias (ECONNRESET) antes de fallar.
-        timeout-minutes: 10
-        run: |
-          for attempt in 1 2 3; do
-            npx playwright install chromium webkit && exit 0
-            echo "::warning::Intento $attempt falló; reintentando en $((attempt * 15)) s"
-            sleep $((attempt * 15))
-          done
-          exit 1
-
-      - name: Regresión E2E de tendencias de signos vitales
-        run: npm run test:e2e:vitals
-
-      - name: i18n (es/en)
-        run: npm run i18n:check
-
       - name: Guardas de release (ATS y número de build dinámico)
         run: npm run release:check
 
       - name: Probar la guarda de destino TestFlight
         run: node --test scripts/check-ios-upload-destination.test.mjs
-
-      - name: Probar bienvenida del bundle de producción
-        run: node e2e/paid-welcome-app.mjs --production
 
       - name: Build web de producción (vite)
         run: npm run build
@@ -149,6 +100,9 @@ jobs:
           VITE_CHAT_NUTRITION_ENABLED: "true"
           # AWA-170: solo una ejecución manual del build piloto muestra el opt-in de analítica.
           VITE_PILOT_ANALYTICS: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_analytics && 'true' || 'false' }}
+
+      - name: Probar bienvenida del bundle de producción
+        run: node e2e/paid-welcome-app.mjs --production
 
       - name: Verificar el destino de TestFlight
         id: destination
@@ -186,13 +140,12 @@ jobs:
   # ---------------------------------------------------------------------------
   testflight:
     name: iOS → TestFlight
-    needs: quality
-    # Los PRs nunca firman. El dry run manual solo archiva; los demás eventos
-    # necesitan que el build de producción declare un destino iOS soportado.
+    needs: build
+    # El dry run manual solo archiva; los demás eventos necesitan que el build
+    # de producción declare un destino iOS soportado.
     if: >-
-      github.event_name != 'pull_request' &&
-      (needs.quality.outputs.upload_allowed == 'true' ||
-       (github.event_name == 'workflow_dispatch' && inputs.skip_upload))
+      needs.build.outputs.upload_allowed == 'true' ||
+      (github.event_name == 'workflow_dispatch' && inputs.skip_upload)
     # La imagen xcode-27 es ARM64 e incluye el SDK de iOS 27.
     runs-on: xcode-27
     timeout-minutes: 120
@@ -223,7 +176,7 @@ jobs:
       - name: Instalar dependencias JS (para Capacitor/SPM y cap sync)
         run: yarn install --frozen-lockfile
 
-      - name: Descargar `dist/` ya validado (no se recompila el bundle)
+      - name: Descargar `dist/` ya construido (no se recompila el bundle)
         uses: actions/download-artifact@v7
         with:
           name: dist-web
@@ -283,10 +236,12 @@ jobs:
           MATCH_GIT_BRANCH: "${{ vars.MATCH_GIT_BRANCH || 'match-certificates' }}"
           MATCH_READONLY: "true"
           BUILD_NUMBER: ${{ inputs.build_number }}
-          WAIT_FOR_PROCESSING: "true"
+          # No esperar el procesado de Apple: el build llega a testers cuando
+          # App Store Connect termina, sin retener el runner ni la cola.
+          WAIT_FOR_PROCESSING: "false"
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          # El carril lo resolvió el job de validaciones desde el manifiesto.
-          RELEASE_LANE: ${{ needs.quality.outputs.lane }}
+          # El carril lo resolvió el job de build desde el manifiesto.
+          RELEASE_LANE: ${{ needs.build.outputs.lane }}
         run: |
           set -euo pipefail
           if [ "$SKIP_UPLOAD" = "true" ]; then

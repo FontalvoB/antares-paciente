@@ -1,0 +1,94 @@
+# =============================================================================
+# Validaciones — ANTARES Paciente
+#
+# Corre en push a `dev` y en pull requests hacia `dev`, en paralelo con el
+# despliegue iOS (`.github/workflows/ios-testflight.yml`). Un fallo aquí NO
+# bloquea la publicación en TestFlight de `dev`, pero deja el commit en rojo
+# para que se corrija antes de promover.
+# =============================================================================
+
+name: Validaciones
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - ".agents/**"
+      - "android/**"
+  pull_request:
+    branches: [dev]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - ".agents/**"
+      - "android/**"
+
+# Un push nuevo reemplaza la validación pendiente.
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validaciones (lint · tests · i18n · E2E)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: yarn
+
+      - name: Instalar dependencias (yarn.lock)
+        run: yarn install --frozen-lockfile
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Tests (vitest)
+        run: npm test -- --silent=passed-only
+
+      - name: Preparar APT para las dependencias E2E
+        run: |
+          # El espejo EC2 llegó a consumir 17 minutos descargando paquetes.
+          # Ubuntu 24.04 configura sus repositorios en este archivo deb822.
+          sudo sed -i -E \
+            's#http://[^ /]*ec2\.archive\.ubuntu\.com/ubuntu/?#https://archive.ubuntu.com/ubuntu/#g; s#http://(archive|security)\.ubuntu\.com/ubuntu/?#https://\1.ubuntu.com/ubuntu/#g' \
+            /etc/apt/sources.list.d/ubuntu.sources
+
+      - name: Instalar dependencias del sistema para E2E
+        # Red de los runners: reintenta caídas transitorias (ECONNRESET) antes de fallar.
+        timeout-minutes: 15
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install-deps chromium webkit && exit 0
+            echo "::warning::Intento $attempt falló; reintentando en $((attempt * 15)) s"
+            sleep $((attempt * 15))
+          done
+          exit 1
+
+      - name: Descargar Chromium y WebKit para E2E
+        # Red de los runners: reintenta caídas transitorias (ECONNRESET) antes de fallar.
+        timeout-minutes: 10
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install chromium webkit && exit 0
+            echo "::warning::Intento $attempt falló; reintentando en $((attempt * 15)) s"
+            sleep $((attempt * 15))
+          done
+          exit 1
+
+      - name: Regresión E2E de tendencias de signos vitales
+        run: npm run test:e2e:vitals
+
+      - name: i18n (es/en)
+        run: npm run i18n:check
