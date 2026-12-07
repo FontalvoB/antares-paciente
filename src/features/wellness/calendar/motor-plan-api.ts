@@ -3,7 +3,7 @@ import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 import type { DailyCheckin } from "../checkin/close-day";
 import type { MealId } from "../nutrition/meal-catalog";
-import { readWellnessConsent } from "../privacy/privacy-consent-store";
+import { hasWellnessConsent } from "../privacy/privacy-consent-store";
 
 const PLAN = "/api/v1/people/me";
 export const MOTOR_ADJUSTMENT_CHANGED = "wellness-motor-adjustment-changed";
@@ -123,7 +123,7 @@ function cacheKey(owner: string) {
 }
 
 function readMotorCache(owner: string): MotorDay | undefined {
-  if (!readWellnessConsent("sensitive-data", owner)) return undefined;
+  if (!hasWellnessConsent("sensitive-data", owner)) return undefined;
   try {
     const day: MotorDay | null = JSON.parse(localStorage.getItem(cacheKey(owner)) ?? "null");
     return isMotorDay(day) && day.real === true ? day : undefined;
@@ -160,7 +160,7 @@ export function clearCachedMotorDay(owner: string) {
 
 export async function readMotorDay(expectedUserId: string, signal: AbortSignal, historyDays: number, includeMenu = false) {
   const params = new URLSearchParams();
-  if (readWellnessConsent("sensitive-data", expectedUserId)) {
+  if (hasWellnessConsent("sensitive-data", expectedUserId)) {
     params.set("includeSync", "true");
     params.set("historyDays", String(historyDays));
   }
@@ -173,7 +173,7 @@ export async function readMotorDay(expectedUserId: string, signal: AbortSignal, 
   const syncedAt = new Date().toISOString();
   if (day.requiresLiveContentReview) {
     clearCachedMotorDay(expectedUserId);
-  } else if (day.timeZoneId && readWellnessConsent("sensitive-data", expectedUserId)) {
+  } else if (day.timeZoneId && hasWellnessConsent("sensitive-data", expectedUserId)) {
     try {
       const { today, todayLocalDate, timeZoneId, status, logStatus, streak, engine_ver, params_version } = day;
       localStorage.setItem(cacheKey(expectedUserId), JSON.stringify({

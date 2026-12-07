@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  deleteWellnessData, exportWellnessPrivacyAudit, readWellnessConsent,
-  requireWellnessConsent, saveWellnessConsent, WELLNESS_CONSENT_MAX_AGE_MS,
-  WELLNESS_CONSENT_VERSIONS, WELLNESS_PRIVACY_AUDIT_PREFIX,
+  deleteWellnessData, exportWellnessPrivacyAudit, hasWellnessConsent,
+  isWellnessConsentGateEnabled, readWellnessConsent, requireWellnessConsent,
+  saveWellnessConsent, WELLNESS_CONSENT_MAX_AGE_MS, WELLNESS_CONSENT_VERSIONS,
+  WELLNESS_PRIVACY_AUDIT_PREFIX,
 } from "../privacy/privacy-consent-store";
 import { createWellnessExport } from "../privacy/wellness-export";
 
@@ -49,6 +50,18 @@ describe("wellness privacy consent", () => {
     saveWellnessConsent("apple-health", "a", true);
     expect(requireWellnessConsent("apple-health", "a", openPrivacy)).toBe(true);
     expect(openPrivacy).toHaveBeenCalledOnce();
+  });
+
+  it("no bloquea por consentimiento en desarrollo y sí en producción", () => {
+    vi.stubEnv("MODE", "development");
+    expect(isWellnessConsentGateEnabled()).toBe(false);
+    expect(hasWellnessConsent("sensitive-data", "a")).toBe(true);
+
+    vi.stubEnv("MODE", "production");
+    expect(isWellnessConsentGateEnabled()).toBe(true);
+    expect(hasWellnessConsent("sensitive-data", "a")).toBe(false);
+
+    vi.unstubAllEnvs();
   });
 
   it("exporta las claves de bienestar y las borra conservando sesión y auditoría", () => {
