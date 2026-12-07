@@ -1,4 +1,5 @@
 import { ApiError, apiFetch } from "../../../utils/apiClient";
+import { notePilotPlanSubmission } from "../analytics/pilot-analytics";
 import type { ObjectiveDraft } from "../domain";
 
 const base = "/api/v1/wellness/journey";
@@ -39,6 +40,7 @@ export async function latestJourneyGeneration(userId: string, signal: AbortSigna
 }
 
 export function submitJourneyGoal(userId: string, submissionId: string, draft: ObjectiveDraft) {
+  notePilotPlanSubmission(userId, submissionId);
   return apiFetch<JourneyGeneration>(`${base}/submissions`, {
     expectedUserId: userId,
     body: { submissionId, draft },

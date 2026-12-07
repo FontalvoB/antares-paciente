@@ -5779,5 +5779,14 @@
   "No se pudo copiar. Mantén presionado el código para copiarlo.": "No se pudo copiar. Mantén presionado el código para copiarlo.",
   "No se pudo abrir WhatsApp. Copia el código y envíalo tú.": "No se pudo abrir WhatsApp. Copia el código y envíalo tú.",
   "Aún no vemos tu número vinculado. Envía el código e inténtalo de nuevo.": "Aún no vemos tu número vinculado. Envía el código e inténtalo de nuevo.",
-  "No se pudo comprobar. Inténtalo de nuevo.": "No se pudo comprobar. Inténtalo de nuevo."
+  "No se pudo comprobar. Inténtalo de nuevo.": "No se pudo comprobar. Inténtalo de nuevo.",
+  "Medición del piloto (opcional)": "Medición del piloto (opcional)",
+  "Si aceptas, la app enviará al servidor de Agentic Wellness IA un único aviso: que tu plan se generó y la hora en que ocurrió. Lo usamos solo para medir el piloto. El aviso no incluye tus respuestas a los cuestionarios ni datos médicos.": "Si aceptas, la app enviará al servidor de Agentic Wellness IA un único aviso: que tu plan se generó y la hora en que ocurrió. Lo usamos solo para medir el piloto. El aviso no incluye tus respuestas a los cuestionarios ni datos médicos.",
+  "Acepto compartir el aviso de plan generado para medir el piloto.": "Acepto compartir el aviso de plan generado para medir el piloto.",
+  "Es opcional y no cambia tu plan. Puedes desactivarlo cuando quieras en Privacidad y datos. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.": "Es opcional y no cambia tu plan. Puedes desactivarlo cuando quieras en Privacidad y datos. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.",
+  "Puedes desactivarlo cuando quieras. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.": "Puedes desactivarlo cuando quieras. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.",
+  "No pudimos guardar tu preferencia. Intenta de nuevo.": "No pudimos guardar tu preferencia. Intenta de nuevo.",
+  "Activada": "Activada",
+  "Desactivada": "Desactivada",
+  "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron.": "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron."
 }

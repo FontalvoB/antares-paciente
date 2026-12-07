@@ -1,0 +1,272 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = vi.hoisted(() => ({ token: null as string | null, refresh: vi.fn() }));
+const native = vi.hoisted(() => ({ resume: undefined as (() => void) | undefined, enabled: false }));
+
+vi.mock("../../../../utils/authApi", () => ({
+  getAccessToken: () => auth.token,
+  sharedRefresh: auth.refresh,
+}));
+vi.mock("../../../../utils/apiBaseUrl", () => ({ getApiBaseUrl: () => "" }));
+vi.mock("@capacitor/core", () => ({
+  Capacitor: { isNativePlatform: () => native.enabled },
+}));
+vi.mock("@capacitor/app", () => ({
+  App: { addListener: async (_name: string, listener: () => void) => {
+    native.resume = listener;
+    return { remove: () => { native.resume = undefined; } };
+  } },
+}));
+
+const OWNER = "92164b35-ccd3-4bf6-ab75-872f6e777914";
+const OTHER = "6b10fdff-8948-4840-9199-b5cb33ef3827";
+const SUBMISSION = "40e1fe56-d61d-4e61-b89b-5d054b986242";
+const UNTRACKED = "80ae716c-cac2-4ae7-b573-d426412bb831";
+const ROUTE = "/api/v1/analytics/pilot/events/batch";
+const DATE = "2026-12-07T15:00:00.000Z";
+const UUID4 = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
+const fetchMock = vi.fn<typeof fetch>();
+const cleanups = new Set<() => void>();
+let online: boolean;
+
+function jwt(subject: string) {
+  return `header.${btoa(JSON.stringify({ sub: subject })).replace(/=+$/, "")}.signature`;
+}
+
+function response(status: number, headers?: HeadersInit) {
+  return new Response(null, { status, headers });
+}
+
+async function moduleForTest() {
+  return import("../pilot-analytics");
+}
+type Pilot = Awaited<ReturnType<typeof moduleForTest>>;
+
+function start(pilot: Pilot, owner = OWNER) {
+  const cleanup = pilot.startPilotAnalyticsDelivery(owner);
+  cleanups.add(cleanup);
+  return () => { cleanups.delete(cleanup); cleanup(); };
+}
+
+function wake() {
+  window.dispatchEvent(new Event("online"));
+}
+
+async function advance(ms = 10) {
+  await vi.advanceTimersByTimeAsync(ms);
+}
+
+function request(index = 0) {
+  const [url, options] = fetchMock.mock.calls[index];
+  return {
+    url,
+    method: options?.method,
+    authorization: new Headers(options?.headers).get("Authorization"),
+    body: JSON.parse(String(options?.body)),
+    signal: options?.signal,
+  };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(DATE));
+  vi.resetModules();
+  vi.stubEnv("VITE_PILOT_ANALYTICS", "true");
+  vi.stubGlobal("fetch", fetchMock);
+  online = true;
+  vi.spyOn(navigator, "onLine", "get").mockImplementation(() => online);
+  localStorage.clear();
+  auth.token = jwt(OWNER);
+  auth.refresh.mockReset().mockResolvedValue({ status: 401, result: null });
+  native.enabled = false;
+  native.resume = undefined;
+  fetchMock.mockReset().mockImplementation(async () => response(204));
+});
+
+afterEach(() => {
+  for (const cleanup of cleanups) cleanup();
+  cleanups.clear();
+  localStorage.clear();
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("pilot analytics delivery", () => {
+  it("is off by default, and without consent it neither collects nor transmits", async () => {
+    vi.stubEnv("VITE_PILOT_ANALYTICS", "");
+    const disabled = await moduleForTest();
+    expect(disabled.PILOT_ANALYTICS_AVAILABLE).toBe(false);
+    disabled.setPilotAnalyticsConsent(OWNER, true);
+    disabled.notePilotPlanSubmission(OWNER, SUBMISSION);
+    disabled.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    start(disabled)();
+    expect(disabled.hasPilotAnalyticsConsent(OWNER)).toBe(false);
+
+    vi.stubEnv("VITE_PILOT_ANALYTICS", "true");
+    vi.resetModules();
+    const enabled = await moduleForTest();
+    expect(enabled.PILOT_ANALYTICS_AVAILABLE).toBe(true);
+    expect(enabled.hasPilotAnalyticsConsent(OWNER)).toBe(false);
+    start(enabled);
+    enabled.notePilotPlanSubmission(OWNER, SUBMISSION);
+    enabled.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    wake();
+    await advance();
+    expect(localStorage.length).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rehydrates offline, sends only the allowlisted event and acknowledges a logical event once", async () => {
+    online = false;
+    const first = await moduleForTest();
+    expect(first.setPilotAnalyticsConsent(OWNER, true)).toBe(true);
+    expect(first.hasPilotAnalyticsConsent(OTHER)).toBe(false);
+    const stop = start(first);
+    first.recordPilotPlanGenerated(OWNER, UNTRACKED);
+    first.notePilotPlanSubmission(OWNER, SUBMISSION);
+    first.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    first.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    await advance();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    stop();
+    vi.resetModules();
+    vi.setSystemTime(new Date("2026-12-07T16:00:00.000Z"));
+    const restarted = await moduleForTest();
+    online = true;
+    const stopRestarted = start(restarted);
+    wake();
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = request();
+    expect(sent).toMatchObject({ url: ROUTE, method: "POST", authorization: `Bearer ${jwt(OWNER)}` });
+    expect(sent.body).toEqual({ events: [{
+      name: "plan_generado", occurredAt: DATE, eventId: expect.stringMatching(UUID4),
+    }] });
+    expect(sent.body.events[0].eventId).not.toBe(SUBMISSION);
+
+    stopRestarted();
+    vi.resetModules();
+    const afterAcknowledgment = await moduleForTest();
+    start(afterAcknowledgment);
+    afterAcknowledgment.notePilotPlanSubmission(OWNER, SUBMISSION);
+    afterAcknowledgment.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    wake();
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("honors Retry-After and retains the exact event across a rejected request, 503, and 204", async () => {
+    fetchMock.mockImplementationOnce(async () => response(429, { "Retry-After": "60" }))
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockImplementationOnce(async () => response(503));
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotPlanSubmission(OWNER, SUBMISSION);
+    pilot.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    start(pilot);
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await advance(59_000);
+    wake();
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await advance(15 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    for (let i = 1; i < 4; i++) expect(request(i).body).toEqual(request().body);
+    wake();
+    await advance(15 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("checks the owner after refresh and never retries the first account under another JWT", async () => {
+    fetchMock.mockImplementationOnce(async () => response(401));
+    auth.refresh.mockImplementationOnce(async () => {
+      auth.token = jwt(OTHER);
+      return { status: 200, result: { accessToken: auth.token } };
+    });
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotPlanSubmission(OWNER, SUBMISSION);
+    pilot.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    start(pilot);
+    await advance();
+    expect(auth.refresh).toHaveBeenCalledOnce();
+    expect(pilot.setPilotAnalyticsConsent(OTHER, true)).toBe(true);
+    start(pilot, OTHER);
+    wake();
+    await advance(15 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(request().authorization).toBe(`Bearer ${jwt(OWNER)}`);
+  });
+
+  it("retries the same event after a same-account refresh, and does not post until refresh succeeds", async () => {
+    fetchMock.mockImplementationOnce(async () => response(401));
+    const renewed = jwt(OWNER).replace(/\.signature$/, ".renewed");
+    auth.refresh.mockResolvedValueOnce({ status: 503, result: null }).mockImplementationOnce(async () => {
+      auth.token = renewed;
+      return { status: 200, result: { accessToken: renewed } };
+    });
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotPlanSubmission(OWNER, SUBMISSION);
+    pilot.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    start(pilot);
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await advance(3000);
+    expect(auth.refresh).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(request(1).authorization).toBe(`Bearer ${renewed}`);
+    expect(request(1).body).toEqual(request().body);
+  });
+
+  it("withdrawal cancels in-flight delivery, clears pending events, and does not backfill after reacceptance", async () => {
+    let complete!: (res: Response) => void;
+    fetchMock.mockImplementationOnce(() => new Promise((resolve) => { complete = resolve; }));
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotPlanSubmission(OWNER, SUBMISSION);
+    pilot.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    start(pilot);
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(pilot.setPilotAnalyticsConsent(OWNER, false)).toBe(true);
+    expect(pilot.hasPilotAnalyticsConsent(OWNER)).toBe(false);
+    expect(request().signal?.aborted).toBe(true);
+    complete(response(503));
+    await advance();
+
+    pilot.notePilotPlanSubmission(OWNER, UNTRACKED);
+    pilot.recordPilotPlanGenerated(OWNER, UNTRACKED);
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    pilot.recordPilotPlanGenerated(OWNER, UNTRACKED);
+    wake();
+    await advance(15 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("delivers queued events on native resume without a browser online event", async () => {
+    native.enabled = true;
+    online = false;
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.notePilotPlanSubmission(OWNER, SUBMISSION);
+    pilot.recordPilotPlanGenerated(OWNER, SUBMISSION);
+    const stop = start(pilot);
+    await advance();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(native.resume).toBeTypeOf("function");
+    online = true;
+    native.resume?.();
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    stop();
+    await advance();
+    expect(native.resume).toBeUndefined();
+  });
+});

@@ -5779,5 +5779,14 @@
   "No se pudo copiar. Mantén presionado el código para copiarlo.": "Couldn't copy. Press and hold the code to copy it.",
   "No se pudo abrir WhatsApp. Copia el código y envíalo tú.": "Couldn't open WhatsApp. Copy the code and send it yourself.",
   "Aún no vemos tu número vinculado. Envía el código e inténtalo de nuevo.": "Your number isn't linked yet. Send the code and try again.",
-  "No se pudo comprobar. Inténtalo de nuevo.": "Couldn't check. Please try again."
+  "No se pudo comprobar. Inténtalo de nuevo.": "Couldn't check. Please try again.",
+  "Medición del piloto (opcional)": "Pilot measurement (optional)",
+  "Si aceptas, la app enviará al servidor de Agentic Wellness IA un único aviso: que tu plan se generó y la hora en que ocurrió. Lo usamos solo para medir el piloto. El aviso no incluye tus respuestas a los cuestionarios ni datos médicos.": "If you agree, the app will send a single notice to the Agentic Wellness IA server: that your plan was generated and the time it happened. We use it only to measure the pilot. The notice does not include your questionnaire answers or medical data.",
+  "Acepto compartir el aviso de plan generado para medir el piloto.": "I agree to share the plan-generated notice to measure the pilot.",
+  "Es opcional y no cambia tu plan. Puedes desactivarlo cuando quieras en Privacidad y datos. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.": "It is optional and does not change your plan. You can turn it off anytime in Privacy and data. Turning it off stops new notices; notices already sent are not deleted.",
+  "Puedes desactivarlo cuando quieras. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.": "You can turn it off anytime. Turning it off stops new notices; notices already sent are not deleted.",
+  "No pudimos guardar tu preferencia. Intenta de nuevo.": "We couldn't save your preference. Please try again.",
+  "Activada": "On",
+  "Desactivada": "Off",
+  "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron.": "Pilot measurement will also be turned off and notices not yet sent will be discarded."
 }

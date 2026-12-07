@@ -9,6 +9,15 @@
   --privacy-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* AWA-170: el opt-in del piloto también aparece en el cuestionario pagado,
+   fuera de esta pantalla; necesita los mismos tokens. */
+.pilot-analytics-consent {
+  --privacy-ink: var(--wellness-navy);
+  --privacy-muted: var(--wellness-muted);
+  --privacy-accent: var(--wm-violet, var(--wellness-primary));
+  --privacy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .screen-scroll.wellness-privacy-scroll {
   background: var(--wellness-bg-start);
   padding: 16px max(var(--privacy-gutter), env(safe-area-inset-right))

@@ -47,6 +47,7 @@ import { OnboardingPage } from "./pages/OnboardingPage";
 import { getAccessToken, persistAccessToken } from "./utils/authApi";
 import { sessionUserId } from "./utils/sessionIdentity";
 import { WellnessJourneyPage } from "./pages/WellnessJourneyPage";
+import { startPilotAnalyticsDelivery } from "./features/wellness/analytics/pilot-analytics";
 import { PaidWelcomePage } from "./pages/PaidWelcomePage";
 import {
   paidWelcomeConfigured,
@@ -393,6 +394,11 @@ function Shell() {
   const wellnessOwner = checkinOwner(user);
   const motorAccount = sessionUserId(getAccessToken());
   const privacyActor = wellnessPrivacyActor(user);
+
+  useEffect(() => {
+    if (flow !== "app" || authLoading || !appReady || welcome.link || !motorAccount) return;
+    return startPilotAnalyticsDelivery(motorAccount);
+  }, [flow, authLoading, appReady, welcome.link, motorAccount]);
 
   useEffect(() => {
     if (flow !== "app" || !appReady) return;
