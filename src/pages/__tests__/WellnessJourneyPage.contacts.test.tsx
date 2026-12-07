@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   profile: vi.fn(),
   saveContacts: vi.fn(),
   form: vi.fn(),
+  applyProfile: vi.fn(),
 }));
 
 vi.mock("../../features/wellness/generation/wellness-journey-api", () => ({
@@ -63,7 +64,11 @@ vi.mock("../../features/wellness/components/PaidJourneyMasthead", () => ({
   PaidJourneyMasthead: () => null,
 }));
 vi.mock("../../context/AppContext", () => ({
-  useApp: () => ({ user: { nombre: "Ana", email: "ana@example.com" }, logout: vi.fn() }),
+  useApp: () => ({
+    user: { nombre: "Ana", email: "ana@example.com" },
+    logout: vi.fn(),
+    applyPatientProfile: mocks.applyProfile,
+  }),
 }));
 vi.mock("../../i18n/I18nContext", () => {
   const t = (key: string) => key;
@@ -118,8 +123,42 @@ describe("WellnessJourneyPage · contactos de emergencia (AWA-110)", () => {
     expect(mocks.saveContacts).toHaveBeenCalledWith(
       { name: "Luis Pérez", relationship: "Hermano", phone: "+573001234567", email: "" },
       backup,
+      expect.objectContaining({ expectedUserId: "user-1", signal: expect.any(AbortSignal) }),
     );
     expect(mocks.saveContacts.mock.invocationCallOrder[0]).toBeLessThan(mocks.submit.mock.invocationCallOrder[0]);
+    // El SOS lee el user de sesión: el contacto guardado llega antes de entrar a Inicio.
+    expect(mocks.applyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ emergencyName: "Luis Pérez", emergencyPhone: "+573001234567" }),
+      "user-1",
+    );
+    expect(mocks.applyProfile.mock.invocationCallOrder[0]).toBeLessThan(mocks.submit.mock.invocationCallOrder[0]);
+  });
+
+  it("lee el perfil ligado a la cuenta del cuestionario", async () => {
+    mocks.profile.mockResolvedValue(profile());
+    renderPage();
+    await screen.findByRole("button", { name: "completar" });
+    expect(mocks.profile).toHaveBeenCalledWith(expect.any(AbortSignal), "user-1");
+  });
+
+  it("al cerrar el cuestionario cancela el guardado y no lo aplica a otra sesión", async () => {
+    mocks.profile.mockResolvedValue(profile());
+    let resolveSave: (value: unknown) => void = () => {};
+    let signal: AbortSignal | undefined;
+    mocks.saveContacts.mockImplementation((_p: unknown, _s: unknown, options: { signal: AbortSignal }) => {
+      signal = options.signal;
+      return new Promise((resolve) => { resolveSave = resolve; });
+    });
+    const view = renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "completar" }));
+    fireEvent.click(screen.getByRole("button", { name: "generar" }));
+    await waitFor(() => expect(mocks.saveContacts).toHaveBeenCalledTimes(1));
+    view.unmount();
+    expect(signal?.aborted).toBe(true);
+    resolveSave(profile({ emergencyName: "Luis", emergencyPhone: "+573001234567" }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.applyProfile).not.toHaveBeenCalled();
+    expect(mocks.submit).not.toHaveBeenCalled();
   });
 
   it("no vuelve a pedir ni sobrescribe un contacto principal ya guardado", async () => {

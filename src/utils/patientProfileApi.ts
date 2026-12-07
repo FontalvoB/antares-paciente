@@ -31,11 +31,23 @@ export interface PatientSelfProfileDto {
   secondaryEmergencyContact?: PatientEmergencyContact | null;
 }
 
+/**
+ * Liga una lectura o escritura a la cuenta que la inició: si la sesión cambia
+ * (o hay que reintentar tras un 401 con otra cuenta), el cliente la rechaza
+ * en vez de enviarla con el token de otra persona.
+ */
+export interface AccountBoundRequest {
+  expectedUserId?: string;
+  signal?: AbortSignal;
+}
+
 export async function fetchMyPatientProfile(
   signal?: AbortSignal,
+  expectedUserId?: string,
 ): Promise<PatientSelfProfileDto> {
   return apiFetch<PatientSelfProfileDto>("/api/v1/me/patient-profile", {
     signal,
+    ...(expectedUserId !== undefined ? { expectedUserId } : {}),
   });
 }
 
@@ -72,7 +84,7 @@ export async function updateMyPatientProfile(
 export async function updateMyEmergencyContacts(
   primary: PatientEmergencyContact,
   secondary: PatientEmergencyContact,
-  signal?: AbortSignal,
+  { expectedUserId, signal }: AccountBoundRequest = {},
 ): Promise<PatientSelfProfileDto> {
   return apiFetch<PatientSelfProfileDto>("/api/v1/me/patient-profile", {
     method: "PUT",
@@ -84,6 +96,7 @@ export async function updateMyEmergencyContacts(
       secondaryEmergencyContact: secondary,
     },
     signal,
+    ...(expectedUserId !== undefined ? { expectedUserId } : {}),
   });
 }
 

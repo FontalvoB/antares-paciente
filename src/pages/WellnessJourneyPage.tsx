@@ -3,7 +3,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IonButton, IonSpinner } from "@ionic/react";
 import { EmergencyContactsForm } from "../components/EmergencyContactsForm";
 import { Screen, Scroll } from "../components/Screen";
@@ -79,7 +79,7 @@ export function WellnessJourneyPage({
   children: (generation: PaidGeneration) => ReactNode;
 }) {
   const { t, lang } = useI18n();
-  const { user, logout } = useApp();
+  const { user, logout, applyPatientProfile } = useApp();
   const client = useQueryClient();
   const generationKey = ["wellness-journey", userId, lang];
   const generation = useQuery({
@@ -97,7 +97,8 @@ export function WellnessJourneyPage({
   // sobrescribir uno guardado desde otro dispositivo o desde Perfil.
   const profile = useQuery({
     queryKey: profileKey,
-    queryFn: ({ signal }) => fetchMyPatientProfile(signal),
+    // Ligada a la cuenta del cuestionario: no se lee el perfil de otra sesión.
+    queryFn: ({ signal }) => fetchMyPatientProfile(signal, userId),
     enabled: questionnaire,
     staleTime: Infinity,
     retry: 1,
@@ -125,6 +126,10 @@ export function WellnessJourneyPage({
     "submit" | "retry" | "contacts" | null
   >(null);
   const locked = useRef(false);
+  // Al cerrar el cuestionario (cambio de cuenta, logout) se cancela el guardado
+  // pendiente de contactos para que no termine ni se reintente en otra sesión.
+  const contactsSave = useRef<AbortController | null>(null);
+  useEffect(() => () => contactsSave.current?.abort(), []);
   const submissionId = useRef<string | null>(null);
   const job = generation.data;
 
@@ -150,15 +155,25 @@ export function WellnessJourneyPage({
             setActionError("contacts");
             return;
           }
+          const save = new AbortController();
+          contactsSave.current = save;
           try {
             const updated = await updateMyEmergencyContacts(
               trimEmergencyContact(primaryContact),
               trimEmergencyContact(secondaryContact),
+              { expectedUserId: userId, signal: save.signal },
             );
+            if (save.signal.aborted) return;
             client.setQueryData(profileKey, updated);
+            // El SOS lee el user de sesión: sin esto, «Llamar a mi contacto»
+            // quedaba deshabilitado hasta la próxima lectura del perfil.
+            applyPatientProfile(updated, userId);
           } catch {
+            if (save.signal.aborted) return;
             setActionError("contacts");
             return;
+          } finally {
+            if (contactsSave.current === save) contactsSave.current = null;
           }
         }
         submissionId.current ??= crypto.randomUUID();
