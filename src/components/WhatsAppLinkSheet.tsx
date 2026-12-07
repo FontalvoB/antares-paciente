@@ -8,7 +8,9 @@ import {
   logoWhatsapp,
   refreshOutline,
 } from "ionicons/icons";
+import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
+import { Capacitor } from "@capacitor/core";
 import { useApp } from "../context/AppContext";
 import { useT } from "../i18n/I18nContext";
 import { ApiError } from "../utils/apiClient";
@@ -27,7 +29,23 @@ type View =
   | { kind: "inactive" }
   | { kind: "linked" }
   | { kind: "ready" }
-  | { kind: "code"; code: WhatsAppLinkCode };
+  | { kind: "code"; code: WhatsAppLinkCode; deadline: number };
+
+/** Vigencia del código en el backend (10 minutos). */
+const CODE_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * Plazo local del código, medido desde que llegó. `expiresAt` viene con el
+ * reloj del servidor; con el del teléfono adelantado el código se vería vencido
+ * al instante, y atrasado se vería vigente cuando el bot ya lo rechaza.
+ */
+function localDeadline(code: WhatsAppLinkCode, receivedAt: number) {
+  const serverTtl = Date.parse(code.expiresAt) - receivedAt;
+  const ttl = serverTtl > 0 && serverTtl <= CODE_TTL_MS ? serverTtl : CODE_TTL_MS;
+  return receivedAt + ttl;
+}
+
+type StatusResult = "unavailable" | "linked" | "ready" | "failed" | "superseded";
 
 const STEPS = [
   "Genera tu código.",
@@ -35,8 +53,8 @@ const STEPS = [
   "Listo: Vita te responde en ese chat.",
 ];
 
-function remainingSeconds(code: WhatsAppLinkCode, now: number) {
-  return Math.max(0, Math.ceil((Date.parse(code.expiresAt) - now) / 1000));
+function remainingSeconds(deadline: number, now: number) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
 function clock(seconds: number) {
@@ -56,54 +74,66 @@ export function WhatsAppLinkSheet({ onClose }: { onClose: () => void }) {
   const [view, setView] = useState<View>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const request = useRef(0);
+  // Contadores separados: una consulta de estado al volver a la app no debe
+  // descartar un código recién emitido (el servidor ya reemplazó el anterior).
+  const statusRequest = useRef(0);
+  const issueRequest = useRef(0);
 
-  const loadStatus = useCallback(async (quiet = false) => {
-    const id = ++request.current;
+  const loadStatus = useCallback(async (quiet = false): Promise<StatusResult> => {
+    const id = ++statusRequest.current;
     if (!quiet) setView({ kind: "loading" });
     try {
       const status = await getWhatsAppLinkStatus();
-      if (id !== request.current) return null;
+      if (id !== statusRequest.current) return "superseded";
       const next: View = !status.available ? { kind: "unavailable" } : status.linked ? { kind: "linked" } : { kind: "ready" };
       // Un código vigente sigue en pantalla mientras el número aún no se vincula.
       setView((current) => (quiet && current.kind === "code" && next.kind === "ready" ? current : next));
       return next.kind;
     } catch {
-      if (id !== request.current) return null;
+      if (id !== statusRequest.current) return "superseded";
       if (!quiet) setView({ kind: "error" });
-      return null;
+      return "failed";
     }
   }, []);
 
   useEffect(() => {
     void loadStatus();
-    return () => { request.current++; };
+    return () => {
+      statusRequest.current++;
+      issueRequest.current++;
+    };
   }, [loadStatus]);
 
   const showingCode = view.kind === "code";
   useEffect(() => {
     if (!showingCode) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    // Al volver de WhatsApp se comprueba si el bot ya vinculó el número.
+    // Al volver de WhatsApp se comprueba si el bot ya vinculó el número. En
+    // nativo también se escucha `resume`; en web basta `visibilitychange`.
     const onVisible = () => { if (document.visibilityState === "visible") void loadStatus(true); };
     document.addEventListener("visibilitychange", onVisible);
+    const resume = Capacitor.isNativePlatform()
+      ? App.addListener("resume", () => { void loadStatus(true); })
+      : null;
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      void resume?.then((handle) => handle.remove());
     };
   }, [showingCode, loadStatus]);
 
   const issue = async () => {
     if (busy) return;
     setBusy(true);
-    const id = ++request.current;
+    const id = ++issueRequest.current;
     try {
       const code = await issueWhatsAppLinkCode();
-      if (id !== request.current) return;
-      setNow(Date.now());
-      setView({ kind: "code", code });
+      if (id !== issueRequest.current) return;
+      const receivedAt = Date.now();
+      setNow(receivedAt);
+      setView({ kind: "code", code, deadline: localDeadline(code, receivedAt) });
     } catch (err) {
-      if (id !== request.current) return;
+      if (id !== issueRequest.current) return;
       const code = err instanceof ApiError ? err.code : undefined;
       if (code === "already_linked") setView({ kind: "linked" });
       else if (code === "patient_inactive") setView({ kind: "inactive" });
@@ -127,7 +157,11 @@ export function WhatsAppLinkSheet({ onClose }: { onClose: () => void }) {
     const url = whatsAppChatUrl(text);
     if (!url) return;
     try {
-      await Browser.open({ url });
+      // En nativo, Capacitor entrega al sistema la navegación a un dominio
+      // externo, y el enlace universal abre WhatsApp directamente. El navegador
+      // integrado (Browser) mostraría la página web de wa.me.
+      if (Capacitor.isNativePlatform()) window.location.assign(url);
+      else await Browser.open({ url });
     } catch {
       showToast(t("No se pudo abrir WhatsApp. Copia el código y envíalo tú."), "err");
     }
@@ -138,13 +172,13 @@ export function WhatsAppLinkSheet({ onClose }: { onClose: () => void }) {
     try {
       const result = await loadStatus(true);
       if (result === "ready") showToast(t("Aún no vemos tu número vinculado. Envía el código e inténtalo de nuevo."), "warn");
-      else if (result === null) showToast(t("No se pudo comprobar. Inténtalo de nuevo."), "err");
+      else if (result === "failed") showToast(t("No se pudo comprobar. Inténtalo de nuevo."), "err");
     } finally {
       setBusy(false);
     }
   };
 
-  const left = view.kind === "code" ? remainingSeconds(view.code, now) : 0;
+  const left = view.kind === "code" ? remainingSeconds(view.deadline, now) : 0;
   const chatAvailable = whatsAppChatUrl() !== null;
 
   return (
@@ -240,11 +274,16 @@ export function WhatsAppLinkSheet({ onClose }: { onClose: () => void }) {
               <div className={"wa-link-code" + (left === 0 ? " expired" : "")}>
                 <span className="wa-link-code-label">{t("Tu código")}</span>
                 <strong aria-label={view.code.code.split("").join(" ")}>{view.code.code}</strong>
-                <span className="wa-link-code-meta" aria-live="polite">
-                  {left > 0
-                    ? t("Vence en {time} · sirve una sola vez", { time: clock(left) })
-                    : t("Este código venció. Genera otro.")}
-                </span>
+                {/* La cuenta regresiva no se anuncia cada segundo; solo el vencimiento. */}
+                {left > 0 ? (
+                  <span className="wa-link-code-meta">
+                    {t("Vence en {time} · sirve una sola vez", { time: clock(left) })}
+                  </span>
+                ) : (
+                  <span className="wa-link-code-meta" role="alert">
+                    {t("Este código venció. Genera otro.")}
+                  </span>
+                )}
               </div>
               {left > 0 ? (
                 <>

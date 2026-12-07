@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
   toast: vi.fn(),
   chatUrl: vi.fn(),
+  native: vi.fn(() => false),
+  addListener: vi.fn(),
 }));
 
 vi.mock("../../utils/whatsappLinkApi", () => ({
@@ -24,6 +26,8 @@ vi.mock("../../utils/whatsappLinkApi", () => ({
   whatsAppChatUrl: mocks.chatUrl,
 }));
 vi.mock("@capacitor/browser", () => ({ Browser: { open: mocks.open } }));
+vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: mocks.native } }));
+vi.mock("@capacitor/app", () => ({ App: { addListener: mocks.addListener } }));
 vi.mock("../../context/AppContext", () => ({ useApp: () => ({ showToast: mocks.toast }) }));
 
 const show = () => render(<I18nProvider><WhatsAppLinkSheet onClose={() => {}} /></I18nProvider>);
@@ -32,6 +36,8 @@ const button = (name: string) => screen.getByText(name).closest("ion-button")!;
 describe("WhatsAppLinkSheet", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.native.mockReturnValue(false);
+    mocks.addListener.mockResolvedValue({ remove: vi.fn() });
     mocks.chatUrl.mockImplementation((text?: string) =>
       "https://wa.me/18654207919" + (text ? `?text=${encodeURIComponent(text)}` : ""));
   });
@@ -84,6 +90,61 @@ describe("WhatsAppLinkSheet", () => {
     expect(screen.getByText("Este código venció. Genera otro.")).toBeTruthy();
     expect(screen.queryByText("Enviar por WhatsApp")).toBeNull();
     expect(screen.getByText("Generar otro código")).toBeTruthy();
+  });
+
+  it("cuenta los 10 minutos desde que llega el código aunque el reloj del teléfono vaya adelantado", async () => {
+    mocks.status.mockResolvedValue({ available: true, linked: false });
+    // Con el teléfono 15 minutos adelantado, `expiresAt` ya parece pasado.
+    mocks.issue.mockResolvedValue({ code: "AW-7KQM-3XPD", expiresAt: new Date(Date.now() - 300_000).toISOString() });
+    show();
+    fireEvent.click(await screen.findByText("Generar código"));
+    await screen.findByText("AW-7KQM-3XPD");
+    expect(screen.getByText(/Vence en (10:00|9:59) · sirve una sola vez/)).toBeTruthy();
+    expect(screen.getByText("Enviar por WhatsApp")).toBeTruthy();
+  });
+
+  it("en nativo entrega wa.me al sistema y revisa el vínculo al reanudar la app", async () => {
+    mocks.native.mockReturnValue(true);
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", { value: { ...original, assign }, configurable: true });
+    try {
+      mocks.status.mockResolvedValueOnce({ available: true, linked: false });
+      mocks.issue.mockResolvedValue({ code: "AW-7KQM-3XPD", expiresAt: new Date(Date.now() + 600_000).toISOString() });
+      show();
+      fireEvent.click(await screen.findByText("Generar código"));
+      await screen.findByText("AW-7KQM-3XPD");
+      fireEvent.click(button("Enviar por WhatsApp"));
+      await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("https://wa.me/18654207919?text=AW-7KQM-3XPD"));
+      expect(mocks.open).not.toHaveBeenCalled();
+
+      const resume = mocks.addListener.mock.calls.find(([event]) => event === "resume")?.[1] as () => void;
+      expect(resume).toBeTypeOf("function");
+      mocks.status.mockResolvedValueOnce({ available: true, linked: true });
+      act(() => { resume(); });
+      expect(await screen.findByText("Tu WhatsApp está vinculado")).toBeTruthy();
+    } finally {
+      Object.defineProperty(window, "location", { value: original, configurable: true });
+    }
+  });
+
+  it("una revisión al volver a la app no descarta el código nuevo que se está emitiendo", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mocks.status.mockResolvedValue({ available: true, linked: false });
+    mocks.issue.mockResolvedValueOnce({ code: "AW-AAAA-AAAA", expiresAt: new Date(Date.now() + 2_000).toISOString() });
+    show();
+    fireEvent.click(await screen.findByText("Generar código"));
+    await screen.findByText("AW-AAAA-AAAA");
+    await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+
+    let resolveIssue!: (value: { code: string; expiresAt: string }) => void;
+    mocks.issue.mockImplementationOnce(() => new Promise((resolve) => { resolveIssue = resolve; }));
+    fireEvent.click(screen.getByText("Generar otro código"));
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    await act(async () => {
+      resolveIssue({ code: "AW-BBBB-BBBB", expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    });
+    expect(await screen.findByText("AW-BBBB-BBBB")).toBeTruthy();
   });
 
   it.each([
