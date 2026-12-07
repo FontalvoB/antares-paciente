@@ -127,7 +127,9 @@ Antes de escribir código de UI: 1) leer AGENTS.md, 2) cargar skills relevantes,
 
 ## Flujo
 
-onboarding 5 pasos (OTP demo `123456`) → tests de salud (9, saltables con _Después_) → app (Inicio, Citas, Historia, Nutrición, Academia, INFINITO, Reloj, Chat IA, Perfil, Programa, Comunidad, SOS, agente de voz).
+La entrada usa correo y contraseña. Una cuenta nueva se vincula a la compra con el enlace de bienvenida o el código de activación. El flujo pagado verifica los consentimientos de cuenta y continúa al cuestionario antes de Inicio. No usa identificación, confirmación de seguro ni DocuSign.
+
+La recuperación usa un enlace al correo. El código por identificación solo se ofrece temporalmente cuando el build usa `VITE_LEGACY_ID_RECOVERY=true`. No usar este mecanismo para iniciar sesión ni para crear una cuenta.
 
 ## Docs
 

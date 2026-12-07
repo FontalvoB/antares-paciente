@@ -136,6 +136,27 @@ export function GateNotice(props: {
 Orden de pasos (`OBJECTIVE_STEP`): meta(0) → datos(1) → actividad(2, incluye
 ritmo) → preferencias(3) → PAR-Q(4) → NQS(5) → términos(6) → generar(7).
 
+**AWA-110 · presentación `paid` (membresía).** Los mismos 8 pasos se agrupan en
+tres pantallas, cada paso en su propia sección con su título:
+1. «Tú y tu objetivo»: meta(0) + datos(1) + `extraSection` (contactos de
+   emergencia, solo si la cuenta aún no tiene contacto principal guardado).
+2. «Hábitos y seguridad»: actividad(2) + preferencias(3) + PAR-Q(4) + NQS(5) +
+   términos(6).
+3. «Revisa tus elecciones»: generar(7), sin captura de datos.
+
+«Continuar» valida los pasos de la pantalla en su orden visible y después la
+sección adicional. El aviso de IMC sigue sin bloquear la navegación (se muestra
+en su sitio y bloquea en la revisión), igual que con un paso por pantalla. Los
+índices `OBJECTIVE_STEP`, `evaluateGate` y `GateNotice` no cambian: «Revisar»
+abre la pantalla que contiene el paso. Onboarding local y cambio de objetivo
+desde Perfil conservan un paso por pantalla.
+
+Recorrido de una persona nueva hasta Inicio (pantallas con captura de datos):
+- Enlace de bienvenida (nativo): nombre → contraseña → Términos + Privacidad →
+  pantalla 1 → pantalla 2 (5 + revisión).
+- Alta manual con código: correo → datos, código y contraseña (inicia sesión
+  sola) → Términos + Privacidad → pantalla 1 → pantalla 2 (5 + revisión).
+
 ## Criterios de aceptación que la UI debe hacer visibles
 
 - Sin todas las respuestas no se genera plan; se explica qué falta.

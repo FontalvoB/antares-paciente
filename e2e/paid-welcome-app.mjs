@@ -273,16 +273,22 @@ try {
           exact: true,
         }),
       ).toBeVisible();
+      // AWA-110: los dos documentos se aceptan en una sola pantalla.
+      const accept = page.getByRole("button", {
+        name: "Aceptar y continuar",
+        exact: true,
+      });
       for (const text of ["Fixture terms", "Fixture privacy"]) {
         await expect(page.getByText(text, { exact: true })).toBeVisible();
+      }
+      for (const checkbox of await page.getByRole("checkbox").all()) {
+        await expect(accept).toBeDisabled();
         await expect(
           page.getByRole("heading", { name: "Tu objetivo" }),
         ).toHaveCount(0);
-        await page.getByRole("checkbox").click();
-        await page
-          .getByRole("button", { name: "Aceptar y continuar", exact: true })
-          .click();
+        await checkbox.click();
       }
+      await accept.click();
       await goal(page);
       assert.equal(
         calls.filter(([path]) => path.endsWith("/complete-account")).length,

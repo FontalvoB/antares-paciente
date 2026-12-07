@@ -1,12 +1,12 @@
 # KAN-171 · Piloto cerrado de Agentic Wellness IA
 
-**Protocolo de ejecución.** No hay resultados de piloto en este documento. Reclutar 30–50 personas para 2–4 semanas, con cobertura de iOS/Android y ES/EN. Antes de invitar, Product y QA acuerdan la distribución, el criterio de inclusión y la ventana de observación. Soporte necesita un responsable y un canal privado de feedback. [KAN-171](https://diomedescerda.atlassian.net/browse/KAN-171)
+**Protocolo de ejecución.** No hay resultados de piloto en este documento. Reclutar 30–50 personas para 2–4 semanas, con cobertura de iOS/Android y ES/EN. Antes de invitar, Product y QA acuerdan la distribución, el criterio de inclusión y la ventana de observación. Soporte necesita un responsable y un canal privado de feedback. [AWA-164](https://fyatech.atlassian.net/browse/AWA-164)
 
 ## Antes de la primera invitación
 
 - Fijar ventana del piloto, builds por plataforma, entorno, versiones de documentos, zona horaria de referencia y responsables de go/no-go, soporte e incidentes. Validar que el build pueda distribuirse en un grupo cerrado en las dos plataformas.
 - Con una cuenta sintética por combinación de plataforma e idioma, ensayar alta, objetivo/plan, protocolo/cofre, ayuda, desactivación de analítica y solicitud de privacidad. Si se prueba SOS, usar destinos de QA. No provocar llamadas de emergencia ni mensajes a contactos reales.
-- Validar [KAN-177](https://diomedescerda.atlassian.net/browse/KAN-177) y los eventos de v5.1 §7.2. Reproducir envío normal, cola offline y reintento. Exigir una sola llegada por evento lógico y ninguna emisión después de rechazar o retirar la medición correspondiente. En reportes conservar solo identificador seudónimo del piloto, fecha/día del producto, plataforma, idioma, build y metadatos de evento permitidos. No recoger lecturas, contactos, ubicación, texto libre, audio, correo ni teléfono en analítica. Mantener invitaciones y feedback identificable separados de los eventos con acceso limitado.
+- Validar [AWA-170](https://fyatech.atlassian.net/browse/AWA-170) y los eventos de v5.1 §7.2. Reproducir envío normal, cola offline y reintento. Exigir una sola llegada por evento lógico y ninguna emisión después de rechazar o retirar la medición correspondiente. En reportes conservar solo identificador seudónimo del piloto, fecha/día del producto, plataforma, idioma, build y metadatos de evento permitidos. No recoger lecturas, contactos, ubicación, texto libre, audio, correo ni teléfono en analítica. Mantener invitaciones y feedback identificable separados de los eventos con acceso limitado.
 - Product acuerda antes del día 0 los umbrales aún sin número en Jira (activación y NPS/CSAT), el canal de fallos y qué se considera incidente crítico. Si faltan estas decisiones, el consentimiento o la instrumentación, no hay base para interpretar el piloto como criterio de lanzamiento.
 
 ## Medición y criterios de salida

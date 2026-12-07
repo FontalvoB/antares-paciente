@@ -73,9 +73,9 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
   const { logout } = useApp();
   const { t } = useI18n();
   const title = useRef<HTMLHeadingElement>(null);
-  const pending = access.status?.documents.find(item => !item.receiptId);
-  const pendingVersion = pending?.document.versionId;
-  useEffect(() => { title.current?.focus(); }, [pendingVersion]);
+  const pending = access.status?.documents.filter(item => !item.receiptId) ?? [];
+  const pendingVersions = pending.map(item => item.document.versionId).join(",");
+  useEffect(() => { title.current?.focus(); }, [pendingVersions]);
 
   return (
     <Screen hideNav>
@@ -87,10 +87,10 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
           {access.membership && !access.unavailable && (
             <p>{t("Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.")}</p>
           )}
-          {pending && access.accountId && access.status ? (
-            <PendingDocument
-              key={access.accountId + ":" + pending.document.versionId}
-              item={pending}
+          {pending.length > 0 && access.accountId && access.status ? (
+            <PendingDocuments
+              key={access.accountId + ":" + pendingVersions}
+              items={pending}
               locale={access.status.locale}
               accountId={access.accountId}
               reload={access.reload}
@@ -116,39 +116,49 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
   );
 }
 
-function PendingDocument({ item, locale, accountId, reload }: {
-  item: AccountDocument;
+/**
+ * AWA-110: todos los documentos pendientes en una sola pantalla. Cada uno se
+ * lee completo, tiene su propia casilla y genera su propio recibo versionado.
+ */
+function PendingDocuments({ items, locale, accountId, reload }: {
+  items: AccountDocument[];
   locale: AccountLegalStatus["locale"];
   accountId: string;
   reload: Access["reload"];
 }) {
   const { t } = useI18n();
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
-  const idempotencyKey = useRef<string | null>(null);
+  const idempotencyKeys = useRef(new Map<string, string>());
+  const accepted = useRef(new Set<string>());
   const currentRequest = useRef<AbortController | null>(null);
-  const document = item.document;
+  const allChecked = items.every(item => checked[item.document.versionId]);
   useEffect(() => () => currentRequest.current?.abort(), []);
 
   const accept = async () => {
-    if (currentRequest.current || !checked) return;
+    if (currentRequest.current || !allChecked) return;
     const request = new AbortController();
     currentRequest.current = request;
     setSaving(true);
     setError(false);
     try {
-      idempotencyKey.current ??= createConsentRequestKey();
-      await apiFetch(path + "/acceptances", {
-        body: { versionId: document.versionId, locale, idempotencyKey: idempotencyKey.current },
-        expectedUserId: accountId, signal: request.signal,
-      });
+      for (const { document } of items) {
+        // Tras un fallo parcial, un documento ya aceptado no se vuelve a enviar.
+        if (accepted.current.has(document.versionId)) continue;
+        const key = idempotencyKeys.current.get(document.versionId) ?? createConsentRequestKey();
+        idempotencyKeys.current.set(document.versionId, key);
+        await apiFetch(path + "/acceptances", {
+          body: { versionId: document.versionId, locale, idempotencyKey: key },
+          expectedUserId: accountId, signal: request.signal,
+        });
+        accepted.current.add(document.versionId);
+      }
       await reload();
     } catch (failure) {
       if (request.signal.aborted) return;
       if (failure instanceof ApiError && failure.code === "ACCOUNT_LEGAL_VERSION_CHANGED") {
-        setChecked(false);
-        idempotencyKey.current = null;
+        // La nueva versión llega con otra clave de componente y casillas vacías.
         await reload();
       } else {
         setError(true);
@@ -160,18 +170,30 @@ function PendingDocument({ item, locale, accountId, reload }: {
   };
 
   return (
-    <section className="wellness-privacy-card" aria-labelledby="account-legal-document">
-      <h2 id="account-legal-document">{document.title}</h2>
-      <p>{t("Versión {version}", { version: document.version })}</p>
-      <div lang={document.locale} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{document.content}</div>
-      <IonCheckbox checked={checked} disabled={saving} onIonChange={event => setChecked(event.detail.checked)}>
-        {t("He leído y acepto el documento mostrado.")}
-      </IonCheckbox>
-      <IonButton expand="block" disabled={!checked || saving} onClick={() => void accept()}>
+    <>
+      {items.map(({ document, scope }) => (
+        <section key={document.versionId} className="wellness-privacy-card" aria-labelledby={"account-legal-" + scope}>
+          <h2 id={"account-legal-" + scope}>{document.title}</h2>
+          <p>{t("Versión {version}", { version: document.version })}</p>
+          <div lang={document.locale} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{document.content}</div>
+          <IonCheckbox
+            checked={Boolean(checked[document.versionId])}
+            disabled={saving}
+            aria-describedby={"account-legal-" + scope}
+            onIonChange={event => {
+              const value = event.detail.checked;
+              setChecked(previous => ({ ...previous, [document.versionId]: value }));
+            }}
+          >
+            {t("He leído y acepto el documento mostrado.")}
+          </IonCheckbox>
+        </section>
+      ))}
+      <IonButton expand="block" disabled={!allChecked || saving} onClick={() => void accept()}>
         {t(saving ? "Guardando…" : "Aceptar y continuar")}
       </IonButton>
       {error && <p role="alert">{t("No pudimos guardar tu decisión. Intenta de nuevo.")}</p>}
-    </section>
+    </>
   );
 }
 

@@ -85,34 +85,40 @@ try {
     await fill("Confirmar contraseña", password);
     await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
     // Términos y privacidad se aceptan ya con sesión, antes del cuestionario.
+    // AWA-110: Términos y Privacidad en una sola pantalla, un recibo por documento.
     await heading("Tu membresía está activa");
-    for (let index = 0; index < 2; index++) {
-      await page.getByRole("checkbox").click();
-      await page.getByRole("button", { name: "Aceptar y continuar", exact: true }).click();
-      if (index === 0) await expect(page.getByRole("checkbox")).not.toBeChecked();
-    }
+    await expect(page.getByRole("checkbox")).toHaveCount(2);
+    for (const checkbox of await page.getByRole("checkbox").all()) await checkbox.click();
+    await page.getByRole("button", { name: "Aceptar y continuar", exact: true }).click();
   }
+  // Pantalla 1 de 3: objetivo, datos y (si falta) el contacto principal.
   await heading("Tu objetivo");
   await page.getByRole("button", { name: "Bajar de peso", exact: true }).click();
-  await next();
   await heading("Tus datos");
   await expect(page.locator('ion-input[data-wl-field="name"] input')).toHaveValue("Ana Prueba");
   await page.getByRole("button", { name: "Femenino", exact: true }).click();
   for (const [name, value] of Object.entries({ age: 35, heightCm: 165, weightKg: 74, waistCm: 88, targetWeightKg: 68 })) {
     await page.locator(`ion-input[data-wl-field="${name}"] input`).fill(String(value));
   }
-  await next();
-  await page.locator(".wl-option").filter({ hasText: "Ligero" }).click();
-  await next();
-  await next();
-  for (const count of [7, 6]) {
-    for (let index = 0; index < count; index++) {
-      await page.locator(".wl-question").nth(index).getByRole("button", { name: "No", exact: true }).click();
-    }
-    await next();
+  const contacts = page.getByRole("region", { name: "Contactos de emergencia", exact: true });
+  if (!returning) await expect(contacts).toBeVisible();
+  if (await contacts.count()) {
+    await contacts.locator('ion-input[id$="-name"] input').first().fill("Luis Prueba");
+    await contacts.locator('ion-input[id$="-cel"] input').first().fill("3001234567");
   }
-  await page.getByRole("checkbox").click();
   await next();
+  // Pantalla 2 de 3: actividad, preferencias, PAR-Q, NQS y aviso.
+  await heading("Hábitos y seguridad");
+  await page.locator(".wl-option").filter({ hasText: "Ligero" }).click();
+  for (const title of ["Seguridad del ejercicio", "Seguridad de la nutrición"]) {
+    const questions = page.getByRole("region", { name: title, exact: true }).locator(".wl-question");
+    for (let index = 0; index < await questions.count(); index++) {
+      await questions.nth(index).getByRole("button", { name: "No", exact: true }).click();
+    }
+  }
+  await page.locator('ion-checkbox[data-wl-field="terms"]').click();
+  await next();
+  await heading("Revisa tus elecciones");
   await page.getByRole("button", { name: "Generar mi plan", exact: true }).click();
   await heading("Protocolo de hoy");
   await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();

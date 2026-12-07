@@ -31,11 +31,23 @@ export interface PatientSelfProfileDto {
   secondaryEmergencyContact?: PatientEmergencyContact | null;
 }
 
+/**
+ * Liga una lectura o escritura a la cuenta que la inició: si la sesión cambia
+ * (o hay que reintentar tras un 401 con otra cuenta), el cliente la rechaza
+ * en vez de enviarla con el token de otra persona.
+ */
+export interface AccountBoundRequest {
+  expectedUserId?: string;
+  signal?: AbortSignal;
+}
+
 export async function fetchMyPatientProfile(
   signal?: AbortSignal,
+  expectedUserId?: string,
 ): Promise<PatientSelfProfileDto> {
   return apiFetch<PatientSelfProfileDto>("/api/v1/me/patient-profile", {
     signal,
+    ...(expectedUserId !== undefined ? { expectedUserId } : {}),
   });
 }
 
@@ -61,6 +73,30 @@ export async function updateMyPatientProfile(
     method: "PUT",
     body: { ...body, clearInsurer: body.insurerId === null },
     signal,
+  });
+}
+
+/**
+ * Solo contactos de emergencia. Los campos omitidos (aseguradora, fecha de
+ * nacimiento, teléfono…) no cambian: no se envía `clearInsurer`. Un respaldo
+ * vacío borra el respaldo guardado, igual que en Perfil.
+ */
+export async function updateMyEmergencyContacts(
+  primary: PatientEmergencyContact,
+  secondary: PatientEmergencyContact,
+  { expectedUserId, signal }: AccountBoundRequest = {},
+): Promise<PatientSelfProfileDto> {
+  return apiFetch<PatientSelfProfileDto>("/api/v1/me/patient-profile", {
+    method: "PUT",
+    body: {
+      emergencyName: primary.name,
+      emergencyRelationship: primary.relationship,
+      emergencyPhone: primary.phone,
+      emergencyEmail: primary.email,
+      secondaryEmergencyContact: secondary,
+    },
+    signal,
+    ...(expectedUserId !== undefined ? { expectedUserId } : {}),
   });
 }
 
