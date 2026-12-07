@@ -340,6 +340,21 @@ describe("pilot analytics catalog producers", () => {
     ]);
   });
 
+  it("ignores late reward reads so a stale poll never fabricates a streak loss or closure", async () => {
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 3, 4));
+    // Escritura del cofre y cierre: nivel 4, racha 5 y día cerrado.
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 4, 5, true));
+    // Sondeo lanzado antes de la escritura que responde después, y una lectura de ayer.
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 3, 4));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-06", 3, 4, true));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 4, 5, true));
+    // Día siguiente sin cofre todavía: la racha sigue en 5 hasta ayer, no se perdió.
+    pilot.observePilotRewards(OWNER, rewards("2026-12-08", 4, 5));
+    expect((await sentEvents(pilot)).map((event) => event.name)).toEqual(["nivel_subido", "protocolo_completado"]);
+  });
+
   it("keeps the queue bounded and resumes capture after the server acknowledges", async () => {
     online = false;
     const pilot = await moduleForTest();

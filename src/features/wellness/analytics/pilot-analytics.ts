@@ -270,11 +270,17 @@ export function observePilotRewards(owner: string, snapshot: PilotRewardsSnapsho
     const prev = state.rewards;
     const changed = !prev || (Object.keys(next) as (keyof Rewards)[]).some((field) => prev[field] !== next[field]);
     if (!changed) return;
+    const sameDay = prev?.localDate === next.localDate;
+    // Una lectura anterior que llega tarde (sondeo frente a escritura) no mueve la base: dentro de un
+    // día el saldo, la racha y el cierre solo avanzan, y una fecha anterior es siempre obsoleta.
+    if (prev && (next.localDate < prev.localDate || (sameDay && (next.level < prev.level ||
+      next.streak < prev.streak || (prev.closed && !next.closed))))) return;
     try {
       if (prev && next.level > prev.level) append(state, { name: "nivel_subido" }, occurredAt, `nivel:${next.level}`);
-      if (prev && prev.streak > 0 && next.streak < prev.streak)
+      // El servidor cuenta la racha hasta hoy o ayer: solo se pierde al cambiar de día.
+      if (prev && !sameDay && prev.streak > 0 && next.streak < prev.streak)
         append(state, { name: "racha_perdida" }, occurredAt, `racha:${next.localDate}`);
-      if (prev && prev.localDate === next.localDate && !prev.closed && next.closed)
+      if (prev && sameDay && !prev.closed && next.closed)
         append(state, { name: "protocolo_completado" }, occurredAt, `protocolo:${next.localDate}`);
     } catch { /* Se conserva la base; el evento no se inventa más tarde. */ }
     state.rewards = next;
