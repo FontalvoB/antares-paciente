@@ -1,6 +1,22 @@
-# KAN-172 · Fichas y privacidad de tiendas
+# AWA-165 · Fichas y privacidad de tiendas
 
-**Borrador.** Usar solo después de validar el build exacto de cada tienda y de recibir aprobación de los textos ES/EN. No se han enviado fichas o compilaciones para revisión pública desde este paquete. [AWA-165](https://fyatech.atlassian.net/browse/AWA-165) · [Matriz de claims AWA-168](marketing.md)
+**Borrador.** Usar solo después de validar el build exacto de cada tienda y de recibir aprobación de los textos ES/EN. No se han enviado fichas o compilaciones para revisión pública desde este paquete. [AWA-165](https://fyatech.atlassian.net/browse/AWA-165) · [Matriz de claims AWA-168](marketing.md) · Bloqueadores técnicos de tienda en [AWA-189](https://fyatech.atlassian.net/browse/AWA-189).
+
+Corte del 7-dic-2026 sobre `dev` (`d08cbf8`). Todo lo que sigue sale del código y de la configuración del build. Nada se ha comprobado todavía en un binario firmado, en un dispositivo ni en las consolas.
+
+## Estado para cerrar el ticket
+
+| Requisito | Estado | Siguiente acción |
+| --- | --- | --- |
+| Textos de ficha ES/EN | Borrador listo (abajo) | Aprobación de Legal con [AWA-161](https://fyatech.atlassian.net/browse/AWA-161) y [AWA-168](https://fyatech.atlassian.net/browse/AWA-168). |
+| Política de privacidad pública | **Bloqueado.** [`legalLinks.ts`](../../src/utils/legalLinks.ts) abre `diomedescerda.github.io/coppadresd-privacy/`, cuyo título sigue siendo «Copp Adresd — Política de Privacidad». La web pública no tiene ruta de privacidad ni de términos. | Publicar la política y los términos de Agentic Wellness IA bajo `agenticwellness.ai` ([AWA-173](https://fyatech.atlassian.net/browse/AWA-173)), con versiones que coincidan con los recibos de [AWA-112](https://fyatech.atlassian.net/browse/AWA-112), y cambiar `PRIVACY_POLICY_URL`. |
+| Borrado de cuenta | Perfil ya solicita el borrado dentro de la app (`requestAccountDeletion`), como exige Apple 5.1.1(v). Para Google Play existe la página web `https://www.agenticwellness.ai/eliminar-cuenta`. | Probar ambos trámites completos con una cuenta sintética y declarar la URL web en Data safety. |
+| Build iOS firmado | Pipeline de TestFlight activo para `com.coppadresd.mobile` ([AWA-175](https://fyatech.atlassian.net/browse/AWA-175)). | Elegir el build candidato y registrar SHA, versión y número de build. |
+| Build Android firmado | **Bloqueado.** `android/app/build.gradle` no tiene `signingConfig` de release, `versionCode` sigue en 1 y no hay workflow hacia Google Play. | Definir el keystore de subida, Play App Signing y un pipeline, en [AWA-189](https://fyatech.atlassian.net/browse/AWA-189). |
+| Capturas ES/EN | Storyboard listo (comentario del 1-dic en AWA-165). | Capturar desde el build candidato con una cuenta sintética. |
+| App Privacy y Data safety | Borrador de respuestas (abajo). | Confirmar en el build firmado y cargar en cada consola. |
+| Clasificación por edad y categoría | Pendiente del cuestionario de cada consola. | Responder con el inventario de abajo. |
+| Aceptación de Apple y Google | No enviado. | Registrar el ID de ficha, el build aceptado y cualquier rechazo. |
 
 ## Campos para revisión editorial
 
@@ -12,27 +28,62 @@
 | Palabras clave de App Store | bienestar,hábitos,rutina,objetivo,ejercicio,alimentación | wellness,habits,routine,goal,movement,meals |
 | Descripción | Elige un objetivo y sigue una rutina con sugerencias de ejercicio y alimentación. Registra tus actividades y consulta tu progreso día a día. Agentic Wellness IA ofrece orientación general de bienestar. Consulta a un profesional si tienes dudas sobre qué rutina es adecuada para ti. | Choose a goal and follow a routine with movement and meal suggestions. Log your activities and see your progress day by day. Agentic Wellness IA offers general wellness guidance. Consult a professional if you have questions about which routine is right for you. |
 
-Categoría candidata para ambas tiendas: **Salud y forma física**. El rating lo determina el cuestionario de cada tienda para el build real. Mantener separada la elegibilidad del producto para personas adultas de la clasificación resultante. No introducir producto, precio, trial o renovación hasta validar el modelo comercial y checkout reales. [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play Content ratings](https://support.google.com/googleplay/android-developer/answer/9898843?hl=en)
+Categoría candidata para ambas tiendas: **Salud y forma física**. El rating lo determina el cuestionario de cada tienda para el build real. Mantener separada la elegibilidad del producto para personas adultas de la clasificación resultante. No introducir producto, precio, trial o renovación en la ficha: la membresía se compra en la web ([AWA-109](https://fyatech.atlassian.net/browse/AWA-109)) y el cobro real sigue abierto en [AWA-62](https://fyatech.atlassian.net/browse/AWA-62). [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play Content ratings](https://support.google.com/googleplay/android-developer/answer/9898843?hl=en)
 
 **Capturas que se deben producir en ES y EN.** Usar una cuenta sintética y el mismo build que se envía. Preparar Inicio (progreso y rutina), Objetivo (elección de meta), Ejercicio (rutina orientativa) y Alimentación (sugerencias y registro). No publicar nombres, métricas, contactos, notificaciones ni imágenes reales. No utilizar capturas de menús deshabilitados, pantallas simuladas ni elementos de la app legada. Guardar por plataforma el identificador de build, idioma, dispositivo y captura aprobada.
 
-## Inventario para las declaraciones de privacidad
+## Qué incluye el build 1.0
 
-Este inventario identifica qué inspeccionar, no qué marcar en las consolas. Para cada fila registrar en el build firmado si se transfiere fuera del dispositivo, propósito, obligatoriedad/opcionalidad, asociación a identidad, terceros y su papel, retención, y evidencia del recorrido. Revisar los SDK y los flags efectivamente incluidos, no solo los manifiestos. [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) · [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
+Las declaraciones dependen de los flags con que se compila cada build, no solo del código. Fuentes: [`.env.production`](../../.env.production) y el paso «Build web de producción» de [`ios-testflight.yml`](../../.github/workflows/ios-testflight.yml).
 
-| Datos / función | Fuente técnica | Evidencia que falta para declarar |
+| Función | En el build de tienda | Flag |
 | --- | --- | --- |
-| Cuenta, correo, idioma, identificador y contacto de emergencia | [Onboarding](../../src/pages/OnboardingPage.tsx) y [recibos versionados](../LEGAL_CONSENTS_CLIENT.md). | Campos realmente obligatorios y ruta de guardado/reaceptación según idioma. Para contactos, distinguir alta local, almacenamiento en backend y destinatario de SOS. |
-| Meta, actividad, peso, mediciones manuales y conectadas | [Objetivo](../../src/features/wellness/goal/WellnessGoalPage.tsx), [mediciones](../../src/features/wellness/vitals/WellnessVitals.tsx), [plugin iOS](../../ios/App/App/WellnessHealthPlugin.swift) y [manifiesto Android](../../android/app/src/main/AndroidManifest.xml). | Probar denegación, autorización, lectura y sincronización en ambos builds. Los permisos Android declarados no prueban compatibilidad activa ni transferencia. |
-| Ubicación y canal SOS | [Prueba de contexto del permiso de ubicación](../../e2e/sos-location-disclosure.mjs). | Precisar cuándo se usa ubicación, si sale del dispositivo y a quién se entrega. Probar en un canal de QA sin notificaciones a terceros reales. |
-| Cámara, fotos, micrófono, texto y audio de IA | [Autorización por alcance](../LEGAL_CONSENTS_CLIENT.md) e [Info.plist de iOS](../../ios/App/App/Info.plist). | Para funciones habilitadas, validar destinos, propósito, configuración del proveedor y datos retenidos. Probar que negar permisos no inicia el envío. |
-| Eventos de uso, fallos e identificadores | [KAN-177](https://diomedescerda.atlassian.net/browse/KAN-177), [manifest de privacidad iOS](../../ios/App/App/PrivacyInfo.xcprivacy). | Conciliar tráfico, SDK y consentimientos del binario. El manifest de iOS documenta una API y no acredita un inventario de datos. |
-| Pagos y suscripción | [KAN-116](https://diomedescerda.atlassian.net/browse/KAN-116) y [KAN-58](https://diomedescerda.atlassian.net/browse/KAN-58). | Validar flujos de cobro reales antes de declarar datos financieros, atribuir al producto un plan o publicar condiciones comerciales. |
-| Solicitudes de datos y borrado de cuenta | [Flujo de privacidad](../../src/features/wellness/privacy/ServerPrivacyRequests.tsx) y [QA](../../e2e/privacy-requests.mjs). | Confirmar enlace externo público que corresponda al producto y demostrar el trámite completo en un entorno autorizado. |
+| Apple Health / Health Connect (lectura) | Activa | `VITE_HEALTH_ENABLED=true` |
+| Sensores BLE directos | Oculta. El plugin y los permisos de Bluetooth siguen en el binario. | `VITE_WEARABLE_ENABLED=false` |
+| Chat de nutrición | Activa en iOS | `VITE_CHAT_NUTRITION_ENABLED=true` en el workflow |
+| Citas y teleconsulta (Twilio) | Oculta | `VITE_APPOINTMENTS_ENABLED` sin definir |
+| Equipo de profesionales | Oculta | `VITE_TEAM_PROFESSIONALS_ENABLED` sin definir |
+| Analítica del piloto ([AWA-170](https://fyatech.atlassian.net/browse/AWA-170)) | Apagada. Solo un build manual de piloto muestra el opt-in con consentimiento v2.1. | `VITE_PILOT_ANALYTICS` |
+| Recuperación por identificación | Apagada | `VITE_LEGACY_ID_RECOVERY` sin definir |
+| Comunidad, Medicamentos, Vita (texto y voz), SOS, push, vinculación con WhatsApp | Sin flag en la app | — |
+
+Antes de declarar, comprobar en el backend de producción qué módulos están habilitados por feature flag ([AWA-111](https://fyatech.atlassian.net/browse/AWA-111)). Una función sin flag en la app puede estar apagada en el servidor.
+
+## Borrador de App Privacy y Data safety
+
+Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastreo, y la app no incluye SDK de anuncios ni de analítica de terceros. Todos los datos viajan cifrados (HTTPS al gateway `erp.agenticwellness.ai`). Todos se asocian a la cuenta del usuario. [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) · [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
+
+| Dato (categoría de tienda) | Origen en el código | Destino | Propósito | ¿Opcional? |
+| --- | --- | --- | --- | --- |
+| Nombre, correo (información de contacto) | Alta y Perfil | Backend | Funcionalidad de la app, gestión de cuenta | Obligatorio |
+| Teléfono y nombre de contactos de emergencia (información de contacto de terceros) | Onboarding y SOS | Backend | Funcionalidad (aviso SOS) | Confirmar si es obligatorio en el alta |
+| Teléfono de WhatsApp | Vinculación por código ([AWA-110](https://fyatech.atlassian.net/browse/AWA-110)): la app abre `wa.me` y el bot del backend recibe el número | Backend y Meta (WhatsApp) | Funcionalidad (recordatorios y consulta) | Opcional |
+| Salud: peso, mediciones, signos vitales, sueño, pasos, frecuencia cardiaca | Registro manual, Apple Health y Health Connect (`health.READ_*`) | Backend | Funcionalidad, personalización del plan | Opcional (permiso del sistema) |
+| Forma física: ejercicio, actividad, calorías | Rutina y Health Connect | Backend | Funcionalidad, personalización | Opcional |
+| Fotos de comidas | `@capacitor/camera` → `/api/v1/foodai/analyze` | Backend → servicio Food AI. Con el proveedor `llm`, la imagen va a Anthropic u OpenAI. | Funcionalidad (análisis de comidas) | Opcional |
+| Foto de la etiqueta de un medicamento | `medication-label.ts`: un plugin nativo lee el texto en el dispositivo | No sale del dispositivo; solo se buscan en el catálogo los términos leídos | Funcionalidad | Opcional. Confirmar en el build que la imagen no se sube. |
+| Audio (voz de Vita) | `@elevenlabs/react` con sesión firmada desde `/api/v1/chat/voice/session` | ElevenLabs directamente desde el dispositivo | Funcionalidad (asistente de voz) | Opcional (permiso de micrófono) |
+| Texto de chat con Vita | Chat | Backend → proveedor de IA ([AWA-158](https://fyatech.atlassian.net/browse/AWA-158)) | Funcionalidad | Opcional |
+| Ubicación precisa | `navigator.geolocation` solo al activar SOS (`/api/v1/sos/alerts`) | Backend → SMS a los contactos de emergencia (Twilio) | Funcionalidad (emergencia) | Opcional |
+| Otro contenido del usuario: respuestas de baterías, check-in emocional, medicamentos | Formularios | Backend | Funcionalidad, personalización | Opcional |
+| Identificador del dispositivo (token push) | Firebase Messaging en iOS (si el build incluye `GoogleService-Info.plist`), `/api/v1/notifications/devices` | Backend y Google (FCM) | Funcionalidad (notificaciones) | Opcional |
+| Interacción con el producto (eventos `registro_*`, `paso_completado`…) | `pilot-analytics.ts` | Backend | Analítica | Solo en el build de piloto con opt-in. **No declarar en el build de tienda si sigue apagada.** |
+| Compras | No se procesan en la app | — | — | No aplica mientras el pago siga siendo solo web |
+
+**Terceros que se deben declarar como encargados del tratamiento:** Google (Firebase Cloud Messaging), ElevenLabs (voz), Twilio (SMS de SOS) y el proveedor de IA de Vita y Food AI (Anthropic u OpenAI, según la configuración de producción, que no consta en el repo de infraestructura). Meta recibe datos cuando el usuario vincula WhatsApp. Si el usuario reproduce un video de ejercicio, se cargan YouTube (`youtube-nocookie.com`) o Vimeo.
+
+**Huecos que hay que cerrar antes de cargar las consolas:**
+
+1. Confirmar el proveedor y la retención en producción de Food AI, Vita y ElevenLabs. Probar que negar el micrófono o la cámara no inicia ningún envío.
+2. Confirmar si el build de tienda incluye `GoogleService-Info.plist`. Sin ese archivo no se inicializa Firebase y no hay token FCM.
+3. `PrivacyInfo.xcprivacy` solo declara la API de marca de tiempo de archivo. Ampliarlo con los tipos de datos de esta tabla ([AWA-189](https://fyatech.atlassian.net/browse/AWA-189)) y revisar los manifiestos que traen Firebase y ElevenLabs.
+4. En Android: Health Connect exige declarar cada permiso `health.READ_*` en la consola, con una política de privacidad que los mencione. `ACCESS_FINE_LOCATION` y `RECORD_AUDIO` requieren el texto de uso en la ficha.
+5. El permiso de Bluetooth se mantiene por decisión de AWA-189, aunque la conexión directa esté oculta en 1.0. Su texto de uso debe describir sensores compatibles sin prometer la función.
 
 ## Orden de entrega
 
-1. Confirmar en las consolas los registros de app que recibirán ambos builds. Conservar los IDs del proyecto hasta que Release confirme el destino iOS independiente de [KAN-182](https://diomedescerda.atlassian.net/browse/KAN-182). El [pipeline existente](../IOS_CICD_TESTFLIGHT.md) sube a TestFlight, lo que no acredita aprobación de la ficha pública.
-2. Verificar las URL públicas y versionadas de política y términos en ES y EN. El enlace [configurado en la app](../../src/utils/legalLinks.ts) abrió un sitio con título **Copp Adresd — Política de Privacidad | Privacy Policy**. Tratarlo como evidencia de marca anterior, no como política aprobada de Agentic Wellness IA. Confirmar versiones y reaceptación con [KAN-180](https://diomedescerda.atlassian.net/browse/KAN-180) y [KAN-119](https://diomedescerda.atlassian.net/browse/KAN-119).
-3. Fijar SHA, versión, número de build, flags, entorno, destino y firma por plataforma. Comparar permisos del artefacto y capturas de la app con el inventario de datos. Completar las declaraciones, el cuestionario de clasificación y las notas de revisión usando esa evidencia.
-4. Registrar URL o ID de ficha, compilación aceptada, capturas aprobadas, respuestas de privacidad/edad y cualquier observación de Apple o Google. Si hay rechazo, documentar corrección y nueva decisión de la tienda antes de cerrar.
+1. Publicar la política y los términos de Agentic Wellness IA con URL propia y cambiar `PRIVACY_POLICY_URL`. Este paso bloquea ambas consolas.
+2. Fijar el build candidato por plataforma: SHA, versión, número de build, flags, backend y firma. Para iOS sirve el pipeline actual. Android necesita primero firma y pipeline.
+3. Cerrar los huecos de la sección anterior en ese build, en un dispositivo, con una cuenta sintética.
+4. Completar App Privacy, Data safety, la declaración de Health Connect, el cuestionario de clasificación y las notas para el revisor, con acceso de prueba.
+5. Subir las capturas y los textos aprobados. Enviar y registrar el ID de ficha, el build aceptado y cualquier rechazo. Si hay rechazo, documentar la corrección y la nueva decisión de la tienda antes de cerrar.
