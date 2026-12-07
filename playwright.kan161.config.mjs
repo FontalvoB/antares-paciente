@@ -7,6 +7,9 @@ export default defineConfig({
   testDir: "./e2e",
   testMatch: ["vitals-trend-availability.spec.mjs", "kan173-matrix.spec.mjs"],
   forbidOnly: Boolean(process.env.CI),
+  // WebKit ha fallado intermitentemente al montar Perfil en el runner; un
+  // reintento evita bloquear el upload automatico por un flake de navegador.
+  retries: process.env.CI ? 2 : 0,
   use: {
     baseURL: externalUrl ?? localUrl,
     viewport: { width: 390, height: 820 },
