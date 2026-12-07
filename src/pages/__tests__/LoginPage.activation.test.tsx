@@ -34,6 +34,7 @@ vi.mock("@ionic/react", () => ({
       onChange={event => onIonInput?.({ detail: { value: event.target.value } })} />,
   IonCheckbox: () => <input type="checkbox" />,
   IonSpinner: () => null, IonIcon: () => null, IonProgressBar: () => null,
+  IonNote: ({ children }: { children: ReactNode }) => <p>{children}</p>,
 }));
 
 const base = "https://auth.example.invalid/api/auth/paid-activation/demo/app";
@@ -192,12 +193,12 @@ describe("paid account activation with a purchase code", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("We couldn’t check your email. Check your connection and try again.");
   });
 
-  it("sends an already registered email back to password reset with the email kept", async () => {
+  it("sends an already registered email to its welcome link or password reset with the email kept", async () => {
     fetchMock.mockResolvedValue(reply({ code: "activation_already_registered" }, 409));
     openActivation("member@example.invalid");
     check();
 
-    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. Sign in or reset your password.");
+    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. To add a new purchase, open its welcome email and tap the button. If it’s already active, sign in.");
     fireEvent.click(screen.getByRole("button", { name: "Forgot your password?" }));
     expect(valueOf("Email")).toBe("member@example.invalid");
     expect(screen.getByRole("button", { name: "Send link" })).toBeTruthy();
@@ -261,7 +262,7 @@ describe("paid account activation with a purchase code", () => {
     fetchMock.mockResolvedValueOnce(reply({ code: "activation_already_registered" }, 409));
     create();
 
-    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. Sign in or reset your password.");
+    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. To add a new purchase, open its welcome email and tap the button. If it’s already active, sign in.");
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(valueOf("Email")).toBe("member@example.invalid");
   });

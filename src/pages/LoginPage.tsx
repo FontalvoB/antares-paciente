@@ -4,6 +4,7 @@ import {
   IonCheckbox,
   IonIcon,
   IonInput,
+  IonNote,
   IonSpinner,
 } from "@ionic/react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -222,6 +223,13 @@ export function LoginPage() {
                     {t("¿Olvidaste tu contraseña?")}
                   </IonButton>
                 </div>
+                {/* AWA-110: quien entraba con su número de identificación no
+                    tiene contraseña; el enlace por correo le permite crearla. */}
+                <IonNote className="auth-legacy-hint">
+                  {t(
+                    "¿Antes entrabas con tu cédula? Usa «¿Olvidaste tu contraseña?» con tu correo para crear una.",
+                  )}
+                </IonNote>
 
                 <AuthSubmitButton
                   type="submit"

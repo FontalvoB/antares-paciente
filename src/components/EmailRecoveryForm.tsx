@@ -56,6 +56,9 @@ export function EmailRecoveryForm({ initialEmail, onBack, onUseLegacyRecovery }:
     <>
       <header className="auth-head">
         <h1 className="auth-head-title">{t("Recupera tu contraseña")}</h1>
+        <p className="auth-head-sub">
+          {t("Te enviaremos un enlace para crear una contraseña nueva, aunque nunca hayas tenido una.")}
+        </p>
       </header>
       <form
         className="auth-form"
@@ -93,7 +96,7 @@ export function EmailRecoveryForm({ initialEmail, onBack, onUseLegacyRecovery }:
         </div>
         {result === "accepted" && (
           <p role="status" className="auth-head-sub">
-            {t("Si hay una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.")}
+            {t("Si hay una cuenta con ese correo, recibirás un enlace para crear tu contraseña.")}
           </p>
         )}
         {result === "error" && (

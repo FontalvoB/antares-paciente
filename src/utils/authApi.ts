@@ -14,12 +14,31 @@ export interface LoginResult {
  */
 export class HttpStatusError extends Error {
   readonly status: number;
+  /** Código estable del Auth cuando lo envía (p. ej. `account_locked`). */
+  readonly code?: string;
+  /** Espera indicada por el servidor (cuerpo o cabecera Retry-After), en segundos. */
+  readonly retryAfterSeconds?: number;
 
-  constructor(message: string, status: number) {
+  constructor(
+    message: string,
+    status: number,
+    detail: { code?: string; retryAfterSeconds?: number } = {},
+  ) {
     super(message);
     this.name = "HttpStatusError";
     this.status = status;
+    this.code = detail.code;
+    this.retryAfterSeconds = detail.retryAfterSeconds;
   }
+}
+
+/** Segundos de espera válidos (> 0) desde un número o texto numérico. */
+function positiveSeconds(value: unknown): number | undefined {
+  const seconds =
+    typeof value === "number" ? value
+    : typeof value === "string" && /^\d+$/.test(value.trim()) ? Number(value)
+    : NaN;
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : undefined;
 }
 
 /**
@@ -40,14 +59,21 @@ async function post(path: string, body?: unknown, signal?: AbortSignal): Promise
 
   if (!res.ok) {
     let message = "Error al conectarse con el servidor";
+    let code: string | undefined;
+    let retryAfterSeconds = positiveSeconds(res.headers?.get?.("Retry-After"));
     try {
       const data = await res.json();
       if (data && typeof data.message === "string") message = data.message;
       else if (data && typeof data.detail === "string") message = data.detail;
+      if (data && typeof data.code === "string") code = data.code;
+      retryAfterSeconds =
+        positiveSeconds(data?.retryAfterSeconds) ??
+        positiveSeconds(data?.retryAfter) ??
+        retryAfterSeconds;
     } catch {
       /* el cuerpo no es JSON */
     }
-    throw new HttpStatusError(message, res.status);
+    throw new HttpStatusError(message, res.status, { code, retryAfterSeconds });
   }
 
   return res;

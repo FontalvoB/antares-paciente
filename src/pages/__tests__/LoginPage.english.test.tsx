@@ -27,6 +27,7 @@ vi.mock("@ionic/react", () => ({
   IonInput: ({ id, value, onIonInput }: { id: string; value: string; onIonInput: (event: { detail: { value: string } }) => void }) => <input id={id} value={value} onChange={event => onIonInput({ detail: { value: event.target.value } })} />,
   IonCheckbox: () => <input type="checkbox" />,
   IonSpinner: () => null, IonIcon: () => null, IonProgressBar: () => null,
+  IonNote: ({ children }: { children: ReactNode }) => <p>{children}</p>,
 }));
 
 beforeEach(() => {

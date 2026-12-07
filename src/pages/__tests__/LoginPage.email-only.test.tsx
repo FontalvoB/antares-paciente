@@ -31,6 +31,7 @@ vi.mock("@ionic/react", () => ({
     <input id={id} value={value} onChange={event => onIonInput({ detail: { value: event.target.value } })} />,
   IonCheckbox: () => <input type="checkbox" />,
   IonSpinner: () => null, IonIcon: () => null, IonProgressBar: () => null,
+  IonNote: ({ children, className }: { children: ReactNode; className?: string }) => <p className={className}>{children}</p>,
 }));
 
 beforeEach(() => {
@@ -78,7 +79,7 @@ describe("email-only account access (AWA-110)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send link" }));
     expect(await screen.findByRole("status")).toHaveProperty(
       "textContent",
-      "If an account uses that email, you’ll receive a link to reset your password.",
+      "If an account uses that email, you’ll receive a link to create your password.",
     );
     expect(api.requestPasswordReset).toHaveBeenCalledWith("patient@example.invalid", "en");
     expectNoIdentityRecovery();
@@ -97,6 +98,14 @@ describe("email-only account access (AWA-110)", () => {
     openEmailRecovery();
     fireEvent.click(screen.getByRole("button", { name: "Send link" }));
     expect(await screen.findByText("We couldn’t request a reset link. Please try again.")).toBeTruthy();
+    expectNoIdentityRecovery();
+  });
+
+  it("tells patients who used their ID number how to create a password by email", () => {
+    renderLogin();
+    expect(screen.getByText("Used to sign in with your ID number? Tap “Forgot your password?” and enter your email to create one.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Forgot your password?" }));
+    expect(screen.getByText("We’ll email you a link to create a new password, even if you’ve never had one.")).toBeTruthy();
     expectNoIdentityRecovery();
   });
 

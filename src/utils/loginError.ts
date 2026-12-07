@@ -16,8 +16,35 @@ export const LOGIN_ERROR = {
   service:
     "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
   throttled: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  locked:
+    "Tu cuenta está bloqueada por varios intentos fallidos. Espera unos minutos o restablece tu contraseña.",
+  lockedFor:
+    "Tu cuenta está bloqueada por varios intentos fallidos. Inténtalo en {minutes} min o restablece tu contraseña.",
   fallback: "Error al iniciar sesión",
 } as const;
+
+/** Código estable del Auth para la cuenta bloqueada por intentos fallidos. */
+export const ACCOUNT_LOCKED_CODE = "account_locked";
+
+/**
+ * Bloqueo por intentos fallidos. Hoy el Auth solo lo indica con el texto del
+ * 401 («…bloqueada temporalmente… Podrás entrar en N minutos…» o «…se bloqueó
+ * temporalmente…»); la versión nueva envía `{ code: "account_locked" }`. Se
+ * aceptan ambos para que el login acierte antes y después de ese despliegue.
+ * Devuelve los minutos de espera si se conocen, `null` si no es un bloqueo.
+ */
+function lockout(error: HttpStatusError): { minutes?: number } | null {
+  if (error.status !== 401 && error.status !== 403 && error.status !== 423)
+    return null;
+  const legacy = /bloquead[ao] temporalmente|se bloque[óo] temporalmente/i.test(
+    error.message,
+  );
+  if (error.code !== ACCOUNT_LOCKED_CODE && !legacy) return null;
+  if (error.retryAfterSeconds)
+    return { minutes: Math.max(1, Math.ceil(error.retryAfterSeconds / 60)) };
+  const stated = /(\d+)\s*minuto/i.exec(error.message);
+  return stated ? { minutes: Math.max(1, Number(stated[1])) } : {};
+}
 
 /**
  * Fallo de transporte: sin conexión, DNS, CORS o timeout del fetch. El servidor
@@ -41,6 +68,11 @@ function isNetworkFailure(error: unknown): boolean {
  */
 export function loginErrorMessage(error: unknown, i18n: ErrorLanguage): string {
   if (error instanceof HttpStatusError) {
+    const locked = lockout(error);
+    if (locked)
+      return locked.minutes
+        ? i18n.t(LOGIN_ERROR.lockedFor, { minutes: String(locked.minutes) })
+        : i18n.t(LOGIN_ERROR.locked);
     if (error.status === 401 || error.status === 403)
       return localizedError(error, i18n, LOGIN_ERROR.credentials);
     if (error.status === 429) return i18n.t(LOGIN_ERROR.throttled);
