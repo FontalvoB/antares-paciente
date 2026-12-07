@@ -86,6 +86,10 @@ export function saveWellnessConsent(
  * en tests con `vi.stubEnv`.
  */
 export function isWellnessConsentGateEnabled(): boolean {
+  // E2E puede forzar el modo producción sobre el servidor de desarrollo.
+  const override = import.meta.env.VITE_WELLNESS_CONSENT_GATE;
+  if (override === "on") return true;
+  if (override === "off") return false;
   return import.meta.env.MODE !== "development";
 }
 

@@ -24,6 +24,8 @@ export default defineConfig({
     env: {
       VITE_WELLNESS_VITALS_API_ENABLED: "false",
       VITE_PAID_WELCOME_LINK_ORIGIN: localUrl,
+      // El servidor de E2E corre en desarrollo; forzamos el muro de producción.
+      VITE_WELLNESS_CONSENT_GATE: "on",
     },
   },
 });

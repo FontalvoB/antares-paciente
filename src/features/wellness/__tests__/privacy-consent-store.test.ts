@@ -61,6 +61,12 @@ describe("wellness privacy consent", () => {
     expect(isWellnessConsentGateEnabled()).toBe(true);
     expect(hasWellnessConsent("sensitive-data", "a")).toBe(false);
 
+    // El E2E fuerza el modo producción sobre el servidor de desarrollo.
+    vi.stubEnv("MODE", "development");
+    vi.stubEnv("VITE_WELLNESS_CONSENT_GATE", "on");
+    expect(isWellnessConsentGateEnabled()).toBe(true);
+    expect(hasWellnessConsent("sensitive-data", "a")).toBe(false);
+
     vi.unstubAllEnvs();
   });
 
