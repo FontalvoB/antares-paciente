@@ -10,7 +10,7 @@ import { registerForPush, unregisterPushDevice } from "../../../utils/pushNotifi
 import { resetWellnessGeneration } from "../generation/generation-store";
 import { wellnessOnboardingService } from "../services/wellness-onboarding-service";
 import {
-  deleteWellnessData, readWellnessConsent, requireWellnessConsent, saveWellnessConsent,
+  deleteWellnessData, isWellnessConsentGateEnabled, readWellnessConsent, requireWellnessConsent, saveWellnessConsent,
   WELLNESS_CONSENT_VERSIONS, wellnessPrivacyActor,
 } from "./privacy-consent-store";
 import type { WellnessConsentScope } from "./privacy-consent-store";
@@ -121,10 +121,13 @@ export function SensitiveDataGate({ actor, onBack, standalone = false, children 
   children: ReactNode;
 }) {
   const { t } = useI18n();
-  const [ready, setReady] = useState(() => Boolean(readWellnessConsent("sensitive-data", actor)));
+  const gateEnabled = isWellnessConsentGateEnabled();
+  const [ready, setReady] = useState(() => !gateEnabled || Boolean(readWellnessConsent("sensitive-data", actor)));
   const [, refresh] = useState(0);
   const hint = useId();
   const receipt = readWellnessConsent("sensitive-data", actor);
+  // En desarrollo no se bloquea: el consentimiento legal se exige en producción.
+  if (!gateEnabled) return children;
   if (ready && receipt) return children;
   const content = (
     <section className="wellness-privacy-card wellness-privacy-gate">

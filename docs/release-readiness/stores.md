@@ -1,6 +1,6 @@
 # KAN-172 · Fichas y privacidad de tiendas
 
-**Borrador.** Usar solo después de validar el build exacto de cada tienda y de recibir aprobación de los textos ES/EN. No se han enviado fichas o compilaciones para revisión pública desde este paquete. [KAN-172](https://diomedescerda.atlassian.net/browse/KAN-172) · [Matriz de claims KAN-175](marketing.md)
+**Borrador.** Usar solo después de validar el build exacto de cada tienda y de recibir aprobación de los textos ES/EN. No se han enviado fichas o compilaciones para revisión pública desde este paquete. [AWA-165](https://fyatech.atlassian.net/browse/AWA-165) · [Matriz de claims AWA-168](marketing.md)
 
 ## Campos para revisión editorial
 

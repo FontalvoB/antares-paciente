@@ -1,6 +1,16 @@
 # Revisión legal y profesional · entrega de evidencia
 
-## KAN-168 · Revisión legal de EE. UU.
+## Qué firma cada profesional y qué cierra
+
+| Profesional | Qué revisa y firma | Tickets que cierra con su firma | Además exige |
+| --- | --- | --- | --- |
+| Abogado de salud digital (EE. UU.) | Memorando de posicionamiento general-wellness, claims y precios (FTC), leyes estatales de datos de salud, textos ES/EN de campaña y tiendas, Términos/Privacidad y avisos de IA | [AWA-161](https://fyatech.atlassian.net/browse/AWA-161) (memorando), [AWA-168](https://fyatech.atlassian.net/browse/AWA-168) (textos de mercadeo) | Aplicar los cambios en textos y fichas, y verificar la versión publicada ([AWA-165](https://fyatech.atlassian.net/browse/AWA-165), [AWA-173](https://fyatech.atlassian.net/browse/AWA-173)) |
+| Abogado de salud digital (EE. UU.) | Plazos de retención por tipo de dato, base legal de conservación y alcance de exportación/borrado | [AWA-163](https://fyatech.atlassian.net/browse/AWA-163) (plazos) | Ejecutar una baja de punta a punta y archivar el expediente de evidencia |
+| Profesional licenciado en nutrición y ejercicio | Catálogo de ejercicios (dosis, progresiones, contraindicaciones), planes y macros de bajar/masa, PAR-Q/NQS y mensajes de derivación; criterios de tendencia por medición | [AWA-167](https://fyatech.atlassian.net/browse/AWA-167) (contenido), [AWA-154](https://fyatech.atlassian.net/browse/AWA-154) (criterios de tendencia) | Persistir aprobación versionada con licencia y vigencia, mostrar aviso en la app y cálculo server-side de tendencias |
+
+**Una firma no cierra el ticket por sí sola.** En AWA-167 y AWA-154 falta la parte técnica: el modelo actual solo guarda decisiones por persona, no una aprobación de contenido con licencia, versión y vigencia (ver «Brecha de implementación»). AWA-161, AWA-163 y AWA-168 sí se cierran con la firma más la aplicación verificada de los cambios.
+
+## KAN-168 → AWA-161 · Revisión legal de EE. UU.
 
 Entregar al abogado de salud digital los builds de lanzamiento, textos ES/EN de la app, permisos, marketing y tiendas, versiones públicas de Términos y Privacidad, pantallas de alta y compra, política de reembolsos/cancelación y un inventario de datos por proveedor. Incluir la [matriz de mercadeo](marketing.md) y el [inventario de tiendas](stores.md). Identificar para cada evidencia el build, idioma, URL o pantalla y fecha. [KAN-168](https://diomedescerda.atlassian.net/browse/KAN-168)
 
@@ -14,7 +24,7 @@ Entregar al abogado de salud digital los builds de lanzamiento, textos ES/EN de 
 
 Para el cierre, registrar enlace al memorando firmado, jurisdicciones y versión revisadas, cada corrección con su PR o publicación y una comprobación posterior en ambos idiomas. No tratar este inventario ni una aprobación técnica como el memorando o la autorización de lanzamiento.
 
-## KAN-174 · Revisión profesional del contenido
+## KAN-174 → AWA-167 · Revisión profesional del contenido
 
 **Definición ya aprobada, fuera de alcance.** La decisión del 24 de noviembre no aprueba bajar de peso, ganar masa ni el contenido restante por extensión. [KAN-174](https://diomedescerda.atlassian.net/browse/KAN-174) · [KAN-114](https://diomedescerda.atlassian.net/browse/KAN-114?focusedCommentId=10073)
 
