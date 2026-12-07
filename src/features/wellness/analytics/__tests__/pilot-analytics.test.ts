@@ -355,6 +355,78 @@ describe("pilot analytics catalog producers", () => {
     expect((await sentEvents(pilot)).map((event) => event.name)).toEqual(["nivel_subido", "protocolo_completado"]);
   });
 
+  it("isolates and drops only the event a 400 rejects, and keeps delivering the rest", async () => {
+    online = false;
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    for (let i = 0; i < 4; i++) pilot.recordPilotEvent({ name: "cofre_abierto" }, `cofre:${i}`);
+    const queued = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]) ?? "{}").events;
+    const bad = queued[2].eventId;
+    fetchMock.mockImplementation(async (_url, options) => {
+      const events = JSON.parse(String(options?.body)).events as { eventId: string }[];
+      return response(events.some((event) => event.eventId === bad) ? 400 : 204);
+    });
+    online = true;
+    start(pilot);
+    wake();
+    await advance(1000);
+    const batches = fetchMock.mock.calls.map((_, index) => request(index).body.events as { eventId: string }[]);
+    // 4 (400) → 2 (204) → 2 (400) → 1 inválido (400, se descarta) → 1 (204).
+    expect(batches.map((batch) => batch.length)).toEqual([4, 2, 2, 1, 1]);
+    const accepted = batches.filter((batch) => !batch.some((event) => event.eventId === bad)).flat();
+    expect(accepted.map((event) => event.eventId).sort())
+      .toEqual(queued.map((event: { eventId: string }) => event.eventId).filter((id: string) => id !== bad).sort());
+    expect(JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]) ?? "{}").events).toEqual([]);
+    pilot.recordPilotEvent({ name: "sos_activado" }, "sos:after");
+    await advance();
+    expect(request(fetchMock.mock.calls.length - 1).body.events.map((event: { name: string }) => event.name))
+      .toEqual(["sos_activado"]);
+  });
+
+  it("keeps the queue on an unexpected 403 and retries later instead of stopping for good", async () => {
+    fetchMock.mockImplementationOnce(async () => response(403));
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.recordPilotEvent({ name: "sos_activado" }, "sos:1");
+    start(pilot);
+    await advance();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    wake();
+    await advance(29 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await advance(2 * 60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(request(1).body).toEqual(request(0).body);
+  });
+
+  it("makes room for a non-repeating event by evicting high-volume ones when the queue is full", async () => {
+    online = false;
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    for (let i = 0; i < 100; i++) pilot.recordPilotEvent({ name: "ia_consulta", properties: { modulo: "wellness" } });
+    pilot.recordPilotEvent({ name: "ia_consulta", properties: { modulo: "vitals" } });
+    pilot.recordPilotEvent({ name: "sos_activado" }, "sos:1");
+    const events = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]) ?? "{}").events as { name: string }[];
+    expect(events).toHaveLength(100);
+    expect(events.at(-1)?.name).toBe("sos_activado");
+    expect(events.filter((event) => event.name === "ia_consulta")).toHaveLength(99);
+  });
+
+  it("honors a new acceptance from another tab after this tab withdrew", async () => {
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.setPilotAnalyticsConsent(OWNER, false);
+    expect(pilot.hasPilotAnalyticsConsent(OWNER)).toBe(false);
+    // Otra pestaña acepta de nuevo: nuevo consentId en el almacenamiento compartido.
+    localStorage.setItem(`antares.pilot-analytics.v1.${encodeURIComponent(OWNER)}`, JSON.stringify({
+      version: pilot.PILOT_ANALYTICS_CONSENT_VERSION, consentId: crypto.randomUUID(), acceptedAt: DATE,
+      submissions: [], events: [], keys: [], batchLimit: 50, failures: 0, retryAt: 0, needsRefresh: false,
+    }));
+    expect(pilot.hasPilotAnalyticsConsent(OWNER)).toBe(true);
+    pilot.recordPilotEvent({ name: "sos_activado" }, "sos:1");
+    expect((await sentEvents(pilot)).map((event) => event.name)).toEqual(["sos_activado"]);
+  });
+
   it("keeps the queue bounded and resumes capture after the server acknowledges", async () => {
     online = false;
     const pilot = await moduleForTest();

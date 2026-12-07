@@ -345,7 +345,9 @@ export async function streamChatMessage(
     throw new Error(`Error al enviar mensaje (${res.status})`);
   }
 
-  return readChatStream(res.body, threadId, callbacks, owner, signal);
+  const result = await readChatStream(res.body, threadId, callbacks, owner, signal);
+  recordPilotVitaQuery();
+  return result;
 }
 
 /** Consume el contrato SSE común del gateway y consolida la respuesta final. */
