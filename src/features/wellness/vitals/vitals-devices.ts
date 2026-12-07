@@ -6,7 +6,7 @@ import {
   hasWellnessConsent,
   readWellnessConsent,
 } from "../privacy/privacy-consent-store";
-import { captureVital, putVital, vitalCaptureId, vitalsApiEnabled } from "./vitals-api";
+import { captureVital, putVital, recordPilotVital, vitalCaptureId, vitalsApiEnabled } from "./vitals-api";
 import type { VitalCapture } from "./vitals-api";
 import { validVitalValue } from "./vitals-store";
 import type { VitalMetric, VitalValue } from "./vitals-store";
@@ -36,6 +36,9 @@ export async function syncDeviceVital(
   if (!canSyncDeviceVitals(owner)) return;
   if (source === "apple" && !readWellnessConsent("apple-health", owner)) return;
   await putVital(owner, captureVital(metric, value, source, observedAt, id, { device: device?.slice(0, 120) }), signal);
+  // Los totales y el último punto del día se actualizan en cada sincronización: se cuenta una medición
+  // por métrica, canal y día local, no cada actualización.
+  recordPilotVital(metric, source, `device:${source}:${metric}:${toLocalISODate(new Date(timestamp))}`, owner);
 }
 
 export function watchPointsForSync(snapshot: SampleSnapshot): HealthSample[] {

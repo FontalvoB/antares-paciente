@@ -18,6 +18,8 @@ import { HEALTH_ENABLED } from "../utils/features";
 import { readWellnessConsent, requireWellnessConsent } from "../features/wellness/privacy/privacy-consent-store";
 
 import { canSyncDeviceVitals, syncVitalTotals } from "../features/wellness/vitals/vitals-devices";
+import { recordPilotEvent } from "../features/wellness/analytics/pilot-analytics";
+import { toLocalISODate } from "../utils/dates";
 
 const RESUME_THROTTLE_MS = 2_000;
 const saveErrorCodes = ["save-failed", "save-unavailable", "save-rejected"] as const;
@@ -100,6 +102,7 @@ function useHealthSession(userId: string | null, active: boolean) {
     setSyncing(true);
     setError(null);
     let updated = false;
+    let reached = false;
     try {
       let status = await isHealthAvailable();
       if (!current()) return;
@@ -134,6 +137,8 @@ function useHealthSession(userId: string | null, active: boolean) {
       // La autorización nativa es asíncrona y no sustituye al consentimiento en la app.
       if (!hasConsent()) return;
       const from = recentHealthStart(now);
+      // AWA-170: desde aquí el intento cuenta como sincronización (lectura y guardado).
+      reached = true;
       const samples = await readHealthData(from, now, status);
       if (!current() || !hasConsent()) return;
       const days = summarizeHealthData(samples, from, now);
@@ -193,10 +198,18 @@ function useHealthSession(userId: string | null, active: boolean) {
       const remaining = new Set(saveErrors.current.values());
       const saveError = saveErrorCodes.find(code => remaining.has(code));
       if (saveError) throw new HealthError(saveError);
-      if (current()) setLastSync(now);
+      if (current()) {
+        setLastSync(now);
+        if (source === "apple-health")
+          recordPilotEvent({ name: "sync_apple_ok" }, `sync_apple_ok:${toLocalISODate(now)}`, userId);
+      }
     } catch (cause) {
       if (!current()) return;
       const code = cause instanceof HealthError ? cause.code : "read-failed";
+      // AWA-170: solo el resultado, una vez al día, y solo si la sincronización llegó a leer o guardar.
+      // «no-data» no cuenta: en iOS no distingue la ausencia de datos de un permiso de lectura denegado.
+      if (source === "apple-health" && reached && code !== "no-data")
+        recordPilotEvent({ name: "sync_apple_error" }, `sync_apple_error:${toLocalISODate(now)}`, userId);
       if (!saveErrorCodes.some(saveCode => saveCode === code) && code !== "settings-failed") {
         setSummary([]);
         if (code === "permission-denied") setPermission("denied");

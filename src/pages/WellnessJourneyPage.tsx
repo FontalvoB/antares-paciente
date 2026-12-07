@@ -10,6 +10,7 @@ import { Screen, Scroll } from "../components/Screen";
 import { PatientLayout } from "../components/PatientLayout";
 import { useApp } from "../context/AppContext";
 import { PaidJourneyMasthead } from "../features/wellness/components/PaidJourneyMasthead";
+import { PilotAnalyticsConsent } from "../features/wellness/privacy/PilotAnalyticsConsent";
 import { ObjectiveWizard } from "../features/wellness/components/objective";
 import type { WizardExtraSection } from "../features/wellness/components/objective/ObjectiveWizard";
 import { EMPTY_OBJECTIVE_DRAFT } from "../features/wellness/domain";
@@ -259,6 +260,8 @@ export function WellnessJourneyPage({
                 onGenerate={() => void updateGeneration("submit")}
                 extraSection={contactsSection}
               />
+              {/* AWA-170: opcional; no bloquea ni retrasa el envío del cuestionario. */}
+              <PilotAnalyticsConsent context="journey" />
               {actionError === "contacts" && (
                 <p className="wl-note wl-note-danger" role="alert">
                   {t(

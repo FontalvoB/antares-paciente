@@ -1,4 +1,5 @@
 import { ApiError, apiFetch } from "../../../utils/apiClient";
+import { notePilotPlanSubmission, recordPilotEvent } from "../analytics/pilot-analytics";
 import type { ObjectiveDraft } from "../domain";
 
 const base = "/api/v1/wellness/journey";
@@ -38,11 +39,15 @@ export async function latestJourneyGeneration(userId: string, signal: AbortSigna
   }
 }
 
-export function submitJourneyGoal(userId: string, submissionId: string, draft: ObjectiveDraft) {
-  return apiFetch<JourneyGeneration>(`${base}/submissions`, {
+export async function submitJourneyGoal(userId: string, submissionId: string, draft: ObjectiveDraft) {
+  notePilotPlanSubmission(userId, submissionId);
+  const generation = await apiFetch<JourneyGeneration>(`${base}/submissions`, {
     expectedUserId: userId,
     body: { submissionId, draft },
   });
+  // AWA-170: el objetivo cuenta cuando el servidor acepta el envío; los reintentos comparten el ID.
+  recordPilotEvent({ name: "objetivo_elegido" }, `objetivo:${submissionId.toLowerCase()}`, userId);
+  return generation;
 }
 
 export function retryJourneyGeneration(userId: string, generation: JourneyGeneration) {

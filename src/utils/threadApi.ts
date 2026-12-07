@@ -13,6 +13,7 @@ import type { ChatImageAttachment, ChatSuggestion } from "../types";
 import type { ChatResult } from "../services/chat/types";
 export type { ChatResult } from "../services/chat/types";
 import { assertLegalConsentOwner, legalConsentOwner, legalConsentResponseError, requireLegalConsent } from "./legalConsents";
+import { recordPilotVitaQuery } from "../features/wellness/analytics/pilot-analytics";
 
 /** Idioma de la app ('es' | 'en'), espejo de `Language` en i18n/I18nContext. */
 export type ChatLanguage = "es" | "en";
@@ -191,6 +192,7 @@ export async function sendChatMessage(
 
   const result = (await res.json()) as ChatResult;
   assertLegalConsentOwner(owner);
+  recordPilotVitaQuery();
   // El .NET devuelve camelCase; la normalización es defensiva para aceptar
   // también passthrough directo del AI Service (snake_case).
   return { ...result, suggestions: normalizeSuggestions(result.suggestions), actions: normalizeVitaActions(result.actions) };
@@ -343,7 +345,9 @@ export async function streamChatMessage(
     throw new Error(`Error al enviar mensaje (${res.status})`);
   }
 
-  return readChatStream(res.body, threadId, callbacks, owner, signal);
+  const result = await readChatStream(res.body, threadId, callbacks, owner, signal);
+  recordPilotVitaQuery();
+  return result;
 }
 
 /** Consume el contrato SSE común del gateway y consolida la respuesta final. */

@@ -39,6 +39,7 @@ import type {
   FeedbackResult,
   ThreadState,
 } from "./types";
+import { recordPilotVitaQuery } from "../../features/wellness/analytics/pilot-analytics";
 
 const CHAT_PATH = "/api/v1/chat";
 const CHAT_FEEDBACK_PATH = "/api/v1/chat/feedback";
@@ -117,17 +118,18 @@ export async function sendChatMessage(
   await requireLegalConsent("chat", language, signal);
   try {
     const webFetch = (globalThis as typeof globalThis & { CapacitorWebFetch?: typeof fetch }).CapacitorWebFetch;
-    if (options?.onToken && !attachmentIds?.length && (!Capacitor.isNativePlatform() || webFetch)) {
-      return await streamVitaTurn(webFetch ?? fetch, body, omitThread ? "" : threadId, expectedUserId, options.onToken, signal);
-    }
-    // El endpoint JSON admite attachmentIds y funciona con el HTTP nativo sin SSE.
-    const result = await apiFetch<ChatResult>(CHAT_PATH, {
-      method: "POST",
-      ...(options?.onToken || attachmentIds?.length ? { expectedUserId } : {}),
-      ...(attachmentIds?.length || options?.onToken ? { timeoutMs: 65_000 } : {}),
-      ...(signal ? { signal } : {}),
-      body,
-    });
+    const result = options?.onToken && !attachmentIds?.length && (!Capacitor.isNativePlatform() || webFetch)
+      ? await streamVitaTurn(webFetch ?? fetch, body, omitThread ? "" : threadId, expectedUserId, options.onToken, signal)
+      // El endpoint JSON admite attachmentIds y funciona con el HTTP nativo sin SSE.
+      : await apiFetch<ChatResult>(CHAT_PATH, {
+        method: "POST",
+        ...(options?.onToken || attachmentIds?.length ? { expectedUserId } : {}),
+        ...(attachmentIds?.length || options?.onToken ? { timeoutMs: 65_000 } : {}),
+        ...(signal ? { signal } : {}),
+        body,
+      });
+    // AWA-170: cuenta la consulta respondida, solo con el módulo de origen.
+    recordPilotVitaQuery(options?.moduleContext?.module);
     return result;
   } catch (error) {
     throw toFriendlyChatError(error);

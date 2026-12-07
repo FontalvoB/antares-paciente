@@ -19,6 +19,7 @@ import type { DailyCheckin } from "./close-day";
 import "../protocol/wellness-protocol.css";
 import "./wellness-close-day.css";
 import { VitaEntry } from "../vita";
+import { recordPilotEvent } from "../analytics/pilot-analytics";
 
 const FIELDS = [
   { name: "adherence", label: "Adherencia (%)", min: 0, max: 100, step: "any", optional: false },
@@ -109,6 +110,12 @@ export function WellnessCloseDay() {
         adherence, sleepHours, energy, pain, symptoms, weightKg, waistCm,
         exercised: exercise === "yes",
       }, new Date(), remote?.today, personId);
+      // AWA-170: el cierre del día y sus medidas opcionales, una vez por fecha local.
+      recordPilotEvent({ name: "protocolo_completado" }, `protocolo:${date}`);
+      if (weightKg !== null) recordPilotEvent(
+        { name: "medicion_registrada", properties: { tipo: "weight", origen: "manual" } }, `medicion:cierre:${date}:weight`);
+      if (waistCm !== null) recordPilotEvent(
+        { name: "medicion_registrada", properties: { tipo: "waist", origen: "manual" } }, `medicion:cierre:${date}:waist`);
       setJustSaved(saveIdentity);
       setRecords({ scope, values: loadCheckins(scope) });
       if (account) void syncMotorCheckins(account);

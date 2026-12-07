@@ -8,6 +8,7 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
 import { registerForPush, unregisterPushDevice } from "../../../utils/pushNotifications";
 import { resetWellnessGeneration } from "../generation/generation-store";
+import { clearPilotAnalyticsData, PILOT_ANALYTICS_AVAILABLE } from "../analytics/pilot-analytics";
 import { wellnessOnboardingService } from "../services/wellness-onboarding-service";
 import {
   deleteWellnessData, isWellnessConsentGateEnabled, readWellnessConsent, requireWellnessConsent, saveWellnessConsent,
@@ -17,6 +18,9 @@ import type { WellnessConsentScope } from "./privacy-consent-store";
 import { downloadWellnessExport } from "./wellness-export";
 import { AccountLegalSummary } from "./AccountLegalGate";
 import { ServerPrivacyRequests } from "./ServerPrivacyRequests";
+import { PilotAnalyticsConsent } from "./PilotAnalyticsConsent";
+import { getAccessToken } from "../../../utils/authApi";
+import { sessionUserId } from "../../../utils/sessionIdentity";
 import "./wellness-privacy.css";
 import { VitaEntry } from "../vita";
 
@@ -204,6 +208,8 @@ export function WellnessPrivacy() {
       deleteWellnessData(actor);
       wellnessOnboardingService.clearDraft();
       resetWellnessGeneration();
+      // AWA-170: desactiva la medición del piloto y descarta los avisos pendientes de envío.
+      clearPilotAnalyticsData(sessionUserId(getAccessToken()));
       if (native) void unregisterPushDevice();
       setStatus(t("Se borraron los datos de bienestar de este dispositivo. Tu sesión sigue abierta."));
     } catch {
@@ -246,6 +252,8 @@ export function WellnessPrivacy() {
             ))}
           </section>
 
+          <PilotAnalyticsConsent context="privacy" />
+
           <section className="wellness-privacy-card">
             <h2>{t("Tus datos en este dispositivo")}</h2>
             <p>{t("Puedes descargar los registros locales en JSON o borrarlos de este dispositivo. Para datos ya enviados al ERP o a tu profesional, solicita la copia o el borrado a Agentic Wellness IA.")}</p>
@@ -268,7 +276,11 @@ export function WellnessPrivacy() {
         className="wellness-privacy-alert"
         isOpen={confirm}
         header={t("¿Borrar los datos de bienestar?")}
-        message={t("Se borrarán los datos de bienestar de este dispositivo. El registro local conservará tus decisiones de consentimiento y la fecha del borrado. Tu sesión seguirá abierta.")}
+        message={[
+          t("Se borrarán los datos de bienestar de este dispositivo. El registro local conservará tus decisiones de consentimiento y la fecha del borrado. Tu sesión seguirá abierta."),
+          // AWA-170: los avisos ya enviados no se borran desde aquí.
+          ...(PILOT_ANALYTICS_AVAILABLE ? [t("También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron.")] : []),
+        ].join(" ")}
         backdropDismiss={false}
         onDidPresent={(event) => {
           const alert = event.target;

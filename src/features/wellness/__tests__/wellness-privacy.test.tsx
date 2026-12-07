@@ -6,7 +6,7 @@ import en from "../../../i18n/en.json";
 import { SensitiveDataGate, WellnessPrivacy } from "../privacy/WellnessPrivacy";
 import { exportWellnessPrivacyAudit, readWellnessConsent } from "../privacy/privacy-consent-store";
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn(), download: vi.fn(), lang: "es" }));
+const mocks = vi.hoisted(() => ({ navigate: vi.fn(), download: vi.fn(), lang: "es", pilot: false, clearPilot: vi.fn(), token: null as string | null }));
 // KAN-167: el orbe de Vita tiene sus propias pruebas (vita-entry.test.tsx).
 vi.mock("../vita", () => ({ VitaEntry: () => null }));
 vi.mock("../../../context/AppContext", () => ({
@@ -25,6 +25,18 @@ vi.mock("../../../components/Screen", () => ({
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../privacy/wellness-export", () => ({ downloadWellnessExport: mocks.download }));
+// AWA-170: la lógica del piloto tiene su propio módulo; aquí solo se comprueba la integración.
+vi.mock("../analytics/pilot-analytics", () => ({
+  get PILOT_ANALYTICS_AVAILABLE() { return mocks.pilot; },
+  PILOT_ANALYTICS_CONSENT_VERSION: "pilot-1",
+  hasPilotAnalyticsConsent: () => false,
+  setPilotAnalyticsConsent: () => true,
+  clearPilotAnalyticsData: mocks.clearPilot,
+}));
+vi.mock("../../../utils/authApi", async (original) => ({
+  ...await original<typeof import("../../../utils/authApi")>(),
+  getAccessToken: () => mocks.token,
+}));
 vi.mock("@ionic/react", () => ({
   IonButton: ({ children, onClick, disabled }: ComponentProps<"button">) =>
     <button type="button" {...{ onClick, disabled }}>{children}</button>,
@@ -53,6 +65,8 @@ vi.mock("@ionic/react", () => ({
 beforeEach(() => {
   localStorage.clear();
   mocks.lang = "es";
+  mocks.pilot = false;
+  mocks.token = null;
   vi.clearAllMocks();
 });
 afterEach(() => {
@@ -134,4 +148,20 @@ it("conserva los datos al cancelar y borra solo al confirmar", () => {
   expect(localStorage.getItem("session")).toBe("active");
   expect(exportWellnessPrivacyAudit("patient").at(-1)?.action).toBe("deleted");
   expect(screen.getByRole("status").textContent).toContain("Tu sesión sigue abierta.");
+});
+
+it("muestra la medición del piloto y la desactiva al borrar los datos locales", () => {
+  mocks.pilot = true;
+  render(<WellnessPrivacy />);
+  // Sin sesión no hay cuenta a la que asociar la preferencia.
+  expect(screen.queryByRole("heading", { name: "Medición del piloto (opcional)" })).toBeNull();
+  cleanup();
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 503 }));
+  mocks.token = "e30.eyJzdWIiOiJqd3Qtb3duZXIifQ.sig";
+  render(<WellnessPrivacy />);
+  expect(screen.getByRole("heading", { name: "Medición del piloto (opcional)" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Borrar mis datos" }));
+  expect(within(screen.getByRole("alertdialog")).getByText(/descartarán los avisos que aún no se enviaron/)).toBeTruthy();
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Borrar datos" }));
+  expect(mocks.clearPilot).toHaveBeenCalledWith("jwt-owner");
 });

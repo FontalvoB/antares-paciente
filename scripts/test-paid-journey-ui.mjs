@@ -10,6 +10,8 @@ const userId = "11111111-1111-4111-8111-111111111111";
 const submissionId = "22222222-2222-4222-8222-222222222222";
 const generationId = "33333333-3333-4333-8333-333333333333";
 const journey = "/api/v1/wellness/journey";
+const pilot = process.argv.includes("--pilot-analytics");
+const analytics = "/api/v1/analytics/pilot/events/batch";
 const screenshots = process.env.COP_E2E_JOURNEY_SCREENSHOTS;
 const pending = {
   submissionId, generationId, status: "pending", attempts: 1,
@@ -44,6 +46,10 @@ async function runJourney(browser, url, width) {
     const retries = [];
     const contactWrites = [];
     const order = [];
+    let realMotorPlan = !pilot;
+    const sentBatches = [];
+    const receivedEvents = new Set();
+    let lostPlanResponse = false;
     // AWA-110: el alta deja el perfil sin contacto de emergencia.
     let profile = { patientId: userId, ...patient, emergencyName: "", emergencyPhone: "" };
     await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
@@ -51,6 +57,17 @@ async function runJourney(browser, url, width) {
       const request = route.request();
       const path = new URL(request.url()).pathname;
       const reply = (json, status = 200) => route.fulfill({ json, status });
+      if (pilot && path === analytics) {
+        const body = request.postDataJSON();
+        sentBatches.push(body);
+        for (const event of body.events) receivedEvents.add(`${event.eventId}:${event.occurredAt}`);
+        // El primer lote con el plan queda guardado en el fixture, pero el cliente no recibe el 204.
+        const lost = body.events.some((event) => event.name === "plan_generado") && !lostPlanResponse;
+        lostPlanResponse ||= lost;
+        return lost
+          ? route.fulfill({ status: 503, headers: { "Retry-After": "5" } })
+          : route.fulfill({ status: 204 });
+      }
       if (path === "/api/auth/refresh") return reply({ accessToken: token, tokenType: "Bearer", expiresIn: 3_600 });
       if (path === "/api/auth/me") return reply({ id: userId, ...patient, roles: [], permissions: [] });
       if (path === "/api/v1/me/patient-profile") {
@@ -68,7 +85,7 @@ async function runJourney(browser, url, width) {
       if (path === `${journey}/submissions` && request.method() === "POST") {
         submissions.push(request.postDataJSON());
         order.push("submission");
-        generation = pending;
+        generation = pilot ? { ...pending, submissionId: submissions.at(-1).submissionId } : pending;
         return reply(generation, 202);
       }
       if (path === `${journey}/generation/${generationId}/retry` && request.method() === "POST") {
@@ -79,7 +96,7 @@ async function runJourney(browser, url, width) {
       if (path === "/api/v1/people/me/plan") {
         const name = { es: "Movilidad", en: "Mobility" };
         return reply({
-          real: true, today: 1, todayLocalDate: "2026-11-24",
+          real: realMotorPlan, today: 1, todayLocalDate: "2026-11-24",
           status: { state: "active" }, logStatus: "open", streak: 0,
           exercise: {
             type: "mobility", name, week: 1, level: 1, minutes: 5, deload: false,
@@ -192,7 +209,48 @@ async function runJourney(browser, url, width) {
     await step(3, "Revisa tus elecciones");
     assert.equal(contactWrites.length, 0);
 
+    if (pilot) {
+      const optIn = page.getByRole("checkbox", { name: "Acepto compartir avisos de uso de la app para medir el piloto." });
+      await expect(optIn).not.toBeChecked();
+      await optIn.click();
+      await expect(optIn).toBeChecked();
+    }
     await button("Generar mi plan").click();
+    if (pilot) {
+      await expect(page.getByText("Estamos preparando tu plan")).toBeVisible();
+      generation = { ...ready, submissionId: submissions[0].submissionId };
+      await heading("Tu plan y tu bandeja están listos");
+      // El objetivo aceptado por el servidor se mide aunque el plan aún no sea canónico.
+      await expect.poll(() => sentBatches.length).toBe(1);
+      assert.deepEqual(sentBatches[0].events.map((event) => event.name), ["objetivo_elegido"]);
+      const planBatches = () => sentBatches.filter((batch) => batch.events.some((event) => event.name === "plan_generado"));
+      assert.equal(planBatches().length, 0, "un trabajo listo sin plan canónico no se mide");
+      realMotorPlan = true;
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect.poll(() => planBatches().length).toBe(1);
+      await context.setOffline(true);
+      const queued = () => page.evaluate(() => {
+        const key = Object.keys(localStorage).find((key) => key.startsWith("antares.pilot-analytics.v1."));
+        const state = JSON.parse(localStorage.getItem(key) ?? "{}");
+        return { count: state.events?.length, retryAt: state.retryAt };
+      });
+      await expect.poll(async () => (await queued()).retryAt).toBeGreaterThan(0);
+      assert.equal((await queued()).count, 1);
+      await context.setOffline(false);
+      await page.reload();
+      await expect.poll(() => planBatches().length).toBe(2);
+      await expect.poll(async () => (await queued()).count).toBe(0);
+      assert.deepEqual(planBatches()[1], planBatches()[0]);
+      assert.equal(sentBatches.length, 3);
+      for (const batch of sentBatches) assert.deepEqual(Object.keys(batch), ["events"]);
+      // Dos hechos lógicos, cada uno con una sola identidad aunque el plan se reenviara.
+      assert.equal(receivedEvents.size, 2);
+      for (const event of sentBatches.flatMap((batch) => batch.events)) {
+        assert.deepEqual(Object.keys(event).sort(), ["eventId", "name", "occurredAt"]);
+        assert.notEqual(event.eventId, submissions[0].submissionId);
+      }
+      return;
+    }
     const goTo = async (name) => {
       await button("Más opciones").click();
       await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name, exact: true }).click();
@@ -253,6 +311,7 @@ async function runJourney(browser, url, width) {
 
 // El servidor sirve la app real. Todas las peticiones a la API están simuladas.
 Object.assign(process.env, { VITE_WELLNESS_JOURNEY_DEMO: "true", VITE_GATEWAY_BASE_URL: "http://127.0.0.1:1" });
+if (pilot) process.env.VITE_PILOT_ANALYTICS = "true";
 if (screenshots) await mkdir(screenshots, { recursive: true });
 const cacheDir = await mkdtemp(join(tmpdir(), "antares-journey-e2e-"));
 let server;
@@ -265,7 +324,9 @@ try {
     try {
       for (const width of [320, 390]) {
         await runJourney(browser, url, width);
-        console.log(`${type.name()} ${width}px: cuestionario, recarga, reintento e idiomas verificados`);
+        console.log(`${type.name()} ${width}px: ${pilot
+          ? "opt-in, plan canónico, cola offline, recarga y deduplicación verificados"
+          : "cuestionario, recarga, reintento e idiomas verificados"}`);
       }
     } finally {
       await browser.close();

@@ -9,6 +9,15 @@
   --privacy-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* AWA-170: el opt-in del piloto también aparece en el cuestionario pagado,
+   fuera de esta pantalla; necesita los mismos tokens. */
+.pilot-analytics-consent {
+  --privacy-ink: var(--wellness-navy);
+  --privacy-muted: var(--wellness-muted);
+  --privacy-accent: var(--wm-violet, var(--wellness-primary));
+  --privacy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .screen-scroll.wellness-privacy-scroll {
   background: var(--wellness-bg-start);
   padding: 16px max(var(--privacy-gutter), env(safe-area-inset-right))
@@ -182,6 +191,83 @@
   background: var(--wellness-success-bg);
 }
 
+/* AWA-170: aviso del piloto en bloques cortos para leerlo a 320px. */
+.pilot-analytics-consent.wellness-privacy-card {
+  gap: 14px;
+}
+
+.pilot-analytics-notice {
+  display: grid;
+  gap: 10px;
+}
+
+.wellness-privacy-card.pilot-analytics-consent p:not(.wellness-privacy-meta) {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.pilot-analytics-group {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--wm-tile, #f2f5fa);
+  border-radius: 14px;
+}
+
+.wellness-privacy-card .pilot-analytics-group :is(h3, h4) {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--privacy-ink);
+}
+
+.pilot-analytics-group ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding-inline-start: 1.1em;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--privacy-ink);
+}
+
+.pilot-analytics-group li::marker {
+  color: var(--privacy-accent);
+}
+
+.wellness-privacy-card.pilot-analytics-consent .pilot-analytics-group p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pilot-analytics-group[data-tone="never"] {
+  background: var(--wellness-success-bg);
+}
+
+.wellness-privacy-card .pilot-analytics-group[data-tone="never"] p {
+  color: var(--privacy-ink);
+}
+
+.wellness-privacy-card.pilot-analytics-consent p.pilot-analytics-withdraw {
+  margin-block-start: -4px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* El SOS rápido flota abajo a la derecha (58px, a 104px del borde inferior).
+   En el cuestionario el opt-in es lo último: la holgura deja que la casilla
+   suba por encima del botón y el foco por teclado no la deja debajo. */
+body:has(.sos-quick-access) .journey-scroll:has(.pilot-analytics-consent) {
+  padding-block-end: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+
+body:has(.sos-quick-access) .pilot-analytics-consent .wellness-privacy-consent {
+  scroll-margin-block-end: 112px;
+}
+
 /* Acciones del muro. */
 .wellness-privacy-actions {
   display: grid;
@@ -258,6 +344,10 @@
 
   .wellness-privacy-consent ion-checkbox {
     padding: 12px;
+  }
+
+  .pilot-analytics-group {
+    padding: 10px 12px;
   }
 }
 

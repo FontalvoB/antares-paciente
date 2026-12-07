@@ -11,8 +11,9 @@ import { clipboardOutline } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
+import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
 import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
-import { MOTOR_PLAN_STATE } from "../calendar/motor-plan-api";
+import { MOTOR_PLAN_STATE, motorPlanUserId } from "../calendar/motor-plan-api";
 import { CompletionCheck } from "../components/CompletionCheck";
 import {
   GENERATION_ARTIFACTS,
@@ -74,6 +75,12 @@ export function WellnessHome({
   const { t, lang } = useI18n();
   const data = useWellnessOverview(user.nombre);
   const motor = useMotorDay();
+  const planOwner = motorPlanUserId();
+  const submissionId = paidGeneration?.job.status === "ready" ? paidGeneration.job.submissionId : undefined;
+  const confirmedPlan = motor.kind === "ready" && !motor.stale && motor.day.real === true;
+  useEffect(() => {
+    if (planOwner && submissionId && confirmedPlan) recordPilotPlanGenerated(planOwner, submissionId);
+  }, [planOwner, submissionId, confirmedPlan]);
   const day =
     motor.kind === "ready"
       ? motor.day.today

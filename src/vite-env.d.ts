@@ -21,6 +21,8 @@ interface ImportMetaEnv {
   readonly VITE_WHATSAPP_NUMBER?: string;
   /** `"true"` habilita las herramientas de dev en un build de pruebas (`sync:dev`). */
   readonly VITE_DEV_TOOLS?: string;
+  /** Habilita el control de analítica en el build del piloto, sin conceder consentimiento. */
+  readonly VITE_PILOT_ANALYTICS?: string;
 }
 
 interface ImportMeta {

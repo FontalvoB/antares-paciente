@@ -29,7 +29,7 @@ import "../protocol/wellness-protocol.css";
 import "../wellness-plan-surface.css";
 import "./wellness-vitals.css";
 import { VitaEntry } from "../vita";
-import { captureVital, fetchVitals, importLocalVitals, putVital, vitalsApiEnabled } from "./vitals-api";
+import { captureVital, fetchVitals, importLocalVitals, putVital, recordPilotVital, vitalsApiEnabled } from "./vitals-api";
 import type { VitalCapture } from "./vitals-api";
 
 const sourceLabels: Readonly<Record<string, string>> = {
@@ -211,10 +211,12 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
           { device: device.trim() || undefined, note: note.trim() || undefined });
         retryCapture.current = capture;
         await putVital(owner, capture, request.current?.signal);
+        recordPilotVital(capture.metric, "manual", capture.id);
         retryCapture.current = null;
         setReload(x => x + 1);
       } else {
         const vitals = await saveVital(owner, metric, reading, source, measuredAt);
+        recordPilotVital(metric, "manual", `local:${metric}:${measuredAt.toISOString()}`);
         setLedger({ vitals, error: false });
       }
       setNow(measuredAt);

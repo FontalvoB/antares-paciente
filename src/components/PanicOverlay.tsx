@@ -74,6 +74,7 @@ import {
 
 import { BrandWordmark } from "./BrandWordmark";
 import "../features/wellness/sos/wellness-sos.css";
+import { recordPilotEvent } from "../features/wellness/analytics/pilot-analytics";
 
 type SosView = "protocol" | "confirm";
 type HelpView = "medical" | "services";
@@ -445,6 +446,8 @@ export function PanicOverlay() {
       const vitals = current.info.wearing !== false
         ? recentVitals(current.samples, Date.now()) : null;
       const alert: SosAlertDto = await activateSosAlert(coords, vitals);
+      // AWA-170: solo el recuento; ninguna ubicación, contacto ni lectura viaja a la analítica.
+      recordPilotEvent({ name: "sos_activado" }, `sos:${alert.id}`);
       setAlertId(alert.id);
       // La respuesta real del backend alimenta el copy (BUG-01):
       // smsChannelStatus + location deciden qué se puede afirmar.
