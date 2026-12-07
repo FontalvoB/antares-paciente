@@ -27,12 +27,13 @@ los consentimientos con el servidor.
 
 Agentic Wellness reutiliza `XZSSM34MU6.com.coppadresd.mobile` para TestFlight y App Store.
 En Apple Developer, habilita Associated Domains para ese App ID y actualiza
-el perfil App Store de Match antes de firmar. Ejecuta el workflow **iOS ·
-TestFlight** manualmente con `agentic_welcome=true` y, primero,
-`skip_upload=true`. El build de producción contiene
-`VITE_PAID_WELCOME_LINK_ORIGIN=https://agenticwellness.ai`. Fastlane comprueba
-el destino web y que el IPA ya firmado contenga la identidad y dominio correctos.
-En los pushes automáticos no se cambia el destino de upload legado.
+el perfil App Store de Match antes de firmar. Los pushes a `dev` publican
+automáticamente: el workflow deduce el carril del manifiesto y firma con
+`RELEASE_LANE=agentic` cuando el build apunta a `erp.agenticwellness.ai`. El
+build de producción contiene `VITE_PAID_WELCOME_LINK_ORIGIN=https://agenticwellness.ai`.
+Para un dry run manual, lanza el workflow con `skip_upload=true`. Fastlane
+comprueba el destino web y que el IPA ya firmado contenga la identidad y
+dominio correctos.
 
 El sitio de producción publica AASA para ambas rutas de bienvenida. Antes de
 probar desde Mail o Notas, comprueba que Apple ya recibe el JSON y actualiza
@@ -71,6 +72,7 @@ de producción.
    con push y el archivo Firebase configurado. Los perfiles por defecto no
    cambian. El AASA de la web usa el identificador actual
    `XZSSM34MU6.com.coppadresd.mobile`.
+
 5. En la web, dejar `VITE_IOS_APP_STORE_URL` y `VITE_ANDROID_PLAY_STORE_URL`
    sin configurar hasta contar con las fichas válidas. Publicar el build con
    las URLs oficiales cuando estén disponibles.
