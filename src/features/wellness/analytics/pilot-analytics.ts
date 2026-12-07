@@ -5,10 +5,14 @@ import { getAccessToken, sharedRefresh } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 
 export const PILOT_ANALYTICS_AVAILABLE = import.meta.env.VITE_PILOT_ANALYTICS === "true";
-export const PILOT_ANALYTICS_CONSENT_VERSION = "2.0";
+export const PILOT_ANALYTICS_CONSENT_VERSION = "2.1";
 
 const ENDPOINT = "/api/v1/analytics/pilot/events/batch";
 const KEY_PREFIX = "antares.pilot-analytics.v1.";
+/** Inicio del registro en espera de la aceptación, por cuenta. Nunca se envía sin ella. */
+const SIGNUP_PREFIX = "antares.pilot-analytics.signup.v1.";
+/** Un inicio que no llega a aceptarse en este plazo se descarta. */
+const SIGNUP_TTL_MS = 30 * 24 * 60 * 60_000;
 const UUID_V4 = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const MAX_PENDING = 100;
@@ -164,7 +168,10 @@ export function setPilotAnalyticsConsent(owner: string, accepted: boolean): bool
   if (!PILOT_ANALYTICS_AVAILABLE || currentOwner() !== owner) return false;
   if (!accepted) return withdraw(owner);
   // Otra pestaña ya aceptó: se adopta esa aceptación en lugar de sobrescribir su cola.
-  if (read(owner)) return true;
+  if (read(owner)) {
+    flushSignupStart(owner);
+    return true;
+  }
   try {
     if (!write(owner, {
       version: PILOT_ANALYTICS_CONSENT_VERSION,
@@ -173,6 +180,7 @@ export function setPilotAnalyticsConsent(owner: string, accepted: boolean): bool
     })) return false;
   } catch { return false; }
   notify();
+  flushSignupStart(owner);
   return true;
 }
 
@@ -191,7 +199,68 @@ function withdraw(owner: string): boolean {
 }
 
 export function clearPilotAnalyticsData(owner: string | null): void {
-  if (owner && currentOwner() === owner) withdraw(owner);
+  if (!owner || currentOwner() !== owner) return;
+  try { window.localStorage.removeItem(SIGNUP_PREFIX + encodeURIComponent(owner)); } catch { /* Se retira igual. */ }
+  withdraw(owner);
+}
+
+// --- Registro (AWA-170): `registro_iniciado` en espera y `registro_completado` ---------------------
+
+/** `startedAt` solo existe mientras el inicio espera la aceptación; `closed` impide medirlo después. */
+type Signup = { startedAt?: string; closed: boolean };
+const signupKey = (owner: string) => SIGNUP_PREFIX + encodeURIComponent(owner);
+
+function readSignup(owner: string): Signup | null {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(signupKey(owner)) ?? "null") as Signup | null;
+    if (!plainObject(value)) return null;
+    if (value.closed === true) return { closed: true };
+    if (!isUtc(value.startedAt) || Date.now() - Date.parse(value.startedAt) > SIGNUP_TTL_MS) return { closed: true };
+    return { startedAt: value.startedAt, closed: false };
+  } catch {
+    return null;
+  }
+}
+
+function writeSignup(owner: string, value: Signup): void {
+  try { window.localStorage.setItem(signupKey(owner), JSON.stringify(value)); } catch { /* Sin almacenamiento no se mide. */ }
+}
+
+/**
+ * La cuenta con sesión abre por primera vez el cuestionario pagado en este dispositivo. Con la medición
+ * aceptada se encola `registro_iniciado`; si no, la hora queda solo en el dispositivo hasta que la
+ * persona acepte en ese mismo registro. Si envía el cuestionario sin aceptar, se descarta.
+ */
+export function notePilotSignupStart(owner: string): void {
+  if (!PILOT_ANALYTICS_AVAILABLE || currentOwner() !== owner) return;
+  if (!readSignup(owner)) writeSignup(owner, { startedAt: new Date().toISOString(), closed: false });
+  flushSignupStart(owner);
+}
+
+/** Encola el inicio en espera con su hora real, solo con la aceptación vigente, y lo cierra. */
+function flushSignupStart(owner: string): void {
+  const consentId = read(owner)?.consentId;
+  if (!consentId || !readSignup(owner)?.startedAt) return;
+  void serialize(owner, () => {
+    const state = read(owner);
+    const startedAt = readSignup(owner)?.startedAt;
+    if (state?.consentId !== consentId || !startedAt) return;
+    try {
+      if (append(state, { name: "registro_iniciado" }, startedAt, "registro_iniciado") && write(owner, state)) notify();
+    } catch { return; }
+    writeSignup(owner, { closed: true });
+  })?.catch(() => {});
+}
+
+/** El servidor aceptó el cuestionario del registro. Sin aceptación, el inicio en espera se descarta. */
+export function recordPilotSignupCompleted(owner: string): void {
+  if (!PILOT_ANALYTICS_AVAILABLE || currentOwner() !== owner) return;
+  if (read(owner)) {
+    flushSignupStart(owner);
+    recordPilotEvent({ name: "registro_completado" }, "registro_completado", owner);
+  } else if (readSignup(owner)?.startedAt) {
+    writeSignup(owner, { closed: true });
+  }
 }
 
 export function notePilotPlanSubmission(owner: string, submissionId: string): void {

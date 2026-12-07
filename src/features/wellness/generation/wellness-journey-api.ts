@@ -1,5 +1,5 @@
 import { ApiError, apiFetch } from "../../../utils/apiClient";
-import { notePilotPlanSubmission, recordPilotEvent } from "../analytics/pilot-analytics";
+import { notePilotPlanSubmission, recordPilotEvent, recordPilotSignupCompleted } from "../analytics/pilot-analytics";
 import type { ObjectiveDraft } from "../domain";
 
 const base = "/api/v1/wellness/journey";
@@ -47,6 +47,8 @@ export async function submitJourneyGoal(userId: string, submissionId: string, dr
   });
   // AWA-170: el objetivo cuenta cuando el servidor acepta el envío; los reintentos comparten el ID.
   recordPilotEvent({ name: "objetivo_elegido" }, `objetivo:${submissionId.toLowerCase()}`, userId);
+  // El cuestionario pagado es el final del registro con sesión.
+  recordPilotSignupCompleted(userId);
   return generation;
 }
 
