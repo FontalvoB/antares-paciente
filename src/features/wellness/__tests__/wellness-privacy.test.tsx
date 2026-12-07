@@ -100,6 +100,18 @@ it.each(["es", "en"])("muestra la marca vigente en todos los textos de consentim
   expect(screen.getAllByText(/Agentic Wellness IA/)).toHaveLength(5);
 });
 
+it("no bloquea el formulario en desarrollo; el muro se exige en producción", () => {
+  vi.stubEnv("MODE", "development");
+  render(<SensitiveDataGate actor="patient" onBack={vi.fn()}><h1>Formulario</h1></SensitiveDataGate>);
+  expect(screen.getByRole("heading", { name: "Formulario" })).toBeTruthy();
+  cleanup();
+
+  vi.stubEnv("MODE", "production");
+  render(<SensitiveDataGate actor="patient" onBack={vi.fn()}><h1>Formulario</h1></SensitiveDataGate>);
+  expect(screen.queryByRole("heading", { name: "Formulario" })).toBeNull();
+  vi.unstubAllEnvs();
+});
+
 it("exporta con el actor de la sesión", async () => {
   render(<WellnessPrivacy />);
   fireEvent.click(screen.getByRole("button", { name: "Exportar mis datos" }));
