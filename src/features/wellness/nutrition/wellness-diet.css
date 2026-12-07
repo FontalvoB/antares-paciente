@@ -168,3 +168,33 @@
 .wl-diet-scroll .wl-diet-body ion-chip { --background: var(--wm-pill-bg); --color: var(--wm-pill-ink); border-color: var(--wm-pill-line); }
 .wl-diet-scroll .wl-diet-body ion-button::part(native):focus-visible { outline-color: var(--wm-accent); }
 .wl-diet-modal .wl-diet-dialog ion-button:not([fill]) { --border-radius: 999px; --background: var(--wm-cta); --color: var(--wm-cta-ink); }
+
+.wl-diet-scroll.wp-scroll .wl-diet-hero {
+  max-width: 732px;
+  margin-inline: auto;
+  width: calc(100% - 28px);
+  box-sizing: border-box;
+  background: linear-gradient(90deg, #faf8f0 4%, #faf8f0ee 38%, #faf8f015 75%),
+    url("../../../assets/nutrition/daily-mediterranean.jpg") right center / cover;
+  padding: clamp(22px, 5vw, 44px);
+}
+.wl-diet-hero .wp-hero-top { min-height: 118px; display: grid; align-content: space-between; }
+.wl-diet-scroll .wl-diet-hero .wp-title { font-size: clamp(28px, 6vw, 44px); line-height: 1.05; max-width: 10ch; letter-spacing: -.045em; }
+.wl-diet-date { margin: 0; font-size: 12px; font-weight: 650; color: var(--wm-ink); }
+.wl-diet-date::first-letter { text-transform: uppercase; }
+.wl-diet-body > *, .wl-diet-body .premium-plan { min-width: 0; }
+.wl-diet-body > ion-segment { min-height: 44px; }
+.wl-diet-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 8px; margin-block: 16px; }
+.wl-diet-targets div { background: var(--wm-tile); border-radius: 12px; padding: 10px; }
+.wl-diet-targets dt, .wl-diet-energy small { color: var(--wm-muted); font-size: 12px; font-weight: 550; }
+.wl-diet-targets dd { margin: 4px 0 0; color: var(--wm-ink); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wl-diet-energy small { display: block; }
+.wl-diet-body .nutrition-plan-intro { background: var(--wm-surface); border-radius: var(--wm-radius); padding: 18px; }
+.wl-diet-body .wl-diet-ingredients li { background: transparent; border-radius: 0; border-bottom: 1px solid var(--wm-line); padding: 8px 0; }
+.wl-diet-body .wl-diet-ingredients li span:last-child { color: var(--wm-muted); font-variant-numeric: tabular-nums; }
+
+.wl-diet-body .premium-plan { margin-inline: 0; }
+.wl-diet-body .premium-plan .nutrition-plan-menu { margin-top: 20px; }
+.wl-diet-body .nutrition-plan-cycle p { color: var(--wh); }
+.wl-diet-body .premium-days ion-button.is-selected::part(native) { color: var(--wh); }
+.wl-diet-body .premium-days ion-button.is-selected :is(strong, small) { color: var(--wh); }

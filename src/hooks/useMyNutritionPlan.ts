@@ -34,7 +34,7 @@ export interface UseMyNutritionPlanResult {
   refetch: () => Promise<unknown>;
 }
 
-export function useMyNutritionPlan(): UseMyNutritionPlanResult {
+export function useMyNutritionPlan(account?: string): UseMyNutritionPlanResult {
   const queryClient = useQueryClient();
 
   // Sesión invalidada → se descarta el plan: la sesión B nunca ve el plan
@@ -50,8 +50,8 @@ export function useMyNutritionPlan(): UseMyNutritionPlanResult {
   );
 
   const query = useQuery<MyNutritionPlanDto | null, ApiError>({
-    queryKey: [...nutritionKeys.myNutritionPlan],
-    queryFn: getMyNutritionPlan,
+    queryKey: account ? [...nutritionKeys.myNutritionPlan, account] : nutritionKeys.myNutritionPlan,
+    queryFn: () => getMyNutritionPlan(account),
     staleTime: 5 * 60 * 1000,
   });
 

@@ -1,6 +1,6 @@
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useRef, useState } from "react";
-import { IonButton, IonChip, IonIcon, IonInput, IonModal, IonProgressBar, IonSpinner } from "@ionic/react";
+import { IonButton, IonChip, IonIcon, IonInput, IonModal, IonProgressBar, IonSegment, IonSegmentButton, IonSpinner } from "@ionic/react";
 import { cameraOutline, checkmarkCircle, waterOutline } from "ionicons/icons";
 import { CameraCapture } from "../../../components/CameraCapture";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -27,6 +27,8 @@ import "../wellness.css";
 import "../protocol/wellness-protocol.css";
 import "../wellness-plan-surface.css";
 import "./wellness-diet.css";
+import { NutritionPlanTab } from "../../../components/nutrition/NutritionPlanTab";
+import { useMyNutritionPlan, type UseMyNutritionPlanResult } from "../../../hooks/useMyNutritionPlan";
 import { VitaEntry } from "../vita";
 
 const PHOTO_FIELDS = {
@@ -93,16 +95,27 @@ export function WellnessDiet() {
     };
   }, [today]);
 
-  return <WellnessDietDay key={date} today={today} />;
+  const account = motorPlanUserId();
+  return account
+    ? <AssignedDietDay key={account + date} account={account} today={today} />
+    : <WellnessDietDay key={date} today={today} />;
 }
 
-function WellnessDietDay({ today }: { today: Date }) {
+function AssignedDietDay({ account, today }: { account: string; today: Date }) {
+  const assigned = useMyNutritionPlan(account);
+  return <WellnessDietDay today={today} assigned={assigned} />;
+}
+
+function WellnessDietDay({ today, assigned }: { today: Date; assigned?: UseMyNutritionPlanResult }) {
   const { user, showToast } = useApp();
   const { t, lang } = useI18n();
+  const [view, setView] = useState<"plan" | "day">("plan");
+  const showAssigned = Boolean(assigned?.plan && view === "plan");
   const home = getWellnessHomeData(user?.nombre ?? "", today);
   const motor = useMotorDay({ includeMenu: true });
   const targets = motor.kind === "ready" ? motor.day.nutrition : undefined;
   const displayDay = motor.kind === "ready" ? motor.day.today : motor.kind === "legacy" ? home.day : null;
+  const heroDay = showAssigned ? assigned?.plan?.currentDay : displayDay;
   const legacy = motor.kind === "legacy";
   const serverMenu = motor.kind === "ready" ? motor.day.mealPlan : undefined;
   const lighterDinner = motor.kind === "ready" && motor.day.lighterDinner === true;
@@ -202,28 +215,42 @@ function WellnessDietDay({ today }: { today: Date }) {
   return (
     <Screen>
       <Scroll className="wp-scroll wl-diet-scroll">
-        <header className="wp-hero">
+        <header className="wp-hero wl-diet-hero">
           <div className="wp-hero-top">
+            <p className="wl-diet-date">{today.toLocaleDateString(lang === "en" ? "en-US" : "es-CO", { weekday: "long", day: "numeric", month: "long" })}</p>
             {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
             <div>
-              {displayDay !== null && <p className="wp-eyebrow">{t("Día {day}", { day: format(displayDay) })}</p>}
+              {heroDay != null && <p className="wp-eyebrow">{t("Día {day}", { day: format(heroDay) })}</p>}
               <h1 className="wp-title">{t("Dieta de hoy")}</h1>
             </div>
           </div>
-          <WellnessGuidance kind="diet" className="wl-diet-notice" />
         </header>
 
         <div className="wl-diet-body">
+          <WellnessGuidance kind="diet" className="wl-diet-notice" />
+          {assigned?.plan && <IonSegment value={view} aria-label={t("Nutrición")} onIonChange={event => setView(event.detail.value === "day" ? "day" : "plan")}>
+            <IonSegmentButton value="plan">{t("Mi plan")}</IonSegmentButton>
+            <IonSegmentButton value="day">{t("Registro diario")}</IonSegmentButton>
+          </IonSegment>}
+          {(showAssigned || assigned?.isLoading || (assigned?.error && !assigned.plan)) && assigned && (
+            <NutritionPlanTab plan={assigned.plan} isLoading={assigned.isLoading} error={assigned.error}
+              onRetry={() => void assigned.refetch()} fallbackRows={[]} locale={lang === "en" ? "en-US" : "es-CO"} />
+          )}
+          {!showAssigned && <>
           {motor.kind === "ready" && motor.day.unavailableContent?.includes("food-catalog") && (
             <p role="status">{t(CONTENT_REVIEW_NOTICE)}</p>
           )}
           <section className="wp-card wl-diet-summary">
             <h2>{t("Resumen del día")}</h2>
-            {plan && <p className="wl-diet-energy">{energy(plan.total.kcal)}</p>}
+            {plan && <p className="wl-diet-energy"><small>{t("Energía del menú")}</small>{energy(plan.total.kcal)}</p>}
             {macroGoal && fiberGoal !== undefined ? (
               <>
                 <p>{t("Meta diaria: {energy}", { energy: energy(targets?.kcal ?? home.plan.kcal) })}</p>
-                <p>{macros(macroGoal)}</p>
+                <dl className="wl-diet-targets">
+                  <div><dt>{t("Proteína")}</dt><dd>{grams(macroGoal.proteinG)}</dd></div>
+                  <div><dt>{t("Carbohidratos")}</dt><dd>{grams(macroGoal.carbsG)}</dd></div>
+                  <div><dt>{t("Grasas")}</dt><dd>{grams(macroGoal.fatG)}</dd></div>
+                </dl>
                 <p>{t("Meta de fibra: {fiber}", { fiber: grams(fiberGoal) })}</p>
               </>
             ) : (
@@ -340,6 +367,7 @@ function WellnessDietDay({ today }: { today: Date }) {
               </section>
             );
           })}
+          </>}
         </div>
       </Scroll>
 

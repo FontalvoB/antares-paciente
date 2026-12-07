@@ -109,10 +109,11 @@ export async function getMyNutritionPlanStatus(): Promise<NutritionPlanStatusDto
  * @throws ApiError — propagado, nunca tragado (401 sesión inválida, 5xx,
  *   red). 404 se absorbe como `null` por contrato de la tarea 2.1.
  */
-export async function getMyNutritionPlan(): Promise<MyNutritionPlanDto | null> {
+export async function getMyNutritionPlan(expectedUserId?: string): Promise<MyNutritionPlanDto | null> {
   try {
     return await apiFetch<MyNutritionPlanDto>(MY_NUTRITION_PLAN_PATH, {
       method: "GET",
+      ...(expectedUserId ? { expectedUserId } : {}),
     });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
