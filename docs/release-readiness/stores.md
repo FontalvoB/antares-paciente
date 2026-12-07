@@ -11,7 +11,7 @@ Corte del 7-dic-2026 sobre `dev` (`d08cbf8`). Todo lo que sigue sale del código
 | Textos de ficha ES/EN | Borrador listo (abajo) | Aprobación de Legal con [AWA-161](https://fyatech.atlassian.net/browse/AWA-161) y [AWA-168](https://fyatech.atlassian.net/browse/AWA-168). |
 | Política de privacidad pública | **Bloqueado.** [`legalLinks.ts`](../../src/utils/legalLinks.ts) abre `diomedescerda.github.io/coppadresd-privacy/`, cuyo título sigue siendo «Copp Adresd — Política de Privacidad». La web pública no tiene ruta de privacidad ni de términos. | Publicar la política y los términos de Agentic Wellness IA bajo `agenticwellness.ai` ([AWA-173](https://fyatech.atlassian.net/browse/AWA-173)), con versiones que coincidan con los recibos de [AWA-112](https://fyatech.atlassian.net/browse/AWA-112), y cambiar `PRIVACY_POLICY_URL`. |
 | Borrado de cuenta | Perfil ya solicita el borrado dentro de la app (`requestAccountDeletion`), como exige Apple 5.1.1(v). Para Google Play existe la página web `https://www.agenticwellness.ai/eliminar-cuenta`. | Probar ambos trámites completos con una cuenta sintética y declarar la URL web en Data safety. |
-| Build iOS firmado | Pipeline de TestFlight activo para `com.coppadresd.mobile` ([AWA-175](https://fyatech.atlassian.net/browse/AWA-175)). | Elegir el build candidato y registrar SHA, versión y número de build. |
+| Build iOS firmado | Pipeline de TestFlight activo para `com.coppadresd.mobile` ([AWA-175](https://fyatech.atlassian.net/browse/AWA-175)). El 7-dic se firmó sin subida el build 374 desde esta rama (`1a17d76`), destino Agentic Wellness y analítica del piloto apagada. | Elegir el build candidato y registrar SHA, versión y número de build. |
 | Build Android firmado | **Bloqueado.** `android/app/build.gradle` no tiene `signingConfig` de release, `versionCode` sigue en 1 y no hay workflow hacia Google Play. | Definir el keystore de subida, Play App Signing y un pipeline, en [AWA-189](https://fyatech.atlassian.net/browse/AWA-189). |
 | Capturas ES/EN | Storyboard listo (comentario del 1-dic en AWA-165). | Capturar desde el build candidato con una cuenta sintética. |
 | App Privacy y Data safety | Borrador de respuestas (abajo). | Confirmar en el build firmado y cargar en cada consola. |
@@ -51,7 +51,7 @@ Antes de declarar, comprobar en el backend de producción qué módulos están h
 
 ## Borrador de App Privacy y Data safety
 
-Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastreo, y la app no incluye SDK de anuncios ni de analítica de terceros. Todos los datos viajan cifrados (HTTPS al gateway `erp.agenticwellness.ai`). Todos se asocian a la cuenta del usuario. [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) · [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
+Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastreo, y la app no incluye SDK de anuncios. Todos los datos viajan cifrados (HTTPS al gateway `erp.agenticwellness.ai`). Los datos de la tabla se asocian a la cuenta del usuario, salvo los que Firebase declara por su cuenta (última fila). [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) · [Google Play Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)
 
 | Dato (categoría de tienda) | Origen en el código | Destino | Propósito | ¿Opcional? |
 | --- | --- | --- | --- | --- |
@@ -69,6 +69,7 @@ Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastr
 | Identificador del dispositivo (token push) | Firebase Messaging en iOS (si el build incluye `GoogleService-Info.plist`), `/api/v1/notifications/devices` | Backend y Google (FCM) | Funcionalidad (notificaciones) | Opcional |
 | Interacción con el producto (eventos `registro_*`, `paso_completado`…) | `pilot-analytics.ts` | Backend | Analítica | Solo en el build de piloto con opt-in. **No declarar en el build de tienda si sigue apagada.** |
 | Compras | No se procesan en la app | — | — | No aplica mientras el pago siga siendo solo web |
+| Diagnóstico y otros datos (declarados por Firebase) | Manifiestos de `FirebaseMessaging`, `FirebaseInstallations` y `GoogleDataTransport` en el build 374 | Google | `OtherDiagnosticData` (analítica y funcionalidad) y `OtherDataTypes` (analítica), **sin asociar a la identidad** y sin rastreo | Automático cuando el usuario acepta notificaciones |
 
 **Terceros que se deben declarar como encargados del tratamiento:** Google (Firebase Cloud Messaging), ElevenLabs (voz), Twilio (SMS de SOS) y el proveedor de IA de Vita y Food AI (Anthropic u OpenAI, según la configuración de producción, que no consta en el repo de infraestructura). Meta recibe datos cuando el usuario vincula WhatsApp. Si el usuario reproduce un video de ejercicio, se cargan YouTube (`youtube-nocookie.com`) o Vimeo.
 
@@ -76,7 +77,7 @@ Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastr
 
 1. Confirmar el proveedor y la retención en producción de Food AI, Vita y ElevenLabs. Probar que negar el micrófono o la cámara no inicia ningún envío.
 2. ~~Confirmar si el build de tienda incluye `GoogleService-Info.plist`.~~ Resuelto el 7-dic: el repositorio tiene el secreto `FIREBASE_IOS_CONFIG_B64` y el workflow lo copia al build, así que el build de iOS sí envía el token FCM.
-3. `PrivacyInfo.xcprivacy` ya declara los 11 tipos de datos de esta tabla, sin rastreo (7-dic). Falta revisar en el archivo firmado el informe de privacidad que Xcode genera con los manifiestos de Firebase y ElevenLabs. Si un build de piloto con analítica se distribuye fuera de TestFlight, debe añadir `ProductInteraction`.
+3. `PrivacyInfo.xcprivacy` ya declara los 11 tipos de datos de esta tabla, sin rastreo (7-dic). Se verificó en el IPA firmado del build 374 ([ejecución 47917098531](https://github.com/FontalvoB/antares-paciente/actions/runs/47917098531), sin subida): el manifiesto de la app viaja en el bundle junto con `GoogleService-Info.plist` y los manifiestos de Firebase, GoogleUtilities, Capacitor y Cordova. App Privacy debe sumar lo que declara Firebase (última fila de la tabla). `@elevenlabs/react` corre en la WebView y no trae manifiesto nativo. Si un build de piloto con analítica se distribuye fuera de TestFlight, debe añadir `ProductInteraction`.
 4. En Android: Health Connect exige declarar cada permiso `health.READ_*` en la consola, con una política de privacidad que los mencione. `ACCESS_FINE_LOCATION` y `RECORD_AUDIO` requieren el texto de uso en la ficha.
 5. El permiso de Bluetooth se mantiene por decisión de AWA-189, aunque la conexión directa esté oculta en 1.0. Su texto de uso debe describir sensores compatibles sin prometer la función.
 
