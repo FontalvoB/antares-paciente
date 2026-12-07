@@ -9,8 +9,8 @@ import {
 import "./wellness-privacy.css";
 
 const TITLE = "Medición del piloto (opcional)";
-const NOTICE = "Si aceptas, la app enviará al servidor de Agentic Wellness IA un único aviso: que tu plan se generó y la hora en que ocurrió. Lo usamos solo para medir el piloto. El aviso no incluye tus respuestas a los cuestionarios ni datos médicos.";
-const LABEL = "Acepto compartir el aviso de plan generado para medir el piloto.";
+const NOTICE = "Si aceptas, la app enviará al servidor de Agentic Wellness IA avisos, asociados a tu cuenta, de lo que haces en ella: tu plan, el protocolo diario, las evaluaciones, las mediciones que registras, la sincronización con Apple Health, las consultas a Vita y el uso de SOS. Cada aviso lleva la hora y, en algunos casos, una categoría como el tipo de medición o cómo la registraste; los usamos solo para medir el piloto y nunca incluyen tus respuestas, los valores de tus mediciones, el texto de tus mensajes, tu ubicación, tus contactos, tu nombre, tu correo, tu teléfono ni tu dirección.";
+const LABEL = "Acepto compartir avisos de uso de la app para medir el piloto.";
 const WITHDRAW = {
   journey: "Es opcional y no cambia tu plan. Puedes desactivarlo cuando quieras en Privacidad y datos. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.",
   privacy: "Puedes desactivarlo cuando quieras. Al desactivarlo dejamos de enviar avisos nuevos; los que ya se enviaron no se borran.",
@@ -18,7 +18,9 @@ const WITHDRAW = {
 const SAVE_ERROR = "No pudimos guardar tu preferencia. Intenta de nuevo.";
 
 /**
- * AWA-170: opt-in opcional del evento `plan_generado`, apagado por defecto.
+ * AWA-170: opt-in opcional del catálogo de eventos del piloto (v5.1 §7.2): plan, protocolo diario,
+ * evaluaciones, mediciones (tipo y canal, sin valores), sincronización con Apple Health, consultas a
+ * Vita y SOS. Apagado por defecto.
  * La identidad es la del JWT de la sesión; sin sesión o fuera del piloto no se muestra.
  * El envío, la cola y el borrado viven en `analytics/pilot-analytics`.
  */

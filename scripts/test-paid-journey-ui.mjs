@@ -49,6 +49,7 @@ async function runJourney(browser, url, width) {
     let realMotorPlan = !pilot;
     const sentBatches = [];
     const receivedEvents = new Set();
+    let lostPlanResponse = false;
     // AWA-110: el alta deja el perfil sin contacto de emergencia.
     let profile = { patientId: userId, ...patient, emergencyName: "", emergencyPhone: "" };
     await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
@@ -60,8 +61,10 @@ async function runJourney(browser, url, width) {
         const body = request.postDataJSON();
         sentBatches.push(body);
         for (const event of body.events) receivedEvents.add(`${event.eventId}:${event.occurredAt}`);
-        // Primera escritura confirmada por el fixture, sin 204 para el cliente.
-        return sentBatches.length === 1
+        // El primer lote con el plan queda guardado en el fixture, pero el cliente no recibe el 204.
+        const lost = body.events.some((event) => event.name === "plan_generado") && !lostPlanResponse;
+        lostPlanResponse ||= lost;
+        return lost
           ? route.fulfill({ status: 503, headers: { "Retry-After": "5" } })
           : route.fulfill({ status: 204 });
       }
@@ -207,7 +210,7 @@ async function runJourney(browser, url, width) {
     assert.equal(contactWrites.length, 0);
 
     if (pilot) {
-      const optIn = page.getByRole("checkbox", { name: "Acepto compartir el aviso de plan generado para medir el piloto." });
+      const optIn = page.getByRole("checkbox", { name: "Acepto compartir avisos de uso de la app para medir el piloto." });
       await expect(optIn).not.toBeChecked();
       await optIn.click();
       await expect(optIn).toBeChecked();
@@ -217,10 +220,14 @@ async function runJourney(browser, url, width) {
       await expect(page.getByText("Estamos preparando tu plan")).toBeVisible();
       generation = { ...ready, submissionId: submissions[0].submissionId };
       await heading("Tu plan y tu bandeja están listos");
-      assert.equal(sentBatches.length, 0, "un trabajo listo sin plan canónico no se mide");
+      // El objetivo aceptado por el servidor se mide aunque el plan aún no sea canónico.
+      await expect.poll(() => sentBatches.length).toBe(1);
+      assert.deepEqual(sentBatches[0].events.map((event) => event.name), ["objetivo_elegido"]);
+      const planBatches = () => sentBatches.filter((batch) => batch.events.some((event) => event.name === "plan_generado"));
+      assert.equal(planBatches().length, 0, "un trabajo listo sin plan canónico no se mide");
       realMotorPlan = true;
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-      await expect.poll(() => sentBatches.length).toBe(1);
+      await expect.poll(() => planBatches().length).toBe(1);
       await context.setOffline(true);
       const queued = () => page.evaluate(() => {
         const key = Object.keys(localStorage).find((key) => key.startsWith("antares.pilot-analytics.v1."));
@@ -231,15 +238,17 @@ async function runJourney(browser, url, width) {
       assert.equal((await queued()).count, 1);
       await context.setOffline(false);
       await page.reload();
-      await expect.poll(() => sentBatches.length).toBe(2);
+      await expect.poll(() => planBatches().length).toBe(2);
       await expect.poll(async () => (await queued()).count).toBe(0);
-      assert.deepEqual(sentBatches[1], sentBatches[0]);
-      assert.deepEqual(Object.keys(sentBatches[0]), ["events"]);
-      assert.equal(receivedEvents.size, 1);
-      const [event] = sentBatches[0].events;
-      assert.deepEqual(Object.keys(event).sort(), ["eventId", "name", "occurredAt"]);
-      assert.equal(event.name, "plan_generado");
-      assert.notEqual(event.eventId, submissions[0].submissionId);
+      assert.deepEqual(planBatches()[1], planBatches()[0]);
+      assert.equal(sentBatches.length, 3);
+      for (const batch of sentBatches) assert.deepEqual(Object.keys(batch), ["events"]);
+      // Dos hechos lógicos, cada uno con una sola identidad aunque el plan se reenviara.
+      assert.equal(receivedEvents.size, 2);
+      for (const event of sentBatches.flatMap((batch) => batch.events)) {
+        assert.deepEqual(Object.keys(event).sort(), ["eventId", "name", "occurredAt"]);
+        assert.notEqual(event.eventId, submissions[0].submissionId);
+      }
       return;
     }
     const goTo = async (name) => {

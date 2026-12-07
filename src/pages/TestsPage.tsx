@@ -40,6 +40,7 @@ import {
   themeFor,
   type TestTheme,
 } from "../components/tests/model";
+import { recordPilotEvent } from "../features/wellness/analytics/pilot-analytics";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const MIN_REQUIRED_TESTS = 3;
@@ -326,6 +327,8 @@ export function TestsPage() {
         if (!Array.isArray(payload)) throw new Error("Missing assessment draft");
         await startMyTest(item.assignmentId);
         await submitMyTest(item.assignmentId, payload);
+        // AWA-170: batería aceptada por el servidor, sin respuestas ni resultados.
+        recordPilotEvent({ name: "bateria_completada" }, `bateria-fin:${item.assignmentId}`);
         setAssignments(prev => prev?.map(a => a.id === item.assignmentId
           ? { ...a, status: "completed", completedAt: new Date().toISOString() } : a) ?? null);
         localStorage.removeItem(item.draftKey + ":ready");
@@ -619,6 +622,9 @@ export function TestsPage() {
           reviewing={reviewing}
           initialStep={resumeStep}
           onStepChange={setResumeStep}
+          onQuestionShown={(stepKey) => {
+            if (openAssignmentId) recordPilotEvent({ name: "bateria_pregunta_mostrada" }, `bateria:${openAssignmentId}:${stepKey}`);
+          }}
           hidden={questionsLoading || questionsLanguage !== lang || Boolean(currentQuestionsError)}
           theme={theme}
           steps={steps}

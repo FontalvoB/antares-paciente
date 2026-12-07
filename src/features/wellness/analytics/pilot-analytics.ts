@@ -5,30 +5,92 @@ import { getAccessToken, sharedRefresh } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 
 export const PILOT_ANALYTICS_AVAILABLE = import.meta.env.VITE_PILOT_ANALYTICS === "true";
-export const PILOT_ANALYTICS_CONSENT_VERSION = "1.0";
+export const PILOT_ANALYTICS_CONSENT_VERSION = "2.0";
 
 const ENDPOINT = "/api/v1/analytics/pilot/events/batch";
 const KEY_PREFIX = "antares.pilot-analytics.v1.";
 const UUID_V4 = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const MAX_PENDING = 100;
+const MAX_KEYS = 500;
 const BATCH_SIZE = 50;
 const changes = new EventTarget();
 const withdrawnInThisTab = new Set<string>();
 
-type PlanEvent = { eventId: string; name: "plan_generado"; occurredAt: string };
+// Catálogo v5.1 §7.2, idéntico a la lista permitida del backend (PilotAnalyticsBatch).
+const PLAIN_EVENTS = [
+  "registro_iniciado", "registro_completado", "objetivo_elegido", "plan_generado",
+  "protocolo_completado", "cofre_abierto", "bateria_pregunta_mostrada", "bateria_completada",
+  "sync_apple_ok", "sync_apple_error", "sos_activado", "racha_perdida", "nivel_subido",
+] as const;
+export const PILOT_STEPS = [
+  "nutrition", "exercise", "hydration", "sleep", "fasting", "supplements", "mindfulness", "vitals",
+] as const;
+export const PILOT_MEASUREMENTS = [
+  "weight", "waist", "blood_pressure", "heart_rate", "glucose", "spo2", "temperature", "body_fat", "steps", "sleep",
+] as const;
+export const PILOT_SOURCES = ["manual", "apple_health", "health_connect", "ble", "vita"] as const;
+export const PILOT_MODULES = ["wellness", "nutrition", "exercise", "sleep", "vitals", "batteries"] as const;
+
+type Of<T extends readonly string[]> = T[number];
+export type PilotEventInput =
+  | { name: Of<typeof PLAIN_EVENTS> }
+  | { name: "paso_completado"; properties: { paso: Of<typeof PILOT_STEPS> } }
+  | { name: "medicion_registrada"; properties: { tipo: Of<typeof PILOT_MEASUREMENTS>; origen: Of<typeof PILOT_SOURCES> } }
+  | { name: "ia_consulta"; properties: { modulo: Of<typeof PILOT_MODULES> } };
+type PilotEvent = PilotEventInput & { eventId: string; occurredAt: string };
 type Submission = { id: string; recorded: boolean };
+type Rewards = { localDate: string; level: number; streak: number; closed: boolean };
 type State = {
   version: string;
   consentId: string;
   acceptedAt: string;
   submissions: Submission[];
-  events: PlanEvent[];
+  events: PilotEvent[];
+  /** Claves locales de deduplicación por hecho lógico. Nunca salen del dispositivo. */
+  keys: string[];
+  /** Última instantánea de recompensas observada, para detectar transiciones. */
+  rewards?: Rewards;
   failures: number;
   retryAt: number;
   needsRefresh: boolean;
   blocked: boolean;
 };
+
+const has = (list: readonly string[], value: unknown): boolean => typeof value === "string" && list.includes(value);
+const plainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Reconstruye el DTO del contrato: cualquier otro campo o valor se descarta. */
+function toInput(value: unknown): PilotEventInput | null {
+  if (!plainObject(value)) return null;
+  const { name } = value;
+  const props = plainObject(value.properties) ? value.properties : {};
+  if (has(PLAIN_EVENTS, name)) return { name: name as Of<typeof PLAIN_EVENTS> };
+  if (name === "paso_completado" && has(PILOT_STEPS, props.paso))
+    return { name, properties: { paso: props.paso as Of<typeof PILOT_STEPS> } };
+  if (name === "medicion_registrada" && has(PILOT_MEASUREMENTS, props.tipo) && has(PILOT_SOURCES, props.origen))
+    return { name, properties: {
+      tipo: props.tipo as Of<typeof PILOT_MEASUREMENTS>, origen: props.origen as Of<typeof PILOT_SOURCES>,
+    } };
+  if (name === "ia_consulta" && has(PILOT_MODULES, props.modulo))
+    return { name, properties: { modulo: props.modulo as Of<typeof PILOT_MODULES> } };
+  return null;
+}
+
+function toEvent(value: unknown): PilotEvent | null {
+  const input = toInput(value);
+  if (!input || !plainObject(value) || !isUuid(value.eventId) || !isUtc(value.occurredAt)) return null;
+  return { eventId: value.eventId, ...input, occurredAt: value.occurredAt };
+}
+
+function toRewards(value: unknown): Rewards | undefined {
+  if (!plainObject(value)) return undefined;
+  const { localDate, level, streak, closed } = value;
+  return typeof localDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(localDate)
+    && Number.isInteger(level) && Number.isInteger(streak) && typeof closed === "boolean"
+    ? { localDate, level: level as number, streak: streak as number, closed } : undefined;
+}
 
 const storageKey = (owner: string) => KEY_PREFIX + encodeURIComponent(owner);
 const currentOwner = () => sessionUserId(getAccessToken());
@@ -50,8 +112,9 @@ function read(owner: string): State | null {
         .map(({ id, recorded }) => ({ id, recorded })) : [],
       // Reconstruir el DTO: ni los metadatos locales ni propiedades extra salen del dispositivo.
       events: Array.isArray(s.events) ? s.events.slice(0, MAX_PENDING)
-        .filter((x) => x && x.name === "plan_generado" && isUuid(x.eventId) && isUtc(x.occurredAt))
-        .map(({ eventId, name, occurredAt }) => ({ eventId, name, occurredAt })) : [],
+        .map(toEvent).filter((x): x is PilotEvent => x !== null) : [],
+      keys: Array.isArray(s.keys) ? s.keys.filter((x): x is string => typeof x === "string").slice(-MAX_KEYS) : [],
+      rewards: toRewards(s.rewards),
       failures: Number.isInteger(s.failures) ? Math.min(10, Math.max(0, s.failures)) : 0,
       retryAt: Number.isFinite(s.retryAt) ? s.retryAt : 0,
       needsRefresh: s.needsRefresh === true,
@@ -101,7 +164,7 @@ export function setPilotAnalyticsConsent(owner: string, accepted: boolean): bool
     if (!write(owner, {
       version: PILOT_ANALYTICS_CONSENT_VERSION,
       consentId: crypto.randomUUID(), acceptedAt: new Date().toISOString(),
-      submissions: [], events: [], failures: 0, retryAt: 0, needsRefresh: false, blocked: false,
+      submissions: [], events: [], keys: [], failures: 0, retryAt: 0, needsRefresh: false, blocked: false,
     })) return false;
   } catch { return false; }
   withdrawnInThisTab.delete(owner);
@@ -125,6 +188,35 @@ export function notePilotPlanSubmission(owner: string, submissionId: string): vo
   write(owner, state);
 }
 
+/** Añade un evento a la cola si cabe y su clave lógica no se registró antes. */
+function append(state: State, input: PilotEventInput, occurredAt: string, key?: string): boolean {
+  if (state.events.length >= MAX_PENDING || (key && state.keys.includes(key))) return false;
+  const event = toEvent({ ...input, eventId: crypto.randomUUID(), occurredAt });
+  if (!event) return false;
+  state.events.push(event);
+  if (key) state.keys = [...state.keys, key].slice(-MAX_KEYS);
+  return true;
+}
+
+/**
+ * Captura un evento del catálogo para la cuenta con sesión, solo con la medición aceptada.
+ * `key` identifica el hecho lógico (p. ej. el ID del servidor) para no contarlo dos veces
+ * si la pantalla se repite, hay reintentos o dos pestañas lo observan.
+ */
+export function recordPilotEvent(input: PilotEventInput, key?: string, owner: string | null = currentOwner()): void {
+  if (!owner || !toInput(input)) return;
+  const consentId = read(owner)?.consentId;
+  if (!consentId) return;
+  const occurredAt = new Date().toISOString();
+  void serialize(owner, () => {
+    const state = read(owner);
+    if (state?.consentId !== consentId) return;
+    try {
+      if (append(state, input, occurredAt, key) && write(owner, state)) notify();
+    } catch { /* Sin UUID o almacenamiento no se captura; la app sigue igual. */ }
+  })?.catch(() => {});
+}
+
 export function recordPilotPlanGenerated(owner: string, submissionId: string): void {
   if (!isUuid(submissionId)) return;
   const consentId = read(owner)?.consentId;
@@ -133,14 +225,59 @@ export function recordPilotPlanGenerated(owner: string, submissionId: string): v
   // En web dos pestañas pueden observar la misma generación. Una sola registra el evento.
   void serialize(owner, () => {
     const state = read(owner);
-    if (state?.consentId !== consentId || state.events.length >= MAX_PENDING) return;
+    if (state?.consentId !== consentId) return;
     const source = state.submissions.find((item) => item.id === submissionId.toLowerCase());
     if (!source || source.recorded) return;
     try {
-      state.events.push({ eventId: crypto.randomUUID(), name: "plan_generado", occurredAt });
+      if (!append(state, { name: "plan_generado" }, occurredAt)) return;
     } catch { return; }
     source.recorded = true;
     // La marca y el evento se guardan juntos, aun si la red no está disponible.
+    if (write(owner, state)) notify();
+  })?.catch(() => {});
+}
+
+// Módulo de origen de Vita → dimensión `modulo`. Sin módulo o sin equivalente: `wellness`.
+const VITA_MODULES: Readonly<Record<string, Of<typeof PILOT_MODULES>>> = {
+  diet: "nutrition", exercise: "exercise", vitals: "vitals", assessments: "batteries",
+};
+
+/** Una consulta a Vita respondida por el servidor. Nunca registra el texto ni el contexto. */
+export function recordPilotVitaQuery(module?: string): void {
+  const modulo = module && Object.hasOwn(VITA_MODULES, module) ? VITA_MODULES[module] : "wellness";
+  recordPilotEvent({ name: "ia_consulta", properties: { modulo } });
+}
+
+export type PilotRewardsSnapshot = {
+  today: { localDate: string; closed: boolean };
+  level: number;
+  streak: number;
+};
+
+/**
+ * Compara la instantánea de recompensas confirmada por el servidor con la anterior de esta
+ * cuenta en este dispositivo. Solo una transición observada con la medición aceptada cuenta:
+ * la primera instantánea fija la base y no emite nada.
+ */
+export function observePilotRewards(owner: string, snapshot: PilotRewardsSnapshot): void {
+  const next = toRewards({ ...snapshot.today, level: snapshot.level, streak: snapshot.streak });
+  const consentId = read(owner)?.consentId;
+  if (!next || !consentId) return;
+  const occurredAt = new Date().toISOString();
+  void serialize(owner, () => {
+    const state = read(owner);
+    if (state?.consentId !== consentId) return;
+    const prev = state.rewards;
+    const changed = !prev || (Object.keys(next) as (keyof Rewards)[]).some((field) => prev[field] !== next[field]);
+    if (!changed) return;
+    try {
+      if (prev && next.level > prev.level) append(state, { name: "nivel_subido" }, occurredAt, `nivel:${next.level}`);
+      if (prev && prev.streak > 0 && next.streak < prev.streak)
+        append(state, { name: "racha_perdida" }, occurredAt, `racha:${next.localDate}`);
+      if (prev && prev.localDate === next.localDate && !prev.closed && next.closed)
+        append(state, { name: "protocolo_completado" }, occurredAt, `protocolo:${next.localDate}`);
+    } catch { /* Se conserva la base; el evento no se inventa más tarde. */ }
+    state.rewards = next;
     if (write(owner, state)) notify();
   })?.catch(() => {});
 }
@@ -149,7 +286,7 @@ type DeliveryResult = { status: number; retryAfter?: string | null };
 
 async function postBatch(
   eligible: () => boolean,
-  events: PlanEvent[],
+  events: PilotEvent[],
   signal: AbortSignal,
   needsRefresh: boolean,
 ): Promise<DeliveryResult> {

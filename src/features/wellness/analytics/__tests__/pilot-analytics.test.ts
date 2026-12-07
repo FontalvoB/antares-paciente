@@ -270,3 +270,90 @@ describe("pilot analytics delivery", () => {
     expect(native.resume).toBeUndefined();
   });
 });
+
+describe("pilot analytics catalog producers", () => {
+  const rewards = (localDate: string, level: number, streak: number, closed = false) =>
+    ({ today: { localDate, closed }, level, streak });
+
+  async function sentEvents(pilot: Pilot) {
+    start(pilot);
+    wake();
+    await advance();
+    return fetchMock.mock.calls.flatMap((_, index) => request(index).body.events as Record<string, unknown>[]);
+  }
+
+  it("sends each catalog event once per logical key, with only the allowlisted dimensions", async () => {
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.recordPilotEvent({ name: "objetivo_elegido" }, "objetivo:a");
+    pilot.recordPilotEvent({ name: "objetivo_elegido" }, "objetivo:a");
+    pilot.recordPilotEvent({ name: "paso_completado", properties: { paso: "nutrition" } }, "paso:diet:2026-12-07");
+    pilot.recordPilotEvent({ name: "medicion_registrada", properties: { tipo: "spo2", origen: "ble" } }, "medicion:x");
+    pilot.recordPilotVitaQuery("diet");
+    pilot.recordPilotVitaQuery("community");
+    pilot.recordPilotVitaQuery();
+    // Fuera del contrato: nombre desconocido, dimensión inválida o propiedad extra.
+    pilot.recordPilotEvent({ name: "registro_libre" } as never);
+    pilot.recordPilotEvent({ name: "paso_completado", properties: { paso: "chest" } } as never);
+    pilot.recordPilotEvent({ name: "sos_activado", properties: { lat: 1 } } as never, "sos:1");
+    const events = await sentEvents(pilot);
+    expect(events.map(({ eventId, occurredAt, ...rest }) => {
+      expect(eventId).toMatch(UUID4);
+      expect(occurredAt).toBe(DATE);
+      return rest;
+    })).toEqual([
+      { name: "objetivo_elegido" },
+      { name: "paso_completado", properties: { paso: "nutrition" } },
+      { name: "medicion_registrada", properties: { tipo: "spo2", origen: "ble" } },
+      { name: "ia_consulta", properties: { modulo: "nutrition" } },
+      { name: "ia_consulta", properties: { modulo: "wellness" } },
+      { name: "ia_consulta", properties: { modulo: "wellness" } },
+      { name: "sos_activado" },
+    ]);
+    expect(JSON.stringify(events)).not.toContain("objetivo:a");
+  });
+
+  it("does not capture for another session account or without consent", async () => {
+    const pilot = await moduleForTest();
+    pilot.recordPilotEvent({ name: "sos_activado" }, "sos:1");
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    pilot.recordPilotEvent({ name: "sos_activado" }, "sos:2", OTHER);
+    pilot.observePilotRewards(OTHER, rewards("2026-12-07", 1, 0));
+    expect(await sentEvents(pilot)).toEqual([]);
+  });
+
+  it("derives level, streak loss and day closure from observed reward transitions only", async () => {
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    // La primera instantánea es la base: un día ya cerrado o un nivel previo no emiten nada.
+    pilot.observePilotRewards(OWNER, rewards("2026-12-06", 3, 4, true));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 3, 4));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 4, 5, true));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-07", 4, 5, true));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-08", 4, 0));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-08", 3, 0));
+    pilot.observePilotRewards(OWNER, rewards("2026-12-08", 4, 0));
+    // El cierre explícito comparte la clave del día con la transición observada.
+    pilot.recordPilotEvent({ name: "protocolo_completado" }, "protocolo:2026-12-07");
+    expect((await sentEvents(pilot)).map((event) => event.name)).toEqual([
+      "nivel_subido", "protocolo_completado", "racha_perdida",
+    ]);
+  });
+
+  it("keeps the queue bounded and resumes capture after the server acknowledges", async () => {
+    online = false;
+    const pilot = await moduleForTest();
+    pilot.setPilotAnalyticsConsent(OWNER, true);
+    for (let i = 0; i < 105; i++) pilot.recordPilotEvent({ name: "bateria_pregunta_mostrada" }, `bateria:a:${i}`);
+    online = true;
+    const events = await sentEvents(pilot);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect([request(0).body.events.length, request(1).body.events.length]).toEqual([50, 50]);
+    expect(new Set(events.map((event) => event.eventId)).size).toBe(100);
+    pilot.recordPilotEvent({ name: "bateria_pregunta_mostrada" }, "bateria:a:0");
+    pilot.recordPilotEvent({ name: "bateria_completada" }, "bateria-fin:a");
+    await advance();
+    expect(request(fetchMock.mock.calls.length - 1).body.events.map((event: { name: string }) => event.name))
+      .toEqual(["bateria_completada"]);
+  });
+});

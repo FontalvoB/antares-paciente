@@ -1,4 +1,5 @@
 import { apiFetch } from "../../../utils/apiClient";
+import { observePilotRewards, recordPilotEvent, type PilotEventInput } from "../analytics/pilot-analytics";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import type { ProtocolStepId } from "../state/wellness-home-store";
 
@@ -24,8 +25,15 @@ export interface ProtocolRewards {
   receipt?: { step: ProtocolStepId; amount: number; created: boolean } | null;
 }
 
-export function getProtocolRewards(account: string, signal?: AbortSignal) {
-  return apiFetch<ProtocolRewards>(BASE, { expectedUserId: account, signal, cache: "no-store" });
+// AWA-170: paso del protocolo → dimensión `paso` del catálogo de analítica.
+const PILOT_STEP: Record<Exclude<ProtocolStepId, "chest">, "exercise" | "nutrition" | "vitals" | "mindfulness"> = {
+  exercise: "exercise", diet: "nutrition", vitals: "vitals", emotional: "mindfulness",
+};
+
+export async function getProtocolRewards(account: string, signal?: AbortSignal) {
+  const result = await apiFetch<ProtocolRewards>(BASE, { expectedUserId: account, signal, cache: "no-store" });
+  observePilotRewards(account, result);
+  return result;
 }
 
 async function writeProtocolRewards(account: string, action: "steps" | "close", data: object) {
@@ -37,10 +45,22 @@ async function writeProtocolRewards(account: string, action: "steps" | "close", 
   return result;
 }
 
-export function submitProtocolStep(account: string, localDate: string, step: ProtocolStepId) {
-  return writeProtocolRewards(account, "steps", { localDate, step });
+export async function submitProtocolStep(account: string, localDate: string, step: ProtocolStepId) {
+  const result = await writeProtocolRewards(account, "steps", { localDate, step });
+  // Solo el crédito nuevo confirmado por el servidor cuenta; un reintento devuelve `created: false`.
+  if (result.receipt?.created && result.receipt.step === step) {
+    const event: PilotEventInput = step === "chest"
+      ? { name: "cofre_abierto" }
+      : { name: "paso_completado", properties: { paso: PILOT_STEP[step] } };
+    recordPilotEvent(event, `${step === "chest" ? "cofre" : "paso:" + step}:${result.today.localDate}`, account);
+  }
+  observePilotRewards(account, result);
+  return result;
 }
 
-export function closeProtocolDay(account: string, localDate: string) {
-  return writeProtocolRewards(account, "close", { localDate });
+export async function closeProtocolDay(account: string, localDate: string) {
+  const result = await writeProtocolRewards(account, "close", { localDate });
+  if (result.today.closed) recordPilotEvent({ name: "protocolo_completado" }, `protocolo:${result.today.localDate}`, account);
+  observePilotRewards(account, result);
+  return result;
 }

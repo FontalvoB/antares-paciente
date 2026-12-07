@@ -1,6 +1,7 @@
 import { apiFetch, apiGet } from "../../../utils/apiClient";
 import { loadVitals, validVitalValue, VITAL_METRIC_IDS, VITAL_SOURCES } from "./vitals-store";
 import type { VitalMetric, VitalReading, Vitals, VitalSource, VitalValue } from "./vitals-store";
+import { recordPilotEvent } from "../analytics/pilot-analytics";
 
 const endpoint = "/api/v1/me/vitals";
 export const vitalsApiEnabled = import.meta.env.VITE_WELLNESS_VITALS_API_ENABLED !== "false";
@@ -42,6 +43,26 @@ export function captureVital(
     id, metric, source, observedAt, ...extras,
     ...(typeof value === "number" ? { value } : { value: value.systolic, diastolic: value.diastolic }),
   };
+}
+
+// AWA-170: métrica y canal de captura → dimensiones `tipo` y `origen` del catálogo de analítica.
+const PILOT_TYPE = {
+  heartRate: "heart_rate", bloodPressure: "blood_pressure", oxygen: "spo2", steps: "steps",
+  sleep: "sleep", weight: "weight", temperature: "temperature", glucose: "glucose",
+} as const satisfies Record<VitalMetric, string>;
+const PILOT_ORIGIN = {
+  manual: "manual", apple: "apple_health", "health-connect": "health_connect", watch: "ble",
+} as const satisfies Record<VitalCapture["source"], string>;
+
+/**
+ * Cuenta una medición guardada, sin valor, unidad, dispositivo ni nota. Un registro del
+ * formulario es `manual` aunque la persona indique el aparato con el que midió.
+ */
+export function recordPilotVital(metric: VitalMetric, source: VitalCapture["source"], captureId: string, owner?: string) {
+  recordPilotEvent({
+    name: "medicion_registrada",
+    properties: { tipo: PILOT_TYPE[metric], origen: PILOT_ORIGIN[source] },
+  }, `medicion:${captureId}`, owner);
 }
 
 export function putVital(owner: string, capture: VitalCapture, signal?: AbortSignal) {

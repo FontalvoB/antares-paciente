@@ -63,11 +63,11 @@ afterEach(cleanup);
 
 it("está apagado por defecto y explica el aviso, el destino y la retirada", () => {
   render(<PilotAnalyticsConsent context="journey" />);
-  const box = screen.getByRole<HTMLInputElement>("checkbox", { name: /plan generado/ });
+  const box = screen.getByRole<HTMLInputElement>("checkbox", { name: /avisos de uso de la app/ });
   expect(box.checked).toBe(false);
   expect(screen.getByRole("heading", { name: "Medición del piloto (opcional)" })).toBeTruthy();
-  expect(screen.getByText(/servidor de Agentic Wellness IA un único aviso/).textContent)
-    .toMatch(/hora en que ocurrió.*no incluye tus respuestas a los cuestionarios ni datos médicos/);
+  expect(screen.getByText(/servidor de Agentic Wellness IA avisos, asociados a tu cuenta/).textContent)
+    .toMatch(/consultas a Vita y el uso de SOS.*lleva la hora.*nunca incluyen tus respuestas, los valores de tus mediciones, el texto de tus mensajes/);
   expect(screen.getByText(/en Privacidad y datos/).textContent).toContain("los que ya se enviaron no se borran");
   expect(screen.getByText(/^Versión pilot-1/).textContent).toContain("Desactivada");
   // La descripción accesible incluye el aviso, la retirada y la versión.
@@ -112,6 +112,8 @@ it("tiene todos los textos en español e inglés", () => {
   expect(screen.getByRole("heading", { name: "Pilot measurement (optional)" })).toBeTruthy();
   expect(screen.getByText(/^Version pilot-1 · Off$/)).toBeTruthy();
   expect(screen.getByText(/notices already sent are not deleted/)).toBeTruthy();
+  expect(screen.getByRole("checkbox", { name: "I agree to share app usage notices to measure the pilot." })).toBeTruthy();
+  expect(screen.getByText(/never include your answers, your measurement values/)).toBeTruthy();
   for (const key of Object.keys(en).filter((key) => /piloto|Activada|Desactivada|tu preferencia/.test(key))) {
     expect((es as Record<string, string>)[key]).toBe(key);
   }

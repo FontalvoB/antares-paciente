@@ -6,7 +6,7 @@ import {
   hasWellnessConsent,
   readWellnessConsent,
 } from "../privacy/privacy-consent-store";
-import { captureVital, putVital, vitalCaptureId, vitalsApiEnabled } from "./vitals-api";
+import { captureVital, putVital, recordPilotVital, vitalCaptureId, vitalsApiEnabled } from "./vitals-api";
 import type { VitalCapture } from "./vitals-api";
 import { validVitalValue } from "./vitals-store";
 import type { VitalMetric, VitalValue } from "./vitals-store";
@@ -36,6 +36,8 @@ export async function syncDeviceVital(
   if (!canSyncDeviceVitals(owner)) return;
   if (source === "apple" && !readWellnessConsent("apple-health", owner)) return;
   await putVital(owner, captureVital(metric, value, source, observedAt, id, { device: device?.slice(0, 120) }), signal);
+  // El ID es determinista: volver a sincronizar la misma lectura no la cuenta otra vez.
+  recordPilotVital(metric, source, id, owner);
 }
 
 export function watchPointsForSync(snapshot: SampleSnapshot): HealthSample[] {

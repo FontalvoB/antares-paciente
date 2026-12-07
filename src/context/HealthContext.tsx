@@ -18,6 +18,7 @@ import { HEALTH_ENABLED } from "../utils/features";
 import { readWellnessConsent, requireWellnessConsent } from "../features/wellness/privacy/privacy-consent-store";
 
 import { canSyncDeviceVitals, syncVitalTotals } from "../features/wellness/vitals/vitals-devices";
+import { recordPilotEvent } from "../features/wellness/analytics/pilot-analytics";
 
 const RESUME_THROTTLE_MS = 2_000;
 const saveErrorCodes = ["save-failed", "save-unavailable", "save-rejected"] as const;
@@ -193,10 +194,15 @@ function useHealthSession(userId: string | null, active: boolean) {
       const remaining = new Set(saveErrors.current.values());
       const saveError = saveErrorCodes.find(code => remaining.has(code));
       if (saveError) throw new HealthError(saveError);
-      if (current()) setLastSync(now);
+      if (current()) {
+        setLastSync(now);
+        if (source === "apple-health") recordPilotEvent({ name: "sync_apple_ok" }, undefined, userId);
+      }
     } catch (cause) {
       if (!current()) return;
       const code = cause instanceof HealthError ? cause.code : "read-failed";
+      // AWA-170: solo el resultado; el código de error y los datos de salud no salen.
+      if (source === "apple-health") recordPilotEvent({ name: "sync_apple_error" }, undefined, userId);
       if (!saveErrorCodes.some(saveCode => saveCode === code) && code !== "settings-failed") {
         setSummary([]);
         if (code === "permission-denied") setPermission("denied");

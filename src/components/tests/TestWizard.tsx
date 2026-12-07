@@ -40,6 +40,7 @@ export function TestWizard({
   onComplete,
   saving = false,
   hidden = false,
+  onQuestionShown,
 }: {
   reviewing?: boolean;
   initialStep?: number;
@@ -54,6 +55,8 @@ export function TestWizard({
   onComplete: () => void;
   saving?: boolean;
   hidden?: boolean;
+  /** Se llama cuando una pregunta (no la intro) queda visible para responder. */
+  onQuestionShown?: (stepKey: string) => void;
 }) {
   const t = useT();
   const reduce = useReducedMotion();
@@ -90,6 +93,13 @@ export function TestWizard({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.key]);
+
+  const questionShown = useRef(onQuestionShown);
+  questionShown.current = onQuestionShown;
+  const shownKey = current && current.kind !== "intro" ? current.key : null;
+  useEffect(() => {
+    if (!hidden && !reviewing && shownKey) questionShown.current?.(shownKey);
+  }, [shownKey, hidden, reviewing]);
 
   const go = (next: number) => {
     if (next < 0 || next >= steps.length) return;
