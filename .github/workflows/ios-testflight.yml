@@ -106,12 +106,26 @@ jobs:
             /etc/apt/sources.list.d/ubuntu.sources
 
       - name: Instalar dependencias del sistema para E2E
-        timeout-minutes: 7
-        run: npx playwright install-deps chromium webkit
+        # Red de los runners: reintenta caídas transitorias (ECONNRESET) antes de fallar.
+        timeout-minutes: 15
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install-deps chromium webkit && exit 0
+            echo "::warning::Intento $attempt falló; reintentando en $((attempt * 15)) s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Descargar Chromium y WebKit para E2E
-        timeout-minutes: 5
-        run: npx playwright install chromium webkit
+        # Red de los runners: reintenta caídas transitorias (ECONNRESET) antes de fallar.
+        timeout-minutes: 10
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install chromium webkit && exit 0
+            echo "::warning::Intento $attempt falló; reintentando en $((attempt * 15)) s"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Regresión E2E de tendencias de signos vitales
         run: npm run test:e2e:vitals
