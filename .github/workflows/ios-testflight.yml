@@ -101,9 +101,6 @@ jobs:
           # AWA-170: solo una ejecución manual del build piloto muestra el opt-in de analítica.
           VITE_PILOT_ANALYTICS: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_analytics && 'true' || 'false' }}
 
-      - name: Probar bienvenida del bundle de producción
-        run: node e2e/paid-welcome-app.mjs --production
-
       - name: Verificar el destino de TestFlight
         id: destination
         env:

@@ -68,8 +68,9 @@ manuales.
                                               ▼
                                    App Store Connect → TestFlight (iOS)
 
-En paralelo, `.github/workflows/validate.yml` corre lint, vitest, i18n y E2E.
-Sus fallos dejan el commit en rojo, pero no bloquean la publicación de `dev`.
+En paralelo, `.github/workflows/validate.yml` corre lint, vitest, i18n, E2E y
+la prueba de bienvenida del bundle. Sus fallos dejan el commit en rojo, pero no
+bloquean la publicación de `dev`.
 ```
 
 También se puede lanzar manualmente (`workflow_dispatch`) con opción de **dry run**
