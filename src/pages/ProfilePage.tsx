@@ -32,6 +32,7 @@ import {
   locationOutline,
   openOutline,
   sparklesOutline,
+  logoWhatsapp,
 } from "ionicons/icons";
 import { NotificationsModal } from "../components/notifications/NotificationsModal";
 import { PatientMenu } from "../components/PatientMenu";
@@ -58,6 +59,7 @@ import { sessionUserId } from "../utils/sessionIdentity";
 import { updateMyPatientProfile } from "../utils/patientProfileApi";
 import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
 import { VitaEntry } from "../features/wellness/vita";
+import { WhatsAppLinkSheet } from "../components/WhatsAppLinkSheet";
 
 /**
  * Tarjeta de contacto editable del paciente (FASE 2): email + celular con
@@ -281,6 +283,7 @@ export function ProfilePage() {
   const reduce = useReducedMotion();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   const [deletion, setDeletion] = useState<{ owner: string; step: "review" | "confirm" } | null>(null);
   const [invalidConfirmation, setInvalidConfirmation] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -551,6 +554,22 @@ export function ProfilePage() {
                     </IonLabel>
                     <IonIcon slot="end" className="pf-chevron" icon={chevronForward} aria-hidden="true" />
                   </IonItem>
+                  {/* AWA-110: vincular WhatsApp con un código de la app, sin documento. */}
+                  <IonItem
+                    button
+                    detail={false}
+                    className="pf-menu-row"
+                    onClick={() => setWhatsAppOpen(true)}
+                  >
+                    <span slot="start" className="pf-menu-icon mint">
+                      <IonIcon icon={logoWhatsapp} aria-hidden="true" />
+                    </span>
+                    <IonLabel className="ion-text-wrap">
+                      <h3>{t("WhatsApp")}</h3>
+                      <p>{t("Habla con Vita desde WhatsApp")}</p>
+                    </IonLabel>
+                    <IonIcon slot="end" className="pf-chevron" icon={chevronForward} aria-hidden="true" />
+                  </IonItem>
                   <IonItem
                     button
                     detail={false}
@@ -716,6 +735,7 @@ export function ProfilePage() {
           ]}
         />
         <IonLoading isOpen={deleting} message={t("Solicitando la eliminación de la cuenta…")} />
+        {whatsAppOpen && <WhatsAppLinkSheet onClose={() => setWhatsAppOpen(false)} />}
         {notificationsOpen && (
           <NotificationsModal
             isOpen={notificationsOpen}
