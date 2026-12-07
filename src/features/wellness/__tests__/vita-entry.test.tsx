@@ -25,6 +25,11 @@ const PERSONAL = {
 };
 
 vi.mock("../../../utils/threadApi", () => ({ fetchThreadState: vi.fn().mockResolvedValue(null) }));
+// Dieta consulta el plan nutricional asignado con React Query; estas pruebas
+// cubren el orbe de Vita, así que la cuenta no tiene plan asignado.
+vi.mock("../../../hooks/useMyNutritionPlan", () => ({
+  useMyNutritionPlan: () => ({ plan: null, isLoading: false, error: null, refetch: () => Promise.resolve() }),
+}));
 const testVoiceHistory: { id: string; threadId: string; text: string; role: string; channel: string }[] = [];
 const state = vi.hoisted(() => ({ openVoice: vi.fn(), navigate: vi.fn(), toast: vi.fn() }));
 
