@@ -2,7 +2,10 @@ import type { SampleSnapshot } from "../../../devices/sample-store";
 import { toLocalISODate } from "../../../utils/dates";
 import type { HealthSample } from "../../../devices/types";
 import type { DeviceMetricsInput } from "../../../services/program/metrics-history-service";
-import { readWellnessConsent } from "../privacy/privacy-consent-store";
+import {
+  hasWellnessConsent,
+  readWellnessConsent,
+} from "../privacy/privacy-consent-store";
 import { captureVital, putVital, vitalCaptureId, vitalsApiEnabled } from "./vitals-api";
 import type { VitalCapture } from "./vitals-api";
 import { validVitalValue } from "./vitals-store";
@@ -19,7 +22,7 @@ const pointMetrics = {
 type Origin = Extract<VitalCapture["source"], "watch" | "apple" | "health-connect">;
 
 export function canSyncDeviceVitals(owner: string) {
-  return vitalsApiEnabled && Boolean(readWellnessConsent("sensitive-data", owner));
+  return vitalsApiEnabled && hasWellnessConsent("sensitive-data", owner);
 }
 
 export async function syncDeviceVital(

@@ -3,7 +3,7 @@ import { localISODate, parseLocalDate } from "../state/wellness-home-store";
 import type { DailyCheckin } from "./close-day";
 import { ApiError } from "../../../utils/apiClient";
 import { MOTOR_CLOSURE_CONFIRMED, cachedMotorPerson, confirmStoredMotorClosure, motorPlanUserId, sendMotorClosure } from "../calendar/motor-plan-api";
-import { readWellnessConsent } from "../privacy/privacy-consent-store";
+import { hasWellnessConsent } from "../privacy/privacy-consent-store";
 
 export interface SavedCheckin {
   date: string;
@@ -95,7 +95,7 @@ export function syncMotorCheckins(account: string) {
   const personId = cachedMotorPerson(account);
   if (!personId || motorPlanUserId() !== account) return;
   const inScope = (record: SavedCheckin) => record.personId === personId && motorPlanUserId() === account &&
-    cachedMotorPerson(account) === personId && Boolean(readWellnessConsent("sensitive-data", account));
+    cachedMotorPerson(account) === personId && hasWellnessConsent("sensitive-data", account);
   const send: SendCheckin = async (record) => {
     if (!inScope(record) || record.serverDay === undefined) return false;
     try {

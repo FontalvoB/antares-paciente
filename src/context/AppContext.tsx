@@ -30,6 +30,7 @@ import {
 import {
   fetchMyPatientProfile,
   toUserProfile,
+  type PatientSelfProfileDto,
 } from "../utils/patientProfileApi";
 import { refreshAccessToken } from "../utils/apiClient";
 import {
@@ -181,6 +182,15 @@ interface AppState {
    * (best-effort): lo usa el editor de contacto de emergencia tras guardar.
    */
   refreshPatientProfile: () => Promise<void>;
+  /**
+   * Aplica un perfil recién guardado (p. ej. los contactos del cuestionario
+   * pagado) al user de sesión, para que el SOS lo use sin esperar otra
+   * lectura. Se ignora si la sesión activa ya no es de `expectedUserId`.
+   */
+  applyPatientProfile: (
+    profile: PatientSelfProfileDto,
+    expectedUserId: string,
+  ) => void;
   finishTests: () => void;
   skipTests: () => void;
   openTests: () => void;
@@ -354,6 +364,36 @@ function nowLabel(lang: "es" | "en" = "es") {
     hour: "numeric",
     minute: "2-digit",
   });
+}
+
+/**
+ * Copia al user de sesión los datos del perfil real del paciente (contacto,
+ * aseguradora y contactos de emergencia que usa el SOS). El id y el nombre de
+ * sesión vienen de Auth y no se tocan.
+ */
+function mergePatientProfile(
+  prev: UserProfile,
+  profile: PatientSelfProfileDto,
+): UserProfile {
+  const real = toUserProfile(profile);
+  return {
+    ...prev,
+    email: real.email || prev.email,
+    cedula: real.cedula,
+    dob: real.dob,
+    seguro: real.seguro,
+    poliza: real.poliza,
+    grupo: real.grupo,
+    celular: real.celular,
+    fam1Nombre: real.fam1Nombre,
+    fam1Parentesco: real.fam1Parentesco,
+    fam1Cel: real.fam1Cel,
+    fam1Email: real.fam1Email,
+    fam2Nombre: real.fam2Nombre,
+    fam2Parentesco: real.fam2Parentesco,
+    fam2Cel: real.fam2Cel,
+    fam2Email: real.fam2Email,
+  };
 }
 
 export function AppProvider({
@@ -659,25 +699,7 @@ export function AppProvider({
         const generation = sessionGeneration.current;
         const profile = await fetchMyPatientProfile();
         if (!activeCheck() || generation !== sessionGeneration.current) return;
-        const real = toUserProfile(profile);
-        setUser((prev) => ({
-          ...prev,
-          email: real.email || prev.email,
-          cedula: real.cedula,
-          dob: real.dob,
-          seguro: real.seguro,
-          poliza: real.poliza,
-          grupo: real.grupo,
-          celular: real.celular,
-          fam1Nombre: real.fam1Nombre,
-          fam1Parentesco: real.fam1Parentesco,
-          fam1Cel: real.fam1Cel,
-          fam1Email: real.fam1Email,
-          fam2Nombre: real.fam2Nombre,
-          fam2Parentesco: real.fam2Parentesco,
-          fam2Cel: real.fam2Cel,
-          fam2Email: real.fam2Email,
-        }));
+        setUser((prev) => mergePatientProfile(prev, profile));
       } catch {
         /* no bloqueante: el perfil aún no existe (paciente sin provisionar) */
       }
@@ -1535,6 +1557,10 @@ export function AppProvider({
         setScreen("home");
       },
       refreshPatientProfile: () => hydratePatientProfile(() => true),
+      applyPatientProfile: (profile, expectedUserId) => {
+        if (sessionUserId(getAccessToken()) !== expectedUserId) return;
+        setUser((prev) => mergePatientProfile(prev, profile));
+      },
       finishTests: () => setFlow("app"),
       skipTests: () => setFlow("app"),
       // Reabre la batería de evaluación desde la app (un paciente que ya pasó

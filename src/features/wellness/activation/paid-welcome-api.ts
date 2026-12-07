@@ -3,7 +3,6 @@ import { ApiError, apiFetch } from "../../../utils/apiClient";
 import type { PaidInvitation } from "./paid-welcome-link";
 
 const base = "/api/auth/paid-activation/demo/app";
-const activation = "/api/auth/activation";
 
 // La cuenta se crea con nombre y contraseña. Términos, privacidad, contacto de
 // emergencia y cuestionario se piden después, dentro de la app y con sesión.
@@ -115,40 +114,6 @@ export async function completeManualActivation(
   );
   if (result.status !== "linked")
     throw new Error("Respuesta de activación inválida.");
-}
-
-/** El envío devuelve la misma respuesta para cualquier correo. */
-export async function sendPaidActivationOtp(
-  email: string,
-  language: "es" | "en",
-  signal: AbortSignal,
-) {
-  const result = await request<{ expiresIn: number }>(
-    activation + "/send-otp",
-    { email: email.trim(), language },
-    signal,
-  );
-  if (!Number.isInteger(result.expiresIn) || result.expiresIn <= 0)
-    throw new Error("Respuesta de activación inválida.");
-  return result;
-}
-
-/**
- * El código activation_proof_invalid cubre OTP inválido y falta de pago elegible.
- * Con el ticket verificado se usan completePaidWelcome o redeemPaidWelcome.
- */
-export async function verifyPaidActivationOtp(
-  email: string,
-  otp: string,
-  signal: AbortSignal,
-) {
-  return validateSetup(
-    await request<WelcomeSetup>(
-      activation + "/verify-otp",
-      { email: email.trim(), otp },
-      signal,
-    ),
-  );
 }
 
 export const membershipPurchaseUrl = new URL(

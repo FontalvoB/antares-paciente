@@ -15,6 +15,8 @@ interface ImportMetaEnv {
   readonly VITE_CHAT_NUTRITION_ENABLED?: string;
   /** Tipo clínico general para archivar adjuntos Vita con JWT app. */
   readonly VITE_VITA_GENERAL_DOCUMENT_TYPE_ID?: string;
+  /** AWA-110: solo `"true"` incluye la recuperación heredada por identificación (hasta el corte). */
+  readonly VITE_LEGACY_ID_RECOVERY?: string;
   /** AWA-110: número del bot de WhatsApp (solo dígitos, con indicativo) para abrir el chat con el código. */
   readonly VITE_WHATSAPP_NUMBER?: string;
   /** `"true"` habilita las herramientas de dev en un build de pruebas (`sync:dev`). */

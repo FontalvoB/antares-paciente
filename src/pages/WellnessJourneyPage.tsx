@@ -3,13 +3,15 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IonButton, IonSpinner } from "@ionic/react";
+import { EmergencyContactsForm } from "../components/EmergencyContactsForm";
 import { Screen, Scroll } from "../components/Screen";
 import { PatientLayout } from "../components/PatientLayout";
 import { useApp } from "../context/AppContext";
 import { PaidJourneyMasthead } from "../features/wellness/components/PaidJourneyMasthead";
 import { ObjectiveWizard } from "../features/wellness/components/objective";
+import type { WizardExtraSection } from "../features/wellness/components/objective/ObjectiveWizard";
 import { EMPTY_OBJECTIVE_DRAFT } from "../features/wellness/domain";
 import type { ObjectiveDraft } from "../features/wellness/domain";
 import {
@@ -22,12 +24,51 @@ import {
 } from "../features/wellness/generation/wellness-journey-api";
 import { useI18n } from "../i18n/I18nContext";
 import { ApiError } from "../utils/apiClient";
+import {
+  emergencyContactsError,
+  emptyEmergencyContact,
+  trimEmergencyContact,
+} from "../utils/emergencyContacts";
+import {
+  fetchMyPatientProfile,
+  updateMyEmergencyContacts,
+  type PatientEmergencyContact,
+  type PatientSelfProfileDto,
+} from "../utils/patientProfileApi";
 import "../features/wellness/wellness.css";
 import "../features/wellness/paid-journey.css";
 import "../features/wellness/paid-journey-setup.css";
 
 function isPreparing(status: JourneyStatus | undefined) {
   return status === "pending" || status === "running";
+}
+
+const CONTACTS_UNAVAILABLE =
+  "No pudimos cargar tus contactos de emergencia. Intenta de nuevo.";
+
+/** AWA-110: el contacto principal es obligatorio. Uno ya guardado no se vuelve a pedir. */
+function hasPrimaryContact(profile: PatientSelfProfileDto) {
+  return Boolean(profile.emergencyName?.trim() && profile.emergencyPhone?.trim());
+}
+
+function savedContacts(profile: PatientSelfProfileDto | undefined) {
+  const secondary = profile?.secondaryEmergencyContact;
+  return {
+    primary: {
+      name: profile?.emergencyName ?? "",
+      relationship: profile?.emergencyRelationship ?? "",
+      phone: profile?.emergencyPhone ?? "",
+      email: profile?.emergencyEmail ?? "",
+    },
+    secondary: secondary
+      ? {
+          name: secondary.name ?? "",
+          relationship: secondary.relationship ?? "",
+          phone: secondary.phone ?? "",
+          email: secondary.email ?? "",
+        }
+      : emptyEmergencyContact(),
+  };
 }
 
 export function WellnessJourneyPage({
@@ -38,7 +79,7 @@ export function WellnessJourneyPage({
   children: (generation: PaidGeneration) => ReactNode;
 }) {
   const { t, lang } = useI18n();
-  const { user, logout } = useApp();
+  const { user, logout, applyPatientProfile } = useApp();
   const client = useQueryClient();
   const generationKey = ["wellness-journey", userId, lang];
   const generation = useQuery({
@@ -50,6 +91,27 @@ export function WellnessJourneyPage({
     refetchInterval: (query) =>
       isPreparing(query.state.data?.status) ? 1000 : false,
   });
+  const questionnaire = !generation.isPending && generation.data == null;
+  const profileKey = ["wellness-journey-profile", userId];
+  // El alta crea el perfil sin contacto; se lee antes de pedirlo para no
+  // sobrescribir uno guardado desde otro dispositivo o desde Perfil.
+  const profile = useQuery({
+    queryKey: profileKey,
+    // Ligada a la cuenta del cuestionario: no se lee el perfil de otra sesión.
+    queryFn: ({ signal }) => fetchMyPatientProfile(signal, userId),
+    enabled: questionnaire,
+    staleTime: Infinity,
+    retry: 1,
+  });
+  const contactsPrefix = useId();
+  const [contactEdits, setContactEdits] = useState<{
+    primary?: PatientEmergencyContact;
+    secondary?: PatientEmergencyContact;
+  }>({});
+  const saved = savedContacts(profile.data);
+  const primaryContact = contactEdits.primary ?? saved.primary;
+  const secondaryContact = contactEdits.secondary ?? saved.secondary;
+  const needsContacts = !profile.data || !hasPrimaryContact(profile.data);
   const [edits, setEdits] = useState<Partial<ObjectiveDraft>>({});
   // El perfil puede llegar después del vínculo. Conserva las respuestas
   // explícitas del usuario, incluso si decide borrar un valor precargado.
@@ -60,10 +122,14 @@ export function WellnessJourneyPage({
     ...edits,
   };
   const [saving, setSaving] = useState(false);
-  const [actionError, setActionError] = useState<"submit" | "retry" | null>(
-    null,
-  );
+  const [actionError, setActionError] = useState<
+    "submit" | "retry" | "contacts" | null
+  >(null);
   const locked = useRef(false);
+  // Al cerrar el cuestionario (cambio de cuenta, logout) se cancela el guardado
+  // pendiente de contactos para que no termine ni se reintente en otra sesión.
+  const contactsSave = useRef<AbortController | null>(null);
+  useEffect(() => () => contactsSave.current?.abort(), []);
   const submissionId = useRef<string | null>(null);
   const job = generation.data;
 
@@ -81,6 +147,35 @@ export function WellnessJourneyPage({
     try {
       let next: JourneyGeneration;
       if (action === "submit") {
+        if (needsContacts) {
+          if (
+            !profile.data ||
+            emergencyContactsError(primaryContact, secondaryContact)
+          ) {
+            setActionError("contacts");
+            return;
+          }
+          const save = new AbortController();
+          contactsSave.current = save;
+          try {
+            const updated = await updateMyEmergencyContacts(
+              trimEmergencyContact(primaryContact),
+              trimEmergencyContact(secondaryContact),
+              { expectedUserId: userId, signal: save.signal },
+            );
+            if (save.signal.aborted) return;
+            client.setQueryData(profileKey, updated);
+            // El SOS lee el user de sesión: sin esto, «Llamar a mi contacto»
+            // quedaba deshabilitado hasta la próxima lectura del perfil.
+            applyPatientProfile(updated, userId);
+          } catch {
+            if (save.signal.aborted) return;
+            setActionError("contacts");
+            return;
+          } finally {
+            if (contactsSave.current === save) contactsSave.current = null;
+          }
+        }
         submissionId.current ??= crypto.randomUUID();
         // Ante una respuesta perdida, el mismo borrador conserva su identidad.
         next = await submitJourneyGoal(userId, submissionId.current, draft);
@@ -107,6 +202,47 @@ export function WellnessJourneyPage({
   // Solo un 403 (membership_inactive / consent_required) debe bloquear con el aviso de membresía.
   const noJourneyYet =
     generation.error instanceof ApiError && generation.error.status === 404;
+  const changeContact =
+    (slot: "primary" | "secondary") => (value: PatientEmergencyContact) => {
+      setActionError(null);
+      setContactEdits((previous) => ({ ...previous, [slot]: value }));
+    };
+  const contactsSection: WizardExtraSection | undefined = !needsContacts
+    ? undefined
+    : {
+        title: "Contactos de emergencia",
+        intro: "Una persona de confianza para avisarte si usas el SOS.",
+        error: profile.data
+          ? emergencyContactsError(primaryContact, secondaryContact)
+          : CONTACTS_UNAVAILABLE,
+        content: profile.data ? (
+          <EmergencyContactsForm
+            prefix={contactsPrefix}
+            primary={primaryContact}
+            secondary={secondaryContact}
+            onPrimaryChange={changeContact("primary")}
+            onSecondaryChange={changeContact("secondary")}
+            disabled={saving}
+          />
+        ) : profile.isError ? (
+          <>
+            <p className="wl-note wl-note-danger" role="alert">
+              {t(CONTACTS_UNAVAILABLE)}
+            </p>
+            <IonButton
+              fill="outline"
+              disabled={profile.isFetching}
+              onClick={() => void profile.refetch()}
+            >
+              {t("Reintentar")}
+            </IonButton>
+          </>
+        ) : (
+          <p role="status">
+            <IonSpinner name="crescent" aria-hidden="true" /> {t("Cargando…")}
+          </p>
+        ),
+      };
   if (job == null && (!generation.isError || noJourneyYet)) {
     return (
       <PatientLayout guidedModule="goal">
@@ -121,7 +257,15 @@ export function WellnessJourneyPage({
                 gate={null}
                 generating={saving}
                 onGenerate={() => void updateGeneration("submit")}
+                extraSection={contactsSection}
               />
+              {actionError === "contacts" && (
+                <p className="wl-note wl-note-danger" role="alert">
+                  {t(
+                    "No pudimos guardar tus contactos de emergencia. Revisa los datos e intenta de nuevo.",
+                  )}
+                </p>
+              )}
               {actionError === "submit" && (
                 <p className="wl-note wl-note-danger" role="alert">
                   {t(

@@ -34389,6 +34389,15 @@ ion-button.pcard-medications { margin: 0; height: auto; text-transform: none; le
   margin: 3px 0 18px;
 }
 
+/* AWA-110: aviso discreto para pacientes que entraban con su cédula. */
+.auth-body-login .auth-legacy-hint {
+  display: block;
+  margin: -10px 0 16px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--mu);
+}
+
 .auth-body-login .auth-remember {
   font-size: 13px;
 }
@@ -34703,6 +34712,9 @@ ion-button.auth-activate ion-icon[slot="end"] {
   }
   .auth-body-login .auth-options {
     margin: 2px 0 12px;
+  }
+  .auth-body-login .auth-legacy-hint {
+    margin: -6px 0 12px;
   }
   .auth-body-login .auth-submit {
     height: 54px;

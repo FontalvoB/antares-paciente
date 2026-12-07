@@ -27,7 +27,7 @@ junto con una explicación para el paciente en lenguaje no clínico.
 - **Profesional y firma** `____________________`
 - **Fecha y versión de las reglas** `____________________`
 
-Adjuntar el documento firmado al [ticket KAN-161](https://diomedescerda.atlassian.net/browse/KAN-161).
+Adjuntar el documento firmado al [ticket AWA-154](https://fyatech.atlassian.net/browse/AWA-154).
 La aprobación de producto de la mitigación no sustituye esa firma.
 
 ## Qué se comprueba antes de la firma

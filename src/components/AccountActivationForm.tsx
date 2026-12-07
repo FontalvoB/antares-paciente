@@ -17,6 +17,7 @@ import {
 } from "ionicons/icons";
 import { useI18n } from "../i18n/I18nContext";
 import { ApiError } from "../utils/apiClient";
+import { authenticateEmail, persistAccessToken } from "../utils/authApi";
 import {
   ACTIVATION_CODE_PATTERN,
   checkPaidAccountActivation,
@@ -32,6 +33,12 @@ interface Props {
   onSignIn: (email: string) => void;
   /** Cuenta ya registrada: abre la recuperación con el correo escrito. */
   onForgotPassword: (email: string) => void;
+  /**
+   * AWA-110: la cuenta recién creada inicia sesión sin volver a pedir la
+   * contraseña. Sin este callback, o si el inicio falla, se muestra «Tu cuenta
+   * está lista» para entrar desde el inicio de sesión.
+   */
+  onSignedIn?: (email: string) => void;
 }
 
 type Phase = "email" | "details" | "no-code" | "done";
@@ -54,8 +61,11 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ERROR_COPY: Record<ActivationError, string> = {
   invalid: "Revisa el correo: no parece una dirección válida.",
+  // AWA-110: con una cuenta existente, el código de compra no puede vincular
+  // la membresía (el Auth no tiene canje por código con sesión). El enlace del
+  // correo de bienvenida sí: pide iniciar sesión y canjea la compra.
   registered:
-    "Este correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.",
+    "Este correo ya tiene una cuenta. Para sumar una compra nueva, abre su correo de bienvenida y toca el botón. Si ya está activa, inicia sesión.",
   "not-found":
     "No encontramos una membresía pagada activa con este correo. Usa el mismo correo con el que compraste tu membresía.",
   "rate-limited":
@@ -131,6 +141,7 @@ export function AccountActivationForm({
   onBack,
   onSignIn,
   onForgotPassword,
+  onSignedIn,
 }: Props) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<Phase>("email");
@@ -213,6 +224,18 @@ export function AccountActivationForm({
         signal,
       );
       if (signal.aborted) return;
+      if (onSignedIn) {
+        try {
+          const session = await authenticateEmail(eligibleEmail, password, true, signal);
+          if (signal.aborted) return;
+          persistAccessToken(session.accessToken);
+          onSignedIn(eligibleEmail);
+          return;
+        } catch {
+          // La cuenta ya existe: el inicio de sesión normal sigue disponible.
+          if (signal.aborted) return;
+        }
+      }
       setPassword("");
       setConfirm("");
       setPhase("done");

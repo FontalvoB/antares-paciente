@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { recoverPassword, sendOtp, sendRecoveryCode } from "../authApi";
+import { recoverPassword, sendRecoveryCode } from "../legacyIdRecoveryApi";
 
 const fetchMock = vi.fn();
 beforeEach(() => {
@@ -9,15 +9,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 const body = () => JSON.parse(String(fetchMock.mock.calls.at(-1)![1].body));
 
-describe("transactional OTP language metadata", () => {
-  it.each(["en", "es"] as const)("requests activation messages in %s without changing canonical contact IDs", async language => {
-    await sendOtp("QA-ID", "email", language);
-    expect(body()).toEqual({ documentNumber: "QA-ID", contactId: "email", language });
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/auth\/send-otp$/);
-  });
+describe("legacy ID recovery language metadata (compatibility until the AWA-110 cutover)", () => {
   it("keeps Spanish as the default for existing API callers", async () => {
-    await sendOtp("QA-ID", "phone");
-    expect(body().language).toBe("es");
     await sendRecoveryCode("QA-ID", "email");
     expect(body().language).toBe("es");
   });

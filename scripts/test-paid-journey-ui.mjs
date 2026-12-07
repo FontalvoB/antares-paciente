@@ -42,6 +42,10 @@ async function runJourney(browser, url, width) {
     let generation = null;
     const submissions = [];
     const retries = [];
+    const contactWrites = [];
+    const order = [];
+    // AWA-110: el alta deja el perfil sin contacto de emergencia.
+    let profile = { patientId: userId, ...patient, emergencyName: "", emergencyPhone: "" };
     await context.addInitScript(() => localStorage.setItem("antares_lang", "es"));
     await context.route("**/api/**", async (route) => {
       const request = route.request();
@@ -49,12 +53,21 @@ async function runJourney(browser, url, width) {
       const reply = (json, status = 200) => route.fulfill({ json, status });
       if (path === "/api/auth/refresh") return reply({ accessToken: token, tokenType: "Bearer", expiresIn: 3_600 });
       if (path === "/api/auth/me") return reply({ id: userId, ...patient, roles: [], permissions: [] });
-      if (path === "/api/v1/me/patient-profile") return reply({ patientId: userId, ...patient });
+      if (path === "/api/v1/me/patient-profile") {
+        if (request.method() === "PUT") {
+          const body = request.postDataJSON();
+          contactWrites.push(body);
+          order.push("contacts");
+          profile = { ...profile, ...body };
+        }
+        return reply(profile);
+      }
       if (path === `${journey}/latest`) {
         return generation ? reply(generation) : reply({ code: "no_generation" }, 404);
       }
       if (path === `${journey}/submissions` && request.method() === "POST") {
         submissions.push(request.postDataJSON());
+        order.push("submission");
         generation = pending;
         return reply(generation, 202);
       }
@@ -94,7 +107,7 @@ async function runJourney(browser, url, width) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       await expect(page.getByRole("progressbar", { name: "Progreso del objetivo" }))
         .toHaveAttribute("aria-valuenow", String(number));
-      await expect(page.getByText(`Paso ${number} de 8`, { exact: true })).toBeVisible();
+      await expect(page.getByText(`Paso ${number} de 3`, { exact: true })).toBeVisible();
       await expect(main).toHaveCSS("outline-style", "none");
       await assertLayout();
       if (screenshots) {
@@ -102,13 +115,16 @@ async function runJourney(browser, url, width) {
       }
     };
 
+    const section = (name) => page.getByRole("region", { name, exact: true });
     await page.goto(url);
-    await step(1, "Tu objetivo");
-    await expect(button("Subir masa muscular")).toHaveCount(0);
+    // Pantalla 1 de 3: objetivo, datos y contactos de emergencia.
+    await step(1, "Tú y tu objetivo");
+    await heading("Tu objetivo");
+    // La membresía ofrece las tres metas (ver WellnessJourneyPage.goals.test.tsx).
+    for (const goal of ["Bajar de peso", "Subir masa muscular", "Definir"]) await expect(button(goal)).toBeVisible();
     await button("Bajar de peso").click();
-    await next();
-    await step(2, "Tus datos");
-    await expect(page.locator(".wl-content input[placeholder]:not([placeholder=''])")).toHaveCount(0);
+    await heading("Tus datos");
+    await expect(page.locator(".wl-content ion-input[data-wl-field] input[placeholder]:not([placeholder=''])")).toHaveCount(0);
     await expect(field("name")).toHaveValue("Ana Prueba");
     await expect(field("heightCm")).toHaveValue("");
     await expect(field("age")).toHaveAccessibleDescription("En años completos.");
@@ -142,34 +158,39 @@ async function runJourney(browser, url, width) {
       await field(name).fill(String(value));
     }
     await expect(field("heightCm")).toHaveAccessibleDescription("1,65 m = 165 cm");
+    const contacts = section("Contactos de emergencia");
+    await expect(contacts.getByText("Obligatorio", { exact: true })).toBeVisible();
+    await contacts.locator('ion-input[id$="-name"] input').first().fill("Luis Prueba");
+    await contacts.locator('ion-input[id$="-cel"] input').first().fill("3001234567");
     await assertLayout();
     // Simula «Continuar» después de que cambió el control, antes de que llegue el evento de Ionic.
     await field("targetWeightKg").evaluate((input) => {
       input.value = "68";
       [...document.querySelectorAll("ion-button")].find((node) => node.textContent.trim() === "Continuar").click();
     });
-    await step(3, "Actividad y ritmo");
+    // Pantalla 2 de 3: actividad, preferencias, PAR-Q, NQS y aviso de bienestar.
+    await step(2, "Hábitos y seguridad");
+    for (const title of ["Actividad y ritmo", "Preferencias de alimentación"]) await heading(title);
     await page.locator(".wl-option").filter({ hasText: "Ligero" }).click();
-    await next();
-    await step(4, "Preferencias de alimentación");
-    await next();
-    for (const [number, title, count] of [[5, "Seguridad del ejercicio", 7], [6, "Seguridad de la nutrición", 6]]) {
-      await step(number, title);
+    for (const [title, count] of [["Seguridad del ejercicio", 7], ["Seguridad de la nutrición", 6]]) {
+      const questions = section(title).locator(".wl-question");
+      await expect(questions).toHaveCount(count);
       for (let index = 0; index < count; index++) {
-        await page.locator(".wl-question").nth(index).getByRole("button", { name: "No", exact: true }).click();
+        await questions.nth(index).getByRole("button", { name: "No", exact: true }).click();
       }
-      await expect(page.getByText(`${count} de ${count} respondidas`, { exact: true })).toBeVisible();
-      await next();
+      await expect(section(title).getByText(`${count} de ${count} respondidas`, { exact: true })).toBeVisible();
     }
-    await step(7, "Términos y aviso de bienestar");
+    await assertLayout();
     await next();
     await heading("Términos y aviso de bienestar");
+    await expect(page.getByRole("alert")).toHaveText("Falta aceptar los términos y el aviso de bienestar.");
     assert.equal(submissions.length, 0);
     await page.locator('ion-checkbox[data-wl-field="terms"]').evaluate((checkbox) => {
       checkbox.checked = true;
       [...document.querySelectorAll("ion-button")].find((node) => node.textContent.trim() === "Continuar").click();
     });
-    await step(8, "Revisa tus elecciones");
+    await step(3, "Revisa tus elecciones");
+    assert.equal(contactWrites.length, 0);
 
     await button("Generar mi plan").click();
     const goTo = async (name) => {
@@ -203,6 +224,12 @@ async function runJourney(browser, url, width) {
     await expect(page.getByText("Mensaje persistido")).toBeVisible();
     await button("Cerrar").click();
     assert.equal(submissions.length, 1);
+    // Solo contactos y antes del cuestionario: sin aseguradora ni clearInsurer.
+    assert.deepEqual(contactWrites, [{
+      emergencyName: "Luis Prueba", emergencyRelationship: "", emergencyPhone: "+573001234567", emergencyEmail: "",
+      secondaryEmergencyContact: { name: "", relationship: "", phone: "", email: "" },
+    }]);
+    assert.deepEqual(order, ["contacts", "submission"]);
     assert.match(submissions[0].submissionId, /^[0-9a-f-]{36}$/i);
     assert.equal(submissions[0].draft.goal, "bajar");
     assert.equal(submissions[0].draft.targetWeightKg, 68);

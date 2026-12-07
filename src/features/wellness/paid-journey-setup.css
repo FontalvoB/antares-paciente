@@ -107,8 +107,35 @@
   line-height: 1.45;
 }
 
-.wl-wizard--paid .wl-content > .onb-stack { display: grid; gap: 12px; }
-.wl-wizard--paid .wl-content > .onb-stack > .field { margin: 0; }
+.wl-wizard--paid .wl-content > .onb-stack,
+.wl-wizard--paid .wl-paid-section > .onb-stack { display: grid; gap: 12px; }
+.wl-wizard--paid .wl-content > .onb-stack > .field,
+.wl-wizard--paid .wl-paid-section > .onb-stack > .field { margin: 0; }
+
+/* AWA-110: varios pasos del cuestionario comparten pantalla, cada uno en su sección. */
+.wl-wizard--paid .wl-paid-section { display: grid; gap: 10px; min-width: 0; }
+.wl-wizard--paid .wl-paid-section + .wl-paid-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--paid-border);
+}
+.wl-wizard--paid .wl-paid-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--wellness-navy);
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+.wl-wizard--paid .wl-paid-section-title ion-icon { flex: none; font-size: 20px; color: var(--step-ink); }
+.wl-wizard--paid .wl-paid-section-intro {
+  margin: 0;
+  color: var(--wellness-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
 .wl-wizard--paid .wl-content legend { color: var(--wellness-navy); font-size: 13px; }
 .wl-wizard--paid .wl-options { margin-top: 0; gap: 8px; }
 .wl-wizard--paid .wl-option {
@@ -150,7 +177,8 @@
   gap: 16px 12px;
 }
 .wl-wizard--paid .wl-field-grid > :last-child { grid-column: 1 / -1; }
-.wl-wizard--paid .wl-content > .wl-data-step { gap: 18px; }
+.wl-wizard--paid .wl-content > .wl-data-step,
+.wl-wizard--paid .wl-paid-section > .wl-data-step { gap: 18px; }
 .wl-wizard--paid ion-input.fld .native-wrapper { border-color: var(--paid-border); }
 .wl-wizard--paid .wl-adult-note { margin: 0; }
 

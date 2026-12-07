@@ -77,6 +77,31 @@ export function saveWellnessConsent(
   }, storage);
 }
 
+/**
+ * El muro de consentimiento solo bloquea fuera de desarrollo.
+ *
+ * En `development` (vite dev y `sync:dev`) los datos son de prueba y el muro
+ * impide validar Ejercicio y Vitales; en producción y en pruebas se mantiene
+ * el bloqueo legal. Se resuelve en tiempo de ejecución para poder alternarlo
+ * en tests con `vi.stubEnv`.
+ */
+export function isWellnessConsentGateEnabled(): boolean {
+  // E2E puede forzar el modo producción sobre el servidor de desarrollo.
+  const override = import.meta.env.VITE_WELLNESS_CONSENT_GATE;
+  if (override === "on") return true;
+  if (override === "off") return false;
+  return import.meta.env.MODE !== "development";
+}
+
+/** Consentimiento efectivo: en desarrollo se asume concedido para poder probar. */
+export function hasWellnessConsent(
+  scope: WellnessConsentScope,
+  actor: string,
+  now = new Date(),
+): boolean {
+  return !isWellnessConsentGateEnabled() || readWellnessConsent(scope, actor, now) !== null;
+}
+
 export function readWellnessConsent(
   scope: WellnessConsentScope,
   actor: string,
