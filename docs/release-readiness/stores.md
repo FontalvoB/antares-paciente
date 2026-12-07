@@ -62,7 +62,7 @@ Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastr
 | Forma física: ejercicio, actividad, calorías | Rutina y Health Connect | Backend | Funcionalidad, personalización | Opcional |
 | Fotos de comidas | `@capacitor/camera` → `/api/v1/foodai/analyze` | Backend → servicio Food AI. Con el proveedor `llm`, la imagen va a Anthropic u OpenAI. | Funcionalidad (análisis de comidas) | Opcional |
 | Foto de la etiqueta de un medicamento | `medication-label.ts`: un plugin nativo lee el texto en el dispositivo | No sale del dispositivo; solo se buscan en el catálogo los términos leídos | Funcionalidad | Opcional. Confirmar en el build que la imagen no se sube. |
-| Audio (voz de Vita) | `@elevenlabs/react` con sesión firmada desde `/api/v1/chat/voice/session` | ElevenLabs directamente desde el dispositivo | Funcionalidad (asistente de voz) | Opcional (permiso de micrófono) |
+| Audio (voz de Vita) | `@elevenlabs/react` con sesión firmada desde `/api/v1/chat/voice/session` | ElevenLabs directamente desde el dispositivo. La detección de «Hey Vita» exige reconocimiento en el dispositivo (`requiresOnDeviceRecognition`) y no envía audio. | Funcionalidad (asistente de voz) | Opcional (permiso de micrófono) |
 | Texto de chat con Vita | Chat | Backend → proveedor de IA ([AWA-158](https://fyatech.atlassian.net/browse/AWA-158)) | Funcionalidad | Opcional |
 | Ubicación precisa | `navigator.geolocation` solo al activar SOS (`/api/v1/sos/alerts`) | Backend → SMS a los contactos de emergencia (Twilio) | Funcionalidad (emergencia) | Opcional |
 | Otro contenido del usuario: respuestas de baterías, check-in emocional, medicamentos | Formularios | Backend | Funcionalidad, personalización | Opcional |
@@ -75,8 +75,8 @@ Borrador para revisión. Ningún dato se vende ni se usa para publicidad o rastr
 **Huecos que hay que cerrar antes de cargar las consolas:**
 
 1. Confirmar el proveedor y la retención en producción de Food AI, Vita y ElevenLabs. Probar que negar el micrófono o la cámara no inicia ningún envío.
-2. Confirmar si el build de tienda incluye `GoogleService-Info.plist`. Sin ese archivo no se inicializa Firebase y no hay token FCM.
-3. `PrivacyInfo.xcprivacy` solo declara la API de marca de tiempo de archivo. Ampliarlo con los tipos de datos de esta tabla ([AWA-189](https://fyatech.atlassian.net/browse/AWA-189)) y revisar los manifiestos que traen Firebase y ElevenLabs.
+2. ~~Confirmar si el build de tienda incluye `GoogleService-Info.plist`.~~ Resuelto el 7-dic: el repositorio tiene el secreto `FIREBASE_IOS_CONFIG_B64` y el workflow lo copia al build, así que el build de iOS sí envía el token FCM.
+3. `PrivacyInfo.xcprivacy` ya declara los 11 tipos de datos de esta tabla, sin rastreo (7-dic). Falta revisar en el archivo firmado el informe de privacidad que Xcode genera con los manifiestos de Firebase y ElevenLabs. Si un build de piloto con analítica se distribuye fuera de TestFlight, debe añadir `ProductInteraction`.
 4. En Android: Health Connect exige declarar cada permiso `health.READ_*` en la consola, con una política de privacidad que los mencione. `ACCESS_FINE_LOCATION` y `RECORD_AUDIO` requieren el texto de uso en la ficha.
 5. El permiso de Bluetooth se mantiene por decisión de AWA-189, aunque la conexión directa esté oculta en 1.0. Su texto de uso debe describir sensores compatibles sin prometer la función.
 
