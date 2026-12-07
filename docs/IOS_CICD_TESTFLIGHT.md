@@ -18,10 +18,16 @@ manuales.
 - `scripts/check-ios-upload-destination.mjs` corre con el carril `auto`: lee
   `gateway` de `dist/ios-release-target.json` y resuelve `agentic` cuando el
   payload apunta a `erp.agenticwellness.ai`, o `legacy` en caso contrario.
-- Push/merge a `dev` que pase validaciones firma y sube automáticamente a la
-  ficha `com.coppadresd.mobile`. Un payload que no declare un destino
-  soportado (gateway/web extraños, modo distinto de `production`, manifiesto
-  ausente) omite el upload y deja un aviso, sin romper el merge.
+- Push/merge a `dev` que compile (`tsc + vite`) y declare un destino soportado
+  firma y sube automáticamente a la ficha `com.coppadresd.mobile`. Las
+  validaciones largas (vitest, i18n, E2E) corren en paralelo en
+  `.github/workflows/validate.yml` y no bloquean el upload. Un payload que no
+  declare un destino soportado (gateway/web extraños, modo distinto de
+  `production`, manifiesto ausente) omite el upload y deja un aviso, sin romper
+  el merge.
+- `WAIT_FOR_PROCESSING=false`: el job no espera el procesado de Apple; el build
+  aparece para los testers cuando App Store Connect termina y el runner queda
+  libre para el siguiente merge.
 - La ejecución manual sube por defecto; `skip_upload=true` sigue disponible
   como dry run (archiva sin subir). Si se pide upload con un destino no
   soportado, el workflow falla antes de firmar.
@@ -42,11 +48,12 @@ manuales.
 ┌────────────┐   push/merge    ┌──────────────────────────────────────────────┐
 │  dev (git) │ ──────────────► │ GitHub Actions · iOS TestFlight              │
 └────────────┘                 │                                              │
-                               │  JOB 1 · quality (ubuntu-24.04, rápido)      │
+                               │  JOB 1 · build (ubuntu-24.04, ~1 min)        │
                                │   yarn install --frozen-lockfile             │
-                               │   npm run lint / test / i18n:check           │
                                │   npm run release:check (Info.plist)         │
-                               │   npm run build  → artefacto dist-web        │
+                               │   npm run build (tsc + vite)                 │
+                               │   guarda de destino + test del manifiesto    │
+                               │   → artefacto dist-web                       │
                                │                                              │
                                │  JOB 2 · testflight (xcode-27 + Xcode 27.2)  │
                                │   ruby 3.4 + bundle (Gemfile.lock)           │
@@ -56,10 +63,13 @@ manuales.
                                │     ├─ match (cert Apple Distribution)       │
                                │     ├─ build number = TestFlight + 1         │
                                │     ├─ gym: archive Release → IPA firmado    │
-                               │     └─ upload_to_testflight (espera process) │
+                               │     └─ upload_to_testflight (sin esperar)    │
                                └──────────────┬───────────────────────────────┘
                                               ▼
                                    App Store Connect → TestFlight (iOS)
+
+En paralelo, `.github/workflows/validate.yml` corre lint, vitest, i18n y E2E.
+Sus fallos dejan el commit en rojo, pero no bloquean la publicación de `dev`.
 ```
 
 También se puede lanzar manualmente (`workflow_dispatch`) con opción de **dry run**
