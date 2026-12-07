@@ -1,8 +1,10 @@
 # =============================================================================
 # iOS · TestFlight — CI/CD de ANTARES Paciente (Ionic + Capacitor 8)
 #
-# Push/merge a `dev` → validaciones (lint, tests, i18n, build web).
-# Agentic usa la misma ficha solo mediante ejecución manual explícita.
+# Push/merge a `dev` → validaciones (lint, tests, i18n, build web) y, si el
+# build de producción declara un destino iOS soportado, firma + upload a
+# TestFlight sin intervención manual. El carril (Agentic Wellness o legado) se
+# deduce del manifiesto `dist/ios-release-target.json` del propio build.
 #
 # Manual: Actions ▸ "iOS · TestFlight" ▸ Run workflow (con opción dry-run).
 #
@@ -33,14 +35,10 @@ on:
   #   branches: [dev, main]
   workflow_dispatch:
     inputs:
-      agentic_welcome:
-        description: "Archivar Agentic Wellness para la ficha iOS existente"
-        type: boolean
-        default: false
       skip_upload:
         description: "Dry run: compilar/archivar sin subir a TestFlight"
         type: boolean
-        default: true
+        default: false
       build_number:
         description: "Forzar número de build (vacío = último de TestFlight + 1)"
         type: string
@@ -51,9 +49,11 @@ on:
         default: false
 
 # Nunca dos despliegues en paralelo (evita números de build duplicados).
+# Un push nuevo reemplaza al build pendiente; las ejecuciones manuales no se
+# cancelan entre sí.
 concurrency:
   group: ios-testflight-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: read
@@ -78,6 +78,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       upload_allowed: ${{ steps.destination.outputs.upload_allowed }}
+      lane: ${{ steps.destination.outputs.lane }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -153,21 +154,24 @@ jobs:
         id: destination
         env:
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          AGENTIC_WELCOME_RELEASE: ${{ inputs.agentic_welcome }}
         run: |
-          lane=legacy
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$AGENTIC_WELCOME_RELEASE" = true ]; then
-            lane=agentic
-          fi
-          if node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json com.coppadresd.mobile "$lane"; then
+          set -euo pipefail
+          # El carril se deduce del manifiesto del mismo build (Agentic vs legado),
+          # así un push/merge a `dev` publica sin casillas manuales.
+          if output="$(node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json com.coppadresd.mobile auto 2>&1)"; then
+            printf '%s\n' "$output"
+            lane="$(printf '%s\n' "$output" | sed -n 's/^lane=//p' | tail -n 1)"
+            test -n "$lane"
+            echo "lane=$lane" >> "$GITHUB_OUTPUT"
             echo "upload_allowed=true" >> "$GITHUB_OUTPUT"
           else
+            printf '%s\n' "$output" >&2
             echo "upload_allowed=false" >> "$GITHUB_OUTPUT"
-            if [ "$lane" = agentic ] || { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$SKIP_UPLOAD" != "true" ]; }; then
-              echo "::error::El build no coincide con el destino iOS solicitado."
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$SKIP_UPLOAD" != "true" ]; then
+              echo "::error::El build no coincide con ningún destino iOS soportado."
               exit 1
             fi
-            echo "::notice::El upload legado se omite para este payload (KAN-182)."
+            echo "::notice::Upload omitido: el build no declara un destino iOS soportado."
           fi
 
       - name: Publicar `dist/` para el job de firma
@@ -183,8 +187,8 @@ jobs:
   testflight:
     name: iOS → TestFlight
     needs: quality
-    # Los PRs nunca firman. El dry run manual solo archiva; los demás
-    # eventos necesitan que el build de producción coincida con el legado.
+    # Los PRs nunca firman. El dry run manual solo archiva; los demás eventos
+    # necesitan que el build de producción declare un destino iOS soportado.
     if: >-
       github.event_name != 'pull_request' &&
       (needs.quality.outputs.upload_allowed == 'true' ||
@@ -281,7 +285,8 @@ jobs:
           BUILD_NUMBER: ${{ inputs.build_number }}
           WAIT_FOR_PROCESSING: "true"
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          AGENTIC_WELCOME_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.agentic_welcome }}
+          # El carril lo resolvió el job de validaciones desde el manifiesto.
+          RELEASE_LANE: ${{ needs.quality.outputs.lane }}
         run: |
           set -euo pipefail
           if [ "$SKIP_UPLOAD" = "true" ]; then

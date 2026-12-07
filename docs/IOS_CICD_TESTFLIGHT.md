@@ -1,7 +1,9 @@
 # CI/CD iOS → TestFlight (ANTARES Paciente)
 
-El pipeline valida `dev` y compila el bundle web de producción. El canal
-existente de TestFlight solo acepta builds de Copp Adresd legado.
+El pipeline valida `dev` y compila el bundle web de producción. El carril de
+publicación (Agentic Wellness o legado) se deduce del manifiesto del propio
+build, así que un push/merge a `dev` publica en TestFlight sin casillas
+manuales.
 
 - **Workflow**: `.github/workflows/ios-testflight.yml`
 - **Automatización**: `fastlane/` (Fastfile, Appfile, Matchfile) + `Gemfile`
@@ -11,23 +13,26 @@ existente de TestFlight solo acepta builds de Copp Adresd legado.
 
 ---
 
-## Protección del canal legado (KAN-182)
+## Selección automática del carril (KAN-182 · AWA-165)
 
-- Push/merge a `dev` valida el build. Solo llega a firma y upload si el
-  build de producción declara gateway `https://erp.coppadresd.com` y web
-  `https://coppadresd.com` o `https://www.coppadresd.com`. Los builds de
-  Agentic Wellness siguen pasando por las validaciones, sin firmar ni publicar
-  en la ficha legado.
-- La ejecución manual tiene `skip_upload` activado por defecto. Si se solicita
-  upload con un destino distinto o sin manifiesto, el workflow falla antes
-  de firmar. Dry run sigue disponible para archivar sin subir.
+- `scripts/check-ios-upload-destination.mjs` corre con el carril `auto`: lee
+  `gateway` de `dist/ios-release-target.json` y resuelve `agentic` cuando el
+  payload apunta a `erp.agenticwellness.ai`, o `legacy` en caso contrario.
+- Push/merge a `dev` que pase validaciones firma y sube automáticamente a la
+  ficha `com.coppadresd.mobile`. Un payload que no declare un destino
+  soportado (gateway/web extraños, modo distinto de `production`, manifiesto
+  ausente) omite el upload y deja un aviso, sin romper el merge.
+- La ejecución manual sube por defecto; `skip_upload=true` sigue disponible
+  como dry run (archiva sin subir). Si se pide upload con un destino no
+  soportado, el workflow falla antes de firmar.
 - `fastlane ios beta` vuelve a comprobar el manifiesto copiado a
-  `ios/App/App/public` por Capacitor, y verifica el `CFBundleIdentifier`
-  del IPA exportado antes de subirlo. El manifiesto se genera con el mismo
-  ambiente con el que Vite construye el payload, no con el ambiente de firma.
-- La guarda no crea el canal de Agentic Wellness. Hace falta el App ID,
-  la ficha independiente, su firma y sus capacidades, y probar la primera
-  build interna en un iPhone antes de activar el nuevo upload.
+  `ios/App/App/public` por Capacitor (carril explícito vía `RELEASE_LANE`), y
+  verifica el `CFBundleIdentifier` y el `CFBundleVersion` del IPA exportado
+  antes de subirlo. El manifiesto se genera con el mismo ambiente con el que
+  Vite construye el payload, no con el ambiente de firma.
+- Cuando exista la ficha iOS independiente de Agentic Wellness (AWA-173), basta
+  con cambiar `APP_IDENTIFIER` y la validación de carril `agentic`; el resto del
+  pipeline no cambia.
 
 ---
 
@@ -379,7 +384,7 @@ FORCE_SIGNING=true bundle exec fastlane ios signing
 | `Error cloning certificates repo` + `fatal: The empty string is not a valid path`               | `MATCH_GIT_URL` llegó **vacío** (p. ej. variable de repo inexistente): fastlane prioriza la env var aunque sea vacía y pisa el Matchfile. Definir la variable con una URL o no pasarla (el workflow trae fallback)                                                                   |
 | `unable to access ...: The requested URL returned error: 400` al clonar el repo de certificados | `MATCH_GIT_BASIC_AUTHORIZATION` con formato raro (p. ej. un `\n` final del `pbcopy`). El Fastfile quita espacios y acepta tanto `base64('usuario:token')` como el token crudo; si el error persiste, regenerar el valor con `printf 'usuario:PAT' \| base64 \| tr -d '\n' \| pbcopy` |
 | `fatal: Authentication failed` al clonar los certificados                                       | Con la rama interna no debería pasar (GITHUB_TOKEN). Si migraste a un repo privado aparte: verificar que el PAT sea _Fine-grained_ con **Contents: Read** sobre ese repo y que no haya expirado                                                                                      |
-| Cambió el Xcode del runner y falla el build                                                     | El workflow fija `xcode-version: "27.2"` en la imagen `xcode-27`; si GitHub retira esa versión, actualizar el pin en el workflow                                                                                                                                                    |
+| Cambió el Xcode del runner y falla el build                                                     | El workflow fija `xcode-version: "27.2"` en la imagen `xcode-27`; si GitHub retira esa versión, actualizar el pin en el workflow                                                                                                                                                     |
 | `Mixing lockfiles` en el log de Yarn                                                            | Ruido por `package-lock.json`/`pnpm-lock.yaml` obsoletos; no rompe el build (recomendado eliminarlos)                                                                                                                                                                                |
 
 ---

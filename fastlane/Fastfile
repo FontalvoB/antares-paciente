@@ -66,6 +66,20 @@ def match_profile_name
   "match AppStore #{APP_IDENTIFIER}"
 end
 
+# Canal de publicación iOS. El workflow lo resuelve desde el manifiesto del
+# build (`auto` → agentic | legacy) y lo pasa como RELEASE_LANE. En local se
+# conserva AGENTIC_WELCOME_RELEASE=true como atajo equivalente.
+def release_lane
+  lane = ENV["RELEASE_LANE"].to_s.strip
+  return lane unless lane.empty?
+
+  ENV["AGENTIC_WELCOME_RELEASE"] == "true" ? "agentic" : "legacy"
+end
+
+def agentic_release?
+  release_lane == "agentic"
+end
+
 # Credencial de lectura del repo de certificados para `match`.
 # Acepta dos formatos en MATCH_GIT_BASIC_AUTHORIZATION:
 #   1) base64("usuario:token")  → se usa tal cual (formato original).
@@ -180,7 +194,7 @@ def build_release_ipa(build_number)
   ipa_name = "#{APP_NAME.gsub(' ', '')}-#{build_number}.ipa"
   xcargs = "CURRENT_PROJECT_VERSION=#{build_number}"
   push = File.file?(repo_path("ios/App/App/GoogleService-Info.plist"))
-  if ENV["AGENTIC_WELCOME_RELEASE"] == "true"
+  if agentic_release?
     xcargs += " PAID_WELCOME_LINK_HOST=agenticwellness.ai"
     xcargs += " PUSH_CODE_SIGN_ENTITLEMENTS=App/#{push ? 'PaidWelcomePush' : 'PaidWelcome'}.entitlements"
   elsif push
@@ -236,10 +250,10 @@ end
 
 # Firma + archive + IPA. Devuelve la ruta del .ipa.
 def archive_and_export!(api_key, build_number)
-  if ENV["AGENTIC_WELCOME_RELEASE"] == "true"
-    sh("node", repo_path("scripts/check-ios-upload-destination.mjs"),
-       repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER, "agentic")
-  end
+  # Valida siempre el manifiesto que Capacitor copió al proyecto iOS, tanto en
+  # upload como en dry run, para no archivar un destino inconsistente.
+  sh("node", repo_path("scripts/check-ios-upload-destination.mjs"),
+     repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER, release_lane)
   install_signing_assets(api_key)
   ipa = build_release_ipa(build_number)
   # Validar el binario exportado antes de subirlo: el nombre del archivo no
@@ -248,7 +262,7 @@ def archive_and_export!(api_key, build_number)
   unless actual_build == build_number.to_s
     UI.user_error!("El IPA contiene build #{actual_build.inspect}; se esperaba #{build_number}. No se subirá a TestFlight.")
   end
-  if ENV["AGENTIC_WELCOME_RELEASE"] == "true"
+  if agentic_release?
     sh("bash", repo_path("scripts/check-ios-welcome-signature.sh"), ipa)
   end
   UI.success("✅ CFBundleVersion del IPA verificado: #{actual_build}")
@@ -302,8 +316,7 @@ platform :ios do
 
     # Comprobar la copia sincronizada que Xcode empaqueta, no el .env local.
     sh("node", repo_path("scripts/check-ios-upload-destination.mjs"),
-       repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER,
-       ENV["AGENTIC_WELCOME_RELEASE"] == "true" ? "agentic" : "legacy")
+       repo_path("ios/App/App/public/ios-release-target.json"), APP_IDENTIFIER, release_lane)
     api_key = asc_api_key
 
     # 4) Número de build único y creciente (TestFlight + 1 salvo BUILD_NUMBER).

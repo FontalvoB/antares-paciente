@@ -27,6 +27,26 @@ function check(t, contents, bundle = legacyBundle, lane) {
   return result;
 }
 
+test('auto resolves the lane from the manifest so dev pushes can publish', t => {
+  const agentic = { ...legacy,
+    gateway: 'https://erp.agenticwellness.ai',
+    web: 'https://www.agenticwellness.ai',
+    paidWelcome: 'https://agenticwellness.ai',
+  };
+  const agenticResult = check(t, agentic, legacyBundle, 'auto');
+  assert.equal(agenticResult.status, 0, agenticResult.stderr);
+  assert.match(agenticResult.stdout, /lane=agentic/);
+
+  const legacyResult = check(t, legacy, legacyBundle, 'auto');
+  assert.equal(legacyResult.status, 0, legacyResult.stderr);
+  assert.match(legacyResult.stdout, /lane=legacy/);
+
+  // Un build mixto se resuelve por el gateway y falla cerrado en su carril.
+  assert.equal(check(t, { ...agentic, web: legacy.web }, legacyBundle, 'auto').status, 1);
+  assert.equal(check(t, { ...agentic, paidWelcome: '' }, legacyBundle, 'auto').status, 1);
+  assert.equal(check(t, undefined, legacyBundle, 'auto').status, 1);
+});
+
 test('an explicitly selected Agentic build can reuse the existing iOS app record', t => {
   const agentic = { ...legacy,
     gateway: 'https://erp.agenticwellness.ai', web: 'https://www.agenticwellness.ai',
