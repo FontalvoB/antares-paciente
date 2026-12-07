@@ -90,5 +90,11 @@ jobs:
       - name: Regresión E2E de tendencias de signos vitales
         run: npm run test:e2e:vitals
 
+      - name: Build web de producción (para probar el bundle de bienvenida)
+        run: npm run build
+
+      - name: Probar bienvenida del bundle de producción
+        run: node e2e/paid-welcome-app.mjs --production
+
       - name: i18n (es/en)
         run: npm run i18n:check
