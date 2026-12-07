@@ -12,13 +12,14 @@ const TITLE = "Medición del piloto (opcional)";
 const LEAD = "Si aceptas, la app enviará al servidor de Agentic Wellness IA avisos asociados a tu cuenta, solo para medir el piloto.";
 const SENT_TITLE = "Enviamos avisos sobre";
 const SENT = [
+  "Cuándo empezaste y terminaste tu registro",
   "Tu plan y el protocolo diario",
   "Evaluaciones",
   "Mediciones que registras",
   "Sincronización con Apple Health",
   "Consultas a Vita y uso de SOS",
 ] as const;
-const SENT_DETAIL = "Cada aviso lleva la hora y, a veces, una categoría, como el tipo de medición o cómo la registraste.";
+const SENT_DETAIL = "Cada aviso lleva la hora y, a veces, una categoría, como el tipo de medición o cómo la registraste. La hora en que empezaste tu registro solo se envía si aceptas antes de terminarlo.";
 const NEVER_TITLE = "Nunca enviamos";
 const NEVER = "Tus respuestas, los valores de tus mediciones, el texto de tus mensajes, tu ubicación, tus contactos, tu nombre, tu correo, tu teléfono ni tu dirección.";
 const LABEL = "Acepto compartir avisos de uso de la app para medir el piloto.";
@@ -29,7 +30,7 @@ const WITHDRAW = {
 const SAVE_ERROR = "No pudimos guardar tu preferencia. Intenta de nuevo.";
 
 /**
- * AWA-170: opt-in opcional del catálogo de eventos del piloto (v5.1 §7.2): plan, protocolo diario,
+ * AWA-170: opt-in opcional del catálogo de eventos del piloto (v5.1 §7.2): registro, plan, protocolo diario,
  * evaluaciones, mediciones (tipo y canal, sin valores), sincronización con Apple Health, consultas a
  * Vita y SOS. Apagado por defecto.
  * La identidad es la del JWT de la sesión; sin sesión o fuera del piloto no se muestra.

@@ -39,6 +39,7 @@ import {
 import "../features/wellness/wellness.css";
 import "../features/wellness/paid-journey.css";
 import "../features/wellness/paid-journey-setup.css";
+import { notePilotSignupStart } from "../features/wellness/analytics/pilot-analytics";
 
 function isPreparing(status: JourneyStatus | undefined) {
   return status === "pending" || status === "running";
@@ -93,6 +94,10 @@ export function WellnessJourneyPage({
       isPreparing(query.state.data?.status) ? 1000 : false,
   });
   const questionnaire = !generation.isPending && generation.data == null;
+  // AWA-170: sin generación previa, abrir el cuestionario es el inicio del registro con sesión.
+  useEffect(() => {
+    if (questionnaire) notePilotSignupStart(userId);
+  }, [questionnaire, userId]);
   const profileKey = ["wellness-journey-profile", userId];
   // El alta crea el perfil sin contacto; se lee antes de pedirlo para no
   // sobrescribir uno guardado desde otro dispositivo o desde Perfil.

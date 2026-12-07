@@ -220,9 +220,13 @@ async function runJourney(browser, url, width) {
       await expect(page.getByText("Estamos preparando tu plan")).toBeVisible();
       generation = { ...ready, submissionId: submissions[0].submissionId };
       await heading("Tu plan y tu bandeja están listos");
-      // El objetivo aceptado por el servidor se mide aunque el plan aún no sea canónico.
-      await expect.poll(() => sentBatches.length).toBe(1);
-      assert.deepEqual(sentBatches[0].events.map((event) => event.name), ["objetivo_elegido"]);
+      // El registro y el objetivo aceptados por el servidor se miden aunque el plan aún no sea canónico.
+      // El inicio del registro se guardó al abrir el cuestionario y sale solo tras aceptar en el paso 3.
+      const sentNames = () => sentBatches.flatMap((batch) => batch.events.map((event) => event.name)).sort();
+      await expect.poll(sentNames).toEqual(["objetivo_elegido", "registro_completado", "registro_iniciado"]);
+      const [started] = sentBatches.flatMap((batch) => batch.events).filter((event) => event.name === "registro_iniciado");
+      const [completed] = sentBatches.flatMap((batch) => batch.events).filter((event) => event.name === "registro_completado");
+      assert.ok(Date.parse(started.occurredAt) <= Date.parse(completed.occurredAt));
       const planBatches = () => sentBatches.filter((batch) => batch.events.some((event) => event.name === "plan_generado"));
       assert.equal(planBatches().length, 0, "un trabajo listo sin plan canónico no se mide");
       realMotorPlan = true;
@@ -241,10 +245,9 @@ async function runJourney(browser, url, width) {
       await expect.poll(() => planBatches().length).toBe(2);
       await expect.poll(async () => (await queued()).count).toBe(0);
       assert.deepEqual(planBatches()[1], planBatches()[0]);
-      assert.equal(sentBatches.length, 3);
       for (const batch of sentBatches) assert.deepEqual(Object.keys(batch), ["events"]);
-      // Dos hechos lógicos, cada uno con una sola identidad aunque el plan se reenviara.
-      assert.equal(receivedEvents.size, 2);
+      // Cuatro hechos lógicos, cada uno con una sola identidad aunque el plan se reenviara.
+      assert.equal(receivedEvents.size, 4);
       for (const event of sentBatches.flatMap((batch) => batch.events)) {
         assert.deepEqual(Object.keys(event).sort(), ["eventId", "name", "occurredAt"]);
         assert.notEqual(event.eventId, submissions[0].submissionId);
