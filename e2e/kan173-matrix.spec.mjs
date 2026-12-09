@@ -326,7 +326,7 @@ for (const scenario of scenarios) {
       await card(t("Dieta"))
         .getByRole("button", { name: t("Abrir módulo"), exact: true })
         .click();
-      await expect(heading("Dieta de hoy")).toBeVisible();
+      await expect(heading("Nutrición")).toBeVisible();
       await cancelSOS(page, ui);
       await by("region", "Desayuno")
         .getByRole("button", { name: t("Lo comí"), exact: true })
@@ -404,28 +404,32 @@ for (const scenario of scenarios) {
         "2026-11-29",
       );
       const submit = form.getByRole("button", {
-        name: t("Cerrar el día"),
+        name: t("Guardar y cerrar el día"),
         exact: true,
       });
       await submit.click();
       await expect(
         form.getByRole("alert").filter({
-          hasText: t("Revisa los valores e indica si hiciste ejercicio."),
+          hasText: t("Revisa los valores marcados antes de cerrar el día."),
         }),
-      ).toBeFocused();
-      for (const [field, value] of [
-        ["Adherencia (%)", "75"],
-        ["Horas de sueño", "7.5"],
-        ["Energía (1–5)", "4"],
-        ["Dolor (0–10)", "0"],
-      ]) {
-        const input = form.getByRole("spinbutton", {
-          name: t(field),
-          exact: true,
-        });
-        await input.pressSequentially(value);
-        await expect(input).toHaveValue(value);
-      }
+      ).toBeVisible();
+      // AWA-199: el primer pendiente (sueño) recibe el foco y se desplaza a vista.
+      await expect(form.locator('[data-field="sleepHours"]')).toBeFocused();
+      const sleep = form.getByRole("slider", { name: t("Sueño"), exact: true });
+      await sleep.fill("7.5");
+      await expect(sleep).toHaveAttribute(
+        "aria-valuetext",
+        t("{hours} horas {minutes} minutos", { hours: 7, minutes: 30 }),
+      );
+      await form
+        .getByRole("radiogroup", { name: t("Energía"), exact: true })
+        .getByRole("radio", { name: t("Energía {value} de 5", { value: 4 }) })
+        .click();
+      await form.getByRole("button", { name: t("Bajar dolor"), exact: true }).click();
+      await form
+        .getByRole("radiogroup", { name: t("¿Cuánto seguiste tu plan?") })
+        .getByRole("radio", { name: t("Casi"), exact: true })
+        .click();
       const radio = by("radio", "Sí");
       await radio.focus();
       await page.keyboard.press("Space");
@@ -445,7 +449,7 @@ for (const scenario of scenarios) {
         {
           path: expect.stringMatching(/\/logs\/1\?createIfAbsent=true$/),
           body: {
-            adh: 0.75,
+            adh: 0.7,
             sleep: 7.5,
             energy: 4,
             pain: 0,

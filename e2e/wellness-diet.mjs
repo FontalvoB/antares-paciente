@@ -64,8 +64,9 @@ try {
 
     await page.goto(origin);
     await page.locator(".wh-quick").getByRole("button", { name: "Nutrición", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Dieta de hoy" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Lo comí", exact: true })).toHaveCount(4);
+    await page.locator("#wl-diet-tab-plan").click();
     await expect(page.getByText("Vegetariana", { exact: true })).toBeVisible();
     await expect(page.getByText("Sin lácteos", { exact: true })).toBeVisible();
     const simplified = page.getByRole("button", { name: "Modo simplificado" });
@@ -73,20 +74,27 @@ try {
     await expect(simplified).toHaveAttribute("aria-pressed", "true");
     await simplified.click();
     await expect(simplified).toHaveAttribute("aria-pressed", "false");
-    await page.getByRole("button", { name: "+250 ml" }).click();
+    const swap = page.getByRole("button", { name: "Cambiar Desayuno", exact: true });
+    const planItem = page.getByRole("listitem").filter({
+      has: page.getByText("Desayuno", { exact: true }),
+    });
+    const originalDish = await planItem.getByRole("heading").innerText();
+    await swap.click();
+    const alternatives = page.getByRole("dialog", { name: "Cambiar desayuno" });
+    await alternatives.locator(".wl-diet-alternative").first().click();
+    await expect(alternatives).toBeHidden();
+    await expect(planItem.getByRole("heading")).not.toHaveText(originalDish);
+
+    await page.locator("#wl-diet-tab-hoy").click();
+    await page.getByRole("button", { name: "+250 ml de agua" }).click();
     await expect(page.getByText(/250 de 2[.,]?750 ml/)).toBeVisible();
 
     const breakfast = page.getByRole("region", { name: "Desayuno" });
     const ingredients = breakfast.locator("li");
-    const before = await ingredients.allTextContents();
-    const kcalGoal = await page.getByText(/^Meta diaria:/).innerText();
-    await breakfast.getByRole("button", { name: "Cambiar plato" }).click();
     const after = await ingredients.allTextContents();
-    assert.notDeepEqual(after, before);
-    await expect(page.getByText(/^Meta diaria:/)).toHaveText(kcalGoal);
 
     await breakfast.getByRole("button", { name: "Foto de comida" }).click();
-    await expect(page.getByRole("dialog", { name: "Foto de comida" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Foto de comida · Desayuno" })).toBeVisible();
     const modal = page.locator("ion-modal.wl-diet-modal");
     await expect(modal.getByRole("heading", { name: "Foto de comida · Desayuno" })).toBeVisible();
     await modal.locator("input[data-gallery-input]").setInputFiles({
@@ -98,7 +106,7 @@ try {
     const confirm = page.getByRole("button", { name: "Confirmar registro" });
     await expect(confirm).toBeEnabled();
     assert.deepEqual(await ingredients.allTextContents(), after);
-    assert.equal(await page.locator(".wl-diet-log").innerText(), "0 de 4 comidas registradas");
+    await expect(page.getByText("0 de 4 comidas registradas", { exact: true })).toBeVisible();
     await page.getByRole("textbox", { name: "Energía (kcal)" }).fill("525");
     await confirm.click();
     await expect(breakfast.getByText("525 kcal", { exact: true })).toBeVisible();

@@ -106,7 +106,7 @@ try {
       await page.getByRole("button", { name: "Inicio" }).click();
       await page.locator(".wh-quick").getByRole("button", { name: "Nutrición", exact: true }).click();
     });
-    await expect(page.getByRole("heading", { name: "Dieta de hoy" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
     await page.getByRole("region", { name: "Desayuno" }).getByRole("button", { name: "Foto de comida" }).click();
     await expect(page.locator("ion-modal.wl-diet-modal")).toBeVisible();
     const quick = page.locator(".sos-layer .sos-quick-access");

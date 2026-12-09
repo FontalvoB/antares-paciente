@@ -1,11 +1,16 @@
 import english from "../../../i18n/en.json";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render as renderWithTestingLibrary, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import { logDietMeal, readDietDay } from "../nutrition/diet-store";
 import { getWellnessHomeData, loadProtocolHistory, localISODate, savePlanSnapshot } from "../state/wellness-home-store";
 import { analyzeFoodImage } from "../../../utils/foodAiApi";
+
+function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
+  return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
+}
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ user: { nombre: "Ana" }, navigate: vi.fn() }),
@@ -41,6 +46,7 @@ const breakfast = () => within(screen.getByRole("region", { name: "Desayuno" }))
 beforeEach(() => {
   locale.lang = "es";
   cleanup();
+  window.history.replaceState(null, "", "/");
   vi.resetAllMocks();
   localStorage.clear();
   savePlanSnapshot({
@@ -71,17 +77,26 @@ describe("WellnessDiet", () => {
     expect(loadProtocolHistory()[date]).toEqual(["diet"]);
   });
 
-  it("persiste el cambio de plato y mantiene la meta calórica", () => {
+  it("persiste el cambio de plato desde Plan y mantiene la meta calórica", () => {
     const view = render(<WellnessDiet />);
     const original = breakfast().getByRole("list").textContent;
     const goal = screen.getByText(/^Meta diaria:/).textContent;
-    fireEvent.click(breakfast().getByText("Cambiar plato"));
+    view.unmount();
+
+    window.history.replaceState(null, "", "/?tab=plan");
+    const planView = render(<WellnessDiet />);
+    fireEvent.click(screen.getAllByText("Cambiar")[0]);
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).getByText("Alternativas con energía similar (±10 %) y macros parecidos.")).toBeTruthy();
+    fireEvent.click(sheet.querySelector(".wl-diet-alternative")!);
+    expect(readDietDay(today, date).choices.breakfast).toBeDefined();
+    planView.unmount();
+
+    window.history.replaceState(null, "", "/?tab=hoy");
+    render(<WellnessDiet />);
     const changed = breakfast().getByRole("list").textContent;
     expect(changed).not.toBe(original);
     expect(screen.getByText(/^Meta diaria:/).textContent).toBe(goal);
-    view.unmount();
-    render(<WellnessDiet />);
-    expect(breakfast().getByRole("list").textContent).toBe(changed);
   });
 
   it("guarda la foto como borrador y solo aplica el registro al confirmar la edición", async () => {
@@ -127,6 +142,7 @@ describe("WellnessDiet", () => {
   });
 
   it("aplica modo manual y modo automático tras dos días por debajo de 60 %", () => {
+    window.history.replaceState(null, "", "/?tab=plan");
     const view = render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Modo simplificado"));
     expect(readDietDay(today, date).manualSimple).toBe(true);

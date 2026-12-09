@@ -247,7 +247,7 @@ async function verifyNavigation(page, baseUrl, width) {
   await assertDock("Inicio");
   const quick = page.getByRole("region", { name: "Accesos rápidos" });
   await quick.getByRole("button", { name: "Nutrición", exact: true }).click();
-  const diet = page.getByRole("heading", { name: "Dieta de hoy", exact: true });
+  const diet = page.getByRole("heading", { name: "Nutrición", exact: true });
   await expect(diet).toBeVisible();
   await assertDock("Nutrición");
   await shot(page, `20-nav-nutricion-${width}`);
@@ -623,26 +623,25 @@ async function runFlow(page, baseUrl, width) {
   ).toBeHidden();
   await shot(page, `20-cierre-formulario-${width}`);
   await page
-    .getByRole("button", { name: "Cerrar el día", exact: true })
+    .getByRole("button", { name: "Guardar y cerrar el día", exact: true })
     .click();
-  await expect(page.locator(".wc-error")).toBeFocused();
-  await expect(
-    page.locator('ion-input[name="adherence"] input'),
-  ).toHaveAttribute("aria-invalid", "true");
-  for (const [name, value] of [
-    ["adherence", "75"],
-    ["sleepHours", "5"],
-    ["energy", "3"],
-    ["pain", "0"],
-  ]) {
-    await page.locator(`ion-input[name="${name}"] input`).fill(value);
-  }
+  await expect(page.locator(".wc-error")).toBeVisible();
+  await expect(page.locator('[data-field="sleepHours"]')).toBeFocused();
+  await expect(page.locator('[data-field="sleepHours"]')).toHaveAttribute(
+    "data-invalid",
+    "true",
+  );
+  // AWA-199: controles visuales (sueño 4–10 h, energía, dolor, adherencia).
+  await page.getByRole("slider", { name: "Sueño", exact: true }).fill("5");
+  await page.getByRole("radio", { name: "Energía 3 de 5", exact: true }).click();
+  await page.getByRole("button", { name: "Bajar dolor", exact: true }).click();
+  await page.getByRole("radio", { name: "Casi", exact: true }).click();
   await page.getByRole("checkbox", { name: "Hambre", exact: true }).click();
   await page.getByRole("checkbox", { name: "Insomnio", exact: true }).click();
   await page.getByRole("radio", { name: "Sí", exact: true }).click();
   await page.context().setOffline(true);
   await page
-    .getByRole("button", { name: "Cerrar el día", exact: true })
+    .getByRole("button", { name: "Guardar y cerrar el día", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Tu plan para mañana" }),
@@ -674,7 +673,7 @@ async function runFlow(page, baseUrl, width) {
     page.getByRole("heading", { name: "Día cerrado", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Cerrar el día", exact: true }),
+    page.getByRole("button", { name: "Guardar y cerrar el día", exact: true }),
   ).toHaveCount(0);
   await page
     .getByRole("button", { name: "Volver al inicio", exact: true })
