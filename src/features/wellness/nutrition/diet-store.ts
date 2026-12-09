@@ -1,10 +1,21 @@
-import { completeProtocolStep, loadPlanSnapshot, localISODate } from "../state/wellness-home-store";
+import {
+  completeProtocolStep,
+  loadPlanSnapshot,
+  localISODate,
+  parseLocalDate,
+  toggleProtocolStep,
+} from "../state/wellness-home-store";
 import { WATER_SERVING_ML } from "./diet-plan";
 import type { DietMacros, DietPreferences, MealChoices } from "./diet-plan";
 import { MEAL_IDS } from "./meal-catalog";
 import type { MealId } from "./meal-catalog";
 
 const DIET_KEY = "wellness.diet.v1";
+
+/** Cantidades de agua ofrecidas al mantener pulsado (+250 es la acción directa). */
+export const WATER_AMOUNTS_ML = [150, 250, 500] as const;
+const WATER_MIN_ML = 50;
+const WATER_MAX_ML = 1000;
 
 export interface PhotoEstimate extends DietMacros {
   grams: number | null;
@@ -13,8 +24,10 @@ export interface PhotoEstimate extends DietMacros {
 
 export type PhotoDraft = Record<keyof PhotoEstimate, string>;
 
-interface MealLog {
+export interface MealLog {
   values: DietMacros | PhotoEstimate;
+  /** Momento del registro (ISO). Ausente en registros previos al refresh. */
+  loggedAt?: string;
 }
 
 interface DietDayLog {
@@ -29,12 +42,24 @@ interface DietHistory {
   days: Record<string, DietDayLog>;
 }
 
-const EMPTY_DAY: DietDayLog = { eaten: {}, choices: {}, waterMl: 0, pending: {} };
+/** Registro confirmado de una comida, tal como lo lista el historial. */
+export interface DietEntry extends MealLog {
+  date: string;
+  id: MealId;
+  option?: number;
+}
+
+const EMPTY_DAY: DietDayLog = {
+  eaten: {},
+  choices: {},
+  waterMl: 0,
+  pending: {},
+};
 
 function readDiet(): DietHistory {
   try {
     const raw = localStorage.getItem(DIET_KEY);
-    const stored = raw && JSON.parse(raw) as DietHistory | null;
+    const stored = raw && (JSON.parse(raw) as DietHistory | null);
     if (stored && stored.days) return stored;
   } catch {
     // Un historial ausente o ilegible se inicia vacío.
@@ -43,7 +68,8 @@ function readDiet(): DietHistory {
 }
 
 export function readDietPlanDetails(): DietPreferences & { weightKg?: number } {
-  const plan = loadPlanSnapshot() as (DietPreferences & { weightKg?: number }) | null;
+  const plan = loadPlanSnapshot() as
+    (DietPreferences & { weightKg?: number }) | null;
   return {
     vegetarian: plan?.vegetarian === true,
     dairyFree: plan?.dairyFree === true,
@@ -58,17 +84,23 @@ export function readDietDay(today: Date, startDate: string) {
     const previous = new Date(today);
     previous.setDate(previous.getDate() - offset);
     const date = localISODate(previous);
-    return date >= startDate &&
-      Object.keys(history.days[date]?.eaten ?? {}).length / MEAL_IDS.length < 0.6;
+    return (
+      date >= startDate &&
+      Object.keys(history.days[date]?.eaten ?? {}).length / MEAL_IDS.length <
+        0.6
+    );
   });
   return { ...day, manualSimple: history.simplified, autoSimple };
 }
 
-function updateDay(today: Date, update: (day: DietDayLog) => DietDayLog) {
+function updateDate(date: string, update: (day: DietDayLog) => DietDayLog) {
   const history = readDiet();
-  const date = localISODate(today);
   history.days[date] = update(history.days[date] ?? EMPTY_DAY);
   localStorage.setItem(DIET_KEY, JSON.stringify(history));
+}
+
+function updateDay(today: Date, update: (day: DietDayLog) => DietDayLog) {
+  updateDate(localISODate(today), update);
 }
 
 export function setDietSimplified(simplified: boolean) {
@@ -77,27 +109,130 @@ export function setDietSimplified(simplified: boolean) {
 
 export function saveDishChoice(today: Date, id: MealId, option: number) {
   updateDay(today, (day) => ({
-    ...day, choices: { ...day.choices, [id]: option },
+    ...day,
+    choices: { ...day.choices, [id]: option },
   }));
 }
 
-export function addWaterServing(today: Date) {
-  updateDay(today, (day) => ({ ...day, waterMl: day.waterMl + WATER_SERVING_ML }));
+/** Suma agua al día. Rechaza cantidades fuera de 50–1000 ml (entrada de UI acotada). */
+export function addWaterServing(today: Date, ml: number = WATER_SERVING_ML) {
+  if (!Number.isFinite(ml) || ml < WATER_MIN_ML || ml > WATER_MAX_ML) {
+    throw new RangeError(`Cantidad de agua fuera de rango: ${ml}`);
+  }
+  updateDay(today, (day) => ({
+    ...day,
+    waterMl: day.waterMl + Math.round(ml),
+  }));
 }
 
 export function savePhotoDraft(today: Date, id: MealId, draft?: PhotoDraft) {
   updateDay(today, (day) => ({
-    ...day, pending: { ...day.pending, [id]: draft },
+    ...day,
+    pending: { ...day.pending, [id]: draft },
   }));
 }
 
-export function logDietMeal(today: Date, id: MealId, option: number, values: MealLog["values"], demo = true) {
+export function logDietMeal(
+  today: Date,
+  id: MealId,
+  option: number,
+  values: MealLog["values"],
+  demo = true,
+) {
   updateDay(today, (day) => ({
     ...day,
-    eaten: { ...day.eaten, [id]: { values } },
+    eaten: {
+      ...day.eaten,
+      [id]: { values, loggedAt: new Date().toISOString() },
+    },
     choices: { ...day.choices, [id]: option },
     pending: { ...day.pending, [id]: undefined },
   }));
   if (demo) completeProtocolStep("diet", today);
 }
 
+/**
+ * Registros confirmados de todos los días, del más reciente al más antiguo
+ * (fecha desc y, dentro del día, orden inverso de comidas).
+ */
+export function listDietEntries(): DietEntry[] {
+  const { days } = readDiet();
+  return Object.keys(days)
+    .sort((a, b) => b.localeCompare(a))
+    .flatMap((date) => {
+      const day = days[date];
+      return [...MEAL_IDS].reverse().flatMap((id) => {
+        const log = day.eaten?.[id];
+        return log ? [{ ...log, date, id, option: day.choices?.[id] }] : [];
+      });
+    });
+}
+
+/** Comidas registradas por fecha (para el calendario de adherencia). */
+export function mealsLoggedByDate(): Record<string, number> {
+  const { days } = readDiet();
+  return Object.fromEntries(
+    Object.entries(days).map(([date, day]) => [
+      date,
+      Object.keys(day.eaten ?? {}).filter((id) => day.eaten[id as MealId])
+        .length,
+    ]),
+  );
+}
+
+/**
+ * Elimina un registro confirmado y devuelve lo eliminado para poder deshacer.
+ * En modo demo (`demo`), si el día queda sin comidas se retira el paso "diet"
+ * del protocolo local para que la adherencia siga siendo coherente.
+ */
+export function deleteDietMeal(
+  date: string,
+  id: MealId,
+  demo = true,
+): DietEntry | null {
+  const history = readDiet();
+  const day = history.days[date];
+  const log = day?.eaten?.[id];
+  if (!day || !log) return null;
+  const removed: DietEntry = { ...log, date, id, option: day.choices?.[id] };
+  updateDate(date, (current) => ({
+    ...current,
+    eaten: { ...current.eaten, [id]: undefined },
+  }));
+  const remaining = Object.values({ ...day.eaten, [id]: undefined }).filter(
+    Boolean,
+  ).length;
+  const when = parseLocalDate(date);
+  if (demo && remaining === 0 && when) toggleProtocolStep("diet", false, when);
+  return removed;
+}
+
+/** Restaura un registro eliminado (deshacer). */
+export function restoreDietMeal(entry: DietEntry, demo = true) {
+  updateDate(entry.date, (day) => ({
+    ...day,
+    eaten: {
+      ...day.eaten,
+      [entry.id]: { values: entry.values, loggedAt: entry.loggedAt },
+    },
+    choices:
+      entry.option === undefined
+        ? day.choices
+        : { ...day.choices, [entry.id]: entry.option },
+  }));
+  const when = parseLocalDate(entry.date);
+  if (demo && when) completeProtocolStep("diet", when);
+}
+
+/** Corrige los valores de un registro confirmado sin cambiar su fecha ni comida. */
+export function updateDietMeal(
+  date: string,
+  id: MealId,
+  values: MealLog["values"],
+) {
+  updateDate(date, (day) => {
+    const current = day.eaten?.[id];
+    if (!current) throw new Error(`No existe registro de ${id} en ${date}`);
+    return { ...day, eaten: { ...day.eaten, [id]: { ...current, values } } };
+  });
+}
