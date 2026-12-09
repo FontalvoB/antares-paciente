@@ -13,6 +13,9 @@ import { WellnessCloseDay } from "../checkin/WellnessCloseDay";
 import { loadCheckins, syncCheckins } from "../checkin/checkin-store";
 import { EFFECT_COPY } from "../checkin/close-day";
 import { addWaterServing, logDietMeal } from "../nutrition/diet-store";
+import * as motorPlanApi from "../calendar/motor-plan-api";
+import * as protocolRewardsApi from "../protocol/protocol-rewards-api";
+import { localISODate } from "../state/wellness-home-store";
 
 const navigate = vi.hoisted(() => vi.fn());
 const haptics = vi.hoisted(() => ({
@@ -119,6 +122,7 @@ vi.mock("@ionic/react", () => ({
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
   Element.prototype.scrollIntoView = vi.fn();
   Object.values(haptics).forEach((spy) => spy.mockClear());
 });
@@ -146,6 +150,59 @@ function completeRequired() {
 }
 
 describe("WellnessCloseDay", () => {
+  it("solo muestra agua y calorías de la sesión activa al cambiar de cuenta", async () => {
+    const today = new Date();
+    vi.spyOn(motorPlanApi, "readMotorDay").mockImplementation(async (account) => ({
+      today: 1,
+      todayLocalDate: localISODate(today),
+      status: { state: "active" },
+      logStatus: "recorded",
+      streak: 2,
+      personId: account,
+      syncedAt: today.toISOString(),
+    }));
+    vi.spyOn(protocolRewardsApi, "getProtocolRewards").mockRejectedValue(new Error("Sin recompensas de prueba"));
+
+    function signIn(account: string) {
+      const claims = btoa(JSON.stringify({ sub: account })).replace(/=+$/, "");
+      window.sessionStorage.setItem("copp_access_token", `e30.${claims}.fixture`);
+    }
+
+    function addIntake(waterMl: number, kcal: number) {
+      addWaterServing(today, waterMl);
+      logDietMeal(today, "breakfast", 0, {
+        kcal,
+        proteinG: 20,
+        carbsG: 30,
+        fatG: 10,
+      }, false);
+    }
+
+    addIntake(250, 300);
+    signIn("account-a");
+    addIntake(500, 525);
+    signIn("account-b");
+    addIntake(150, 410);
+    signIn("account-a");
+
+    const view = render(<WellnessCloseDay />);
+    await screen.findByText("500 ml");
+    expect(screen.getByText("525 kcal")).toBeTruthy();
+    expect(screen.queryByText("410 kcal")).toBeNull();
+
+    signIn("account-b");
+    view.rerender(<WellnessCloseDay />);
+    await screen.findByText("150 ml");
+    expect(screen.getByText("410 kcal")).toBeTruthy();
+    expect(screen.queryByText("525 kcal")).toBeNull();
+
+    signIn("account-empty");
+    view.rerender(<WellnessCloseDay />);
+    await screen.findByText("0 ml");
+    expect(screen.getByText("0 kcal")).toBeTruthy();
+    expect(screen.queryByText("250 ml")).toBeNull();
+  });
+
   it("ofrece todos los campos vigentes y ningún dato fuera del contrato", () => {
     render(<WellnessCloseDay />);
     expect(screen.getByRole("heading", { name: "Cerrar el día" })).toBeTruthy();
