@@ -5,8 +5,11 @@
  */
 import type { DietMacros } from "./diet-plan";
 import type { MealId } from "./meal-catalog";
+import { dietStorageKey, LEGACY_DIET_KEY } from "./diet-store";
 
-const DISMISS_KEY = "wellness.diet.suggestion.dismissed";
+const DISMISS_PREFIX = "wellness.diet.suggestion.dismissed";
+/** Descarte por propietario (misma identidad que el diario). */
+const dismissKey = () => dietStorageKey().replace(LEGACY_DIET_KEY, DISMISS_PREFIX);
 const PROTEIN_GAP_G = 15;
 const WATER_GAP_RATIO = 0.5;
 const WATER_AFTER_HOUR = 14;
@@ -59,7 +62,7 @@ export function pickSuggestion(input: SuggestionInput): DietSuggestion | null {
 /** La sugerencia descartada no vuelve el mismo día. */
 export function isSuggestionDismissed(date: string) {
   try {
-    return localStorage.getItem(DISMISS_KEY) === date;
+    return localStorage.getItem(dismissKey()) === date;
   } catch {
     return false;
   }
@@ -67,7 +70,7 @@ export function isSuggestionDismissed(date: string) {
 
 export function dismissSuggestion(date: string) {
   try {
-    localStorage.setItem(DISMISS_KEY, date);
+    localStorage.setItem(dismissKey(), date);
   } catch {
     // Sin almacenamiento: el descarte dura lo que dure la pantalla.
   }
