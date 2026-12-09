@@ -1,9 +1,10 @@
 import { CompletionCheck } from "../components/CompletionCheck";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
-import { IonButton, IonCheckbox, IonInput, IonLabel, IonListHeader, IonRadio, IonRadioGroup } from "@ionic/react";
+import { IonButton, IonInput, IonLabel, IonListHeader, IonRadio, IonRadioGroup } from "@ionic/react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
+import { ChipGroup } from "../../../components/ia";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { formatLocalizedDate } from "../../../utils/dates";
@@ -207,20 +208,14 @@ export function WellnessCloseDay() {
                 />
               );
             })}
-            <fieldset>
-              <legend>{t("¿Cómo te sentiste? Marca lo que aplique.")}</legend>
-              <div className="wc-options">
-                {SYMPTOM_IDS.map((id) => (
-                  <IonCheckbox key={id} checked={symptoms.includes(id)} onIonChange={(event) =>
-                    setSymptoms((current) => event.detail.checked
-                      ? [...current, id]
-                      : current.filter((symptom) => symptom !== id))}
-                  >
-                    {t(SYMPTOMS[id])}
-                  </IonCheckbox>
-                ))}
-              </div>
-            </fieldset>
+            <ChipGroup
+              multiple
+              className="wc-symptoms"
+              label={t("¿Cómo te sentiste? Marca lo que aplique.")}
+              options={SYMPTOM_IDS.map((id) => ({ value: id, label: t(SYMPTOMS[id]) }))}
+              value={symptoms}
+              onChange={setSymptoms}
+            />
             <IonRadioGroup className={attempted && !exercise ? "ion-invalid ion-touched" : undefined}
               aria-required="true"
               errorText={t("Indica si hiciste ejercicio.")}

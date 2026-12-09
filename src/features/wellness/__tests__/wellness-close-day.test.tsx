@@ -28,13 +28,11 @@ vi.mock("@ionic/react", () => ({
     <label>{label}<input type={type} required={required} value={value} onChange={(event) =>
       onIonInput({ detail: { value: event.currentTarget.value } })} /></label>
   ),
-  IonCheckbox: ({ children, checked, onIonChange }: {
-    children: ReactNode; checked: boolean;
-    onIonChange: (event: { detail: { checked: boolean } }) => void;
-  }) => (
-    <label><input type="checkbox" checked={checked} onChange={(event) =>
-      onIonChange({ detail: { checked: event.currentTarget.checked } })} />{children}</label>
-  ),
+  IonChip: ({ children, ...props }: ComponentProps<"div">) => <div {...props}>{children}</div>,
+  IonModal: () => null,
+  IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  IonIcon: () => null,
+  createAnimation: () => ({}),
   IonRadioGroup: ({ children, onIonChange }: {
     children: ReactNode; onIonChange: (event: { detail: { value: string } }) => void;
   }) => <div onChange={(event) => onIonChange({ detail: { value: (event.target as HTMLInputElement).value } })}>{children}</div>,
@@ -76,6 +74,7 @@ describe("WellnessCloseDay", () => {
     fill("Dolor (0–10)", "0");
     fill("Peso (kg, opcional)", "72.5");
     fireEvent.click(screen.getByRole("checkbox", { name: "Hambre" }));
+    expect(screen.getByRole("checkbox", { name: "Hambre" }).getAttribute("aria-checked")).toBe("true");
     fireEvent.click(screen.getByRole("radio", { name: "No" }));
     const close = screen.getByRole("button", { name: "Cerrar el día" });
     fireEvent.click(close);

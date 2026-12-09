@@ -1,0 +1,587 @@
+/* Componentes base IA-native (AWA-204). Medidas tomadas de los frames de
+   Figma "Pase 2 · IA-native" a 375 pt (Cerrar el día, Protocolo, Nutrición,
+   Vita y el sheet de suplemento). Las duraciones no viven aquí: los
+   componentes las leen de `src/design/motion.ts`. */
+
+.ia-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- GlassCard ---------------------------------------------------- */
+.ia-glass {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  color: var(--aw-ink);
+  background: var(--ia-glass-fill);
+  border: 1px solid var(--ia-glass-border);
+  border-radius: var(--ia-radius-card);
+  box-shadow: var(--ia-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--ia-glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--ia-glass-blur)) saturate(140%);
+}
+
+.ia-glass-flush {
+  padding: 0;
+}
+
+.ia-glass[data-opaque] {
+  background: var(--ia-glass-opaque);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---- ProgressRing ------------------------------------------------- */
+.ia-ring {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.ia-ring .pg-ring-center {
+  color: var(--aw-ink);
+}
+
+.ia-ring-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  font-family: var(--ion-font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cifra proporcional al anillo: 14.5 px a 64 (Inicio v2), 22 px a 92 (Protocolo). */
+.ia-ring-center b {
+  font-family: inherit;
+  font-size: calc(var(--ia-ring-size, 64px) * 0.268 - 2.64px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ia-ring-center small {
+  margin-top: 1px;
+  color: var(--aw-muted);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 13px;
+}
+
+/* ---- ScaleChoice -------------------------------------------------- */
+.ia-scale-label,
+.ia-chips-label {
+  margin: 0 0 8px;
+  color: var(--aw-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.ia-scale-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.ia-scale-option {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 44px;
+  padding: 0;
+  color: var(--aw-ink);
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ia-scale-face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ia-face-ink);
+  background: var(--ia-soft);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0 var(--aw-iris);
+}
+
+.ia-scale-option[data-checked] .ia-scale-face {
+  color: var(--aw-iris);
+  background: var(--ia-selected-fill);
+  box-shadow: inset 0 0 0 1.75px var(--aw-iris);
+}
+
+.ia-scale-caption {
+  color: var(--aw-muted);
+  font-size: 10px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.ia-scale-option[data-checked] .ia-scale-caption {
+  color: var(--aw-iris);
+  font-weight: 600;
+}
+
+.ia-scale-option:focus-visible {
+  outline: none;
+}
+
+.ia-scale-option:focus-visible .ia-scale-face {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 3px;
+}
+
+/* ---- ChipGroup ---------------------------------------------------- */
+.ia-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+ion-chip.ia-chip {
+  --background: var(--aw-surface);
+  --color: var(--aw-ink);
+  position: relative;
+  min-height: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 15px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(28, 26, 58, 0.06);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 16px;
+  opacity: 1;
+}
+
+ion-chip.ia-chip[aria-checked="true"] {
+  --background: var(--aw-iris);
+  --color: #fff;
+  box-shadow: none;
+}
+
+ion-chip.ia-chip:focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+
+ion-chip.ia-chip.chip-disabled {
+  opacity: 0.5;
+}
+
+/* ---- Stepper ------------------------------------------------------ */
+.ia-stepper {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  height: 40px;
+  color: var(--aw-ink);
+  background: var(--ia-soft);
+  border-radius: 999px;
+}
+
+.ia-stepper[data-size="sm"] {
+  height: 36px;
+}
+
+.ia-stepper-button {
+  --color: var(--aw-iris);
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 999px;
+  /* Columna visible de 40 pt; el área táctil llega a 44 pt de alto. */
+  width: 40px;
+  height: 44px;
+  margin: 0;
+  font-size: 16px;
+  --ionicon-stroke-width: 56px;
+}
+
+.ia-stepper-button ion-icon {
+  font-size: 16px;
+}
+
+.ia-stepper-button::part(native) {
+  min-height: 44px;
+}
+
+.ia-stepper-button.button-disabled {
+  opacity: 0.35;
+}
+
+.ia-stepper-value {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border-radius: 8px;
+}
+
+.ia-stepper-value > span {
+  grid-area: 1 / 1;
+}
+
+.ia-stepper-value:focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: -2px;
+}
+
+/* ---- BottomSheet -------------------------------------------------- */
+/* IonModal sin breakpoints: el wrapper es transparente y no recibe toques
+   (los toques por encima del sheet llegan al fondo y cierran). La superficie
+   visible es `.ia-sheet-surface`, movida por `SheetMotion` con transform. */
+ion-modal.ia-sheet {
+  --width: 100%;
+  /* Large: en 375 × 812 el borde superior queda en y = 150 (frame del
+     suplemento); en otros viewports, la misma proporción, sin entrar en el
+     área segura superior. `env()` y no `--ion-safe-area-*`: Ionic 8.8 pone
+     esas variables a 0 en línea sobre los modales de tamaño propio. */
+  --height: calc(100% - max(env(safe-area-inset-top, 0px) + 10px, 100% * 150 / 812));
+  --background: transparent;
+  --border-radius: 0;
+  --box-shadow: none;
+  --backdrop-opacity: 0.4;
+  --ion-backdrop-color: var(--aw-ink);
+  align-items: flex-end;
+  color: var(--aw-ink);
+}
+
+/* La hoja base de Ionic deja el wrapper fuera de pantalla hasta que su propia
+   animación de entrada lo trae (iOS: translate3d(0, 100%, 0); md: 40 px y
+   opacidad 0.01). Aquí el wrapper no se mueve nunca: solo la superficie. */
+ion-modal.ia-sheet::part(content) {
+  overflow: visible;
+  opacity: 1;
+  pointer-events: none;
+  transform: none;
+}
+
+/* El fondo sigue la posición del sheet (0 cerrado, 1 en large). */
+ion-modal.ia-sheet::part(backdrop) {
+  opacity: calc(var(--backdrop-opacity) * var(--ia-sheet-progress, 0));
+}
+
+ion-modal.ia-sheet .ion-page {
+  pointer-events: none;
+}
+
+.ia-sheet-surface {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--aw-surface);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -8px 32px rgba(28, 26, 58, 0.12);
+  pointer-events: auto;
+}
+
+/* El spring (rebote 0.1) y el rubber-band suben unos px la superficie: el
+   relleno continúa por debajo para no dejar hueco en el borde inferior. */
+.ia-sheet-surface::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 96px;
+  background: inherit;
+}
+
+.ia-sheet-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 64px;
+  height: 24px;
+  margin: 0 0 0 -32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Asa visible de 40 × 5 a 10 pt del borde. */
+.ia-sheet-handle::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  width: 40px;
+  height: 5px;
+  background: var(--aw-line);
+  border-radius: 3px;
+}
+
+.ia-sheet-handle:focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: -2px;
+}
+
+.ia-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 14px;
+}
+
+.ia-sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+ion-button.ia-sheet-close {
+  --background: var(--ia-soft);
+  --background-activated: var(--ia-selected-fill);
+  --background-hover: var(--ia-selected-fill);
+  --color: var(--aw-ink);
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+}
+
+ion-button.ia-sheet-close::part(native) {
+  height: 36px;
+  min-height: 36px;
+}
+
+/* Área táctil de 44 pt alrededor del círculo visible de 36 pt. */
+ion-button.ia-sheet-close::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+ion-button.ia-sheet-close ion-icon {
+  font-size: 20px;
+}
+
+/* Sobre superficies blancas (sheet) los chips sin elegir van en lavanda
+   suave, como "Objetivo relacionado" en el frame del suplemento. */
+.ia-sheet ion-chip.ia-chip[aria-checked="false"] {
+  --background: var(--ia-soft);
+  box-shadow: none;
+}
+
+.ia-sheet-content {
+  --background: transparent;
+  flex: 1 1 auto;
+  --padding-start: 20px;
+  --padding-end: 20px;
+  /* `--ia-sheet-hidden`: alto de la superficie fuera de pantalla en medium. */
+  --padding-bottom: calc(16px + var(--ia-sheet-hidden, 0px));
+}
+
+.ia-sheet-footer {
+  position: relative;
+  z-index: 1;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--aw-surface);
+}
+
+/* ---- VitaInsight (aura) ------------------------------------------- */
+.ia-aura {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 12.5px 16px 10.5px 14px;
+  color: var(--aw-ink);
+  background: var(--ia-aura-fill) padding-box, var(--ia-aura-border) border-box;
+  border: 1px solid transparent;
+  border-radius: var(--ia-radius-card);
+}
+
+/* Variante orbe (Nutrición, nodo 80:1187): tarjeta 335 × 86 a 375 pt, radio
+   22, borde angular de 1 px, relleno lineal y sombra propios. Texto en
+   x 60 · y 12 (ancho 259), acciones en y 50. Las medidas incluyen el borde. */
+.ia-aura[data-leading="orb"] {
+  --ia-aura-fill: linear-gradient(165.6deg, #ede6ff 0%, #dcd0ff 71.4%);
+  /* Gradiente angular de Figma estirado a la proporción 335:86 de la tarjeta:
+     paradas de #9b83f3 → #67e8f9 → #f4c6e6 → #9b83f3 reubicadas al ángulo real. */
+  --ia-aura-border: conic-gradient(
+    from 90deg,
+    #9b83f3 0deg,
+    #9490f4 3.9deg,
+    #8e9df5 8.4deg,
+    #87a9f5 14.4deg,
+    #81b6f6 24deg,
+    #7ac3f7 43.8deg,
+    #74d0f8 90deg,
+    #6ddcf8 136.2deg,
+    #67e8f9 155deg,
+    #7ae3f6 165.6deg,
+    #8cdff4 171.6deg,
+    #9edbf2 176.1deg,
+    #b0d6ef 180deg,
+    #c1d2ed 183.9deg,
+    #d3ceea 188.4deg,
+    #e5cae8 194.4deg,
+    #f4c6e6 202deg,
+    #e7bce8 223.8deg,
+    #dcb4e9 270deg,
+    #d2aceb 316.2deg,
+    #c7a4ed 336deg,
+    #bc9cee 345.6deg,
+    #b193f0 351.6deg,
+    #a68bf1 356.1deg,
+    #9b83f3 360deg
+  );
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 15px 9px 11px;
+  border-radius: 22px;
+  box-shadow: 0 10px 28px -8px rgba(70, 50, 168, 0.12);
+}
+
+.ia-aura[data-leading="orb"] .ia-aura-text {
+  color: #1c1a3a;
+  font-weight: 500;
+}
+
+.ia-aura[data-leading="orb"] .ia-aura-actions {
+  margin-top: 2px;
+}
+
+.ia-aura[data-leading="orb"] .ia-aura-actions ion-button {
+  height: 26px;
+  min-height: 26px;
+  --border-radius: 13px;
+}
+
+/* Anchos del frame en español (Añadir 74, Otra idea 86) como mínimos: una
+   etiqueta más larga crece sin recortarse y la fila sigue siendo fluida. */
+.ia-aura[data-leading="orb"] ion-button.ia-aura-primary {
+  --background: #5052d4;
+  --box-shadow: none;
+  min-width: 74px;
+}
+
+.ia-aura[data-leading="orb"] ion-button.ia-aura-secondary {
+  --background: rgba(255, 255, 255, 0.75);
+  --border-color: rgba(80, 82, 212, 0.18);
+  --padding-start: 15.5px;
+  --padding-end: 15.5px;
+  min-width: 86px;
+}
+
+/* Chips de 26 pt visibles con área táctil de 44 pt. */
+.ia-aura[data-leading="orb"] .ia-aura-actions ion-button {
+  position: relative;
+  overflow: visible;
+}
+
+.ia-aura[data-leading="orb"] .ia-aura-actions ion-button::after {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+
+.ia-aura-leading {
+  display: grid;
+  place-items: center;
+  color: var(--aw-iris);
+  font-size: 20px;
+  line-height: 0;
+}
+
+/* Orbe de Vita: caja de diseño de 32 pt a 12 pt del borde exterior de la
+   tarjeta (frame Nutrición). El PNG es el export 3× del nodo 80:1188: 195 px
+   (65 pt) con la esfera opaca en 36–131 px, o sea 12 pt de halo arriba/izquierda
+   y 21 pt abajo/derecha. El halo desborda la caja sin mover el texto. */
+.ia-aura[data-leading="orb"] .ia-aura-leading {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+
+.ia-aura-pearl {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 65px;
+  max-width: none;
+  height: 65px;
+  /* La respiración escala desde el centro de la esfera (12 + 16 pt), no
+     desde el centro del PNG, para que la orbe no derive dentro de su caja. */
+  transform-origin: 28px 28px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ia-aura[data-leading="sparkle"] .ia-aura-leading {
+  padding-top: 3px;
+}
+
+.ia-aura-text {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ia-aura-text :is(p, h3) {
+  margin: 0;
+}
+
+.ia-aura-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ia-aura-actions ion-button {
+  --padding-start: 17px;
+  --padding-end: 17px;
+  height: 30px;
+  min-height: 30px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button.ia-aura-primary {
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --color: #fff;
+  --box-shadow: 0 6px 14px rgba(80, 82, 212, 0.28);
+}
+
+ion-button.ia-aura-secondary {
+  --background: var(--ia-aura-secondary);
+  --background-activated: var(--aw-surface);
+  --color: var(--aw-iris);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--ia-glass-border);
+}

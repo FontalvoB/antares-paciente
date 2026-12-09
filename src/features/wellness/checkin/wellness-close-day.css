@@ -104,3 +104,17 @@ form.wc-card > :not(ion-input) {
 .wc-error {
   color: var(--wellness-error);
 }
+
+/* AWA-204: síntomas con el ChipGroup IA-native. La tarjeta del formulario es
+   blanca, así que los chips sin elegir usan el lavanda suave del spec (como
+   las caras y el stepper sobre tarjeta) en vez del blanco sobre lienzo. */
+.wc-symptoms .ia-chips-label {
+  margin-bottom: 8px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.wc-symptoms ion-chip.ia-chip[aria-checked="false"] {
+  --background: var(--ia-soft);
+  box-shadow: none;
+}

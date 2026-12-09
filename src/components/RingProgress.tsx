@@ -1,9 +1,18 @@
-import { type ReactNode, useId } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { type ReactNode, useEffect, useId } from 'react'
+import { animate, motion, useMotionValue, type Transition } from 'framer-motion'
+import { useMotionPrefs } from '../hooks/useMotionPrefs'
+
+/** Trazo histórico de este anillo cuando el llamador no pasa uno. */
+const DEFAULT_TRANSITION: Transition = { duration: 0.95, ease: [0.22, 1, 0.36, 1] }
 
 /**
  * Primitive: anillo SVG de progreso.
  * Ionic 8 solo ofrece IonProgressBar lineal — no hay equivalente circular.
+ *
+ * Con reduced motion pinta el valor real desde el primer frame, sin trazo, y
+ * atiende el cambio de la preferencia en vivo: si el sistema la activa a mitad
+ * de un trazo, el anillo salta al valor final. Sin reduced motion el trazo
+ * continúa desde el valor en pantalla cuando cambia el progreso.
  */
 export function RingProgress({
   value,
@@ -14,6 +23,7 @@ export function RingProgress({
   gradient,
   children,
   glow = false,
+  transition,
 }: {
   value: number
   size?: number
@@ -23,13 +33,28 @@ export function RingProgress({
   gradient?: [string, string]
   children?: ReactNode
   glow?: boolean
+  /** Transición del trazo; por defecto la histórica de este anillo. */
+  transition?: Transition
 }) {
-  const reduce = useReducedMotion()
+  const { reducedMotion } = useMotionPrefs()
   const gid = useId().replace(/:/g, '')
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
-  const pct = Math.min(1, Math.max(0, value))
+  const pct = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0
+  const target = c * (1 - pct)
   const strokePaint = gradient ? `url(#${gid})` : color
+  // Con reduced motion el primer frame ya muestra el valor; si no, se traza desde vacío.
+  const dashOffset = useMotionValue(reducedMotion ? target : c)
+
+  useEffect(() => {
+    if (reducedMotion) {
+      // `jump` detiene cualquier trazo en curso y fija el valor sin velocidad.
+      dashOffset.jump(target)
+      return
+    }
+    const controls = animate(dashOffset, target, transition ?? DEFAULT_TRANSITION)
+    return () => controls.stop()
+  }, [dashOffset, target, reducedMotion, transition])
 
   return (
     <div
@@ -62,9 +87,7 @@ export function RingProgress({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - pct) }}
-          transition={reduce ? { duration: 0 } : { duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          style={{ strokeDashoffset: dashOffset }}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>

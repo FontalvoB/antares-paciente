@@ -103,6 +103,15 @@ const WellnessYearPage = lazy(() =>
     default: m.WellnessYearPage,
   })),
 );
+// AWA-204: demo interna de los componentes base IA-native. Solo con
+// herramientas de dev (`?motion-demo`); en producción Rollup elimina el chunk.
+const MotionDemoPage = __DEV_TOOLS__
+  ? lazy(() =>
+      import("./pages/MotionDemoPage").then((m) => ({
+        default: m.MotionDemoPage,
+      })),
+    )
+  : null;
 
 /** Esqueleto mientras llega el chunk de una pantalla diferida. */
 function ScreenSkeleton() {
@@ -524,6 +533,23 @@ export default function App() {
     queryClient.clear();
     setCommunityClient(createCommunityClient());
   }, []);
+
+  if (
+    MotionDemoPage &&
+    new URLSearchParams(window.location.search).has("motion-demo")
+  ) {
+    return (
+      <I18nProvider>
+        <IonApp>
+          <MotionConfig reducedMotion="user">
+            <Suspense fallback={null}>
+              <MotionDemoPage />
+            </Suspense>
+          </MotionConfig>
+        </IonApp>
+      </I18nProvider>
+    );
+  }
 
   if (
     __DEV_TOOLS__ &&
