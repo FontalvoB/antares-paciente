@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isAgenticUniversalLinkOrigin } from "../../utils/agenticUniversalLink";
 
 export type PasswordResetArrival = {
   id: number;
@@ -8,16 +9,15 @@ export type PasswordResetArrival = {
   language: "es" | "en" | null;
 };
 
-const origin = "https://www.agenticwellness.ai";
 const userIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const tokenPattern = /^[A-Za-z0-9_-]{16,4096}$/;
 
-/** Only the existing public recovery routes on the newly associated www host. */
+/** Only the existing public recovery routes on the two associated hosts. */
 export function parsePasswordResetLink(raw: string): Omit<PasswordResetArrival, "id"> | null {
   if (raw.length > 8192) return null;
   let url: URL;
   try { url = new URL(raw); } catch { return null; }
-  if (url.origin !== origin || url.username || url.password) return null;
+  if (!isAgenticUniversalLinkOrigin(url.origin) || url.username || url.password) return null;
   if (url.pathname !== "/recuperar-cuenta" && url.pathname !== "/recover-account") return null;
 
   // Auth issues credentials in the URL fragment, never the query or app route state.

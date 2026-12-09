@@ -30,12 +30,13 @@ describe("password reset universal link", () => {
 
   it("accepts only canonical recovery credentials in the fragment", () => {
     expect(parsePasswordResetLink(valid)).toEqual({ language: "en", credentials: { userId, token } });
+    expect(parsePasswordResetLink(`https://agenticwellness.ai/recuperar-cuenta${fragment}`)).toEqual(parsePasswordResetLink(valid));
     expect(parsePasswordResetLink(`${origin}/recover-account#userId=${userId}&token=${token}`)?.language).toBe("en");
     expect(parsePasswordResetLink(`${origin}/recuperar-cuenta#userId=${userId}&token=${token}`)?.language).toBeNull();
   });
 
   it.each([
-    "https://agenticwellness.ai/recuperar-cuenta",
+    "https://agenticwellness.ai:444/recuperar-cuenta",
     "http://www.agenticwellness.ai/recuperar-cuenta",
     "https://www.agenticwellness.ai.example.test/recuperar-cuenta",
     "https://name@www.agenticwellness.ai/recuperar-cuenta",

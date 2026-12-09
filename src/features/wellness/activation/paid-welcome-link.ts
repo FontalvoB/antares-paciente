@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
-import type { PluginListenerHandle } from "@capacitor/core";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AGENTIC_APEX_ORIGIN, AGENTIC_WWW_ORIGIN } from "../../../utils/agenticUniversalLink";
 
 export type PaidInvitation = { paymentId: string; token: string };
 export type PaidWelcomeLink = {
@@ -28,11 +29,13 @@ function configuredOrigin() {
 const welcomeOrigin = configuredOrigin();
 export const paidWelcomeConfigured = welcomeOrigin !== null;
 
-function parseLink(raw: string): Omit<PaidWelcomeLink, "id"> | null {
-  if (!welcomeOrigin || raw.length > 4096) return null;
+export function parsePaidWelcomeLink(raw: string, origin = welcomeOrigin): Omit<PaidWelcomeLink, "id"> | null {
+  if (!origin || raw.length > 4096) return null;
   let url: URL;
   try { url = new URL(raw); } catch { return null; }
-  if (url.origin !== welcomeOrigin || url.username || url.password) return null;
+  const associatedIOSAlias = origin === AGENTIC_APEX_ORIGIN && url.origin === AGENTIC_WWW_ORIGIN
+    && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
+  if ((url.origin !== origin && !associatedIOSAlias) || url.username || url.password) return null;
   const language = url.pathname === "/activate-membership" ? "en"
     : url.pathname === "/activar-membresia" ? "es" : null;
   if (!language) return null;
@@ -65,7 +68,7 @@ export function usePaidWelcomeLink() {
 
     const accept = (raw: string) => {
       if (!active || submitting.current) return false;
-      const next = parseLink(raw);
+      const next = parsePaidWelcomeLink(raw);
       if (!next) return false;
       const id = ++sequence.current;
       setLink((previous) => (
