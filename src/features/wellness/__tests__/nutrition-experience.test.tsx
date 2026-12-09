@@ -8,13 +8,14 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
+  render as renderWithTestingLibrary,
   screen,
   within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Haptics } from "@capacitor/haptics";
+import { MotionConfig } from "framer-motion";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import {
   listDietEntries,
@@ -24,6 +25,11 @@ import {
 import { localISODate, savePlanSnapshot } from "../state/wellness-home-store";
 import { analyzeFoodImage } from "../../../utils/foodAiApi";
 import type { FoodAnalysisResult } from "../../../utils/foodAiApi";
+
+// Estas pruebas comprueban interacciones, no la ejecución de Web Animations.
+function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
+  return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
+}
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({

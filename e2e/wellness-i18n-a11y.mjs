@@ -22,7 +22,7 @@ const scenarios = {
   es: {
     ring: "Ver mi plan de bienestar", tasks: "Actividades del día", exerciseTask: "Ejercicio",
     dietTask: "Nutrición", backProtocol: "Volver al protocolo", backHome: "Volver al inicio",
-    backPlanHome: "Volver a Inicio", diet: "Dieta de hoy", plan: "Tu Plan de Bienestar",
+    backPlanHome: "Volver a Inicio", diet: "Nutrición", plan: "Tu Plan de Bienestar",
     wellnessStage: "Bienestar",
     close: "Cerrar el día", closed: "Día cerrado", form: "Registro de hoy",
     submit: "Guardar y cerrar el día", sleep: "Sueño", sleepText: "7 horas 30 minutos",
@@ -37,7 +37,7 @@ const scenarios = {
   en: {
     ring: "View my wellness plan", tasks: "Daily activities", exerciseTask: "Exercise",
     dietTask: "Nutrition", backProtocol: "Back to protocol", backHome: "Back to home",
-    backPlanHome: "Return to Home", diet: "Today’s diet", plan: "Your Wellness Plan",
+    backPlanHome: "Return to Home", diet: "Nutrition", plan: "Your Wellness Plan",
     wellnessStage: "Wellness",
     close: "Close the day", closed: "Day closed", form: "Today's check-in",
     submit: "Save and close the day", sleep: "Sleep", sleepText: "7 hours 30 minutes",

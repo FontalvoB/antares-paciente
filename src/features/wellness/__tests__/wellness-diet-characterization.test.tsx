@@ -7,11 +7,12 @@
 import {
   cleanup,
   fireEvent,
-  render,
+  render as renderWithTestingLibrary,
   screen,
   within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import { readDietDay } from "../nutrition/diet-store";
@@ -21,6 +22,10 @@ import {
   savePlanSnapshot,
 } from "../state/wellness-home-store";
 import { analyzeFoodImage } from "../../../utils/foodAiApi";
+
+function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
+  return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
+}
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({

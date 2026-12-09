@@ -247,7 +247,7 @@ async function verifyNavigation(page, baseUrl, width) {
   await assertDock("Inicio");
   const quick = page.getByRole("region", { name: "Accesos rápidos" });
   await quick.getByRole("button", { name: "Nutrición", exact: true }).click();
-  const diet = page.getByRole("heading", { name: "Dieta de hoy", exact: true });
+  const diet = page.getByRole("heading", { name: "Nutrición", exact: true });
   await expect(diet).toBeVisible();
   await assertDock("Nutrición");
   await shot(page, `20-nav-nutricion-${width}`);

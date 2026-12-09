@@ -326,7 +326,7 @@ for (const scenario of scenarios) {
       await card(t("Dieta"))
         .getByRole("button", { name: t("Abrir módulo"), exact: true })
         .click();
-      await expect(heading("Dieta de hoy")).toBeVisible();
+      await expect(heading("Nutrición")).toBeVisible();
       await cancelSOS(page, ui);
       await by("region", "Desayuno")
         .getByRole("button", { name: t("Lo comí"), exact: true })

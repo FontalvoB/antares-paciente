@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";
 import { loadCheckins, syncCheckins } from "../checkin/checkin-store";
 import { EFFECT_COPY } from "../checkin/close-day";
+import { addWaterServing, logDietMeal } from "../nutrition/diet-store";
 
 const navigate = vi.hoisted(() => vi.fn());
 const haptics = vi.hoisted(() => ({
@@ -260,6 +261,14 @@ describe("WellnessCloseDay", () => {
   });
 
   it("envía una sola vez el payload vigente, muestra el resumen real y conserva el cierre", async () => {
+    const today = new Date();
+    addWaterServing(today, 500);
+    logDietMeal(today, "breakfast", 0, {
+      kcal: 525,
+      proteinG: 25,
+      carbsG: 55,
+      fatG: 23,
+    }, false);
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     const view = render(<WellnessCloseDay />);
     completeRequired();
@@ -296,8 +305,8 @@ describe("WellnessCloseDay", () => {
     expect(
       screen.getByRole("heading", { name: "Tu día en resumen" }),
     ).toBeTruthy();
-    expect(screen.getByText("0 ml")).toBeTruthy();
-    expect(screen.getByText("0 kcal")).toBeTruthy();
+    expect(screen.getByText("500 ml")).toBeTruthy();
+    expect(screen.getByText("525 kcal")).toBeTruthy();
     expect(screen.getByText(/de 6 pasos|de \d+ pasos/)).toBeTruthy();
     expect(screen.queryByText(/Hoy sumas/)).toBeNull();
     expect(screen.getByText(EFFECT_COPY.gentleSleep)).toBeTruthy();

@@ -1,11 +1,16 @@
 import english from "../../../i18n/en.json";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render as renderWithTestingLibrary, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import { logDietMeal, readDietDay } from "../nutrition/diet-store";
 import { getWellnessHomeData, loadProtocolHistory, localISODate, savePlanSnapshot } from "../state/wellness-home-store";
 import { analyzeFoodImage } from "../../../utils/foodAiApi";
+
+function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
+  return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
+}
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ user: { nombre: "Ana" }, navigate: vi.fn() }),

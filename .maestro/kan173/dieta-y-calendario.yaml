@@ -10,8 +10,9 @@ tags: [kan-173]
     element: "^(Plan nutricional|Nutrition plan)$"
     direction: DOWN
 - tapOn: "^(Plan nutricional|Nutrition plan)$"
-- assertVisible: "^(Dieta de hoy|Today’s diet)$"
+- assertVisible: "^(Nutrición|Nutrition)$"
 - runFlow: ../subflows/kan173-cancelar-sos.yaml
+- tapOn: "^(Hoy|Today)$"
 - scrollUntilVisible:
     element: "^(Lo comí|I ate it)$"
     direction: DOWN
