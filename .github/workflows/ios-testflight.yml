@@ -143,17 +143,17 @@ jobs:
     if: >-
       needs.build.outputs.upload_allowed == 'true' ||
       (github.event_name == 'workflow_dispatch' && inputs.skip_upload)
-    # La imagen xcode-27 es ARM64 e incluye el SDK de iOS 27.
-    runs-on: xcode-27
+    # Recuperación puntual si el pool xcode-27 no asigna un runner (AWA-110).
+    runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Xcode 27.2 (fijado para builds reproducibles)
+      - name: Xcode 26.6 (runner de recuperación)
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "27.2"
+          xcode-version: "26.6"
 
       - name: Ruby 3.4 + Bundler (cache de gems)
         uses: ruby/setup-ruby@v1
