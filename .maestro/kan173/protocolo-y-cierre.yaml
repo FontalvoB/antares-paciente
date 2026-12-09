@@ -33,24 +33,19 @@ tags: [kan-173]
     element: "^(Cerrar el día|Close the day)$"
     direction: DOWN
 - tapOn: "^(Cerrar el día|Close the day)$"
-- assertVisible: "^(Registro de hoy|Today's check-in)$"
-- tapOn: "^(Adherencia|Adherence).*"
-- inputText: "75"
-- hideKeyboard
-- tapOn: "^(Horas de sueño|Hours of sleep)$"
-- inputText: "7"
-- hideKeyboard
-- tapOn: "^(Energía|Energy).*"
-- inputText: "4"
-- hideKeyboard
-- tapOn: "^(Dolor|Pain).*"
-- inputText: "0"
-- hideKeyboard
+# AWA-199: cierre con controles visuales (sueño 4–10 h, energía, dolor, adherencia).
+- assertVisible: "^(Guardar y cerrar el día|Save and close the day)$"
+- tapOn: "^(Guardar y cerrar el día|Save and close the day)$"
+- assertVisible: "^(Indica cuántas horas dormiste\\.|Tell us how many hours you slept\\.)$"
+- tapOn:
+    id: "wc-sleep"
+- tapOn: "^(Energía 4 de 5|Energy 4 of 5)$"
+- tapOn: "^(Bajar dolor|Decrease pain)$"
 - scrollUntilVisible:
     element: "^(¿Hiciste ejercicio hoy\\?|Did you exercise today\\?)$"
     direction: DOWN
+- tapOn: "^(Casi|Almost)$"
 - tapOn: "^(No)$"
-- tapOn:
-    text: "^(Cerrar el día|Close the day)$"
-    index: 1
+- tapOn: "^(Guardar y cerrar el día|Save and close the day)$"
 - assertVisible: "^(Día cerrado|Day closed)$"
+- assertVisible: "^(Tu día en resumen|Your day at a glance)$"
