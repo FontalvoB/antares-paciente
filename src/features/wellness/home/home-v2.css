@@ -1,6 +1,8 @@
 /* Inicio v2 (AWA-210). Medidas del frame Figma "P2 · 15 · Home v2" (375 × 812). */
 .app-shell .screen.hm2-screen, .hm2-screen {
   --hm2-gutter: 20px;
+  --hm2-tile-height: calc(80 * var(--hm2-unit));
+  --hm2-tile-art-size: calc(36 * var(--hm2-unit));
   --hm2-card-fill: rgba(255, 255, 255, 0.82);
   --hm2-card-border: rgba(255, 255, 255, 0.9);
   --hm2-shadow: 0 2px 4px rgba(28, 26, 58, 0.05), 0 12px 28px rgba(58, 47, 138, 0.08);
@@ -57,19 +59,19 @@
   letter-spacing: 0;
 }
 .hm2-screen .hm2-sos ion-icon { font-size: 18px; margin: 0 3px 0 0; }
-.hm2-greeting { padding-top: 8px; }
+.hm2-greeting { padding-top: calc(12 * var(--hm2-unit)); }
 .hm2-greeting h1, .hm2-greeting p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm2-greeting h1 {
   margin: 0;
-  font-size: 28px;
-  line-height: 34px;
+  font-size: calc(28 * var(--hm2-unit));
+  line-height: calc(34 * var(--hm2-unit));
   font-weight: 650;
   letter-spacing: -0.02em;
   color: var(--aw-ink);
 }
 .hm2-greeting p {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: calc(14 * var(--hm2-unit));
   line-height: 20px;
   color: var(--aw-muted);
 }
@@ -79,17 +81,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--hm2-unit));
   margin-top: 12px;
-  min-height: 62px;
+  min-height: calc(62 * var(--hm2-unit));
 }
 .hm2-pearl {
   /* El PNG incluye el halo: la esfera de 52 pt empieza en (20, 33.67) dentro de 106 × 119.67. */
   flex: none;
-  width: 106px;
-  height: 119.67px;
+  width: calc(106 * var(--hm2-unit));
+  height: calc(119.67 * var(--hm2-unit));
   max-width: none;
-  margin: -33.67px -34px -34px -20px;
+  margin: calc(-33.67 * var(--hm2-unit)) calc(-34 * var(--hm2-unit)) calc(-34 * var(--hm2-unit)) calc(-20 * var(--hm2-unit));
   pointer-events: none;
   user-select: none;
 }
@@ -99,7 +101,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 62px;
+  min-height: calc(62 * var(--hm2-unit));
   margin: 0;
   padding: 12px 14px 12px 14px;
   border: 1px solid var(--hm2-card-border);
@@ -113,7 +115,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hm2-cloud:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 2px; }
-.hm2-cloud-text { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 500; }
+.hm2-cloud-text { flex: 1; min-width: 0; font-size: calc(14 * var(--hm2-unit)); line-height: calc(18 * var(--hm2-unit)); font-weight: 500; }
 .hm2-cloud ion-icon { flex: none; font-size: 20px; color: var(--aw-iris); }
 .hm2-cloud-skeleton { display: flex; flex-direction: column; justify-content: center; gap: 6px; cursor: default; }
 .hm2-cloud-track[data-dragging] .hm2-cloud { cursor: grabbing; }
@@ -142,7 +144,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 96px;
+  min-height: calc(96 * var(--hm2-unit));
   margin-top: 14px;
   padding: 12px 16px 10px 14px;
   border-radius: 24px;
@@ -220,7 +222,7 @@
   margin-bottom: 5px;
 }
 .hm2-section + .hm2-section .hm2-section-head { margin-bottom: 3px; }
-.hm2-section-head h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.hm2-section-head h2 { margin: 0; font-size: calc(18 * var(--hm2-unit)); line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
 .hm2-screen .hm2-link-button {
   /* 44 pt de toque sin empujar la fila de 24 pt del título. */
   margin: -10px -8px -10px 0;
@@ -248,19 +250,19 @@
   scrollbar-width: none;
 }
 .hm2-rail::-webkit-scrollbar { display: none; }
-.hm2-rail-item { flex: 0 0 148px; scroll-snap-align: start; }
+.hm2-rail-item { flex: 0 0 calc(148 * var(--hm2-unit)); scroll-snap-align: start; }
 .hm2-rail-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 172px;
+  height: calc(172 * var(--hm2-unit));
   overflow: hidden;
   border: 1px solid var(--hm2-card-border);
   border-radius: 22px;
   background: var(--hm2-card-fill);
   box-shadow: var(--hm2-shadow);
 }
-.hm2-rail-photo { flex: none; height: 104px; margin: -1px -1px 0; background: var(--ia-soft); }
+.hm2-rail-photo { flex: none; height: calc(104 * var(--hm2-unit)); margin: -1px -1px 0; background: var(--ia-soft); }
 .hm2-rail-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hm2-rail-placeholder {
   display: grid;
@@ -270,11 +272,11 @@
   color: var(--aw-iris);
   font-size: 34px;
 }
-.hm2-rail-copy { padding: 10px 12px 0; min-width: 0; }
+.hm2-rail-copy { padding: 10px calc(12 * var(--hm2-unit)) 0; min-width: 0; }
 .hm2-rail-copy h3 {
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: calc(14 * var(--hm2-unit));
+  line-height: calc(20 * var(--hm2-unit));
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -282,8 +284,8 @@
 }
 .hm2-rail-copy p {
   margin: 2px 0 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: calc(12 * var(--hm2-unit));
+  line-height: calc(16 * var(--hm2-unit));
   color: var(--aw-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -356,7 +358,7 @@
 }
 .hm2-screen .hm2-tile {
   width: 100%;
-  height: 74px;
+  min-height: var(--hm2-tile-height);
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
@@ -379,46 +381,37 @@
   align-items: flex-start;
   justify-content: space-between;
   width: 100%;
-  height: 74px;
+  min-height: var(--hm2-tile-height);
+  gap: 6px;
   padding: 10px 8px 11px 10px;
 }
 .hm2-tile-art {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 17px;
+  width: var(--hm2-tile-art-size);
+  height: var(--hm2-tile-art-size);
+  border-radius: 50%;
   overflow: hidden;
 }
 .hm2-tile-food .hm2-tile-art { background: #eaf7f0; }
 .hm2-tile-exercise .hm2-tile-art { background: #ecebfb; }
 .hm2-tile-sleep .hm2-tile-art { background: #e9edff; }
-.hm2-tile-art img { width: 34px; height: 34px; display: block; }
+.hm2-tile-art img { width: var(--hm2-tile-art-size); height: var(--hm2-tile-art-size); display: block; }
 .hm2-tile-label {
   max-width: 100%;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: calc(12 * var(--hm2-unit));
+  line-height: calc(15 * var(--hm2-unit));
   letter-spacing: -0.01em;
   font-weight: 600;
   text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-/* Pantallas estrechas (≤ 340 pt): la etiqueta pasa a dos líneas en lugar de
-   recortar la duración ("Ejercicio 23 min"). A 375 pt se mantiene Figma. */
+/* En el ancho compacto la etiqueta puede ocupar dos l?neas. */
 @media (max-width: 340px) {
-  .hm2-screen .hm2-tile, .hm2-tile-inner { height: 88px; }
-  .hm2-tile-inner { gap: 6px; justify-content: flex-start; }
-  .hm2-tile-label {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  .hm2-tile-soon { top: 8px; inset-inline-end: 7px; padding: 1px 5px; font-size: 9.5px; line-height: 13px; }
-  .hm2-dock-item-inner span { font-size: 11px; }
+  .app-shell .screen.hm2-screen, .hm2-screen { --hm2-gutter: 16px; --hm2-tile-height: 88px; }
+  .hm2-screen .hm2-tile-soon { top: 8px; inset-inline-end: 6px; padding: 1px 4px; font-size: 9.5px; line-height: 13px; }
+  .hm2-dock .hm2-dock-item-inner span { font-size: 11px; }
 }
 .hm2-tile-soon {
   position: absolute;
@@ -460,7 +453,13 @@
 }
 
 /* ---- Barra flotante (sustituye al compositor solo en Inicio) ---- */
-.patient-layout[data-patient-screen="home"] { --hm2-dock-space: 96px; }
+/* El frame base mide 375 pt. En iPhone ancho la jerarqu?a conserva
+   sus proporciones; no se reduce la legibilidad en pantallas estrechas. */
+.patient-layout[data-patient-screen="home"] {
+  container-type: inline-size;
+  --hm2-unit: clamp(1px, 0.266667cqw, 1.15px);
+  --hm2-dock-space: calc(96 * var(--hm2-unit));
+}
 .patient-layout[data-patient-screen="home"] > .patient-footer {
   position: absolute;
   inset: auto 0 0;
@@ -477,7 +476,7 @@
   grid-template-columns: 68fr 70fr 67fr 70fr 68fr;
   align-items: center;
   max-width: 560px;
-  height: 64px;
+  height: calc(64 * var(--hm2-unit));
   margin: 0 auto;
   padding: 0;
   border-radius: 32px;
@@ -504,9 +503,9 @@
 .hm2-dock .hm2-dock-vita {
   position: relative;
   display: block;
-  width: 62px;
-  height: 62px;
-  margin: -46px auto 0;
+  width: calc(62 * var(--hm2-unit));
+  height: calc(62 * var(--hm2-unit));
+  margin: calc(-46 * var(--hm2-unit)) auto 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -518,11 +517,11 @@
   touch-action: manipulation;
 }
 .hm2-dock .hm2-dock-vita:active .hm2-dock-vita-art { transform: scale(0.96); }
-.hm2-dock-vita-art { position: relative; display: block; width: 62px; height: 62px; transition: transform 120ms ease-out; }
+.hm2-dock-vita-art { position: relative; display: block; width: calc(62 * var(--hm2-unit)); height: calc(62 * var(--hm2-unit)); transition: transform 120ms ease-out; }
 /* Recortes con halo: anillo 62 pt en (14, 4) de 90 × 90; esfera 52 pt en (33.67, 33.67) de 119.67. */
 .hm2-dock-ring, .hm2-dock-pearl { max-width: none; max-height: none; }
-.hm2-dock-ring { position: absolute; left: -14px; top: -4px; width: 90px; height: 90px; pointer-events: none; }
-.hm2-dock-pearl { position: absolute; left: -28.67px; top: -28.67px; width: 119.67px; height: 119.67px; pointer-events: none; }
+.hm2-dock-ring { position: absolute; left: calc(-14 * var(--hm2-unit)); top: calc(-4 * var(--hm2-unit)); width: calc(90 * var(--hm2-unit)); height: calc(90 * var(--hm2-unit)); pointer-events: none; }
+.hm2-dock-pearl { position: absolute; left: calc(-28.67 * var(--hm2-unit)); top: calc(-28.67 * var(--hm2-unit)); width: calc(119.67 * var(--hm2-unit)); height: calc(119.67 * var(--hm2-unit)); pointer-events: none; }
 .hm2-dock .hm2-dock-vita:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 2px; border-radius: 50%; }
 @media (prefers-reduced-transparency: reduce) {
   .hm2-dock { background: var(--ia-glass-opaque); -webkit-backdrop-filter: none; backdrop-filter: none; }
