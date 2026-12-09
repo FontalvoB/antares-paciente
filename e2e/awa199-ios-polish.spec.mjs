@@ -83,7 +83,25 @@ async function clearOfComposer(page, selector) {
 const button = (scope, label) =>
   scope.getByRole("button", { name: t(label), exact: true });
 
+/**
+ * Inicio v2 (AWA-210/AWA-206) ya no muestra el plan ni el menú de cabecera: el
+ * programa se abre desde la hoja «Ver todo» de Explora. La pantalla del plan
+ * conserva su menú «Más opciones» (WellnessFrame).
+ */
+async function openProgram(page) {
+  await button(page, "Ver todo").click();
+  await page
+    .locator("ion-modal.hm2-explore-sheet")
+    .getByRole("button", { name: new RegExp("^" + t("Programa")) })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: t("Tu Plan de Bienestar"), exact: true }),
+  ).toBeVisible();
+}
+
 async function openNutrition(page) {
+  await openProgram(page);
   await button(page, "Continuar mi plan").click();
   await page
     .locator(".wp-card")
@@ -95,7 +113,9 @@ async function openNutrition(page) {
   ).toBeVisible();
 }
 
-async function openCloseDay(page) {
+/** Desde Inicio pasa por el programa; desde una pantalla del plan usa su menú. */
+async function openCloseDay(page, { fromHome = true } = {}) {
+  if (fromHome) await openProgram(page);
   await button(page, "Más opciones").click();
   await button(page, "Cerrar el día").click();
   const consent = page.getByRole("checkbox", {
@@ -557,7 +577,7 @@ test("AWA199-07 Texto legible: ≥ 14 px y contraste ≥ 4.5 en las pantallas re
   await page.keyboard.press("Escape");
   await expect(page.locator("ion-modal.wl-diet-modal.show-modal")).toHaveCount(0);
 
-  await openCloseDay(page);
+  await openCloseDay(page, { fromHome: false });
   await audit("close-day", ".wc-scroll, .wc-footer");
   console.log(JSON.stringify(issues, null, 1));
   for (const [name, list] of Object.entries(issues)) {
