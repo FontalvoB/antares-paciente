@@ -60,6 +60,7 @@ import { updateMyPatientProfile } from "../utils/patientProfileApi";
 import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
 import { VitaEntry } from "../features/wellness/vita";
 import { WhatsAppLinkSheet } from "../components/WhatsAppLinkSheet";
+import { HapticsSetting } from "../components/HapticsSetting";
 
 /**
  * Tarjeta de contacto editable del paciente (FASE 2): email + celular con
@@ -588,6 +589,7 @@ export function ProfilePage() {
                       <IonIcon icon={chevronForward} aria-hidden="true" />
                     </span>
                   </IonItem>
+                  <HapticsSetting />
                   <IonItem
                     button
                     detail={false}

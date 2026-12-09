@@ -8,6 +8,9 @@ type MotorDayState =
   | { kind: "locked"; contentReview?: boolean }
   | { kind: "ready"; day: MotorDay; stale?: boolean };
 
+/** Pide releer el día del plan (p. ej. pull-to-refresh de Inicio). */
+export const MOTOR_DAY_REFRESH = "wellness-motor-day-refresh";
+
 export const CONTENT_REVIEW_NOTICE = "Parte de tu plan está pendiente de revisión profesional.";
 
 interface MotorDayOptions {
@@ -67,6 +70,7 @@ export function useMotorDay({ historyDays = 28, includeMenu = false }: MotorDayO
     window.addEventListener("focus", load);
     window.addEventListener(MOTOR_CLOSURE_CONFIRMED, load);
     window.addEventListener(MOTOR_ADJUSTMENT_CHANGED, load);
+    window.addEventListener(MOTOR_DAY_REFRESH, load);
     return () => {
       controller?.abort();
       window.clearInterval(timer);
@@ -75,6 +79,7 @@ export function useMotorDay({ historyDays = 28, includeMenu = false }: MotorDayO
       window.removeEventListener("focus", load);
       window.removeEventListener(MOTOR_CLOSURE_CONFIRMED, load);
       window.removeEventListener(MOTOR_ADJUSTMENT_CHANGED, load);
+      window.removeEventListener(MOTOR_DAY_REFRESH, load);
     };
   }, [account, historyDays, includeMenu]);
   return !account ? { kind: "legacy" } : loaded?.account === account ? loaded.value : { kind: "loading" };

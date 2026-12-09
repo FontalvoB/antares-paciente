@@ -328,6 +328,28 @@ ion-modal.vita-panel-modal {
   background: transparent;
   color: color-mix(in srgb, var(--wh) 45%, transparent);
 }
+.vita-panel-explore {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-block-end: 12px;
+}
+
+.vita-panel-explore ion-button {
+  min-height: 44px;
+}
+
+.vita-panel-explore [role="status"] > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.vita-panel-explore [role="status"] p {
+  margin: 0;
+}
+
 .vita-panel-note {
   display: flex;
   gap: 8px;

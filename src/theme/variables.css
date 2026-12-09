@@ -31,6 +31,29 @@
     var(--aw-iris)
   );
 
+  /* Componentes base IA-native (AWA-204, Figma "Pase 2 · IA-native").
+     Vidrio sobre el lienzo lavanda; `--ia-glass-opaque` es la versión sin
+     transparencia para `prefers-reduced-transparency`. */
+  --ia-glass-fill: rgba(255, 255, 255, 0.72);
+  --ia-glass-opaque: #f9f9fb;
+  --ia-glass-border: rgba(255, 255, 255, 0.92);
+  --ia-glass-blur: 20px;
+  --ia-glass-shadow: 0 8px 24px rgba(28, 26, 58, 0.06);
+  --ia-radius-card: 24px;
+  --ia-soft: #f1effa;
+  --ia-face-ink: #4a4766;
+  --ia-selected-fill: #e0e0f5;
+  --ia-aura-fill: linear-gradient(135deg, #ebe3fe 0%, #e1d6ff 55%, #dbcffe 100%);
+  --ia-aura-border: conic-gradient(
+    from 0deg,
+    #dcb4e9,
+    var(--aw-iris-glow) 25%,
+    #73cff7 50%,
+    #b1d6ef 75%,
+    #dcb4e9
+  );
+  --ia-aura-secondary: #f7f4fd;
+
   /* Bienestar premium P1: superficies, semántica y movimiento compartidos. */
   --wellness-bg-start: #f2f7fd;
   --wellness-bg-end: #e4eef9;

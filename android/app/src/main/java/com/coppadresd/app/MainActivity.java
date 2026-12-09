@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         registerPlugin(MedicationLabelPlugin.class);
         registerPlugin(WellnessHealthPlugin.class);
+        registerPlugin(MotionPreferencesPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
