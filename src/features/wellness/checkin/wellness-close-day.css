@@ -511,19 +511,6 @@ ion-checkbox.wc-chip.ion-focused {
   margin: 0;
 }
 
-/* AWA-199: CTA en iris sólido, como el resto de acciones principales. */
-.wc-done ion-button {
-  --border-radius: 999px;
-  --background: var(--aw-iris);
-  --background-activated: var(--aw-iris-ink);
-  --color: var(--aw-surface);
-  min-height: 3.25rem;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: none;
-}
-
 .wc-status {
   color: var(--aw-muted);
 }
