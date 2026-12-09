@@ -336,7 +336,7 @@ for (const scenario of scenarios) {
       const fixture = await setUp(page, baseURL, scenario, true);
       // Inicio (AWA-210) no muestra el plan completo: se abre desde "Ver todo".
       const openPlan = async () => {
-        await homeExplore(page, t, "Tu Plan de Bienestar");
+        await homeExplore(page, t, "Programa");
         await expect(heading("Tu Plan de Bienestar")).toBeVisible();
       };
       await activate(page, ui, lang);
