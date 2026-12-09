@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from "react";
+import { IonIcon, IonSkeletonText } from "@ionic/react";
+import { motion, useAnimationControls, type PanInfo } from "framer-motion";
+import { chevronForward } from "ionicons/icons";
+import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
+import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
+import { light } from "../../../services/haptics";
+import { useI18n } from "../../../i18n/I18nContext";
+import type { VitaSuggestion } from "../vita/vita-suggestions";
+
+/** Distancia o velocidad horizontal que descarta la nube al soltar. */
+const DISMISS_OFFSET = 88;
+const DISMISS_VELOCITY = 600;
+
+/** "Nube nueva = rebote del orbe + haptic light (máx. 1 por sesión)". */
+let bouncedThisSession = false;
+const seenThisSession = new Set<string>();
+
+/**
+ * Nube de Vita junto al orbe (AWA-210). Tocar abre Vita; deslizar a un lado
+ * descarta el aviso (también con el botón "Descartar aviso", visible al
+ * enfocarlo con teclado o lector de pantalla).
+ */
+export function HomeVitaCloud({
+  suggestion,
+  loading,
+  expanded,
+  onOpen,
+  onDismiss,
+  delay = 0,
+}: {
+  suggestion: VitaSuggestion | null;
+  loading: boolean;
+  expanded: boolean;
+  onOpen: () => void;
+  onDismiss?: () => void;
+  /** Retraso de la capa "nube" en la entrada de Inicio. */
+  delay?: number;
+}) {
+  const { t } = useI18n();
+  const { reducedMotion, transition } = useMotionPrefs();
+  const orb = useAnimationControls();
+  const [dragging, setDragging] = useState(false);
+  const dragged = useRef(false);
+  const id = suggestion?.id;
+
+  useEffect(() => {
+    if (!id || loading || seenThisSession.has(id)) return;
+    const first = seenThisSession.size === 0;
+    seenThisSession.add(id);
+    // La primera nube de la sesión llega con la entrada; el rebote marca la nube nueva.
+    if (first || bouncedThisSession) return;
+    bouncedThisSession = true;
+    light();
+    if (!reducedMotion) void orb.start({ scale: [1, 1.08, 1], transition: transition("playful") });
+  }, [id, loading, orb, reducedMotion, transition]);
+
+  const endDrag = (_: unknown, info: PanInfo) => {
+    setDragging(false);
+    if (Math.abs(info.offset.x) > DISMISS_OFFSET || Math.abs(info.velocity.x) > DISMISS_VELOCITY) onDismiss?.();
+  };
+
+  return (
+    <motion.div
+      className="hm2-vita"
+      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+      animate={{ opacity: 1, scale: 1 }}
+      // "Nube con pop 0.8/0.35": spring `momentum`; con reduced motion, fundido.
+      transition={{ ...transition("momentum"), delay }}
+    >
+      <motion.img
+        className="hm2-pearl"
+        src={pearlSrc}
+        alt=""
+        aria-hidden="true"
+        width={106}
+        height={120}
+        draggable={false}
+        animate={orb}
+      />
+      {loading || !suggestion ? (
+        <div className="hm2-cloud hm2-cloud-skeleton" role="status" aria-label={t("Cargando…")}>
+          <IonSkeletonText animated style={{ width: "88%", height: 12 }} />
+          <IonSkeletonText animated style={{ width: "62%", height: 12 }} />
+        </div>
+      ) : (
+        <motion.div
+          key={suggestion.id}
+          className="hm2-cloud-track"
+          drag={onDismiss ? "x" : false}
+          dragSnapToOrigin
+          dragElastic={0.5}
+          dragMomentum={false}
+          onDragStart={() => { setDragging(true); dragged.current = true; }}
+          onDragEnd={endDrag}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={transition("default")}
+          data-dragging={dragging || undefined}
+        >
+          <button
+            type="button"
+            className="hm2-cloud"
+            aria-haspopup="dialog"
+            aria-expanded={expanded}
+            aria-label={`${t(suggestion.text, suggestion.params)} ${t("Abrir Vita")}`}
+            onPointerDown={() => { dragged.current = false; }}
+            onClick={(event) => {
+              // Un arrastre que termina sobre la nube no cuenta como toque.
+              if (dragged.current) { event.preventDefault(); dragged.current = false; return; }
+              onOpen();
+            }}
+          >
+            <span className="hm2-cloud-text">{t(suggestion.text, suggestion.params)}</span>
+            <IonIcon icon={chevronForward} aria-hidden="true" />
+          </button>
+          {onDismiss && (
+            <button type="button" className="hm2-cloud-dismiss" onClick={onDismiss}>
+              {t("Descartar aviso")}
+            </button>
+          )}
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}

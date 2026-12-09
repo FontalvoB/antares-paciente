@@ -82,6 +82,11 @@ export interface VitaEntryProps {
   docked?: boolean;
   /** Muestra el compositor de Inicio junto al panel, sin otro historial. */
   homeComposer?: boolean;
+  /**
+   * En el pie compartido: `false` monta solo el panel, sin compositor (Inicio
+   * v2 lo sustituye por su barra flotante con el orbe de Vita, AWA-210).
+   */
+  composer?: boolean;
 }
 
 /** Nombre visible del módulo (clave i18n en español). */
@@ -136,7 +141,7 @@ const ionButtonFocusTarget = (button: HTMLIonButtonElement) =>
 export function VitaEntry(props: VitaEntryProps) {
   const footer = useContext(PatientFooter);
   if (footer === undefined) return <VitaPanel {...props} />;
-  return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer footer />, footer);
+  return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false} footer />, footer);
 }
 
 function VitaPanel({ module, summary, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
