@@ -53,9 +53,31 @@ async function setUp(page, baseURL) {
  * semitransparente que no existe en el dispositivo.
  */
 async function settled(page) {
-  await page.locator(".wl-diet-panel").evaluate((el) =>
+  // El panel se vuelve a montar al cambiar de pestaña (key): se espera a que el
+  // nuevo sea opaco, no solo a las animaciones del que hubiera en ese instante.
+  const panel = page.locator(".wl-diet-panel");
+  await expect
+    .poll(() => panel.evaluate((el) => getComputedStyle(el).opacity), { timeout: 15_000 })
+    .toBe("1");
+  await panel.evaluate((el) =>
     Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
   );
+}
+
+/**
+ * Al final del scroll, cada elemento indicado queda entero por encima del
+ * compositor de Vita (y de su aviso), con un respiro mínimo.
+ */
+async function clearOfComposer(page, selector) {
+  await page.locator(".wl-diet-scroll").evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await page.waitForTimeout(250);
+  return page.evaluate((sel) => {
+    const footer = document.querySelector(".patient-footer");
+    const top = footer ? footer.getBoundingClientRect().top : innerHeight;
+    return [...document.querySelectorAll(sel)].map((el) =>
+      Math.round(top - el.getBoundingClientRect().bottom),
+    );
+  }, selector);
 }
 
 const button = (scope, label) =>
@@ -200,6 +222,16 @@ test("AWA199-01 Nutrición: cabecera sin franja muerta y subtítulo legible", as
   await openNutrition(page);
   await settled(page);
   await shot(page, "nutrition-today");
+  // La meta de fibra vive dentro de la tarjeta de resumen, no suelta debajo.
+  const fiber = page.getByText(/^Fiber goal:/);
+  await expect(fiber).toBeVisible();
+  expect(await fiber.evaluate((el) => Boolean(el.closest(".wl-diet-summary")))).toBe(true);
+  // Al final del scroll la sugerencia de Vita no queda bajo el compositor.
+  for (const gap of await clearOfComposer(page, ".wl-diet-panel > :last-child, .wl-diet-vita")) {
+    expect(gap).toBeGreaterThanOrEqual(12);
+  }
+  await shot(page, "nutrition-today-end");
+  await page.locator(".wl-diet-scroll").evaluate((el) => el.scrollTo(0, 0));
   const gap = await page.evaluate(() => {
     const bar = document
       .querySelector(".patient-toolbar")
@@ -228,6 +260,10 @@ test("AWA199-01 Nutrición: cabecera sin franja muerta y subtítulo legible", as
   await settled(page);
   await shot(page, "nutrition-history");
   expect(await overflowing(page, ".wl-diet-body")).toEqual([]);
+  for (const gap of await clearOfComposer(page, ".wl-diet-panel > :last-child, .wl-diet-stats")) {
+    expect(gap).toBeGreaterThanOrEqual(12);
+  }
+  await shot(page, "nutrition-history-end");
 });
 
 test("AWA199-02 Registro manual: hoja con cabecera segura y campos con caja", async ({
