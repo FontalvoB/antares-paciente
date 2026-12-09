@@ -8,7 +8,7 @@
  * Privacidad lo incluyan. Sin almacenamiento disponible, todo es en memoria.
  */
 import { useCallback, useSyncExternalStore } from "react";
-import { CAPABILITIES, type CapabilityId } from "./capabilities";
+import { CAPABILITIES, type Capability, type CapabilityId } from "./capabilities";
 
 const PREFIX = "wellness.explore.v1.";
 const CHANGE = "wellness-explore-changed";
@@ -81,10 +81,10 @@ export function recordCapabilityUse(actor: string, id: CapabilityId) {
  * Módulos con "Avisar" que ya están disponibles en este build. Los retira de
  * la lista para avisar una sola vez.
  */
-export function takeReleasedInterests(actor: string): CapabilityId[] {
+export function takeReleasedInterests(actor: string, capabilities: readonly Capability[] = CAPABILITIES): CapabilityId[] {
   const current = read(actor);
   const released = current.notify.filter((id) =>
-    CAPABILITIES.find((item) => item.id === id)?.status === "available");
+    capabilities.find((item) => item.id === id)?.status === "available");
   if (released.length) write(actor, { ...current, notify: current.notify.filter((id) => !released.includes(id)) });
   return released;
 }

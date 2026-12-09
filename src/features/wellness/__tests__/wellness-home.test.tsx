@@ -197,10 +197,10 @@ describe("WellnessHome (KAN-142)", () => {
     expect(document.body.textContent).not.toMatch(/366/);
   });
 
-  it("abre el Año 365 desde Tu Progreso", () => {
+  it("abre el Año 365 desde Progreso en Explorar", () => {
     seedPlan(0);
     render(<WellnessHome />);
-    fireEvent.click(openExplore().getByText("Tu Progreso"));
+    fireEvent.click(openExplore().getByText("Progreso"));
     expect(state.navigate).toHaveBeenCalledWith("wellness-year");
   });
 
@@ -268,7 +268,7 @@ describe("WellnessHome (KAN-142)", () => {
     openInbox();
     expect(screen.getByText("Wellness questionnaires")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Close"));
-    fireEvent.click(openExplore().getByText("Your Wellness Plan"));
+    fireEvent.click(openExplore().getByText("Program"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-plan");
     view.rerender(<WellnessPlan />);
     expect(screen.getByText("Continue my plan")).toBeTruthy();
@@ -385,7 +385,7 @@ describe("Módulos del nuevo Inicio", () => {
   it("Ver todo abre Medicamentos, Comunidad y Notificaciones; la barra abre el perfil", () => {
     seedPlan(0);
     render(<WellnessHome />);
-    fireEvent.click(openExplore().getByText("Medicamentos"));
+    fireEvent.click(openExplore().getByText("Medicación"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
     fireEvent.click(openExplore().getByText("Comunidad"));
     expect(state.navigate).toHaveBeenLastCalledWith("com");

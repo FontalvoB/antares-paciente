@@ -1,43 +1,11 @@
 import { motion, type MotionProps } from "framer-motion";
-import { IonButton, IonIcon, IonItem, IonLabel, IonList, IonNote } from "@ionic/react";
-import { checkmark, mailOutline, notificationsOutline, schoolOutline } from "ionicons/icons";
-import { LanguageToggle } from "../../../components/LanguageToggle";
-import { BottomSheet } from "../../../components/ia";
+import { IonButton, IonIcon } from "@ionic/react";
+import { schoolOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Capability, CapabilityId } from "../explore/capabilities";
+import { NotifyButton } from "../explore/NotifyButton";
 
-/** Texto accesible de Avisar según el estado. */
-function notifyLabel(t: (key: string, params?: Record<string, string>) => string, capability: Capability, notified: boolean) {
-  return notified
-    ? t("Te avisaremos cuando {module} esté disponible. Toca para cancelar.", { module: t(capability.title) })
-    : t("Avisarme cuando {module} esté disponible", { module: t(capability.title) });
-}
-
-/**
- * Pastilla "Avisar" / "Te avisaremos" de un módulo Próximamente. Botón nativo:
- * `aria-pressed` vive en el propio botón (el de Ionic no lo refleja en su
- * sombra al cambiar).
- */
-export function NotifyButton({ capability, notified, onToggle, className = "hm2-notify-pill" }: {
-  capability: Capability;
-  notified: boolean;
-  onToggle: (id: CapabilityId) => void;
-  className?: string;
-}) {
-  const { t } = useI18n();
-  return (
-    <button
-      type="button"
-      className={className}
-      aria-pressed={notified}
-      aria-label={notifyLabel(t, capability, notified)}
-      onClick={(event) => { event.stopPropagation(); onToggle(capability.id); }}
-    >
-      <IonIcon icon={notified ? checkmark : notificationsOutline} aria-hidden="true" />
-      <span>{notified ? t("Te avisaremos") : t("Avisar")}</span>
-    </button>
-  );
-}
+export { NotifyButton };
 
 /** Rail "Explora" con fotos (AWA-210): disponibles primero, Próximamente al final. */
 export function HomeExploreRail({ items, notify, onOpen, onToggleNotify, onSeeAll, cardMotion }: {
@@ -84,61 +52,5 @@ export function HomeExploreRail({ items, notify, onOpen, onToggleNotify, onSeeAl
         })}
       </ul>
     </section>
-  );
-}
-
-/** "Ver todo": todas las capacidades del registro, con su estado real. */
-export function ExploreSheet({ items, isOpen, onDismiss, onInbox, onNotifications, notify, onOpen, onToggleNotify }: {
-  items: readonly Capability[];
-  isOpen: boolean;
-  onDismiss: () => void;
-  /** Bandeja y avisos: antes en la cabecera de Inicio (AWA-210 deja solo SOS). */
-  onInbox: () => void;
-  onNotifications: () => void;
-  notify: readonly CapabilityId[];
-  onOpen: (capability: Capability) => void;
-  onToggleNotify: (id: CapabilityId) => void;
-}) {
-  const { t } = useI18n();
-  const available = items.filter((item) => item.status === "available");
-  const upcoming = items.filter((item) => item.status === "upcoming");
-  return (
-    <BottomSheet isOpen={isOpen} onDismiss={onDismiss} title={t("Explorar")} detents={["large"]} className="hm2-explore-sheet">
-      <IonList lines="full" className="hm2-explore-list" aria-label={t("Disponibles")}>
-        {available.map((item) => (
-          <IonItem key={item.id} button detail onClick={() => onOpen(item)}>
-            <IonLabel className="ion-text-wrap">
-              <h3>{t(item.title)}</h3>
-              <p>{t(item.description)}</p>
-            </IonLabel>
-          </IonItem>
-        ))}
-      </IonList>
-      <h3 className="hm2-explore-subtitle">{t("Próximamente")}</h3>
-      <IonList lines="full" className="hm2-explore-list" aria-label={t("Próximamente")}>
-        {upcoming.map((item) => (
-          <IonItem key={item.id}>
-            <IonLabel className="ion-text-wrap">
-              <h3>{t(item.title)}</h3>
-              <p>{t(item.description)}</p>
-              <IonNote>{t("Próximamente")}</IonNote>
-            </IonLabel>
-            <NotifyButton capability={item} notified={notify.includes(item.id)} onToggle={onToggleNotify} />
-          </IonItem>
-        ))}
-      </IonList>
-      <h3 className="hm2-explore-subtitle">{t("Tu cuenta")}</h3>
-      <IonList lines="full" className="hm2-explore-list" aria-label={t("Tu cuenta")}>
-        <IonItem button detail onClick={onInbox}>
-          <IonIcon slot="start" icon={mailOutline} aria-hidden="true" />
-          <IonLabel>{t("Bandeja")}</IonLabel>
-        </IonItem>
-        <IonItem button detail onClick={onNotifications}>
-          <IonIcon slot="start" icon={notificationsOutline} aria-hidden="true" />
-          <IonLabel>{t("Notificaciones")}</IonLabel>
-        </IonItem>
-      </IonList>
-      <LanguageToggle />
-    </BottomSheet>
   );
 }

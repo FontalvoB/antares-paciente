@@ -15,13 +15,22 @@ const COVERING_SELECTOR = [
   ".app-shell .overlay:not(.overlay-panic)",
 ].join(", ");
 
+function hasVisibleSos(overlay: Element): boolean {
+  return Array.from(overlay.querySelectorAll("[data-sos-access]")).some(button => {
+    const rect = button.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+  });
+}
+
 /**
  * `true` cuando el SOS de la barra inferior no está a la vista: la pantalla no
  * tiene barra, el teclado la ocultó o un modal/overlay/video la tapa.
  */
 function navSosHidden(): boolean {
   if (document.documentElement.classList.contains("kb-open")) return true;
-  if (document.querySelector(COVERING_SELECTOR)) return true;
+  const covering = Array.from(document.querySelectorAll(COVERING_SELECTOR));
+  // Un modal con su propio SOS a la vista (Explorar) no lo tapa: no se duplica.
+  if (covering.length) return !covering.every(hasVisibleSos);
   const menu = document.querySelector("ion-popover.patient-menu:not(.overlay-hidden)");
   if (menu) {
     const button = menu.querySelector("[data-sos-access]")?.getBoundingClientRect();

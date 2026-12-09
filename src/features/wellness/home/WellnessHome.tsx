@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   IonButton,
   IonContent,
@@ -39,7 +39,8 @@ import { pickVitaSuggestion } from "../vita/vita-suggestions";
 import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
 import { useHomeEntrance } from "./home-motion";
-import { ExploreSheet, HomeExploreRail } from "./HomeExplore";
+import { HomeExploreRail } from "./HomeExplore";
+import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeDock } from "./HomeDock";
 import { HomeForToday } from "./HomeForToday";
 import { HomeTodayCard } from "./HomeTodayCard";
@@ -187,19 +188,17 @@ export function WellnessHome({
     if (capability.status !== "available") return;
     explore.recordUse(capability.id);
     setExploreOpen(false);
-    if ("flow" in capability.target) openTests();
-    else navigate(capability.target.screen);
+    if ("screen" in capability.target) navigate(capability.target.screen);
+    else if (capability.target.flow === "panic") openPanic();
+    else openTests();
   };
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
-  const announced = useRef(false);
   useEffect(() => {
-    if (announced.current) return;
-    announced.current = true;
-    for (const id of takeReleasedInterests(actor)) {
-      const capability = CAPABILITIES.find((item) => item.id === id);
+    for (const id of takeReleasedInterests(actor, capabilities)) {
+      const capability = capabilities.find((item) => item.id === id);
       if (capability) showToast(t("{module} ya está disponible.", { module: t(capability.title) }));
     }
-  }, [actor, showToast, t]);
+  }, [actor, capabilities, showToast, t]);
 
   // ---- Pull-to-refresh: recalcula Tu día con las mismas fuentes ----
   const refresh = (event: CustomEvent<RefresherEventDetail>) => {
@@ -444,6 +443,7 @@ export function WellnessHome({
 
       <ExploreSheet
         items={capabilities}
+        usage={explore.usage}
         isOpen={exploreOpen}
         onDismiss={() => setExploreOpen(false)}
         onInbox={() => { setExploreOpen(false); setInboxOpen(true); }}
@@ -451,6 +451,8 @@ export function WellnessHome({
         notify={explore.notify}
         onOpen={openCapability}
         onToggleNotify={explore.toggleNotify}
+        onPanic={() => { setExploreOpen(false); openPanic(); }}
+        onAskVita={() => { setExploreOpen(false); askVita(); }}
       />
 
       <HomeDock vitaExpanded={vita.expanded} onVita={askVita} />

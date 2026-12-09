@@ -104,6 +104,16 @@ describe("preferencias de Explora por cuenta", () => {
     expect(takeReleasedInterests("cuenta-a")).toEqual([]);
   });
 
+  it("revisa la disponibilidad de suplementos cuando llegan los datos de la cuenta", () => {
+    setNotifyInterest("cuenta-a", "supplements", true);
+    setNotifyInterest("cuenta-b", "supplements", true);
+    expect(takeReleasedInterests("cuenta-a", withSupplements(CAPABILITIES, null))).toEqual([]);
+    const available = withSupplements(CAPABILITIES, { dosesToday: 0 });
+    expect(takeReleasedInterests("cuenta-a", available)).toEqual(["supplements"]);
+    expect(takeReleasedInterests("cuenta-a", available)).toEqual([]);
+    expect(takeReleasedInterests("cuenta-b", available)).toEqual(["supplements"]);
+  });
+
   it("ignora datos guardados corruptos", () => {
     window.localStorage.setItem("wellness.explore.v1.cuenta-c", "{no es json");
     expect(takeReleasedInterests("cuenta-c")).toEqual([]);
