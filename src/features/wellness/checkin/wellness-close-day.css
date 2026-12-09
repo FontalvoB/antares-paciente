@@ -1,106 +1,611 @@
+/*
+ * AWA-199 · Cerrar el día (Perla Viva, Figma 83:1368 adaptado al contrato).
+ * Tarjetas de vidrio sobre lavado violeta, controles pill y un pie fijo con la
+ * acción principal. Solo tokens --aw-*; fallbacks para movimiento reducido,
+ * transparencia reducida y contraste alto al final del archivo.
+ */
+
 .screen-scroll.wc-scroll {
-  color: var(--wellness-navy);
-  padding-inline: max(12px, calc((100% - 540px) / 2));
-  scroll-padding-block: 88px 104px;
+  --wc-glass: color-mix(in srgb, var(--aw-surface) 82%, transparent);
+  --wc-glass-edge: color-mix(in srgb, var(--aw-surface) 90%, transparent);
+  --wc-shadow:
+    0 1px 2px color-mix(in srgb, var(--aw-iris) 8%, transparent),
+    0 12px 32px color-mix(in srgb, var(--aw-iris) 10%, transparent);
+  --wc-track: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
+  --wc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--aw-ink);
+  background:
+    radial-gradient(
+      120% 60% at 10% 0%,
+      color-mix(in srgb, var(--aw-iris-glow) 22%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 50% at 100% 20%,
+      color-mix(in srgb, var(--aw-aqua) 16%, transparent),
+      transparent 65%
+    ),
+    color-mix(in srgb, var(--aw-iris-soft) 45%, var(--aw-canvas));
+  padding-inline: max(1rem, calc((100% - 34rem) / 2));
+  padding-bottom: 0;
+  /* El foco y el desplazamiento al error nunca quedan bajo el pie fijo. */
+  scroll-padding-block: 5.5rem 13rem;
 }
 
 .app-shell:has(.ob-wrap) .wc-scroll {
   padding-top: calc(96px + env(safe-area-inset-top, 0px));
 }
 
-.wc-scroll .wp-hero {
+.wc-hero {
   display: grid;
-  gap: 8px;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
 }
 
-.wc-card {
+.wc-hero .wp-title {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.wc-date {
+  margin: 0;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+}
+
+.wc-form {
   display: grid;
-  gap: var(--wellness-space);
-  min-width: 0;
-  background: var(--wellness-surface);
+  gap: 0.75rem;
 }
 
-.wc-card :is(h2, p) {
-  margin: 0;
+.wc-pair {
+  display: grid;
+  gap: 0.75rem;
 }
 
-form.wc-card {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 12px;
-  padding-bottom: var(--wellness-space);
+@media (min-width: 40rem) {
+  .wc-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-form.wc-card > :not(ion-input) {
-  grid-column: 1 / -1;
-}
-
-.wc-card fieldset {
+/* Campo: tarjeta de vidrio con su leyenda como cabecera. */
+.wc-field {
+  position: relative;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
+  padding: 1rem;
+  border: 1px solid var(--wc-glass-edge);
+  border-radius: 1.5rem;
+  background: var(--wc-glass);
+  box-shadow: var(--wc-shadow);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  transition: border-color 160ms var(--wc-ease);
 }
 
-.wc-card legend,
-.wc-radio-label {
-  padding: 0;
+.wc-field-label {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0 6.5rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.wc-field-label ion-icon {
+  flex: none;
+  color: var(--aw-iris);
+  font-size: 1.125rem;
+}
+
+.wc-field > :not(legend, .wc-field-value) {
+  clear: both;
+}
+
+.wc-field-value {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  max-width: 6.5rem;
+  color: var(--aw-iris-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.wc-symptoms .wc-field-value,
+.wc-field-value:is(:empty) {
+  color: var(--aw-muted);
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+
+.wc-field[data-invalid="true"] {
+  border-color: var(--wellness-error);
+}
+
+.wc-field:focus-visible,
+.wc-field[data-invalid="true"]:focus {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 3px;
+}
+
+.wc-field-error {
+  margin: 0.75rem 0 0;
+  color: var(--wellness-error);
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
-.wc-radio-label {
-  min-height: 0;
-  font-size: inherit;
+.wc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.wc-radio-label ion-label {
+/* Sueño: rango nativo (tiene aria-valuetext) con pista rellena. */
+.wc-range {
+  --wc-active: var(--aw-iris);
+  display: block;
+  width: 100%;
+  height: 2.75rem;
   margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
 }
 
-.wc-options {
+.wc-range[data-pending="true"] {
+  --wc-active: var(--aw-line-strong);
+}
+
+.wc-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--wc-active) var(--wc-fill),
+    var(--aw-line) var(--wc-fill)
+  );
+}
+
+.wc-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--aw-line);
+}
+
+.wc-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--wc-active);
+}
+
+.wc-range::-webkit-slider-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: calc(3px - 0.75rem);
+  border: 2px solid var(--wc-active);
+  border-radius: 50%;
+  background: var(--aw-surface);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--aw-iris) 24%, transparent);
+  -webkit-appearance: none;
+}
+
+.wc-range::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--wc-active);
+  border-radius: 50%;
+  background: var(--aw-surface);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--aw-iris) 24%, transparent);
+}
+
+.wc-range:focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.wc-range-ends {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--wellness-space);
+  justify-content: space-between;
+  color: var(--aw-muted);
+  font-size: 0.75rem;
 }
 
-.wc-card :is(ion-checkbox, ion-radio, ion-button, ion-input) {
-  min-height: 44px;
+/* Elección única: radios de Ionic con forma de segmento o de barra. */
+.wc-choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
 }
 
-.wc-options :is(ion-checkbox, ion-radio) {
-  min-width: 44px;
+ion-radio.wc-choice {
+  --wc-bg: transparent;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: var(--wc-bg);
+  color: var(--aw-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 120ms var(--wc-ease),
+    color 120ms var(--wc-ease);
 }
 
-.wc-card ion-input {
-  min-width: 0;
-  --border-color: var(--wellness-muted);
+ion-radio.wc-choice::part(container) {
+  display: none;
 }
 
-.wc-card :is(ion-checkbox, ion-radio, ion-button, ion-input):focus-within {
-  outline: 2px solid var(--wellness-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-.wc-card ion-button::part(native) {
+ion-radio.wc-choice::part(label) {
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  text-align: center;
   white-space: normal;
 }
 
-.wc-card .ion-invalid {
-  --border-color: var(--wellness-error);
-  --highlight-color-invalid: var(--wellness-error);
+.wc-segmented .wc-choices {
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--wc-track);
+}
+
+.wc-segmented ion-radio.wc-choice.radio-checked {
+  --wc-bg: var(--aw-iris);
+  color: var(--aw-surface);
+}
+
+ion-radio.wc-choice.ion-focused {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+
+.wc-energy .wc-choices {
+  align-items: end;
+  gap: 0.375rem;
+}
+
+.wc-energy ion-radio.wc-choice::part(label) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 3rem;
+  padding: 0.25rem 0;
+}
+
+.wc-bar {
+  display: block;
+  width: min(100%, 1.75rem);
+  border-radius: 0.5rem;
+  background: var(--aw-line);
+  transition: background-color 120ms var(--wc-ease);
+}
+
+.wc-bar[data-level="1"] {
+  height: 1rem;
+}
+.wc-bar[data-level="2"] {
+  height: 1.375rem;
+}
+.wc-bar[data-level="3"] {
+  height: 1.75rem;
+}
+.wc-bar[data-level="4"] {
+  height: 2.125rem;
+}
+.wc-bar[data-level="5"] {
+  height: 2.5rem;
+}
+.wc-bar[data-on="true"] {
+  background: var(--aw-iris);
+}
+
+/* Dolor: stepper pill con botones de 44 px. */
+.wc-stepper {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  align-items: center;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--wc-track);
+}
+
+.wc-step {
+  --border-radius: 999px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--aw-iris-ink);
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.wc-step-value {
+  color: var(--aw-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.wc-step-value small {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Síntomas: casillas de Ionic con forma de chip. */
+.wc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+ion-checkbox.wc-chip {
+  min-height: 2.75rem;
+  border: 1px solid var(--aw-line);
+  border-radius: 999px;
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 120ms var(--wc-ease),
+    color 120ms var(--wc-ease),
+    border-color 120ms var(--wc-ease);
+}
+
+ion-checkbox.wc-chip::part(container) {
+  display: none;
+}
+
+ion-checkbox.wc-chip::part(label) {
+  margin: 0;
+  padding: 0.625rem 1rem;
+}
+
+ion-checkbox.wc-chip.checkbox-checked {
+  border-color: var(--aw-iris);
+  background: var(--aw-iris);
+  color: var(--aw-surface);
+}
+
+ion-checkbox.wc-chip.ion-focused {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+
+/* Pie fijo: racha, hoja opcional y acción principal sobre el home indicator. */
+.wc-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.25rem -1rem 0;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: color-mix(in srgb, var(--aw-surface) 90%, transparent);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--aw-iris) 10%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+.wc-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.wc-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wc-streak ion-icon {
+  color: var(--aw-iris);
+  font-size: 1.125rem;
+}
+
+.wc-measures {
+  --padding-start: 0.5rem;
+  --padding-end: 0.25rem;
+  --color: var(--aw-iris-ink);
+  min-height: 2.75rem;
+  margin: 0 0 0 auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.wc-measures::part(native) {
+  gap: 0.375rem;
+  white-space: normal;
+}
+
+.wc-measures-value {
+  color: var(--aw-muted);
+  font-weight: 500;
+}
+
+.wc-submit {
+  --border-radius: 999px;
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --color: var(--aw-surface);
+  min-height: 3.25rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.wc-submit::part(native) {
+  white-space: normal;
+}
+
+.wc-error {
+  margin: 0;
+  color: var(--wellness-error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Guardado: estado, resumen real y efectos de mañana. */
+.wc-done {
+  display: grid;
+  gap: 1rem;
+}
+
+.wc-done :is(h2, p) {
+  margin: 0;
+}
+
+.wc-status {
+  color: var(--aw-muted);
+}
+
+.wc-summary {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.wc-summary h2 {
+  font-size: 1rem;
+}
+
+.wc-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.wc-summary dl > div {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--wc-track, var(--aw-surface-2));
+}
+
+.wc-summary dt {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+}
+
+.wc-summary dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .wc-effects {
   display: grid;
-  gap: 8px;
+  gap: 0.5rem;
   margin: 0;
-  padding-inline-start: 20px;
+  padding-inline-start: 1.25rem;
 }
 
-.wc-status {
-  color: var(--wellness-muted);
+/* Hoja Peso y cintura. */
+.wc-sheet-body {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  color: var(--aw-ink);
 }
 
-.wc-error {
-  color: var(--wellness-error);
+.wc-sheet-body :is(h2, p) {
+  margin: 0;
+}
+
+.wc-sheet-body p {
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+}
+
+.wc-sheet-body ion-input {
+  --border-color: var(--aw-line-strong);
+  min-height: 2.75rem;
+}
+
+.wc-sheet-body ion-input:focus-within {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+  border-radius: 0.75rem;
+}
+
+.wc-sheet-body .ion-invalid {
+  --border-color: var(--wellness-error);
+  --highlight-color-invalid: var(--wellness-error);
+}
+
+/* Presión inmediata, solo si el sistema permite movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(ion-radio.wc-choice, ion-checkbox.wc-chip, .wc-step, .wc-submit) {
+    transition-property: transform, background-color, color, border-color;
+    transition-duration: 120ms;
+    transition-timing-function: var(--wc-ease);
+  }
+
+  :is(ion-radio.wc-choice, ion-checkbox.wc-chip, .wc-step):active {
+    transform: scale(0.96);
+  }
+
+  .wc-submit:active {
+    transform: scale(0.98);
+  }
+
+  .wc-fresh .wc-summary dl > div {
+    animation: wm-appear 320ms 120ms var(--wc-ease) both;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .wc-field,
+  .wc-footer {
+    background: var(--aw-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .wc-field,
+  .wc-footer {
+    border: 1px solid var(--aw-line-strong);
+    background: var(--aw-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  ion-checkbox.wc-chip {
+    border-color: var(--aw-line-strong);
+  }
 }
