@@ -987,6 +987,8 @@
 }
 .wl-diet-dialog-actions {
   position: sticky;
+  /* AWA-199: por encima de los campos (ion-input apila); con teclado abierto no se cruzan. */
+  z-index: 2;
   bottom: calc(-1 * max(20px, env(safe-area-inset-bottom)));
   display: flex;
   flex-wrap: wrap;
