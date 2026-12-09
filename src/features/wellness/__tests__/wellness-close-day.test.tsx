@@ -1,102 +1,388 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";
 import { loadCheckins, syncCheckins } from "../checkin/checkin-store";
 import { EFFECT_COPY } from "../checkin/close-day";
+import { addWaterServing, logDietMeal } from "../nutrition/diet-store";
+import * as motorPlanApi from "../calendar/motor-plan-api";
+import * as protocolRewardsApi from "../protocol/protocol-rewards-api";
+import { localISODate } from "../state/wellness-home-store";
 
 const navigate = vi.hoisted(() => vi.fn());
+const haptics = vi.hoisted(() => ({
+  selection: vi.fn(),
+  press: vi.fn(),
+  success: vi.fn(),
+  error: vi.fn(),
+}));
 // KAN-167: el orbe de Vita tiene sus propias pruebas (vita-entry.test.tsx).
 vi.mock("../vita", () => ({ VitaEntry: () => null }));
+vi.mock("../checkin/close-day-haptics", () => ({ closeDayHaptics: haptics }));
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ user: { id: "patient" }, navigate }),
 }));
 vi.mock("../../../i18n/I18nContext", () => ({
-  useI18n: () => ({ lang: "es", t: (text: string) => text }),
+  useI18n: () => ({
+    lang: "es",
+    t: (text: string, params?: Record<string, string>) =>
+      Object.entries(params ?? {}).reduce(
+        (value, [key, param]) => value.replaceAll(`{${key}}`, param),
+        text,
+      ),
+  }),
 }));
 vi.mock("../../../components/Screen", () => ({
   Screen: ({ children }: { children: ReactNode }) => <main>{children}</main>,
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+// Equivalentes nativos de los componentes de Ionic: mismo rol, nombre y eventos.
 vi.mock("@ionic/react", () => ({
-  IonButton: ({ children, type = "button", onClick, disabled }: ComponentProps<"button">) =>
-    <button {...{ type, onClick, disabled }}>{children}</button>,
-  IonInput: ({ label, type, value, required, onIonInput }: {
-    label: string; type: string; value: string; required: boolean;
+  IonButton: ({
+    children,
+    type = "button",
+    onClick,
+    disabled,
+    "aria-label": label,
+  }: ComponentProps<"button">) => (
+    <button {...{ type, onClick, disabled }} aria-label={label}>
+      {children}
+    </button>
+  ),
+  IonIcon: () => null,
+  IonInput: ({ label, value, onIonInput, className, errorText }: {
+    label: string; value: string; className?: string; errorText: string;
     onIonInput: (event: { detail: { value: string } }) => void;
   }) => (
-    <label>{label}<input type={type} required={required} value={value} onChange={(event) =>
-      onIonInput({ detail: { value: event.currentTarget.value } })} /></label>
+    <>
+      <label>{label}<input type="text" value={value} aria-invalid={className?.includes("ion-invalid") ?? false}
+        onChange={(event) => onIonInput({ detail: { value: event.currentTarget.value } })} /></label>
+      {className?.includes("ion-invalid") && <span>{errorText}</span>}
+    </>
   ),
-  IonChip: ({ children, ...props }: ComponentProps<"div">) => <div {...props}>{children}</div>,
-  IonModal: () => null,
-  IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  IonIcon: () => null,
-  createAnimation: () => ({}),
-  IonRadioGroup: ({ children, onIonChange }: {
-    children: ReactNode; onIonChange: (event: { detail: { value: string } }) => void;
-  }) => <div onChange={(event) => onIonChange({ detail: { value: (event.target as HTMLInputElement).value } })}>{children}</div>,
-  IonRadio: ({ children, value }: { children: ReactNode; value: string }) =>
-    <label><input type="radio" name="exercised" value={value} />{children}</label>,
-  IonLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
-  IonListHeader: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  IonCheckbox: ({
+    children,
+    checked,
+    onIonChange,
+  }: {
+    children: ReactNode;
+    checked: boolean;
+    onIonChange: () => void;
+  }) => (
+    <label>
+      <input type="checkbox" checked={checked} onChange={() => onIonChange()} />
+      {children}
+    </label>
+  ),
+  IonRadioGroup: ({
+    children,
+    value,
+    onIonChange,
+    "aria-labelledby": labelledBy,
+  }: {
+    children: ReactNode;
+    value?: string;
+    "aria-labelledby": string;
+    onIonChange: (event: { detail: { value: string } }) => void;
+  }) => (
+    <div
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      data-value={value}
+      onChange={(event) =>
+        onIonChange({
+          detail: { value: (event.target as HTMLInputElement).value },
+        })
+      }
+    >
+      {children}
+    </div>
+  ),
+  IonRadio: ({ children, value }: { children: ReactNode; value: string }) => (
+    <label>
+      <input type="radio" value={value} />
+      {children}
+    </label>
+  ),
+  IonModal: ({ children, isOpen }: { children: ReactNode; isOpen: boolean }) =>
+    isOpen ? (
+      <div role="dialog" aria-labelledby="wc-sheet-title">
+        {children}
+      </div>
+    ) : null,
 }));
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
+  Object.values(haptics).forEach((spy) => spy.mockClear());
 });
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
-function fill(label: string, value: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+function choose(group: string, option: string) {
+  fireEvent.click(
+    within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", {
+      name: option,
+    }),
+  );
+}
+
+function completeRequired() {
+  fireEvent.change(screen.getByRole("slider", { name: "Sueño" }), {
+    target: { value: "6.25" },
+  });
+  choose("Energía", "Energía 2 de 5");
+  fireEvent.click(screen.getByRole("button", { name: "Subir dolor" }));
+  choose("¿Cuánto seguiste tu plan?", "Casi");
+  choose("¿Hiciste ejercicio hoy?", "No");
 }
 
 describe("WellnessCloseDay", () => {
-  it("muestra el formulario y valida campos obligatorios antes del cierre", () => {
+  it("solo muestra agua y calorías de la sesión activa al cambiar de cuenta", async () => {
+    const today = new Date();
+    vi.spyOn(motorPlanApi, "readMotorDay").mockImplementation(async (account) => ({
+      today: 1,
+      todayLocalDate: localISODate(today),
+      status: { state: "active" },
+      logStatus: "recorded",
+      streak: 2,
+      personId: account,
+      syncedAt: today.toISOString(),
+    }));
+    vi.spyOn(protocolRewardsApi, "getProtocolRewards").mockRejectedValue(new Error("Sin recompensas de prueba"));
+
+    function signIn(account: string) {
+      const claims = btoa(JSON.stringify({ sub: account })).replace(/=+$/, "");
+      window.sessionStorage.setItem("copp_access_token", `e30.${claims}.fixture`);
+    }
+
+    function addIntake(waterMl: number, kcal: number) {
+      addWaterServing(today, waterMl);
+      logDietMeal(today, "breakfast", 0, {
+        kcal,
+        proteinG: 20,
+        carbsG: 30,
+        fatG: 10,
+      }, false);
+    }
+
+    addIntake(250, 300);
+    signIn("account-a");
+    addIntake(500, 525);
+    signIn("account-b");
+    addIntake(150, 410);
+    signIn("account-a");
+
+    const view = render(<WellnessCloseDay />);
+    await screen.findByText("500 ml");
+    expect(screen.getByText("525 kcal")).toBeTruthy();
+    expect(screen.queryByText("410 kcal")).toBeNull();
+
+    signIn("account-b");
+    view.rerender(<WellnessCloseDay />);
+    await screen.findByText("150 ml");
+    expect(screen.getByText("410 kcal")).toBeTruthy();
+    expect(screen.queryByText("525 kcal")).toBeNull();
+
+    signIn("account-empty");
+    view.rerender(<WellnessCloseDay />);
+    await screen.findByText("0 ml");
+    expect(screen.getByText("0 kcal")).toBeTruthy();
+    expect(screen.queryByText("250 ml")).toBeNull();
+  });
+
+  it("ofrece todos los campos vigentes y ningún dato fuera del contrato", () => {
     render(<WellnessCloseDay />);
     expect(screen.getByRole("heading", { name: "Cerrar el día" })).toBeTruthy();
-    expect(screen.getByRole("checkbox", { name: "Náuseas" })).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Cintura (cm, opcional)" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Cerrar el día" }));
-    expect(screen.getByRole("alert").textContent).toContain("Revisa los valores");
+    const sleep = screen.getByRole("slider", { name: "Sueño" });
+    expect(sleep.getAttribute("min")).toBe("4");
+    expect(sleep.getAttribute("max")).toBe("10");
+    expect(sleep.getAttribute("step")).toBe("0.25");
+    expect(sleep.getAttribute("aria-valuetext")).toBe("Sin registrar");
+    expect(
+      within(screen.getByRole("radiogroup", { name: "Energía" })).getAllByRole(
+        "radio",
+      ),
+    ).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Bajar dolor" })).toBeTruthy();
+    for (const symptom of [
+      "Ninguno",
+      "Mareo",
+      "Fatiga",
+      "Hambre",
+      "Insomnio",
+      "Náuseas",
+    ]) {
+      expect(screen.getByRole("checkbox", { name: symptom })).toBeTruthy();
+    }
+    for (const option of ["Todo", "Casi", "Poco"]) {
+      expect(
+        within(
+          screen.getByRole("radiogroup", { name: "¿Cuánto seguiste tu plan?" }),
+        ).getByRole("radio", { name: option }),
+      ).toBeTruthy();
+    }
+    expect(screen.getByRole("button", { name: /Peso y cintura/ })).toBeTruthy();
+    expect(screen.queryByText(/ánimo|Dolor de cabeza/i)).toBeNull();
+  });
+
+  it("valida inline, lleva el foco al primer pendiente y no envía", () => {
+    render(<WellnessCloseDay />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Guardar y cerrar el día" }),
+    );
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Revisa los valores",
+    );
+    expect(screen.getByText("Indica cuántas horas dormiste.")).toBeTruthy();
+    expect(screen.getByText("Indica si hiciste ejercicio.")).toBeTruthy();
+    const sleepField = document.querySelector('[data-field="sleepHours"]');
+    expect(sleepField?.getAttribute("data-invalid")).toBe("true");
+    expect(document.activeElement).toBe(sleepField);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(haptics.error).toHaveBeenCalledTimes(1);
     expect(loadCheckins("patient")).toEqual({});
   });
 
-  it("muestra el resumen offline y conserva como local el cierre sin ordinal del motor", async () => {
+  it("anuncia el sueño en horas y minutos y aplica Ninguno como excluyente", () => {
+    render(<WellnessCloseDay />);
+    const sleep = screen.getByRole("slider", { name: "Sueño" });
+    fireEvent.change(sleep, { target: { value: "7.25" } });
+    expect(sleep.getAttribute("aria-valuetext")).toBe("7 horas 15 minutos");
+    expect(screen.getByText("7 h 15 min")).toBeTruthy();
+    expect(haptics.selection).toHaveBeenCalled();
+
+    const mareo = screen.getByRole("checkbox", {
+      name: "Mareo",
+    }) as HTMLInputElement;
+    const none = screen.getByRole("checkbox", {
+      name: "Ninguno",
+    }) as HTMLInputElement;
+    fireEvent.click(mareo);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Hambre" }));
+    fireEvent.click(none);
+    expect(none.checked).toBe(true);
+    expect(mareo.checked).toBe(false);
+    fireEvent.click(mareo);
+    expect(none.checked).toBe(false);
+    expect(mareo.checked).toBe(true);
+  });
+
+  it("reabre la hoja si una medida opcional es inválida y convierte lb a kg", async () => {
+    window.localStorage.setItem("antares_units", "us");
+    render(<WellnessCloseDay />);
+    completeRequired();
+    fireEvent.click(screen.getByRole("button", { name: /Peso y cintura/ }));
+    fireEvent.change(screen.getByLabelText("Cintura (in, opcional)"), {
+      target: { value: "5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Guardar y cerrar el día" }),
+    );
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(
+      screen
+        .getByLabelText("Cintura (in, opcional)")
+        .getAttribute("aria-invalid"),
+    ).toBe("true");
+    expect(loadCheckins("patient")).toEqual({});
+
+    fireEvent.change(screen.getByLabelText("Cintura (in, opcional)"), {
+      target: { value: "" },
+    });
+    fireEvent.change(screen.getByLabelText("Peso (lb, opcional)"), {
+      target: { value: "160" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Guardar y cerrar el día" }),
+    );
+    await screen.findByRole("heading", { name: "Día cerrado" });
+    const [entry] = Object.values(loadCheckins("patient"));
+    expect(entry.input.weightKg).toBeCloseTo(72.57, 2);
+    expect(entry.input.waistCm).toBeNull();
+  });
+
+  it("envía una sola vez el payload vigente, muestra el resumen real y conserva el cierre", async () => {
+    const today = new Date();
+    addWaterServing(today, 500);
+    logDietMeal(today, "breakfast", 0, {
+      kcal: 525,
+      proteinG: 25,
+      carbsG: 55,
+      fatG: 23,
+    }, false);
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     const view = render(<WellnessCloseDay />);
-    fill("Adherencia (%)", "70");
-    fill("Horas de sueño", "5");
-    fill("Energía (1–5)", "3");
-    fill("Dolor (0–10)", "0");
-    fill("Peso (kg, opcional)", "72.5");
+    completeRequired();
     fireEvent.click(screen.getByRole("checkbox", { name: "Hambre" }));
-    expect(screen.getByRole("checkbox", { name: "Hambre" }).getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(screen.getByRole("radio", { name: "No" }));
-    const close = screen.getByRole("button", { name: "Cerrar el día" });
+    fireEvent.click(screen.getByRole("button", { name: /Peso y cintura/ }));
+    fireEvent.change(screen.getByLabelText("Peso (kg, opcional)"), {
+      target: { value: "72,5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Listo" }));
+    expect(
+      screen.getByRole("button", { name: /Peso y cintura/ }).textContent,
+    ).toContain("72,5");
+    const close = screen.getByRole("button", {
+      name: "Guardar y cerrar el día",
+    });
     fireEvent.click(close);
     fireEvent.click(close);
 
     const summary = await screen.findByRole("heading", { name: "Día cerrado" });
     await waitFor(() => expect(document.activeElement).toBe(summary));
-    expect(screen.getByText(EFFECT_COPY.gentleSleep)).toBeTruthy();
-    expect(screen.getByText(EFFECT_COPY.hunger)).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toBe("Cierre guardado en este dispositivo.");
     const entries = Object.values(loadCheckins("patient"));
     expect(entries).toHaveLength(1);
-    expect(entries[0].input).toMatchObject({ exercised: false, weightKg: 72.5, waistCm: null });
+    expect(entries[0].input).toEqual({
+      adherence: 70,
+      sleepHours: 6.25,
+      energy: 2,
+      pain: 1,
+      symptoms: ["hambre"],
+      weightKg: 72.5,
+      waistCm: null,
+      exercised: false,
+    });
+    expect(haptics.success).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("heading", { name: "Tu día en resumen" }),
+    ).toBeTruthy();
+    expect(screen.getByText("500 ml")).toBeTruthy();
+    expect(screen.getByText("525 kcal")).toBeTruthy();
+    expect(screen.getByText(/de 6 pasos|de \d+ pasos/)).toBeTruthy();
+    expect(screen.queryByText(/Hoy sumas/)).toBeNull();
+    expect(screen.getByText(EFFECT_COPY.gentleSleep)).toBeTruthy();
+    expect(screen.getByText(EFFECT_COPY.hunger)).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe(
+      "Cierre guardado en este dispositivo.",
+    );
 
     online.mockReturnValue(true);
-    await act(async () => { await syncCheckins("patient"); });
-    expect(screen.getByRole("status").textContent).toBe("Cierre guardado en este dispositivo.");
+    await act(async () => {
+      await syncCheckins("patient");
+    });
     expect(Object.values(loadCheckins("patient"))[0].status).toBe("pending");
     view.unmount();
     render(<WellnessCloseDay />);
     expect(screen.getByRole("heading", { name: "Día cerrado" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Cerrar el día" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Guardar y cerrar el día" }),
+    ).toBeNull();
     expect(Object.keys(loadCheckins("patient"))).toHaveLength(1);
   });
 });

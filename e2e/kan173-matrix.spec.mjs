@@ -198,20 +198,44 @@ async function cancelSOS(page, ui) {
 
 async function formContrast(form) {
   return form.getByRole("heading").evaluate((text) => {
-    const luminance = (rgb) => {
-      const rgba = rgb.match(/^rgba?\((\d+), (\d+), (\d+)(?:, 1)?\)$/);
-      if (!rgba) throw new Error("Se esperaba un color opaco: " + rgb);
-      return rgba.slice(1).reduce((total, value, index) => {
+    const parse = (rgb) => {
+      const m = rgb.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/);
+      if (!m) throw new Error("Se esperaba un color RGB: " + rgb);
+      return {
+        rgb: [Number(m[1]), Number(m[2]), Number(m[3])],
+        a: m[4] === undefined ? 1 : Number(m[4]),
+      };
+    };
+    // El diseno pinta vidrio translucido: se componen las capas desde el
+    // texto hacia arriba hasta obtener un fondo opaco real (composicion alfa).
+    const composite = (node) => {
+      let base = { rgb: [255, 255, 255], a: 1 };
+      const layers = [];
+      for (let el = node; el; el = el.parentElement) {
+        const c = parse(getComputedStyle(el).backgroundColor);
+        if (c.a > 0) layers.push(c);
+        if (c.a === 1) break;
+      }
+      for (const layer of layers.reverse()) {
+        base = {
+          rgb: layer.rgb.map((v, i) =>
+            Math.round(layer.a * v + (1 - layer.a) * base.rgb[i]),
+          ),
+          a: 1,
+        };
+      }
+      return base;
+    };
+    const luminance = (rgb) =>
+      rgb.reduce((total, value, index) => {
         const srgb = Number(value) / 255;
         const linear =
           srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
         return total + linear * [0.2126, 0.7152, 0.0722][index];
       }, 0);
-    };
-    const levels = [
-      getComputedStyle(text).color,
-      getComputedStyle(text.closest("form")).backgroundColor,
-    ].map(luminance);
+    const fg = parse(getComputedStyle(text).color);
+    const bg = composite(text.closest("form"));
+    const levels = [luminance(fg.rgb), luminance(bg.rgb)];
     return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
   });
 }
@@ -326,7 +350,7 @@ for (const scenario of scenarios) {
       await card(t("Dieta"))
         .getByRole("button", { name: t("Abrir módulo"), exact: true })
         .click();
-      await expect(heading("Dieta de hoy")).toBeVisible();
+      await expect(heading("Nutrición")).toBeVisible();
       await cancelSOS(page, ui);
       await by("region", "Desayuno")
         .getByRole("button", { name: t("Lo comí"), exact: true })
@@ -404,28 +428,47 @@ for (const scenario of scenarios) {
         "2026-11-29",
       );
       const submit = form.getByRole("button", {
-        name: t("Cerrar el día"),
+        name: t("Guardar y cerrar el día"),
         exact: true,
       });
       await submit.click();
       await expect(
         form.getByRole("alert").filter({
-          hasText: t("Revisa los valores e indica si hiciste ejercicio."),
+          hasText: t("Revisa los valores marcados antes de cerrar el día."),
         }),
-      ).toBeFocused();
-      for (const [field, value] of [
-        ["Adherencia (%)", "75"],
-        ["Horas de sueño", "7.5"],
-        ["Energía (1–5)", "4"],
-        ["Dolor (0–10)", "0"],
-      ]) {
-        const input = form.getByRole("spinbutton", {
-          name: t(field),
-          exact: true,
-        });
-        await input.pressSequentially(value);
-        await expect(input).toHaveValue(value);
-      }
+      ).toBeVisible();
+      // AWA-199: el primer pendiente (sueño) recibe el foco y se desplaza a vista.
+      await expect(form.locator('[data-field="sleepHours"]')).toBeFocused();
+      const sleep = form.getByRole("slider", { name: t("Sueño"), exact: true });
+      // El input es controlado y arranca en 7,5 (SLEEP_RESTING): se mueve a otro
+      // valor y vuelve, como un arrastre real, para que el value-tracker de
+      // React detecte el cambio y actualice aria-valuetext.
+      await sleep.evaluate((el) => {
+        const setter = Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value",
+        ).set;
+        const emit = (value) => {
+          setter.call(el, value);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        emit("6.5");
+        emit("7.5");
+      });
+      await expect(sleep).toHaveAttribute(
+        "aria-valuetext",
+        t("{hours} horas {minutes} minutos", { hours: 7, minutes: 30 }),
+      );
+      await form
+        .getByRole("radiogroup", { name: t("Energía"), exact: true })
+        .getByRole("radio", { name: t("Energía {value} de 5", { value: 4 }) })
+        .click();
+      await form.getByRole("button", { name: t("Bajar dolor"), exact: true }).click();
+      await form
+        .getByRole("radiogroup", { name: t("¿Cuánto seguiste tu plan?") })
+        .getByRole("radio", { name: t("Casi"), exact: true })
+        .click();
       const radio = by("radio", "Sí");
       await radio.focus();
       await page.keyboard.press("Space");
@@ -445,7 +488,7 @@ for (const scenario of scenarios) {
         {
           path: expect.stringMatching(/\/logs\/1\?createIfAbsent=true$/),
           body: {
-            adh: 0.75,
+            adh: 0.7,
             sleep: 7.5,
             energy: 4,
             pain: 0,

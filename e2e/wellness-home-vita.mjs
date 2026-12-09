@@ -199,7 +199,7 @@ test("cada acceso abre el módulo previsto y la medicina conserva su disponibili
   };
 
   await open("Nutrición");
-  await expect(page.getByRole("heading", { name: "Dieta de hoy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
   await returnHome();
 
   await open("Rutina de ejercicios");
@@ -212,7 +212,7 @@ test("cada acceso abre el módulo previsto y la medicina conserva su disponibili
 
   await open("Sueño");
   await expect(page.getByRole("heading", { name: "Cerrar el día" })).toBeVisible();
-  await expect(page.getByLabel("Horas de sueño")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Sueño" })).toBeVisible();
   await returnHome();
 
   await page.getByRole("button", { name: "Más opciones" }).click();

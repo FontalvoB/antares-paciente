@@ -259,7 +259,9 @@ export async function analyzeFoodImage(
   image: Blob,
   fileName: string,
   language: "es" | "en" = "es",
+  options: { signal?: AbortSignal } = {},
 ): Promise<FoodAnalysisResult> {
+  const { signal } = options;
   const owner = sessionUserId(getAccessToken());
   const assertAccount = () => {
     if (sessionUserId(getAccessToken()) !== owner) throw consentFailure("CONSENT_CANCELLED");
@@ -282,6 +284,10 @@ export async function analyzeFoodImage(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
+  // Cancelación del usuario (AWA-197): aborta la petición en curso, no solo la ignora.
+  const cancel = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  signal?.addEventListener("abort", cancel, { once: true });
 
   try {
     const res = await fetch(`${getApiBaseUrl()}/api/v1/foodai/analyze?language=${language}`, {
@@ -310,6 +316,7 @@ export async function analyzeFoodImage(
     if (isLegalConsentError(err)) throw err;
     if (err instanceof FoodAiError) throw err;
     if (err instanceof DOMException && err.name === "AbortError") {
+      if (signal?.aborted) throw err;
       throw new FoodAiError(
         "El análisis tardó más de lo esperado. Intenta de nuevo.",
         null,
@@ -321,6 +328,7 @@ export async function analyzeFoodImage(
     );
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", cancel);
   }
 }
 

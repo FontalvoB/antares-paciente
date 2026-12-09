@@ -1,38 +1,94 @@
 import { CompletionCheck } from "../components/CompletionCheck";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
-import { IonButton, IonInput, IonLabel, IonListHeader, IonRadio, IonRadioGroup } from "@ionic/react";
+import { IonButton, IonIcon, IonInput } from "@ionic/react";
+import { chevronForward, flashOutline } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
-import { ChipGroup } from "../../../components/ia";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { formatLocalizedDate } from "../../../utils/dates";
-import { formatWellnessMeasurement, loadUnitPrefs, parseWellnessMeasurement } from "../vitals/unit-prefs";
+import {
+  formatWellnessMeasurement,
+  loadUnitPrefs,
+  parseWellnessMeasurement,
+} from "../vitals/unit-prefs";
 import type { UnitPrefs } from "../vitals/unit-prefs";
 import { parseNumberInput, RANGES } from "../domain/draft";
-import { loadPlanSnapshot, localISODate, parseLocalDate, planDay } from "../state/wellness-home-store";
-import { checkinHistory, checkinKey, checkinOwner, loadCheckins, motorCheckinOwner, saveCheckin, subscribeCheckins, syncMotorCheckins } from "./checkin-store";
+import {
+  loadPlanSnapshot,
+  localISODate,
+  parseLocalDate,
+  planDay,
+} from "../state/wellness-home-store";
+import {
+  checkinHistory,
+  checkinKey,
+  checkinOwner,
+  loadCheckins,
+  motorCheckinOwner,
+  saveCheckin,
+  subscribeCheckins,
+  syncMotorCheckins,
+} from "./checkin-store";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { useMotorDay } from "../calendar/useMotorDay";
-import { dailyEffects, shiftLocalDate, SYMPTOMS } from "./close-day";
-import type { DailyCheckin } from "./close-day";
+import { useWellnessOverview } from "../home/useWellnessOverview";
+import { dailyEffects, shiftLocalDate } from "./close-day";
+import {
+  ADHERENCE_LABELS,
+  ADHERENCE_LEVELS,
+  ENERGY_LEVELS,
+  toggleSymptom,
+  validateCloseDay,
+} from "./close-day-form";
+import type {
+  AdherenceLevel,
+  CloseDayDraft,
+  CloseDayField,
+} from "./close-day-form";
+import { closeDaySummary } from "./close-day-summary";
+import { closeDayHaptics } from "./close-day-haptics";
+import {
+  ChoiceGroup,
+  PainStepper,
+  SleepControl,
+  SymptomChips,
+} from "./CloseDayControls";
+import { BodyMeasuresSheet } from "./BodyMeasuresSheet";
+import { CloseDaySummary, StreakLine } from "./CloseDaySummary";
 import "../protocol/wellness-protocol.css";
 import "./wellness-close-day.css";
 import { VitaEntry } from "../vita";
 import { recordPilotEvent } from "../analytics/pilot-analytics";
 
-const FIELDS = [
-  { name: "adherence", label: "Adherencia (%)", min: 0, max: 100, step: "any", optional: false },
-  { name: "sleepHours", label: "Horas de sueño", min: 0, max: 24, step: "any", optional: false },
-  { name: "energy", label: "Energía (1–5)", min: 1, max: 5, step: "1", optional: false },
-  { name: "pain", label: "Dolor (0–10)", min: 0, max: 10, step: "1", optional: false },
-  { name: "weightKg", label: "Peso (kg, opcional)", usLabel: "Peso (lb, opcional)", unit: "kilogram", ...RANGES.weightKg, step: "any", optional: true },
-  { name: "waistCm", label: "Cintura (cm, opcional)", usLabel: "Cintura (in, opcional)", unit: "centimeter", ...RANGES.waistCm, step: "any", optional: true },
+/** Medidas opcionales: se escriben en las unidades del perfil y se guardan en métrico. */
+const MEASURES = [
+  {
+    name: "weightKg",
+    label: "Peso (kg, opcional)",
+    usLabel: "Peso (lb, opcional)",
+    unit: "kilogram",
+    ...RANGES.weightKg,
+  },
+  {
+    name: "waistCm",
+    label: "Cintura (cm, opcional)",
+    usLabel: "Cintura (in, opcional)",
+    unit: "centimeter",
+    ...RANGES.waistCm,
+  },
 ] as const;
+type Measure = (typeof MEASURES)[number]["name"];
+const DECIMAL = /^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
 
-type Field = (typeof FIELDS)[number]["name"];
-const SYMPTOM_IDS = Object.keys(SYMPTOMS) as DailyCheckin["symptoms"];
+const ERROR_COPY: Record<Exclude<CloseDayField, Measure>, string> = {
+  sleepHours: "Indica cuántas horas dormiste.",
+  energy: "Elige tu nivel de energía.",
+  pain: "Indica tu nivel de dolor. 0 es sin dolor.",
+  adherence: "Indica cuánto seguiste tu plan.",
+  exercised: "Indica si hiciste ejercicio.",
+};
 
 export function WellnessCloseDay() {
   const { user, navigate } = useApp();
@@ -41,20 +97,34 @@ export function WellnessCloseDay() {
   const prefs = loadUnitPrefs(owner, lang);
   const [legacyDate] = useState(() => localISODate(new Date()));
   const motor = useMotorDay();
+  const overview = useWellnessOverview(user?.nombre ?? "");
   const remote = motor.kind === "ready" ? motor.day : undefined;
   const account = motorPlanUserId();
   const personId = remote?.personId;
-  const scope = account && personId ? motorCheckinOwner(account, personId)
-    : motor.kind === "legacy" ? owner : undefined;
+  const scope =
+    account && personId
+      ? motorCheckinOwner(account, personId)
+      : motor.kind === "legacy"
+        ? owner
+        : undefined;
   const date = remote?.todayLocalDate ?? legacyDate;
   const key = checkinKey(date, remote?.today);
-  const [records, setRecords] = useState(() => ({ scope, values: scope ? loadCheckins(scope) : {} }));
-  const record = scope && records.scope === scope ? records.values[key] : undefined;
+  const [records, setRecords] = useState(() => ({
+    scope,
+    values: scope ? loadCheckins(scope) : {},
+  }));
+  const record =
+    scope && records.scope === scope ? records.values[key] : undefined;
   const serverRecorded = remote?.logStatus === "recorded";
   const canSubmit = Boolean(scope);
-  const [values, setValues] = useState<Partial<Record<Field, { raw: string; prefs: UnitPrefs }>>>({});
-  const [symptoms, setSymptoms] = useState<DailyCheckin["symptoms"]>([]);
-  const [exercise, setExercise] = useState<"yes" | "no">();
+  const [draft, setDraft] = useState<CloseDayDraft>({
+    symptoms: [],
+    none: false,
+  });
+  const [values, setValues] = useState<
+    Partial<Record<Measure, { raw: string; prefs: UnitPrefs }>>
+  >({});
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [saveError, setSaveError] = useState<string>();
   const [justSaved, setJustSaved] = useState<string>();
@@ -62,6 +132,11 @@ export function WellnessCloseDay() {
   const [saving, setSaving] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const issue = useRef<HTMLParagraphElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const measureInputs = useRef<
+    Partial<Record<Measure, HTMLIonInputElement | null>>
+  >({});
+  const pendingFocus = useRef<CloseDayField | null>(null);
   const saved = Boolean(record) || serverRecorded;
   const attempted = failedAttempts > 0;
 
@@ -78,52 +153,118 @@ export function WellnessCloseDay() {
   }, [saved]);
 
   useEffect(() => {
-    if (failedAttempts || saveError) issue.current?.focus();
-  }, [failedAttempts, saveError]);
+    if (saveError) issue.current?.focus();
+  }, [saveError]);
 
-  const parsed = FIELDS.map((field) => {
+  // Tras un intento fallido: el primer pendiente se desplaza a vista y recibe foco.
+  useEffect(() => {
+    const field = pendingFocus.current;
+    if (
+      !failedAttempts ||
+      !field ||
+      field === "weightKg" ||
+      field === "waistCm"
+    )
+      return;
+    pendingFocus.current = null;
+    const target = form.current?.querySelector<HTMLElement>(
+      `[data-field="${field}"]`,
+    );
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    target?.scrollIntoView?.({
+      block: "center",
+      behavior: reduce ? "auto" : "smooth",
+    });
+    target?.focus({ preventScroll: true });
+  }, [failedAttempts]);
+
+  const parsed = MEASURES.map((field) => {
     const entry = values[field.name];
     const raw = entry?.raw.trim();
-    if (!entry || !raw || !/^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)) return null;
+    if (!entry || !raw || !DECIMAL.test(raw)) return null;
     const value = parseNumberInput(raw);
-    return value !== null && "unit" in field ? parseWellnessMeasurement(value, field.unit, entry.prefs) : value;
+    return value === null
+      ? null
+      : parseWellnessMeasurement(value, field.unit, entry.prefs);
   });
-  const invalid = FIELDS.map((field, index) => {
-    if (field.optional && !values[field.name]?.raw.trim()) return false;
+  const measureInvalid = MEASURES.map((field, index) => {
+    if (!values[field.name]?.raw.trim()) return false;
     const value = parsed[index];
-    return value === null || value < field.min || value > field.max ||
-      (field.step === "1" && !Number.isInteger(value));
+    return value === null || value < field.min || value > field.max;
   });
+  const validation = validateCloseDay(draft, {
+    weightKg: parsed[0],
+    waistCm: parsed[1],
+    invalid: { weightKg: measureInvalid[0], waistCm: measureInvalid[1] },
+  });
+  const errors = new Set(attempted && !validation.ok ? validation.errors : []);
+  const fieldError = (field: Exclude<CloseDayField, Measure>) =>
+    errors.has(field) ? t(ERROR_COPY[field]) : undefined;
+  const update = (patch: Partial<CloseDayDraft>) =>
+    setDraft((current) => ({ ...current, ...patch }));
+
+  function focusFirstMeasure() {
+    const index = measureInvalid.findIndex(Boolean);
+    if (index >= 0)
+      void measureInputs.current[MEASURES[index].name]?.setFocus();
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || saved || !scope || (account && motorPlanUserId() !== account)) return;
+    if (saving || saved || !scope || (account && motorPlanUserId() !== account))
+      return;
     setSaveError(undefined);
-    const [adherence, sleepHours, energy, pain, weightKg, waistCm] = parsed;
-    if (invalid.some(Boolean) || !exercise ||
-      adherence === null || sleepHours === null || energy === null || pain === null) {
+    if (!validation.ok) {
+      const [first] = validation.errors;
+      pendingFocus.current = first;
+      // Un opcional inválido vive en la hoja: se reabre y se enfoca el campo.
+      if (first === "weightKg" || first === "waistCm") setSheetOpen(true);
+      closeDayHaptics.error();
       setFailedAttempts((count) => count + 1);
       return;
     }
+    const { input } = validation;
     setSaving(true);
     try {
-      await saveCheckin(scope, date, {
-        adherence, sleepHours, energy, pain, symptoms, weightKg, waistCm,
-        exercised: exercise === "yes",
-      }, new Date(), remote?.today, personId);
+      await saveCheckin(
+        scope,
+        date,
+        input,
+        new Date(),
+        remote?.today,
+        personId,
+      );
+      closeDayHaptics.success();
       // AWA-170: el cierre del día y sus medidas opcionales, una vez por fecha local.
       recordPilotEvent({ name: "protocolo_completado" }, `protocolo:${date}`);
-      if (weightKg !== null) recordPilotEvent(
-        { name: "medicion_registrada", properties: { tipo: "weight", origen: "manual" } }, `medicion:cierre:${date}:weight`);
-      if (waistCm !== null) recordPilotEvent(
-        { name: "medicion_registrada", properties: { tipo: "waist", origen: "manual" } }, `medicion:cierre:${date}:waist`);
+      if (input.weightKg !== null)
+        recordPilotEvent(
+          {
+            name: "medicion_registrada",
+            properties: { tipo: "weight", origen: "manual" },
+          },
+          `medicion:cierre:${date}:weight`,
+        );
+      if (input.waistCm !== null)
+        recordPilotEvent(
+          {
+            name: "medicion_registrada",
+            properties: { tipo: "waist", origen: "manual" },
+          },
+          `medicion:cierre:${date}:waist`,
+        );
       setJustSaved(saveIdentity);
       setRecords({ scope, values: loadCheckins(scope) });
       if (account) void syncMotorCheckins(account);
     } catch (error) {
-      setSaveError(error instanceof RangeError
-        ? "Revisa la fecha del dispositivo. No puedes cerrar un día futuro."
-        : "No se pudo guardar el cierre. Inténtalo de nuevo.");
+      closeDayHaptics.error();
+      setSaveError(
+        error instanceof RangeError
+          ? "Revisa la fecha del dispositivo. No puedes cerrar un día futuro."
+          : "No se pudo guardar el cierre. Inténtalo de nuevo.",
+      );
     } finally {
       setSaving(false);
     }
@@ -131,119 +272,281 @@ export function WellnessCloseDay() {
 
   const tomorrow = shiftLocalDate(date, 1);
   const startDate = loadPlanSnapshot()?.startDate ?? date;
-  const effects = record && motor.kind === "legacy"
-    ? dailyEffects(tomorrow, checkinHistory(owner), planDay(startDate, parseLocalDate(tomorrow) ?? undefined))
-    : null;
+  const effects =
+    record && motor.kind === "legacy"
+      ? dailyEffects(
+          tomorrow,
+          checkinHistory(owner),
+          planDay(startDate, parseLocalDate(tomorrow) ?? undefined),
+        )
+      : null;
+  const summary = closeDaySummary(new Date(), motor, overview);
   const formattedDate = formatLocalizedDate(date, lang);
-  const invalidForm = attempted && (invalid.some(Boolean) || !exercise);
+  const measureSummary = MEASURES.flatMap((field, index) => {
+    const metric = parsed[index];
+    return metric !== null && !measureInvalid[index]
+      ? [formatWellnessMeasurement(metric, field.unit, lang, prefs)]
+      : [];
+  }).join(" · ");
+  const adherenceOptions = (
+    Object.keys(ADHERENCE_LEVELS) as AdherenceLevel[]
+  ).map((level) => ({ value: level, label: t(ADHERENCE_LABELS[level]) }));
+  const energyOptions = ENERGY_LEVELS.map((level) => ({
+    value: String(level),
+    label: t("Energía {value} de 5", { value: String(level) }),
+    content: (
+      <>
+        <span className="wc-bar" data-level={level} data-on={draft.energy !== undefined && level <= draft.energy ? "true" : undefined} aria-hidden="true" />
+        <span className="wc-sr">
+          {t("Energía {value} de 5", { value: String(level) })}
+        </span>
+      </>
+    ),
+  }));
 
   return (
     <Screen>
       <Scroll className="wp-scroll wc-scroll">
-        <header className="wp-hero">
+        <header className="wp-hero wc-hero">
           <h1 className="wp-title" ref={title} tabIndex={-1}>
             {saved ? t("Día cerrado") : t("Cerrar el día")}
           </h1>
-          {canSubmit && <p className="wp-eyebrow"><time dateTime={date}>{formattedDate}</time></p>}
-        </header>
-        {!canSubmit ? <p role="status">{t(motor.kind === "locked" ? "Plan bloqueado" :
-          motor.kind === "loading" ? "Consultando el plan…" :
-          motor.kind === "unlinked" ? "Tu cuenta no tiene un plan vinculado." : "Día del plan no disponible")}</p> : saved ? (
-          <section className={`wp-card wc-card${justSaved === saveIdentity ? " wc-fresh" : ""}`}>
-            <div className="wc-saved-mark" aria-hidden="true"><span className="wc-buddy"><PerlaOrb size="sm" calm /></span><CompletionCheck animate={justSaved === saveIdentity} /></div>
-            <p className="wc-status" role="status">
-              {record?.status === "conflict" ? t("Se conservó el cierre que ya estaba registrado en el servidor.") :
-                (record?.serverDay !== undefined && record.status === "synced") || serverRecorded
-                ? t("Cierre sincronizado.")
-                : record?.serverDay === undefined
-                  ? t("Cierre guardado en este dispositivo.")
-                  : t("Guardado en este dispositivo. Se sincronizará al volver la conexión.")}
+          {canSubmit && (
+            <p className="wc-date">
+              <time dateTime={date}>{formattedDate}</time>
+              {!saved && <> · {t("Menos de 1 minuto")}</>}
             </p>
-            {effects && <><h2>{t("Tu plan para mañana")}</h2>
-            {effects.messages.length ? (
-              <ul className="wc-effects">
-                {effects.messages.map((message) => <li key={message}>{t(message)}</li>)}
-              </ul>
-            ) : (
-              <p>{t("Tu plan de mañana sigue igual.")}</p>
-            )}</>}
-            <IonButton expand="block" onClick={() => navigate("home")}>{t("Volver al inicio")}</IonButton>
-          </section>
-        ) : (
-          <form className="wp-card wc-card" aria-labelledby="wc-form-title" noValidate onSubmit={submit}>
-            <h2 id="wc-form-title">{t("Registro de hoy")}</h2>
-            <p>{t("Completa adherencia, sueño, energía, dolor y ejercicio.")}</p>
-            {FIELDS.map((field, index) => {
-              const entry = values[field.name];
-              const metric = parsed[index];
-              const unit = "unit" in field ? field.unit : null;
-              const value = entry && unit && entry.prefs.weight !== prefs.weight && metric !== null
-                ? formatWellnessMeasurement(metric, unit, lang, prefs, { withUnit: false })
-                : entry?.raw ?? "";
-              const min = unit ? formatWellnessMeasurement(field.min, unit, lang, prefs, { rounding: "ceil" }) : String(field.min);
-              const max = unit ? formatWellnessMeasurement(field.max, unit, lang, prefs, { rounding: "floor" }) : String(field.max);
-              return (
-                <IonInput
-                  key={field.name}
-                  name={field.name}
-                  type={unit ? "text" : "number"}
-                  inputmode={field.step === "1" ? "numeric" : "decimal"}
-                  label={t(prefs.weight === "lb" && "usLabel" in field ? field.usLabel : field.label)}
-                  labelPlacement="stacked"
-                  fill="outline"
-                  min={unit ? undefined : String(field.min)}
-                  max={unit ? undefined : String(field.max)}
-                  step={unit ? undefined : field.step}
-                  required={!field.optional}
-                  value={value}
-                  className={attempted && invalid[index] ? "ion-invalid ion-touched" : undefined}
-                  errorText={t(field.step === "1"
-                    ? "Ingresa un número entero entre {min} y {max}."
-                    : "Ingresa un valor entre {min} y {max}.", {
-                    min, max,
-                  })}
-                  onIonInput={(event) => setValues((current) => ({
-                    ...current, [field.name]: { raw: event.detail.value ?? "", prefs },
-                  }))}
-                />
-              );
-            })}
-            <ChipGroup
-              multiple
-              className="wc-symptoms"
-              label={t("¿Cómo te sentiste? Marca lo que aplique.")}
-              options={SYMPTOM_IDS.map((id) => ({ value: id, label: t(SYMPTOMS[id]) }))}
-              value={symptoms}
-              onChange={setSymptoms}
-            />
-            <IonRadioGroup className={attempted && !exercise ? "ion-invalid ion-touched" : undefined}
-              aria-required="true"
-              errorText={t("Indica si hiciste ejercicio.")}
-              value={exercise}
-              onIonChange={(event) => setExercise(event.detail.value)}
-            >
-              <IonListHeader className="wc-radio-label">
-                <IonLabel>{t("¿Hiciste ejercicio hoy?")}</IonLabel>
-              </IonListHeader>
-              <div className="wc-options">
-                <IonRadio value="yes">{t("Sí")}</IonRadio>
-                <IonRadio value="no">{t("No")}</IonRadio>
-              </div>
-            </IonRadioGroup>
-            {(saveError || invalidForm) && (
-              <p ref={issue} id="wc-error" tabIndex={-1} role="alert" className="wc-error">
-                {t(saveError ?? "Revisa los valores e indica si hiciste ejercicio.")}
-              </p>
+          )}
+        </header>
+        {!canSubmit ? (
+          <p role="status">
+            {t(
+              motor.kind === "locked"
+                ? "Plan bloqueado"
+                : motor.kind === "loading"
+                  ? "Consultando el plan…"
+                  : motor.kind === "unlinked"
+                    ? "Tu cuenta no tiene un plan vinculado."
+                    : "Día del plan no disponible",
             )}
-            <IonButton type="submit" expand="block" disabled={saving}>
-              {saving ? t("Guardando…") : t("Cerrar el día")}
-            </IonButton>
-            <IonButton fill="clear" expand="block" onClick={() => navigate("home")}>
+          </p>
+        ) : saved ? (
+          <section
+            className={`wp-card wc-card wc-done${justSaved === saveIdentity ? " wc-fresh" : ""}`}
+          >
+            <div className="wc-saved-mark" aria-hidden="true">
+              <span className="wc-buddy">
+                <PerlaOrb size="sm" calm />
+              </span>
+              <CompletionCheck animate={justSaved === saveIdentity} />
+            </div>
+            <p className="wc-status" role="status">
+              {record?.status === "conflict"
+                ? t(
+                    "Se conservó el cierre que ya estaba registrado en el servidor.",
+                  )
+                : (record?.serverDay !== undefined &&
+                      record.status === "synced") ||
+                    serverRecorded
+                  ? t("Cierre sincronizado.")
+                  : record?.serverDay === undefined
+                    ? t("Cierre guardado en este dispositivo.")
+                    : t(
+                        "Guardado en este dispositivo. Se sincronizará al volver la conexión.",
+                      )}
+            </p>
+            <CloseDaySummary data={summary} />
+            {effects && (
+              <>
+                <h2>{t("Tu plan para mañana")}</h2>
+                {effects.messages.length ? (
+                  <ul className="wc-effects">
+                    {effects.messages.map((message) => (
+                      <li key={message}>{t(message)}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t("Tu plan de mañana sigue igual.")}</p>
+                )}
+              </>
+            )}
+            <IonButton expand="block" onClick={() => navigate("home")}>
               {t("Volver al inicio")}
             </IonButton>
+          </section>
+        ) : (
+          <form ref={form} className="wc-form" aria-labelledby="wc-form-title" noValidate onSubmit={submit}>
+            <h2 id="wc-form-title" className="wc-sr">{t("Registro de hoy")}</h2>
+            <SleepControl
+              value={draft.sleepHours}
+              error={fieldError("sleepHours")}
+              onChange={(sleepHours) => update({ sleepHours })}
+            />
+            <div className="wc-pair">
+              <ChoiceGroup
+                field="energy"
+                label={t("Energía")}
+                icon={flashOutline}
+                className="wc-energy"
+                options={energyOptions}
+                value={
+                  draft.energy === undefined ? undefined : String(draft.energy)
+                }
+                display={
+                  draft.energy === undefined
+                    ? t("Sin registrar")
+                    : t("{value}/5", { value: String(draft.energy) })
+                }
+                error={fieldError("energy")}
+                onChange={(value) => update({ energy: Number(value) })}
+              />
+              <PainStepper
+                value={draft.pain}
+                error={fieldError("pain")}
+                onChange={(pain) => update({ pain })}
+              />
+            </div>
+            <SymptomChips
+              selection={draft}
+              onToggle={(choice) =>
+                setDraft((current) => ({
+                  ...current,
+                  ...toggleSymptom(current, choice),
+                }))
+              }
+            />
+            <ChoiceGroup
+              field="adherence"
+              label={t("¿Cuánto seguiste tu plan?")}
+              className="wc-segmented"
+              options={adherenceOptions}
+              value={draft.adherence}
+              error={fieldError("adherence")}
+              onChange={(adherence) => update({ adherence })}
+            />
+            <ChoiceGroup
+              field="exercised"
+              label={t("¿Hiciste ejercicio hoy?")}
+              className="wc-segmented"
+              options={[
+                { value: "yes", label: t("Sí") },
+                { value: "no", label: t("No") },
+              ]}
+              value={
+                draft.exercised === undefined
+                  ? undefined
+                  : draft.exercised
+                    ? "yes"
+                    : "no"
+              }
+              error={fieldError("exercised")}
+              onChange={(value) => update({ exercised: value === "yes" })}
+            />
+            <div className="wc-footer">
+              {(saveError || (attempted && !validation.ok)) && (
+                <p
+                  ref={issue}
+                  id="wc-error"
+                  tabIndex={-1}
+                  role="alert"
+                  className="wc-error"
+                >
+                  {t(
+                    saveError ??
+                      "Revisa los valores marcados antes de cerrar el día.",
+                  )}
+                </p>
+              )}
+              <div className="wc-footer-row">
+                <StreakLine streak={summary.streak} />
+                <IonButton
+                  fill="clear"
+                  className="wc-measures"
+                  onClick={() => setSheetOpen(true)}
+                >
+                  <span>{t("Peso y cintura")}</span>
+                  <span className="wc-measures-value">
+                    {measureSummary || t("Opcional")}
+                  </span>
+                  <IonIcon icon={chevronForward} aria-hidden="true" />
+                </IonButton>
+              </div>
+              <IonButton
+                type="submit"
+                expand="block"
+                className="wc-submit"
+                disabled={saving}
+                onPointerDown={() => closeDayHaptics.press()}
+              >
+                {saving ? t("Guardando…") : t("Guardar y cerrar el día")}
+              </IonButton>
+            </div>
           </form>
         )}
       </Scroll>
+      <BodyMeasuresSheet
+        open={sheetOpen && canSubmit && !saved}
+        onClose={() => setSheetOpen(false)}
+        onPresented={() => {
+          if (attempted) focusFirstMeasure();
+        }}
+      >
+        {MEASURES.map((field, index) => {
+          const entry = values[field.name];
+          const metric = parsed[index];
+          const value =
+            entry && entry.prefs.weight !== prefs.weight && metric !== null
+              ? formatWellnessMeasurement(metric, field.unit, lang, prefs, {
+                  withUnit: false,
+                })
+              : (entry?.raw ?? "");
+          const min = formatWellnessMeasurement(
+            field.min,
+            field.unit,
+            lang,
+            prefs,
+            { rounding: "ceil" },
+          );
+          const max = formatWellnessMeasurement(
+            field.max,
+            field.unit,
+            lang,
+            prefs,
+            { rounding: "floor" },
+          );
+          return (
+            <IonInput
+              key={field.name}
+              ref={(element) => {
+                measureInputs.current[field.name] = element;
+              }}
+              name={field.name}
+              type="text"
+              inputmode="decimal"
+              enterkeyhint={index === 0 ? "next" : "done"}
+              label={t(prefs.weight === "lb" ? field.usLabel : field.label)}
+              labelPlacement="stacked"
+              fill="outline"
+              value={value}
+              className={
+                attempted && measureInvalid[index]
+                  ? "ion-invalid ion-touched"
+                  : undefined
+              }
+              errorText={t("Ingresa un valor entre {min} y {max}.", {
+                min,
+                max,
+              })}
+              onIonInput={(event) =>
+                setValues((current) => ({
+                  ...current,
+                  [field.name]: { raw: event.detail.value ?? "", prefs },
+                }))
+              }
+            />
+          );
+        })}
+      </BodyMeasuresSheet>
       <VitaEntry module="close-day" summary={{ closedToday: saved }} />
     </Screen>
   );
