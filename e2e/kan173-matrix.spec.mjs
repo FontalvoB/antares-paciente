@@ -198,20 +198,44 @@ async function cancelSOS(page, ui) {
 
 async function formContrast(form) {
   return form.getByRole("heading").evaluate((text) => {
-    const luminance = (rgb) => {
-      const rgba = rgb.match(/^rgba?\((\d+), (\d+), (\d+)(?:, 1)?\)$/);
-      if (!rgba) throw new Error("Se esperaba un color opaco: " + rgb);
-      return rgba.slice(1).reduce((total, value, index) => {
+    const parse = (rgb) => {
+      const m = rgb.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/);
+      if (!m) throw new Error("Se esperaba un color RGB: " + rgb);
+      return {
+        rgb: [Number(m[1]), Number(m[2]), Number(m[3])],
+        a: m[4] === undefined ? 1 : Number(m[4]),
+      };
+    };
+    // El diseno pinta vidrio translucido: se componen las capas desde el
+    // texto hacia arriba hasta obtener un fondo opaco real (composicion alfa).
+    const composite = (node) => {
+      let base = { rgb: [255, 255, 255], a: 1 };
+      const layers = [];
+      for (let el = node; el; el = el.parentElement) {
+        const c = parse(getComputedStyle(el).backgroundColor);
+        if (c.a > 0) layers.push(c);
+        if (c.a === 1) break;
+      }
+      for (const layer of layers.reverse()) {
+        base = {
+          rgb: layer.rgb.map((v, i) =>
+            Math.round(layer.a * v + (1 - layer.a) * base.rgb[i]),
+          ),
+          a: 1,
+        };
+      }
+      return base;
+    };
+    const luminance = (rgb) =>
+      rgb.reduce((total, value, index) => {
         const srgb = Number(value) / 255;
         const linear =
           srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
         return total + linear * [0.2126, 0.7152, 0.0722][index];
       }, 0);
-    };
-    const levels = [
-      getComputedStyle(text).color,
-      getComputedStyle(text.closest("form")).backgroundColor,
-    ].map(luminance);
+    const fg = parse(getComputedStyle(text).color);
+    const bg = composite(text.closest("form"));
+    const levels = [luminance(fg.rgb), luminance(bg.rgb)];
     return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
   });
 }
@@ -416,7 +440,22 @@ for (const scenario of scenarios) {
       // AWA-199: el primer pendiente (sueño) recibe el foco y se desplaza a vista.
       await expect(form.locator('[data-field="sleepHours"]')).toBeFocused();
       const sleep = form.getByRole("slider", { name: t("Sueño"), exact: true });
-      await sleep.fill("7.5");
+      // El input es controlado y arranca en 7,5 (SLEEP_RESTING): se mueve a otro
+      // valor y vuelve, como un arrastre real, para que el value-tracker de
+      // React detecte el cambio y actualice aria-valuetext.
+      await sleep.evaluate((el) => {
+        const setter = Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value",
+        ).set;
+        const emit = (value) => {
+          setter.call(el, value);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        emit("6.5");
+        emit("7.5");
+      });
       await expect(sleep).toHaveAttribute(
         "aria-valuetext",
         t("{hours} horas {minutes} minutos", { hours: 7, minutes: 30 }),
