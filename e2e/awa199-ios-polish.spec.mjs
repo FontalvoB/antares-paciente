@@ -47,6 +47,17 @@ async function setUp(page, baseURL) {
   return fixture;
 }
 
+/**
+ * Espera a que termine la entrada del panel de pestaña (framer-motion, WAAPI).
+ * Con el reloj fijado la animación avanza lenta: capturar antes da un panel
+ * semitransparente que no existe en el dispositivo.
+ */
+async function settled(page) {
+  await page.locator(".wl-diet-panel").evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
+}
+
 const button = (scope, label) =>
   scope.getByRole("button", { name: t(label), exact: true });
 
@@ -98,12 +109,96 @@ function overflowing(page, root) {
     });
 }
 
+/**
+ * Auditoría de texto visible dentro de `root`: tamaño mínimo de 14 px y
+ * contraste WCAG ≥ 4.5. El fondo se obtiene componiendo las capas
+ * translúcidas hacia arriba (vidrio) y la tinta hereda la opacidad acumulada
+ * de sus ancestros, que es lo que de verdad ve el usuario.
+ */
+function textAudit(page, root) {
+  return page.evaluate((selector) => {
+    const parse = (value) => {
+      const m = value.match(/rgba?\(([\d.]+),? ([\d.]+),? ([\d.]+)(?:[,/] ?([\d.]+))?\)/);
+      return m
+        ? { rgb: [+m[1], +m[2], +m[3]], a: m[4] === undefined ? 1 : +m[4] }
+        : { rgb: [0, 0, 0], a: 0 };
+    };
+    const blend = (top, base) =>
+      top.rgb.map((v, i) => Math.round(top.a * v + (1 - top.a) * base[i]));
+    const luminance = (rgb) =>
+      rgb.reduce((total, value, index) => {
+        const c = value / 255;
+        const lin = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return total + lin * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+    // ion-button pinta su fondo en el shadow DOM (.button-native). Un fondo en
+    // degradado aporta varios candidatos: se evalúa el peor de sus stops.
+    const paints = (el) => {
+      const native = el.tagName === "ION-BUTTON" && el.shadowRoot?.querySelector(".button-native");
+      const style = getComputedStyle(native || el);
+      const solid = parse(style.backgroundColor);
+      const stops = (style.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).map(parse);
+      return solid.a === 0 && stops.length ? stops : [solid];
+    };
+    const backgrounds = (node) => {
+      let bases = [[255, 255, 255]];
+      const stack = [];
+      for (let el = node; el; el = el.parentElement) {
+        const layer = paints(el);
+        if (layer.some((c) => c.a > 0)) stack.push(layer);
+        if (layer.every((c) => c.a === 1)) break;
+      }
+      for (const layer of stack.reverse()) {
+        bases = layer.flatMap((c) => bases.map((base) => blend(c, base)));
+      }
+      return bases;
+    };
+    const opacity = (node) => {
+      let value = 1;
+      for (let el = node; el; el = el.parentElement) value *= +getComputedStyle(el).opacity;
+      return value;
+    };
+    const issues = [];
+    for (const box of document.querySelectorAll(selector)) {
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      const seen = new Set();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const el = node.parentElement;
+        if (!el || seen.has(el) || !node.textContent.trim()) continue;
+        seen.add(el);
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 1 || rect.height <= 1 || style.visibility === "hidden") continue;
+        if (el.closest("[hidden], .wl-sr-only, .wc-sr, .sr-only")) continue;
+        const alpha = opacity(el);
+        if (alpha < 0.05) continue;
+        const ink = parse(style.color);
+        const ratio = Math.min(
+          ...backgrounds(el).map((bg) => {
+            const fg = blend({ rgb: ink.rgb, a: ink.a * alpha }, bg);
+            const levels = [luminance(fg), luminance(bg)];
+            return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
+          }),
+        );
+        const size = parseFloat(style.fontSize);
+        if (size < 14 || ratio < 4.5) {
+          issues.push(
+            `${node.textContent.trim().slice(0, 28)} | ${el.className || el.tagName} | ${size}px | ${ratio.toFixed(2)}`,
+          );
+        }
+      }
+    }
+    return issues;
+  }, root);
+}
+
 test("AWA199-01 Nutrición: cabecera sin franja muerta y subtítulo legible", async ({
   page,
   baseURL,
 }) => {
   await setUp(page, baseURL);
   await openNutrition(page);
+  await settled(page);
   await shot(page, "nutrition-today");
   const gap = await page.evaluate(() => {
     const bar = document
@@ -125,12 +220,12 @@ test("AWA199-01 Nutrición: cabecera sin franja muerta y subtítulo legible", as
   ).toBeGreaterThanOrEqual(14);
 
   await page.locator('ion-segment-button[value="plan"]').click();
-  await page.waitForTimeout(400);
+  await settled(page);
   await shot(page, "nutrition-plan");
   expect(await overflowing(page, ".wl-diet-body")).toEqual([]);
 
   await page.locator('ion-segment-button[value="historial"]').click();
-  await page.waitForTimeout(400);
+  await settled(page);
   await shot(page, "nutrition-history");
   expect(await overflowing(page, ".wl-diet-body")).toEqual([]);
 });
@@ -149,6 +244,9 @@ test("AWA199-02 Registro manual: hoja con cabecera segura y campos con caja", as
   await expect(dialog.locator("h2")).toBeVisible();
   await page.waitForTimeout(500);
   await shot(page, "manual-log");
+  // Sin foto previa la acción secundaria no dice «Repetir foto».
+  await expect(button(dialog, "Tomar foto")).toBeVisible();
+  await expect(button(dialog, "Repetir foto")).toHaveCount(0);
   const [close, title] = [
     await dialog.locator(".wl-diet-close").boundingBox(),
     await dialog.locator("h2").boundingBox(),
@@ -344,7 +442,15 @@ test("AWA199-06 Día cerrado: resumen sin cortes de línea", async ({
     .getByRole("radiogroup", { name: t("¿Cuánto seguiste tu plan?") })
     .getByRole("radio", { name: t("Casi"), exact: true })
     .click();
-  await form.getByRole("radio", { name: t("Sí"), exact: true }).click();
+  const yes = form.getByRole("radio", { name: t("Sí"), exact: true });
+  await yes.click();
+  // Un único anillo: al tocar no aparece contorno exterior además del relleno.
+  const ring = await yes.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { outline: s.outlineStyle === "none" || parseFloat(s.outlineWidth) === 0, shadow: s.boxShadow };
+  });
+  expect(ring.outline).toBe(true);
+  expect(ring.shadow).toBe("none");
   const sleep = form.getByRole("slider", { name: t("Sueño"), exact: true });
   await sleep.evaluate((el) => {
     const setter = Object.getOwnPropertyDescriptor(
@@ -364,6 +470,14 @@ test("AWA199-06 Día cerrado: resumen sin cortes de línea", async ({
   ).toBeVisible();
   await page.waitForTimeout(500);
   await shot(page, "day-closed");
+  // Sin media pantalla vacía: el bloque queda centrado en el alto disponible.
+  const space = await page.evaluate(() => {
+    const scroll = document.querySelector(".wc-scroll").getBoundingClientRect();
+    const hero = document.querySelector(".wc-hero").getBoundingClientRect();
+    const card = document.querySelector(".wc-done").getBoundingClientRect();
+    return { above: hero.top - scroll.top, below: scroll.bottom - card.bottom };
+  });
+  expect(Math.abs(space.above - space.below)).toBeLessThanOrEqual(48);
   const lines = await page
     .locator(".wc-summary dd")
     .evaluateAll((items) =>
@@ -376,4 +490,41 @@ test("AWA199-06 Día cerrado: resumen sin cortes de línea", async ({
       ),
     );
   for (const count of lines) expect(count).toBeLessThanOrEqual(1);
+});
+
+test("AWA199-07 Texto legible: ≥ 14 px y contraste ≥ 4.5 en las pantallas revisadas", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(90_000);
+  await setUp(page, baseURL);
+  const issues = {};
+  const audit = async (name, root) => {
+    await page.waitForTimeout(400);
+    if (await page.locator(".wl-diet-panel").count()) await settled(page);
+    issues[name] = await textAudit(page, root);
+  };
+  await openNutrition(page);
+  await audit("today", ".wl-diet-body");
+  await page.locator('ion-segment-button[value="plan"]').click();
+  await expect(page.locator(".wl-diet-day").first()).toBeVisible();
+  await audit("plan", ".wl-diet-body");
+  await page.locator('ion-segment-button[value="historial"]').click();
+  await audit("history", ".wl-diet-body");
+  await page.locator('ion-segment-button[value="hoy"]').click();
+  await page
+    .getByRole("group", { name: t("Registrar rápido") })
+    .getByText(t("Manual"), { exact: true })
+    .click();
+  await expect(page.locator("ion-modal.wl-diet-modal h2")).toBeVisible();
+  await audit("manual", "ion-modal.wl-diet-modal .wl-diet-dialog");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("ion-modal.wl-diet-modal.show-modal")).toHaveCount(0);
+
+  await openCloseDay(page);
+  await audit("close-day", ".wc-scroll, .wc-footer");
+  console.log(JSON.stringify(issues, null, 1));
+  for (const [name, list] of Object.entries(issues)) {
+    expect(list, name).toEqual([]);
+  }
 });
