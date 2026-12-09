@@ -39,7 +39,9 @@
   --box-shadow: none; font-size: 16px;
 }
 .patient-toolbar-actions ion-button.patient-sos {
-  --color: #813451; --background: #f5e5ed; --border-radius: 20px;
+  /* AWA-199: pill (no círculo) para no competir con los iconos redondos. */
+  --color: #813451; --background: #f5e5ed; --border-radius: 999px;
+  --padding-start: 14px; --padding-end: 14px; min-width: 56px;
   font-size: .75rem; letter-spacing: .045em; font-weight: 750;
 }
 .patient-footer {
@@ -95,6 +97,8 @@ ion-popover.patient-menu {
    cada módulo sin repetir la altura de la isla dinámica en sus cabeceras. */
 .patient-page .wh-screen .screen-scroll.wh-scroll { padding-top: 8px; }
 .patient-page .wv-notice { padding-top: 6px; }
+/* AWA-199: Nutrición repetía el inset superior (franja muerta de ~47 px en iPhone). */
+.patient-page .wl-diet-header { padding-top: 12px; }
 .patient-page .wy-header { margin-block-start: 12px; padding-block-start: 16px; }
 .patient-page .medications-header { padding-block-start: 12px; }
 .patient-page .community-screen :is(.com-feed-header, .com-discover-header) { padding-block-start: 16px; }

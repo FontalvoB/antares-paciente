@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { IonIcon, IonSkeletonText } from "@ionic/react";
 import { alertCircleOutline } from "ionicons/icons";
 import type { DietMacros } from "../diet-plan";
@@ -23,6 +24,8 @@ interface TodaySummaryProps {
   /** Mensaje cuando no hay metas (bloqueado, sin día, etc.). */
   unavailable?: string;
   fmt: NutritionFormat;
+  /** Metas complementarias (p. ej. fibra) que viven dentro de la tarjeta. */
+  extra?: ReactNode;
 }
 
 /** Resumen del día: anillo de kcal (SVG propio) + barras de macros (solo transform). */
@@ -33,6 +36,7 @@ export function TodaySummary({
   loading,
   unavailable,
   fmt,
+  extra,
 }: TodaySummaryProps) {
   const { t, format, energy } = fmt;
   if (loading) {
@@ -142,6 +146,7 @@ export function TodaySummary({
             {t("Energía del menú")}: {energy(menuKcal)}
           </p>
         )}
+        {extra}
       </div>
       {over && (
         <p className="wl-diet-over" role="status">

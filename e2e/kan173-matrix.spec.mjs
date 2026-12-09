@@ -455,13 +455,14 @@ for (const scenario of scenarios) {
         "datetime",
         "2026-11-29",
       );
-      const submit = form.getByRole("button", {
+      // AWA-199: el pie (envío y alerta) vive fuera del <form>, asociado por id.
+      const submit = page.getByRole("button", {
         name: t("Guardar y cerrar el día"),
         exact: true,
       });
       await submit.click();
       await expect(
-        form.getByRole("alert").filter({
+        page.getByRole("alert").filter({
           hasText: t("Revisa los valores marcados antes de cerrar el día."),
         }),
       ).toBeVisible();

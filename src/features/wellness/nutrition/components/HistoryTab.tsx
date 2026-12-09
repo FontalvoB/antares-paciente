@@ -231,18 +231,20 @@ export function HistoryTab({
                   <IonItem className="wl-diet-entry">
                     <div className="wl-diet-entry-body">
                       <p className="wl-diet-entry-when">
-                        {when} · {label}
+                        <span>
+                          {when} · {label}
+                        </span>
+                        <span
+                          className={`wl-diet-badge ${adjusted ? "is-neutral" : "is-high"}`}
+                        >
+                          {adjusted ? t("Ajustado") : t("Del plan")}
+                        </span>
                       </p>
                       <p className="wl-diet-entry-kcal wl-num">
                         <strong>{energy(entry.values.kcal)}</strong> ·{" "}
                         {macros(entry.values)}
                       </p>
                     </div>
-                    <span
-                      className={`wl-diet-badge ${adjusted ? "is-neutral" : "is-high"}`}
-                    >
-                      {adjusted ? t("Ajustado") : t("Del plan")}
-                    </span>
                     <IonButton
                       slot="end"
                       fill="clear"
@@ -334,8 +336,9 @@ export function HistoryTab({
       />
 
       <IonModal
-        className="wl-diet-sheet"
+        className="wl-diet-modal wl-diet-sheet"
         isOpen={Boolean(editing)}
+        handle
         breakpoints={[0, 1]}
         initialBreakpoint={1}
         aria-labelledby="wl-diet-edit-title"
@@ -359,7 +362,7 @@ export function HistoryTab({
             )}
             <div className="wl-diet-dialog-actions">
               <IonButton onClick={saveEdit}>{t("Guardar cambios")}</IonButton>
-              <IonButton fill="clear" onClick={() => setEditing(null)}>
+              <IonButton fill="outline" onClick={() => setEditing(null)}>
                 {t("Cancelar")}
               </IonButton>
             </div>

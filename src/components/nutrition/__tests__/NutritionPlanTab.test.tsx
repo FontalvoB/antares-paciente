@@ -150,7 +150,7 @@ describe("NutritionPlanTab — pestaña Indicaciones (Fase 8)", () => {
     expect(screen.getByText(/Sobrepeso/)).toBeTruthy();
     // Metas con formato es-ES del ICU de Node (sin separador de miles).
     expect(screen.getByText("1800 kcal")).toBeTruthy();
-    expect(screen.getByText("90g")).toBeTruthy();
+    expect(screen.getByText(/^90\sg$/)).toBeTruthy();
     expect(screen.getByText("2000 ml")).toBeTruthy();
     // Comidas: alimentos, notas y horario del nutricionista.
     expect(screen.getByText("Avena, plátano")).toBeTruthy();

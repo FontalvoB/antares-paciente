@@ -27,9 +27,23 @@
     ),
     color-mix(in srgb, var(--aw-iris-soft) 45%, var(--aw-canvas));
   padding-inline: max(1rem, calc((100% - 34rem) / 2));
-  padding-bottom: 0;
-  /* El foco y el desplazamiento al error nunca quedan bajo el pie fijo. */
-  scroll-padding-block: 5.5rem 13rem;
+  /* AWA-199: el pie ya no está dentro del scroller; basta un respiro final. */
+  padding-bottom: 1.25rem;
+  scroll-padding-block: 1rem;
+}
+
+/* AWA-199: Día cerrado es corto; el grupo cabecera + resumen se centra en el
+   alto disponible en vez de dejar media pantalla vacía. Los márgenes auto se
+   anulan solos si el contenido no cabe, así que nunca recortan. */
+.screen-scroll.wc-scroll:has(> .wc-done) {
+  display: flex;
+  flex-direction: column;
+}
+.screen-scroll.wc-scroll:has(> .wc-done) > .wc-hero {
+  margin-top: auto;
+}
+.screen-scroll.wc-scroll > .wc-done {
+  margin-bottom: auto;
 }
 
 .app-shell:has(.ob-wrap) .wc-scroll {
@@ -125,7 +139,7 @@
 .wc-field-value:is(:empty) {
   color: var(--aw-muted);
   font-weight: 500;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .wc-field[data-invalid="true"] {
@@ -141,7 +155,7 @@
 .wc-field-error {
   margin: 0.75rem 0 0;
   color: var(--wellness-error);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -227,7 +241,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 /* Elección única: radios de Ionic con forma de segmento o de barra. */
@@ -275,9 +289,21 @@ ion-radio.wc-choice::part(label) {
   color: var(--aw-surface);
 }
 
-ion-radio.wc-choice.ion-focused {
-  outline: 2px solid var(--aw-iris);
-  outline-offset: 2px;
+/* AWA-199: un único anillo. La regla global `.wp-scroll ion-radio:focus-within`
+   pintaba un contorno exterior separado (hueco + borde) que además aparecía al
+   tocar. Aquí no hay contorno; el foco de teclado (.ion-focused) es un solo
+   anillo pegado al segmento: interior si no está marcado, exterior sin hueco
+   si lo está. */
+.wc-scroll ion-radio.wc-choice:is(:focus-within, .ion-focused) {
+  outline: none;
+}
+
+.wc-scroll ion-radio.wc-choice.ion-focused {
+  box-shadow: inset 0 0 0 2px var(--aw-iris);
+}
+
+.wc-scroll .wc-segmented ion-radio.wc-choice.radio-checked.ion-focused {
+  box-shadow: 0 0 0 2px var(--aw-iris-ink);
 }
 
 .wc-energy .wc-choices {
@@ -351,7 +377,7 @@ ion-radio.wc-choice.ion-focused {
 
 .wc-step-value small {
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -396,20 +422,24 @@ ion-checkbox.wc-chip.ion-focused {
   outline-offset: 2px;
 }
 
-/* Pie fijo: racha, hoja opcional y acción principal sobre el home indicator. */
+/* Pie: racha, hoja opcional y acción principal. AWA-199: en flujo, después
+   del scroller (flex: none), así nunca tapa contenido. El inset inferior ya
+   lo consume el marco (.app-safe-viewport); fuera del marco se respeta. */
 .wc-footer {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 2;
+  flex: none;
   display: grid;
   gap: 0.5rem;
-  margin: 0.25rem -1rem 0;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  border-radius: 1.75rem 1.75rem 0 0;
-  background: color-mix(in srgb, var(--aw-surface) 90%, transparent);
-  box-shadow: 0 -8px 24px color-mix(in srgb, var(--aw-iris) 10%, transparent);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  padding: 0.75rem max(1rem, calc((100% - 34rem) / 2)) 0.75rem;
+  border-top: 1px solid var(--aw-line);
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--aw-surface);
+  box-shadow: 0 -6px 20px color-mix(in srgb, var(--aw-iris) 8%, transparent);
+}
+
+.app-shell:not(:has(.patient-layout)) .wc-footer {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .wc-footer-row {
@@ -452,8 +482,13 @@ ion-checkbox.wc-chip.ion-focused {
 }
 
 .wc-measures-value {
+  margin-inline-start: 0.375rem;
   color: var(--aw-muted);
   font-weight: 500;
+}
+
+.wc-measures ion-icon {
+  margin-inline-start: 0.25rem;
 }
 
 .wc-submit {
@@ -478,10 +513,17 @@ ion-checkbox.wc-chip.ion-focused {
   font-weight: 600;
 }
 
-/* Guardado: estado, resumen real y efectos de mañana. */
+/* Guardado: estado, resumen real y efectos de mañana. AWA-199: orbe + check
+   y estado en una sola fila; el resto ocupa el ancho completo. */
 .wc-done {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem 0.75rem;
+}
+
+.wc-done > :not(.wc-saved-mark, .wc-status) {
+  grid-column: 1 / -1;
 }
 
 .wc-done :is(h2, p) {
@@ -501,29 +543,41 @@ ion-checkbox.wc-chip.ion-focused {
   font-size: 1rem;
 }
 
+/* AWA-199: filas etiqueta/valor (lista agrupada iOS) en lugar de tres
+   baldosas estrechas donde "1 de 5 pasos" se partía en dos líneas. */
 .wc-summary dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: 0.5rem;
   margin: 0;
-}
-
-.wc-summary dl > div {
-  padding: 0.75rem;
+  padding: 0 1rem;
   border-radius: 1rem;
   background: var(--wc-track, var(--aw-surface-2));
 }
 
+.wc-summary dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.75rem 0;
+}
+
+.wc-summary dl > div + div {
+  border-top: 1px solid var(--aw-line);
+}
+
 .wc-summary dt {
+  min-width: 0;
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .wc-summary dd {
-  margin: 0.25rem 0 0;
+  margin: 0;
   font-size: 1.0625rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .wc-effects {
@@ -588,8 +642,7 @@ ion-checkbox.wc-chip.ion-focused {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .wc-field,
-  .wc-footer {
+  .wc-field {
     background: var(--aw-surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
