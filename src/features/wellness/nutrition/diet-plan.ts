@@ -214,3 +214,50 @@ export function nextDish(
   return alternative?.option ?? meal.option;
 }
 
+
+/** Variación máxima de energía de una alternativa frente al plato actual (±10 %). */
+export const SWAP_KCAL_TOLERANCE = 0.1;
+/** Variación máxima por macro: 25 % del valor actual o 6 g, lo que sea mayor. */
+const SWAP_MACRO_TOLERANCE = 0.25;
+const SWAP_MACRO_MIN_G = 6;
+export const SWAP_MAX_ALTERNATIVES = 3;
+
+export type DietDish = Dish;
+
+/**
+ * Alternativas deterministas para sustituir el plato de una comida: salen del
+ * mismo catálogo del plan (opciones del motor o del kit v5.2), quedan dentro de
+ * ±10 % kcal con macros similares y, si el plan valida presupuesto diario
+ * (`baseline`), solo se ofrecen las que el plan conservará al persistir la
+ * elección. Orden: más parecida primero; empate por número de opción.
+ */
+export function swapAlternatives(
+  plan: {
+    meals: readonly DietMeal[];
+    options: readonly Dish[][];
+    total: DietMacros;
+    baseline: DietMacros;
+    targetKcal?: number;
+  },
+  id: MealId,
+  max = SWAP_MAX_ALTERNATIVES,
+): Dish[] {
+  const index = MEAL_IDS.indexOf(id);
+  const meal = plan.meals[index];
+  const options = plan.options[index] ?? [];
+  if (!meal) return [];
+  const distance = (dish: Dish) => MACRO_KEYS.reduce(
+    (sum, key) => sum + Math.abs(dish[key] - meal[key]) / Math.max(1, meal[key]), 0,
+  );
+  return options
+    .filter(dish => dish.option !== meal.option)
+    .filter(dish => Math.abs(dish.kcal - meal.kcal) <= meal.kcal * SWAP_KCAL_TOLERANCE)
+    .filter(dish => (["proteinG", "carbsG", "fatG"] as const).every(key =>
+      Math.abs(dish[key] - meal[key]) <= Math.max(SWAP_MACRO_MIN_G, meal[key] * SWAP_MACRO_TOLERANCE)))
+    .filter(dish => {
+      const after = sumMacros(plan.meals.map(current => current.id === id ? dish : current));
+      return inBudget(after, plan.baseline, plan.targetKcal);
+    })
+    .sort((a, b) => distance(a) - distance(b) || a.option - b.option)
+    .slice(0, max);
+}
