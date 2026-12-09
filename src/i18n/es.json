@@ -5798,5 +5798,21 @@
   "No pudimos guardar tu preferencia. Intenta de nuevo.": "No pudimos guardar tu preferencia. Intenta de nuevo.",
   "Activada": "Activada",
   "Desactivada": "Desactivada",
-  "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron.": "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron."
+  "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron.": "También se desactivará la medición del piloto y se descartarán los avisos que aún no se enviaron.",
+  "Hiciste demasiados intentos. Espera unos minutos e inténtalo de nuevo.": "Hiciste demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  "El cambio de contraseña no está disponible en este momento. Inténtalo más tarde.": "El cambio de contraseña no está disponible en este momento. Inténtalo más tarde.",
+  "No pudimos cambiar tu contraseña. Revisa tu conexión e inténtalo de nuevo.": "No pudimos cambiar tu contraseña. Revisa tu conexión e inténtalo de nuevo.",
+  "Este enlace ya no es válido": "Este enlace ya no es válido",
+  "El enlace para cambiar tu contraseña venció, ya se usó o está incompleto. Pide uno nuevo y ábrelo desde el correo más reciente.": "El enlace para cambiar tu contraseña venció, ya se usó o está incompleto. Pide uno nuevo y ábrelo desde el correo más reciente.",
+  "Pedir un enlace nuevo": "Pedir un enlace nuevo",
+  "Tu contraseña está lista": "Tu contraseña está lista",
+  "Ya puedes usar tu contraseña nueva. Tu sesión actual sigue abierta: si quieres ingresar con la contraseña nueva, cierra sesión primero.": "Ya puedes usar tu contraseña nueva. Tu sesión actual sigue abierta: si quieres ingresar con la contraseña nueva, cierra sesión primero.",
+  "Ya puedes iniciar sesión con tu correo y tu contraseña nueva.": "Ya puedes iniciar sesión con tu correo y tu contraseña nueva.",
+  "Cerrar sesión e ingresar de nuevo": "Cerrar sesión e ingresar de nuevo",
+  "Seguir en la app": "Seguir en la app",
+  "Ir a iniciar sesión": "Ir a iniciar sesión",
+  "Crea una contraseña nueva": "Crea una contraseña nueva",
+  "Elige una contraseña que no uses en otros sitios. El enlace solo funciona una vez.": "Elige una contraseña que no uses en otros sitios. El enlace solo funciona una vez.",
+  "Guardar contraseña": "Guardar contraseña",
+  "Guardando contraseña…": "Guardando contraseña…"
 }

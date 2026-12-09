@@ -49,6 +49,8 @@ import { sessionUserId } from "./utils/sessionIdentity";
 import { WellnessJourneyPage } from "./pages/WellnessJourneyPage";
 import { startPilotAnalyticsDelivery } from "./features/wellness/analytics/pilot-analytics";
 import { PaidWelcomePage } from "./pages/PaidWelcomePage";
+import { PasswordResetPage } from "./pages/PasswordResetPage";
+import { usePasswordResetLink } from "./features/auth/password-reset-link";
 import {
   paidWelcomeConfigured,
   usePaidWelcomeLink,
@@ -375,9 +377,12 @@ function Router() {
 }
 
 function Shell() {
-  const { user, flow, navigate, authLoading, finishLogin } = useApp();
+  const { user, flow, navigate, authLoading, finishLogin, logout } = useApp();
   const { lang } = useI18n();
   const welcome = usePaidWelcomeLink();
+  // AWA-110: el enlace de contraseña nueva se muestra por encima de las rutas
+  // normales (con o sin sesión), pero no interrumpe una bienvenida en curso.
+  const passwordReset = usePasswordResetLink();
   // Una membresía pagada no entra al cuestionario ni al plan sin aceptar los
   // documentos publicados, aunque el flag global de este build esté apagado.
   // Con un enlace de bienvenida abierto la sesión actual puede no ser la de la membresía.
@@ -446,6 +451,14 @@ function Shell() {
   };
 
   const showingWelcome = Boolean(welcome.link);
+  const resetArrival = showingWelcome ? null : passwordReset.arrival;
+  // Bienvenida o contraseña nueva: sin Vita, voz ni recordatorios encima.
+  const showingLinkFlow = showingWelcome || Boolean(resetArrival);
+  const signOutAfterReset = (id: number) => {
+    // Solo por decisión explícita tras el éxito; recibir el enlace no cierra sesión.
+    void logout();
+    passwordReset.dismiss(id);
+  };
   return (
     <div className="app-stage">
       <div className="app-shell">
@@ -460,6 +473,17 @@ function Shell() {
               onClose={welcome.dismiss}
               onLinked={finishPaidWelcome}
             />
+          ) : resetArrival ? (
+            <PasswordResetPage
+              key={resetArrival.id}
+              arrival={resetArrival}
+              signedIn={Boolean(getAccessToken())}
+              onClose={() => passwordReset.dismiss(resetArrival.id)}
+              onSignOut={() => signOutAfterReset(resetArrival.id)}
+              onCredentialsSpent={() =>
+                passwordReset.discardCredentials(resetArrival.id)
+              }
+            />
           ) : legalAccess.canEnter ? (
             <AccountLegalStatusContext.Provider value={legalAccess.status}>
               <Router />
@@ -468,16 +492,16 @@ function Shell() {
             <AccountLegalPrompt access={legalAccess} />
           )}
         </div>
-        {!showingWelcome && appReady && <VoiceOverlay />}
-        {!showingWelcome &&
+        {!showingLinkFlow && appReady && <VoiceOverlay />}
+        {!showingLinkFlow &&
           appReady &&
           !authLoading &&
           flow === "app" &&
           motorAccount && <VitaWakeHost key={`vita-wake:${motorAccount}`} />}
         <ToastHost />
-        {!showingWelcome && appReady && <VitaWelcome />}
+        {!showingLinkFlow && appReady && <VitaWelcome />}
         <OfflineBanner />
-        {!showingWelcome && !authLoading && flow === "app" && appReady && (
+        {!showingLinkFlow && !authLoading && flow === "app" && appReady && (
           // Prefijo por host: ambos se remontan por cuenta y son hermanos, así
           // que la key cruda del usuario se repetía (aviso de React).
           <WellnessReminderHost key={`wellness-reminders:${wellnessOwner}`} />
