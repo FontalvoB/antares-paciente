@@ -9,6 +9,7 @@ apps=("$tempdir"/Payload/*.app)
 test "${#apps[@]}" -eq 1
 /usr/bin/codesign -d --entitlements :- "${apps[0]}" > "$tempdir/entitlements.plist"
 test "$(/usr/libexec/PlistBuddy -c 'Print :application-identifier' "$tempdir/entitlements.plist")" = XZSSM34MU6.com.coppadresd.mobile
-/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' "$tempdir/entitlements.plist" |
-  grep -Eq '^[[:space:]]*applinks:agenticwellness\.ai[[:space:]]*$'
-echo 'Firma y dominio Agentic Wellness verificados en el IPA.'
+domains=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' "$tempdir/entitlements.plist")
+grep -Eq '^[[:space:]]*applinks:agenticwellness\.ai[[:space:]]*$' <<< "$domains"
+grep -Eq '^[[:space:]]*applinks:www\.agenticwellness\.ai[[:space:]]*$' <<< "$domains"
+echo 'Firma y dominios Agentic Wellness verificados en el IPA.'
