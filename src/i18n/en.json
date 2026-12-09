@@ -5887,5 +5887,21 @@
   "Elige tu nivel de energía.": "Choose your energy level.",
   "Indica tu nivel de dolor. 0 es sin dolor.": "Tell us your pain level. 0 means no pain.",
   "Indica cuánto seguiste tu plan.": "Tell us how closely you followed your plan.",
-  "Revisa los valores marcados antes de cerrar el día.": "Check the highlighted values before closing the day."
+  "Revisa los valores marcados antes de cerrar el día.": "Check the highlighted values before closing the day.",
+  "Hiciste demasiados intentos. Espera unos minutos e inténtalo de nuevo.": "Too many attempts. Wait a few minutes and try again.",
+  "El cambio de contraseña no está disponible en este momento. Inténtalo más tarde.": "Password changes aren't available right now. Try again later.",
+  "No pudimos cambiar tu contraseña. Revisa tu conexión e inténtalo de nuevo.": "We couldn't change your password. Check your connection and try again.",
+  "Este enlace ya no es válido": "This link is no longer valid",
+  "El enlace para cambiar tu contraseña venció, ya se usó o está incompleto. Pide uno nuevo y ábrelo desde el correo más reciente.": "The link to change your password has expired, was already used, or is incomplete. Request a new one and open it from the most recent email.",
+  "Pedir un enlace nuevo": "Request a new link",
+  "Tu contraseña está lista": "Your password is ready",
+  "Ya puedes usar tu contraseña nueva. Tu sesión actual sigue abierta: si quieres ingresar con la contraseña nueva, cierra sesión primero.": "You can now use your new password. Your current session is still open: to sign in with the new password, sign out first.",
+  "Ya puedes iniciar sesión con tu correo y tu contraseña nueva.": "You can now sign in with your email and your new password.",
+  "Cerrar sesión e ingresar de nuevo": "Sign out and sign in again",
+  "Seguir en la app": "Stay in the app",
+  "Ir a iniciar sesión": "Go to sign in",
+  "Crea una contraseña nueva": "Create a new password",
+  "Elige una contraseña que no uses en otros sitios. El enlace solo funciona una vez.": "Choose a password you don't use anywhere else. The link only works once.",
+  "Guardar contraseña": "Save password",
+  "Guardando contraseña…": "Saving password…"
 }

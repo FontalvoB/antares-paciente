@@ -1,3 +1,4 @@
+import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { getAuthBaseUrl, getApplicationCode } from "./apiBaseUrl";
 
 const ACCESS_TOKEN_KEY = "copp_access_token";
@@ -46,13 +47,14 @@ function positiveSeconds(value: unknown): number | undefined {
  * del proxy de Vite (mismo origen → la cookie HttpOnly de refresh funciona
  * sin CORS). El application es el código de la app móvil: "app".
  */
-async function post(path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
+async function post(path: string, body?: unknown, signal?: AbortSignal, recovery = false): Promise<Response> {
   // Timeout defensivo (10 s): en WebView nativo una IP inalcanzable puede
   // dejar el fetch colgado para siempre y con él el splash de arranque.
   const res = await fetch(path, {
     method: "POST",
     headers: body ? { "Content-Type": "application/json" } : undefined,
-    credentials: "include",
+    credentials: recovery ? "omit" : "include",
+    ...(recovery && { cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" }),
     body: body ? JSON.stringify(body) : undefined,
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
   });
@@ -63,8 +65,8 @@ async function post(path: string, body?: unknown, signal?: AbortSignal): Promise
     let retryAfterSeconds = positiveSeconds(res.headers?.get?.("Retry-After"));
     try {
       const data = await res.json();
-      if (data && typeof data.message === "string") message = data.message;
-      else if (data && typeof data.detail === "string") message = data.detail;
+      if (!recovery && data && typeof data.message === "string") message = data.message;
+      else if (!recovery && data && typeof data.detail === "string") message = data.detail;
       if (data && typeof data.code === "string") code = data.code;
       retryAfterSeconds =
         positiveSeconds(data?.retryAfterSeconds) ??
@@ -91,6 +93,39 @@ export async function requestPasswordReset(
     email: email.trim(),
     language,
   });
+}
+
+/** Confirms the one-time credential, independently of any signed-in user or cookie. */
+export async function confirmPasswordReset(
+  input: { userId: string; token: string; newPassword: string },
+  signal?: AbortSignal,
+): Promise<void> {
+  const endpoint = `${getAuthBaseUrl()}/api/auth/account/password-reset/confirm`;
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios") {
+    // The WebView fetch shim does not forward redirect or cancellation options.
+    // Use the native HTTP option explicitly so a 307/308 cannot forward the token.
+    const url = new URL(endpoint);
+    if ((!import.meta.env.DEV && url.protocol !== "https:") || url.username || url.password) {
+      throw new Error("Invalid recovery gateway");
+    }
+    signal?.throwIfAborted();
+    const response = await CapacitorHttp.post({
+      url: url.href,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      data: input,
+      disableRedirects: true,
+      connectTimeout: 10000,
+      readTimeout: 10000,
+    });
+    signal?.throwIfAborted();
+    if (response.status !== 204) {
+      const code = typeof response.data?.code === "string" ? response.data.code : undefined;
+      throw new HttpStatusError("Recovery request failed", response.status, { code });
+    }
+    return;
+  }
+  const response = await post(endpoint, input, signal, true);
+  if (response.status !== 204) throw new HttpStatusError("Unexpected recovery response", response.status);
 }
 
 export interface CurrentUser {
