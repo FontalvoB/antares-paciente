@@ -49,11 +49,13 @@ vi.mock("@ionic/react", () => ({
   IonButton: ({
     children,
     type = "button",
+    form,
     onClick,
     disabled,
     "aria-label": label,
   }: ComponentProps<"button">) => (
-    <button {...{ type, onClick, disabled }} aria-label={label}>
+    // `form`: el pie vive fuera del <form> (AWA-199) y envía por id, como ion-button.
+    <button {...{ type, form, onClick, disabled }} aria-label={label}>
       {children}
     </button>
   ),
