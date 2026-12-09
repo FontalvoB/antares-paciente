@@ -32,6 +32,20 @@
   scroll-padding-block: 1rem;
 }
 
+/* AWA-199: Día cerrado es corto; el grupo cabecera + resumen se centra en el
+   alto disponible en vez de dejar media pantalla vacía. Los márgenes auto se
+   anulan solos si el contenido no cabe, así que nunca recortan. */
+.screen-scroll.wc-scroll:has(> .wc-done) {
+  display: flex;
+  flex-direction: column;
+}
+.screen-scroll.wc-scroll:has(> .wc-done) > .wc-hero {
+  margin-top: auto;
+}
+.screen-scroll.wc-scroll > .wc-done {
+  margin-bottom: auto;
+}
+
 .app-shell:has(.ob-wrap) .wc-scroll {
   padding-top: calc(96px + env(safe-area-inset-top, 0px));
 }
@@ -125,7 +139,7 @@
 .wc-field-value:is(:empty) {
   color: var(--aw-muted);
   font-weight: 500;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .wc-field[data-invalid="true"] {
@@ -141,7 +155,7 @@
 .wc-field-error {
   margin: 0.75rem 0 0;
   color: var(--wellness-error);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -227,7 +241,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 /* Elección única: radios de Ionic con forma de segmento o de barra. */
@@ -275,16 +289,21 @@ ion-radio.wc-choice::part(label) {
   color: var(--aw-surface);
 }
 
-/* AWA-199: anillo de foco interior y único (antes contorno + relleno = doble
-   borde sucio en el segmento seleccionado). */
-ion-radio.wc-choice.ion-focused {
+/* AWA-199: un único anillo. La regla global `.wp-scroll ion-radio:focus-within`
+   pintaba un contorno exterior separado (hueco + borde) que además aparecía al
+   tocar. Aquí no hay contorno; el foco de teclado (.ion-focused) es un solo
+   anillo pegado al segmento: interior si no está marcado, exterior sin hueco
+   si lo está. */
+.wc-scroll ion-radio.wc-choice:is(:focus-within, .ion-focused) {
   outline: none;
+}
+
+.wc-scroll ion-radio.wc-choice.ion-focused {
   box-shadow: inset 0 0 0 2px var(--aw-iris);
 }
 
-.wc-segmented ion-radio.wc-choice.radio-checked.ion-focused {
-  box-shadow: inset 0 0 0 2px
-    color-mix(in srgb, var(--aw-surface) 85%, transparent);
+.wc-scroll .wc-segmented ion-radio.wc-choice.radio-checked.ion-focused {
+  box-shadow: 0 0 0 2px var(--aw-iris-ink);
 }
 
 .wc-energy .wc-choices {
@@ -358,7 +377,7 @@ ion-radio.wc-choice.ion-focused {
 
 .wc-step-value small {
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
