@@ -1,200 +1,1237 @@
+/* =====================================================================
+   Nutrición · Perla Viva (aw-perla-viva-refresh, AWA-194–198).
+   Lenguaje: Warm Consumer sobre lienzo perla; un solo acento (iris).
+   Tokens: --aw-* de theme/variables.css (paridad TOKENS.json). Los valores
+   locales --nd-* derivan de TOKENS (color.light.*, motion.*, radius.*);
+   no hay hex sueltos en componentes.
+   Reglas: tipografía en rem (Dynamic Type), objetivos táctiles ≥ 44 px,
+   motion solo transform/opacity, vidrio con fallback sólido
+   (prefers-reduced-transparency) y borde reforzado (prefers-contrast).
+   ===================================================================== */
+
+.wl-diet-scroll.wl-pv {
+  /* Macros: proteína = acento; carbos y grasas según el diseño Figma 80:1132. */
+  --nd-protein: var(--aw-iris);
+  --nd-carbs: #1a9fb5;
+  --nd-fat: #2f9e68;
+  --nd-track: var(--aw-line);
+  /* Semánticos de TOKENS (color.light.success/warning*), AA sobre su fondo. */
+  --nd-success: #1f6b5a;
+  --nd-success-bg: #e3f7ef;
+  --nd-warning: #7a4e0e;
+  --nd-warning-bg: #fdf3e1;
+  --nd-glass: rgba(255, 255, 255, 0.82);
+  --nd-glass-edge: rgba(255, 255, 255, 0.9);
+  --nd-shadow:
+    0 12px 28px rgba(58, 47, 138, 0.08), 0 2px 4px rgba(28, 26, 58, 0.05);
+  --nd-radius-md: 16px;
+  --nd-radius-lg: 28px;
+  --nd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nd-instant: 80ms;
+  --nd-base: 200ms;
+  --nd-slow: 320ms;
+  color: var(--aw-ink);
+}
+
+/* Lienzo perla con las dos luces radiales de TOKENS (iris 14 %, aqua 10 %). */
+.wl-diet-scroll.wp-scroll.wl-pv {
+  background:
+    radial-gradient(60% 40% at 100% 0%, #9b83f324, transparent 70%),
+    radial-gradient(55% 35% at 0% 100%, #67e8f91a, transparent 70%),
+    var(--aw-canvas);
+}
+
+.wl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.wl-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Cabecera ---------- */
+.wl-diet-header {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 20px 4px;
+}
+.wl-diet-title {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.wl-diet-subtitle {
+  margin: 4px 0 0;
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.wl-diet-date::first-letter {
+  text-transform: uppercase;
+}
+
+/* ---------- Cuerpo y superficies ---------- */
 .wl-diet-body {
   display: grid;
   gap: 12px;
   max-width: 760px;
   margin: 0 auto;
-  padding: 0 14px;
+  padding: 8px 20px
+    calc(var(--wellness-dock-height, 72px) + 32px + env(safe-area-inset-bottom));
 }
-
+.wl-diet-body > *,
+.wl-diet-panel > *,
+.wl-diet-body .premium-plan {
+  min-width: 0;
+}
+.wl-diet-panel {
+  display: grid;
+  gap: 12px;
+}
 .wl-diet-body h2,
 .wl-diet-dialog h2 {
   margin: 0;
-  color: var(--tx);
-  font-size: 17px;
+  color: var(--aw-ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
   line-height: 1.3;
 }
-
+.wl-diet-body h3 {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
 .wl-diet-body p,
 .wl-diet-dialog p {
-  margin: 6px 0;
+  margin: 4px 0;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
-.wl-diet-notice {
+.wl-glass {
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--nd-glass-edge);
+  border-radius: var(--nd-radius-lg);
+  background: var(--nd-glass);
+  box-shadow:
+    var(--nd-shadow),
+    inset 0 1px 0 var(--nd-glass-edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.wl-diet-scroll .wl-diet-notice {
   margin: 0;
-  font-size: 13px;
-  color: var(--wh);
+  padding: 10px 12px;
+  border-radius: var(--nd-radius-md);
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 
-.wl-diet-back {
-  flex: none;
-  width: 44px;
-  --color: var(--wh);
-  --border-color: var(--wellness-on-dark-muted);
-  --padding-start: 0;
-  --padding-end: 0;
+.wl-diet-meta {
+  margin: 0;
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
 }
 
-.wl-diet-body ion-button,
-.wl-diet-back,
-.wl-diet-dialog ion-button,
-.wl-diet-fields ion-input {
+/* Pulsación (M10): escala corta, solo transform. */
+.wl-press {
+  transition: transform var(--nd-instant) var(--nd-ease);
+}
+.wl-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Foco visible coherente con el acento. */
+.wl-diet-scroll :is(button, [role="button"]):focus-visible,
+.wl-diet-modal :is(button, [role="button"]):focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+.wl-diet-scroll ion-button::part(native):focus-visible,
+.wl-diet-modal ion-button::part(native):focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+.wl-diet-scroll ion-button,
+.wl-diet-modal ion-button {
   min-height: 44px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.wl-diet-modal ion-button:not([fill]) {
+  --border-radius: 999px;
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --color: var(--aw-surface);
+  font-weight: 650;
 }
 
-.wl-diet-body ion-button::part(native):focus-visible,
-.wl-diet-dialog ion-button::part(native):focus-visible,
-.wl-diet-fields ion-input:focus-within {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
+/* ---------- Pestañas (IonSegment) ---------- */
+.wl-diet-tabs {
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid var(--nd-glass-edge);
+  border-radius: 999px;
+  --background: var(--nd-glass);
+  box-shadow: var(--nd-shadow);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.wl-diet-tabs ion-segment-button {
+  min-height: 40px;
+  --border-radius: 999px;
+  --color: var(--aw-muted);
+  --color-checked: var(--aw-iris);
+  --indicator-color: var(--aw-surface);
+  --indicator-box-shadow: 0 2px 8px rgba(58, 47, 138, 0.12);
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.wl-diet-tabs ion-segment-button.segment-button-checked {
+  font-weight: 650;
 }
 
-.wl-diet-back::part(native):focus-visible {
-  outline: 2px solid var(--wh);
-  outline-offset: 1px;
+/* ---------- Resumen: anillo + macros ---------- */
+.wl-diet-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.wl-diet-ring {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+.wl-diet-ring svg {
+  transform: rotate(-90deg);
+}
+.wl-diet-ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+.wl-diet-ring-track {
+  stroke: var(--nd-track);
+}
+.wl-diet-ring-value {
+  stroke: var(--aw-iris);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--nd-slow) var(--nd-ease);
+}
+.wl-diet-summary.is-over .wl-diet-ring-value {
+  stroke: var(--nd-warning);
+}
+.wl-diet-ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.wl-diet-ring-label strong {
+  color: var(--aw-ink);
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+.wl-diet-ring-label small {
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+}
+.wl-diet-macros {
+  display: grid;
+  gap: 8px;
+}
+.wl-diet-macro-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+}
+.wl-diet-macro-row span:last-child {
+  color: var(--aw-ink);
+  font-weight: 600;
+}
+.wl-diet-bar {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--nd-track);
+}
+.wl-diet-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform var(--nd-slow) var(--nd-ease);
+}
+.wl-diet-macro.is-protein .wl-diet-bar span {
+  background: var(--nd-protein);
+}
+.wl-diet-macro.is-carbs .wl-diet-bar span {
+  background: var(--nd-carbs);
+}
+.wl-diet-macro.is-fat .wl-diet-bar span {
+  background: var(--nd-fat);
+}
+.wl-diet-over {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--nd-radius-md);
+  background: var(--nd-warning-bg);
+  color: var(--nd-warning) !important;
+  font-weight: 600;
+}
+.wl-diet-ring-skeleton {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+}
+.wl-diet-macro-skeleton {
+  height: 14px;
+  border-radius: 999px;
 }
 
-.wl-diet-summary .wl-diet-energy {
-  color: var(--blue);
-  font-size: 27px;
-  font-weight: 700;
+/* ---------- Acciones rápidas (3; Suplemento AWA-209 fuera) ---------- */
+.wl-diet-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wl-diet-quick-action {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border: 1px solid var(--nd-glass-edge);
+  border-radius: 18px;
+  background: var(--nd-glass);
+  box-shadow: var(--nd-shadow);
+  color: var(--aw-ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.wl-diet-quick-action ion-icon {
+  font-size: 1.25rem;
+  color: var(--aw-iris);
+}
+.wl-diet-quick-action.is-primary {
+  border-color: transparent;
+  background: var(--aw-iris);
+  color: var(--aw-surface);
+}
+.wl-diet-quick-action.is-primary ion-icon {
+  color: inherit;
+}
+.wl-diet-quick-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.wl-diet-offline {
+  margin: 8px 0 0 !important;
+  color: var(--nd-warning) !important;
+  font-size: 0.8125rem !important;
 }
 
-.wl-diet-log {
-  padding-top: 8px;
-  margin-top: 10px;
-  border-top: 1px solid var(--bd);
+/* ---------- Sugerencia de Vita ---------- */
+.wl-diet-vita {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--aw-iris-glow);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ede6ff, #dcd0ff);
+}
+.wl-diet-vita-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff 0 12%,
+    var(--aw-iris-glow) 45%,
+    var(--aw-iris) 100%
+  );
+  box-shadow: 0 6px 16px rgba(80, 82, 212, 0.25);
+}
+.wl-diet-body .wl-diet-vita-title {
+  font-size: 0.8125rem;
+  color: var(--aw-iris-ink);
+}
+.wl-diet-vita p {
+  color: var(--aw-ink) !important;
+}
+.wl-diet-vita-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.wl-diet-vita-actions ion-button:not([fill]) {
+  --border-radius: 999px;
+  --background: var(--aw-iris);
+  --color: var(--aw-surface);
+}
+.wl-diet-vita-actions ion-button[fill="clear"] {
+  --color: var(--aw-iris-ink);
 }
 
-.wl-diet-water ion-progress-bar {
-  height: 8px;
-  margin: 10px 0 6px;
-  border-radius: var(--radius-sm);
+/* ---------- Agua ---------- */
+.wl-diet-water-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.wl-diet-water h2 ion-icon {
+  color: var(--nd-carbs);
+  vertical-align: -2px;
+}
+.wl-diet-water ion-button[fill="clear"] {
+  --color: var(--aw-iris-ink);
+}
+.wl-diet-scroll.wl-pv .wl-diet-water ion-progress-bar {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  --background: var(--nd-track);
+  --progress-background: var(--nd-carbs);
 }
 
-.wl-diet-actions,
-.wl-diet-preferences,
+/* ---------- Comidas de hoy ---------- */
+.wl-diet-meals {
+  display: grid;
+  gap: 10px;
+}
+.wl-diet-meals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.wl-diet-meals-head strong {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.wl-diet-meal {
+  overflow: hidden;
+  border-radius: 22px;
+}
+.wl-diet-meal:focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+/* M15b: destello de fila al registrar (solo opacidad de una capa). */
+.wl-diet-meal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--aw-iris-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+.wl-diet-meal.is-flash::after {
+  animation: wl-diet-flash 600ms var(--nd-ease);
+}
+@keyframes wl-diet-flash {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.wl-diet-meal > * {
+  position: relative;
+  z-index: 1;
+}
 .wl-diet-meal-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 4px 8px;
 }
-
-.wl-diet-meal-head {
-  justify-content: space-between;
+.wl-diet-scroll .wp-done,
+.wl-diet-modal .wp-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--nd-success-bg);
+  color: var(--nd-success);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
-
-.wl-diet-preferences ion-chip {
-  cursor: default;
-}
-
 .wl-diet-ingredients {
   display: grid;
-  gap: 4px;
-  list-style: none;
+  gap: 0;
   margin: 8px 0;
   padding: 0;
+  list-style: none;
 }
-
 .wl-diet-ingredients li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--aw-line);
+  color: var(--aw-ink);
+  font-size: 0.875rem;
 }
-
 .wl-diet-ingredients li span:last-child {
   flex: none;
+  color: var(--aw-muted);
+}
+.wl-diet-meal-values strong {
+  color: var(--aw-ink);
+}
+.wl-diet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+.wl-diet-scroll.wl-pv ion-button:not([fill]) {
+  --border-radius: 999px;
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --color: var(--aw-surface);
+  --box-shadow: 0 8px 20px rgba(80, 82, 212, 0.25);
+  font-weight: 650;
+}
+.wl-diet-scroll.wl-pv ion-button[fill="clear"] {
+  --color: var(--aw-iris-ink);
+}
+.wl-diet-scroll.wl-pv ion-button[fill="outline"] {
+  --border-radius: 999px;
+  --border-color: var(--aw-line-strong);
+  --border-width: 1px;
+  --background: var(--aw-surface);
+  --color: var(--aw-iris-ink);
 }
 
+/* ---------- Plan: selector de días + sustitución ---------- */
+.wl-diet-plan {
+  display: grid;
+  gap: 12px;
+}
+.wl-diet-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 2px;
+}
+.wl-diet-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 62px;
+  padding: 8px 0 6px;
+  border: 1px solid var(--nd-glass-edge);
+  border-radius: 999px;
+  background: var(--nd-glass);
+  color: var(--aw-ink);
+  font: inherit;
+  scroll-snap-align: center;
+}
+.wl-diet-day-name {
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.wl-diet-day-number {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.wl-diet-day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.wl-diet-day-dot.is-on {
+  background: var(--nd-fat);
+}
+.wl-diet-day.is-today {
+  border-color: var(--aw-line-strong);
+}
+.wl-diet-day.is-selected {
+  border-color: transparent;
+  background: var(--aw-iris);
+  color: var(--aw-surface);
+  box-shadow: 0 8px 20px rgba(80, 82, 212, 0.3);
+}
+.wl-diet-day.is-selected .wl-diet-day-name {
+  color: inherit;
+}
+.wl-diet-day.is-selected .wl-diet-day-dot.is-on {
+  background: var(--aw-surface);
+}
+.wl-diet-day:disabled {
+  opacity: 0.45;
+}
+.wl-diet-plan-meals {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-plan-meal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-radius: 22px;
+}
+.wl-diet-plan-meal > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.wl-diet-plan-label {
+  color: var(--aw-iris-ink) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600;
+}
+.wl-diet-empty {
+  margin: 0;
+}
+.wl-diet-preferences-card {
+  display: grid;
+  gap: 8px;
+}
+.wl-diet-preferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.wl-diet-preferences ion-chip {
+  cursor: default;
+  --background: var(--aw-iris-soft);
+  --color: var(--aw-iris-ink);
+}
+.wl-diet-scroll .wl-chip {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--aw-line-strong);
+  border-radius: 999px;
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.wl-diet-scroll .wl-chip.is-selected {
+  border-color: var(--aw-iris);
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+}
+.wl-diet-alternatives {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-alternative {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--aw-line);
+  border-radius: var(--nd-radius-md);
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+  font: inherit;
+  text-align: start;
+}
+.wl-diet-alternative span {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Historial ---------- */
+.wl-diet-history {
+  display: grid;
+  gap: 12px;
+}
+.wl-diet-calendar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.wl-diet-grid {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.wl-diet-grid th {
+  padding-bottom: 4px;
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+.wl-diet-grid td {
+  padding: 0;
+  text-align: center;
+}
+/* Celda táctil de 44 px con muestra visual de 36 px (nivel = comidas registradas). */
+.wl-diet-cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aw-ink);
+  font: inherit;
+}
+.wl-diet-cell span {
+  display: grid;
+  place-items: center;
+  width: min(36px, 100%);
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+.wl-diet-cell.is-level-0 span,
+.wl-diet-legend .is-level-0 {
+  background: var(--aw-line);
+  color: var(--aw-ink);
+}
+.wl-diet-cell.is-level-1 span,
+.wl-diet-legend .is-level-1 {
+  background: rgba(80, 82, 212, 0.25);
+  color: var(--aw-ink);
+}
+.wl-diet-cell.is-level-2 span,
+.wl-diet-legend .is-level-2 {
+  background: rgba(80, 82, 212, 0.45);
+  color: var(--aw-ink);
+}
+/* Niveles 3–4: acento sólido (blanco 6:1); evita blanco sobre iris translúcido (< 4,5:1). */
+.wl-diet-cell.is-level-3 span,
+.wl-diet-legend .is-level-3 {
+  background: var(--aw-iris-violet);
+  color: var(--aw-surface);
+}
+.wl-diet-cell.is-level-4 span,
+.wl-diet-legend .is-level-4 {
+  background: var(--aw-iris-ink);
+  color: var(--aw-surface);
+}
+.wl-diet-cell.is-today span {
+  outline: 2px solid var(--aw-ink);
+  outline-offset: 1px;
+}
+.wl-diet-cell.is-selected span {
+  box-shadow:
+    0 0 0 3px var(--aw-surface),
+    0 0 0 5px var(--aw-iris);
+}
+.wl-diet-cell:disabled span {
+  border: 1px solid var(--aw-line);
+  background: transparent;
+  color: var(--aw-muted);
+}
+.wl-diet-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+}
+.wl-diet-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.wl-diet-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 12px 8px;
+  text-align: center;
+  border-radius: 22px;
+}
+.wl-diet-stats div + div {
+  border-inline-start: 1px solid var(--aw-line);
+}
+.wl-diet-stats dt {
+  order: 2;
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+}
+.wl-diet-stats div {
+  display: flex;
+  flex-direction: column;
+}
+.wl-diet-stats dd {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.wl-diet-entries {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0;
+  background: transparent;
+}
+.wl-diet-entries ion-item-sliding {
+  border-radius: 18px;
+  overflow: hidden;
+}
+.wl-diet-entry {
+  --background: var(--nd-glass);
+  --padding-start: 14px;
+  --inner-padding-end: 4px;
+  --min-height: 64px;
+  border-radius: 18px;
+}
+.wl-diet-entry-body {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+}
+.wl-diet-entry-when {
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+  font-weight: 550;
+}
+.wl-diet-entry-kcal {
+  margin: 2px 0 0 !important;
+  font-size: 0.8125rem !important;
+}
+.wl-diet-entry-kcal strong {
+  color: var(--aw-ink);
+}
+.wl-diet-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wl-diet-badge.is-high {
+  background: var(--nd-success-bg);
+  color: var(--nd-success);
+}
+.wl-diet-badge.is-medium,
+.wl-diet-badge.is-neutral {
+  background: var(--nd-warning-bg);
+  color: var(--nd-warning);
+}
+.wl-diet-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+.wl-diet-entries > ion-item-sliding {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+/* ---------- Modal de captura / manual / hojas ---------- */
 .wl-diet-modal {
-  --width: min(100%, 520px);
-  --height: min(100%, 720px);
+  --width: min(100%, 560px);
+  --height: 100%;
   --max-height: 100%;
 }
-
+.wl-diet-sheet {
+  --border-radius: var(--nd-radius-lg, 28px);
+}
 .wl-diet-dialog {
   height: 100%;
   overflow: auto;
-  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  padding: max(16px, env(safe-area-inset-top)) 20px
+    max(20px, env(safe-area-inset-bottom));
+  background: var(--aw-surface);
+  color: var(--aw-ink);
 }
-
+.wl-diet-dialog-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.wl-diet-dialog-head h2:focus {
+  outline: none;
+}
+.wl-diet-close {
+  width: 44px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%;
+  --background: var(--aw-iris-soft);
+  --color: var(--aw-ink);
+}
+.wl-diet-dialog-actions {
+  position: sticky;
+  bottom: calc(-1 * max(20px, env(safe-area-inset-bottom)));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px -20px 0;
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--aw-surface) 30%);
+}
+.wl-diet-dialog-actions ion-button:not([fill]) {
+  flex: 1 1 200px;
+}
+.wl-diet-notice-alert {
+  padding: 10px 12px;
+  border-radius: var(--nd-radius-md, 16px);
+  background: #fdf3e1;
+  color: #7a4e0e !important;
+}
 .wl-diet-dialog [role="status"] {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* Captura y análisis: escena oscura (cámara). */
+.wl-diet-modal.is-dark .wl-diet-dialog {
+  background: var(--aw-night);
+  color: var(--aw-surface);
+}
+.wl-diet-modal.is-dark .wl-diet-dialog :is(h2, p) {
+  color: var(--aw-surface);
+}
+.wl-diet-modal.is-dark .wl-diet-close {
+  --background: rgba(255, 255, 255, 0.16);
+  --color: var(--aw-surface);
+}
+.wl-diet-scan {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.wl-diet-scan-stage {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--nd-radius-lg, 28px);
+  background: linear-gradient(180deg, #2b2552, #121029);
+}
+.wl-diet-scan-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wl-diet-scan-frame {
+  position: absolute;
+  inset: 12%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  -webkit-mask: linear-gradient(#000 0 0) top left / 30px 30px no-repeat,
+    linear-gradient(#000 0 0) top right / 30px 30px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 30px 30px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 30px 30px no-repeat;
+  mask: linear-gradient(#000 0 0) top left / 30px 30px no-repeat,
+    linear-gradient(#000 0 0) top right / 30px 30px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 30px 30px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 30px 30px no-repeat;
+}
+.wl-diet-scan-sweep {
+  position: absolute;
+  inset-inline: 14%;
+  top: 14%;
+  height: 2px;
+  border-radius: 1px;
+  background: #bff4fb;
+  box-shadow: 0 0 14px 6px rgba(34, 184, 207, 0.5);
+  animation: wl-diet-sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite
+    alternate;
+}
+@keyframes wl-diet-sweep {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(340px * 0.7));
+  }
+}
+.wl-diet-scan-phase {
+  justify-content: center;
+  margin: 0 !important;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.8125rem !important;
+  font-weight: 600;
+}
+.wl-diet-scan-steps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-scan-steps li {
+  width: 56px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  transition: opacity var(--nd-base, 200ms) linear;
+}
+.wl-diet-scan-steps li.is-done {
+  background: #22b8cf;
+}
+.wl-diet-scan-steps li.is-active {
+  background: rgba(34, 184, 207, 0.6);
+}
+.wl-diet-scan-note {
+  font-size: 0.75rem !important;
+  opacity: 0.85;
+}
+.wl-diet-modal.is-dark ion-button[fill="outline"] {
+  --border-color: rgba(255, 255, 255, 0.6);
+  --color: var(--aw-surface);
+  --border-radius: 999px;
+}
+.wl-diet-capture-offline {
+  display: grid;
+  gap: 12px;
+}
+
+/* Resultado / manual */
+.wl-diet-result,
+.wl-diet-manual {
+  display: grid;
+  gap: 8px;
+}
+.wl-diet-items {
+  display: grid;
+  gap: 0;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--aw-line);
+}
+.wl-diet-item-name {
+  flex: 1 1 140px;
+  min-width: 0;
+  color: var(--aw-ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.wl-diet-item-name small {
+  color: var(--aw-muted);
+  font-weight: 400;
+}
+.wl-diet-unit {
+  width: auto;
+  min-height: 44px;
+}
+.wl-stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--aw-iris-soft);
+}
+.wl-stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--aw-iris);
+  font-size: 1.125rem;
+}
+.wl-stepper output {
+  min-width: 4.5em;
+  color: var(--aw-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.wl-diet-results {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--aw-line);
+  border-radius: var(--nd-radius-md, 16px);
+  background: var(--aw-surface);
+  color: var(--aw-ink);
+  font: inherit;
+  text-align: start;
+}
+.wl-diet-result ion-icon {
+  color: var(--aw-iris);
+}
 .wl-diet-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 12px 0;
+  margin: 8px 0;
 }
-
+.wl-diet-fields ion-input {
+  min-height: 44px;
+  --border-radius: var(--nd-radius-md, 16px);
+}
+.wl-diet-fields ion-input:focus-within {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 1px;
+}
 @media (max-width: 370px) {
   .wl-diet-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ---- Lenguaje de Tu Plan (WellnessPlan) ---- */
-.wl-diet-scroll .wl-diet-notice {
-  margin: 4px 0 0;
-  padding: 9px 11px;
-  border-radius: 14px;
-  background: var(--wm-tile);
-  color: var(--wm-muted);
-  font-size: 12px;
-  line-height: 1.45;
+/* ---------- Plan asignado (NutritionPlanTab) dentro de la pestaña Plan ---------- */
+.wl-diet-body .nutrition-plan-intro {
+  background: var(--aw-surface);
+  border-radius: var(--nd-radius-lg, 28px);
+  padding: 18px;
 }
-.wl-diet-scroll .wl-diet-body h2 { color: var(--wm-ink); font-weight: 700; letter-spacing: -.02em; }
-.wl-diet-scroll .wl-diet-body h2 ion-icon { color: var(--wm-stage-ink); vertical-align: -2px; }
-.wl-diet-scroll .wl-diet-body p { color: var(--wm-muted); }
-.wl-diet-scroll .wl-diet-water.wp-card ion-button[fill="outline"]:not(.wl-diet-back) {
-  --background: var(--wm-cta);
-  --border-width: 0;
-  --color: var(--wm-cta-ink);
-  --box-shadow: 0 4px 12px #4f63c433;
-  margin-top: 6px;
-  font-weight: 700;
+.wl-diet-body .premium-plan {
+  margin-inline: 0;
 }
-.wl-diet-scroll .wl-diet-summary .wl-diet-energy { color: var(--wm-accent); letter-spacing: -.02em; }
-.wl-diet-scroll .wl-diet-log { border-top-color: var(--wm-line); }
-.wl-diet-scroll .wl-diet-log strong { color: var(--wm-ink); }
-.wl-diet-scroll .wl-chip { border-color: var(--wm-line); color: var(--wm-ink); }
-.wl-diet-scroll .wl-chip.is-selected { border-color: var(--wm-ring); background: var(--wm-pill-bg); color: var(--wm-pill-ink); }
-.wl-diet-scroll .wl-diet-ingredients li { padding: 6px 10px; border-radius: 12px; background: var(--wm-tile); color: var(--wm-ink); }
-.wl-diet-scroll .wl-diet-body ion-chip { --background: var(--wm-pill-bg); --color: var(--wm-pill-ink); border-color: var(--wm-pill-line); }
-.wl-diet-scroll .wl-diet-body ion-button::part(native):focus-visible { outline-color: var(--wm-accent); }
-.wl-diet-modal .wl-diet-dialog ion-button:not([fill]) { --border-radius: 999px; --background: var(--wm-cta); --color: var(--wm-cta-ink); }
+.wl-diet-body .premium-plan .nutrition-plan-menu {
+  margin-top: 20px;
+}
+.wl-diet-body .nutrition-plan-cycle p {
+  color: var(--wh);
+}
+.wl-diet-body .premium-days ion-button.is-selected::part(native) {
+  color: var(--wh);
+}
+.wl-diet-body .premium-days ion-button.is-selected :is(strong, small) {
+  color: var(--wh);
+}
 
-.wl-diet-scroll.wp-scroll .wl-diet-hero {
-  max-width: 732px;
-  margin-inline: auto;
-  width: calc(100% - 28px);
-  box-sizing: border-box;
-  background: linear-gradient(90deg, #faf8f0 4%, #faf8f0ee 38%, #faf8f015 75%),
-    url("../../../assets/nutrition/daily-mediterranean.jpg") right center / cover;
-  padding: clamp(22px, 5vw, 44px);
+/* ---------- Accesibilidad de preferencias del sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* Sin reset global: solo se retiran desplazamientos y bucles de este módulo. */
+  .wl-press:active:not(:disabled) {
+    transform: none;
+  }
+  .wl-diet-scan-sweep {
+    animation: none;
+    top: 50%;
+  }
+  .wl-diet-ring-value,
+  .wl-diet-bar span {
+    transition: none;
+  }
+  .wl-diet-meal.is-flash::after {
+    animation-duration: 160ms;
+  }
 }
-.wl-diet-hero .wp-hero-top { min-height: 118px; display: grid; align-content: space-between; }
-.wl-diet-scroll .wl-diet-hero .wp-title { font-size: clamp(28px, 6vw, 44px); line-height: 1.05; max-width: 10ch; letter-spacing: -.045em; }
-.wl-diet-date { margin: 0; font-size: 12px; font-weight: 650; color: var(--wm-ink); }
-.wl-diet-date::first-letter { text-transform: uppercase; }
-.wl-diet-body > *, .wl-diet-body .premium-plan { min-width: 0; }
-.wl-diet-body > ion-segment { min-height: 44px; }
-.wl-diet-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 8px; margin-block: 16px; }
-.wl-diet-targets div { background: var(--wm-tile); border-radius: 12px; padding: 10px; }
-.wl-diet-targets dt, .wl-diet-energy small { color: var(--wm-muted); font-size: 12px; font-weight: 550; }
-.wl-diet-targets dd { margin: 4px 0 0; color: var(--wm-ink); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.wl-diet-energy small { display: block; }
-.wl-diet-body .nutrition-plan-intro { background: var(--wm-surface); border-radius: var(--wm-radius); padding: 18px; }
-.wl-diet-body .wl-diet-ingredients li { background: transparent; border-radius: 0; border-bottom: 1px solid var(--wm-line); padding: 8px 0; }
-.wl-diet-body .wl-diet-ingredients li span:last-child { color: var(--wm-muted); font-variant-numeric: tabular-nums; }
-
-.wl-diet-body .premium-plan { margin-inline: 0; }
-.wl-diet-body .premium-plan .nutrition-plan-menu { margin-top: 20px; }
-.wl-diet-body .nutrition-plan-cycle p { color: var(--wh); }
-.wl-diet-body .premium-days ion-button.is-selected::part(native) { color: var(--wh); }
-.wl-diet-body .premium-days ion-button.is-selected :is(strong, small) { color: var(--wh); }
+@media (prefers-reduced-transparency: reduce) {
+  .wl-glass,
+  .wl-diet-tabs,
+  .wl-diet-quick-action:not(.is-primary),
+  .wl-diet-day:not(.is-selected) {
+    background: var(--aw-surface);
+    --background: var(--aw-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wl-glass,
+  .wl-diet-tabs,
+  .wl-diet-quick-action,
+  .wl-diet-day,
+  .wl-diet-alternative,
+  .wl-diet-result {
+    background: var(--aw-surface);
+    border: 1px solid var(--aw-line-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .wl-diet-quick-action.is-primary,
+  .wl-diet-day.is-selected {
+    background: var(--aw-iris);
+  }
+  .wl-diet-cell.is-level-0 span {
+    border: 1px solid var(--aw-line-strong);
+  }
+}
