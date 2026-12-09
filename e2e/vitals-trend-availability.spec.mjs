@@ -15,7 +15,7 @@ const token =
 
 const labels = {
   es: {
-    menu: "Más opciones",
+    nav: "Navegación principal",
     profile: "Perfil",
     vitals: "Signos vitales",
     history: "Historial",
@@ -30,7 +30,7 @@ const labels = {
     classification: /Tendencia:|Mejorando|Empeorando|Manteniéndose/,
   },
   en: {
-    menu: "More options",
+    nav: "Main navigation",
     profile: "Profile",
     vitals: "Vital signs",
     history: "History",
@@ -157,12 +157,10 @@ async function openHistory(page, lang, withReadings) {
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: copy.menu, exact: true }).click();
-  // El menú es un popover: hay que esperar a que se pinte antes de pulsar.
-  const profileItem = page.getByRole("button", {
-    name: copy.profile,
-    exact: true,
-  });
+  // Inicio (AWA-210) abre Perfil desde la barra inferior, no desde un menú.
+  const profileItem = page
+    .getByRole("navigation", { name: copy.nav, exact: true })
+    .getByRole("button", { name: copy.profile, exact: true });
   await expect(profileItem).toBeVisible({ timeout: 15000 });
   await profileItem.click();
   await page.getByText(copy.vitals, { exact: true }).click();

@@ -10,7 +10,7 @@ vi.mock('../../../utils/apiClient', () => ({
   apiFetch: (...args: unknown[]) => apiFetchMock(...args),
 }))
 
-import { getSnapshot, getProgramCompletion, enrollMe, normalizeTaskCode, normalizeSnapshotTasks } from '../program-service'
+import { getSnapshot, readProgramSnapshot, getProgramCompletion, enrollMe, normalizeTaskCode, normalizeSnapshotTasks } from '../program-service'
 import type { ProgramSnapshotDto, TodayTaskDto } from '../types'
 
 function makeTask(overrides: Partial<TodayTaskDto> = {}): TodayTaskDto {
@@ -104,6 +104,15 @@ describe('getSnapshot — normaliza en la frontera del servicio', () => {
     expect(snap.todayTasks[0].taskCode).toBe('nutraceutico')
     expect(snap.todayTasks[1].taskCode).toBe('ejercicio')
     expect(apiFetchMock).toHaveBeenCalledWith('/api/v1/program/me/snapshot', { method: 'GET' })
+  })
+
+  it('vincula la lectura de Inicio a la cuenta incluso al refrescar el token', async () => {
+    apiFetchMock.mockResolvedValue(makeSnapshot([]))
+    const signal = new AbortController().signal
+    await readProgramSnapshot({ expectedUserId: 'self', signal })
+    expect(apiFetchMock).toHaveBeenCalledWith('/api/v1/program/me/snapshot', {
+      method: 'GET', expectedUserId: 'self', signal, cache: 'no-store',
+    })
   })
 })
 

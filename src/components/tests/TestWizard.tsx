@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { IonButton, IonInput, IonIcon, IonProgressBar, IonSpinner, IonTextarea } from "@ionic/react";
-import { Haptics, ImpactStyle } from "@capacitor/haptics";
+import { light as tapHaptic } from "../../services/haptics";
 import {
   checkmarkCircle,
   chevronBack,
@@ -115,7 +115,7 @@ export function TestWizard({
   const selectScale = (index: number, value: number) => {
     if (saving) return;
     onScale(index, value);
-    void tapHaptic();
+    tapHaptic();
     if (!isLast && !reviewing) {
       onStepChange?.(step + 1);
       window.clearTimeout(advanceTimer.current);
@@ -323,7 +323,7 @@ function StepView({
       Math.min(step.max, Math.max(step.min, Math.round(v)));
     const change = (delta: number) => {
       const next = clamp(current + delta);
-      void tapHaptic();
+      tapHaptic();
       onNum(step.index, next);
     };
     return (
@@ -383,7 +383,7 @@ function StepView({
   if (step.kind === "multi") {
     const selected = selectedForMulti(step, answers, extras);
     const apply = (next: number[]) => {
-      void tapHaptic();
+      tapHaptic();
       if (step.backendIndex !== undefined) {
         const prev = selected;
         const added = next.filter((x) => !prev.includes(x));
@@ -638,12 +638,4 @@ function isStepAnswered(
     return typeof value === "number" && Number.isInteger(value) && value >= step.min && value <= step.max;
   }
   return typeof value === "number";
-}
-
-/** Haptics ya viaja en el bundle (este archivo lo importa estático): el
-    import dinámico no separaba chunk y rompía el build con warning. */
-function tapHaptic() {
-  void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {
-    /* web: sin háptica */
-  });
 }

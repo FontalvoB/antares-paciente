@@ -16,6 +16,24 @@ const scenarios = [
   },
 ];
 
+// Inicio (AWA-210) ya no tiene el menú de cabecera: Perfil se abre desde la barra
+// inferior y el resto de destinos desde la hoja "Ver todo".
+async function homeProfile(page, t) {
+  await page
+    .getByRole("navigation", { name: t("Navegación principal"), exact: true })
+    .getByRole("button", { name: t("Perfil"), exact: true })
+    .click();
+}
+
+async function homeExplore(page, t, label) {
+  await page.getByRole("button", { name: t("Ver todo"), exact: true }).click();
+  const sheet = page.locator("ion-modal.hm2-explore-sheet");
+  await sheet
+    .getByRole("button", { name: new RegExp("^" + t(label)) })
+    .first()
+    .click();
+}
+
 function controls(page, t) {
   const by = (role, label) =>
     page.getByRole(role, { name: t(label), exact: true });
@@ -249,22 +267,30 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
   await page.addStyleTag({
     content: ":root { --app-safe-top: 44px; --app-safe-bottom: 20px; }",
   });
-  const footer = page.locator(".patient-footer form");
-  await expect(footer).toBeVisible();
+  // En Inicio la barra inferior (con la perla de Vita) ocupa el lugar del composer.
+  const dock = page.getByRole("navigation", {
+    name: "Navegación principal",
+    exact: true,
+  });
+  await expect(dock).toBeVisible();
   const safe = await page.locator(".app-safe-viewport").boundingBox();
   expect(safe.y).toBeGreaterThanOrEqual(44);
+  await expect
+    .poll(async () => {
+      const box = await dock.boundingBox();
+      return box ? box.y + box.height : Infinity;
+    })
+    .toBeLessThanOrEqual(548);
+  await homeProfile(page, (label) => label);
+  const footer = page.locator(".patient-footer form");
+  await expect(footer).toBeVisible();
+  await expect(footer).toHaveAttribute("data-vita-context", "profile");
   await expect
     .poll(async () => {
       const box = await footer.boundingBox();
       return box ? box.y + box.height : Infinity;
     })
     .toBeLessThanOrEqual(548);
-  await page.getByRole("button", { name: "Más opciones" }).click();
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Perfil", exact: true })
-    .click();
-  await expect(footer).toHaveAttribute("data-vita-context", "profile");
   await footer.getByRole("button", { name: "Abrir chat" }).click();
   const panel = page.locator('[data-vita-panel="profile"]');
   const input = panel.getByRole("textbox");
@@ -308,7 +334,9 @@ for (const scenario of scenarios) {
       const ui = controls(page, t);
       const { by, button, heading, text } = ui;
       const fixture = await setUp(page, baseURL, scenario, true);
+      // Inicio (AWA-210) no muestra el plan completo: se abre desde "Ver todo".
       const openPlan = async () => {
+        await homeExplore(page, t, "Tu Plan de Bienestar");
         await expect(heading("Tu Plan de Bienestar")).toBeVisible();
       };
       await activate(page, ui, lang);
@@ -500,7 +528,8 @@ for (const scenario of scenarios) {
         },
       ]);
       await ui.back("Volver al inicio");
-      await expect(heading("Tu Plan de Bienestar")).toBeVisible();
+      // El cierre se abrió desde Inicio: vuelve a él, no a la pantalla del plan.
+      await expect(button("Abrir SOS de emergencia")).toBeVisible();
       fixture.nextDay();
       await page.clock.setFixedTime(new Date(Date.parse(midnight) + 60_000));
       await page.reload();
@@ -514,6 +543,7 @@ for (const scenario of scenarios) {
       ).toBeVisible();
       await expect(button("Cofre bloqueado")).toBeDisabled();
       await ui.back("Volver al inicio");
+      // Vuelve a la pantalla del plan, que conserva el menú de cabecera.
       await button("Más opciones").click();
       await button("Cerrar el día").click();
       await expect(form).toBeVisible();
@@ -579,11 +609,7 @@ for (const scenario of scenarios) {
       await setUp(page, baseURL, scenario);
       const ui = controls(page, t);
       const { by, button, heading, text } = ui;
-      await button("Más opciones").click();
-      await page
-        .locator("ion-popover")
-        .getByRole("button", { name: t("Perfil"), exact: true })
-        .click();
+      await homeProfile(page, t);
       const plan = by("region", "Mi plan");
       await expect(plan).toBeVisible();
       await cancelSOS(page, ui);
@@ -620,20 +646,12 @@ for (const scenario of scenarios) {
       const fixture = await setUp(page, baseURL, scenario);
       const ui = controls(page, t);
       const { by, button, heading, text, advance } = ui;
-      await button("Más opciones").click();
-      await page
-        .locator("ion-popover")
-        .getByRole("button", { name: t("Notificaciones"), exact: true })
-        .click();
+      await homeExplore(page, t, "Notificaciones");
       await expect(heading("Preferencias de notificaciones")).toBeVisible();
       await cancelSOS(page, ui);
       await ui.back("Volver al perfil");
       // La pila vuelve al origen (Inicio): abrimos Perfil para seguir el recorrido.
-      await button("Más opciones").click();
-      await page
-        .locator("ion-popover")
-        .getByRole("button", { name: t("Perfil"), exact: true })
-        .click();
+      await homeProfile(page, t);
       await text("Privacidad y datos").click();
       await expect(heading("Privacidad y datos")).toBeVisible();
       await cancelSOS(page, ui);

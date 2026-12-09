@@ -1,0 +1,144 @@
+/* Demo interna AWA-204 (solo herramientas de dev). Lienzo aproximado de los
+   frames de Figma para comparar los componentes a 375 pt. */
+.ia-demo {
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  min-height: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: calc(24px + var(--ion-safe-area-top)) 20px calc(32px + var(--ion-safe-area-bottom));
+  overflow-y: auto;
+  color: var(--aw-ink);
+  background:
+    radial-gradient(120% 60% at 100% 0%, #dcd3f7 0%, transparent 60%),
+    radial-gradient(80% 50% at 0% 40%, #def1ee 0%, transparent 70%),
+    radial-gradient(80% 40% at 0% 100%, #dcf0fa 0%, transparent 70%),
+    var(--aw-canvas);
+}
+
+ion-app:has(.ia-demo) {
+  overflow-y: auto;
+}
+
+.ia-demo :is(h1, h2, .ia-demo-head > p) {
+  margin: 0;
+}
+
+.ia-demo-mood {
+  padding: 14px 16px 8px;
+}
+
+.ia-demo-head h1 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.ia-demo-head > p {
+  margin-top: 4px;
+  color: var(--aw-muted);
+  font-size: 15px;
+}
+
+.ia-demo-prefs {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+
+.ia-demo-prefs div {
+  display: flex;
+  gap: 4px;
+}
+
+.ia-demo-prefs dt {
+  color: var(--aw-muted);
+}
+
+.ia-demo-prefs dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ia-demo-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ia-demo-ring-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+/* "Dolor" en Cerrar el día: tarjeta de 92 pt, padding 12 y stepper abajo. */
+.ia-demo-pain {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 12px;
+}
+
+.ia-demo-pain h2 {
+  padding: 4px 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.ia-demo-home-ring h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ia-demo-home-ring {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ia-demo-home-ring p {
+  color: var(--aw-muted);
+  font-size: 13px;
+}
+
+ion-button.ia-demo-cta {
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --border-radius: 999px;
+  --box-shadow: 0 8px 20px rgba(80, 82, 212, 0.28);
+  height: 52px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.ia-demo-field {
+  margin: 4px 0 8px;
+  color: var(--aw-muted);
+  font-size: 11.5px;
+}
+
+.ia-demo-ring-card ion-button {
+  font-size: 13px;
+}
+
+.ia-demo-dose {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.ia-demo-goals {
+  margin-top: 20px;
+}
+
+.ia-demo-goals .ia-chips-label {
+  color: var(--aw-muted);
+  font-size: 13px;
+  font-weight: 400;
+}

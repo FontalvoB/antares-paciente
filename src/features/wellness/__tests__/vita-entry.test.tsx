@@ -1,5 +1,7 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
-import type { ComponentProps, ReactNode } from "react";
+import { act, cleanup, fireEvent, render as renderView, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { useState } from "react";
 import { PatientFooter } from "../../../components/patient-footer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +12,7 @@ import { WellnessDiet } from "../nutrition/WellnessDiet";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";
 import { WellnessExercise } from "../exercise/WellnessExercise";
 import { localISODate, savePlanSnapshot } from "../state/wellness-home-store";
+import { getProtocolRewards, type ProtocolRewards } from "../protocol/protocol-rewards-api";
 import { sendChatMessage } from "../../../services/chat/chat-service";
 import { VITA_DOCK_KEY } from "../vita/dock";
 import { readVitaVoiceOrigin } from "../../../services/chat/vita-origin";
@@ -29,6 +32,27 @@ vi.mock("../../../utils/threadApi", () => ({ fetchThreadState: vi.fn().mockResol
 // cubren el orbe de Vita, así que la cuenta no tiene plan asignado.
 vi.mock("../../../hooks/useMyNutritionPlan", () => ({
   useMyNutritionPlan: () => ({ plan: null, isLoading: false, error: null, refetch: () => Promise.resolve() }),
+}));
+vi.mock("../calendar/useMotorDay", async (original) => ({
+  ...(await original<object>()),
+  useMotorDay: () => ({
+    kind: "ready",
+    day: { today: 3, todayLocalDate: localISODate(new Date()), status: { state: "active" }, logStatus: "open", streak: 2, real: true },
+  }),
+}));
+vi.mock("../protocol/protocol-rewards-api", async (original) => ({
+  ...(await original<object>()),
+  getProtocolRewards: vi.fn(async (account: string): Promise<ProtocolRewards> => {
+    if (account !== ACCOUNT) throw new Error("Cuenta inesperada");
+    const today = { localDate: localISODate(new Date()), steps: { diet: 10, exercise: 10 }, bonus: 0, closed: false };
+    return {
+      today, history: [today], balance: 20, legacyBalance: 0, level: 1, levelName: "Nivel 1", streak: 2, longestStreak: 2,
+    };
+  }),
+}));
+vi.mock("../../../services/program/program-service", async (original) => ({
+  ...(await original<object>()),
+  readProgramSnapshot: () => Promise.resolve({ todayLocalDate: localISODate(new Date()), todayTasks: [] }),
 }));
 const testVoiceHistory: { id: string; threadId: string; text: string; role: string; channel: string }[] = [];
 const state = vi.hoisted(() => ({ openVoice: vi.fn(), navigate: vi.fn(), toast: vi.fn() }));
@@ -58,10 +82,6 @@ vi.mock("../../../components/Screen", () => ({
 vi.mock("framer-motion", async (original) => ({
   ...(await original<object>()),
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
-  motion: {
-    div: ({ children, className, role }: { children: ReactNode; className?: string; role?: string }) =>
-      <div className={className} role={role}>{children}</div>,
-  },
 }));
 vi.mock("../../../components/LanguageToggle", () => ({ LanguageToggle: () => null }));
 // Sesión sintética: el `sub` del JWT define el espacio opaco del historial.
@@ -88,13 +108,19 @@ vi.mock("../../../components/chat/VitaActions", () => ({ VitaActions: () => null
 vi.mock("../../../components/chat/ChatFeedbackAction", () => ({ ChatFeedbackAction: () => null }));
 vi.mock("@ionic/react", async (original) => ({
   ...(await original<object>()),
+  IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  IonRefresher: () => null,
   IonButton: ({ children, onClick, disabled, "aria-label": label, className }: ComponentProps<"button">) =>
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} className={className}>{children}</button>,
   IonIcon: () => null,
   IonSpinner: () => null,
   IonModal: ({ isOpen, children, onDidDismiss }: { isOpen: boolean; children: ReactNode; onDidDismiss?: () => void }) =>
     isOpen ? <div role="dialog" onKeyUp={() => onDidDismiss?.()}>{children}</div> : null,
-  IonActionSheet: () => null,
+  IonActionSheet: ({ isOpen, header, buttons }: {
+    isOpen: boolean; header: string; buttons: { text: string; handler?: () => void }[];
+  }) => isOpen ? <div role="dialog" aria-label={header}>
+    {buttons.map(({ text, handler }) => <button type="button" key={text} onClick={handler}>{text}</button>)}
+  </div> : null,
   IonTextarea: ({ value, onIonInput, onKeyDown, "aria-label": label }: {
     value: string; "aria-label": string;
     onIonInput: (event: { detail: { value: string } }) => void;
@@ -104,9 +130,16 @@ vi.mock("@ionic/react", async (original) => ({
 }));
 
 const orb = (module: string) => document.querySelector(`[data-vita-module="${module}"] .vita-entry-trigger`) as HTMLButtonElement | null;
-/** Abre el panel: en Home la entrada es el orbe de WellnessFrame (KAN-121). */
+const homeOrb = () => screen.getByRole("button", { name: "Abrir conversación con Vita" });
 const openPanelFrom = (module: string) =>
-  fireEvent.click(module === "home" ? document.querySelector<HTMLElement>("button.wh-orb-button")! : orb(module)!);
+  fireEvent.click(module === "home" ? homeOrb() : orb(module)!);
+
+let queryClient: QueryClient;
+function render(view: ReactElement) {
+  return renderView(view, { wrapper: ({ children }) => (
+    <QueryClientProvider client={queryClient}><MotionConfig isStatic>{children}</MotionConfig></QueryClientProvider>
+  ) });
+}
 
 function sentPayload() {
   const [message, threadId, language, attachments, , options] = vi.mocked(sendChatMessage).mock.calls.at(-1)!;
@@ -120,7 +153,7 @@ function expectNoPersonalData(value: unknown) {
 }
 
 beforeEach(() => {
-  cleanup();
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   localStorage.clear();
   vi.mocked(sendChatMessage).mockResolvedValue({ reply: "Prueba un paso pequeño hoy.", threadId: "proactive-thread", executionId: "exec-1" });
   const today = new Date();
@@ -129,7 +162,11 @@ beforeEach(() => {
     totalDays: 365, kcal: 1660, proteinG: 115, carbsG: 201, fatG: 44, waterMl: 2500,
   });
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  cleanup();
+  queryClient.clear();
+  vi.useRealTimers();
+});
 
 describe("VitaEntry — orbe en módulos", () => {
   it.each([
@@ -151,7 +188,7 @@ describe("VitaEntry — orbe en módulos", () => {
     ["protocol", () => <WellnessProtocol />, "pendingSteps"],
     ["diet", () => <WellnessDiet />, "mealsTotal"],
   ])("desde %s envía el contexto del módulo sin datos personales", async (module, View, key) => {
-    render(<View />);
+    await act(async () => { render(<View />); });
     openPanelFrom(module);
     const dialog = screen.getByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Escribe un mensaje…"), { target: { value: "¿Qué hago ahora?" } });
@@ -164,16 +201,32 @@ describe("VitaEntry — orbe en módulos", () => {
     expect(JSON.stringify(vi.mocked(sendChatMessage).mock.calls.at(-1))).not.toContain(ACCOUNT);
     expect(payload.moduleContext?.module).toBe(module);
     expect(payload.moduleContext?.summary).toHaveProperty(key);
+    if (module === "home") {
+      expect(payload.moduleContext?.summary).toMatchObject({ adherencePct: 6, protocolDone: 2, protocolTotal: 5 });
+    }
     expectNoPersonalData(payload.moduleContext);
     expect(await within(dialog).findByText("Prueba un paso pequeño hoy.")).toBeTruthy();
   });
 });
 
-describe("VitaEntry — entrada única en Home (WellnessFrame)", () => {
-  it("el orbe de la cabecera abre el panel, refleja aria-expanded y no hay orbe flotante", () => {
+describe("VitaEntry — entrada en Inicio", () => {
+  it("omite la adherencia cuando no se pudieron confirmar las recompensas de la cuenta", async () => {
+    vi.mocked(getProtocolRewards).mockRejectedValueOnce(new Error("Sin conexión"));
+    await act(async () => { render(<WellnessHome />); });
+    fireEvent.click(homeOrb());
+    const panel = within(screen.getByRole("dialog"));
+    await act(async () => { fireEvent.click(panel.getByText("¿Qué me conviene priorizar hoy?")); });
+    const summary = sentPayload().moduleContext?.summary;
+    expect(summary).toMatchObject({ day: 3 });
+    expect(summary).not.toHaveProperty("adherencePct");
+    expect(summary).not.toHaveProperty("protocolDone");
+  });
+
+  it("el orbe de la navegación abre el panel, refleja aria-expanded y no hay orbe flotante", () => {
     render(<WellnessHome />);
     expect(document.querySelectorAll(".vita-entry-trigger")).toHaveLength(0);
-    const frameOrb = document.querySelector<HTMLElement>("button.wh-orb-button")!;
+    const frameOrb = within(screen.getByRole("navigation", { name: "Navegación principal" }))
+      .getByRole("button", { name: "Abrir conversación con Vita" });
     expect(frameOrb.getAttribute("aria-haspopup")).toBe("dialog");
     expect(frameOrb.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(frameOrb);
@@ -186,7 +239,7 @@ describe("VitaEntry — entrada única en Home (WellnessFrame)", () => {
     expect(frameOrb.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("el acceso a adjuntos del compositor abre el mismo panel", () => {
+  it("el orbe del pie compartido permite elegir un adjunto desde el mismo panel", () => {
     function HomeWithFooter() {
       const [footer, setFooter] = useState<HTMLElement | null>(null);
       return (
@@ -197,8 +250,15 @@ describe("VitaEntry — entrada única en Home (WellnessFrame)", () => {
       );
     }
     render(<HomeWithFooter />);
-    const composer = screen.getByRole("form", { name: "Conversación con Vita" });
-    fireEvent.click(within(composer).getByRole("button", { name: "Adjuntar al chat" }));
+    const footer = screen.getByRole("contentinfo");
+    fireEvent.click(within(footer).getByRole("button", { name: "Abrir conversación con Vita" }));
+    const panel = screen.getByRole("dialog");
+    const fileInput = within(panel).getByLabelText("Archivo para el chat");
+    const chooseFile = vi.spyOn(fileInput, "click");
+    fireEvent.click(within(panel).getByRole("button", { name: "Adjuntar al chat" }));
+    const sheet = within(panel).getByRole("dialog", { name: "Adjuntar al chat" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Archivo" }));
+    expect(chooseFile).toHaveBeenCalledOnce();
     expect(document.querySelectorAll('[data-vita-panel="home"]')).toHaveLength(1);
   });
 });

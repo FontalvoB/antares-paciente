@@ -79,9 +79,15 @@ const MAX_CALENDAR_RANGE_DAYS = 92
  * GET /api/v1/program/me/snapshot
  * Server resolves enrollment + patient from JWT. 404 = NO_ACTIVE_ENROLLMENT.
  */
-export async function getSnapshot(): Promise<ProgramSnapshotDto> {
+export function getSnapshot(): Promise<ProgramSnapshotDto> {
+  return readProgramSnapshot()
+}
+
+export async function readProgramSnapshot(
+  session?: { expectedUserId: string; signal: AbortSignal },
+): Promise<ProgramSnapshotDto> {
   const snapshot = await apiFetch<ProgramSnapshotDto>('/api/v1/program/me/snapshot', {
-    method: 'GET',
+    method: 'GET', ...(session && { ...session, cache: 'no-store' }),
   })
   return normalizeSnapshotTasks(snapshot)
 }

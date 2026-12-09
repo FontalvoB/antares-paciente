@@ -1,0 +1,72 @@
+import { useContext } from "react";
+import { createPortal } from "react-dom";
+import { IonButton } from "@ionic/react";
+import homeIcon from "../../../assets/home-v2/nav/nav-home.svg";
+import nutritionIcon from "../../../assets/home-v2/nav/nav-nutrition.svg";
+import exerciseIcon from "../../../assets/home-v2/nav/nav-exercise.svg";
+import profileIcon from "../../../assets/home-v2/nav/nav-profile.svg";
+import pearlSrc from "../../../assets/home-v2/nav/nav-pearl.webp";
+import ringSrc from "../../../assets/home-v2/nav/nav-pearl-ring.webp";
+import { PatientFooter } from "../../../components/patient-footer";
+import { useApp } from "../../../context/AppContext";
+import { useI18n } from "../../../i18n/I18nContext";
+import type { Screen } from "../../../types";
+
+const ITEMS: readonly { screen: Screen; label: string; icon: string }[] = [
+  { screen: "home", label: "Inicio", icon: homeIcon },
+  { screen: "wellness-diet", label: "Nutrición", icon: nutritionIcon },
+  { screen: "wellness-exercise", label: "Ejercicio", icon: exerciseIcon },
+  { screen: "prof", label: "Perfil", icon: profileIcon },
+];
+
+/**
+ * Barra flotante de Inicio v2 (AWA-210): cuatro destinos reales y, al centro,
+ * el orbe de Vita, que abre el mismo panel que la nube. Sustituye al
+ * compositor del pie solo en Inicio; el resto de pantallas lo conservan.
+ */
+export function HomeDock({ vitaExpanded, onVita }: { vitaExpanded: boolean; onVita: () => void }) {
+  const footer = useContext(PatientFooter);
+  const { navigate } = useApp();
+  const { t } = useI18n();
+  const item = ({ screen, label, icon }: (typeof ITEMS)[number]) => {
+    const current = screen === "home";
+    return (
+      <IonButton
+        key={screen}
+        fill="clear"
+        className={`hm2-dock-item${current ? " is-current" : ""}`}
+        aria-current={current ? "page" : undefined}
+        onClick={() => { if (!current) navigate(screen); }}
+      >
+        <span className="hm2-dock-item-inner">
+          <img src={icon} alt="" width={24} height={24} aria-hidden="true" draggable={false} />
+          <span>{t(label)}</span>
+        </span>
+      </IonButton>
+    );
+  };
+  const dock = (
+    <nav className="hm2-dock" aria-label={t("Navegación principal")}>
+      {ITEMS.slice(0, 2).map(item)}
+      {/* Botón nativo: IonButton solo copia aria-expanded al montar y quedaría
+          desactualizado con el panel abierto (mismo caso que VitaOrb). */}
+      <button
+        type="button"
+        className="hm2-dock-vita"
+        aria-label={t("Abrir conversación con Vita")}
+        aria-haspopup="dialog"
+        aria-expanded={vitaExpanded ? "true" : "false"}
+        onClick={onVita}
+      >
+        <span className="hm2-dock-vita-art" aria-hidden="true">
+          <img className="hm2-dock-ring" src={ringSrc} alt="" width={90} height={90} draggable={false} />
+          <img className="hm2-dock-pearl" src={pearlSrc} alt="" width={120} height={120} draggable={false} />
+        </span>
+      </button>
+      {ITEMS.slice(2).map(item)}
+    </nav>
+  );
+  // Dentro del marco del paciente vive en el pie fijo; fuera (pruebas), en línea.
+  if (footer === undefined) return dock;
+  return footer ? createPortal(dock, footer) : null;
+}
