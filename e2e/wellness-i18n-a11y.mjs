@@ -25,11 +25,14 @@ const scenarios = {
     backPlanHome: "Volver a Inicio", diet: "Dieta de hoy", plan: "Tu Plan de Bienestar",
     wellnessStage: "Bienestar",
     close: "Cerrar el día", closed: "Día cerrado", form: "Registro de hoy",
-    fields: ["Adherencia (%)", "Horas de sueño", "Energía (1–5)", "Dolor (0–10)"],
+    submit: "Guardar y cerrar el día", sleep: "Sueño", sleepText: "7 horas 30 minutos",
+    energy: "Energía", energyLevel: "Energía 4 de 5", painDown: "Bajar dolor",
+    adherence: "¿Cuánto seguiste tu plan?", adherenceMost: "Casi", measures: "Peso y cintura",
     weight: "Peso (kg, opcional)", waist: "Cintura (cm, opcional)",
     weightValue: "72,5", waistValue: "80,5", metric: [72.5, 80.5],
-    symptom: "Náuseas", exercise: "¿Hiciste ejercicio hoy?", yes: "Sí",
-    error: "Revisa los valores e indica si hiciste ejercicio.", summary: "Tu plan para mañana",
+    done: "Listo", symptom: "Náuseas", exercise: "¿Hiciste ejercicio hoy?", yes: "Sí",
+    error: "Revisa los valores marcados antes de cerrar el día.", summary: "Tu plan para mañana",
+    recap: "Tu día en resumen",
   },
   en: {
     ring: "View my wellness plan", tasks: "Daily activities", exerciseTask: "Exercise",
@@ -37,11 +40,14 @@ const scenarios = {
     backPlanHome: "Return to Home", diet: "Today’s diet", plan: "Your Wellness Plan",
     wellnessStage: "Wellness",
     close: "Close the day", closed: "Day closed", form: "Today's check-in",
-    fields: ["Adherence (%)", "Hours of sleep", "Energy (1–5)", "Pain (0–10)"],
+    submit: "Save and close the day", sleep: "Sleep", sleepText: "7 hours 30 minutes",
+    energy: "Energy", energyLevel: "Energy 4 of 5", painDown: "Decrease pain",
+    adherence: "How closely did you follow your plan?", adherenceMost: "Almost", measures: "Weight and waist",
     weight: "Weight (lb, optional)", waist: "Waist (in, optional)",
     weightValue: "160", waistValue: "32", metric: [72.5747792, 81.28],
-    symptom: "Nausea", exercise: "Did you exercise today?", yes: "Yes",
-    error: "Check your entries and indicate whether you exercised.", summary: "Your plan for tomorrow",
+    done: "Done", symptom: "Nausea", exercise: "Did you exercise today?", yes: "Yes",
+    error: "Check the highlighted values before closing the day.", summary: "Your plan for tomorrow",
+    recap: "Your day at a glance",
   },
 };
 
@@ -212,28 +218,42 @@ try {
             .format(new Date(iso + "T00:00:00Z")), { iso, lang });
         await expect(date).toHaveText(expected);
 
-        const submit = form.getByRole("button", { name: copy.close, exact: true });
+        const submit = form.getByRole("button", { name: copy.submit, exact: true });
         await submit.click();
         const alert = form.getByRole("alert").filter({ hasText: copy.error });
-        await expect(alert).toBeFocused();
+        await expect(alert).toBeVisible();
+        // AWA-199: el primer pendiente recibe foco y cada grupo inválido lo anuncia.
+        await expect(form.locator('[data-field="sleepHours"]')).toBeFocused();
         const exercise = form.getByRole("radiogroup", { name: copy.exercise });
         await expect(exercise).toHaveAttribute("aria-invalid", "true");
         await assertNoOverflow(page);
 
-        for (const [index, name] of copy.fields.entries()) {
-          await form.getByRole("spinbutton", { name }).fill(["75", "7.5", "4", "0"][index]);
-        }
-        const weight = form.getByRole("textbox", { name: copy.weight });
-        const waist = form.getByRole("textbox", { name: copy.waist });
+        const sleep = form.getByRole("slider", { name: copy.sleep });
+        await sleep.fill("7.5");
+        await expect(sleep).toHaveAttribute("aria-valuetext", copy.sleepText);
+        await form.getByRole("radiogroup", { name: copy.energy })
+          .getByRole("radio", { name: copy.energyLevel }).click();
+        await form.getByRole("button", { name: copy.painDown, exact: true }).click();
+        await form.getByRole("radiogroup", { name: copy.adherence })
+          .getByRole("radio", { name: copy.adherenceMost, exact: true }).click();
+
+        await form.getByRole("button", { name: new RegExp(copy.measures) }).click();
+        const sheet = page.getByRole("dialog", { name: copy.measures });
+        await expect(sheet).toBeVisible();
+        const weight = sheet.getByRole("textbox", { name: copy.weight });
+        const waist = sheet.getByRole("textbox", { name: copy.waist });
         await weight.fill(copy.weightValue);
-        const focus = await form.locator('ion-input[name="weightKg"]').evaluate((node) => {
+        const focus = await sheet.locator('ion-input[name="weightKg"]').evaluate((node) => {
           const { outlineStyle, outlineWidth } = getComputedStyle(node);
           return outlineStyle === "solid" && parseFloat(outlineWidth) >= 2;
         });
         assert.ok(focus, "Contorno de foco del campo Peso");
+        await assertTarget(copy.weight, weight);
         await page.keyboard.press("Tab");
         await expect(waist).toBeFocused();
         await waist.fill(copy.waistValue);
+        await sheet.getByRole("button", { name: copy.done, exact: true }).click();
+        await expect(sheet).toBeHidden();
         const symptom = form.getByRole("checkbox", { name: copy.symptom });
         await symptom.focus();
         await page.keyboard.press("Space");
@@ -242,7 +262,7 @@ try {
         await exerciseYes.focus();
         await page.keyboard.press("Space");
         await expect(exerciseYes).toBeChecked();
-        for (const [name, target] of [[copy.weight, weight], [copy.symptom, symptom], [copy.yes, exerciseYes], [copy.close, submit]]) {
+        for (const [name, target] of [[copy.symptom, symptom], [copy.yes, exerciseYes], [copy.submit, submit]]) {
           await assertTarget(name, target);
         }
         await assertNoOverflow(page);
@@ -251,6 +271,7 @@ try {
         await submit.click();
         await expect(page.getByRole("heading", { name: copy.closed, level: 1 })).toBeFocused();
         await expect(page.getByRole("heading", { name: copy.summary, level: 2 })).toBeVisible();
+        await expect(page.getByRole("heading", { name: copy.recap, level: 2 })).toBeVisible();
         await assertNoOverflow(page);
         await page.screenshot({ path: join(output, `kan147-checkin-summary-${lang}-${width}.png`) });
 

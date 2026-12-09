@@ -212,7 +212,7 @@ test("cada acceso abre el módulo previsto y la medicina conserva su disponibili
 
   await open("Sueño");
   await expect(page.getByRole("heading", { name: "Cerrar el día" })).toBeVisible();
-  await expect(page.getByLabel("Horas de sueño")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Sueño" })).toBeVisible();
   await returnHome();
 
   await page.getByRole("button", { name: "Más opciones" }).click();
