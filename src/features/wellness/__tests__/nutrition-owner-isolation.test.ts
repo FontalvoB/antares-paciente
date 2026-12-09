@@ -1,0 +1,126 @@
+/**
+ * Aislamiento del diario de Nutrición por propietario (P0 de privacidad, 4.1).
+ * Cuenta B no lee ni modifica datos de cuenta A; el historial heredado sin
+ * propietario queda solo para el modo local sin cuenta y no se migra.
+ */
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  addWaterServing,
+  deleteDietMeal,
+  dietStorageKey,
+  LEGACY_DIET_KEY,
+  listDietEntries,
+  logDietMeal,
+  mealsLoggedByDate,
+  readDietDay,
+  saveDishChoice,
+  savePhotoDraft,
+  setDietSimplified,
+  updateDietMeal,
+} from "../nutrition/diet-store";
+import {
+  dismissSuggestion,
+  isSuggestionDismissed,
+} from "../nutrition/nutrition-suggestion";
+import { localISODate } from "../state/wellness-home-store";
+
+const TOKEN_KEY = "copp_access_token";
+const today = new Date();
+const date = localISODate(today);
+const MEAL = { kcal: 400, proteinG: 25, carbsG: 45, fatG: 12 };
+
+/** JWT sintético (sin firma válida): solo transporta la identidad local. */
+function token(sub: string) {
+  const encode = (value: object) =>
+    btoa(JSON.stringify(value)).replace(/=+$/, "");
+  return `${encode({ alg: "none" })}.${encode({ sub })}.firma`;
+}
+const signIn = (sub: string) => localStorage.setItem(TOKEN_KEY, token(sub));
+const signOut = () => localStorage.removeItem(TOKEN_KEY);
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+describe("aislamiento por propietario", () => {
+  it("deriva claves distintas por cuenta y la heredada sin sesión", () => {
+    expect(dietStorageKey(null)).toBe(LEGACY_DIET_KEY);
+    expect(dietStorageKey(token("a"))).not.toBe(dietStorageKey(token("b")));
+    expect(dietStorageKey(token("a"))).not.toBe(LEGACY_DIET_KEY);
+  });
+
+  it("cuenta B no lee comidas, agua, borradores, elecciones ni historial de A", () => {
+    signIn("paciente-a");
+    logDietMeal(today, "breakfast", 0, MEAL, false);
+    addWaterServing(today, 500);
+    savePhotoDraft(today, "lunch", {
+      grams: "",
+      kcal: "300",
+      proteinG: "",
+      carbsG: "",
+      fatG: "",
+      fiberG: "",
+    });
+    saveDishChoice(today, "dinner", 1);
+    setDietSimplified(true);
+    dismissSuggestion(date);
+
+    signIn("paciente-b");
+    const day = readDietDay(today, date);
+    expect(day.eaten).toEqual({});
+    expect(day.waterMl).toBe(0);
+    expect(day.pending).toEqual({});
+    expect(day.choices).toEqual({});
+    expect(day.manualSimple).toBe(false);
+    expect(listDietEntries()).toEqual([]);
+    expect(mealsLoggedByDate()).toEqual({});
+    expect(isSuggestionDismissed(date)).toBe(false);
+  });
+
+  it("cuenta B no modifica ni borra datos de A", () => {
+    signIn("paciente-a");
+    logDietMeal(today, "breakfast", 0, MEAL, false);
+
+    signIn("paciente-b");
+    expect(deleteDietMeal(date, "breakfast", false)).toBeNull();
+    expect(() =>
+      updateDietMeal(date, "breakfast", {
+        ...MEAL,
+        kcal: 1,
+        grams: null,
+        fiberG: null,
+      }),
+    ).toThrow();
+    logDietMeal(today, "lunch", 0, { ...MEAL, kcal: 700 }, false);
+
+    signIn("paciente-a");
+    const day = readDietDay(today, date);
+    expect(day.eaten.breakfast?.values.kcal).toBe(400);
+    expect(day.eaten.lunch).toBeUndefined();
+    expect(listDietEntries()).toHaveLength(1);
+  });
+
+  it("no migra el historial heredado a una cuenta y lo conserva para el modo local", () => {
+    signOut();
+    logDietMeal(today, "breakfast", 0, MEAL);
+    expect(localStorage.getItem(LEGACY_DIET_KEY)).not.toBeNull();
+
+    signIn("paciente-a");
+    expect(readDietDay(today, date).eaten).toEqual({});
+    logDietMeal(today, "snack", 0, MEAL, false);
+
+    signOut();
+    const local = readDietDay(today, date);
+    expect(local.eaten.breakfast?.values.kcal).toBe(400);
+    expect(local.eaten.snack).toBeUndefined();
+  });
+
+  it("la sesión en sessionStorage tiene prioridad, como en auth", () => {
+    signIn("paciente-a");
+    sessionStorage.setItem(TOKEN_KEY, token("paciente-b"));
+    logDietMeal(today, "breakfast", 0, MEAL, false);
+    sessionStorage.clear();
+    expect(readDietDay(today, date).eaten).toEqual({});
+  });
+});

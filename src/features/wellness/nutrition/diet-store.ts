@@ -5,12 +5,27 @@ import {
   parseLocalDate,
   toggleProtocolStep,
 } from "../state/wellness-home-store";
+import { getAccessToken } from "../../../utils/authApi";
+import { sessionUserId } from "../../../utils/sessionIdentity";
 import { WATER_SERVING_ML } from "./diet-plan";
 import type { DietMacros, DietPreferences, MealChoices } from "./diet-plan";
 import { MEAL_IDS } from "./meal-catalog";
 import type { MealId } from "./meal-catalog";
 
-const DIET_KEY = "wellness.diet.v1";
+/** Clave heredada sin propietario: solo para el modo local sin cuenta. */
+export const LEGACY_DIET_KEY = "wellness.diet.v1";
+
+/**
+ * Clave del diario por propietario. Con sesión, el diario queda aislado por la
+ * identidad del token (`sessionUserId`); sin sesión se usa la clave heredada
+ * del modo local. Política: el historial heredado sin propietario NO se migra
+ * a una cuenta autenticada, porque en un dispositivo compartido podría ser de
+ * otro paciente; permanece disponible solo para el modo sin cuenta.
+ */
+export function dietStorageKey(token: string | null = getAccessToken()) {
+  const owner = sessionUserId(token);
+  return owner ? `${LEGACY_DIET_KEY}:${encodeURIComponent(owner)}` : LEGACY_DIET_KEY;
+}
 
 /** Cantidades de agua ofrecidas al mantener pulsado (+250 es la acción directa). */
 export const WATER_AMOUNTS_ML = [150, 250, 500] as const;
@@ -58,7 +73,7 @@ const EMPTY_DAY: DietDayLog = {
 
 function readDiet(): DietHistory {
   try {
-    const raw = localStorage.getItem(DIET_KEY);
+    const raw = localStorage.getItem(dietStorageKey());
     const stored = raw && (JSON.parse(raw) as DietHistory | null);
     if (stored && stored.days) return stored;
   } catch {
@@ -96,7 +111,7 @@ export function readDietDay(today: Date, startDate: string) {
 function updateDate(date: string, update: (day: DietDayLog) => DietDayLog) {
   const history = readDiet();
   history.days[date] = update(history.days[date] ?? EMPTY_DAY);
-  localStorage.setItem(DIET_KEY, JSON.stringify(history));
+  localStorage.setItem(dietStorageKey(), JSON.stringify(history));
 }
 
 function updateDay(today: Date, update: (day: DietDayLog) => DietDayLog) {
@@ -104,7 +119,7 @@ function updateDay(today: Date, update: (day: DietDayLog) => DietDayLog) {
 }
 
 export function setDietSimplified(simplified: boolean) {
-  localStorage.setItem(DIET_KEY, JSON.stringify({ ...readDiet(), simplified }));
+  localStorage.setItem(dietStorageKey(), JSON.stringify({ ...readDiet(), simplified }));
 }
 
 export function saveDishChoice(today: Date, id: MealId, option: number) {
