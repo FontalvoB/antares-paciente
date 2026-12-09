@@ -292,7 +292,7 @@ describe("escaneo IA", () => {
     expect(confidenceLevel(analysisConfidence(analysis(0.9)))).toBe("high");
     expect(confidenceLevel(analysisConfidence(analysis(0.7)))).toBe("medium");
     expect(confidenceLevel(analysisConfidence(analysis(0.4)))).toBe("low");
-    expect(confidenceLevel(null)).toBe("low");
+    expect(confidenceLevel(null)).toBe("unknown");
     const foods = scanFoods(analysis(0.9), "en");
     expect(foods[0].name).toBe("Rice");
     expect(canScalePortions(foods)).toBe(true);

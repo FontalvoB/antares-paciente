@@ -28,7 +28,8 @@ export function scanPhaseAt(elapsedMs: number) {
 /** Umbral de confianza: por debajo se va al registro manual. */
 export const LOW_CONFIDENCE = 0.6;
 export const HIGH_CONFIDENCE = 0.8;
-export type ConfidenceLevel = "high" | "medium" | "low";
+/** "unknown": el servicio no devolvió alimentos con confianza (solo totales). */
+export type ConfidenceLevel = "high" | "medium" | "low" | "unknown";
 
 export interface ScanFood {
   name: string;
@@ -50,7 +51,8 @@ export function analysisConfidence(
 }
 
 export function confidenceLevel(confidence: number | null): ConfidenceLevel {
-  if (confidence === null || confidence < LOW_CONFIDENCE) return "low";
+  if (confidence === null) return "unknown";
+  if (confidence < LOW_CONFIDENCE) return "low";
   return confidence >= HIGH_CONFIDENCE ? "high" : "medium";
 }
 
