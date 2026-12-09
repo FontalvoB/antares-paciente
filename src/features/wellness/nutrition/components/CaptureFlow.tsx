@@ -79,6 +79,8 @@ export function CaptureFlow(props: CaptureFlowProps) {
   const [confidence, setConfidence] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  // AWA-199: si nunca se tomó foto (entrada manual) no hay nada que «repetir».
+  const [photoTried, setPhotoTried] = useState(false);
   const [showAllErrors, setShowAllErrors] = useState(false);
   const request = useRef(0);
   const controller = useRef<AbortController | null>(null);
@@ -123,6 +125,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
     const version = ++request.current;
     const abort = new AbortController();
     controller.current = abort;
+    setPhotoTried(true);
     try {
       setPhotoUrl(URL.createObjectURL(blob));
     } catch {
@@ -387,7 +390,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
           <div className="wl-diet-dialog-actions">
             {online && (
               <IonButton fill="outline" onClick={() => setPhase("capture")}>
-                {t("Repetir foto")}
+                {t(photoTried ? "Repetir foto" : "Tomar foto")}
               </IonButton>
             )}
             <IonButton onClick={confirm}>{t("Confirmar registro")}</IonButton>

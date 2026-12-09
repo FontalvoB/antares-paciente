@@ -145,14 +145,14 @@
   border-radius: var(--nd-radius-md);
   background: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
   color: var(--aw-iris-ink);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
 .wl-diet-meta {
   margin: 0;
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* Pulsación (M10): escala corta, solo transform. */
@@ -259,8 +259,14 @@
   line-height: 1.1;
 }
 .wl-diet-ring-label small {
+  display: block;
+  /* A 14 px «de 1.600 kcal» no cabe en el hueco del anillo: parte en dos líneas. */
+  max-inline-size: 7ch;
+  margin-inline: auto;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .wl-diet-macros {
   display: grid;
@@ -272,7 +278,7 @@
   justify-content: space-between;
   gap: 2px 8px;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 .wl-diet-macro-row span:last-child {
   color: var(--aw-ink);
@@ -343,7 +349,7 @@
   box-shadow: var(--nd-shadow);
   color: var(--aw-ink);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -363,13 +369,19 @@
   color: inherit;
 }
 .wl-diet-quick-action:disabled {
-  opacity: 0.55;
+  border-color: var(--aw-line);
+  background: var(--aw-surface-2);
+  color: var(--aw-muted);
   cursor: not-allowed;
+}
+.wl-diet-quick-action.is-primary:disabled ion-icon,
+.wl-diet-quick-action:disabled ion-icon {
+  color: var(--aw-muted);
 }
 .wl-diet-offline {
   margin: 8px 0 0 !important;
   color: var(--nd-warning) !important;
-  font-size: 0.8125rem !important;
+  font-size: 0.875rem !important;
 }
 
 /* ---------- Sugerencia de Vita ---------- */
@@ -395,7 +407,7 @@
   box-shadow: 0 6px 16px rgba(80, 82, 212, 0.25);
 }
 .wl-diet-body .wl-diet-vita-title {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--aw-iris-ink);
 }
 .wl-diet-vita p {
@@ -453,7 +465,7 @@
 }
 .wl-diet-meals-head strong {
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 550;
 }
 .wl-diet-meal {
@@ -508,7 +520,7 @@
   border-radius: 999px;
   background: var(--nd-success-bg);
   color: var(--nd-success);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .wl-diet-ingredients {
@@ -589,7 +601,7 @@
 }
 .wl-diet-day-name {
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -620,8 +632,17 @@
 .wl-diet-day.is-selected .wl-diet-day-dot.is-on {
   background: var(--aw-surface);
 }
+/* AWA-199: no disponible = ink-secondary sobre superficie opaca, sin opacity
+   (la opacidad baja el contraste del texto por debajo de 4.5:1). */
 .wl-diet-day:disabled {
-  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--aw-line-strong);
+  background: var(--aw-surface-2);
+  color: var(--aw-muted);
+  cursor: not-allowed;
+}
+.wl-diet-day:disabled .wl-diet-day-number {
+  font-weight: 500;
 }
 .wl-diet-plan-meals {
   display: grid;
@@ -629,6 +650,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* AWA-199: tarjetas y días del plan sobre superficie opaca: el vidrio sobre
+   el degradado del lienzo lavaba nombre y macros. */
+.wl-diet-day:not(:disabled):not(.is-selected),
+.wl-diet-plan-meal.wl-glass {
+  background: var(--aw-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .wl-diet-plan-meal {
   display: flex;
@@ -644,7 +673,7 @@
 }
 .wl-diet-plan-label {
   color: var(--aw-iris-ink) !important;
-  font-size: 0.75rem !important;
+  font-size: 0.875rem !important;
   font-weight: 600;
 }
 .wl-diet-empty {
@@ -702,7 +731,7 @@
 }
 .wl-diet-alternative span {
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* ---------- Historial ---------- */
@@ -726,7 +755,7 @@
 .wl-diet-grid th {
   padding-bottom: 4px;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 550;
 }
 .wl-diet-grid td {
@@ -751,7 +780,7 @@
   width: min(36px, 100%);
   aspect-ratio: 1;
   border-radius: 10px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 550;
 }
 .wl-diet-cell.is-level-0 span,
@@ -800,7 +829,7 @@
   gap: 4px;
   margin-top: 8px;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 .wl-diet-legend i {
   width: 12px;
@@ -822,7 +851,7 @@
   order: 2;
   margin-top: 2px;
   color: var(--aw-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -868,12 +897,12 @@
   align-items: center;
   gap: 4px 8px;
   margin: 0 !important;
-  font-size: 0.75rem !important;
+  font-size: 0.875rem !important;
   font-weight: 550;
 }
 .wl-diet-entry-kcal {
   margin: 4px 0 0 !important;
-  font-size: 0.8125rem !important;
+  font-size: 0.875rem !important;
   line-height: 1.4 !important;
 }
 .wl-diet-entry ion-button {
@@ -891,7 +920,7 @@
   margin: 0;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1102,7 +1131,7 @@
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  font-size: 0.8125rem !important;
+  font-size: 0.875rem !important;
   font-weight: 600;
 }
 .wl-diet-scan-steps {
@@ -1126,7 +1155,7 @@
   background: rgba(34, 184, 207, 0.6);
 }
 .wl-diet-scan-note {
-  font-size: 0.75rem !important;
+  font-size: 0.875rem !important;
   opacity: 0.85;
 }
 .wl-diet-modal.is-dark ion-button[fill="outline"] {
@@ -1201,7 +1230,7 @@
 .wl-stepper output {
   min-width: 4.5em;
   color: var(--aw-ink);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-align: center;
 }
@@ -1259,7 +1288,7 @@
 }
 .wl-diet-fields ion-input::part(label) {
   color: var(--aw-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 550;
 }
 /* Un solo indicador de foco: se anula el contorno genérico de wellness.css. */
@@ -1273,6 +1302,10 @@
 .wl-diet-fields ion-input .input-bottom {
   padding-inline: 12px;
 }
+/* La ayuda («Opcional») no toca el borde inferior de la caja. */
+.wl-diet-fields ion-input .input-bottom {
+  padding-bottom: 4px;
+}
 .wl-diet-fields ion-input.has-focus {
   border-color: var(--aw-iris);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--aw-iris) 22%, transparent);
@@ -1280,8 +1313,10 @@
 .wl-diet-fields ion-input.ion-invalid.ion-touched {
   border-color: var(--wellness-error, #b42318);
 }
-.wl-diet-fields ion-input::part(supporting-text) {
-  font-size: 0.75rem;
+/* ion-input usa estilos scoped: ::part no llega a la ayuda; se apunta directo. */
+.wl-diet-fields ion-input::part(supporting-text),
+.wl-diet-fields ion-input :is(.helper-text, .error-text) {
+  font-size: 0.875rem;
 }
 @media (max-width: 370px) {
   .wl-diet-fields {
