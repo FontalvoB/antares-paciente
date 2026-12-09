@@ -111,6 +111,8 @@ describe("preferencias de Explora por cuenta", () => {
     const available = withSupplements(CAPABILITIES, { dosesToday: 0 });
     expect(takeReleasedInterests("cuenta-a", available)).toEqual(["supplements"]);
     expect(takeReleasedInterests("cuenta-a", available)).toEqual([]);
+    expect(JSON.parse(window.localStorage.getItem("wellness.explore.v1.cuenta-a")!).releases).toEqual(["supplements"]);
+    expect(JSON.parse(window.localStorage.getItem("wellness.explore.v1.cuenta-b")!).releases).toBeUndefined();
     expect(takeReleasedInterests("cuenta-b", available)).toEqual(["supplements"]);
   });
 

@@ -16,6 +16,7 @@ const CHANGE = "wellness-explore-changed";
 interface ExplorePrefs {
   notify: CapabilityId[];
   usage: Partial<Record<CapabilityId, number>>;
+  releases?: CapabilityId[];
 }
 
 const EMPTY: ExplorePrefs = { notify: [], usage: {} };
@@ -39,6 +40,9 @@ function read(actor: string): ExplorePrefs {
     if (parsed) value = {
       notify: Array.isArray(parsed.notify) ? parsed.notify.filter((id) => CAPABILITIES.some((item) => item.id === id)) : [],
       usage: parsed.usage && typeof parsed.usage === "object" ? parsed.usage : {},
+      ...(Array.isArray(parsed.releases) ? {
+        releases: parsed.releases.filter((id) => CAPABILITIES.some((item) => item.id === id)),
+      } : {}),
     };
   } catch {
     value = EMPTY;
@@ -85,7 +89,11 @@ export function takeReleasedInterests(actor: string, capabilities: readonly Capa
   const current = read(actor);
   const released = current.notify.filter((id) =>
     capabilities.find((item) => item.id === id)?.status === "available");
-  if (released.length) write(actor, { ...current, notify: current.notify.filter((id) => !released.includes(id)) });
+  if (released.length) write(actor, {
+    ...current,
+    notify: current.notify.filter((id) => !released.includes(id)),
+    releases: [...new Set([...(current.releases ?? []), ...released])],
+  });
   return released;
 }
 
@@ -96,5 +104,10 @@ export function useExplorePrefs(actor: string) {
     [actor],
   );
   const recordUse = useCallback((id: CapabilityId) => recordCapabilityUse(actor, id), [actor]);
-  return { notify: prefs.notify, usage: prefs.usage, toggleNotify, recordUse };
+  const dismissRelease = useCallback((id: CapabilityId) => {
+    const current = read(actor);
+    if (!current.releases?.includes(id)) return;
+    write(actor, { ...current, releases: current.releases.filter((item) => item !== id) });
+  }, [actor]);
+  return { notify: prefs.notify, usage: prefs.usage, releases: prefs.releases ?? [], toggleNotify, recordUse, dismissRelease };
 }

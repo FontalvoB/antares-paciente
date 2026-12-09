@@ -125,7 +125,7 @@ function UpcomingCard({ capability, notified, onToggleNotify, onPeek, motionProp
   );
 }
 
-/** Destacado editorial con foto. Si la foto no carga, queda el degradado. */
+/** Destacado editorial con foto. Si falla, el resto de Explorar sigue visible. */
 function FeatureCard({ capability, notified, onOpen, onToggleNotify }: {
   capability: Capability;
   notified: boolean;
@@ -134,12 +134,11 @@ function FeatureCard({ capability, notified, onOpen, onToggleNotify }: {
 }) {
   const { t } = useI18n();
   const [broken, setBroken] = useState(false);
+  if (broken || !capability.feature) return null;
   const upcoming = capability.status === "upcoming";
   return (
     <section className="xp-feature" aria-labelledby="xp-feature-title">
-      {capability.feature && !broken && (
-        <img className="xp-feature-photo" src={capability.feature.photo} alt="" decoding="async" draggable={false} onError={() => setBroken(true)} />
-      )}
+      <img className="xp-feature-photo" src={capability.feature.photo} alt="" decoding="async" draggable={false} onError={() => setBroken(true)} />
       <div className="xp-feature-copy">
         <span className="xp-feature-badge">{upcoming ? t("Próximamente") : t("Nuevo")}</span>
         <h2 id="xp-feature-title">{t(capability.description)}</h2>
@@ -169,6 +168,7 @@ export function ExploreSheet({
   usage,
   isOpen,
   onDismiss,
+  onDidDismiss,
   onInbox,
   onNotifications,
   notify,
@@ -181,6 +181,7 @@ export function ExploreSheet({
   usage: Readonly<Record<string, number>>;
   isOpen: boolean;
   onDismiss: () => void;
+  onDidDismiss?: () => void;
   /** Bandeja y avisos: antes en la cabecera de Inicio (AWA-210 deja solo SOS). */
   onInbox: () => void;
   onNotifications: () => void;
@@ -202,6 +203,11 @@ export function ExploreSheet({
   );
   const feature = query ? null : pickFeature(items);
   const empty = grid.length === 0 && upcoming.length === 0;
+  const sosTile = grid.find((item) => item.id === "sos");
+  const primary = query.trim() || grid.length <= 8
+    ? grid
+    : [...grid.filter((item) => item.id !== "sos").slice(0, sosTile ? 7 : 8), ...(sosTile ? [sosTile] : [])];
+  const remaining = grid.filter((item) => !primary.includes(item));
 
   // Con reduced motion la hoja entera ya se funde en 150 ms: sin cascada.
   const enter = (index: number): MotionProps => reducedMotion
@@ -227,6 +233,13 @@ export function ExploreSheet({
       {children}
     </section>
   );
+  const tiles = (capabilities: readonly Capability[], offset = 0) => (
+    <ul className="xp-grid">
+      {capabilities.map((capability, index) => (
+        <CapabilityTile key={capability.id} capability={capability} onOpen={open} onPeek={openPeek} motionProps={enter(offset + index)} />
+      ))}
+    </ul>
+  );
 
   return (
     <IonModal
@@ -236,6 +249,7 @@ export function ExploreSheet({
         setQuery("");
         setPeek(null);
         onDismiss();
+        onDidDismiss?.();
       }}
       aria-labelledby="xp-title"
       enterAnimation={reducedMotion ? fadeIn : undefined}
@@ -274,6 +288,7 @@ export function ExploreSheet({
 
           {feature && (
             <FeatureCard
+              key={feature.id}
               capability={feature}
               notified={notify.includes(feature.id)}
               onOpen={open}
@@ -291,13 +306,7 @@ export function ExploreSheet({
             </div>
           ) : (
             <>
-              {grid.length > 0 && section("xp-available", t("Disponible"), (
-                <ul className="xp-grid">
-                  {grid.map((capability, index) => (
-                    <CapabilityTile key={capability.id} capability={capability} onOpen={open} onPeek={openPeek} motionProps={enter(index)} />
-                  ))}
-                </ul>
-              ))}
+              {primary.length > 0 && section("xp-available", t("Disponible"), tiles(primary))}
               {upcoming.length > 0 && section("xp-upcoming", t("Próximamente"), (
                 <ul className="xp-soon-rail">
                   {upcoming.map((capability, index) => (
@@ -307,11 +316,12 @@ export function ExploreSheet({
                       notified={notify.includes(capability.id)}
                       onToggleNotify={onToggleNotify}
                       onPeek={openPeek}
-                      motionProps={enter(grid.length + index)}
+                      motionProps={enter(primary.length + index)}
                     />
                   ))}
                 </ul>
               ))}
+              {remaining.length > 0 && section("xp-more", t("Más opciones"), tiles(remaining, primary.length + upcoming.length))}
             </>
           )}
 

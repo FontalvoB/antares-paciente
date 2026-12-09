@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   IonButton,
   IonContent,
@@ -115,6 +115,7 @@ export function WellnessHome({
   const entrance = useHomeEntrance();
   const [inboxOpen, setInboxOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const openVitaAfterExplore = useRef(false);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -196,7 +197,7 @@ export function WellnessHome({
   useEffect(() => {
     for (const id of takeReleasedInterests(actor, capabilities)) {
       const capability = capabilities.find((item) => item.id === id);
-      if (capability) showToast(t("{module} ya está disponible.", { module: t(capability.title) }));
+      if (capability) showToast(t("Vita") + " · " + t("{module} ya está disponible.", { module: t(capability.title) }));
     }
   }, [actor, capabilities, showToast, t]);
 
@@ -446,13 +447,18 @@ export function WellnessHome({
         usage={explore.usage}
         isOpen={exploreOpen}
         onDismiss={() => setExploreOpen(false)}
+        onDidDismiss={() => {
+          if (!openVitaAfterExplore.current) return;
+          openVitaAfterExplore.current = false;
+          askVita();
+        }}
         onInbox={() => { setExploreOpen(false); setInboxOpen(true); }}
         onNotifications={() => { setExploreOpen(false); navigate("wellness-notifications"); }}
         notify={explore.notify}
         onOpen={openCapability}
         onToggleNotify={explore.toggleNotify}
         onPanic={() => { setExploreOpen(false); openPanic(); }}
-        onAskVita={() => { setExploreOpen(false); askVita(); }}
+        onAskVita={() => { openVitaAfterExplore.current = true; setExploreOpen(false); }}
       />
 
       <HomeDock vitaExpanded={vita.expanded} onVita={askVita} />
@@ -460,6 +466,17 @@ export function WellnessHome({
         module="home"
         docked={false}
         composer={false}
+        explore={{
+          open: () => setExploreOpen(true),
+          notices: explore.releases.flatMap((id) => {
+            const capability = capabilities.find((item) => item.id === id && item.status === "available");
+            return capability ? [{
+              id,
+              text: t("{module} ya está disponible.", { module: t(capability.title) }),
+              dismiss: () => explore.dismissRelease(id),
+            }] : [];
+          }),
+        }}
         summary={{
           ...(today.day !== null ? { day: today.day, totalDays: data.totalDays } : {}),
           adherencePct: today.adherencePct,

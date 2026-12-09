@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render as renderView, renderHook, screen, wait
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PatientFooter } from "../../../components/patient-footer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaEntry } from "../vita";
@@ -114,8 +114,15 @@ vi.mock("@ionic/react", async (original) => ({
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} className={className}>{children}</button>,
   IonIcon: () => null,
   IonSpinner: () => null,
-  IonModal: ({ isOpen, children, onDidDismiss }: { isOpen: boolean; children: ReactNode; onDidDismiss?: () => void }) =>
-    isOpen ? <div role="dialog" onKeyUp={() => onDidDismiss?.()}>{children}</div> : null,
+  IonModal: function Modal({ isOpen, children, onDidDismiss }: { isOpen: boolean; children: ReactNode; onDidDismiss?: () => void }) {
+    const wasOpen = useRef(false);
+    useEffect(() => {
+      const dismissed = wasOpen.current && !isOpen;
+      wasOpen.current = isOpen;
+      if (dismissed) onDidDismiss?.();
+    }, [isOpen, onDidDismiss]);
+    return isOpen ? <div role="dialog" onKeyUp={() => onDidDismiss?.()}>{children}</div> : null;
+  },
   IonActionSheet: ({ isOpen, header, buttons }: {
     isOpen: boolean; header: string; buttons: { text: string; handler?: () => void }[];
   }) => isOpen ? <div role="dialog" aria-label={header}>
@@ -264,6 +271,21 @@ describe("VitaEntry — entrada en Inicio", () => {
 });
 
 describe("VitaEntry — panel", () => {
+  it("muestra y permite descartar un aviso, y abre Explorar tras cerrar Vita", () => {
+    const open = vi.fn();
+    const dismiss = vi.fn();
+    render(<VitaEntry module="exercise" explore={{ open, notices: [
+      { id: "podcast", text: "Podcast ya está disponible.", dismiss },
+    ] }} />);
+    openPanelFrom("exercise");
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Podcast ya está disponible.")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Entendido" }));
+    expect(dismiss).toHaveBeenCalledOnce();
+    fireEvent.click(dialog.getByRole("button", { name: "Explorar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(open).toHaveBeenCalledOnce();
+  });
   it("muestra ambos turnos de voz y excluye otros hilos", () => {
     testVoiceHistory.push(
       { id: "u", role: "user", text: "Pregunta hablada", threadId: "proactive-thread", channel: "voice" },

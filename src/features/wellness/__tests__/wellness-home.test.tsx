@@ -382,6 +382,17 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("com");
   });
 
+  it("oculta solo el destacado si falla su imagen", () => {
+    render(<WellnessHome />);
+    const hub = openExplore();
+    const name = "Episodios de bienestar con resumen de Vita.";
+    const image = hub.getByRole("heading", { name }).closest("section")?.querySelector("img");
+    expect(image).toBeTruthy();
+    fireEvent.error(image!);
+    expect(hub.queryByRole("heading", { name })).toBeNull();
+    expect(hub.getByText("Disponible")).toBeTruthy();
+  });
+
   it("Ver todo abre Medicamentos, Comunidad y Notificaciones; la barra abre el perfil", () => {
     seedPlan(0);
     render(<WellnessHome />);

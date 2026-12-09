@@ -70,6 +70,10 @@ import { onVitaPanelRequest, setVitaPanelExpanded } from "./panel-store";
 import "./vita.css";
 
 export interface VitaEntryProps {
+  explore?: {
+    open: () => void;
+    notices: { id: string; text: string; dismiss: () => void }[];
+  };
   /** Pantalla de origen: separa el historial y viaja como contexto. */
   module: VitaModuleId;
   /** Resumen corto del estado visible (sin datos personales). */
@@ -144,7 +148,8 @@ export function VitaEntry(props: VitaEntryProps) {
   return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false} footer />, footer);
 }
 
-function VitaPanel({ module, summary, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
+function VitaPanel({ module, summary, explore, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
+  const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
   const app = useApp();
   const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
@@ -458,6 +463,8 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
             // Ionic devuelve el foco a este botón al cerrar el selector.
             if (attachmentButton.current) ionButtonFocusTarget(attachmentButton.current).focus();
             setSheetOpen(true);
+          } else if (!action && explore?.notices.length) {
+            document.getElementById(titleId)?.focus();
           } else if (!action) {
             void input.current?.setFocus();
           }
@@ -466,7 +473,12 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
           setOpen(false);
           setSheetOpen(false);
           homePanelAction.current = null;
-          focusTrigger();
+          if (openExploreAfterDismiss.current) {
+            openExploreAfterDismiss.current = false;
+            explore?.open();
+          } else {
+            focusTrigger();
+          }
         }}
       >
         <section
@@ -485,7 +497,7 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
               <PerlaOrb size="sm" expressive state={conversation.pending ? "thinking" : "idle"} />
             </span>
             <div className="vita-panel-identity">
-              <h2 id={titleId}>Vita</h2>
+              <h2 id={titleId} tabIndex={-1}>Vita</h2>
               <p role="status">
                 {conversation.pending
                   ? t("Preparando tu respuesta…")
@@ -519,6 +531,24 @@ function VitaPanel({ module, summary, docked = true, homeComposer = false, foote
 
           <VitaWakeSetting />
           <div ref={history} className="vita-panel-history">
+            {explore && (
+              <div className="vita-panel-explore">
+                <IonButton fill="outline" onClick={() => {
+                  openExploreAfterDismiss.current = true;
+                  setOpen(false);
+                }}>{t("Explorar")}</IonButton>
+                {explore.notices.length > 0 && (
+                  <div role="status">
+                    {explore.notices.map((notice) => (
+                      <div key={notice.id}>
+                        <p>{notice.text}</p>
+                        <IonButton fill="clear" onClick={notice.dismiss}>{t("Entendido")}</IonButton>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             <p ref={note} className="vita-panel-note" role="note">
               <IonIcon icon={informationCircle} aria-hidden="true" />
               <span>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
