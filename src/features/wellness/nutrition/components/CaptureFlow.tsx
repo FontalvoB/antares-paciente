@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { IonButton, IonIcon, IonModal } from "@ionic/react";
-import { addOutline, closeOutline, removeOutline } from "ionicons/icons";
+import {
+  addOutline,
+  closeOutline,
+  removeOutline,
+  trashOutline,
+} from "ionicons/icons";
 import { CameraCapture } from "../../../../components/CameraCapture";
 import { analyzeFoodImage } from "../../../../utils/foodAiApi";
 import type { FoodAnalysisResult } from "../../../../utils/foodAiApi";
@@ -204,6 +209,11 @@ export function CaptureFlow(props: CaptureFlowProps) {
     <IonModal
       className={`wl-diet-modal${dark ? " is-dark" : ""}`}
       isOpen={open}
+      // AWA-199: hoja a la medida (revisión/manual); la cámara ocupa toda la
+      // pantalla vía `.is-dark` (`--height: 100%`).
+      breakpoints={[0, 1]}
+      initialBreakpoint={1}
+      handle={!dark}
       aria-labelledby="wl-diet-capture-title"
       onDidPresent={() => title.current?.focus()}
       onWillDismiss={cancelAnalysis}
@@ -211,6 +221,9 @@ export function CaptureFlow(props: CaptureFlowProps) {
     >
       <div className="wl-diet-dialog">
         <header className="wl-diet-dialog-head">
+          <h2 id="wl-diet-capture-title" tabIndex={-1} ref={title}>
+            {heading} · {mealLabel}
+          </h2>
           <IonButton
             fill="clear"
             className="wl-diet-close"
@@ -219,9 +232,6 @@ export function CaptureFlow(props: CaptureFlowProps) {
           >
             <IonIcon icon={closeOutline} slot="icon-only" aria-hidden="true" />
           </IonButton>
-          <h2 id="wl-diet-capture-title" tabIndex={-1} ref={title}>
-            {heading} · {mealLabel}
-          </h2>
         </header>
 
         {phase === "capture" &&
@@ -384,10 +394,12 @@ export function CaptureFlow(props: CaptureFlowProps) {
             {draft && (
               <IonButton
                 fill="clear"
+                className="wl-diet-discard"
                 onClick={() => {
                   if (onDraftChange(undefined)) onClose();
                 }}
               >
+                <IonIcon icon={trashOutline} slot="start" aria-hidden="true" />
                 {t("Descartar borrador")}
               </IonButton>
             )}

@@ -356,8 +356,9 @@ function WellnessDietDay({
         </header>
 
         <div className="wl-diet-body">
-          <WellnessGuidance kind="diet" className="wl-diet-notice" />
+          {/* AWA-199: pestañas primero; el aviso legal, compacto, debajo. */}
           <NutritionTabs value={tab} onChange={setTab} />
+          <WellnessGuidance kind="diet" className="wl-diet-notice" />
 
           <motion.div
             key={tab}

@@ -112,7 +112,7 @@ export function NutritionPlanTab({
     if (!plan) return [];
     const rows: PlanGoalRow[] = [];
     const grams = (v: number | null | undefined) =>
-      v != null ? `${formatMetricValue(v, 0, locale)}g` : null;
+      v != null ? `${formatMetricValue(v, 0, locale)}\u00a0g` : null;
     const push = (emoji: string, label: string, value: string | null) => {
       if (value != null) rows.push({ emoji, label, value });
     };
@@ -249,11 +249,13 @@ export function NutritionPlanTab({
   if (isLoading && !plan) {
     return (
       <div
-        className="card"
+        className="card nutrition-plan-loading"
         style={{ margin: 14 }}
         aria-busy="true"
         role="status"
       >
+        {/* AWA-199: el esqueleto dice qué carga (antes era una tarjeta muda). */}
+        <p>{t('Cargando las indicaciones de tu plan.')}</p>
         <IonSkeletonText animated={!reducedMotion} style={{ width: "60%" }} />
         <IonSkeletonText animated={!reducedMotion} style={{ width: "100%" }} />
         <IonSkeletonText animated={!reducedMotion} style={{ width: "100%" }} />
