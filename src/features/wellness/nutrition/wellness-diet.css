@@ -37,8 +37,23 @@
 .wl-diet-scroll.wp-scroll.wl-pv {
   /* AWA-199: borde de desplazamiento suave bajo la barra común (iOS); el
      contenido ya no asoma cortado en seco bajo la cabecera. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
+  /* Y lo mismo abajo, contra el compositor de Vita (que va en flujo, fuera del
+     scroll): la tarjeta que queda a medias se lee como «sigue debajo», no como
+     tapada. El relleno inferior del cuerpo deja el final libre de este fundido. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 14px,
+    #000 calc(100% - 24px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 14px,
+    #000 calc(100% - 24px),
+    transparent
+  );
   background:
     radial-gradient(60% 40% at 100% 0%, #9b83f324, transparent 70%),
     radial-gradient(55% 35% at 0% 100%, #67e8f91a, transparent 70%),
@@ -271,6 +286,15 @@
 .wl-diet-macros {
   display: grid;
   gap: 8px;
+}
+/* AWA-199: meta diaria, energía del menú y fibra forman un solo bloque de
+   datos dentro de la tarjeta, sin el margen de párrafo global entre líneas. */
+.wl-diet-summary .wl-diet-macros > .wl-diet-meta {
+  margin: 0;
+  line-height: 1.35;
+}
+.wl-diet-summary .wl-diet-macros > .wl-diet-meta + .wl-diet-meta {
+  margin-top: -4px;
 }
 .wl-diet-macro-row {
   display: flex;

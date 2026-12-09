@@ -405,26 +405,31 @@ function WellnessDietDay({
                       : t("Día del plan no disponible")
                   }
                   fmt={fmt}
-                />
-                {fiberGoal !== undefined && (
-                  <p className="wl-diet-meta">
-                    {t("Meta de fibra: {fiber}", { fiber: grams(fiberGoal) })}
-                    {measuredFiber.length > 0 && (
-                      <>
-                        {" "}
-                        ·{" "}
-                        {t("Fibra registrada: {fiber}", {
-                          fiber: grams(
-                            measuredFiber.reduce(
-                              (total, value) => total + value,
-                              0,
-                            ),
-                          ),
+                  // AWA-199: la meta de fibra vive dentro de la tarjeta de resumen.
+                  extra={
+                    fiberGoal !== undefined && (
+                      <p className="wl-diet-meta">
+                        {t("Meta de fibra: {fiber}", {
+                          fiber: grams(fiberGoal),
                         })}
-                      </>
-                    )}
-                  </p>
-                )}
+                        {measuredFiber.length > 0 && (
+                          <>
+                            {" "}
+                            ·{" "}
+                            {t("Fibra registrada: {fiber}", {
+                              fiber: grams(
+                                measuredFiber.reduce(
+                                  (total, value) => total + value,
+                                  0,
+                                ),
+                              ),
+                            })}
+                          </>
+                        )}
+                      </p>
+                    )
+                  }
+                />
                 <QuickActions
                   online={online}
                   photoDisabled={!nextPending}
