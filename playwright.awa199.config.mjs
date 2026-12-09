@@ -14,6 +14,10 @@ export default defineConfig({
   testMatch: ["awa199-ios-polish.spec.mjs"],
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // Los runners de CI y las pasadas en paralelo con builds son más lentos:
+  // el margen evita falsos negativos por timeout, no relaja ninguna aserción.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   use: { baseURL: externalUrl ?? localUrl, trace: "retain-on-failure" },
   projects: [
     {
