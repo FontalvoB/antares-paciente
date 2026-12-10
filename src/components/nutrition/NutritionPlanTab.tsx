@@ -70,6 +70,21 @@ interface AssignedMealCard {
  * metas reales y comidas configuradas. Sin plan muestra el vacío honesto;
  * con targets del snapshot (sin plan) conserva las filas previas.
  */
+/** Último día centrado por selector: solo se recentra cuando cambia el día. */
+const centeredDay = new WeakMap<HTMLElement, string>();
+
+/** Centra en el selector el día elegido (hoy al abrir), sin mover la página. */
+function centerSelectedDay(nav: HTMLElement | null) {
+  const selected = nav?.querySelector<HTMLElement>(".is-selected");
+  if (!nav || !selected) return;
+  const day = selected.getAttribute("aria-label") ?? "";
+  if (centeredDay.get(nav) === day) return;
+  centeredDay.set(nav, day);
+  const box = nav.getBoundingClientRect();
+  const chip = selected.getBoundingClientRect();
+  nav.scrollLeft += chip.left - box.left - (box.width - chip.width) / 2;
+}
+
 export function NutritionPlanTab({
   plan,
   isLoading,
@@ -287,7 +302,7 @@ export function NutritionPlanTab({
         {error && <div className="nutrition-plan-refresh-error" role="alert"><p>{t('No pudimos actualizar tu plan. Estas son las últimas indicaciones disponibles.')}</p><IonButton fill="clear" onClick={onRetry}>{t('Reintentar')}</IonButton></div>}
         <section className="nutrition-plan-menu" aria-labelledby="nutrition-menu-heading">
           <div className="nutrition-plan-menu-head"><h2 id="nutrition-menu-heading">{menuTitle}</h2><p>{t('Tus comidas, porciones y horarios en un solo lugar.')}</p></div>
-          {days.length > 1 && <nav className="premium-days" aria-label={t('Ver el menú de otro día')}>{days.map(day => {
+          {days.length > 1 && <nav ref={centerSelectedDay} className="premium-days" aria-label={t('Ver el menú de otro día')}>{days.map(day => {
             const cycleDay = Math.floor((Math.max(1, defaultDay) - 1) / days.length) * days.length + day.dayNumber!;
             if (duration != null && cycleDay > duration) return null;
             const date = startDate ? new Date(`${startDate.slice(0,10)}T12:00:00Z`) : null;

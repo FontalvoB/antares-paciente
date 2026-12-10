@@ -217,7 +217,9 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
   // al mostrarse para no insistir aunque no se descarte.
   // En Inicio, Plan y pantallas de ajustes (Perfil, Privacidad, Notificaciones)
   // el globo sería ruido sobre listas interactivas: allí no se muestra.
-  const allowNudge = (docked || footer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
+  // Con la barra flotante (sin compositor) el orbe ya es la entrada: el aviso
+  // no se apila bajo la barra ni la empuja (Pase 2).
+  const allowNudge = (docked || footer && homeComposer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
   useEffect(() => {
     if (!allowNudge || !shouldShowVitaNudge(namespace)) return;
     const timer = window.setTimeout(() => {
