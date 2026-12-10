@@ -98,9 +98,9 @@ describe("preferencias de Explora por cuenta", () => {
   });
 
   it("avisa una sola vez cuando un módulo marcado ya está disponible", () => {
-    setNotifyInterest("cuenta-a", "community", true);
+    setNotifyInterest("cuenta-a", "exercise", true);
     setNotifyInterest("cuenta-a", "podcast", true);
-    expect(takeReleasedInterests("cuenta-a")).toEqual(["community"]);
+    expect(takeReleasedInterests("cuenta-a")).toEqual(["exercise"]);
     expect(takeReleasedInterests("cuenta-a")).toEqual([]);
   });
 

@@ -140,11 +140,6 @@ export const CAPABILITIES: readonly Capability[] = [
     status: "available", target: { screen: "wellness-vitals" },
   },
   {
-    id: "community", title: "Comunidad", label: "Comunidad", description: "Publicaciones, amigos y apoyo.",
-    art: { src: communityArt, kind: "object", tint: tint.lilac },
-    status: "available", target: { screen: "com" }, photo: communityPhoto, rail: true, since: "2026-10-01",
-  },
-  {
     id: "assessments", title: "Cuestionarios", label: "Tests", description: "Personalizan mejor tu plan.",
     // Figma no tiene objeto para Cuestionarios: icono propio, no un asset del diseño.
     art: { kind: "icon", icon: clipboardOutline, tint: tint.iris },
@@ -176,6 +171,13 @@ export const CAPABILITIES: readonly Capability[] = [
     id: "academy", title: "Academia", label: "Academia", description: "Cursos cortos para tu plan de bienestar.",
     art: { src: academyArt, kind: "photo", tint: tint.cream },
     status: "upcoming", rail: true,
+  },
+  // Comunidad: Próximamente en Explorar e Inicio por decisión del owner (Pase 2,
+  // Figma P2 · 11/15); la pantalla `com` sigue existiendo para los accesos previos.
+  {
+    id: "community", title: "Comunidad", label: "Comunidad", description: "Clubs y retos con otros pacientes.",
+    art: { src: communityArt, kind: "object", tint: tint.lilac },
+    status: "upcoming", photo: communityPhoto, rail: true,
   },
   // "Dormir mejor" (Para hoy) aún no tiene módulo propio.
   {
