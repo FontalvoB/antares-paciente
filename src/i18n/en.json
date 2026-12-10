@@ -5996,5 +5996,13 @@
   "Racha de {days} días": "{days}-day streak",
   "Se abre con los 4 pasos": "Opens after the 4 steps",
   "Escribiendo": "Typing",
-  "Ver más": "Show more"
+  "Ver más": "Show more",
+  "Para ahora": "For now",
+  "Sesión de ejercicio": "Exercise session",
+  "Registro emocional": "Mood check-in",
+  "Abrir el cofre": "Open the chest",
+  "Faltan {ml} ml": "{ml} ml to go",
+  "Registrar agua": "Log water",
+  "Ir al paso": "Go to step",
+  "Llevas {done} de {total} pasos. Te propongo lo siguiente.": "You've done {done} of {total} steps. Here's what I suggest."
 }

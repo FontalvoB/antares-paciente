@@ -795,3 +795,63 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 @media (prefers-reduced-motion: reduce) {
   .vita-panel-note-toggle ion-icon { transition: none; }
 }
+
+/* P2 · 07 · Vita vivo (AWA-201): estado vacío proactivo en Inicio. */
+.vita-panel-empty.is-live > p { margin-top: 18px; }
+.vita-live { display: grid; justify-items: center; text-align: center; gap: 6px; }
+.vita-live-orb { display: block; margin: 4px 0 6px; }
+.vita-live-hello {
+  margin: 0;
+  color: var(--aw-ink, #1b1d3a);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.vita-live-progress { margin: 0; color: var(--mu); font-size: 15px; }
+.vita-live-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris) 35%, transparent);
+  border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--aw-iris-soft) 92%, white), color-mix(in srgb, #d9f3f6 70%, white));
+  text-align: start;
+}
+.vita-live-card > ion-icon { color: var(--aw-iris); font-size: 20px; margin-top: 2px; }
+.vita-live-card > p { margin: 0; color: var(--aw-ink, #1b1d3a); font-size: 15px; line-height: 1.4; }
+.vita-live-card-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.vita-live-card-actions ion-button { margin: 0; min-height: 44px; }
+.vita-live-label {
+  justify-self: start;
+  margin: 14px 0 2px;
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 700;
+}
+.vita-live-chips { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.vita-live-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--aw-line, rgba(60, 60, 110, 0.14));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--aw-ink, #1b1d3a);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px -8px rgba(40, 40, 110, 0.35);
+}
+.vita-live-chip:focus-visible { outline: 3px solid var(--aw-iris-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-live-chip { animation: vita-live-in 240ms ease-out both; animation-delay: calc(var(--vita-i, 0) * 60ms); }
+}
+@keyframes vita-live-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.vita-live-card-actions ion-button.vita-live-primary {
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --color: #fff;
+  --border-radius: 999px;
+}

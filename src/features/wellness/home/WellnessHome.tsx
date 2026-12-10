@@ -36,6 +36,7 @@ import { useGeneration } from "../generation/useGeneration";
 import { wellnessPrivacyActor } from "../privacy/privacy-consent-store";
 import { VitaEntry, useVitaPanel } from "../vita";
 import { pickVitaSuggestion } from "../vita/vita-suggestions";
+import { buildVitaLive } from "../vita/vita-live";
 import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
 import { useHomeEntrance } from "./home-motion";
@@ -175,6 +176,8 @@ export function WellnessHome({
   const { dismissed, dismiss } = useDismissedVitaSuggestions(actor, today.date);
   const suggestion = today.status === "loading" ? null : pickVitaSuggestion(today, now, dismissed, (value) => number.format(value));
   const askVita = () => { if (!vita.open()) openVoice(); };
+  const live = buildVitaLive({ today, suggestion, now, name: user.nombre?.trim().split(/\s+/)[0],
+    t, format: (value) => number.format(value), navigate });
 
   // ---- Explorar ----
   const explore = useExplorePrefs(actor);
@@ -466,6 +469,7 @@ export function WellnessHome({
         module="home"
         docked={false}
         composer={false}
+        live={live}
         explore={{
           open: () => setExploreOpen(true),
           notices: explore.releases.flatMap((id) => {
