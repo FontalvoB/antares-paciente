@@ -68,7 +68,7 @@ export function ManualEntry({
               <li key={id}>
                 <button
                   type="button"
-                  className="wl-diet-result wl-press"
+                  className="wl-diet-search-result wl-press"
                   onClick={() => {
                     commit([...items, defaultItem(id)]);
                     setQuery("");

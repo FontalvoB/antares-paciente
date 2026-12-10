@@ -428,15 +428,18 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.openTests).toHaveBeenCalledOnce();
   });
 
-  it("abre Nutrición y SOS desde Inicio y Comunidad desde Explora", () => {
+  it("abre Nutrición y SOS desde Inicio; Comunidad es Próximamente en Explora", () => {
     seedPlan(0);
     render(<WellnessHome />);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByText("Nutrición"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-diet");
     fireEvent.click(screen.getByLabelText("Abrir SOS de emergencia"));
     expect(state.openPanic).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByLabelText(/^Comunidad\./));
-    expect(state.navigate).toHaveBeenLastCalledWith("com");
+    // Pase 2: Comunidad queda Próximamente (Avisar), no navega.
+    const rail = within(screen.getByRole("list", { name: "Módulos para explorar" }));
+    const community = rail.getByRole("heading", { name: "Comunidad" }).closest("article")!;
+    expect(within(community as HTMLElement).getByText("Próximamente")).toBeTruthy();
+    expect(state.navigate).not.toHaveBeenCalledWith("com");
   });
 
   it("oculta solo el destacado si falla su imagen", () => {
@@ -450,13 +453,12 @@ describe("Módulos del nuevo Inicio", () => {
     expect(hub.getByText("Disponible")).toBeTruthy();
   });
 
-  it("Ver todo abre Medicamentos, Comunidad y Notificaciones; la barra abre el perfil", () => {
+  it("Ver todo abre Medicamentos y Notificaciones, con Comunidad en Próximamente; la barra abre el perfil", () => {
     seedPlan(0);
     render(<WellnessHome />);
     fireEvent.click(openExplore().getByText("Medicación"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
-    fireEvent.click(openExplore().getByText("Comunidad"));
-    expect(state.navigate).toHaveBeenLastCalledWith("com");
+    expect(openExplore().getByLabelText("Comunidad, Próximamente")).toBeTruthy();
     fireEvent.click(openExplore().getByText("Notificaciones"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-notifications");
     fireEvent.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByText("Perfil"));

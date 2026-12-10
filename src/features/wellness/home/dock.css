@@ -1,0 +1,104 @@
+/* Barra flotante del Pase 2: sustituye al compositor en Inicio, Nutrición y
+   Ejercicio (fuera de la sesión guiada, que conserva el compositor). */
+.patient-layout[data-patient-screen="home"],
+.patient-layout[data-patient-screen="wellness-diet"],
+.patient-layout[data-patient-screen="wellness-exercise"]:has(.hm2-dock) {
+  --hm2-dock-space: 96px;
+}
+/* Scale only Home against the 375 pt Figma reference. */
+.patient-layout[data-patient-screen="home"] {
+  container-type: inline-size;
+  --hm2-unit: clamp(1px, 0.266667cqw, 1.15px);
+  --hm2-dock-space: calc(96 * var(--hm2-unit));
+}
+.patient-layout[data-patient-screen="home"] > .patient-footer,
+.patient-layout[data-patient-screen="wellness-diet"] > .patient-footer,
+.patient-layout[data-patient-screen="wellness-exercise"] > .patient-footer:has(.hm2-dock) {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  padding: 16px 16px 8px;
+  background: linear-gradient(180deg, rgba(242, 243, 250, 0) 0%, rgba(242, 243, 250, 0.86) 45%, rgba(240, 244, 250, 0.97) 100%);
+  pointer-events: none;
+}
+.patient-layout[data-patient-screen="home"] > .patient-footer > *,
+.patient-layout[data-patient-screen="wellness-diet"] > .patient-footer > *,
+.patient-layout[data-patient-screen="wellness-exercise"] > .patient-footer:has(.hm2-dock) > * { pointer-events: auto; }
+.hm2-dock {
+  position: relative;
+  display: grid;
+  /* Centros de Figma a 343 pt: 34 / 103 / 171.5 / 240 / 309. */
+  grid-template-columns: 68fr 70fr 67fr 70fr 68fr;
+  align-items: center;
+  max-width: 560px;
+  height: calc(64 * var(--hm2-unit, 1px));
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2px 6px rgba(28, 26, 58, 0.08), 0 24px 48px -8px rgba(70, 50, 168, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.hm2-dock ion-button { text-transform: none; letter-spacing: 0; --box-shadow: none; }
+.hm2-dock .hm2-dock-item {
+  height: 56px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 24px;
+  --color: var(--aw-muted);
+  --background-activated: var(--aw-iris);
+  --background-activated-opacity: 0.06;
+}
+.hm2-dock .hm2-dock-item.is-current { --color: var(--aw-iris); }
+.hm2-dock-item-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hm2-dock-item-inner img { width: 24px; height: 24px; max-width: none; display: block; }
+.hm2-dock-item-inner span { font-size: 12px; line-height: 14px; font-weight: 500; white-space: nowrap; }
+.hm2-dock .hm2-dock-vita {
+  position: relative;
+  display: block;
+  width: calc(62 * var(--hm2-unit, 1px));
+  height: calc(62 * var(--hm2-unit, 1px));
+  margin: calc(-46 * var(--hm2-unit, 1px)) auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.hm2-dock .hm2-dock-vita:active .hm2-dock-vita-art { transform: scale(0.96); }
+.hm2-dock-vita-art { position: relative; display: block; width: calc(62 * var(--hm2-unit, 1px)); height: calc(62 * var(--hm2-unit, 1px)); transition: transform 120ms ease-out; }
+/* Recortes con halo: anillo 62 pt en (14, 4) de 90 × 90; esfera 52 pt en (33.67, 33.67) de 119.67. */
+.hm2-dock-ring, .hm2-dock-pearl { max-width: none; max-height: none; }
+.hm2-dock-ring { position: absolute; left: calc(-14 * var(--hm2-unit, 1px)); top: calc(-4 * var(--hm2-unit, 1px)); width: calc(90 * var(--hm2-unit, 1px)); height: calc(90 * var(--hm2-unit, 1px)); pointer-events: none; }
+.hm2-dock-pearl { position: absolute; left: calc(-28.67 * var(--hm2-unit, 1px)); top: calc(-28.67 * var(--hm2-unit, 1px)); width: calc(119.67 * var(--hm2-unit, 1px)); height: calc(119.67 * var(--hm2-unit, 1px)); pointer-events: none; }
+.hm2-dock .hm2-dock-vita:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 2px; border-radius: 50%; }
+@media (prefers-reduced-transparency: reduce) {
+  .hm2-dock { background: var(--ia-glass-opaque); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Anillo de Tu día: extremos planos como el frame (solo en Inicio). */
+.hm2-today .ia-ring circle { stroke-linecap: butt; }
+
+/* Nutrición reserva el alto de la barra al final del scroll. */
+.patient-layout[data-patient-screen="wellness-diet"] .screen-scroll {
+  padding-bottom: calc(var(--hm2-dock-space) + 16px);
+}
+
+
+/* Protocolo diario (P2 · 08) también usa la barra flotante. */
+.patient-layout[data-patient-screen="protocol"] { --hm2-dock-space: 96px; }
+.patient-layout[data-patient-screen="protocol"] > .patient-footer {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  padding: 16px 16px 8px;
+  background: linear-gradient(180deg, rgba(242, 243, 250, 0) 0%, rgba(242, 243, 250, 0.86) 45%, rgba(240, 244, 250, 0.97) 100%);
+  pointer-events: none;
+}
+.patient-layout[data-patient-screen="protocol"] > .patient-footer > * { pointer-events: auto; }

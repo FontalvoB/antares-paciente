@@ -375,7 +375,7 @@ export function WellnessCloseDay() {
             </IonButton>
           </section>
         ) : (
-          <form ref={form} className="wc-form" aria-labelledby="wc-form-title" noValidate onSubmit={submit}>
+          <form id="wc-form" ref={form} className="wc-form" aria-labelledby="wc-form-title" noValidate onSubmit={submit}>
             <h2 id="wc-form-title" className="wc-sr">{t("Registro de hoy")}</h2>
             <SleepControl
               value={draft.sleepHours}
@@ -442,48 +442,53 @@ export function WellnessCloseDay() {
               error={fieldError("exercised")}
               onChange={(value) => update({ exercised: value === "yes" })}
             />
-            <div className="wc-footer">
-              {(saveError || (attempted && !validation.ok)) && (
-                <p
-                  ref={issue}
-                  id="wc-error"
-                  tabIndex={-1}
-                  role="alert"
-                  className="wc-error"
-                >
-                  {t(
-                    saveError ??
-                      "Revisa los valores marcados antes de cerrar el día.",
-                  )}
-                </p>
-              )}
-              <div className="wc-footer-row">
-                <StreakLine streak={summary.streak} />
-                <IonButton
-                  fill="clear"
-                  className="wc-measures"
-                  onClick={() => setSheetOpen(true)}
-                >
-                  <span>{t("Peso y cintura")}</span>
-                  <span className="wc-measures-value">
-                    {measureSummary || t("Opcional")}
-                  </span>
-                  <IonIcon icon={chevronForward} aria-hidden="true" />
-                </IonButton>
-              </div>
-              <IonButton
-                type="submit"
-                expand="block"
-                className="wc-submit"
-                disabled={saving}
-                onPointerDown={() => closeDayHaptics.press()}
-              >
-                {saving ? t("Guardando…") : t("Guardar y cerrar el día")}
-              </IonButton>
-            </div>
           </form>
         )}
       </Scroll>
+      {/* AWA-199: pie en flujo, fuera del scroller: nunca tapa el formulario
+          (antes sticky; WebKit lo desplazaba con el padding del scroller). */}
+      {canSubmit && !saved && (
+        <div className="wc-footer">
+          {(saveError || (attempted && !validation.ok)) && (
+            <p
+              ref={issue}
+              id="wc-error"
+              tabIndex={-1}
+              role="alert"
+              className="wc-error"
+            >
+              {t(
+                saveError ??
+                  "Revisa los valores marcados antes de cerrar el día.",
+              )}
+            </p>
+          )}
+          <div className="wc-footer-row">
+            <StreakLine streak={summary.streak} />
+            <IonButton
+              fill="clear"
+              className="wc-measures"
+              onClick={() => setSheetOpen(true)}
+            >
+              <span>{t("Peso y cintura")}</span>
+              <span className="wc-measures-value">
+                {measureSummary || t("Opcional")}
+              </span>
+              <IonIcon icon={chevronForward} aria-hidden="true" />
+            </IonButton>
+          </div>
+          <IonButton
+            type="submit"
+            form="wc-form"
+            expand="block"
+            className="wc-submit"
+            disabled={saving}
+            onPointerDown={() => closeDayHaptics.press()}
+          >
+            {saving ? t("Guardando…") : t("Guardar y cerrar el día")}
+          </IonButton>
+        </div>
+      )}
       <BodyMeasuresSheet
         open={sheetOpen && canSubmit && !saved}
         onClose={() => setSheetOpen(false)}

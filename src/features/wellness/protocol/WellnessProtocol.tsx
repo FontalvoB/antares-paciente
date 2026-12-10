@@ -1,15 +1,11 @@
 import { CompletionCheck } from "../components/CompletionCheck";
 import { useMemo, useState } from "react";
-import {
-  IonAlert,
-  IonBadge,
-  IonButton,
-  IonIcon,
-  IonProgressBar,
-} from "@ionic/react";
+import { IonAlert, IonButton, IonIcon } from "@ionic/react";
 import {
   barbellOutline,
   checkmarkCircle,
+  chevronForward,
+  flameOutline,
   giftOutline,
   happyOutline,
   lockClosedOutline,
@@ -23,7 +19,11 @@ import { Screen, Scroll } from "../../../components/Screen";
 import { useMotorDay } from "../calendar/useMotorDay";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
-import { checkinKey, checkinOwner, loadCheckins } from "../checkin/checkin-store";
+import {
+  checkinKey,
+  checkinOwner,
+  loadCheckins,
+} from "../checkin/checkin-store";
 import {
   completeProtocolStep,
   localISODate,
@@ -32,7 +32,9 @@ import {
 import "../wellness.css";
 import "./wellness-protocol.css";
 import "../wellness-plan-surface.css";
-import { VitaEntry } from "../vita";
+import { VitaEntry, useVitaPanel } from "../vita";
+import { HomeDock } from "../home/HomeDock";
+import { ProgressRing } from "../../../components/ia/ProgressRing";
 
 const STEP_META: Record<
   ProtocolStepId,
@@ -75,8 +77,11 @@ const MOODS = [
 ] as const;
 
 export function WellnessProtocol() {
-  const { user, navigate, showToast } = useApp();
-  const { t } = useI18n();
+  const { user, navigate, showToast, openVoice } = useApp();
+  const { t, lang } = useI18n();
+  const vita = useVitaPanel();
+  // Fila compacta desplegada (P2 · 08): el detalle de cada paso vive en la fila.
+  const [openRow, setOpenRow] = useState<ProtocolStepId | null>(null);
   const [justCompleted, setJustCompleted] = useState<ProtocolStepId>();
   const [chestOpen, setChestOpen] = useState(false);
   const [chestXp, setChestXp] = useState(0);
@@ -89,8 +94,11 @@ export function WellnessProtocol() {
   const motor = useMotorDay();
   const remote = motor.kind === "ready" ? motor.day : undefined;
   const day = remote?.today ?? (motor.kind === "legacy" ? data.day : null);
-  const closed = account ? snapshot?.today.closed || remote?.logStatus === "recorded"
-    : Boolean(loadCheckins(checkinOwner(user))[checkinKey(localISODate(new Date()))]);
+  const closed = account
+    ? snapshot?.today.closed || remote?.logStatus === "recorded"
+    : Boolean(
+        loadCheckins(checkinOwner(user))[checkinKey(localISODate(new Date()))],
+      );
   const chestDone =
     data.protocol.find((step) => step.id === "chest")?.done ?? false;
   const missing = useMemo(
@@ -108,10 +116,15 @@ export function WellnessProtocol() {
 
   const complete = async (id: ProtocolStepId) => {
     if (account) {
-      if (busy || closed || !snapshot || snapshot.today.steps[id] !== undefined) return;
+      if (busy || closed || !snapshot || snapshot.today.steps[id] !== undefined)
+        return;
       setBusy(true);
       try {
-        const updated = await submitProtocolStep(account, snapshot.today.localDate, id);
+        const updated = await submitProtocolStep(
+          account,
+          snapshot.today.localDate,
+          id,
+        );
         if (!updated.receipt?.created) return;
         setJustCompleted(id);
         const points = updated.receipt.amount;
@@ -150,175 +163,297 @@ export function WellnessProtocol() {
   };
 
   const close = async () => {
-    if (!account || motor.kind !== "unlinked") { navigate("wellness-checkin"); return; }
+    if (!account || motor.kind !== "unlinked") {
+      navigate("wellness-checkin");
+      return;
+    }
     if (busy || closed || !snapshot) return;
     setBusy(true);
-    try { await closeProtocolDay(account, snapshot.today.localDate); }
-    catch {
+    try {
+      await closeProtocolDay(account, snapshot.today.localDate);
+    } catch {
       refresh();
       showToast(t("No se pudo guardar el cierre. Inténtalo de nuevo."), "warn");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <Screen>
       <Scroll className="wp-scroll wp-protocol-scroll">
-        <header className="wp-hero">
-          <div className="wp-hero-top">
-            {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-            <div>
-              <p className="wp-eyebrow">{t("Protocolo diario")}</p>
-              <h1 className="wp-title">{t("Tu día de bienestar")}</h1>
-            </div>
-            <IonBadge className="wp-day" color="light">
-              {day === null ? t("Día del plan no disponible") : t("Día {day}", { day: String(day) })}
-            </IonBadge>
-          </div>
-          <div className="wp-progress-row">
-            <span>
+        <header className="wp-hero wp-hero-p2">
+          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
+          <h1 className="wp-p2-title">{t("Protocolo diario")}</h1>
+          <p className="wp-p2-date">{todayLabel(lang)}</p>
+        </header>
+
+        <section className="wp-summary" aria-labelledby="wp-summary-title">
+          <ProgressRing
+            value={data.protocolDone / data.protocol.length}
+            size={92}
+            stroke={10}
+            label={t("Progreso del protocolo")}
+            valueText={t("{done} de {total} pasos", {
+              done: String(data.protocolDone),
+              total: String(data.protocol.length),
+            })}
+            className="wp-summary-ring"
+          >
+            <strong>
+              {data.protocolDone}/{data.protocol.length}
+            </strong>
+            <span>{t("pasos")}</span>
+          </ProgressRing>
+          <div className="wp-summary-body">
+            <span className="wp-day-pill">
+              {day === null
+                ? t("Día del plan no disponible")
+                : t("Día {day}", { day: String(day) })}
+            </span>
+            <h2 id="wp-summary-title" className="wp-title">
+              {t("Tu día de bienestar")}
+            </h2>
+            <span className="wl-sr-only">
               {t("{done} de {total} pasos", {
                 done: String(data.protocolDone),
                 total: String(data.protocol.length),
               })}
             </span>
-            <span className="wp-points">
+            <p className="wp-points">
               <IonIcon icon={starOutline} aria-hidden="true" />
-              {ready ? t("{points} puntos", { points: String(data.points) }) : "—"}
-            </span>
+              {ready
+                ? t("{points} puntos", { points: String(data.points) })
+                : "—"}
+            </p>
+            {data.streakDays > 0 && (
+              <p className="wp-streak">
+                <IonIcon icon={flameOutline} aria-hidden="true" />
+                {t("Racha de {days} días", { days: String(data.streakDays) })}
+              </p>
+            )}
           </div>
-          <IonProgressBar
-            value={data.protocolDone / data.protocol.length}
-            className="wp-progress"
-            aria-label={t("Progreso del protocolo")}
-          />
-        </header>
+        </section>
 
-        {unavailable && <section className="wp-card">
-          <p role="status">{t("No pudimos cargar el protocolo. Inténtalo de nuevo.")}</p>
-          <IonButton fill="clear" onClick={refresh}>{t("Actualizar")}</IonButton>
-        </section>}
+        {unavailable && (
+          <section className="wp-card wp-status">
+            <p role="status">
+              {t("No pudimos cargar el protocolo. Inténtalo de nuevo.")}
+            </p>
+            <IonButton fill="clear" onClick={refresh}>
+              {t("Actualizar")}
+            </IonButton>
+          </section>
+        )}
 
-        <ol className="wp-steps">
-          {data.protocol.map((step, index) => {
-            const meta = STEP_META[step.id];
-            const isChest = step.id === "chest";
-            const locked = isChest && !chestUnlocked && !step.done;
-            const isNext = step.id === nextStepId;
-            return (
-              <li
-                className={`wp-card${step.done ? " is-done" : ""}${isNext ? " is-next" : ""}`}
-                key={step.id}
-                aria-current={isNext ? "step" : undefined}
-              >
-                <div className="wp-step-head">
-                  <span className="wp-step-ico" aria-hidden="true">
-                    {step.done ? <CompletionCheck animate={justCompleted === step.id} /> : <IonIcon icon={meta.icon} />}
-                  </span>
-                  <div className="wp-step-body">
-                    <h2>
-                      {index + 1}. {t(step.label)}
-                    </h2>
-                    <p>{t(meta.description)}</p>
-                  </div>
-                  {step.done && <span className="wp-done">{t("Hecho")}</span>}
-                  {isNext && !locked && (
-                    <span className="wp-done wp-next">{t("Siguiente")}</span>
+        <ol className="wp-steps wp-steps-p2">
+          {[...data.protocol]
+            .sort(
+              (a, b) =>
+                Number(b.id === nextStepId) - Number(a.id === nextStepId),
+            )
+            .map((step) => {
+              const meta = STEP_META[step.id];
+              const isChest = step.id === "chest";
+              const locked = isChest && !chestUnlocked && !step.done;
+              const isNext = step.id === nextStepId;
+              // El cofre es la meta del protocolo: su estado y su acción siempre
+              // visibles, nunca plegados detrás de una fila.
+              const expanded = isNext || isChest || openRow === step.id;
+              const detailsId = `wp-step-${step.id}`;
+              const status = step.done
+                ? t("Hecho")
+                : locked
+                  ? t("Se abre con los 4 pasos")
+                  : t(meta.description);
+              const icon = (
+                <span className="wp-step-ico" aria-hidden="true">
+                  {step.done ? (
+                    <CompletionCheck animate={justCompleted === step.id} />
+                  ) : (
+                    <IonIcon icon={meta.icon} />
                   )}
-                </div>
+                </span>
+              );
+              return (
+                <li
+                  className={`wp-card${step.done ? " is-done" : ""}${isNext ? " is-next" : " is-row"}${locked ? " is-locked" : ""}`}
+                  key={step.id}
+                  aria-current={isNext ? "step" : undefined}
+                >
+                  {isNext ? (
+                    <div className="wp-step-head">
+                      {icon}
+                      <div className="wp-step-body">
+                        <p className="wp-next-eyebrow">{t("Siguiente paso")}</p>
+                        <h2>{t(step.label)}</h2>
+                        <p>{t(meta.description)}</p>
+                      </div>
+                    </div>
+                  ) : isChest ? (
+                    <div className="wp-row-toggle is-static">
+                      {icon}
+                      <span className="wp-step-body">
+                        <span className="wp-row-title">{t(step.label)}</span>
+                        <span className="wp-row-status">{status}</span>
+                      </span>
+                      <span className="wp-row-end" aria-hidden="true">
+                        <IonIcon
+                          icon={
+                            step.done
+                              ? checkmarkCircle
+                              : locked
+                                ? lockClosedOutline
+                                : giftOutline
+                          }
+                        />
+                      </span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="wp-row-toggle"
+                      aria-expanded={expanded}
+                      aria-controls={detailsId}
+                      onClick={() => setOpenRow(expanded ? null : step.id)}
+                    >
+                      {icon}
+                      <span className="wp-step-body">
+                        {/* Sin <h2>: un encabezado no puede ir dentro de <button>. */}
+                        <span className="wp-row-title">{t(step.label)}</span>
+                        <span className="wp-row-status">{status}</span>
+                      </span>
+                      <span className="wp-row-end" aria-hidden="true">
+                        <IonIcon
+                          icon={
+                            step.done
+                              ? checkmarkCircle
+                              : locked
+                                ? lockClosedOutline
+                                : chevronForward
+                          }
+                        />
+                      </span>
+                    </button>
+                  )}
 
-                {isChest && locked && (
-                  <p className="wp-note wp-note-warn" role="status">
-                    <IonIcon icon={lockClosedOutline} aria-hidden="true" />
-                    {t("Falta completar: {steps}", {
-                      steps: missing.map((id) => t(labelsFor(id))).join(", "),
-                    })}
-                  </p>
-                )}
-
-                {step.id === "emotional" && !step.done && (
                   <div
-                    className="wp-moods"
-                    role="group"
-                    aria-labelledby="wp-moods-label"
+                    className="wp-step-details"
+                    id={detailsId}
+                    hidden={!expanded}
                   >
-                    <span className="wp-moods-label" id="wp-moods-label">
-                      {t("¿Cómo te sientes hoy?")}
-                    </span>
-                    <div className="wp-mood-row">
-                      {MOODS.map((option) => (
-                        <button
-                          key={option.id}
-                          type="button"
-                          className={`wp-mood${mood === option.id ? " is-selected" : ""}`}
-                          aria-pressed={mood === option.id}
-                          disabled={!ready || busy || closed}
-                          onClick={() => {
-                            setMood(option.id);
-                            complete("emotional");
-                          }}
+                    {!isNext && !step.done && !locked && (
+                      <p className="wp-row-desc">{t(meta.description)}</p>
+                    )}
+
+                    {isChest && locked && (
+                      <p className="wp-note wp-note-warn" role="status">
+                        <IonIcon icon={lockClosedOutline} aria-hidden="true" />
+                        {t("Falta completar: {steps}", {
+                          steps: missing
+                            .map((id) => t(labelsFor(id)))
+                            .join(", "),
+                        })}
+                      </p>
+                    )}
+                    {step.id === "emotional" && !step.done && (
+                      <div
+                        className="wp-moods"
+                        role="group"
+                        aria-labelledby="wp-moods-label"
+                      >
+                        <span className="wp-moods-label" id="wp-moods-label">
+                          {t("¿Cómo te sientes hoy?")}
+                        </span>
+                        <div className="wp-mood-row">
+                          {MOODS.map((option) => (
+                            <button
+                              key={option.id}
+                              type="button"
+                              className={`wp-mood${mood === option.id ? " is-selected" : ""}`}
+                              aria-pressed={mood === option.id}
+                              disabled={!ready || busy || closed}
+                              onClick={() => {
+                                setMood(option.id);
+                                complete("emotional");
+                              }}
+                            >
+                              {t(option.label)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="wp-actions">
+                      {!step.done && (
+                        <IonButton
+                          expand="block"
+                          className="wp-primary"
+                          fill={isNext ? undefined : "outline"}
+                          disabled={locked || !ready || busy || closed}
+                          aria-label={
+                            isChest
+                              ? undefined
+                              : t("Marcar como hecho: {step}", {
+                                  step: t(step.label),
+                                })
+                          }
+                          onClick={() => complete(step.id)}
                         >
-                          {t(option.label)}
-                        </button>
-                      ))}
+                          {isChest
+                            ? locked
+                              ? t("Cofre bloqueado")
+                              : t("Abrir mi cofre")
+                            : t("Marcar como hecho")}
+                        </IonButton>
+                      )}
+                      {step.id === "exercise" && !step.done && (
+                        <IonButton
+                          fill="clear"
+                          color="primary"
+                          expand="block"
+                          className="wp-secondary"
+                          disabled={!ready || busy || closed}
+                          onClick={() => void complete("exercise")}
+                        >
+                          {t("Hice la versión reducida")}
+                        </IonButton>
+                      )}
+                      {meta.module &&
+                        (!step.done ||
+                          step.id === "diet" ||
+                          step.id === "vitals") && (
+                          <IonButton
+                            fill="clear"
+                            color="primary"
+                            expand="block"
+                            className="wp-secondary"
+                            style={
+                              step.id === "vitals"
+                                ? { minHeight: 44 }
+                                : undefined
+                            }
+                            onClick={() => navigate(meta.module!)}
+                          >
+                            {t(
+                              step.id === "vitals"
+                                ? "Abrir signos vitales"
+                                : "Abrir módulo",
+                            )}
+                          </IonButton>
+                        )}
+                      {isChest && chestDone && (
+                        <p className="wp-chest-done">
+                          <IonIcon icon={giftOutline} aria-hidden="true" />
+                          {t("Cofre abierto hoy. Vuelve mañana.")}
+                        </p>
+                      )}
                     </div>
                   </div>
-                )}
-
-                <div className="wp-actions">
-                  {!step.done && (
-                    <IonButton
-                      expand="block"
-                      className="wp-primary"
-                      fill={isNext ? undefined : "outline"}
-                      disabled={locked || !ready || busy || closed}
-                      aria-label={
-                        isChest
-                          ? undefined
-                          : t("Marcar como hecho: {step}", { step: t(step.label) })
-                      }
-                      onClick={() => complete(step.id)}
-                    >
-                      {isChest
-                        ? locked
-                          ? t("Cofre bloqueado")
-                          : t("Abrir mi cofre")
-                        : t("Marcar como hecho")}
-                    </IonButton>
-                  )}
-                  {step.id === "exercise" && !step.done && (
-                    <IonButton
-                      fill="clear"
-                      color="primary"
-                      expand="block"
-                      className="wp-secondary"
-                      disabled={!ready || busy || closed}
-                      onClick={() => void complete("exercise")}
-                    >
-                      {t("Hice la versión reducida")}
-                    </IonButton>
-                  )}
-                  {meta.module && (!step.done || step.id === "diet" || step.id === "vitals") && (
-                    <IonButton
-                      fill="clear"
-                      color="primary"
-                      expand="block"
-                      className="wp-secondary"
-                      style={step.id === "vitals" ? { minHeight: 44 } : undefined}
-                      onClick={() => navigate(meta.module!)}
-                    >
-                      {t(step.id === "vitals" ? "Abrir signos vitales" : "Abrir módulo")}
-                    </IonButton>
-                  )}
-                  {isChest && chestDone && (
-                    <p className="wp-chest-done">
-                      <IonIcon icon={giftOutline} aria-hidden="true" />
-                      {t("Cofre abierto hoy. Vuelve mañana.")}
-                    </p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+                </li>
+              );
+            })}
         </ol>
 
         {data.protocolDone >= data.protocol.length && (
@@ -329,20 +464,29 @@ export function WellnessProtocol() {
               <p>
                 {account && !closed
                   ? t("El bonus de secuencia se suma al cerrar el día.")
-                  : t("Tu secuencia sigue viva. El bonus de cierre ya está sumado.")}
+                  : t(
+                      "Tu secuencia sigue viva. El bonus de cierre ya está sumado.",
+                    )}
               </p>
             </div>
           </section>
         )}
 
         {(chestDone || closed) && (!account || remote || !closed) && (
-          <IonButton expand="block" className="wp-primary" disabled={busy} onClick={() => void close()}>
+          <IonButton
+            expand="block"
+            className="wp-primary"
+            disabled={busy}
+            onClick={() => void close()}
+          >
             {closed ? t("Ver cierre del día") : t("Cerrar el día")}
           </IonButton>
         )}
 
         <p className="wp-legal">
-          {t("Información general de bienestar. Consulta a un profesional de la salud para recibir orientación personal.")}
+          {t(
+            "Información general de bienestar. Consulta a un profesional de la salud para recibir orientación personal.",
+          )}
         </p>
       </Scroll>
 
@@ -358,8 +502,16 @@ export function WellnessProtocol() {
           },
         ]}
       />
+      <HomeDock
+        current="protocol"
+        vitaExpanded={vita.expanded}
+        onVita={() => {
+          if (!vita.open()) openVoice();
+        }}
+      />
       <VitaEntry
         module="protocol"
+        composer={false}
         summary={{
           day: data.day,
           protocolDone: data.protocolDone,
@@ -371,6 +523,17 @@ export function WellnessProtocol() {
       />
     </Screen>
   );
+}
+
+/** Fecha de hoy como en P2 · 08: «Lunes 7 de diciembre». */
+function todayLabel(lang: string): string {
+  const text = new Intl.DateTimeFormat(lang, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+  const clean = lang.startsWith("es") ? text.replace(",", "") : text;
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 /** Etiqueta del paso a partir de su id (para el aviso de cofre bloqueado). */

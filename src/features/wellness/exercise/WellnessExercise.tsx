@@ -2,7 +2,6 @@ import "../components/wellness-motion.css";
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useMemo, useState } from "react";
 import {
-  IonBadge,
   IonButton,
   IonIcon,
   IonProgressBar,
@@ -13,6 +12,7 @@ import {
 import {
   arrowBackOutline,
   arrowForwardOutline,
+  barbellOutline,
   checkmarkCircle,
   informationCircleOutline,
   pauseOutline,
@@ -39,7 +39,9 @@ import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
 import "./wellness-exercise.css";
-import { VitaEntry } from "../vita";
+import { VitaEntry, useVitaPanel } from "../vita";
+import { HomeDock } from "../home/HomeDock";
+import exerciseArt from "../../../assets/explore/exercise.webp";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
 
@@ -141,10 +143,26 @@ export function WellnessExercise() {
           <p className="wx-body">{t(message)}</p>
         </div>
       </Scroll>
-      <VitaEntry module="exercise" summary={{ sessionActive: false,
+      <ExerciseDock />
+      <VitaEntry module="exercise" composer={false} summary={{ sessionActive: false,
         ...(motor.kind === "ready" ? { day: motor.day.today } : {}) }} />
     </Screen>
   );
+}
+
+/** Arte del ejercicio con respaldo (AWA-211): si la imagen falla, icono sobre el degradado; nunca un hueco. */
+function ExerciseArt({ className }: { className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <IonIcon className={`wx-art-fallback ${className ?? ""}`.trim()} icon={barbellOutline} aria-hidden="true" />;
+  return <img className={className} src={exerciseArt} alt="" aria-hidden="true" onError={() => setFailed(true)} />;
+}
+
+/** Barra flotante del Pase 2 (P2 · 06): sustituye al compositor fuera de la sesión guiada. */
+function ExerciseDock() {
+  const { openVoice } = useApp();
+  const vita = useVitaPanel();
+  return <HomeDock current="wellness-exercise" vitaExpanded={vita.expanded}
+    onVita={() => { if (!vita.open()) openVoice(); }} />;
 }
 
 interface ServerExercise {
@@ -156,7 +174,8 @@ interface ServerExercise {
 }
 
 function ExerciseScreen({ server }: { server?: ServerExercise }) {
-  const { user, navigate, showToast } = useApp();
+  const { user, navigate, showToast, openVoice } = useApp();
+  const vita = useVitaPanel();
   const { t, lang } = useI18n();
   const number = new Intl.NumberFormat(lang);
   const today = new Date();
@@ -406,40 +425,45 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     );
   }
 
+  const totalMinutes = plan.exercises.reduce((sum, item) => sum + (item.allottedMinutes ?? item.dose.minutes ?? 0), 0);
+  const startRow = plan.exercises.length > 0 && (
+    <div className="wx-start">
+      <IonButton expand="block" onClick={startSession}>
+        {t("Empezar sesión")}
+      </IonButton>
+      <button type="button" className="wx-with-vita" onClick={() => { if (!vita.open()) openVoice(); }}>
+        <span className="wx-with-vita-orb" aria-hidden="true" />
+        {t("Con Vita")}
+      </button>
+    </div>
+  );
+
   return (
     <Screen>
-      <Scroll className="wx-scroll">
-          <WellnessGuidance kind="exercise" className="ion-padding-horizontal ion-padding-vertical" />
-        <header className="wx-hero">
-          <div className="wx-hero-top">
-            <IonButton
-              className="wx-back"
-              fill="outline"
-              onClick={() => navigate("protocol")}
-              aria-label={t("Volver al protocolo")}
-            >
-              <IonIcon icon={arrowBackOutline} slot="icon-only" aria-hidden="true" />
-            </IonButton>
-            <div>
-              <p className="wx-eyebrow">{t("Ejercicio")}</p>
-              <h1>{plan.typeName[lang]}</h1>
-            </div>
-            <IonBadge className="wx-badge" color="light">
-              {t("Semana {week}", { week: number.format(plan.week) })}
-            </IonBadge>
-          </div>
-          <p className="wx-meta">
-            {t("Día {day} · {minutes} min · Fase {phase}", {
-              day: number.format(plan.day),
-              minutes: number.format(plan.minutes),
-              phase: plan.phaseName[lang],
-            })}
+      <Scroll className="wx-scroll wx-scroll-p2">
+        <header className="wx-hero wx-hero-p2">
+          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
+          <p className="wx-hero-kicker">
+            {t("Semana {week}", { week: number.format(plan.week) })} · {plan.phaseName[lang]}
           </p>
-          {plan.deload && (
-            <p className="wx-deload">
-              {t("Semana de descarga: bajamos la carga.")}
+          <div className="wx-hero-card">
+            <ExerciseArt className="wx-hero-art" />
+            <span className="wx-hero-chip">{t("{minutes} min", { minutes: number.format(plan.minutes) })}</span>
+            <p className="wx-eyebrow">{t("Sesión de hoy")}</p>
+            <h1>{plan.typeName[lang]}</h1>
+            <p className="wx-meta">
+              {t("Día {day} · {minutes} min · Fase {phase}", {
+                day: number.format(plan.day),
+                minutes: number.format(plan.minutes),
+                phase: plan.phaseName[lang],
+              })}
             </p>
-          )}
+            {plan.deload && (
+              <p className="wx-deload">
+                {t("Semana de descarga: bajamos la carga.")}
+              </p>
+            )}
+          </div>
         </header>
 
         <section className="wx-card" aria-labelledby="wx-checkin">
@@ -503,9 +527,20 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           </p>
         ) : (
           <>
-            <ol className="wx-list" aria-label={t("Ejercicio")}>
+            {startRow}
+            <div className="wx-program-head">
+              <h2>{t("Tu programa")}</h2>
+              <span>{t(plan.exercises.length === 1 ? "1 ejercicio · {minutes} min" : "{count} ejercicios · {minutes} min", {
+                count: number.format(plan.exercises.length),
+                minutes: number.format(totalMinutes || plan.minutes),
+              })}</span>
+            </div>
+            <ol className="wx-list wx-program" aria-label={t("Tu programa")}>
               {plan.exercises.map((exercise, index) => (
                 <li className="wx-card" key={`${exercise.id}-${index}`}>
+                  <div className="wx-ex-art" aria-hidden="true">
+                    <ExerciseArt />
+                  </div>
                   <div className="wx-ex-head">
                     <span className="wx-ex-num" aria-hidden="true">
                       {index + 1}
@@ -528,11 +563,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
                 </li>
               ))}
             </ol>
-            <div className="wx-start">
-              <IonButton expand="block" onClick={startSession}>
-                {t("Empezar sesión")}
-              </IonButton>
-            </div>
           </>
         )}
 
@@ -552,12 +582,15 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           </section>
         )}
 
+        <WellnessGuidance kind="exercise" className="wx-guidance" />
         <p className="wx-legal">
           {t("Contenido orientativo de bienestar. Complementa las indicaciones de tu profesional de la salud.")}
         </p>
       </Scroll>
+      <ExerciseDock />
       <VitaEntry
         module="exercise"
+        composer={false}
         summary={{
           day: plan.day,
           ...(!server ? { goal: home.plan.goal } : {}),

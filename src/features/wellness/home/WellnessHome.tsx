@@ -42,6 +42,8 @@ import { VitaEntry, useVitaPanel } from "../vita";
 import { useVitaCallLabel } from "../vita/call-label";
 import { buildVitaModuleContext } from "../vita/context";
 import { pickVitaSuggestion } from "../vita/vita-suggestions";
+import { buildVitaLive } from "../vita/vita-live";
+import { SupplementsSheet } from "../supplements/SupplementsSheet";
 import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
 import { useHomeVitaIntro } from "./useHomeVitaIntro";
@@ -128,6 +130,7 @@ export function WellnessHome({
   const [exploreOpen, setExploreOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
+  const [supplementsOpen, setSupplementsOpen] = useState(false);
   const openVitaAfterExplore = useRef(false);
   const afterShortcuts = useRef<(() => void) | null>(null);
   const afterRemaining = useRef<(() => void) | null>(null);
@@ -207,7 +210,7 @@ export function WellnessHome({
   const showVoiceIntro = useHomeVitaIntro(
     planOwner,
     lang,
-    Boolean(inboxOpen || exploreOpen || shortcutsOpen || remainingOpen || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending),
+    Boolean(inboxOpen || exploreOpen || shortcutsOpen || remainingOpen || supplementsOpen || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending),
     startHomeVoice,
   );
   const askVita = () => {
@@ -226,6 +229,8 @@ export function WellnessHome({
     afterRemaining.current = action;
     setRemainingOpen(false);
   };
+  const live = buildVitaLive({ today, suggestion, now, name: user.nombre?.trim().split(/\s+/)[0],
+    t, format: (value) => number.format(value), navigate });
 
   // ---- Explorar ----
   const explore = useExplorePrefs(actor);
@@ -242,6 +247,7 @@ export function WellnessHome({
     setExploreOpen(false);
     if ("screen" in capability.target) navigate(capability.target.screen);
     else if (capability.target.flow === "panic") openPanic();
+    else if (capability.target.flow === "supplements") setSupplementsOpen(true);
     else openTests();
   };
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
@@ -389,6 +395,7 @@ export function WellnessHome({
           <VitaEntry
             module="home"
             inlineHomeComposer
+            live={live}
             explore={{
               open: () => setExploreOpen(true),
               notices: explore.releases.flatMap((id) => {
@@ -563,6 +570,11 @@ export function WellnessHome({
         </div>
       </IonModal>
 
+      <SupplementsSheet
+        isOpen={supplementsOpen}
+        onDismiss={() => setSupplementsOpen(false)}
+        onPanic={() => { setSupplementsOpen(false); openPanic(); }}
+      />
       <ExploreSheet
         items={capabilities}
         usage={explore.usage}

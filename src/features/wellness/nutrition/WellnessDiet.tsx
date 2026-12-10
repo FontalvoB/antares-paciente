@@ -75,7 +75,11 @@ import {
   useMyNutritionPlan,
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
-import { VitaEntry } from "../vita";
+import { VitaEntry, useVitaPanel } from "../vita";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
+import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
+import { HomeDock } from "../home/HomeDock";
 
 export function WellnessDiet() {
   const [today, setToday] = useState(() => new Date());
@@ -121,7 +125,15 @@ function WellnessDietDay({
   today: Date;
   assigned?: UseMyNutritionPlanResult;
 }) {
-  const { user, showToast } = useApp();
+  const { user, showToast, openVoice } = useApp();
+  const vita = useVitaPanel();
+  // AWA-209: registro rápido de suplemento desde Nutrición Hoy.
+  const medicationAccess = useMedicationCapabilities();
+  const queryClient = useQueryClient();
+  const [supplementOpen, setSupplementOpen] = useState(false);
+  const askVita = () => {
+    if (!vita.open()) openVoice();
+  };
   const fmt = useNutritionFormat();
   const { t, lang, energy, grams, macros, format } = fmt;
   const online = useOnline();
@@ -356,7 +368,7 @@ function WellnessDietDay({
         </header>
 
         <div className="wl-diet-body">
-          <WellnessGuidance kind="diet" className="wl-diet-notice" />
+          {/* AWA-199: pestañas primero; el aviso legal, compacto, debajo. */}
           <NutritionTabs value={tab} onChange={setTab} />
 
           <motion.div
@@ -404,26 +416,31 @@ function WellnessDietDay({
                       : t("Día del plan no disponible")
                   }
                   fmt={fmt}
-                />
-                {fiberGoal !== undefined && (
-                  <p className="wl-diet-meta">
-                    {t("Meta de fibra: {fiber}", { fiber: grams(fiberGoal) })}
-                    {measuredFiber.length > 0 && (
-                      <>
-                        {" "}
-                        ·{" "}
-                        {t("Fibra registrada: {fiber}", {
-                          fiber: grams(
-                            measuredFiber.reduce(
-                              (total, value) => total + value,
-                              0,
-                            ),
-                          ),
+                  // AWA-199: la meta de fibra vive dentro de la tarjeta de resumen.
+                  extra={
+                    fiberGoal !== undefined && (
+                      <p className="wl-diet-meta">
+                        {t("Meta de fibra: {fiber}", {
+                          fiber: grams(fiberGoal),
                         })}
-                      </>
-                    )}
-                  </p>
-                )}
+                        {measuredFiber.length > 0 && (
+                          <>
+                            {" "}
+                            ·{" "}
+                            {t("Fibra registrada: {fiber}", {
+                              fiber: grams(
+                                measuredFiber.reduce(
+                                  (total, value) => total + value,
+                                  0,
+                                ),
+                              ),
+                            })}
+                          </>
+                        )}
+                      </p>
+                    )
+                  }
+                />
                 <QuickActions
                   online={online}
                   photoDisabled={!nextPending}
@@ -439,6 +456,7 @@ function WellnessDietDay({
                   }
                   onWater={() => addWater(250)}
                   onWaterMenu={() => setWaterMenu(true)}
+                  {...(medicationAccess.canManage ? { onSupplement: () => setSupplementOpen(true) } : {})}
                 />
                 {!nextPending && plan && (
                   <p className="wl-diet-meta" role="status">
@@ -462,14 +480,6 @@ function WellnessDietDay({
                     }}
                   />
                 )}
-                <WaterCard
-                  waterMl={log.waterMl}
-                  goalMl={waterGoal}
-                  menuOpen={waterMenu}
-                  onMenuOpenChange={setWaterMenu}
-                  onAdd={addWater}
-                  fmt={fmt}
-                />
 
                 <section
                   className="wl-diet-meals"
@@ -495,6 +505,7 @@ function WellnessDietDay({
                       entry={log.eaten[meal.id]}
                       hasDraft={Boolean(log.pending[meal.id])}
                       celebrate={celebrated === meal.id}
+                      next={nextPending?.id === meal.id}
                       note={
                         meal.id === "dinner" &&
                         (lighterDinner || localEffects?.nutrition.earlierDinner)
@@ -515,6 +526,15 @@ function WellnessDietDay({
                     />
                   ))}
                 </section>
+                {/* P2 · 01: el agua se suma desde +250 ml; su detalle va tras las comidas. */}
+                <WaterCard
+                  waterMl={log.waterMl}
+                  goalMl={waterGoal}
+                  menuOpen={waterMenu}
+                  onMenuOpenChange={setWaterMenu}
+                  onAdd={addWater}
+                  fmt={fmt}
+                />
               </>
             )}
 
@@ -612,6 +632,8 @@ function WellnessDietDay({
               />
             )}
           </motion.div>
+          {/* Pase 2: el aviso legal va al pie como nota; no ocupa el primer pliegue. */}
+          <WellnessGuidance kind="diet" className="wl-diet-notice" />
         </div>
       </Scroll>
 
@@ -634,8 +656,22 @@ function WellnessDietDay({
           onClose={closeCapture}
         />
       )}
+      {medicationAccess.owner && medicationAccess.canManage && (
+        <SupplementRegisterSheet
+          isOpen={supplementOpen}
+          owner={medicationAccess.owner}
+          onDismiss={() => setSupplementOpen(false)}
+          onSaved={() => {
+            setSupplementOpen(false);
+            showToast(t("Suplemento guardado"), "ok");
+            void queryClient.invalidateQueries({ queryKey: ["medications", "workspace", medicationAccess.owner] });
+          }}
+        />
+      )}
+      <HomeDock current="wellness-diet" vitaExpanded={vita.expanded} onVita={askVita} />
       <VitaEntry
         module="diet"
+        composer={false}
         summary={{
           day: displayDay ?? undefined,
           kcalGoal:
