@@ -1,0 +1,233 @@
+/* AWA-110 · cuestionario de membresía paso a paso (PaidObjectiveWizard).
+   Una pregunta o un grupo corto por pantalla; «Volver» y «Continuar» quedan
+   siempre al alcance. Solo `.wl-wizard--stepped`: el ObjectiveWizard genérico
+   y la paleta de paid-journey-setup.css no cambian. Los selectores llevan una
+   clase más porque esa hoja se carga después en la página. */
+
+/* La tarjeta mide lo que su contenido: sin un hueco blanco entre los campos y
+   el pie, que sigue a lo último de la pantalla y se fija abajo si no cabe. */
+.journey-scroll:has(> .onb-stack > .wl-wizard--stepped) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  /* Con teclado o zoom, el campo enfocado se coloca por encima del pie fijo. */
+  scroll-padding-bottom: 96px;
+}
+.journey-scroll:has(> .onb-stack > .wl-wizard--stepped) > * {
+  box-sizing: border-box;
+  width: 100%;
+  flex: none;
+}
+.journey-scroll > .onb-stack:has(> .wl-wizard--stepped) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.wl-wizard.wl-wizard--stepped {
+  --stepped-pad: clamp(13px, 4vw, 24px);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--stepped-pad);
+}
+.wl-wizard--stepped > .wl-content {
+  display: grid;
+  flex: none;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.wl-wizard--stepped > .wl-note-danger { margin: 0 0 12px; }
+
+/* Cabecera compacta: progreso, icono + título en una fila y la introducción. */
+.wl-wizard.wl-wizard--stepped .wl-paid-progress { margin-bottom: 12px; }
+.wl-wizard.wl-wizard--stepped .wl-paid-heading {
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px 10px;
+  margin-bottom: 14px;
+  padding: 11px 12px;
+}
+.wl-wizard.wl-wizard--stepped .wl-paid-heading .wl-step-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 19px;
+}
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-paid-heading h1 {
+  font-size: clamp(19px, 5.4vw, 25px);
+  line-height: 1.18;
+  letter-spacing: -.03em;
+}
+.wl-wizard.wl-wizard--stepped .wl-paid-heading p { font-size: 13.5px; line-height: 1.4; }
+
+/* Pie fijo dentro del área desplazable: visible aunque el contenido crezca
+   (zoom, teclado, contacto opcional abierto). */
+.wl-wizard.wl-wizard--stepped .wl-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex-wrap: nowrap;
+  margin: 14px calc(-1 * var(--stepped-pad)) calc(-1 * var(--stepped-pad));
+  padding: 10px var(--stepped-pad) var(--stepped-pad);
+  border-radius: 0 0 24px 24px;
+  background: var(--wellness-surface);
+}
+.wl-wizard--stepped .wl-footer .wl-back { flex: none; --padding-start: 10px; --padding-end: 12px; }
+.wl-wizard--stepped .wl-footer .cta-pill { flex: 1 1 auto; min-width: 0; }
+
+.wl-wizard--stepped .wl-generate-action {
+  --padding-start: 10px;
+  --padding-end: 10px;
+  font-size: clamp(12px, 3.4vw, 15px);
+  letter-spacing: 0;
+}
+.wl-wizard--stepped .wl-generate-action[aria-busy="true"] {
+  --background: var(--aw-iris-ink);
+  --color: #fff;
+  opacity: 1;
+}
+.wl-wizard--stepped ion-button.wl-generate-action[aria-busy="true"]::part(native) {
+  background: var(--aw-iris-ink);
+  color: #fff;
+}
+.wl-wizard--stepped .wl-generate-action ion-spinner {
+  --color: currentColor;
+  width: 17px;
+  height: 17px;
+  margin-inline-end: 7px;
+}
+.wl-wizard--stepped .wl-generate-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* El SOS rápido flota abajo a la derecha (58px a 14px del borde): «Continuar»
+   termina antes de él en lugar de quedar debajo. */
+body:has(.sos-quick-access) .wl-wizard.wl-wizard--stepped .wl-footer {
+  padding-inline-end: max(
+    var(--stepped-pad),
+    calc(80px - max(clamp(10px, 3.7vw, 24px), (100vw - 560px) / 2))
+  );
+}
+/* En tarjetas estrechas «Volver» queda como flecha; su nombre accesible se mantiene. */
+@container (max-width: 300px) {
+  body:has(.sos-quick-access) .wl-wizard--stepped .wl-footer .wl-back {
+    --padding-start: 0;
+    --padding-end: 0;
+    width: 52px;
+    border: 1px solid var(--paid-border);
+    border-radius: 13px;
+  }
+  body:has(.sos-quick-access) .wl-wizard--stepped .wl-footer .wl-back ion-icon { margin: 0; }
+  body:has(.sos-quick-access) .wl-wizard--stepped .wl-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Tus datos en una pantalla: nombre y sexo en filas completas; luego edad y
+   medidas en 2 columnas (edad y estatura, peso y cintura) y el peso meta en
+   fila completa. La cuadrícula de medidas se funde con la del paso. */
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-content > .wl-data-step {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: start;
+}
+/* Sexo compacto: misma área táctil (44px), menos aire alrededor. */
+.wl-wizard--stepped .wl-content > .wl-data-step .wl-sex > legend { margin-bottom: 4px; line-height: 1.3; }
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-content > .wl-data-step .wl-chips { padding: 1px; }
+.wl-wizard--stepped .wl-content > .wl-data-step > .field,
+.wl-wizard--stepped .wl-content > .wl-data-step > .wl-sex { grid-column: 1 / -1; }
+.wl-wizard--stepped .wl-content > .wl-data-step > .wl-field-grid { display: contents; }
+
+/* Opciones de actividad más compactas: misma información, menos aire. */
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-option { padding: 9px 10px; }
+.wl-wizard.wl-wizard--stepped .wl-option-ico { width: 34px; height: 34px; font-size: 18px; }
+.wl-wizard.wl-wizard--stepped .wl-option-body span { font-size: 12.5px; line-height: 1.35; }
+
+/* Una pregunta de seguridad por pantalla. */
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-question { margin-bottom: 0; }
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-safety-count { margin: 0 0 8px; }
+.wl-wizard--stepped .wl-safety-inline { margin: 0; padding: 8px 10px; font-size: 13px; line-height: 1.35; }
+.wl-wizard--stepped .wl-safety-positives {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.wl-wizard--stepped .wl-safety-positives li + li { margin-top: 4px; }
+
+/* Revisión de tus datos: sin el resaltado reservado al objetivo. */
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-summary--body .wl-kpi:first-child { background: var(--paid-soft); }
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-summary--body .wl-kpi:first-child dd { font-size: 15px; }
+
+/* Contactos repartidos en pantallas: tarjeta sin márgenes extra. */
+.wl-wizard--stepped .wl-paid-extra { display: grid; gap: 12px; min-width: 0; }
+.wl-wizard--stepped .emergency-contacts-form { display: grid; gap: 12px; }
+.wl-wizard--stepped .emergency-contacts-form > ion-card { margin: 0; }
+.wl-wizard--stepped .emergency-contacts-form > * { margin-block: 0; }
+.wl-wizard--stepped .emergency-contacts-intro { font-size: 13.5px; line-height: 1.4; }
+
+/* Teléfonos (hasta ~390×844) y teclado abierto: menos aire en la cabecera y
+   el pie para que cada sección quepa, o desplace lo mínimo. */
+@media (max-height: 860px) {
+  .wl-wizard.wl-wizard--stepped { --stepped-pad: clamp(12px, 3.6vw, 18px); }
+  .journey-scroll:has(> .onb-stack > .wl-wizard--stepped) { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .wl-wizard.wl-wizard--stepped .wl-paid-progress { margin-bottom: 7px; }
+  .journey-setup .wl-wizard.wl-wizard--stepped .wl-paid-heading {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+  }
+  .wl-wizard.wl-wizard--stepped .wl-paid-heading .wl-step-icon { width: 32px; height: 32px; font-size: 17px; }
+  .wl-wizard.wl-wizard--stepped .wl-paid-heading { grid-template-columns: 32px minmax(0, 1fr); gap: 6px 10px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-paid-heading h1 { font-size: clamp(18px, 5.2vw, 22px); }
+  .wl-wizard.wl-wizard--stepped .wl-paid-heading p { font-size: 13px; line-height: 1.35; }
+  .wl-wizard.wl-wizard--stepped > .wl-content { gap: 10px; }
+  .wl-wizard.wl-wizard--stepped .wl-footer { margin-top: 6px; padding-top: 8px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-footer ion-button { height: 48px; }
+  .wl-wizard--stepped .emergency-contact-card ion-card-content { padding: 12px; }
+  .wl-wizard--stepped .emergency-contact-card-heading { flex-wrap: nowrap; margin-bottom: 10px; }
+  .wl-wizard--stepped .emergency-contact-card-title p { margin-top: 2px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-terms-card { padding: 11px 12px; line-height: 1.4; }
+  .wl-wizard.wl-wizard--stepped .wl-terms-card p { margin-bottom: 4px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-preference { margin-bottom: 6px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-kpi { padding: 8px 10px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-question { padding: 9px 10px; }
+  .journey-setup .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-option { min-height: 0; padding: 8px 10px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-options { gap: 6px; }
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-question legend { margin-bottom: 6px; }
+}
+/* Tarjeta estrecha: los iconos decorativos (contacto, opciones de actividad)
+   ceden su sitio al texto, que así ocupa menos líneas. La selección se sigue
+   viendo en el borde, el fondo y la marca. */
+@container (max-width: 300px) {
+  .wl-wizard--stepped .emergency-contact-card-icon { display: none; }
+  .wl-wizard--stepped .wl-option > .wl-option-ico { display: none; }
+}
+
+/* Con mucho zoom (tarjeta muy estrecha), una columna. */
+@container (max-width: 265px) {
+  .wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-content > .wl-data-step { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Cuestionarios de seguridad completos: tarjetas en lista con aire entre
+   ellas, la pregunta separada de Sí/No y el conteo de respuestas aparte.
+   Al final de la hoja para ganar a los ajustes de pantallas bajas. */
+.wl-wizard--stepped .wl-content > :is([data-wl-field="parq"], [data-wl-field="nqs"]) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-content > :is([data-wl-field="parq"], [data-wl-field="nqs"]) > * { margin: 0; }
+.wl-wizard.wl-wizard--paid.wl-wizard--stepped .wl-question legend { margin-bottom: 10px; }

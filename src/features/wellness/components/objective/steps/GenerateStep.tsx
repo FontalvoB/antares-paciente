@@ -16,22 +16,24 @@ interface GenerateActionProps {
   onGenerate: () => void;
 }
 
-export function GenerateAction({ generating, blocked, onGenerate, block }: GenerateActionProps & { block?: boolean }) {
+export function GenerateAction({ generating, blocked, onGenerate, block, paid }: GenerateActionProps & { block?: boolean; paid?: boolean }) {
   const { t } = useI18n();
   return (
-    <IonButton className="cta-pill" type="button" expand={block ? "block" : undefined}
-      disabled={blocked || generating} onClick={onGenerate}>
+    <IonButton className={paid ? "cta-pill wl-generate-action" : "cta-pill"} type="button" expand={block ? "block" : undefined}
+      aria-busy={generating || undefined} disabled={blocked || generating} onClick={onGenerate}>
       {generating ? <IonSpinner slot="start" name="crescent" aria-hidden="true" />
         : <IonIcon slot="start" icon={sparklesOutline} aria-hidden="true" />}
-      {t("Generar mi plan")}
+      {t(paid && generating ? "Generando tu plan…" : "Generar mi plan")}
     </IonButton>
   );
 }
 
-export function GenerateStep({ draft, generating, blocked, onGenerate, hideAction = false, prefs }: GenerateActionProps & {
+export function GenerateStep({ draft, generating, blocked, onGenerate, hideAction = false, prefs, part }: GenerateActionProps & {
   draft: ObjectiveDraft;
   hideAction?: boolean;
   prefs: UnitPrefs;
+  /** Sin valor: todo el resumen. "plan": objetivo, actividad y preferencias; "body": tus datos. */
+  part?: "plan" | "body";
 }) {
   const { lang, t } = useI18n();
   const numberFormat = new Intl.NumberFormat(lang);
@@ -42,6 +44,7 @@ export function GenerateStep({ draft, generating, blocked, onGenerate, hideActio
     .map(({ label }) => t(label));
   const measure = (value: number | null, unit: MetricUnit) =>
     value === null ? null : formatWellnessMeasurement(value, unit, lang, prefs);
+  const plan = (row: number) => row < 3 || row === 9;
   const rows = [
     [t("Tu objetivo"), goal ? t(goal.label) : null],
     [t("Actividad"), activity ? t(activity.label) : null],
@@ -53,10 +56,10 @@ export function GenerateStep({ draft, generating, blocked, onGenerate, hideActio
     [t("Peso actual"), measure(draft.weightKg, "kilogram")],
     [t("Peso meta"), measure(draft.targetWeightKg, "kilogram")],
     [t("Preferencias de alimentación"), preferences.length ? new Intl.ListFormat(lang).format(preferences) : t("Sin preferencias")],
-  ];
+  ].filter((_, row) => !part || (part === "plan") === plan(row));
 
   return (
-    <div className="wl-summary">
+    <div className={`wl-summary${part ? ` wl-summary--${part}` : ""}`}>
       <dl className="wl-kpi-grid" style={{ margin: 0 }}>
         {rows.map(([label, value]) => (
           <div className="wl-kpi" key={label}>
@@ -66,7 +69,7 @@ export function GenerateStep({ draft, generating, blocked, onGenerate, hideActio
         ))}
       </dl>
       {!hideAction && <GenerateAction generating={generating} blocked={blocked} onGenerate={onGenerate} block />}
-      {generating && <div className="wl-sub" role="status">{t("Generando tu plan…")}</div>}
+      {generating && <div className={hideAction ? "wl-generate-announcement" : "wl-sub"} role="status">{t("Generando tu plan…")}</div>}
     </div>
   );
 }

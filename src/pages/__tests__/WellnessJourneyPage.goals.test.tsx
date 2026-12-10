@@ -25,7 +25,9 @@ vi.mock("../../components/Screen", () => ({
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../features/wellness/components/PaidJourneyMasthead", () => ({
-  PaidJourneyMasthead: () => null,
+  PaidJourneyMasthead: ({ subtitle, variant }: { subtitle: string; variant?: string }) => (
+    <header data-testid="paid-masthead" data-variant={variant}>{subtitle}</header>
+  ),
 }));
 vi.mock("../../context/AppContext", () => ({
   useApp: () => ({ user: { nombre: "Ana", email: "ana@example.com" }, logout: vi.fn() }),
@@ -115,5 +117,17 @@ describe("WellnessJourneyPage · Tu objetivo (pago)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Improve muscle definition" }));
     expect(screen.getByRole("button", { name: "Improve muscle definition", pressed: true })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Build muscle", pressed: false })).toBeTruthy();
+  });
+
+  it("usa la cabecera del cuestionario con la etiqueta de prueba, un solo h1 y el primer paso", async () => {
+    mocks.lang = "es";
+    renderPage();
+    await goalButtons();
+    const masthead = screen.getByTestId("paid-masthead");
+    expect(masthead.getAttribute("data-variant")).toBe("questionnaire");
+    expect(masthead.textContent).toBe("Flujo de prueba");
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Tu objetivo"]);
+    // Una pregunta por pantalla: el total depende de los contactos que falten.
+    expect(screen.getByText(/^Paso 1 de \d+$/)).toBeTruthy();
   });
 });

@@ -13,8 +13,10 @@ import { PaidJourneyMasthead } from "../features/wellness/components/PaidJourney
 import { PilotAnalyticsConsent } from "../features/wellness/privacy/PilotAnalyticsConsent";
 import { ObjectiveWizard } from "../features/wellness/components/objective";
 import type { WizardExtraSection } from "../features/wellness/components/objective/ObjectiveWizard";
+import { emergencyContactSteps } from "../features/wellness/components/objective/contactSteps";
 import { EMPTY_OBJECTIVE_DRAFT } from "../features/wellness/domain";
 import type { ObjectiveDraft } from "../features/wellness/domain";
+import { journeyGenerationKey } from "../features/wellness/generation/journey-generation-key";
 import {
   latestJourneyGeneration,
   retryJourneyGeneration,
@@ -83,7 +85,7 @@ export function WellnessJourneyPage({
   const { t, lang } = useI18n();
   const { user, logout, applyPatientProfile } = useApp();
   const client = useQueryClient();
-  const generationKey = ["wellness-journey", userId, lang];
+  const generationKey = journeyGenerationKey(userId, lang);
   const generation = useQuery({
     queryKey: generationKey,
     queryFn: ({ signal }) => latestJourneyGeneration(userId, signal),
@@ -221,6 +223,17 @@ export function WellnessJourneyPage({
         error: profile.data
           ? emergencyContactsError(primaryContact, secondaryContact)
           : CONTACTS_UNAVAILABLE,
+        // Paso a paso en el cuestionario: una pantalla corta por contacto y sus datos opcionales.
+        steps: profile.data
+          ? emergencyContactSteps({
+              prefix: contactsPrefix,
+              primary: primaryContact,
+              secondary: secondaryContact,
+              onPrimaryChange: changeContact("primary"),
+              onSecondaryChange: changeContact("secondary"),
+              disabled: saving,
+            })
+          : undefined,
         content: profile.data ? (
           <EmergencyContactsForm
             prefix={contactsPrefix}
@@ -254,7 +267,7 @@ export function WellnessJourneyPage({
       <PatientLayout guidedModule="goal">
         <Screen className="journey-page journey-setup" hideNav>
           <Scroll className="journey-scroll" noNav>
-            <PaidJourneyMasthead subtitle={t("Flujo de prueba")} />
+            <PaidJourneyMasthead subtitle={t("Flujo de prueba")} variant="questionnaire" />
             <div className="onb-stack">
               <ObjectiveWizard
                 presentation="paid"

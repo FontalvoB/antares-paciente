@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { IonButton, IonIcon, IonInput } from "@ionic/react";
 import {
   alertCircleOutline,
@@ -129,6 +136,26 @@ const PASSWORD_RULES = [
   { key: "symbol", label: "Un símbolo (!, #, $)", test: (v: string) => /[\p{P}\p{S}]/u.test(v) },
 ] as const;
 
+/** Enfoca un IonInput (setFocus llega al input nativo) o un input simple. */
+function focusInput(el: HTMLIonInputElement | HTMLElement | null) {
+  if (!el) return;
+  if ("setFocus" in el && typeof el.setFocus === "function") void el.setFocus();
+  else el.focus();
+}
+
+/** Enter de un teclado físico o «Siguiente» del teclado móvil, sin IME activo. */
+function isPlainEnter(event: KeyboardEvent) {
+  return (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.nativeEvent.isComposing &&
+    event.keyCode !== 229
+  );
+}
+
 /**
  * Activación de una cuenta comprada sin correo intermedio: el paciente escribe
  * el correo de su compra; si la membresía pagada está activa y sin cuenta, en
@@ -153,9 +180,13 @@ export function AccountActivationForm({
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPwd, setShowPwd] = useState(false);
+  // La lista de requisitos solo acompaña a «Nueva contraseña» mientras se edita
+  // (campo u ojo enfocados); al pasar a confirmar se oculta sin dejar hueco.
+  const [editingPwd, setEditingPwd] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ActivationError | null>(null);
   const emailRef = useRef<HTMLIonInputElement | null>(null);
+  const confirmRef = useRef<HTMLIonInputElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -393,7 +424,7 @@ export function AccountActivationForm({
             </h1>
             <p className="auth-head-sub">
               {t(
-                "Encontramos tu membresía. Completa tus datos y el código de 8 caracteres de tu compra.",
+                "Completa tus datos e ingresa el código de tu compra.",
               )}
             </p>
           </div>
@@ -505,7 +536,14 @@ export function AccountActivationForm({
             </p>
           </div>
 
-          <div className="auth-field">
+          <div
+            className="auth-field"
+            onFocus={() => setEditingPwd(true)}
+            onBlur={(event) => {
+              const next = event.relatedTarget as Node | null;
+              if (!next || !event.currentTarget.contains(next)) setEditingPwd(false);
+            }}
+          >
             <label id="activation-password-label" htmlFor="activation-password">{t("Nueva contraseña")}</label>
             <IonInput
               id="activation-password"
@@ -525,6 +563,12 @@ export function AccountActivationForm({
                 setPassword(event.detail.value ?? "");
                 clearError();
               }}
+              onKeyDown={(event: KeyboardEvent<HTMLIonInputElement>) => {
+                // «Siguiente»: pasa a confirmar sin enviar el formulario.
+                if (!isPlainEnter(event)) return;
+                event.preventDefault();
+                focusInput(confirmRef.current);
+              }}
             >
               <IonIcon slot="start" icon={lockClosedOutline} className="auth-input-ico" aria-hidden="true" />
             </IonInput>
@@ -533,13 +577,19 @@ export function AccountActivationForm({
               fill="clear"
               className="auth-eye"
               aria-label={showPwd ? t("Ocultar contraseña") : t("Mostrar contraseña")}
+              // Tocar el ojo no saca el foco del campo ni cierra el teclado.
+              onMouseDown={(event: MouseEvent) => event.preventDefault()}
               onClick={() => setShowPwd((v) => !v)}
             >
               <IonIcon icon={showPwd ? eyeOff : eye} />
             </IonButton>
           </div>
 
-          <ul className="auth-reqs" id="activation-reqs">
+          <ul
+            className="auth-reqs"
+            id="activation-reqs"
+            hidden={!editingPwd && error !== "password"}
+          >
             {PASSWORD_RULES.map((rule) => {
               const met = rule.test(password);
               return (
@@ -558,6 +608,7 @@ export function AccountActivationForm({
           <div className="auth-field">
             <label id="activation-confirm-label" htmlFor="activation-confirm">{t("Confirmar contraseña")}</label>
             <IonInput
+              ref={confirmRef}
               id="activation-confirm"
               aria-labelledby="activation-confirm-label"
               className="auth-input auth-input-icon"
@@ -573,6 +624,17 @@ export function AccountActivationForm({
               onIonInput={(event) => {
                 setConfirm(event.detail.value ?? "");
                 clearError();
+              }}
+              onIonFocus={() => {
+                // La lista se pliega al salir de «Nueva contraseña»: tras ese
+                // reflujo, mantener visible el campo en pantallas pequeñas.
+                requestAnimationFrame(() => {
+                  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+                  confirmRef.current?.scrollIntoView?.({
+                    block: "nearest",
+                    behavior: reduce ? "auto" : "smooth",
+                  });
+                });
               }}
             >
               <IonIcon slot="start" icon={lockClosedOutline} className="auth-input-ico" aria-hidden="true" />
@@ -618,9 +680,7 @@ export function AccountActivationForm({
         <div>
           <h1 className="auth-head-title">{t("Activa tu cuenta")}</h1>
           <p className="auth-head-sub">
-            {t(
-              "Escribe el correo con el que compraste tu membresía para crear tu cuenta con el código de tu compra.",
-            )}
+            {t("Ingresa el correo que usaste para comprar tu membresía.")}
           </p>
         </div>
       </header>

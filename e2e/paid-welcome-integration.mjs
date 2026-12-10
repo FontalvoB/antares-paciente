@@ -91,34 +91,50 @@ try {
     for (const checkbox of await page.getByRole("checkbox").all()) await checkbox.click();
     await page.getByRole("button", { name: "Aceptar y continuar", exact: true }).click();
   }
-  // Pantalla 1 de 3: objetivo, datos y (si falta) el contacto principal.
+  // AWA-110: el cuestionario va paso a paso, una pregunta o grupo corto por pantalla.
+  const wizard = page.locator(".wl-wizard--stepped");
+  const at = (key) => expect(wizard).toHaveAttribute("data-screen", key);
+  const input = (name) => page.locator(`ion-input[data-wl-field="${name}"] input`);
   await heading("Tu objetivo");
   await page.getByRole("button", { name: "Bajar de peso", exact: true }).click();
+  await next();
   await heading("Tus datos");
-  await expect(page.locator('ion-input[data-wl-field="name"] input')).toHaveValue("Ana Prueba");
+  // Tus datos en una sola pantalla: nombre, sexo, edad y las cuatro medidas.
+  await at("data");
+  await expect(input("name")).toHaveValue("Ana Prueba");
   await page.getByRole("button", { name: "Femenino", exact: true }).click();
-  for (const [name, value] of Object.entries({ age: 35, heightCm: 165, weightKg: 74, waistCm: 88, targetWeightKg: 68 })) {
-    await page.locator(`ion-input[data-wl-field="${name}"] input`).fill(String(value));
-  }
-  const contacts = page.getByRole("region", { name: "Contactos de emergencia", exact: true });
-  if (!returning) await expect(contacts).toBeVisible();
-  if (await contacts.count()) {
+  await input("age").fill("35");
+  for (const [name, value] of Object.entries({ heightCm: 165, weightKg: 74, waistCm: 88, targetWeightKg: 68 })) await input(name).fill(String(value));
+  await next();
+  // Contactos (si falta el principal): toda la sección en una pantalla.
+  // Esperar a salir de la pantalla anterior antes de decidir si hay contactos.
+  await expect(wizard).not.toHaveAttribute("data-screen", "data");
+  if (!returning) await at("contacts-main");
+  if ((await wizard.getAttribute("data-screen")) === "contacts-main") {
+    const contacts = page.getByRole("region", { name: "Contactos de emergencia", exact: true });
     await contacts.locator('ion-input[id$="-name"] input').first().fill("Luis Prueba");
     await contacts.locator('ion-input[id$="-cel"] input').first().fill("3001234567");
+    await next();
   }
-  await next();
-  // Pantalla 2 de 3: actividad, preferencias, PAR-Q, NQS y aviso.
-  await heading("Hábitos y seguridad");
+  // Nivel de actividad y ritmo en la misma pantalla.
+  await at("activity");
   await page.locator(".wl-option").filter({ hasText: "Ligero" }).click();
-  for (const title of ["Seguridad del ejercicio", "Seguridad de la nutrición"]) {
-    const questions = page.getByRole("region", { name: title, exact: true }).locator(".wl-question");
-    for (let index = 0; index < await questions.count(); index++) {
-      await questions.nth(index).getByRole("button", { name: "No", exact: true }).click();
+  await next();
+  await at("preferences");
+  await next();
+  for (const [key, count] of [["parq", 7], ["nqs", 6]]) {
+    for (let index = 0; index < count; index++) {
+      await at(`${key}-${index}`);
+      await page.locator(".wl-question").getByRole("button", { name: "No", exact: true }).click();
+      await next();
     }
   }
+  await at("terms");
   await page.locator('ion-checkbox[data-wl-field="terms"]').click();
   await next();
   await heading("Revisa tus elecciones");
+  await next();
+  await at("review");
   await page.getByRole("button", { name: "Generar mi plan", exact: true }).click();
   await heading("Protocolo de hoy");
   await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();

@@ -547,7 +547,44 @@
   --color: #fff;
   font-weight: 600;
 }
-.hm2-screen .wh-card.hm2-generation { margin: 14px 0 0; }
+.hm2-screen .wh-card.hm2-generation {
+  margin: 14px 0 0;
+  padding: 16px;
+  border: 1px solid var(--hm2-card-border);
+  border-radius: 24px;
+  background: linear-gradient(150deg, var(--aw-surface), var(--aw-iris-soft));
+  box-shadow: var(--hm2-shadow);
+}
+.hm2-generation .wh-card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--aw-ink);
+  line-height: 1.25;
+}
+.hm2-generation .wh-generation-list { padding: 6px 0 0; }
+.hm2-generation .wh-generation-list ion-item {
+  --padding-start: 0;
+  --padding-end: 0;
+  --inner-padding-end: 0;
+}
+.hm2-generation .wh-generation-row { padding: 8px 0; }
+.hm2-generation .wh-generation-label { gap: 8px; align-items: center; font-size: 14px; }
+.hm2-generation .wm-stage-status { font-size: 12px; }
+.hm2-generation ion-progress-bar {
+  height: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+  --background: color-mix(in srgb, var(--aw-iris) 15%, var(--aw-surface));
+  --progress-background: var(--aw-iris);
+}
+.hm2-generation [data-stage="ready"] ion-progress-bar {
+  --progress-background: var(--aw-aqua);
+}
+.hm2-generation [data-stage="failed"] ion-progress-bar {
+  --progress-background: var(--ion-color-danger);
+}
 .hm2-progress { margin-top: 14px; }
 .hm2-progress .wh-plan-progress { margin: 0; }
 
