@@ -74,11 +74,11 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   const tile = page.locator(".hm2-tile").first();
   const rail = page.locator(".hm2-rail-card").first();
   const dockOrb = page.locator(".hm2-dock-vita");
-  const cloudOrb = page.locator(".hm2-pearl");
+  const cloudOrb = page.locator('.hm2-hero-orb .vita-pearl[data-pearl="live"]');
   await expect(tile).toBeVisible();
   await expect(rail).toBeVisible();
   await expect(dockOrb).toBeVisible();
-  await expect(cloudOrb).toBeVisible();
+  await expect(cloudOrb.locator("canvas")).toBeVisible();
   expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(90);
   expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
   expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);

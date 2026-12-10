@@ -1,5 +1,7 @@
 import { CompletionCheck } from "../components/CompletionCheck";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
+import { VitaPearl } from "../../../components/brand/vita-pearl/VitaPearl";
+import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { IonButton, IonIcon, IonInput } from "@ionic/react";
 import { chevronForward, flashOutline } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
@@ -93,6 +95,7 @@ const ERROR_COPY: Record<Exclude<CloseDayField, Measure>, string> = {
 export function WellnessCloseDay() {
   const { user, navigate } = useApp();
   const { t, lang } = useI18n();
+  const { reducedMotion } = useMotionPrefs();
   const owner = checkinOwner(user);
   const prefs = loadUnitPrefs(owner, lang);
   const [legacyDate] = useState(() => localISODate(new Date()));
@@ -137,6 +140,8 @@ export function WellnessCloseDay() {
     Partial<Record<Measure, HTMLIonInputElement | null>>
   >({});
   const pendingFocus = useRef<CloseDayField | null>(null);
+  // AWA-216: Logro solo para el cierre que esta acción acaba de crear, una vez.
+  const celebration = useRef<string | null>(null);
   const saved = Boolean(record) || serverRecorded;
   const attempted = failedAttempts > 0;
 
@@ -227,6 +232,8 @@ export function WellnessCloseDay() {
     }
     const { input } = validation;
     setSaving(true);
+    // Si otra pestaña ya lo guardó, `saveCheckin` devuelve ese cierre: no es un logro de ahora.
+    const created = !loadCheckins(scope)[key];
     try {
       await saveCheckin(
         scope,
@@ -255,6 +262,7 @@ export function WellnessCloseDay() {
           },
           `medicion:cierre:${date}:waist`,
         );
+      celebration.current = created ? saveIdentity : null;
       setJustSaved(saveIdentity);
       setRecords({ scope, values: loadCheckins(scope) });
       if (account) void syncMotorCheckins(account);
@@ -269,6 +277,18 @@ export function WellnessCloseDay() {
       setSaving(false);
     }
   }
+
+  // Se consulta al quedar viva la Perla del cierre; el conflicto no se celebra.
+  const claimCelebration = () => {
+    if (
+      celebration.current !== saveIdentity ||
+      justSaved !== saveIdentity ||
+      record?.status === "conflict"
+    )
+      return false;
+    celebration.current = null;
+    return true;
+  };
 
   const tomorrow = shiftLocalDate(date, 1);
   const startDate = loadPlanSnapshot()?.startDate ?? date;
@@ -317,6 +337,17 @@ export function WellnessCloseDay() {
               {!saved && <> · {t("Menos de 1 minuto")}</>}
             </p>
           )}
+          {/* AWA-216 · Acompaña: presencia serena de Vita mientras se registra. Decorativa. */}
+          {canSubmit && !saved && (
+            <span className="wc-pearl wc-hero-pearl" aria-hidden="true">
+              <VitaPearl
+                variant="home"
+                expression="caring"
+                reducedMotion={reducedMotion}
+                fallback={<PerlaOrb size="sm" calm />}
+              />
+            </span>
+          )}
         </header>
         {!canSubmit ? (
           <p role="status">
@@ -335,8 +366,18 @@ export function WellnessCloseDay() {
             className={`wp-card wc-card wc-done${justSaved === saveIdentity ? " wc-fresh" : ""}`}
           >
             <div className="wc-saved-mark" aria-hidden="true">
-              <span className="wc-buddy">
-                <PerlaOrb size="sm" calm />
+              {/* AWA-216 · Logro: una vez, al guardar un cierre nuevo; después, reposo. */}
+              <span className="wc-buddy wc-pearl">
+                <VitaPearl
+                  // Si la sincronización revela un conflicto, se vuelve a montar:
+                  // corta un logro en curso y ya no lo reclama.
+                  key={record?.status === "conflict" ? "conflict" : "saved"}
+                  variant="home"
+                  expression="rest"
+                  reducedMotion={reducedMotion}
+                  claimCelebration={claimCelebration}
+                  fallback={<PerlaOrb size="sm" calm />}
+                />
               </span>
               <CompletionCheck animate={justSaved === saveIdentity} />
             </div>
