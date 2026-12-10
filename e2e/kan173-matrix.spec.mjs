@@ -87,14 +87,27 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await page.screenshot({ path: testInfo.outputPath("home-430.png"), animations: "disabled" });
   await page.setViewportSize({ width: 320, height: 650 });
   await expect.poll(async () => (await dockOrb.boundingBox()).width).toBeCloseTo(62);
-  const tiles = await page.locator(".hm2-tile").all();
-  expect(tiles).toHaveLength(3);
-  for (const item of tiles) {
-    const box = await item.boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(320);
-    expect(box.height).toBeGreaterThanOrEqual(80);
+  const actions = page.getByRole("region", { name: "Para ahora" }).getByRole("list");
+  const tiles = actions.getByRole("listitem");
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.nth(0)).toContainText("Registrar comida");
+  await expect(tiles.nth(1)).toContainText("Sesión de hoy");
+  await expect(tiles.nth(2)).toContainText("Hidratación");
+  await expect(tiles.nth(3)).toContainText("Dormir mejor");
+  for (const item of await tiles.all()) {
+    expect((await item.boundingBox()).height).toBeGreaterThanOrEqual(80);
   }
+  // El carrusel puede desbordar horizontalmente, no la pantalla.
+  const compact = await actions.evaluate((list) => ({
+    width: list.clientWidth,
+    content: list.scrollWidth,
+    page: document.documentElement.scrollWidth,
+  }));
+  expect(compact.width).toBeLessThanOrEqual(320);
+  expect(compact.content).toBeGreaterThan(compact.width);
+  expect(compact.page).toBeLessThanOrEqual(320);
+  await actions.evaluate((list) => { list.scrollLeft = list.scrollWidth; });
+  await expect(tiles.last()).toBeInViewport({ ratio: 0.98 });
 });
 
 async function activate(page, ui, lang, { checkTerms = false } = {}) {
