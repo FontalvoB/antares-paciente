@@ -59,7 +59,7 @@ export function TodayMealCard({
   const { t, lang, locale, energy, grams, macros } = fmt;
   const reduced = useReducedMotion();
   const uid = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(next);
   const name = t(meal.label);
   const values: DietMacros = entry?.values ?? meal;
   const confirmedPhoto = entry && "grams" in entry.values ? entry.values : null;
