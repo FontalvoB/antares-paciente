@@ -370,3 +370,160 @@ ion-button.wp-back {
   background: var(--wm-accent);
   color: var(--wm-cta-ink);
 }
+
+/* =====================================================================
+   Pase 2 · Protocolo diario (Figma P2 · 08): resumen con anillo, un paso
+   destacado con CTA y el resto en filas compactas que se despliegan.
+   ===================================================================== */
+.wp-protocol-scroll {
+  padding-bottom: calc(var(--hm2-dock-space, 96px) + 16px);
+}
+.app-shell .wp-protocol-scroll .wp-hero.wp-hero-p2,
+.wp-protocol-scroll .wp-hero.wp-hero-p2 {
+  margin: 0;
+  padding: 4px 20px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.wp-p2-title {
+  margin: 0;
+  color: var(--wm-ink);
+  font-size: clamp(26px, 7.4vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.wp-p2-date {
+  margin: 6px 0 0;
+  color: var(--wm-muted);
+  font-size: 15px;
+}
+.wp-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 16px 14px;
+  padding: 16px;
+  border: 1px solid var(--wm-line);
+  border-radius: 24px;
+  background: var(--wm-card);
+  box-shadow: var(--wm-shadow);
+}
+.wp-summary-ring { flex: none; }
+.wp-summary-ring strong {
+  display: block;
+  color: var(--wm-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.wp-summary-ring span {
+  color: var(--wm-muted);
+  font-size: 13px;
+}
+.wp-summary-body { min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.wp-day-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wm-pill-bg);
+  color: var(--wm-pill-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.wp-protocol-scroll .wp-summary .wp-title {
+  margin: 2px 0 0;
+  color: var(--wm-ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.wp-protocol-scroll .wp-summary :is(.wp-points, .wp-streak) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--wm-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.wp-summary .wp-points ion-icon { color: #b7791f; }
+.wp-summary .wp-streak ion-icon { color: #c2410c; }
+
+/* Paso destacado + lista agrupada. */
+.wp-protocol-scroll .wp-steps.wp-steps-p2 {
+  gap: 0;
+  padding: 0 16px;
+}
+.wp-steps-p2 > li.wp-card.is-next {
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--aw-iris, #4f46e5);
+  border-radius: 24px;
+}
+.wp-next-eyebrow {
+  margin: 0 0 2px;
+  color: var(--aw-iris-ink, #4338ca);
+  font-size: 13px;
+  font-weight: 700;
+}
+.wp-steps-p2 > li.is-next .wp-step-body h2 { font-size: 18px; }
+.wp-steps-p2 > li.wp-card.is-row {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  border-width: 0 1px;
+  box-shadow: none;
+}
+/* La primera y la última fila cierran el grupo como una sola tarjeta. */
+.wp-steps-p2 > li.is-next + li.is-row { border-top-width: 1px; border-radius: 24px 24px 0 0; }
+.wp-steps-p2 > li.is-row:first-child { border-top-width: 1px; border-radius: 24px 24px 0 0; }
+.wp-steps-p2 > li.is-row:last-child { border-bottom-width: 1px; border-radius: 0 0 24px 24px; box-shadow: var(--wm-shadow); }
+.wp-steps-p2 > li.is-row + li.is-row .wp-row-toggle { border-top: 1px solid var(--wm-line); }
+.wp-row-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.wp-row-toggle:focus-visible { outline: 3px solid var(--wm-accent); outline-offset: -3px; border-radius: 16px; }
+.wp-row-toggle .wp-step-body { display: grid; min-width: 0; flex: 1; }
+.wp-row-title { color: var(--wm-ink); font-size: 16px; font-weight: 700; }
+.wp-row-status {
+  overflow: hidden;
+  color: var(--wm-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wp-row-end { flex: none; display: grid; place-items: center; width: 28px; font-size: 22px; color: var(--wm-muted); }
+.wp-card.is-done .wp-row-end { color: #15803d; }
+.wp-card.is-locked .wp-row-end { color: #b45309; font-size: 20px; }
+.wp-steps-p2 > li.is-row .wp-step-details { padding: 0 14px 14px; }
+.wp-row-desc { margin: 0 0 10px; color: var(--wm-muted); font-size: 14px; }
+.wp-protocol-scroll .wp-status { margin: 0 16px 14px; }
+/* Paso destacado: un CTA sólido; versión reducida y módulo en una fila. */
+.wp-steps-p2 > li.is-next .wp-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+.wp-steps-p2 > li.is-next .wp-actions > * { grid-column: 1 / -1; }
+.wp-steps-p2 > li.is-next .wp-actions > ion-button.wp-secondary {
+  grid-column: auto;
+  margin: 0;
+  min-height: 44px;
+  font-size: 14px;
+  white-space: normal;
+}
+.wp-steps-p2 > li.is-next .wp-actions > ion-button.wp-secondary:only-of-type,
+.wp-steps-p2 > li.is-next .wp-actions > ion-button.wp-primary + ion-button.wp-secondary:last-child { grid-column: 1 / -1; }
