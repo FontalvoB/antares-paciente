@@ -123,11 +123,13 @@ try {
   await at("preferences");
   await next();
   for (const [key, count] of [["parq", 7], ["nqs", 6]]) {
+    await at(key);
+    const questions = wizard.locator(".wl-question");
+    await expect(questions).toHaveCount(count);
     for (let index = 0; index < count; index++) {
-      await at(`${key}-${index}`);
-      await page.locator(".wl-question").getByRole("button", { name: "No", exact: true }).click();
-      await next();
+      await questions.nth(index).getByRole("button", { name: "No", exact: true }).click();
     }
+    await next();
   }
   await at("terms");
   await page.locator('ion-checkbox[data-wl-field="terms"]').click();
@@ -136,13 +138,12 @@ try {
   await next();
   await at("review");
   await page.getByRole("button", { name: "Generar mi plan", exact: true }).click();
-  await heading("Protocolo de hoy");
-  await expect(page.getByText("Tu plan y tu bandeja están listos")).toBeVisible();
+  await expect(page.locator(".hm2-today-ready")).toBeVisible();
 
   await page.evaluate((url) => window.__deliverPaidWelcomeLink(url), launchUrl);
   await expect(page.getByRole("alert").getByText("No es posible continuar la activación con este enlace.")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await heading("Protocolo de hoy");
+  await expect(page.locator(".hm2-today-ready")).toBeVisible();
   console.log(`PASS (${browser.browserType().name()}, ${returning ? "existing" : "new"} account) simulated checkout → SMTP HTML/text → in-app goal → generated Home → one-time link`);
 } finally {
   await browser.close();

@@ -150,7 +150,7 @@ async function activate(page, ui, lang, { checkTerms = false } = {}) {
 }
 
 async function objective(page, ui, lang, { checkGates = false } = {}) {
-  const { button, heading, text } = ui;
+  const { button, text } = ui;
   // El aviso transitorio de Vita puede superponerse al pie del cuestionario.
   const advance = () => button("Continuar").press("Enter");
   const t = copy(lang);
@@ -162,7 +162,6 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
     await expect(wizard).toHaveAttribute("data-screen", key, { timeout: 10_000 });
     if (title) await expect(page.getByRole("heading", { level: 1, name: t(title), exact: true })).toBeVisible();
   };
-  const position = async () => Number(await bar.getAttribute("aria-valuenow"));
   const field = (name) =>
     page.locator(`ion-input[data-wl-field="${name}"] input`);
   const values =
@@ -246,35 +245,29 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
     ],
   ];
   for (const [key, title, count, hold] of screenings) {
-    const first = await position();
+    await at(key, title);
+    const questions = page.locator(".wl-question");
+    await expect(questions).toHaveCount(count);
+    await expect(text("{count} de {total} respondidas", { count: 0, total: count })).toBeVisible();
     for (let index = 0; index < count; index++) {
-      await at(`${key}-${index}`, title);
-      await expect(text("Pregunta {n} de {total}", { n: index + 1, total: count })).toBeVisible();
-      await expect(page.locator(".wl-question")).toHaveCount(1);
-      await page.locator(".wl-question").getByRole("button", {
+      await questions.nth(index).getByRole("button", {
         name: t(checkGates && index === 0 ? "Sí" : "No"),
         exact: true,
       }).click();
-      await advance();
     }
+    await expect(text("{count} de {total} respondidas", { count, total: count })).toBeVisible();
     if (checkGates) {
-      // Un «Sí» añade la confirmación profesional; sin marcarla no se avanza.
-      await at(`${key}-confirm`, title);
+      // La confirmación profesional se muestra dentro del mismo cuestionario.
       await advance();
       await expect(text(hold)).toBeVisible();
-      await at(`${key}-confirm`);
-      // Volver conserva cada respuesta; cambiar el «Sí» retira la confirmación.
-      for (let index = count - 1; index >= 0; index--) {
-        await ui.back("Volver");
-        await at(`${key}-${index}`);
-        await expect(page.locator(".wl-question").getByRole("button", {
-          name: t(index === 0 ? "Sí" : "No"), exact: true,
-        })).toHaveAttribute("aria-pressed", "true");
-      }
-      await expect(bar).toHaveAttribute("aria-valuenow", String(first));
-      await page.locator(".wl-question").getByRole("button", { name: t("No"), exact: true }).click();
-      for (let index = 0; index < count; index++) await advance();
+      await at(key);
+      const confirmation = wizard.locator(`ion-checkbox[data-wl-field="${key === "parq" ? "doctorConfirmed" : "nutritionistConfirmed"}"]`);
+      await expect(confirmation).toBeVisible();
+      await expect(questions.first().getByRole("button", { name: t("Sí"), exact: true })).toHaveAttribute("aria-pressed", "true");
+      await questions.first().getByRole("button", { name: t("No"), exact: true }).click();
+      await expect(confirmation).toHaveCount(0);
     }
+    await advance();
   }
 
   await at("terms", "Términos y aviso de bienestar");
