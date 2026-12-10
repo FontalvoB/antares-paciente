@@ -12,6 +12,7 @@ import {
 import {
   arrowBackOutline,
   arrowForwardOutline,
+  barbellOutline,
   checkmarkCircle,
   informationCircleOutline,
   pauseOutline,
@@ -147,6 +148,13 @@ export function WellnessExercise() {
         ...(motor.kind === "ready" ? { day: motor.day.today } : {}) }} />
     </Screen>
   );
+}
+
+/** Arte del ejercicio con respaldo (AWA-211): si la imagen falla, icono sobre el degradado; nunca un hueco. */
+function ExerciseArt({ className }: { className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <IonIcon className={`wx-art-fallback ${className ?? ""}`.trim()} icon={barbellOutline} aria-hidden="true" />;
+  return <img className={className} src={exerciseArt} alt="" aria-hidden="true" onError={() => setFailed(true)} />;
 }
 
 /** Barra flotante del Pase 2 (P2 · 06): sustituye al compositor fuera de la sesión guiada. */
@@ -439,7 +447,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             {t("Semana {week}", { week: number.format(plan.week) })} · {plan.phaseName[lang]}
           </p>
           <div className="wx-hero-card">
-            <img className="wx-hero-art" src={exerciseArt} alt="" aria-hidden="true" />
+            <ExerciseArt className="wx-hero-art" />
             <span className="wx-hero-chip">{t("{minutes} min", { minutes: number.format(plan.minutes) })}</span>
             <p className="wx-eyebrow">{t("Sesión de hoy")}</p>
             <h1>{plan.typeName[lang]}</h1>
@@ -531,7 +539,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
               {plan.exercises.map((exercise, index) => (
                 <li className="wx-card" key={`${exercise.id}-${index}`}>
                   <div className="wx-ex-art" aria-hidden="true">
-                    <img src={exerciseArt} alt="" />
+                    <ExerciseArt />
                   </div>
                   <div className="wx-ex-head">
                     <span className="wx-ex-num" aria-hidden="true">
