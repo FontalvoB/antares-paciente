@@ -10,6 +10,7 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";
+import * as checkinStore from "../checkin/checkin-store";
 import { loadCheckins, syncCheckins } from "../checkin/checkin-store";
 import { EFFECT_COPY } from "../checkin/close-day";
 import { addWaterServing, logDietMeal } from "../nutrition/diet-store";
@@ -26,6 +27,27 @@ const haptics = vi.hoisted(() => ({
 }));
 // KAN-167: el orbe de Vita tiene sus propias pruebas (vita-entry.test.tsx).
 vi.mock("../vita", () => ({ VitaEntry: () => null }));
+// AWA-216: la Perla real tiene sus pruebas (VitaPearl.test.tsx). Aquí se
+// registra qué expresión pide la pantalla y se reclama el logro en cada commit,
+// como peor caso de un lienzo que vuelve a quedar vivo.
+const pearlClaims = vi.hoisted(() => [] as boolean[]);
+const pearlMounts = vi.hoisted(() => ({ count: 0 }));
+vi.mock("../../../components/brand/vita-pearl/VitaPearl", async () => {
+  const { useEffect } = await import("react");
+  return {
+    VitaPearl: ({ expression, reducedMotion, claimCelebration }: {
+      expression: string; reducedMotion: boolean; claimCelebration?: () => boolean;
+    }) => {
+      useEffect(() => {
+        pearlMounts.count += 1;
+      }, []);
+      useEffect(() => {
+        if (claimCelebration) pearlClaims.push(claimCelebration());
+      });
+      return <span data-testid="vita-pearl" data-expression={expression} data-reduced={String(reducedMotion)} />;
+    },
+  };
+});
 vi.mock("../checkin/close-day-haptics", () => ({ closeDayHaptics: haptics }));
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ user: { id: "patient" }, navigate }),
@@ -127,6 +149,8 @@ beforeEach(() => {
   window.sessionStorage.clear();
   Element.prototype.scrollIntoView = vi.fn();
   Object.values(haptics).forEach((spy) => spy.mockClear());
+  pearlClaims.length = 0;
+  pearlMounts.count = 0;
 });
 afterEach(() => {
   cleanup();
@@ -386,5 +410,117 @@ describe("WellnessCloseDay", () => {
       screen.queryByRole("button", { name: "Guardar y cerrar el día" }),
     ).toBeNull();
     expect(Object.keys(loadCheckins("patient"))).toHaveLength(1);
+  });
+
+  describe("Perla de Vita (AWA-216)", () => {
+    const pearls = () =>
+      screen.queryAllByTestId("vita-pearl").map((pearl) => pearl.getAttribute("data-expression"));
+    const submit = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Guardar y cerrar el día" }));
+
+    it("acompaña mientras se registra y celebra una sola vez el cierre nuevo", async () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      const view = render(<WellnessCloseDay />);
+      expect(pearls()).toEqual(["caring"]);
+      completeRequired();
+      expect(pearls()).toEqual(["caring"]);
+
+      submit();
+      await screen.findByRole("heading", { name: "Día cerrado" });
+      // Logro solo con el guardado ya reconocido por la interfaz; sin Acompaña encima.
+      expect(screen.getByRole("status").textContent).toBe("Cierre guardado en este dispositivo.");
+      expect(pearls()).toEqual(["rest"]);
+      expect(pearlClaims[0]).toBe(true);
+
+      view.rerender(<WellnessCloseDay />);
+      view.rerender(<WellnessCloseDay />);
+      expect(pearlClaims.filter(Boolean)).toHaveLength(1);
+      expect(pearlClaims.length).toBeGreaterThan(1);
+
+      // Volver a abrir la pantalla no repite el logro.
+      view.unmount();
+      pearlClaims.length = 0;
+      render(<WellnessCloseDay />);
+      expect(pearls()).toEqual(["rest"]);
+      expect(pearlClaims).not.toContain(true);
+      expect(pearlClaims.length).toBeGreaterThan(0);
+    });
+
+    it("no celebra un cierre que el servidor ya tenía registrado", async () => {
+      const today = new Date();
+      vi.spyOn(motorPlanApi, "readMotorDay").mockResolvedValue({
+        today: 1,
+        todayLocalDate: localISODate(today),
+        status: { state: "active" },
+        logStatus: "recorded",
+        streak: 2,
+        personId: "person",
+        syncedAt: today.toISOString(),
+      } as never);
+      vi.spyOn(protocolRewardsApi, "getProtocolRewards").mockRejectedValue(new Error("Sin recompensas de prueba"));
+      const claims = btoa(JSON.stringify({ sub: "account" })).replace(/=+$/, "");
+      window.sessionStorage.setItem("copp_access_token", `e30.${claims}.fixture`);
+      render(<WellnessCloseDay />);
+      await screen.findByRole("heading", { name: "Día cerrado" });
+      expect(pearls()).toEqual(["rest"]);
+      expect(pearlClaims).not.toContain(true);
+    });
+
+    it("un conflicto revelado al sincronizar corta el logro y no lo repite", async () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+      render(<WellnessCloseDay />);
+      completeRequired();
+      submit();
+      await screen.findByRole("heading", { name: "Día cerrado" });
+      expect(pearlClaims).toEqual([true]);
+      const mounts = pearlMounts.count;
+
+      await act(async () => {
+        await syncCheckins("patient", async () => "conflict", async () => true);
+      });
+      expect(screen.getByRole("status").textContent).toBe(
+        "Se conservó el cierre que ya estaba registrado en el servidor.",
+      );
+      // La Perla se vuelve a montar (el momento en curso se corta) y no reclama otro logro.
+      expect(pearlMounts.count).toBe(mounts + 1);
+      expect(pearls()).toEqual(["rest"]);
+      expect(pearlClaims.filter(Boolean)).toHaveLength(1);
+      expect(pearlClaims.at(-1)).toBe(false);
+    });
+
+    it("no celebra si el guardado falla y sigue acompañando el formulario", async () => {
+      vi.spyOn(checkinStore, "saveCheckin").mockRejectedValue(new Error("disco lleno"));
+      render(<WellnessCloseDay />);
+      completeRequired();
+      submit();
+      expect((await screen.findByRole("alert")).textContent).toBe(
+        "No se pudo guardar el cierre. Inténtalo de nuevo.",
+      );
+      expect(pearls()).toEqual(["caring"]);
+      expect(pearlClaims).toEqual([]);
+      expect(haptics.success).not.toHaveBeenCalled();
+    });
+
+    it("pasa reduced motion del sistema a ambas Perlas", async () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query.includes("reduced-motion"),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      try {
+        render(<WellnessCloseDay />);
+        expect(screen.getByTestId("vita-pearl").getAttribute("data-reduced")).toBe("true");
+        completeRequired();
+        submit();
+        await screen.findByRole("heading", { name: "Día cerrado" });
+        expect(screen.getByTestId("vita-pearl").getAttribute("data-reduced")).toBe("true");
+        // El logro se sigue reclamando: con reduced motion la Perla lo muestra quieto.
+        expect(pearlClaims[0]).toBe(true);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 });
