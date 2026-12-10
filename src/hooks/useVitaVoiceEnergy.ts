@@ -1,0 +1,42 @@
+import { useEffect, type RefObject } from "react";
+
+/**
+ * Pinta la energía del turno activo sin renders de React. El ataque rápido
+ * sigue las sílabas; la caída más suave mantiene legibles las pausas.
+ */
+export function useVitaVoiceEnergy(
+  target: RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  readLevel?: () => number,
+  shareWithApp = false,
+) {
+  useEffect(() => {
+    if (!enabled || !readLevel) return;
+    let frame = 0;
+    let lastTime = -Infinity;
+    let energy = 0;
+    let painted: HTMLElement | null = null;
+    const clear = (node: HTMLElement | null) => node?.style.removeProperty("--vita-voice-energy");
+    const tick = (time: number) => {
+      const surface = shareWithApp ? document.documentElement : target.current;
+      if (time - lastTime >= 1000 / 30 && surface && !document.hidden) {
+        let raw = 0;
+        try { raw = readLevel(); } catch { /* SDK desconectado entre frames. */ }
+        const level = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
+        energy += (level - energy) * (level > energy ? 0.62 : 0.25);
+        if (painted !== surface) {
+          clear(painted);
+          painted = surface;
+        }
+        painted.style.setProperty("--vita-voice-energy", energy.toFixed(3));
+        lastTime = time;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      clear(painted);
+    };
+  }, [target, enabled, readLevel, shareWithApp]);
+}

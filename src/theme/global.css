@@ -34389,15 +34389,6 @@ ion-button.pcard-medications { margin: 0; height: auto; text-transform: none; le
   margin: 3px 0 18px;
 }
 
-/* AWA-110: aviso discreto para pacientes que entraban con su cédula. */
-.auth-body-login .auth-legacy-hint {
-  display: block;
-  margin: -10px 0 16px;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--mu);
-}
-
 .auth-body-login .auth-remember {
   font-size: 13px;
 }
@@ -34712,9 +34703,6 @@ ion-button.auth-activate ion-icon[slot="end"] {
   }
   .auth-body-login .auth-options {
     margin: 2px 0 12px;
-  }
-  .auth-body-login .auth-legacy-hint {
-    margin: -6px 0 12px;
   }
   .auth-body-login .auth-submit {
     height: 54px;
@@ -35761,4 +35749,432 @@ ion-checkbox[label-placement="end"] {
 ion-input.vc-input input,
 .vita-home-composer ion-input input {
   text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   ACCESO · PERLA VIVA (2026-12) — la orbe "Orbe A · Burbuja" sin rostro
+   preside el acceso sobre el lienzo lavanda. Todo cuelga de `.auth-perla`
+   (LoginPage y el splash de arranque/sesión `AuthSplash`, que comparten
+   `AuthBurbujaBrand`): restablecer contraseña y el resto de cabeceras
+   conservan `BrandWordmark`. Los colores del formulario se limitan al panel
+   de acceso (`.auth-body-login`); activación y recuperación mantienen su
+   receta y solo heredan el lienzo y la marca compacta.
+   ========================================================================== */
+
+.screen.auth.auth-perla {
+  background:
+    radial-gradient(
+      90% 42% at 50% 4%,
+      color-mix(in srgb, var(--aw-iris-glow) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 34% at 92% 26%,
+      color-mix(in srgb, var(--aw-aqua) 14%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(180deg, var(--aw-surface-2) 0%, var(--aw-canvas) 100%);
+  color: var(--aw-ink);
+}
+
+/* --- Marca: Burbuja + nombre --------------------------------------------- */
+
+/* `--orb` es el diámetro VISIBLE de la esfera (no de la caja del PNG): la caja
+   `.auth-burbuja` mide exactamente la esfera y la imagen se desborda alrededor
+   (halo y sombra de contacto). `pearl-home.webp` (318×359) trae la esfera en
+   x 60–215 / y 101–256: 156 px de diámetro, centro en 43,24 % / 49,72 %. */
+.auth-burbuja-brand {
+  --orb: 96px;
+  --orb-lift: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--orb) * 0.2);
+  align-self: center;
+  margin: 12px 0 18px;
+  text-align: center;
+}
+
+.auth-burbuja {
+  position: relative;
+  display: block;
+  width: var(--orb);
+  height: var(--orb);
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Capa que flota: esfera + brillo suben y bajan juntos. */
+.auth-burbuja-float {
+  position: absolute;
+  inset: 0;
+  animation: auth-burbuja-float 6.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Brillo iridiscente detrás de la esfera (lavanda → aqua), sin rostro. */
+.auth-burbuja-aura {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 40% 38%,
+      color-mix(in srgb, var(--aw-iris-glow) 42%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      circle at 68% 70%,
+      color-mix(in srgb, var(--aw-aqua) 30%, transparent),
+      transparent 58%
+    );
+  filter: blur(16px);
+  opacity: 0.8;
+  animation: auth-burbuja-glow 6.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* La imagen mide 2,038 × --orb de ancho; se desplaza para que el centro de la
+   esfera coincida con el de la caja. El halo del webp no llega a alfa 0 en los
+   bordes: la máscara radial (centrada en la esfera, que ocupa el 57 % del
+   radio y su sombra el 70 %) lo apaga antes para que no se vea el rectángulo. */
+.auth-burbuja-img {
+  position: absolute;
+  left: -38.14%;
+  top: -64.42%;
+  width: 203.85%;
+  max-width: none;
+  height: auto;
+  -webkit-mask-image: radial-gradient(
+    circle closest-side at 43.24% 49.72%,
+    #000 74%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle closest-side at 43.24% 49.72%,
+    #000 74%,
+    transparent 100%
+  );
+}
+
+/* Flotación lenta y amplia (sube --orb-lift) con un respiro de escala casi
+   imperceptible; el brillo acompaña al subir. */
+@keyframes auth-burbuja-float {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+  50% {
+    translate: 0 calc(var(--orb-lift) * -1);
+    scale: 1.025;
+  }
+}
+
+@keyframes auth-burbuja-glow {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-burbuja-float,
+  .auth-burbuja-aura {
+    animation: none;
+  }
+}
+
+.auth-burbuja-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--aw-muted);
+}
+
+/* Splash de arranque/sesión: la misma Burbuja héroe, centrada sobre el
+   spinner (el `gap` de `.auth-splash` marca la separación). */
+.screen.auth-splash .auth-burbuja-brand {
+  margin: 0;
+}
+
+/* Activación y recuperación: la marca acompaña sin empujar el formulario. */
+.auth-burbuja-brand.is-compact {
+  --orb: 44px;
+  --orb-lift: 3px;
+  flex-direction: row;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+
+.auth-burbuja-brand.is-compact .auth-burbuja-aura {
+  filter: blur(9px);
+}
+
+.auth-burbuja-brand.is-compact .auth-burbuja-name {
+  font-size: 11px;
+}
+
+/* --- Titular ---------------------------------------------------------------- */
+
+.auth-perla .auth-hero {
+  margin: 0 0 22px;
+}
+
+.auth-perla .auth-title {
+  color: var(--aw-ink);
+  font-weight: 650;
+}
+
+.auth-perla .auth-title strong {
+  color: var(--aw-iris-ink);
+}
+
+.auth-perla .auth-subtitle {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--aw-muted);
+}
+
+/* --- Formulario de acceso --------------------------------------------------- */
+
+.auth-perla .auth-body-login .auth-field > label {
+  color: var(--aw-muted);
+}
+
+.auth-perla .auth-body-login ion-input.auth-input {
+  --background: var(--aw-surface);
+  --color: var(--aw-ink);
+  --placeholder-color: var(--aw-muted);
+  border-color: var(--aw-line);
+  background: var(--aw-surface);
+  box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent);
+}
+
+.auth-perla .auth-body-login ion-input.auth-input.has-focus {
+  border-color: var(--aw-iris);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aw-iris) 16%, transparent);
+}
+
+.auth-perla .auth-body-login .auth-input-ico,
+.auth-perla .auth-body-login .auth-eye {
+  color: var(--aw-line-strong);
+  --color: var(--aw-line-strong);
+}
+
+.auth-perla .auth-body-login ion-input.auth-input.has-focus .auth-input-ico {
+  color: var(--aw-iris);
+}
+
+/* Geometría de los campos: 52 px de alto (borde incluido) y un mismo margen
+   de 26 px del borde exterior al centro de cada icono, a la izquierda
+   (sobre/candado) y a la derecha (ojo, botón de 44 × 44 centrado en
+   vertical). El texto arranca a 48 px. */
+.auth-perla .auth-body-login ion-input.auth-input {
+  --padding-start: 0;
+  --padding-end: 16px;
+  /* El envoltorio interno hereda `min-height` y el borde de 1 px se suma
+     fuera: 50 + 2 = 52 px reales. */
+  min-height: 50px;
+  border-radius: 16px;
+}
+
+.auth-perla .auth-body-login .auth-input-ico {
+  flex: none;
+  margin: 0 12px 0 15px;
+  font-size: 20px;
+}
+
+.auth-perla .auth-body-login .auth-eye {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  top: auto;
+  right: 4px;
+  bottom: 4px;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  font-size: 20px;
+}
+
+.auth-perla .auth-body-login .auth-remember {
+  color: var(--aw-ink);
+}
+
+.auth-perla .auth-body-login .auth-remember ion-checkbox {
+  --border-color: var(--aw-line-strong);
+  --checkbox-background-checked: var(--aw-iris);
+  --border-color-checked: var(--aw-iris);
+}
+
+.auth-perla .auth-body-login .auth-link-btn {
+  color: var(--aw-iris-ink);
+  --color: var(--aw-iris-ink);
+}
+
+.auth-perla .auth-body-login :is(ion-input.auth-input, .auth-link-btn, ion-checkbox):focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+
+/* CTA principal en iris (Perla Viva); el spinner sigue siendo la única señal
+   de progreso y el estado ocupado conserva el color. */
+.auth-perla .auth-body-login ion-button.auth-submit {
+  --background: var(--aw-action-gradient);
+  --background-activated: var(--aw-iris-ink);
+  --background-focused: var(--aw-iris-ink);
+  --background-hover: var(--aw-iris-violet);
+  --box-shadow:
+    0 16px 30px -14px color-mix(in srgb, var(--aw-iris) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Geometría del CTA, alineada con los campos: 52 px de alto, relleno
+   simétrico (la etiqueta queda centrada en todo el ancho, no desplazada por la
+   flecha) y la cápsula de flecha/spinner de 40 px con el mismo margen de 6 px
+   arriba, abajo y a la derecha. */
+.auth-perla .auth-body-login ion-button.auth-submit {
+  --padding-start: 52px;
+  --padding-end: 52px;
+  height: 52px;
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.auth-perla .auth-body-login .auth-submit-label {
+  display: block;
+  line-height: 1.2;
+}
+
+/* El contenedor de la flecha es el interior del botón (ya sin el relleno):
+   se compensa `--padding-end` para medir los 6 px desde el borde real. */
+.auth-perla .auth-body-login .auth-submit-arrow {
+  right: calc(6px - var(--padding-end));
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.auth-perla .auth-body-login .auth-submit-arrow ion-spinner {
+  width: 18px;
+  height: 18px;
+}
+
+.auth-perla .auth-body-login ion-button.auth-submit.is-busy.button-disabled::part(native) {
+  background: var(--aw-action-gradient);
+  box-shadow:
+    0 16px 30px -14px color-mix(in srgb, var(--aw-iris) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.auth-perla .auth-body-login .auth-divider {
+  color: var(--aw-muted);
+}
+
+.auth-perla .auth-body-login .auth-divider::before {
+  background: linear-gradient(90deg, transparent, var(--aw-line));
+}
+
+.auth-perla .auth-body-login .auth-divider::after {
+  background: linear-gradient(90deg, var(--aw-line), transparent);
+}
+
+.auth-perla .auth-body-login .auth-activate-hint {
+  color: var(--aw-muted);
+}
+
+.auth-perla .auth-body-login ion-button.auth-activate {
+  --background: color-mix(in srgb, var(--aw-surface) 82%, transparent);
+  --background-activated: var(--aw-iris-soft);
+  --background-hover: var(--aw-surface-2);
+  --border-color: color-mix(in srgb, var(--aw-line-strong) 45%, var(--aw-line));
+  --color: var(--aw-iris-ink);
+}
+
+.auth-perla .auth-body-login .auth-tagline {
+  color: var(--aw-muted);
+}
+
+.auth-perla .auth-body-login .auth-tagline i {
+  color: var(--aw-iris-glow);
+}
+
+.auth-perla .auth-wave-back {
+  fill: color-mix(in srgb, var(--aw-iris-soft) 55%, var(--aw-canvas));
+}
+
+.auth-perla .auth-wave-front {
+  fill: color-mix(in srgb, var(--aw-iris-soft) 85%, var(--aw-canvas));
+}
+
+/* Teclado abierto: la orbe cede el espacio al formulario. */
+.kb-open .auth-burbuja-brand {
+  display: none;
+}
+
+.kb-open .auth-perla .auth-subtitle {
+  display: none;
+}
+
+@media (max-height: 780px) {
+  .auth-burbuja-brand:not(.is-compact) {
+    --orb: 84px;
+    --orb-lift: 6px;
+    margin: 8px 0 14px;
+  }
+  .auth-perla .auth-hero {
+    margin-bottom: 16px;
+  }
+}
+
+/* iPhone SE 1.ª gen (568 px): todo el acceso sin desplazamiento. */
+@media (max-height: 640px) {
+  .auth-burbuja-brand:not(.is-compact) {
+    --orb: 58px;
+    --orb-lift: 4px;
+    gap: 9px;
+    margin: 6px 0 10px;
+  }
+  .auth-burbuja-brand.is-compact {
+    --orb: 38px;
+    margin-bottom: 10px;
+  }
+  .auth-perla .auth-subtitle {
+    display: none;
+  }
+  .auth-perla .auth-hero {
+    margin-bottom: 12px;
+  }
+  .auth-perla .auth-body-login ion-input.auth-input {
+    min-height: 46px;
+    border-radius: 14px;
+  }
+  .auth-perla .auth-body-login .auth-input-ico {
+    margin: 0 11px 0 14px;
+    font-size: 18px;
+  }
+  .auth-perla .auth-body-login .auth-eye {
+    right: 2px;
+    bottom: 2px;
+    font-size: 18px;
+  }
+  .auth-perla .auth-body-login ion-button.auth-submit {
+    --padding-start: 48px;
+    --padding-end: 48px;
+    height: 48px;
+  }
+  .auth-perla .auth-body-login .auth-submit-arrow {
+    width: 36px;
+    height: 36px;
+  }
 }

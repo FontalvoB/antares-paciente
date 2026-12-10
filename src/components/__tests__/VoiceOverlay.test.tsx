@@ -179,6 +179,44 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(mocks.app.showToast).toHaveBeenCalledWith("Llamada de voz finalizada", "ok");
   });
 
+  it("activa la escena de Vita con el audio del agente aunque el micrófono esté silenciado", async () => {
+    const { container, rerender } = render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const scene = container.querySelector<HTMLElement>(".vc-vita-scene")!;
+    expect(scene.dataset.voicePhase).toBe("listening");
+    expect(scene.querySelector(".vc-burbuja img")?.getAttribute("src")).toContain("pearl-home");
+
+    mocks.eleven.isMuted = true;
+    mocks.eleven.isSpeaking = true;
+    rerender(<VoiceOverlay />);
+    expect(screen.getByText("Vita está hablando")).toBeTruthy();
+    expect(screen.getByLabelText("Activar micrófono")).toBeTruthy();
+    expect(scene.querySelector(".vc-voice-cadence")).not.toBeNull();
+    await waitFor(() => expect(Number(scene.style.getPropertyValue("--vita-voice-energy"))).toBeGreaterThan(0.2));
+
+    mocks.app.voiceMinimized = true;
+    rerender(<VoiceOverlay />);
+    expect(document.documentElement.classList.contains("vita-call-speaking")).toBe(true);
+    expect(document.documentElement.dataset.vitaMinimizedPhase).toBe("speaking");
+    await waitFor(() => expect(Number(document.documentElement.style.getPropertyValue("--vita-voice-energy"))).toBeGreaterThan(0.2));
+    expect(screen.getByText("Vita está hablando")).toBeTruthy();
+    mocks.eleven.isSpeaking = false;
+    rerender(<VoiceOverlay />);
+    expect(document.documentElement.classList.contains("vita-call-speaking")).toBe(false);
+    expect(document.documentElement.dataset.vitaMinimizedPhase).toBe("muted");
+    expect(screen.getByText("Micrófono silenciado")).toBeTruthy();
+    mocks.eleven.isMuted = false;
+    rerender(<VoiceOverlay />);
+    expect(document.documentElement.dataset.vitaMinimizedPhase).toBe("listening");
+    expect(mocks.eleven.getInputVolume).not.toHaveBeenCalled();
+    await waitFor(() => expect(mocks.eleven.getInputVolume).toHaveBeenCalled());
+    expect(Number(document.documentElement.style.getPropertyValue("--vita-voice-energy"))).toBeGreaterThan(0);
+    mocks.app.voiceMinimized = false;
+    rerender(<VoiceOverlay />);
+    expect(document.documentElement.dataset.vitaMinimizedPhase).toBeUndefined();
+    expect(document.documentElement.style.getPropertyValue("--vita-voice-energy")).toBe("");
+  });
+
   it("ofrece Web Speech solo tras una elección explícita y autorización separada de voz y chat", async () => {
     mocks.session.mockResolvedValue(null);
     render(<VoiceOverlay />);

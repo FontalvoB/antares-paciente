@@ -49,6 +49,8 @@ export interface HomeToday {
   paused: boolean;
   /** Pasos del protocolo hechos hoy; `null` mientras no llega el dato. */
   steps: (Progress & { nextStep: ProtocolStepId | null }) | null;
+  /** Pasos confirmados para esta cuenta y fecha; ausente si el estado no se conoce. */
+  completedStepIds?: readonly ProtocolStepId[];
   /** Agua registrada hoy en ml (misma fuente que Nutrición). */
   water: { value: number | null; goal: number } | null;
   /** Kcal registradas hoy (misma fuente que Nutrición). */
@@ -123,6 +125,7 @@ export function buildHomeToday(input: HomeTodayInput): HomeToday {
       status: "ready",
       day: local.day,
       steps: stepsFrom(done),
+      completedStepIds: [...done],
       ...localNutrition(local, now),
       streak: local.streakDays,
       adherencePct: local.adherencePct,
@@ -141,12 +144,14 @@ export function buildHomeToday(input: HomeTodayInput): HomeToday {
     rewards.snapshot?.today.localDate === day.todayLocalDate
     ? rewards.snapshot
     : null;
+  const completedStepIds = snapshot ? rewardSteps(snapshot.today) : undefined;
   return {
     status: "ready",
     date: day.todayLocalDate,
     day: day.today,
     paused: day.status.state === "paused",
-    steps: snapshot ? stepsFrom(new Set(rewardSteps(snapshot.today))) : null,
+    steps: completedStepIds ? stepsFrom(new Set(completedStepIds)) : null,
+    completedStepIds,
     adherencePct: snapshot ? weeklyRewardAdherence(snapshot) : undefined,
     level: snapshot?.level,
     water: progress(currentIntake?.waterMl, day.nutrition?.waterMl),

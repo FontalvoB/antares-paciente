@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  IonBadge,
   IonButton,
   IonContent,
   IonIcon,
@@ -13,14 +14,17 @@ import {
   type RefresherEventDetail,
 } from "@ionic/react";
 import { motion } from "framer-motion";
-import { clipboardOutline, closeOutline, medkit } from "ionicons/icons";
+import { clipboardOutline, closeOutline, grid, mailOutline, medkit } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "../../../components/Screen";
+import bagArt from "../../../assets/explore/bag.webp";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
 import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
+import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
+import { writeNutritionTab } from "../nutrition/nutrition-tab";
 import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
 import { CONTENT_REVIEW_NOTICE, MOTOR_DAY_REFRESH, useMotorDay } from "../calendar/useMotorDay";
 import { MOTOR_PLAN_STATE, motorPlanUserId } from "../calendar/motor-plan-api";
@@ -35,9 +39,12 @@ import type { PaidGeneration } from "../generation/wellness-journey-api";
 import { useGeneration } from "../generation/useGeneration";
 import { wellnessPrivacyActor } from "../privacy/privacy-consent-store";
 import { VitaEntry, useVitaPanel } from "../vita";
+import { useVitaCallLabel } from "../vita/call-label";
+import { buildVitaModuleContext } from "../vita/context";
 import { pickVitaSuggestion } from "../vita/vita-suggestions";
 import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
+import { useHomeVitaIntro } from "./useHomeVitaIntro";
 import { useHomeEntrance } from "./home-motion";
 import { HomeExploreRail } from "./HomeExplore";
 import { ExploreSheet } from "../explore/ExploreSheet";
@@ -45,11 +52,15 @@ import { HomeDock } from "./HomeDock";
 import { HomeForToday } from "./HomeForToday";
 import { HomeTodayCard } from "./HomeTodayCard";
 import { HomeVitaCloud } from "./HomeVitaCloud";
+import { HomeShortcuts } from "./HomeShortcuts";
+import { HomeRemaining } from "./HomeRemaining";
+import { remainingHomeActions } from "./home-remaining-actions";
 import { useDismissedVitaSuggestions } from "./vita-cloud-store";
 import { useSupplementsToday } from "./useSupplementsToday";
 import { useWellnessOverview } from "./useWellnessOverview";
 import "./wellness-home.css";
 import "./home-v2.css";
+import "./home-vita-presence.css";
 
 const ARTIFACT_LABEL = {
   exercise: "Ejercicio",
@@ -95,16 +106,15 @@ function planDate(iso: string): Date {
 const REFRESH_SETTLE_MS = 700;
 
 /**
- * Inicio v2 (AWA-210): saludo y fecha, nube de Vita, "Tu día", rail Explora y
- * "Para hoy", más el estado de la generación del plan pagado y la bandeja.
- * El compositor de Vita vive en el footer compartido (`PatientLayout`).
+ * Inicio Perla Viva: saludo junto a Vita, compositor en el contenido,
+ * accesos inmediatos y estado real del plan.
  */
 export function WellnessHome({
   paidGeneration,
 }: {
   paidGeneration?: PaidGeneration;
 }) {
-  const { user, navigate, openTests, openVoice, openPanic, showToast } = useApp();
+  const { user, navigate, openTests, openVoice, openPanic, showToast, voiceOpen, voiceMinimized, panicOpen, vitaWelcomePending } = useApp();
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const data = useWellnessOverview(user.nombre);
@@ -112,10 +122,15 @@ export function WellnessHome({
   const planOwner = motorPlanUserId();
   const actor = wellnessPrivacyActor(user);
   const vita = useVitaPanel();
+  const callLabel = useVitaCallLabel();
   const entrance = useHomeEntrance();
   const [inboxOpen, setInboxOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [remainingOpen, setRemainingOpen] = useState(false);
   const openVitaAfterExplore = useRef(false);
+  const afterShortcuts = useRef<(() => void) | null>(null);
+  const afterRemaining = useRef<(() => void) | null>(null);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -135,6 +150,9 @@ export function WellnessHome({
 
   const intake = useHomeNutritionIntake(planOwner, motor.kind === "ready" ? motor.day.todayLocalDate : null);
   const today = buildHomeToday({ motor, local: data, rewards: data.rewards, account: planOwner, intake, now });
+  const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
+    ? motor.day.exercise.minutes : null;
+  const pendingCount = remainingHomeActions(today)?.pending.length ?? 0;
   const motorStatus =
     motor.kind === "locked"
       ? motor.contentReview ? CONTENT_REVIEW_NOTICE : MOTOR_PLAN_STATE.locked
@@ -174,7 +192,40 @@ export function WellnessHome({
   // ---- Vita: el aviso más útil que no se descartó hoy ----
   const { dismissed, dismiss } = useDismissedVitaSuggestions(actor, today.date);
   const suggestion = today.status === "loading" ? null : pickVitaSuggestion(today, now, dismissed, (value) => number.format(value));
-  const askVita = () => { if (!vita.open()) openVoice(); };
+  const introText = t("Soy Vita, tu asistente de IA. ¿En qué te ayudo hoy?");
+  const vitaSummary = {
+    ...(today.day !== null ? { day: today.day, totalDays: data.totalDays } : {}),
+    adherencePct: today.adherencePct,
+    streakDays: today.streak,
+    level: today.level,
+    ...(today.steps ? { protocolDone: today.steps.value, protocolTotal: today.steps.goal } : {}),
+  };
+  const startHomeVoice = () => {
+    setVitaVoiceOrigin(buildVitaModuleContext("home", vitaSummary));
+    openVoice();
+  };
+  const showVoiceIntro = useHomeVitaIntro(
+    planOwner,
+    lang,
+    Boolean(inboxOpen || exploreOpen || shortcutsOpen || remainingOpen || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending),
+    startHomeVoice,
+  );
+  const askVita = () => {
+    if (voiceOpen && voiceMinimized) openVoice();
+    else if (!vita.open()) startHomeVoice();
+  };
+  const openNutritionToday = () => {
+    writeNutritionTab("hoy");
+    navigate("wellness-diet");
+  };
+  const afterClosingShortcuts = (action: () => void) => {
+    afterShortcuts.current = action;
+    setShortcutsOpen(false);
+  };
+  const afterClosingRemaining = (action: () => void) => {
+    afterRemaining.current = action;
+    setRemainingOpen(false);
+  };
 
   // ---- Explorar ----
   const explore = useExplorePrefs(actor);
@@ -212,17 +263,23 @@ export function WellnessHome({
   };
 
   const name = user.nombre?.trim().split(/\s+/)[0];
+  const hour = now.getHours();
+  const greeting = hour < 12
+    ? name ? t("Buenos días, {name}", { name }) : t("Buenos días")
+    : hour < 19
+      ? name ? t("Buenas tardes, {name}", { name }) : t("Buenas tardes")
+      : name ? t("Buenas noches, {name}", { name }) : t("Buenas noches");
   const dateText = (() => {
     const text = planDate(today.date).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
     // "lunes, 7 de diciembre" → "Lunes 7 de diciembre" (Figma).
     const clean = lang === "en" ? text : text.replace(",", "");
     return clean.charAt(0).toLocaleUpperCase(locale) + clean.slice(1);
   })();
-  // Orden de la capa "tarjetas": Tu día, generación, rail, Para hoy y progreso.
+  // La entrada sigue el orden de lectura: acciones, plan, generación y Explora.
   const card = (order: number) => entrance.card(order);
 
   const generationCard: ReactNode = artifacts && (isRunning || finishedHere || failed.length > 0) && (
-    <motion.section className="wh-card hm2-generation" aria-label={t("Preparación del plan")} {...card(1)}>
+    <motion.section className="wh-card hm2-generation" aria-label={t("Preparación del plan")} {...card(4)}>
       {(isRunning || finishedHere) && (
         <>
           <div className="wh-card-head">
@@ -299,66 +356,109 @@ export function WellnessHome({
         </IonRefresher>
         <div className="hm2-inner">
           <header className="hm2-header">
-            {/* Figma: solo SOS arriba. Menú, bandeja y avisos siguen en "Ver todo" y Perfil. */}
             <div className="hm2-toolbar">
-              <IonButton className="hm2-sos" data-sos-access onClick={openPanic} aria-label={t("Abrir SOS de emergencia")}>
-                <IonIcon slot="start" icon={medkit} aria-hidden="true" />
-                SOS
+              <IonButton className="hm2-toolbar-button" aria-label={t("Abrir accesos")} aria-haspopup="dialog" onClick={() => setShortcutsOpen(true)}>
+                <IonIcon slot="icon-only" icon={grid} aria-hidden="true" />
               </IonButton>
+              <div className="hm2-toolbar-end">
+                <IonButton className="hm2-toolbar-button" aria-label={t("Abrir bandeja")} aria-haspopup="dialog" onClick={() => setInboxOpen(true)}>
+                  <IonIcon slot="icon-only" icon={mailOutline} aria-hidden="true" />
+                  {Boolean(inbox?.length) && <IonBadge className="hm2-inbox-badge" aria-hidden="true">{inbox?.length}</IonBadge>}
+                </IonButton>
+                <IonButton className="hm2-sos" data-sos-access onClick={openPanic} aria-label={t("Abrir SOS de emergencia")}>
+                  <IonIcon slot="start" icon={medkit} aria-hidden="true" />
+                  SOS
+                </IonButton>
+              </div>
             </div>
             <motion.div className="hm2-greeting" {...entrance.greeting}>
-              <h1>{name ? t("Hola, {name}", { name }) : t("Hola")}</h1>
-              <p>
-                {today.day !== null
-                  ? t("{date} · Día {day}", { date: dateText, day: number.format(today.day) })
-                  : dateText}
-              </p>
+              <h1>{greeting}</h1>
             </motion.div>
+            <HomeVitaCloud
+              suggestion={suggestion}
+              loading={today.status === "loading"}
+              expanded={vita.expanded}
+              onOpen={askVita}
+              onDismiss={suggestion && suggestion.id !== "ask" ? () => dismiss(suggestion.id) : undefined}
+              intro={showVoiceIntro ? { text: introText, startVoice: startHomeVoice } : undefined}
+              activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
+              delay={entrance.cloudDelay}
+            />
           </header>
 
-          <HomeVitaCloud
-            suggestion={suggestion}
-            loading={today.status === "loading"}
-            expanded={vita.expanded}
-            onOpen={askVita}
-            onDismiss={suggestion && suggestion.id !== "ask" ? () => dismiss(suggestion.id) : undefined}
-            delay={entrance.cloudDelay}
+          <VitaEntry
+            module="home"
+            inlineHomeComposer
+            explore={{
+              open: () => setExploreOpen(true),
+              notices: explore.releases.flatMap((id) => {
+                const capability = capabilities.find((item) => item.id === id && item.status === "available");
+                return capability ? [{
+                  id,
+                  text: t("{module} ya está disponible.", { module: t(capability.title) }),
+                  dismiss: () => explore.dismissRelease(id),
+                }] : [];
+              }),
+            }}
+            summary={vitaSummary}
+          />
+
+          <HomeForToday
+            notify={explore.notify}
+            exerciseMinutes={exerciseMinutes}
+            onOpen={(capability) => capability.id === "nutrition" ? openNutritionToday() : openCapability(capability)}
+            onHydration={openNutritionToday}
+            onToggleNotify={explore.toggleNotify}
+            onSeeAll={() => setExploreOpen(true)}
+            cardMotion={card}
           />
 
           <div className="wh-generation-status" aria-live="polite" aria-atomic="true">
             {isReady && t("Tu plan y tu bandeja están listos")}
           </div>
 
-          {showOnboarding ? (
-            <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(0)}>
-              <h2 id="hm2-onboarding-title">{t("Empecemos tu plan")}</h2>
-              <p>
-                {motor.kind === "unlinked"
-                  ? t("Tu cuenta aún no tiene un plan vinculado. Cuando esté activo, verás aquí tu día: pasos, agua y comidas.")
-                  : t("Define tu objetivo y preparamos tu plan de 365 días. Después verás aquí tu día: pasos, agua y comidas.")}
-              </p>
-              {motor.kind === "unlinked" ? (
-                <IonButton shape="round" className="hm2-primary" onClick={openTests}>
-                  <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
-                  {t("Continuar cuestionarios")}
-                </IonButton>
-              ) : (
-                <IonButton shape="round" className="hm2-primary" onClick={() => navigate("wellness-goal")}>
-                  {t("Definir mi objetivo")}
-                </IonButton>
-              )}
-            </motion.section>
-          ) : (
-            <motion.div {...card(0)}>
-              <HomeTodayCard
-                today={today}
-                stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
-                statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
-                onOpen={() => navigate("protocol")}
-                onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
-              />
-            </motion.div>
-          )}
+          <div className="hm2-plan-region">
+            <IonButton fill="clear" className="hm2-bag-trigger" onClick={() => setRemainingOpen(true)}
+              aria-label={t("Hoy te queda")} aria-haspopup="dialog" aria-expanded={remainingOpen}>
+              <img src={bagArt} width={48} height={48} alt="" />
+              {pendingCount > 0 && <IonBadge aria-hidden="true">{number.format(pendingCount)}</IonBadge>}
+            </IonButton>
+            {showOnboarding ? (
+              <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
+                <h2 id="hm2-onboarding-title">{t("Tu plan de bienestar")}</h2>
+                <p>
+                  {motor.kind === "unlinked"
+                    ? t("Aún no tienes un plan activo. Puedes continuar con tus cuestionarios.")
+                    : t("Define tu objetivo y preparamos tu plan de 365 días. Después verás aquí tu día: pasos, agua y comidas.")}
+                </p>
+                {motor.kind === "unlinked" ? (
+                  <IonButton shape="round" className="hm2-primary" onClick={openTests}>
+                    <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
+                    {t("Continuar cuestionarios")}
+                  </IonButton>
+                ) : (
+                  <IonButton shape="round" className="hm2-primary" onClick={() => navigate("wellness-goal")}>
+                    {t("Definir mi objetivo")}
+                  </IonButton>
+                )}
+              </motion.section>
+            ) : (
+              <motion.div className="hm2-plan-summary" {...card(2)}>
+                <HomeTodayCard
+                  today={today}
+                  stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
+                  statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
+                  onOpen={() => navigate("protocol")}
+                  onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
+                />
+                <p className="hm2-plan-date">
+                  {today.day !== null
+                    ? t("{date} · Día {day}", { date: dateText, day: number.format(today.day) })
+                    : dateText}
+                </p>
+              </motion.div>
+            )}
+          </div>
 
           {generationCard}
 
@@ -367,21 +467,42 @@ export function WellnessHome({
             notify={explore.notify}
             onOpen={openCapability}
             onToggleNotify={explore.toggleNotify}
-            onSeeAll={() => setExploreOpen(true)}
-            cardMotion={(index) => card(2 + index)}
-          />
-
-          <HomeForToday
-            notify={explore.notify}
-            exerciseMinutes={motor.kind === "ready" && motor.day.status.state !== "paused" && motor.day.exercise && motor.day.exercise.minutes > 0
-              ? motor.day.exercise.minutes : null}
-            onOpen={openCapability}
-            onToggleNotify={explore.toggleNotify}
-            cardMotion={(index) => card(4 + index)}
+            cardMotion={(index) => card(5 + index)}
           />
 
         </div>
       </IonContent>
+
+      <HomeShortcuts
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        onDidDismiss={() => {
+          setShortcutsOpen(false);
+          const action = afterShortcuts.current;
+          afterShortcuts.current = null;
+          action?.();
+        }}
+        onNavigate={(screen) => afterClosingShortcuts(() => navigate(screen))}
+        onHydration={() => afterClosingShortcuts(openNutritionToday)}
+        onRemaining={() => afterClosingShortcuts(() => setRemainingOpen(true))}
+        onInbox={() => afterClosingShortcuts(() => setInboxOpen(true))}
+        onAskVita={() => afterClosingShortcuts(askVita)}
+        onPanic={() => afterClosingShortcuts(openPanic)}
+        suggestion={suggestion}
+        inboxCount={inbox?.length ?? 0}
+      />
+
+      <HomeRemaining open={remainingOpen} today={today} exerciseMinutes={exerciseMinutes} unlinked={motor.kind === "unlinked"}
+        onClose={() => setRemainingOpen(false)}
+        onDidDismiss={() => {
+          setRemainingOpen(false);
+          const action = afterRemaining.current;
+          afterRemaining.current = null;
+          action?.();
+        }}
+        onOpenStep={(screen) => afterClosingRemaining(() => screen === "wellness-diet" ? openNutritionToday() : navigate(screen))}
+        onNoPlan={() => afterClosingRemaining(() => motor.kind === "unlinked" ? openTests() : navigate("wellness-goal"))}
+      />
 
       <IonModal isOpen={inboxOpen} onDidDismiss={() => setInboxOpen(false)} className="wh-detail-modal">
         <div className="wh-modal-content">
@@ -462,29 +583,6 @@ export function WellnessHome({
       />
 
       <HomeDock vitaExpanded={vita.expanded} onVita={askVita} />
-      <VitaEntry
-        module="home"
-        docked={false}
-        composer={false}
-        explore={{
-          open: () => setExploreOpen(true),
-          notices: explore.releases.flatMap((id) => {
-            const capability = capabilities.find((item) => item.id === id && item.status === "available");
-            return capability ? [{
-              id,
-              text: t("{module} ya está disponible.", { module: t(capability.title) }),
-              dismiss: () => explore.dismissRelease(id),
-            }] : [];
-          }),
-        }}
-        summary={{
-          ...(today.day !== null ? { day: today.day, totalDays: data.totalDays } : {}),
-          adherencePct: today.adherencePct,
-          streakDays: today.streak,
-          level: today.level,
-          ...(today.steps ? { protocolDone: today.steps.value, protocolTotal: today.steps.goal } : {}),
-        }}
-      />
     </Screen>
   );
 }

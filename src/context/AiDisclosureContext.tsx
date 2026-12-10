@@ -14,14 +14,12 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
   IonModal,
   IonTitle,
   IonToolbar,
 } from "@ionic/react";
-import { openOutline, shieldCheckmarkOutline } from "ionicons/icons";
+import { chatbubbleEllipsesOutline, close as closeIcon, documentTextOutline, imageOutline, micOutline, openOutline, shieldCheckmarkOutline, sparklesOutline } from "ionicons/icons";
+import { AiDisclosureDetails } from "../components/AiDisclosureDetails";
 import { useI18n } from "../i18n/I18nContext";
 import { onSessionInvalid } from "../utils/authApi";
 import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
@@ -34,6 +32,7 @@ import {
   withdrawAiDisclosure,
   type AiDisclosureScope,
 } from "../utils/aiDisclosure";
+import "./ai-disclosure.css";
 
 interface AiDisclosureContextValue {
   /** Abre el aviso para revisar el estado o retirar el permiso desde Perfil. */
@@ -55,6 +54,13 @@ const scopeLabels: Record<AiDisclosureScope, string> = {
   food: "Análisis de fotos de alimentos",
   lab: "Análisis de exámenes de laboratorio",
   "patient-ai": "Análisis y planes personalizados con IA",
+};
+const scopeIcons: Record<AiDisclosureScope, string> = {
+  chat: chatbubbleEllipsesOutline,
+  voice: micOutline,
+  food: imageOutline,
+  lab: documentTextOutline,
+  "patient-ai": sparklesOutline,
 };
 
 export function AiDisclosureProvider({ children }: { children: ReactNode }) {
@@ -171,153 +177,69 @@ export function AiDisclosureProvider({ children }: { children: ReactNode }) {
       <IonModal
         key={presentation}
         isOpen={open}
+        className="ai-disclosure-modal"
         backdropDismiss={!pending.current}
         onDidDismiss={() => {
           if (presentationRef.current === presentation) close(false);
         }}
-        aria-label={t("Uso de inteligencia artificial")}
+        aria-labelledby="ai-disclosure-title"
       >
-        <IonHeader>
+        <IonHeader className="ion-no-border">
           <IonToolbar>
-            <IonTitle>{t("Uso de inteligencia artificial")}</IonTitle>
-            <IonButton slot="end" fill="clear" onClick={() => close(false)}>
-              {t("Cerrar")}
+            <IonTitle>{t("Privacidad de IA")}</IonTitle>
+            <IonButton slot="end" fill="clear" className="ai-disclosure-close" aria-label={t("Cerrar")} onClick={() => close(false)}>
+              <IonIcon slot="icon-only" icon={closeIcon} aria-hidden="true" />
             </IonButton>
           </IonToolbar>
         </IonHeader>
-        <IonContent className="ion-padding">
-          <p>
-            {t(
-              "Antes de usar las funciones de IA, queremos que sepas qué datos se envían y quién los recibe.",
-            )}
-          </p>
-          {scope && (
-            <p role="status">
-              <strong>
-                {t("Vas a usar: {scope}", { scope: t(scopeLabels[scope]) })}
-              </strong>
-            </p>
-          )}
-
-          <h2>{t("Qué datos se envían")}</h2>
-          <p>
-            {t(
-              "Los mensajes que escribes en el chat, el audio de tu voz cuando usas el asistente, las fotos de comidas o de exámenes de laboratorio que decidas analizar y el contexto de tu perfil y plan necesario para responderte. No enviamos tu documento, correo ni teléfono; el contexto de tu perfil se limita a lo necesario para responder.",
-            )}
-          </p>
-          <p>
-            {t("Si sincronizas datos de bienestar desde Apple Health o Health Connect y usas Vita, el contexto puede incluir pasos, distancia, energía activa y sueño para personalizar la respuesta.")}
-          </p>
-
-          <h2>{t("A quién se envían")}</h2>
-          <p>
-            {t(
-              "A proveedores de servicios de IA que procesan los datos por cuenta de Agentic Wellness IA:",
-            )}
-          </p>
-          <IonList>
-            <IonItem>
-              <IonLabel className="ion-text-wrap">
-                <h3>Anthropic, PBC</h3>
-                <p>{t("Modelos Claude para texto y análisis")}</p>
-              </IonLabel>
-            </IonItem>
-            <IonItem>
-              <IonLabel className="ion-text-wrap">
-                <h3>OpenAI, L.L.C.</h3>
-                <p>{t("Modelos GPT para texto y análisis de imágenes")}</p>
-              </IonLabel>
-            </IonItem>
-            <IonItem>
-              <IonLabel className="ion-text-wrap">
-                <h3>ElevenLabs, Inc.</h3>
-                <p>{t("Voz del asistente")}</p>
-              </IonLabel>
-            </IonItem>
-            <IonItem>
-              <IonLabel className="ion-text-wrap">
-                <h3>Amazon Web Services</h3>
-                <p>{t("Alojamiento y almacenamiento en Estados Unidos")}</p>
-              </IonLabel>
-            </IonItem>
-          </IonList>
-
-          <h2>{t("Para qué y cuánto tiempo")}</h2>
-          <p>
-            {t(
-              "Para generar respuestas, transcribir voz, analizar imágenes y apoyar tu plan. Las conversaciones quedan en tu historial y puedes borrarlas. No se usan para publicidad ni se venden.",
-            )}
-          </p>
-
-          <h2>{t("Tus derechos")}</h2>
-          <p>
-            {t(
-              "Puedes rechazar este permiso y seguir usando la app sin las funciones de IA. Puedes retirarlo cuando quieras en Perfil > Privacidad de IA.",
-            )}
-          </p>
-          <p>
-            <strong>
-              {t(
-                "La IA ofrece orientación general y no sustituye a tu equipo de salud.",
+        <IonContent className="ai-disclosure-scroll">
+          <div className="ai-disclosure-inner">
+            <header className="ai-disclosure-hero">
+              <span className="ai-disclosure-shield"><IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" /></span>
+              <h1 id="ai-disclosure-title">{t("Uso de inteligencia artificial")}</h1>
+              <p>{t("Conoce qué datos se comparten y quién los recibe antes de usar la IA.")}</p>
+              {scope && (
+                <div className="ai-disclosure-scope" role="status">
+                  <IonIcon icon={scopeIcons[scope]} aria-hidden="true" />
+                  {t("Vas a usar: {scope}", { scope: t(scopeLabels[scope]) })}
+                </div>
               )}
-            </strong>
-          </p>
+            </header>
 
-          <IonButton
-            fill="clear"
-            expand="block"
-            onClick={() => void openPrivacyPolicy()}
-          >
-            <IonIcon slot="start" icon={openOutline} aria-hidden="true" />
-            {t("Leer la política de privacidad")}
-          </IonButton>
+            <AiDisclosureDetails />
 
-          {accepted ? (
-            <>
-              <p role="status">
-                <IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />{" "}
-                {acceptedAt
-                  ? t("Permiso concedido el {date}", {
-                      date: new Date(acceptedAt).toLocaleDateString(),
-                    })
-                  : t("Permiso concedido")}
-              </p>
-              <IonButton
-                expand="block"
-                fill="outline"
-                color="danger"
-                onClick={withdraw}
-              >
-                {t("Retirar permiso de IA")}
+            <div className="ai-disclosure-decision">
+              <IonButton className="ai-privacy-link" fill="clear" onClick={() => void openPrivacyPolicy()}>
+                <IonIcon slot="end" icon={openOutline} aria-hidden="true" />
+                {t("Leer la política de privacidad")}
               </IonButton>
-            </>
-          ) : (
-            <>
-              <IonCheckbox
-                checked={checked}
-                onIonChange={(event) => setChecked(event.detail.checked)}
-                labelPlacement="end"
-                style={{ minHeight: 48, marginBlock: 16 }}
-              >
-                {t(
-                  "Entiendo qué datos se envían y quién los recibe, y doy mi permiso para usar las funciones de IA.",
-                )}
-              </IonCheckbox>
-              <IonButton
-                expand="block"
-                className="bt bt-primary"
-                disabled={!checked}
-                onClick={accept}
-              >
-                {t("Aceptar y continuar")}
-              </IonButton>
-            </>
-          )}
-          {!accepted && (
-            <IonButton expand="block" fill="clear" onClick={decline}>
-              {t("No permitir")}
-            </IonButton>
-          )}
+              {accepted ? (
+                <>
+                  <p role="status">
+                    <IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />{" "}
+                    {acceptedAt
+                      ? t("Permiso concedido el {date}", { date: new Date(acceptedAt).toLocaleDateString() })
+                      : t("Permiso concedido")}
+                  </p>
+                  <IonButton expand="block" fill="outline" color="danger" onClick={withdraw}>
+                    {t("Retirar permiso de IA")}
+                  </IonButton>
+                </>
+              ) : (
+                <>
+                  <IonCheckbox checked={checked} onIonChange={(event) => setChecked(event.detail.checked)} labelPlacement="end">
+                    {t("Entiendo qué datos se comparten, quién los recibe y doy mi permiso para usar la IA.")}
+                  </IonCheckbox>
+                  <div className="ai-disclosure-actions">
+                    <IonButton expand="block" className="ai-disclosure-submit" disabled={!checked} onClick={accept}>
+                      {t("Aceptar y continuar")}
+                    </IonButton>
+                    <IonButton expand="block" fill="clear" onClick={decline}>{t("No permitir")}</IonButton>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </IonContent>
       </IonModal>
     </AiDisclosureContext.Provider>

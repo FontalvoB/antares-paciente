@@ -4,7 +4,6 @@ import {
   IonCheckbox,
   IonIcon,
   IonInput,
-  IonNote,
   IonSpinner,
 } from "@ionic/react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -26,7 +25,7 @@ import { AuthSubmitButton } from "../components/AuthSubmitButton";
 import { EmailRecoveryForm } from "../components/EmailRecoveryForm";
 import { AccountActivationForm } from "../components/AccountActivationForm";
 import { loginUser } from "../utils/authApi";
-import { BrandWordmark } from "../components/BrandWordmark";
+import { AuthBurbujaBrand } from "../components/brand/AuthBurbujaBrand";
 
 type LoginMode = "login" | "activation" | "recovery" | "email-recovery";
 
@@ -91,13 +90,13 @@ export function LoginPage() {
   };
 
   return (
-    <div className="screen auth auth-kb">
+    <div className="screen auth auth-kb auth-perla">
       <div className="auth-lang">
         <LanguageToggle />
       </div>
 
       <div className="auth-scroll">
-        <BrandWordmark className="auth-logo" />
+        <AuthBurbujaBrand compact={mode !== "login"} />
 
         <AnimatePresence mode="wait" initial={false}>
           {mode === "login" ? (
@@ -111,13 +110,9 @@ export function LoginPage() {
                   {t("Cuida tu salud,")}
                   <strong>{t("vive mejor")}</strong>
                 </h1>
-                <svg
-                  className="auth-underline"
-                  viewBox="0 0 168 12"
-                  aria-hidden="true"
-                >
-                  <path d="M3 9.5C47 2.8 114 1.6 165 6.4" />
-                </svg>
+                <p className="auth-subtitle">
+                  {t("Inicia sesión para continuar")}
+                </p>
               </div>
 
               <form
@@ -223,13 +218,6 @@ export function LoginPage() {
                     {t("¿Olvidaste tu contraseña?")}
                   </IonButton>
                 </div>
-                {/* AWA-110: quien entraba con su número de identificación no
-                    tiene contraseña; el enlace por correo le permite crearla. */}
-                <IonNote className="auth-legacy-hint">
-                  {t(
-                    "¿Antes entrabas con tu cédula? Usa «¿Olvidaste tu contraseña?» con tu correo para crear una.",
-                  )}
-                </IonNote>
 
                 <AuthSubmitButton
                   type="submit"

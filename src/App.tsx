@@ -4,7 +4,6 @@ import {
   IonApp,
   IonButton,
   IonSkeletonText,
-  IonSpinner,
 } from "@ionic/react";
 import {
   AnimatePresence,
@@ -142,7 +141,7 @@ function ScreenSkeleton() {
     </div>
   );
 }
-import { BrandWordmark } from "./components/BrandWordmark";
+import { AuthSplash } from "./components/AuthSplash";
 import { PatientLayout } from "./components/PatientLayout";
 import { InstantEnterContext } from "./components/shell/screen-peek";
 
@@ -185,19 +184,6 @@ function usePaidJourneyStatus(active = true) {
     // Solo una membresía confirmada por el servidor; la demo de navegador no tiene backend legal.
     linkedMembership: checkPaidJourney && paidStatus.data === true,
   };
-}
-
-function AuthSplash() {
-  return (
-    <div className="screen auth auth-splash">
-      <BrandWordmark className="auth-logo" />
-      <IonSpinner
-        name="crescent"
-        color="primary"
-        style={{ width: 26, height: 26 }}
-      />
-    </div>
-  );
 }
 
 function AssessmentScreen() {

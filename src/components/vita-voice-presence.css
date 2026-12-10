@@ -1,0 +1,171 @@
+/* La conversación con ElevenLabs tiene un escenario propio.
+   El nivel de salida solo mueve transform y opacidad. */
+.overlay-voice.vc-vita-scene {
+  --vita-voice-energy: 0;
+  --vc-atmosphere-time: calc(var(--motion-enter) * 2);
+  --vc-orbit-time: calc(var(--motion-enter) * 24);
+  --vc-orb-size: min(53vw, 33dvh, 222px);
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, var(--aw-iris-soft), transparent 67%), var(--aw-canvas);
+}
+.vc-vita-scene .vc-shell { z-index: 1; }
+.vc-vita-scene .vc-center { gap: clamp(10px, 2.4dvh, 23px); }
+.vc-vita-scene .vc-orb { width: var(--vc-orb-size); height: var(--vc-orb-size); z-index: 0; }
+.vc-vita-scene .vc-orb > .vc-burbuja { position: absolute; inset: 0; }
+.vc-atmosphere,
+.vc-atmosphere > div { position: absolute; inset: 0; pointer-events: none; }
+.vc-atmosphere { z-index: 0; overflow: hidden; }
+.vc-night-field,
+.vc-current,
+.vc-orbit-field,
+.vc-veil { opacity: 0; transition: opacity var(--vc-atmosphere-time) var(--motion-ease-out); }
+.vc-night-field {
+  background:
+    radial-gradient(ellipse at 48% 47%, color-mix(in srgb, var(--aw-iris) 53%, var(--aw-night)), transparent 52%),
+    linear-gradient(144deg, var(--aw-night) 10%, var(--aw-deep) 58%, var(--aw-night));
+}
+.vc-atmosphere > .vc-current { inset: -16%; transform-origin: center; }
+.vc-current-iris {
+  background: radial-gradient(ellipse 67% 31% at 46% 41%, color-mix(in srgb, var(--aw-iris-glow) 61%, transparent), transparent 72%);
+  transform: rotate(-34deg) scale(calc(1.02 + var(--vita-voice-energy) * 0.29));
+}
+.vc-current-aqua {
+  background: radial-gradient(ellipse 50% 25% at 57% 49%, color-mix(in srgb, var(--aw-aqua) 44%, transparent), transparent 71%);
+  transform: rotate(38deg) scale(calc(1.05 + var(--vita-voice-energy) * 0.32));
+}
+.vc-atmosphere > .vc-orbit-field {
+  inset: -32% -65%;
+  background:
+    repeating-radial-gradient(ellipse at 50% 50%, transparent 0 8%, color-mix(in srgb, var(--aw-iris-glow) 37%, transparent) 8.22%, transparent 8.65% 16%);
+  mask-image: radial-gradient(ellipse at center, #000 19%, transparent 61%);
+  transform: rotate(-21deg) scale(calc(0.91 + var(--vita-voice-energy) * 0.29));
+}
+.vc-veil {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--aw-night) 70%, transparent), transparent 28% 71%, var(--aw-night));
+}
+.vc-vita-scene[data-voice-phase="speaking"] :is(.vc-night-field, .vc-veil) { opacity: 1; }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-current-iris { opacity: calc(.67 + var(--vita-voice-energy) * .31); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-current-aqua { opacity: calc(.48 + var(--vita-voice-energy) * .34); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-orbit-field { opacity: calc(.48 + var(--vita-voice-energy) * .38); }
+
+.vc-burbuja { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; }
+.vc-burbuja :is(.vc-burbuja-movement, .vc-burbuja-body, .vc-burbuja-ring) { position: absolute; inset: 0; }
+.vc-burbuja-body {
+  transform: translateY(calc(-16px * var(--vita-voice-energy, 0)))
+    scale(calc(1 + var(--vita-voice-energy, 0) * .30), calc(1 + var(--vita-voice-energy, 0) * .17));
+  transform-origin: center;
+}
+.vc-burbuja-body img {
+  position: absolute;
+  top: -64.42%;
+  left: -38.14%;
+  width: 203.85%;
+  max-width: none;
+  height: auto;
+  mask-image: radial-gradient(circle closest-side at 43.24% 49.72%, #000 74%, transparent 100%);
+}
+.vc-burbuja-ring {
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 70%, transparent);
+  border-radius: 50%;
+  opacity: .53;
+  transform: scale(1.12);
+  transition: opacity var(--vc-atmosphere-time) var(--motion-ease-out);
+}
+.vc-burbuja-ring-two { opacity: 0; transform: scale(1.34); border-color: var(--aw-aqua); }
+.vc-burbuja-ring-three { opacity: 0; transform: scale(1.55); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-burbuja-ring-one {
+  transform: scale(calc(1.21 + var(--vita-voice-energy) * .27));
+  opacity: .79;
+}
+.vc-vita-scene[data-voice-phase="speaking"] .vc-burbuja-ring-two {
+  transform: scale(calc(1.39 + var(--vita-voice-energy) * .34));
+  opacity: calc(.31 + var(--vita-voice-energy) * .39);
+}
+.vc-vita-scene[data-voice-phase="speaking"] .vc-burbuja-ring-three {
+  transform: scale(calc(1.59 + var(--vita-voice-energy) * .39));
+  opacity: calc(.22 + var(--vita-voice-energy) * .4);
+}
+.vc-vita-scene[data-voice-phase="speaking"] .vc-burbuja-movement {
+  animation: vitaRealmDrift calc(var(--motion-enter) * 9) var(--ease) infinite alternate;
+}
+.vc-vita-scene[data-voice-phase="speaking"] .vc-atmosphere { animation: vitaRealmArrival var(--vc-orbit-time) ease-in-out infinite alternate; }
+@keyframes vitaRealmDrift {
+  0% { transform: translate(-6px, 5px) rotate(-5deg); }
+  48% { transform: translate(10px, -14px) rotate(5deg) scale(1.06); }
+  100% { transform: translate(-5px, -4px) rotate(-3deg) scale(.97); }
+}
+@keyframes vitaRealmArrival {
+  0% { transform: scale(1.01); }
+  100% { transform: scale(1.15); }
+}
+
+.vc-vita-scene .vc-brand { font-size: 19px; letter-spacing: -.02em; }
+.vc-vita-scene .vc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  color: var(--aw-ink);
+  outline: none;
+  box-shadow: none;
+}
+.vc-vita-scene .vc-status.is-listening { outline: none; box-shadow: none; }
+.vc-vita-scene :is(.vc-status, .vc-transcript) { position: relative; z-index: 1; }
+.vc-vita-scene[data-voice-phase="speaking"] :is(.vc-brand, .vc-status) { color: var(--aw-surface); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-brand > span { color: var(--aw-iris-soft); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-status {
+  padding: 7px 16px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 58%, transparent);
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--aw-night) 70%, transparent);
+}
+.vc-vita-scene[data-voice-phase="speaking"] :is(.vc-transcript, .vc-controls) {
+  border-color: color-mix(in srgb, var(--aw-iris-glow) 53%, transparent);
+  background: color-mix(in srgb, var(--aw-night) 85%, transparent);
+  color: var(--aw-surface);
+}
+.vc-vita-scene[data-voice-phase="speaking"] ion-input.vc-input {
+  --color: var(--aw-surface);
+  --placeholder-color: var(--aw-iris-soft);
+  color: var(--aw-surface);
+}
+.vc-vita-scene .vc-controls ion-button.vc-btn ion-icon { flex: 0 0 22px; font-size: 22px; }
+.vc-vita-scene[data-voice-phase="speaking"] :is(ion-button.vc-btn, ion-button.vc-back):focus-visible { outline-color: var(--aw-aqua); }
+.vc-voice-cadence { display: inline-flex; align-items: center; height: 19px; gap: 3px; color: var(--aw-aqua); }
+.vc-voice-cadence i {
+  width: 3px;
+  height: 100%;
+  border-radius: 4px;
+  background: currentColor;
+  transform: scaleY(calc(.22 + var(--vita-voice-energy, 0) * .5));
+}
+.vc-voice-cadence i:nth-child(2n) { transform: scaleY(calc(.4 + var(--vita-voice-energy, 0) * .39)); }
+.vc-voice-cadence i:nth-child(3) { transform: scaleY(calc(.56 + var(--vita-voice-energy, 0) * .44)); }
+
+.vcp-vita-presence .vc-burbuja-compact { width: 26px; height: 26px; }
+.vcp-vita-presence .vc-burbuja-compact .vc-burbuja-body { transform: scale(calc(1 + var(--vita-voice-energy, 0) * .22)); }
+.vita-call-pill.vcp-vita-presence[data-voice-phase="speaking"] {
+  --vcp-accent: var(--aw-aqua);
+  border-color: var(--aw-iris-glow);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--aw-iris-glow) 60%, transparent);
+}
+.vita-call-pill.vcp-vita-presence[data-voice-phase="speaking"] .vcp-wave {
+  opacity: .9;
+  transform: scaleY(calc(.53 + var(--vita-voice-energy, 0) * .66));
+}
+.vita-call-speaking .app-shell {
+  outline: 2px solid color-mix(in srgb, var(--aw-iris-glow) 58%, transparent);
+  outline-offset: -2px;
+}
+
+.vc-vita-scene[data-solid-surfaces][data-voice-phase="speaking"] :is(.vc-status, .vc-transcript, .vc-controls) { background: var(--aw-night); }
+.vc-vita-scene[data-reduced-motion] :is(.vc-atmosphere, .vc-atmosphere > div, .vc-burbuja span, .vc-status-text),
+.vcp-vita-presence[data-reduced-motion] :is(.vcp-wave, .vcp-wave path, .vc-burbuja span) { animation: none; transition: none; }
+.vc-vita-scene[data-reduced-motion][data-voice-phase="speaking"] .vc-atmosphere { transform: none; }
+
+@media (max-height: 580px) {
+  .overlay-voice.vc-vita-scene { --vc-orb-size: min(44vw, 27dvh, 160px); }
+  .vc-vita-scene .vc-center { gap: 10px; }
+}

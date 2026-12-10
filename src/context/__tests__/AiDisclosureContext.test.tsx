@@ -125,6 +125,22 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("AI disclosure modal", () => {
+  it("mantiene los datos, proveedores, derechos y advertencias en secciones visibles", async () => {
+    show();
+    fireEvent.click(screen.getByText("ask"));
+    await screen.findByRole("heading", { name: "Uso de inteligencia artificial" });
+    expect(screen.getByText("Vas a usar: Chat con IA")).toBeTruthy();
+    for (const provider of ["Anthropic, PBC", "OpenAI, L.L.C.", "ElevenLabs, Inc.", "Amazon Web Services"]) {
+      expect(screen.getByText(provider)).toBeTruthy();
+    }
+    expect(screen.getByText(/Apple Health o Health Connect/)).toBeTruthy();
+    expect(screen.getByText(/No enviamos tu documento/)).toBeTruthy();
+    expect(screen.getByText(/No se usan para publicidad/)).toBeTruthy();
+    expect(screen.getByText(/no sustituye a tu equipo de salud/)).toBeTruthy();
+    expect(screen.getByText("Leer la política de privacidad")).toBeTruthy();
+    expect(screen.getByText("No permitir")).toBeTruthy();
+  });
+
   it("blocks the request until the user checks the box and accepts", async () => {
     show();
     fireEvent.click(screen.getByText("ask"));
