@@ -1,0 +1,179 @@
+.ai-disclosure-modal {
+  --width: 100%;
+  --height: 100%;
+  --max-width: 480px;
+  --border-radius: 0;
+  --background: var(--aw-canvas);
+  color: var(--aw-ink);
+}
+.ai-disclosure-modal ion-toolbar {
+  --background: var(--aw-canvas);
+  --color: var(--aw-ink);
+  --min-height: 52px;
+  --padding-end: 10px;
+}
+.ai-disclosure-modal ion-title { font-size: 15px; font-weight: 680; }
+.ai-disclosure-modal ion-button.ai-disclosure-close {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%;
+  --background: var(--aw-surface);
+  --color: var(--aw-ink);
+}
+/* El SOS global conserva su acción, pero no tapa las filas que se deben leer. */
+body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-layer ion-button.sos-quick-access {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)) + 4px);
+  bottom: auto;
+  right: auto;
+  left: 10px;
+  width: 44px;
+  height: 44px;
+  border-width: 2px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--panic) 22%, transparent);
+}
+body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content { font-size: 9px; }
+body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion-icon { font-size: 15px; }
+.ai-disclosure-scroll { --background: var(--aw-canvas); }
+.ai-disclosure-inner {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 448px);
+  margin-inline: auto;
+  padding: 5px clamp(12px, 4vw, 22px) calc(82px + var(--app-safe-bottom, 0px));
+}
+.ai-disclosure-hero {
+  padding: 17px 18px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 22%, var(--aw-surface));
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at 92% 7%, color-mix(in srgb, var(--aw-iris-glow) 35%, transparent), transparent 70%),
+    linear-gradient(128deg, var(--aw-surface), var(--aw-iris-soft));
+}
+.ai-disclosure-shield,
+.ai-detail-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+}
+.ai-disclosure-shield { width: 39px; height: 39px; margin-bottom: 9px; background: var(--aw-surface); }
+.ai-disclosure-shield ion-icon { font-size: 23px; }
+.ai-disclosure-hero h1 {
+  margin: 0;
+  max-width: 19ch;
+  color: var(--aw-ink);
+  font-size: clamp(22px, 6.6vw, 32px);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  font-weight: 730;
+}
+.ai-disclosure-hero p,
+.ai-detail-section > p,
+.ai-disclosure-decision > p { margin: 7px 0 0; color: var(--aw-muted); font-size: 13.5px; line-height: 1.43; }
+.ai-disclosure-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: var(--aw-surface);
+  color: var(--aw-iris-ink);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 660;
+}
+.ai-disclosure-scope ion-icon { flex: none; font-size: 17px; }
+.ai-detail-section,
+.ai-disclosure-decision {
+  padding: 13px;
+  border-radius: 20px;
+  border: 1px solid var(--aw-line);
+  background: var(--aw-surface);
+}
+.ai-detail-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 4px;
+  color: var(--aw-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.ai-detail-section h2 ion-icon { flex: none; color: var(--aw-iris-ink); font-size: 18px; }
+.ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) { margin: 0; padding: 0; background: transparent; }
+.ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) ion-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 46px;
+  --color: var(--aw-ink);
+}
+.ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) ion-label { margin: 6px 0; }
+.ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) h3 {
+  margin: 0 0 2px;
+  color: var(--aw-ink);
+  font-size: 13px;
+  line-height: 1.27;
+  font-weight: 680;
+}
+.ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) ion-label p {
+  margin: 0;
+  color: var(--aw-muted);
+  font-size: 12.5px;
+  line-height: 1.32;
+  white-space: normal;
+}
+.ai-detail-icon { width: 32px; height: 32px; margin-inline-end: 9px; font-size: 17px; }
+.ai-detail-section p.ai-callout {
+  display: flex;
+  align-items: start;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: var(--aw-iris-soft);
+  color: var(--aw-deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ai-callout ion-icon { flex: none; margin-top: 1px; font-size: 16px; color: var(--aw-iris-ink); }
+.ai-disclosure-modal .ai-provider-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.ai-disclosure-modal .ai-provider-list ion-item {
+  align-self: stretch;
+  --background: var(--aw-surface-2);
+  --border-radius: 13px;
+  --padding-start: 9px;
+  --inner-padding-end: 9px;
+}
+.ai-provider-list ion-label ion-icon { margin: 1px 0 3px; color: var(--aw-iris-ink); font-size: 17px; }
+.ai-disclosure-decision { display: grid; gap: 8px; }
+.ai-disclosure-decision ion-checkbox {
+  width: 100%;
+  min-height: 44px;
+  color: var(--aw-ink);
+  font-size: 13px;
+  line-height: 1.4;
+  --checkbox-background-checked: var(--aw-iris);
+  --border-color-checked: var(--aw-iris);
+}
+.ai-disclosure-decision ion-checkbox::part(label) { white-space: normal; }
+.ai-disclosure-modal .ai-privacy-link { justify-self: start; margin: 0; --color: var(--aw-iris-ink); --padding-start: 0; }
+.ai-disclosure-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px; }
+.ai-disclosure-modal .ai-disclosure-decision ion-button { min-height: 44px; text-transform: none; }
+.ai-disclosure-modal ion-button.ai-disclosure-submit {
+  --background: var(--aw-action-gradient);
+  --border-radius: 14px;
+  --color: var(--aw-surface);
+  font-weight: 650;
+}
+@media (max-width: 340px) {
+  .ai-disclosure-hero { padding: 14px; }
+  .ai-disclosure-modal .ai-disclosure-actions ion-button { margin-inline: 0; --padding-start: 7px; --padding-end: 7px; }
+}

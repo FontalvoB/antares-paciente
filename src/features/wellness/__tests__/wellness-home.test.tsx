@@ -89,8 +89,15 @@ vi.mock("@ionic/react", async (importOriginal) => ({
   IonItem: ({ button, onClick, children }: { button?: boolean; onClick?: () => void; children: ReactNode }) =>
     button ? <button type="button" onClick={onClick}>{children}</button> : <div>{children}</div>,
   IonLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
-  IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
-    isOpen ? <div role="dialog">{children}</div> : null,
+  IonModal: function Modal({ isOpen, children, onDidDismiss }: { isOpen: boolean; children: ReactNode; onDidDismiss?: () => void }) {
+    const wasOpen = useRef(false);
+    useEffect(() => {
+      const dismissed = wasOpen.current && !isOpen;
+      wasOpen.current = isOpen;
+      if (dismissed) onDidDismiss?.();
+    }, [isOpen, onDidDismiss]);
+    return isOpen ? <div role="dialog">{children}</div> : null;
+  },
   IonPopover: function Popover({
     isOpen,
     onDidDismiss,
@@ -165,7 +172,7 @@ afterEach(() => {
 describe("WellnessHome (KAN-142)", () => {
   it("inicia el objetivo en modo local y lleva a cuestionarios si la cuenta no tiene plan", () => {
     const view = render(<WellnessHome />);
-    expect(screen.getByRole("heading", { name: "Empecemos tu plan" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Tu plan de bienestar" })).toBeTruthy();
     fireEvent.click(screen.getByText("Definir mi objetivo"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-goal");
     state.motor = { kind: "unlinked" };
@@ -178,8 +185,8 @@ describe("WellnessHome (KAN-142)", () => {
   it("muestra el plan, el progreso y los módulos sin datos clínicos retirados", () => {
     seedPlan(9);
     render(<WellnessHome />);
-    expect(screen.getByRole("heading", { name: "Hola, Ana" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Tu día" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /^(Buenos días|Buenas tardes|Buenas noches), Ana$/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Tu plan de hoy" })).toBeTruthy();
     expect(screen.getByText("0/5")).toBeTruthy();
     expect(screen.getByText(/· Día 10$/)).toBeTruthy();
     expect(screen.getByRole("region", { name: "Explora" })).toBeTruthy();
@@ -262,8 +269,8 @@ describe("WellnessHome (KAN-142)", () => {
     state.lang = "en";
     seedPlan(0);
     const view = render(<WellnessHome />);
-    expect(screen.getByRole("heading", { name: "Hi, Ana" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Your day" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /^(Good morning|Good afternoon|Good evening), Ana$/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Today's plan" })).toBeTruthy();
     expect(screen.getByLabelText(/0 of 5 steps/)).toBeTruthy();
     openInbox();
     expect(screen.getByText("Wellness questionnaires")).toBeTruthy();
@@ -371,6 +378,56 @@ describe("WellnessHome (KAN-142)", () => {
 });
 
 describe("Módulos del nuevo Inicio", () => {
+  it("muestra el compositor y las acciones antes del estado del plan", () => {
+    state.motor = { kind: "unlinked" };
+    render(<WellnessHome />);
+    const composer = document.querySelector("[data-vita-home-composer]");
+    const quick = screen.getByRole("region", { name: "Para ahora" });
+    const plan = screen.getByRole("region", { name: "Tu plan de bienestar" });
+    expect(composer?.compareDocumentPosition(quick)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(quick.compareDocumentPosition(plan)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(quick).getByLabelText("Registrar comida")).toBeTruthy();
+    expect(within(quick).getByLabelText("Sesión de hoy")).toBeTruthy();
+  });
+
+  it("abre Accesos y navega con sus destinos existentes al cerrarlo", () => {
+    render(<WellnessHome />);
+    fireEvent.click(screen.getByLabelText("Abrir accesos"));
+    const shortcuts = within(screen.getByRole("dialog"));
+    expect(shortcuts.getByRole("heading", { name: "Accesos" })).toBeTruthy();
+    fireEvent.click(shortcuts.getByText("Hidratación"));
+    expect(state.navigate).toHaveBeenLastCalledWith("wellness-diet");
+    expect(window.location.search).toContain("tab=hoy");
+    fireEvent.click(screen.getByLabelText("Abrir accesos"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Privacidad y datos"));
+    expect(state.navigate).toHaveBeenLastCalledWith("wellness-privacy");
+  });
+
+  it("abre la bolsa y separa los pasos pendientes de los ya hechos", () => {
+    seedPlan(0);
+    saveProtocolHistory({ [localISODate(new Date())]: ["diet"] });
+    render(<WellnessHome />);
+    fireEvent.click(screen.getByLabelText("Hoy te queda"));
+    const bag = within(screen.getByRole("dialog"));
+    expect(bag.getByRole("heading", { name: "Hoy te queda" })).toBeTruthy();
+    expect(bag.getByText("3 acciones pendientes")).toBeTruthy();
+    expect(bag.getByText("Hecho hoy (1)")).toBeTruthy();
+    fireEvent.click(bag.getByText("Empezar por: Ejercicio"));
+    expect(state.navigate).toHaveBeenLastCalledWith("wellness-exercise");
+  });
+
+  it("desde Accesos la bolsa sin plan no inventa tareas y deja abrir cuestionarios", () => {
+    state.motor = { kind: "unlinked" };
+    render(<WellnessHome />);
+    fireEvent.click(screen.getByLabelText("Abrir accesos"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Hoy te queda"));
+    const bag = within(screen.getByRole("dialog"));
+    expect(bag.getByText("Tu cuenta no tiene un plan vinculado.")).toBeTruthy();
+    expect(bag.queryByText(/acciones pendientes/)).toBeNull();
+    fireEvent.click(bag.getByText("Continuar cuestionarios"));
+    expect(state.openTests).toHaveBeenCalledOnce();
+  });
+
   it("abre Nutrición y SOS desde Inicio; Comunidad es Próximamente en Explora", () => {
     seedPlan(0);
     render(<WellnessHome />);

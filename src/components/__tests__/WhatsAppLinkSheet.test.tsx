@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nProvider } from "../../i18n/I18nContext";
 import { ApiError } from "../../utils/apiClient";
@@ -118,8 +118,12 @@ describe("WhatsAppLinkSheet", () => {
       await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("https://wa.me/18654207919?text=AW-7KQM-3XPD"));
       expect(mocks.open).not.toHaveBeenCalled();
 
-      const resume = mocks.addListener.mock.calls.find(([event]) => event === "resume")?.[1] as () => void;
-      expect(resume).toBeTypeOf("function");
+      // The code is visible before its passive effect necessarily registers the listener.
+      const resume = await waitFor(() => {
+        const listener = mocks.addListener.mock.calls.find(([event]) => event === "resume")?.[1];
+        expect(listener).toBeTypeOf("function");
+        return listener as () => void;
+      });
       mocks.status.mockResolvedValueOnce({ available: true, linked: true });
       act(() => { resume(); });
       expect(await screen.findByText("Tu WhatsApp está vinculado")).toBeTruthy();

@@ -65,6 +65,51 @@ async function setUp(page, baseURL, scenario, activation = false) {
   return fixture;
 }
 
+test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({ page, baseURL }, testInfo) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await setUp(page, baseURL, scenarios[0]);
+  await expect(page.locator(".hm2-screen")).toBeVisible();
+
+  const tile = page.locator(".hm2-tile").first();
+  const rail = page.locator(".hm2-rail-card").first();
+  const dockOrb = page.locator(".hm2-dock-vita");
+  const cloudOrb = page.locator(".hm2-pearl");
+  await expect(tile).toBeVisible();
+  await expect(rail).toBeVisible();
+  await expect(dockOrb).toBeVisible();
+  await expect(cloudOrb).toBeVisible();
+  expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(90);
+  expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
+  expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);
+  expect(await cloudOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(120);
+
+  await page.screenshot({ path: testInfo.outputPath("home-430.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 320, height: 650 });
+  await expect.poll(async () => (await dockOrb.boundingBox()).width).toBeCloseTo(62);
+  const actions = page.getByRole("region", { name: "Para ahora" }).getByRole("list");
+  const tiles = actions.getByRole("listitem");
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.nth(0)).toContainText("Registrar comida");
+  await expect(tiles.nth(1)).toContainText("Sesión de hoy");
+  await expect(tiles.nth(2)).toContainText("Hidratación");
+  await expect(tiles.nth(3)).toContainText("Dormir mejor");
+  for (const item of await tiles.all()) {
+    expect((await item.boundingBox()).height).toBeGreaterThanOrEqual(80);
+  }
+  // El carrusel puede desbordar horizontalmente, no la pantalla.
+  const compact = await actions.evaluate((list) => ({
+    width: list.clientWidth,
+    content: list.scrollWidth,
+    page: document.documentElement.scrollWidth,
+  }));
+  expect(compact.width).toBeLessThanOrEqual(320);
+  expect(compact.content).toBeGreaterThan(compact.width);
+  expect(compact.page).toBeLessThanOrEqual(320);
+  await actions.evaluate((list) => { list.scrollLeft = list.scrollWidth; });
+  await expect(tiles.last()).toBeInViewport({ ratio: 0.98 });
+});
+
 async function activate(page, ui, lang, { checkTerms = false } = {}) {
   const { button, by, heading } = ui;
   const t = copy(lang);

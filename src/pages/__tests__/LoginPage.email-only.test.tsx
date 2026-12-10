@@ -101,9 +101,9 @@ describe("email-only account access (AWA-110)", () => {
     expectNoIdentityRecovery();
   });
 
-  it("tells patients who used their ID number how to create a password by email", () => {
+  it("shows no ID-login note on sign-in and keeps the email recovery control", () => {
     renderLogin();
-    expect(screen.getByText("Used to sign in with your ID number? Tap “Forgot your password?” and enter your email to create one.")).toBeTruthy();
+    expectNoIdentityRecovery();
     fireEvent.click(screen.getByRole("button", { name: "Forgot your password?" }));
     expect(screen.getByText("We’ll email you a link to create a new password, even if you’ve never had one.")).toBeTruthy();
     expectNoIdentityRecovery();

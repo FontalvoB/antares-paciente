@@ -5,6 +5,12 @@
 .patient-layout[data-patient-screen="wellness-exercise"]:has(.hm2-dock) {
   --hm2-dock-space: 96px;
 }
+/* Scale only Home against the 375 pt Figma reference. */
+.patient-layout[data-patient-screen="home"] {
+  container-type: inline-size;
+  --hm2-unit: clamp(1px, 0.266667cqw, 1.15px);
+  --hm2-dock-space: calc(96 * var(--hm2-unit));
+}
 .patient-layout[data-patient-screen="home"] > .patient-footer,
 .patient-layout[data-patient-screen="wellness-diet"] > .patient-footer,
 .patient-layout[data-patient-screen="wellness-exercise"] > .patient-footer:has(.hm2-dock) {
@@ -25,7 +31,7 @@
   grid-template-columns: 68fr 70fr 67fr 70fr 68fr;
   align-items: center;
   max-width: 560px;
-  height: 64px;
+  height: calc(64 * var(--hm2-unit, 1px));
   margin: 0 auto;
   padding: 0;
   border-radius: 32px;
@@ -52,9 +58,9 @@
 .hm2-dock .hm2-dock-vita {
   position: relative;
   display: block;
-  width: 62px;
-  height: 62px;
-  margin: -46px auto 0;
+  width: calc(62 * var(--hm2-unit, 1px));
+  height: calc(62 * var(--hm2-unit, 1px));
+  margin: calc(-46 * var(--hm2-unit, 1px)) auto 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -66,11 +72,11 @@
   touch-action: manipulation;
 }
 .hm2-dock .hm2-dock-vita:active .hm2-dock-vita-art { transform: scale(0.96); }
-.hm2-dock-vita-art { position: relative; display: block; width: 62px; height: 62px; transition: transform 120ms ease-out; }
+.hm2-dock-vita-art { position: relative; display: block; width: calc(62 * var(--hm2-unit, 1px)); height: calc(62 * var(--hm2-unit, 1px)); transition: transform 120ms ease-out; }
 /* Recortes con halo: anillo 62 pt en (14, 4) de 90 × 90; esfera 52 pt en (33.67, 33.67) de 119.67. */
 .hm2-dock-ring, .hm2-dock-pearl { max-width: none; max-height: none; }
-.hm2-dock-ring { position: absolute; left: -14px; top: -4px; width: 90px; height: 90px; pointer-events: none; }
-.hm2-dock-pearl { position: absolute; left: -28.67px; top: -28.67px; width: 119.67px; height: 119.67px; pointer-events: none; }
+.hm2-dock-ring { position: absolute; left: calc(-14 * var(--hm2-unit, 1px)); top: calc(-4 * var(--hm2-unit, 1px)); width: calc(90 * var(--hm2-unit, 1px)); height: calc(90 * var(--hm2-unit, 1px)); pointer-events: none; }
+.hm2-dock-pearl { position: absolute; left: calc(-28.67 * var(--hm2-unit, 1px)); top: calc(-28.67 * var(--hm2-unit, 1px)); width: calc(119.67 * var(--hm2-unit, 1px)); height: calc(119.67 * var(--hm2-unit, 1px)); pointer-events: none; }
 .hm2-dock .hm2-dock-vita:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 2px; border-radius: 50%; }
 @media (prefers-reduced-transparency: reduce) {
   .hm2-dock { background: var(--ia-glass-opaque); -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -23,10 +23,13 @@ import {
 import { call, chevronBack, mic, micOff } from "ionicons/icons";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { createVoiceMicLevel } from "../utils/voiceMicLevel";
-import { readAgentOutputLevel } from "../utils/agentLevel";
+import { boostLevel, readAgentOutputLevel } from "../utils/agentLevel";
 import { VoiceOrb } from "./VoiceOrb";
 import { PerlaOrb } from "./brand/PerlaOrb";
+import { VitaVoiceAtmosphere, VitaVoiceBubble, VitaVoiceCadence } from "./brand/VitaVoicePresence";
 import type { VoicePhase } from "./VoiceOrb";
+import { useMotionPrefs } from "../hooks/useMotionPrefs";
+import { useVitaVoiceEnergy } from "../hooks/useVitaVoiceEnergy";
 import { useApp } from "../context/AppContext";
 import { isSosUtterance, requestSos } from "../features/wellness/sos/sos-store";
 import { useI18n, useT } from "../i18n/I18nContext";
@@ -58,6 +61,7 @@ import {
   toolRescheduleAppointment,
 } from "../utils/voiceApi";
 import { clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVitaVoiceTurn } from "../services/chat/vita-origin";
+import "./vita-voice-presence.css";
 
 /**
  * Agente de voz — integración ElevenLabs (change integración-elevenlabs).
@@ -104,6 +108,7 @@ interface VoiceShellProps {
   onToggleMute: () => void;
   onHangUp: () => void;
   onSendText?: (text: string) => void;
+  elevenPresence?: boolean;
 }
 
 /** Cápsula visual única: pantalla de llamada inmersiva (estilo llamada de
@@ -122,6 +127,7 @@ function VoiceShell({
   onToggleMute,
   onHangUp,
   onSendText,
+  elevenPresence = false,
 }: VoiceShellProps) {
   const t = useT();
   const { voiceOpen, voiceMinimized, minimizeVoice, openVoice, closeVoice } =
@@ -133,6 +139,16 @@ function VoiceShell({
   const dismissingToMinimize = useRef(false);
   const [modalClosing, setModalClosing] = useState(false);
   const [text, setText] = useState("");
+  const scene = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLDivElement>(null);
+  const { reducedMotion, reducedTransparency } = useMotionPrefs();
+  const inBackground = voiceOpen && voiceMinimized;
+  const vitaSpeaking = elevenPresence && active && phase === "speaking";
+  const vitaListening = elevenPresence && active && inBackground && phase === "listening" && !muted;
+  const readTurnLevel = useCallback(() =>
+    vitaSpeaking ? getOutputVolume?.() ?? 0 : boostLevel((getInputVolume ?? micLevel.getVolume)()),
+  [vitaSpeaking, getOutputVolume, getInputVolume, micLevel]);
+  useVitaVoiceEnergy(inBackground ? pill : scene, !reducedMotion && (vitaSpeaking || vitaListening), readTurnLevel, inBackground);
   useEffect(() => {
     micLevel.setMuted(muted);
   }, [micLevel, muted]);
@@ -140,15 +156,25 @@ function VoiceShell({
     setVitaCallLabel(voiceOpen ? statusLabel : "");
     return () => setVitaCallLabel("");
   }, [voiceOpen, statusLabel]);
-  const inBackground = voiceOpen && voiceMinimized;
   // La llamada en segundo plano empuja la app hacia abajo (como WhatsApp) en
   // vez de flotar encima del contenido: se marca en <html> mientras dura.
   useEffect(() => {
     if (!inBackground) return;
     const root = document.documentElement;
     root.classList.add("vita-call-active");
-    return () => root.classList.remove("vita-call-active");
-  }, [inBackground]);
+    root.classList.toggle("vita-call-speaking", vitaSpeaking);
+    return () => root.classList.remove("vita-call-active", "vita-call-speaking");
+  }, [inBackground, vitaSpeaking]);
+  useEffect(() => {
+    if (!inBackground || !elevenPresence) return;
+    const root = document.documentElement;
+    root.dataset.vitaMinimizedPhase = phase;
+    if (reducedMotion) root.dataset.vitaMinimizedMotion = "reduced";
+    return () => {
+      delete root.dataset.vitaMinimizedPhase;
+      delete root.dataset.vitaMinimizedMotion;
+    };
+  }, [inBackground, elevenPresence, phase, reducedMotion]);
   // Cronómetro de la llamada: arranca al abrir la voz y sobrevive a minimizar.
   const callStart = useRef<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -189,7 +215,9 @@ function VoiceShell({
           closeVoice();
         }}
       >
-        <div className="overlay overlay-voice">
+        <div ref={scene} className={`overlay overlay-voice${elevenPresence ? " vc-vita-scene" : ""}`}
+          data-voice-phase={phase} data-reduced-motion={reducedMotion || undefined} data-solid-surfaces={reducedTransparency || undefined}>
+          {elevenPresence && <VitaVoiceAtmosphere />}
           <div className="vc-shell">
             <div className="vc-header">
               <IonButton
@@ -205,19 +233,20 @@ function VoiceShell({
                 <IonIcon icon={chevronBack} />
               </IonButton>
               <span className="vc-brand">
-                Agentic Wellness IA<span>{t("Asistente de voz")}</span>
+                {elevenPresence ? "Vita" : "Agentic Wellness IA"}<span>{t("Asistente de voz")}</span>
               </span>
             </div>
             <div className="vc-center">
               <div className={orbClass} aria-hidden="true">
-                <VoiceOrb
+                {elevenPresence ? <VitaVoiceBubble /> : <VoiceOrb
                   phase={phase}
                   active={active}
                   getInputVolume={getInputVolume ?? micLevel.getVolume}
                   getOutputVolume={getOutputVolume}
-                />
+                />}
               </div>
               <div className={`vc-status is-${phase}`} aria-live="polite">
+                {vitaSpeaking && <VitaVoiceCadence />}
                 {/* Clave por fase: el cambio de estado entra con un fundido breve. */}
                 <span key={phase} className="vc-status-text">
                   {statusLabel}
@@ -260,7 +289,10 @@ function VoiceShell({
       </IonModal>
       {inBackground && (
         <div
-          className={`vita-call-pill is-${phase}${muted ? " is-muted" : ""}`}
+          ref={pill}
+          className={`vita-call-pill is-${phase}${muted ? " is-muted" : ""}${elevenPresence ? " vcp-vita-presence" : ""}`}
+          data-voice-phase={phase}
+          data-reduced-motion={reducedMotion || undefined}
           role="region"
           aria-label={t("Llamada con Vita")}
         >
@@ -272,18 +304,18 @@ function VoiceShell({
             aria-label={t("Restaurar llamada")}
           >
             <span className="vcp-avatar" aria-hidden="true">
-              <PerlaOrb
+              {elevenPresence ? <VitaVoiceBubble compact /> : <PerlaOrb
                 size="xs"
                 expressive
                 state={muted || phase === "unavailable" ? "muted" : phase}
                 level={muted ? undefined : phase === "speaking" ? getOutputVolume : phase === "listening" ? getInputVolume ?? micLevel.getVolume : undefined}
-              />
+              />}
             </span>
             <span className="vcp-text">
               <span className="vcp-title">{t("Llamada con Vita")}</span>
               <span className="vcp-sub">
                 <span className="vcp-status">
-                  {muted ? t("Micrófono silenciado") : statusLabel}
+                  {muted && !vitaSpeaking ? t("Micrófono silenciado") : statusLabel}
                 </span>
                 <span
                   className="vcp-time"
@@ -1150,15 +1182,10 @@ function ElevenVoiceBody({
   }, [start, active]);
 
   const phase: VoicePhase =
-    eleven.status !== "connected"
-      ? "connecting"
-      : eleven.isMuted
-        ? "muted"
-        : thinking
-          ? "thinking"
-          : eleven.isSpeaking
-            ? "speaking"
-            : "listening";
+    eleven.status !== "connected" ? "connecting"
+      : eleven.isSpeaking ? "speaking"
+        : eleven.isMuted ? "muted"
+          : thinking ? "thinking" : "listening";
 
   // Lector estable por ref: el orbe lo llama ~60/s y nunca debe capturar un
   // cierre obsoleto del hook de la conversación.
@@ -1174,19 +1201,15 @@ function ElevenVoiceBody({
   );
 
   const label =
-    eleven.status !== "connected"
-      ? t("Conectando con Vita…")
-      : eleven.isMuted
-        ? t("Micrófono silenciado")
-        : thinking
-          ? t("Pensando…")
-          : eleven.isSpeaking
-            ? t("Respondiendo…")
-            : t("Vita te escucha");
+    phase === "connecting" ? t("Conectando con Vita…")
+      : phase === "speaking" ? t("Vita está hablando")
+        : phase === "muted" ? t("Micrófono silenciado")
+          : phase === "thinking" ? t("Pensando…") : t("Vita te escucha");
 
   return (
     <VoiceShell
       active={active}
+      elevenPresence
       // Nivel del agente compuesto: RMS del SDK + energía espectral real
       // (getOutputByteFrequencyData) con ganancia perceptual — el orbe
       // acompana la cadencia de la voz aunque la amplitud bruta sea baja.

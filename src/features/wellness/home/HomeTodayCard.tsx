@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { IonButton, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { GlassCard, ProgressRing } from "../../../components/ia";
+import { GlassCard } from "../../../components/ia";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { HomeToday } from "./home-today";
@@ -35,7 +35,7 @@ function DayBar({ label, value, progress, tone }: { label: string; value: string
   );
 }
 
-/** Tarjeta "Tu día": pasos del protocolo, agua, kcal y racha (AWA-210). */
+/** Resumen del plan diario con los pasos, agua, kcal y racha registrados. */
 export function HomeTodayCard({
   today,
   stepsUnavailable,
@@ -56,7 +56,7 @@ export function HomeTodayCard({
 
   if (today.status === "loading") {
     return (
-      <GlassCard as="section" className="hm2-today hm2-today-skeleton" aria-label={t("Tu día")} aria-busy="true">
+      <GlassCard as="section" className="hm2-today hm2-today-skeleton" aria-label={t("Tu plan de hoy")} aria-busy="true">
         <IonSkeletonText animated className="hm2-ring-skeleton" />
         <div>
           <IonSkeletonText animated style={{ width: "40%", height: 16 }} />
@@ -71,7 +71,7 @@ export function HomeTodayCard({
     return (
       <GlassCard as="section" className="hm2-today hm2-today-state" aria-labelledby="hm2-today-title">
         <div>
-          <h2 id="hm2-today-title">{t("Tu día")}</h2>
+          <h2 id="hm2-today-title">{t("Tu plan de hoy")}</h2>
           <p role="status">{statusMessage ?? t("Día del plan no disponible")}</p>
         </div>
         <IonButton fill="clear" size="small" className="hm2-link-button" onClick={onRetry}>{t("Reintentar")}</IonButton>
@@ -98,19 +98,17 @@ export function HomeTodayCard({
     : t("Pasos no disponibles");
 
   return (
-    <GlassCard as="section" className="hm2-today" aria-labelledby="hm2-today-title">
-      {/* Toda la tarjeta abre el protocolo de hoy (mismos pasos que el anillo). */}
-      <IonButton fill="clear" className="hm2-today-hit" onClick={onOpen} aria-label={`${t("Tu día")}: ${stepsText}. ${t("Abrir protocolo de hoy")}`} />
-      <ProgressRing value={ratio(steps)} label={t("Pasos del protocolo")} valueText={stepsText}>
-        <b>{steps ? `${whole.format(steps.value)}/${whole.format(steps.goal)}` : "—"}</b>
-      </ProgressRing>
+    <GlassCard as="section" className="hm2-today hm2-today-ready" aria-labelledby="hm2-today-title">
+      <IonButton fill="clear" className="hm2-today-hit" onClick={onOpen} aria-label={`${t("Tu plan de hoy")}: ${stepsText}. ${t("Abrir protocolo de hoy")}`} />
       <div className="hm2-today-body">
         <div className="hm2-today-head">
-          <h2 id="hm2-today-title">{t("Tu día")}</h2>
+          <h2 id="hm2-today-title">{t("Tu plan de hoy")}</h2>
+          <span className="hm2-plan-step-count" aria-hidden="true">{steps ? `${whole.format(steps.value)}/${whole.format(steps.goal)}` : "—"}</span>
           {today.streak !== null && today.streak > 0 && (
             <span className="hm2-streak">{t("Racha {count}", { count: whole.format(today.streak) })}</span>
           )}
         </div>
+        <IonProgressBar className="hm2-plan-progress" value={ratio(steps)} aria-label={t("Pasos del protocolo")} aria-valuetext={stepsText} />
         <div className="hm2-metrics">
           <DayBar label={t("Agua")} value={water} progress={today.water} tone="water" />
           <DayBar label={t("Kcal")} value={kcal} progress={today.kcal} tone="kcal" />

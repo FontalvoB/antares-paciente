@@ -8,6 +8,7 @@ import profileIcon from "../../../assets/home-v2/nav/nav-profile.svg";
 import pearlSrc from "../../../assets/home-v2/nav/nav-pearl.webp";
 import ringSrc from "../../../assets/home-v2/nav/nav-pearl-ring.webp";
 import { PatientFooter } from "../../../components/patient-footer";
+import { VitaVoiceCadence } from "../../../components/brand/VitaVoicePresence";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
@@ -37,7 +38,8 @@ export function HomeDock({
   current?: Screen;
 }) {
   const footer = useContext(PatientFooter);
-  const { navigate } = useApp();
+  const { navigate, voiceOpen, voiceMinimized, openVoice } = useApp();
+  const activeCall = voiceOpen && voiceMinimized;
   const { t } = useI18n();
   const item = ({ screen, label, icon }: (typeof ITEMS)[number]) => {
     const active = screen === current;
@@ -64,15 +66,16 @@ export function HomeDock({
       <button
         type="button"
         className="hm2-dock-vita"
-        aria-label={t("Abrir conversación con Vita")}
+        aria-label={t(activeCall ? "Restaurar llamada" : "Abrir conversación con Vita")}
         aria-haspopup="dialog"
-        aria-expanded={vitaExpanded ? "true" : "false"}
-        onClick={onVita}
+        aria-expanded={!activeCall && vitaExpanded ? "true" : "false"}
+        onClick={activeCall ? openVoice : onVita}
       >
         <span className="hm2-dock-vita-art" aria-hidden="true">
           <img className="hm2-dock-ring" src={ringSrc} alt="" width={90} height={90} draggable={false} />
           <img className="hm2-dock-pearl" src={pearlSrc} alt="" width={120} height={120} draggable={false} />
         </span>
+        <span className="hm2-dock-call-meter" aria-hidden="true"><VitaVoiceCadence />Vita</span>
       </button>
       {ITEMS.slice(2).map(item)}
     </nav>

@@ -8,20 +8,18 @@ import { NotifyButton } from "../explore/NotifyButton";
 export { NotifyButton };
 
 /** Rail "Explora" con fotos (AWA-210): disponibles primero, Próximamente al final. */
-export function HomeExploreRail({ items, notify, onOpen, onToggleNotify, onSeeAll, cardMotion }: {
+export function HomeExploreRail({ items, notify, onOpen, onToggleNotify, cardMotion }: {
   items: readonly Capability[];
   notify: readonly CapabilityId[];
   onOpen: (capability: Capability) => void;
   onToggleNotify: (id: CapabilityId) => void;
-  onSeeAll: () => void;
   cardMotion?: (index: number) => MotionProps;
 }) {
   const { t } = useI18n();
   return (
-    <section className="hm2-section" aria-labelledby="hm2-explore-title">
+    <section className="hm2-section hm2-section-discovery" aria-labelledby="hm2-explore-title">
       <div className="hm2-section-head">
         <h2 id="hm2-explore-title">{t("Explora")}</h2>
-        <IonButton fill="clear" className="hm2-link-button" onClick={onSeeAll} aria-haspopup="dialog">{t("Ver todo")}</IonButton>
       </div>
       <ul className="hm2-rail" aria-label={t("Módulos para explorar")}>
         {items.map((item, index) => {

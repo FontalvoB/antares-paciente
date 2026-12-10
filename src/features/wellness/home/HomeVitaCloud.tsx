@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { IonIcon, IonSkeletonText } from "@ionic/react";
+import { IonButton, IonSkeletonText } from "@ionic/react";
 import { motion, useAnimationControls, type PanInfo } from "framer-motion";
-import { chevronForward } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { light } from "../../../services/haptics";
@@ -27,6 +26,8 @@ export function HomeVitaCloud({
   expanded,
   onOpen,
   onDismiss,
+  intro,
+  activeCallLabel,
   delay = 0,
 }: {
   suggestion: VitaSuggestion | null;
@@ -34,6 +35,8 @@ export function HomeVitaCloud({
   expanded: boolean;
   onOpen: () => void;
   onDismiss?: () => void;
+  intro?: { text: string; startVoice: () => void };
+  activeCallLabel?: string;
   /** Retraso de la capa "nube" en la entrada de Inicio. */
   delay?: number;
 }) {
@@ -68,17 +71,33 @@ export function HomeVitaCloud({
       // "Nube con pop 0.8/0.35": spring `momentum`; con reduced motion, fundido.
       transition={{ ...transition("momentum"), delay }}
     >
-      <motion.img
-        className="hm2-pearl"
-        src={pearlSrc}
-        alt=""
-        aria-hidden="true"
-        width={106}
-        height={120}
-        draggable={false}
-        animate={orb}
-      />
-      {loading || !suggestion ? (
+      <motion.div className="hm2-hero-orb" animate={orb}>
+        <span className="hm2-call-wave hm2-call-wave-one" aria-hidden="true" />
+        <span className="hm2-call-wave hm2-call-wave-two" aria-hidden="true" />
+        <span className="hm2-call-wave hm2-call-wave-three" aria-hidden="true" />
+        <span className="hm2-orb-art" aria-hidden="true">
+          <img className="hm2-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />
+        </span>
+        <IonButton fill="clear" className="hm2-hero-orb-action" onClick={onOpen}
+          aria-label={t("Abrir Vita")} aria-haspopup="dialog" aria-expanded={expanded} />
+      </motion.div>
+      {activeCallLabel ? (
+        <div className="hm2-cloud-track hm2-live-call">
+          <button type="button" className="hm2-cloud" aria-haspopup="dialog" onClick={onOpen}>
+            <span className="hm2-cloud-name">{t("Vita")}</span>
+            <span className="hm2-cloud-text">{activeCallLabel}</span>
+            <span className="hm2-intro-voice-link">{t("Restaurar llamada")}</span>
+          </button>
+        </div>
+      ) : intro ? (
+        <div className="hm2-cloud-track hm2-cloud-intro">
+          <button type="button" className="hm2-cloud" aria-haspopup="dialog" onClick={intro.startVoice}>
+            <span className="hm2-cloud-name">{t("Vita")}</span>
+            <span className="hm2-cloud-text">{intro.text}</span>
+            <span className="hm2-intro-voice-link">{t("Hablar con Vita")}</span>
+          </button>
+        </div>
+      ) : loading || !suggestion ? (
         <div className="hm2-cloud hm2-cloud-skeleton" role="status" aria-label={t("Cargando…")}>
           <IonSkeletonText animated style={{ width: "88%", height: 12 }} />
           <IonSkeletonText animated style={{ width: "62%", height: 12 }} />
@@ -111,8 +130,8 @@ export function HomeVitaCloud({
               onOpen();
             }}
           >
+            <span className="hm2-cloud-name">{t("Vita")}</span>
             <span className="hm2-cloud-text">{t(suggestion.text, suggestion.params)}</span>
-            <IonIcon icon={chevronForward} aria-hidden="true" />
           </button>
           {onDismiss && (
             <button type="button" className="hm2-cloud-dismiss" onClick={onDismiss}>
