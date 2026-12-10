@@ -39,6 +39,7 @@ import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
 import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VitaWelcome } from "./components/VitaWelcome";
 import { ToastHost } from "./components/ToastHost";
+import { NotificationBannerHost } from "./components/notifications/NotificationBannerHost";
 import { OfflineBanner } from "./components/common/OfflineBanner";
 import { LoginPage } from "./pages/LoginPage";
 import { ConsentPreviewPage } from "./pages/ConsentPreviewPage";
@@ -511,6 +512,10 @@ function Shell() {
           flow === "app" &&
           motorAccount && <VitaWakeHost key={`vita-wake:${motorAccount}`} />}
         <ToastHost />
+        {!showingLinkFlow && welcome.launchReady && !authLoading && flow === "app" &&
+          appReady && !awaitingPaidQuestionnaire && motorAccount && (
+            <NotificationBannerHost key={`notification-banners:${motorAccount}`} account={motorAccount} />
+        )}
         {!showingLinkFlow && appReady && <VitaWelcome />}
         <OfflineBanner />
         {!showingLinkFlow && !authLoading && flow === "app" && appReady && (

@@ -6739,6 +6739,25 @@ ion-toast.app-toast {
   font-weight: 600;
 }
 
+ion-toast.aw-notification-banner {
+  --background: var(--aw-deep);
+  --color: var(--aw-surface);
+  --button-color: var(--aw-surface);
+  --border-radius: 16px;
+  --width: calc(100% - 24px);
+  --max-width: 440px;
+  --box-shadow: var(--ia-glass-shadow);
+}
+
+ion-toast.aw-notification-banner::part(button) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+ion-toast.aw-notification-banner::part(message) {
+  overflow-wrap: anywhere;
+}
+
 /* ============================================================
    OFFLINE BANNER — resiliencia en red (Fase 12).
    Bento flotante no intrusivo: fixed bajo el notch, z-index 999,
