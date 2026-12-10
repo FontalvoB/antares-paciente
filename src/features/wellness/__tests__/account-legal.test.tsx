@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AccountLegalPrompt, useAccountLegalAccess } from "../privacy/AccountLegalGate";
+import { readFileSync } from "node:fs";
+import { AccountLegalPrompt, isMembershipLegalGate, useAccountLegalAccess } from "../privacy/AccountLegalGate";
 
 const state = vi.hoisted(() => ({ apiFetch: vi.fn(), logout: vi.fn(), account: "account-a" }));
 
@@ -19,14 +20,15 @@ vi.mock("../../../components/Screen", () => ({
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("@ionic/react", () => ({
-  IonButton: ({ children, disabled, onClick }: {
-    children: ReactNode; disabled?: boolean; onClick: () => void;
-  }) => <button disabled={disabled} onClick={onClick}>{children}</button>,
+  IonButton: ({ children, disabled, onClick, "aria-describedby": describedBy }: {
+    children: ReactNode; disabled?: boolean; onClick: () => void; "aria-describedby"?: string;
+  }) => <button disabled={disabled} aria-describedby={describedBy} onClick={onClick}>{children}</button>,
   IonCheckbox: ({ children, checked, disabled, onIonChange }: {
     children: ReactNode; checked: boolean; disabled?: boolean;
     onIonChange: (event: { detail: { checked: boolean } }) => void;
   }) => <label><input type="checkbox" checked={checked} disabled={disabled}
     onChange={event => onIonChange({ detail: { checked: event.target.checked } })} />{children}</label>,
+  IonIcon: () => null,
   IonSpinner: () => <span />,
 }));
 
@@ -147,6 +149,32 @@ describe("documentos legales de cuenta", () => {
       .map(([, options]) => (options as { body: { versionId: string } }).body.versionId);
     expect(acceptances).toEqual(["current-terms", "current-privacy", "current-privacy"]);
   });
+
+  it("muestra el texto largo completo por bloques, con versión y una pista hasta marcar cada casilla", async () => {
+    const both = status(false);
+    const content = "1. Objeto\n\nPrimer párrafo del documento.\nSegunda línea del mismo párrafo.\n\n\nDATOS PERSONALES\n\nÚltimo párrafo.";
+    state.apiFetch.mockResolvedValueOnce({ ...both, documents: [
+      { ...both.documents[0], document: { ...both.documents[0].document, content } }, privacyOf(both),
+    ] });
+    render(<QueryClientProvider client={new QueryClient()}><Application active /></QueryClientProvider>);
+    expect(await screen.findByRole("heading", { level: 3, name: "1. Objeto" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "DATOS PERSONALES" })).toBeTruthy();
+    const paragraph = screen.getByText(/Primer párrafo del documento\./);
+    expect(paragraph.tagName).toBe("P");
+    expect(paragraph.textContent).toBe("Primer párrafo del documento.\nSegunda línea del mismo párrafo.");
+    expect(screen.getByText("Último párrafo.").tagName).toBe("P");
+    // Un documento de un solo bloque no se convierte en encabezado.
+    expect(screen.getByText("Texto privado").tagName).toBe("P");
+    expect(screen.getAllByText("Versión {version}")).toHaveLength(2);
+    const cta = screen.getByRole("button", { name: "Aceptar y continuar" }) as HTMLButtonElement;
+    expect(cta.disabled).toBe(true);
+    expect(cta.getAttribute("aria-describedby")).toBe("account-legal-hint");
+    expect(screen.getByText("Marca la casilla de cada documento para continuar.")).toBeTruthy();
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    expect(cta.disabled).toBe(false);
+    expect(screen.queryByText("Marca la casilla de cada documento para continuar.")).toBeNull();
+    expect(state.apiFetch).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("documentos legales de una membresía pagada", () => {
@@ -174,6 +202,7 @@ describe("documentos legales de una membresía pagada", () => {
     render(app(new QueryClient(), true));
     expect(screen.queryByText("Inicio de prueba")).toBeNull();
     expect(screen.getByRole("heading", { name: "Tu membresía está activa" })).toBeTruthy();
+    expect(document.querySelector(".auth-burbuja-brand")).toBeNull();
     expect(await screen.findByText("Texto exacto")).toBeTruthy();
     expect(screen.getByText(/revisa y acepta los Términos y la Política de privacidad/)).toBeTruthy();
     fireEvent.click(screen.getByRole("checkbox"));
@@ -207,5 +236,21 @@ describe("documentos legales de una membresía pagada", () => {
     expect((await screen.findByRole("alert")).textContent)
       .toBe("No pudimos comprobar los documentos de tu cuenta. Intenta de nuevo.");
     expect(screen.queryByText("Tu cuenta ya está vinculada a tu membresía.")).toBeNull();
+  });
+});
+
+describe("confirmación de membresía sin SOS flotante", () => {
+  it("solo la membresía pendiente (carga, error o documentos) oculta el SOS global", () => {
+    expect(isMembershipLegalGate({ membership: true, canEnter: false })).toBe(true);
+    expect(isMembershipLegalGate({ membership: true, canEnter: true })).toBe(false);
+    expect(isMembershipLegalGate({ membership: false, canEnter: false })).toBe(false);
+    expect(isMembershipLegalGate({ membership: false, canEnter: true })).toBe(false);
+  });
+
+  it("App condiciona solo el acceso rápido al gate de membresía y conserva el resto del SOS", () => {
+    const app = readFileSync("src/App.tsx", "utf8");
+    expect(app).toMatch(/showingMembershipGate =\s*welcome\.launchReady && !showingLinkFlow && isMembershipLegalGate\(legalAccess\)/);
+    expect(app).toContain("{!showingMembershipGate && !awaitingPaidQuestionnaire && <SosQuickAccess />}");
+    expect(app).toMatch(/<SosLayer>[\s\S]*<PanicOverlay \/>[\s\S]*<\/SosLayer>/);
   });
 });

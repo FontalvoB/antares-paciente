@@ -136,26 +136,39 @@ export function GateNotice(props: {
 Orden de pasos (`OBJECTIVE_STEP`): meta(0) → datos(1) → actividad(2, incluye
 ritmo) → preferencias(3) → PAR-Q(4) → NQS(5) → términos(6) → generar(7).
 
-**AWA-110 · presentación `paid` (membresía).** Los mismos 8 pasos se agrupan en
-tres pantallas, cada paso en su propia sección con su título:
-1. «Tú y tu objetivo»: meta(0) + datos(1) + `extraSection` (contactos de
-   emergencia, solo si la cuenta aún no tiene contacto principal guardado).
-2. «Hábitos y seguridad»: actividad(2) + preferencias(3) + PAR-Q(4) + NQS(5) +
-   términos(6).
-3. «Revisa tus elecciones»: generar(7), sin captura de datos.
+**AWA-110 · presentación `paid` (membresía), paso a paso.** Los mismos 8 pasos
+se reparten en pantallas cortas, una pregunta o un grupo pequeño por pantalla
+(`PaidObjectiveWizard`), para que en 320×650 y 390×844 no haga falta desplazar:
+1. meta(0).
+2. datos(1) en cuatro pantallas: nombre + sexo, edad, estatura + peso,
+   cintura + peso meta. El aviso de IMC aparece junto a estatura y peso.
+3. `extraSection` (contactos de emergencia, solo si la cuenta aún no tiene
+   contacto principal). Con `extraSection.steps` cada parte tiene su pantalla:
+   nombre, celular y datos opcionales del principal; contacto opcional, y su
+   celular y datos solo si se empezó a registrar.
+4. actividad(2) en dos: nivel y ritmo. 5. preferencias(3).
+6. PAR-Q(4) y NQS(5): una pregunta por pantalla («Pregunta n de N»). Un «Sí»
+   avisa en su pregunta y añade una pantalla de confirmación profesional al
+   final del cuestionario; cambiar la respuesta la retira.
+7. términos(6). 8. revisión(7) en dos: elecciones del plan y tus datos, con
+   «Generar mi plan» en la última.
 
-«Continuar» valida los pasos de la pantalla en su orden visible y después la
-sección adicional. El aviso de IMC sigue sin bloquear la navegación (se muestra
-en su sitio y bloquea en la revisión), igual que con un paso por pantalla. Los
-índices `OBJECTIVE_STEP`, `evaluateGate` y `GateNotice` no cambian: «Revisar»
-abre la pantalla que contiene el paso. Onboarding local y cambio de objetivo
-desde Perfil conservan un paso por pantalla.
+«Paso X de N» cuenta pantallas, así que N cambia con los contactos pendientes y
+las confirmaciones (unas 24–30). «Continuar» valida solo los campos de la
+pantalla; la última pantalla de contactos vuelve a validar la sección completa.
+El aviso de IMC no bloquea la navegación y bloquea en la revisión. «Volver» no
+borra respuestas (el borrador lo guarda la página). Los índices
+`OBJECTIVE_STEP`, `evaluateGate` y `GateNotice` no cambian: «Revisar» abre la
+pantalla que contiene el campo con el problema. «Volver» y «Continuar» quedan en
+un pie fijo, separados del SOS rápido; si el contenido no cabe (zoom, teclado,
+opciones largas) se desplaza solo el contenido. Onboarding local y cambio de
+objetivo desde Perfil conservan un paso por pantalla.
 
-Recorrido de una persona nueva hasta Inicio (pantallas con captura de datos):
+Recorrido de una persona nueva hasta Inicio:
 - Enlace de bienvenida (nativo): nombre → contraseña → Términos + Privacidad →
-  pantalla 1 → pantalla 2 (5 + revisión).
+  cuestionario paso a paso → revisión.
 - Alta manual con código: correo → datos, código y contraseña (inicia sesión
-  sola) → Términos + Privacidad → pantalla 1 → pantalla 2 (5 + revisión).
+  sola) → Términos + Privacidad → cuestionario paso a paso → revisión.
 
 ## Criterios de aceptación que la UI debe hacer visibles
 

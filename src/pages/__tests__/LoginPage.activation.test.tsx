@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from "react";
 import { I18nProvider } from "../../i18n/I18nContext";
 import { LoginPage } from "../LoginPage";
 
@@ -15,7 +15,9 @@ vi.mock("../../utils/apiBaseUrl", async (importOriginal) => ({
   getAuthBaseUrl: () => "https://auth.example.invalid",
 }));
 vi.mock("../../context/AppContext", () => ({ useApp: () => app }));
-vi.mock("../../components/LanguageToggle", () => ({ LanguageToggle: () => null }));
+vi.mock("../../components/LanguageToggle", () => ({
+  LanguageToggle: () => <button type="button" aria-label="Cambiar idioma">ES</button>,
+}));
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
   motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> },
@@ -24,13 +26,16 @@ type FakeInputProps = {
   id: string; value: string; readonly?: boolean; type?: string;
   "aria-invalid"?: "true"; "aria-describedby"?: string;
   onIonInput?: (event: { detail: { value: string } }) => void;
+  onIonFocus?: () => void; onIonBlur?: () => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  ref?: Ref<HTMLInputElement>;
 };
 vi.mock("@ionic/react", () => ({
-  IonButton: ({ children, onClick, type, disabled, "aria-label": ariaLabel }: { children: ReactNode; onClick?: () => void; type?: "button" | "submit" | "reset"; disabled?: boolean; "aria-label"?: string }) =>
-    <button type={type ?? "button"} disabled={disabled} aria-label={ariaLabel} onClick={onClick}>{children}</button>,
-  IonInput: ({ id, value, readonly, type, onIonInput, "aria-invalid": ariaInvalid, "aria-describedby": describedBy }: FakeInputProps) =>
-    <input id={id} type={type === "password" ? "password" : "text"} value={value} readOnly={readonly}
-      aria-invalid={ariaInvalid} aria-describedby={describedBy}
+  IonButton: ({ children, onClick, onMouseDown, type, disabled, "aria-label": ariaLabel }: { children: ReactNode; onClick?: () => void; onMouseDown?: (event: MouseEvent) => void; type?: "button" | "submit" | "reset"; disabled?: boolean; "aria-label"?: string }) =>
+    <button type={type ?? "button"} disabled={disabled} aria-label={ariaLabel} onClick={onClick} onMouseDown={onMouseDown}>{children}</button>,
+  IonInput: ({ id, value, readonly, type, onIonInput, onIonFocus, onIonBlur, onKeyDown, ref, "aria-invalid": ariaInvalid, "aria-describedby": describedBy }: FakeInputProps) =>
+    <input ref={ref} id={id} type={type === "password" ? "password" : "text"} value={value} readOnly={readonly}
+      aria-invalid={ariaInvalid} aria-describedby={describedBy} onFocus={onIonFocus} onBlur={onIonBlur} onKeyDown={onKeyDown}
       onChange={event => onIonInput?.({ detail: { value: event.target.value } })} />,
   IonCheckbox: () => <input type="checkbox" />,
   IonSpinner: () => null, IonIcon: () => null, IonProgressBar: () => null,
@@ -70,8 +75,10 @@ const create = () => fireEvent.click(screen.getByRole("button", { name: "Create 
 async function reachDetails(email = "buyer@example.invalid") {
   fetchMock.mockResolvedValueOnce(eligible());
   openActivation(email);
+  expect(screen.getByText("Enter the email you used to buy your membership.")).toBeTruthy();
   check();
   await screen.findByRole("heading", { name: "Create your account" });
+  expect(screen.getByText("Enter your details and the code from your purchase.")).toBeTruthy();
 }
 
 function fillDetails({ code = "abcd-1234", password = "Welcome123!", confirm = undefined as string | undefined } = {}) {
@@ -267,6 +274,66 @@ describe("paid account activation with a purchase code", () => {
     expect(valueOf("Email")).toBe("member@example.invalid");
   });
 
+  it("shows the password checklist only while the new password is being edited", async () => {
+    await reachDetails();
+    const reqs = document.getElementById("activation-reqs") as HTMLUListElement;
+    const password = screen.getByLabelText("New password") as HTMLInputElement;
+    const confirm = screen.getByLabelText("Confirm password") as HTMLInputElement;
+    // Sigue siendo la descripción accesible del campo aunque esté oculta.
+    expect(password.getAttribute("aria-describedby")).toBe("activation-reqs");
+    expect(reqs.hidden).toBe(true);
+
+    act(() => password.focus());
+    expect(reqs.hidden).toBe(false);
+    typeInto("New password", "Welcome123!");
+    // Escribir no mueve el foco aunque se cumplan todos los requisitos.
+    expect(document.activeElement).toBe(password);
+    expect(reqs.textContent).toContain("8 characters or more");
+
+    // El ojo no saca el foco del campo y la lista sigue a la vista.
+    const eyeDown = fireEvent.mouseDown(screen.getByRole("button", { name: "Show password" }));
+    expect(eyeDown).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByRole("button", { name: "Hide password" })).toBeTruthy();
+
+    act(() => confirm.focus());
+    expect(reqs.hidden).toBe(true);
+    act(() => password.focus());
+    expect(reqs.hidden).toBe(false);
+    act(() => password.blur());
+    expect(reqs.hidden).toBe(true);
+  });
+
+  it("moves from the new password to the confirmation with Enter without submitting", async () => {
+    await reachDetails();
+    const password = screen.getByLabelText("New password") as HTMLInputElement;
+    const confirm = screen.getByLabelText("Confirm password") as HTMLInputElement;
+    const submit = vi.fn();
+    screen.getByRole("form", { name: "Create your account" }).addEventListener("submit", submit);
+    act(() => password.focus());
+    typeInto("New password", "Welcome123!");
+
+    // Mientras un IME compone, Enter no avanza.
+    fireEvent.keyDown(password, { key: "Enter", isComposing: true });
+    expect(document.activeElement).toBe(password);
+
+    const notCancelled = fireEvent.keyDown(password, { key: "Enter" });
+    expect(notCancelled).toBe(false);
+    expect(document.activeElement).toBe(confirm);
+    expect((document.getElementById("activation-reqs") as HTMLUListElement).hidden).toBe(true);
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the checklist visible after a password requirement error", async () => {
+    await reachDetails();
+    fillDetails({ password: "welcome" });
+    create();
+    expect(screen.getByRole("alert").textContent).toBe("Your password doesn’t meet the requirements.");
+    expect((document.getElementById("activation-reqs") as HTMLUListElement).hidden).toBe(false);
+  });
+
   it("lets the patient change the email, which requires a new eligibility check", async () => {
     await reachDetails();
     fireEvent.click(screen.getByRole("button", { name: "Use a different email" }));
@@ -283,9 +350,15 @@ describe("paid account activation with a purchase code", () => {
     fetchMock.mockResolvedValueOnce(eligible());
     render(<I18nProvider><LoginPage /></I18nProvider>);
     fireEvent.click(screen.getByRole("button", { name: "Activa tu cuenta" }));
+    expect(screen.getByText("Ingresa el correo que usaste para comprar tu membresía.")).toBeTruthy();
+    // Fila superior de activación: un único selector de idioma visible y el
+    // volver accesible por nombre.
+    expect(screen.getAllByRole("button", { name: "Cambiar idioma" })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Volver" })).toBeTruthy();
     typeInto("Correo electrónico", "comprador@example.invalid");
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     await screen.findByRole("heading", { name: "Crea tu cuenta" });
+    expect(screen.getByText("Completa tus datos e ingresa el código de tu compra.")).toBeTruthy();
     expect(screen.getByLabelText("Código de activación")).toBeTruthy();
     fetchMock.mockResolvedValueOnce(reply({ code: "invalid_activation_code" }, 400));
     typeInto("Nombre", "Ana");

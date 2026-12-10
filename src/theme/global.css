@@ -36179,3 +36179,203 @@ ion-input.vc-input input,
     height: 36px;
   }
 }
+
+/* --- Activación (Perla Viva) ------------------------------------------------
+   Solo `.auth-activation` (LoginPage en modo activación): login, recuperación y
+   el splash conservan su receta. Fila superior = Burbuja compacta + nombre a la
+   izquierda e idioma (ES/EN) a la derecha en un mismo flex, sin solaparse de
+   320 a 390 px; debajo, volver + titular. CTA, flecha y pie en iris con
+   contraste legible también deshabilitados. */
+
+.auth-perla.auth-activation .auth-scroll {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+
+.app-safe-viewport .auth-perla.auth-activation .auth-scroll {
+  padding-block-start: 12px;
+}
+
+.auth-activation .auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 18px;
+}
+
+.auth-activation .auth-topbar .auth-burbuja-brand.is-compact {
+  --orb: 36px;
+  --orb-lift: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  text-align: start;
+}
+
+.auth-activation .auth-topbar .auth-burbuja-name {
+  min-width: 0;
+  font-size: clamp(10px, 3.1vw, 11.5px);
+  line-height: 1.25;
+  letter-spacing: clamp(0.6px, 0.3vw, 1.2px);
+  color: var(--aw-iris-ink);
+  text-wrap: balance;
+}
+
+/* Idioma siempre visible: objetivo táctil de 44 px y tono iris. */
+.auth-activation .auth-topbar .lang-toggle {
+  --color: var(--aw-iris-ink);
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --border-radius: 999px;
+  --background: color-mix(in srgb, var(--aw-iris-soft) 70%, transparent);
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+}
+
+/* Volver + titular: el título se centra con el botón de 44 px y la
+   explicación ocupa la línea siguiente. */
+.auth-activation .auth-head {
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.auth-activation .auth-head > div {
+  min-width: 0;
+}
+
+.auth-activation .auth-back {
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+}
+
+.auth-activation .auth-back:focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+
+.auth-activation .auth-back:disabled {
+  opacity: 0.55;
+}
+
+.auth-activation .auth-head-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-size: clamp(21px, 6.6vw, 24px);
+  line-height: 1.15;
+  color: var(--aw-ink);
+}
+
+.auth-activation .auth-head-sub {
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--aw-muted);
+}
+
+/* CTA: activo = degradado iris con sombra; ocupado = mismo iris con spinner y
+   cursor de progreso; deshabilitado = iris suave con borde y texto iris oscuro
+   (≈7,7:1), sin sombra, para que se lea pero no invite a pulsar. */
+.auth-activation ion-button.auth-submit {
+  --background: var(--aw-action-gradient);
+  --background-activated: var(--aw-iris-ink);
+  --background-focused: var(--aw-iris-ink);
+  --background-hover: var(--aw-iris-violet);
+  --box-shadow:
+    0 16px 30px -14px color-mix(in srgb, var(--aw-iris) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.auth-activation .auth-submit-arrow {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.auth-activation ion-button.auth-submit.is-busy.button-disabled::part(native) {
+  background: linear-gradient(
+    135deg,
+    var(--aw-iris-ink),
+    color-mix(in srgb, var(--aw-iris) 88%, var(--aw-iris-ink))
+  );
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.auth-activation ion-button.auth-submit.is-disabled::part(native) {
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-iris) 30%, transparent);
+}
+
+.auth-activation ion-button.auth-submit.is-disabled .auth-submit-arrow {
+  background: color-mix(in srgb, var(--aw-iris) 14%, var(--aw-surface));
+  color: var(--aw-iris-ink);
+}
+
+/* Pie "¿Ya tienes contraseña? Iniciar sesión" en la misma familia iris. */
+.auth-activation .auth-alt {
+  color: var(--aw-muted);
+}
+
+.auth-activation .auth-alt-link {
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--aw-iris-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.auth-activation .auth-alt-link:focus-visible {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.auth-activation .auth-alt-link:disabled {
+  opacity: 0.55;
+}
+
+.kb-open .auth-activation .auth-topbar {
+  display: none;
+}
+
+@media (max-width: 359px) {
+  .auth-activation .auth-topbar .auth-burbuja-brand.is-compact {
+    --orb: 32px;
+    gap: 8px;
+  }
+  .auth-activation .auth-topbar .lang-toggle {
+    --padding-start: 8px;
+    --padding-end: 8px;
+  }
+}
+
+@media (max-height: 640px) {
+  .auth-activation .auth-topbar {
+    margin-bottom: 12px;
+  }
+  .auth-activation .auth-head {
+    margin-bottom: 12px;
+  }
+}
+
+/* Crea tu cuenta: la explicación corta reparte sus líneas sin dejar una
+   palabra suelta bajo el titular. */
+.auth-activation .auth-head-sub {
+  text-wrap: pretty;
+}
+
+/* Requisitos de contraseña: solo mientras se edita «Nueva contraseña». Oculta
+   (atributo `hidden`), la lista no deja hueco aunque `.auth-reqs` sea grid y
+   sigue disponible como descripción accesible del campo. */
+.auth-reqs[hidden] {
+  display: none;
+}

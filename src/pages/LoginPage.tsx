@@ -90,13 +90,28 @@ export function LoginPage() {
   };
 
   return (
-    <div className="screen auth auth-kb auth-perla">
-      <div className="auth-lang">
-        <LanguageToggle />
-      </div>
+    <div
+      className={`screen auth auth-kb auth-perla${
+        mode === "activation" ? " auth-activation" : ""
+      }`}
+    >
+      {mode !== "activation" && (
+        <div className="auth-lang">
+          <LanguageToggle />
+        </div>
+      )}
 
       <div className="auth-scroll">
-        <AuthBurbujaBrand compact={mode !== "login"} />
+        {mode === "activation" ? (
+          /* Activación: Burbuja, nombre e idioma comparten una sola fila
+             (flex) para que no se solapen de 320 a 390 px. */
+          <div className="auth-topbar">
+            <AuthBurbujaBrand compact />
+            <LanguageToggle />
+          </div>
+        ) : (
+          <AuthBurbujaBrand compact={mode !== "login"} />
+        )}
 
         <AnimatePresence mode="wait" initial={false}>
           {mode === "login" ? (

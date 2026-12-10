@@ -21,7 +21,7 @@ import {
 } from "react";
 import { Provider as GraphqlProvider } from "urql";
 import { createCommunityClient } from "./graphql/client";
-import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { QueryClientProvider, skipToken, useQuery } from "@tanstack/react-query";
 import { queryClient } from "./utils/queryClient";
 import { registerForPush } from "./utils/pushNotifications";
 import { AppProvider, useApp } from "./context/AppContext";
@@ -55,7 +55,8 @@ import {
   usePaidWelcomeLink,
 } from "./features/wellness/activation/paid-welcome-link";
 import { readPaidWelcomeStatus } from "./features/wellness/activation/paid-welcome-api";
-import type { PaidGeneration } from "./features/wellness/generation/wellness-journey-api";
+import { journeyGenerationKey } from "./features/wellness/generation/journey-generation-key";
+import type { JourneyGeneration, PaidGeneration } from "./features/wellness/generation/wellness-journey-api";
 import type { Screen } from "./types";
 import { TestsPage } from "./pages/TestsPage";
 import { WellnessPlan } from "./features/wellness/home/WellnessPlan";
@@ -72,6 +73,7 @@ import {
 import {
   AccountLegalPrompt,
   AccountLegalStatusContext,
+  isMembershipLegalGate,
   useAccountLegalAccess,
 } from "./features/wellness/privacy/AccountLegalGate";
 import {
@@ -381,7 +383,7 @@ function Shell() {
   // Una membresía pagada no entra al cuestionario ni al plan sin aceptar los
   // documentos publicados, aunque el flag global de este build esté apagado.
   // Con un enlace de bienvenida abierto la sesión actual puede no ser la de la membresía.
-  const { linkedMembership, checkPaidJourney, paidStatus } =
+  const { browserDemo, linkedMembership, checkPaidJourney, paidStatus } =
     usePaidJourneyStatus(!welcome.link);
   const legalAccess = useAccountLegalAccess(
     flow === "app" && !authLoading,
@@ -394,6 +396,14 @@ function Shell() {
   const wellnessOwner = checkinOwner(user);
   const motorAccount = sessionUserId(getAccessToken());
   const privacyActor = wellnessPrivacyActor(user);
+  const paidQuestionnaire = flow === "app" && !authLoading && (browserDemo || linkedMembership);
+  // Observe the wizard's cache without fetching. A generation record exists as
+  // soon as the server has accepted the questionnaire, even if the plan is not ready.
+  const { data: submittedQuestionnaire } = useQuery<JourneyGeneration | null>({
+    queryKey: journeyGenerationKey(paidQuestionnaire ? motorAccount ?? user.id ?? null : null, lang),
+    queryFn: skipToken,
+    enabled: false,
+  });
 
   useEffect(() => {
     if (flow !== "app" || authLoading || !appReady || welcome.link || !motorAccount) return;
@@ -449,6 +459,13 @@ function Shell() {
   const resetArrival = showingWelcome ? null : passwordReset.arrival;
   // Bienvenida o contraseña nueva: sin Vita, voz ni recordatorios encima.
   const showingLinkFlow = showingWelcome || Boolean(resetArrival);
+  // Confirmación de membresía (incluye carga y error): sin SOS flotante encima
+  // de la decisión legal. El resto de pantallas conserva el SOS global.
+  const showingMembershipGate =
+    welcome.launchReady && !showingLinkFlow && isMembershipLegalGate(legalAccess);
+  const awaitingPaidQuestionnaire = !showingLinkFlow &&
+    ((checkPaidJourney && paidStatus.data === undefined) ||
+      (paidQuestionnaire && submittedQuestionnaire == null));
   const signOutAfterReset = (id: number) => {
     // Solo por decisión explícita tras el éxito; recibir el enlace no cierra sesión.
     void logout();
@@ -503,7 +520,7 @@ function Shell() {
         )}
         {/* KAN-137: SOS global por encima de modales, teclado, video y sesión. */}
         <SosLayer>
-          <SosQuickAccess />
+          {!showingMembershipGate && !awaitingPaidQuestionnaire && <SosQuickAccess />}
           <PanicOverlay />
         </SosLayer>
       </div>

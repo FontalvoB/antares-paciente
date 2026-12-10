@@ -145,89 +145,132 @@ async function activate(page, ui, lang, { checkTerms = false } = {}) {
     await document.getByRole("checkbox", { name: t("He leído y acepto el documento mostrado."), exact: true }).click();
   }
   await button("Aceptar y continuar").click();
-  await expect(heading("Tú y tu objetivo")).toBeVisible();
-  await expect(heading("Tu objetivo")).toBeVisible();
+  // El cuestionario se monta tras leer el perfil: margen para el servidor de desarrollo con varios workers.
+  await expect(page.getByRole("heading", { level: 1, name: t("Tu objetivo"), exact: true })).toBeVisible({ timeout: 15_000 });
 }
 
 async function objective(page, ui, lang, { checkGates = false } = {}) {
-  const { button, heading, text } = ui;
+  const { button, text } = ui;
   // El aviso transitorio de Vita puede superponerse al pie del cuestionario.
   const advance = () => button("Continuar").press("Enter");
   const t = copy(lang);
-  const section = (title) => page.getByRole("region", { name: t(title), exact: true });
-  // Pantalla 1 de 3: objetivo, datos y contactos de emergencia.
-  await button("Bajar de peso").click();
-  await expect(heading("Tus datos")).toBeVisible();
-  await button("Femenino").click();
+  // AWA-110: una pregunta o un grupo corto por pantalla. Cada pantalla se
+  // identifica por data-screen y el progreso cuenta pantallas.
+  const wizard = page.locator(".wl-wizard--stepped");
+  const bar = page.getByRole("progressbar", { name: t("Progreso del objetivo"), exact: true });
+  const at = async (key, title) => {
+    await expect(wizard).toHaveAttribute("data-screen", key, { timeout: 10_000 });
+    if (title) await expect(page.getByRole("heading", { level: 1, name: t(title), exact: true })).toBeVisible();
+  };
   const field = (name) =>
     page.locator(`ion-input[data-wl-field="${name}"] input`);
   const values =
     lang === "en"
       ? { heightCm: 65, weightKg: 159, waistCm: 32, targetWeightKg: 143 }
       : { heightCm: 165, weightKg: 72, waistCm: 82, targetWeightKg: 65 };
-  await field("name").fill("Ana");
-  await field("age").fill(checkGates ? "17" : "34");
-  for (const [name, value] of Object.entries(values))
-    await field(name).fill(String(value));
 
-  const contacts = section("Contactos de emergencia");
+  await at("goal", "Tu objetivo");
+  await expect(bar).toHaveAttribute("aria-valuenow", "1");
+  if (checkGates) {
+    await advance();
+    await expect(text("Selecciona tu objetivo.")).toBeVisible();
+    await at("goal");
+  }
+  await button("Bajar de peso").click();
+  await advance();
+
+  // Tus datos en una sola pantalla: nombre, sexo, edad y las cuatro medidas.
+  await at("data", "Tus datos");
+  await field("name").fill("Ana");
+  await button("Femenino").click();
+  await field("age").fill(checkGates ? "17" : "34");
   if (checkGates) {
     await advance();
     await expect(
       text("Esta versión es para mayores de 18 años."),
     ).toBeVisible();
     await expect(field("age")).toBeFocused();
+    await at("data");
     await field("age").fill("34");
-    await field("weightKg").fill(lang === "en" ? "105" : "48");
-    await expect(text("Con tu IMC actual no se recomienda un objetivo de bajar o definir. Elige subir masa muscular o consulta a un profesional.")).toBeVisible();
-    await advance();
-    await expect(contacts.getByRole("alert")).toHaveText(t("El contacto principal requiere nombre y teléfono."));
-    await expect(heading("Tú y tu objetivo")).toBeVisible();
   }
+  await field("heightCm").fill(String(values.heightCm));
+  await field("weightKg").fill(checkGates ? (lang === "en" ? "105" : "48") : String(values.weightKg));
+  if (checkGates) {
+    await expect(text("Con tu IMC actual no se recomienda un objetivo de bajar o definir. Elige subir masa muscular o consulta a un profesional.")).toBeVisible();
+  }
+  await field("waistCm").fill(String(values.waistCm));
+  await field("targetWeightKg").fill(String(values.targetWeightKg));
+  await advance();
+
+  // Contactos de emergencia en una sola pantalla: el principal completo y el opcional.
+  const contacts = page.getByRole("region", { name: t("Contactos de emergencia"), exact: true });
+  await at("contacts-main", "Contactos de emergencia");
   await expect(contacts.getByText(t("Obligatorio"), { exact: true })).toBeVisible();
+  for (const id of ["-name", "-relationship", "-cel", "-mail"]) await expect(contacts.locator(`[id$="${id}"]`).first()).toBeAttached();
+  await expect(button("Añadir contacto opcional")).toBeAttached();
+  if (checkGates) {
+    await advance();
+    await expect(contacts.getByRole("alert").filter({ hasText: /\S/ })).toHaveText(t("El contacto principal requiere nombre y teléfono."));
+    await at("contacts-main");
+  }
   await contacts.locator('ion-input[id$="-name"] input').first().fill("Luis QA");
+  if (checkGates) {
+    // Falta el celular: el foco va a ese campo.
+    await advance();
+    await expect(contacts.locator('ion-input[id$="-cel"] input').first()).toBeFocused();
+  }
   await contacts.locator('ion-input[id$="-cel"] input').first().fill("3001234567");
   await advance();
 
-  // Pantalla 2 de 3: actividad, preferencias, PAR-Q, NQS y aviso de bienestar.
-  await expect(heading("Hábitos y seguridad")).toBeVisible();
-  await expect(heading("Actividad y ritmo")).toBeVisible();
-  await expect(heading("Preferencias de alimentación")).toBeVisible();
+  // Nivel de actividad y ritmo en la misma pantalla.
+  await at("activity", "Actividad y ritmo");
   await page.locator(".wl-option").filter({ hasText: t("Ligero") }).click();
+  await expect(text(t("Ritmo del plan"))).toBeVisible();
+  await advance();
+  await at("preferences", "Preferencias de alimentación");
+  await advance();
+
   const screenings = [
     [
+      "parq",
       "Seguridad del ejercicio",
       7,
       "Marcaste una respuesta de seguridad del ejercicio. Consulta primero a tu profesional de la salud y confírmalo para continuar.",
     ],
     [
+      "nqs",
       "Seguridad de la nutrición",
       6,
       "Marcaste una respuesta de seguridad de la nutrición. Consulta primero a un profesional y confírmalo para continuar.",
     ],
   ];
-  for (const [title, count] of screenings) {
-    const questions = section(title).locator(".wl-question");
+  for (const [key, title, count, hold] of screenings) {
+    await at(key, title);
+    const questions = page.locator(".wl-question");
     await expect(questions).toHaveCount(count);
+    await expect(text("{count} de {total} respondidas", { count: 0, total: count })).toBeVisible();
     for (let index = 0; index < count; index++) {
-      await questions
-        .nth(index)
-        .getByRole("button", {
-          name: t(checkGates && index === 0 ? "Sí" : "No"),
-          exact: true,
-        })
-        .click();
+      await questions.nth(index).getByRole("button", {
+        name: t(checkGates && index === 0 ? "Sí" : "No"),
+        exact: true,
+      }).click();
     }
-  }
-  if (checkGates) {
-    for (const [title, , hold] of screenings) {
+    await expect(text("{count} de {total} respondidas", { count, total: count })).toBeVisible();
+    if (checkGates) {
+      // La confirmación profesional se muestra dentro del mismo cuestionario.
       await advance();
       await expect(text(hold)).toBeVisible();
-      await expect(heading("Hábitos y seguridad")).toBeVisible();
-      await section(title).locator(".wl-question").first().getByRole("button", { name: t("No"), exact: true }).click();
+      await at(key);
+      const confirmation = wizard.locator(`ion-checkbox[data-wl-field="${key === "parq" ? "doctorConfirmed" : "nutritionistConfirmed"}"]`);
+      await expect(confirmation).toBeVisible();
+      await expect(questions.first().getByRole("button", { name: t("Sí"), exact: true })).toHaveAttribute("aria-pressed", "true");
+      await questions.first().getByRole("button", { name: t("No"), exact: true }).click();
+      await expect(confirmation).toHaveCount(0);
     }
+    await advance();
   }
-  await expect(heading("Términos y aviso de bienestar")).toBeVisible();
+
+  await at("terms", "Términos y aviso de bienestar");
   const terms = page.locator('ion-checkbox[data-wl-field="terms"]');
   if (checkGates) {
     await advance();
@@ -238,7 +281,10 @@ async function objective(page, ui, lang, { checkGates = false } = {}) {
   }
   await terms.click();
   await advance();
-  await expect(heading("Revisa tus elecciones")).toBeVisible();
+  await at("review-plan", "Revisa tus elecciones");
+  await advance();
+  await at("review", "Revisa tus elecciones");
+  await expect(bar).toHaveAttribute("aria-valuenow", await bar.getAttribute("aria-valuemax"));
 }
 
 async function cancelSOS(page, ui) {

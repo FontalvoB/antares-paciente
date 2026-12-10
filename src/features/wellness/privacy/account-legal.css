@@ -1,0 +1,406 @@
+/* Documentos de la cuenta / membresía activa (AccountLegalPrompt), Perla Viva.
+   Solo `.account-legal*`: las tarjetas genéricas de "Privacidad y datos" y la
+   activación conservan su receta. El texto legal manda: medida cómoda,
+   página que hace scroll completo (sin cajas internas) y una casilla
+   explícita por documento. */
+
+.screen-scroll.account-legal-scroll {
+  --legal-ink: var(--aw-ink, #1c1a3a);
+  --legal-muted: var(--aw-muted, #5d5a7a);
+  --legal-iris: var(--aw-iris, #5052d4);
+  --legal-iris-ink: var(--aw-iris-ink, #4632a8);
+  --legal-iris-soft: var(--aw-iris-soft, #ebe5ff);
+  --legal-line: var(--aw-line, #e6e4f1);
+  --legal-surface: var(--aw-surface, #ffffff);
+  /* Gate genérico: el SOS rápido flota abajo a la derecha (58 px a 104 px del
+     borde). Este colchón deja que la CTA y "Cerrar sesión" suban por encima.
+     Solo aplica con `.sos-quick-access` presente; la membresía no lo muestra. */
+  --legal-sos-clearance: 176px;
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow, #9b83f3) 16%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--aw-canvas, #f5f4fa), var(--aw-canvas, #f5f4fa));
+  padding: 20px max(16px, env(safe-area-inset-right, 0px))
+    calc(28px + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  scroll-padding-block: 24px calc(var(--legal-sos-clearance) - 40px);
+}
+
+body:has(.sos-quick-access) .screen-scroll.account-legal-scroll {
+  padding-block-end: calc(var(--legal-sos-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+.account-legal {
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 14px;
+  color: var(--legal-ink);
+}
+
+/* Hero compacto: escudo iris + titular + siguiente paso. */
+.account-legal-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 4px 2px 6px;
+}
+
+.account-legal-hero-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--aw-action-gradient, linear-gradient(135deg, #6650d8, #5052d4));
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--legal-iris) 80%, transparent);
+  font-size: 22px;
+}
+
+.account-legal-hero-text {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.account-legal h1 {
+  margin: 0;
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  font-size: clamp(1.3rem, 6.2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--legal-ink);
+  text-wrap: balance;
+  border-radius: 8px;
+}
+
+.account-legal h1:focus {
+  outline: none;
+}
+
+.account-legal h1:focus-visible {
+  outline: 2px solid var(--legal-iris);
+  outline-offset: 3px;
+}
+
+.account-legal-hero-text p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--legal-muted);
+}
+
+/* Tarjeta de documento. */
+.account-legal-doc {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: 16px 16px 14px;
+  background: var(--legal-surface);
+  border: 1px solid var(--legal-line);
+  border-radius: 20px;
+  box-shadow: 0 14px 30px -26px color-mix(in srgb, var(--legal-iris-ink) 60%, transparent);
+}
+
+.account-legal-doc-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.account-legal-doc-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+  font-size: 20px;
+  color: var(--legal-iris-ink);
+  background: var(--legal-iris-soft);
+}
+
+/* Privacidad: mismo iris, matiz violeta para distinguirla de Términos. */
+.account-legal-doc.is-account-privacy .account-legal-doc-icon {
+  color: var(--aw-iris-violet, #6650d8);
+  background: color-mix(in srgb, var(--aw-iris-glow, #9b83f3) 20%, var(--legal-surface));
+}
+
+.account-legal-doc-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-inline-size: 0;
+}
+
+.account-legal-doc-title h2 {
+  margin: 0;
+  min-inline-size: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--legal-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Chip de versión discreto junto al título. */
+.account-legal-chip {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--legal-iris-ink);
+  background: var(--legal-iris-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contenido real: bloques separados por línea en blanco, cada uno conserva
+   sus saltos. Sin altura máxima: los documentos largos se leen completos con
+   el scroll de la página. */
+.account-legal-doc-body {
+  display: grid;
+  gap: 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--legal-iris) 18%, transparent);
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--legal-ink) 88%, var(--legal-muted));
+  overflow-wrap: anywhere;
+}
+
+.account-legal-doc-body :is(p, h3) {
+  margin: 0;
+  white-space: pre-wrap;
+  max-inline-size: 68ch;
+}
+
+.account-legal-doc-body h3 {
+  margin-block-start: 4px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--legal-ink);
+}
+
+/* Fila de aceptación: todo el ancho es objetivo táctil. */
+ion-checkbox.account-legal-check {
+  --size: 22px;
+  --border-radius: 7px;
+  --border-width: 2px;
+  --border-color: color-mix(in srgb, var(--legal-iris) 55%, var(--legal-muted));
+  --checkbox-background: var(--legal-surface);
+  --checkbox-background-checked: var(--legal-iris);
+  --border-color-checked: var(--legal-iris);
+  --checkmark-color: #fff;
+  display: block;
+  inline-size: 100%;
+  min-block-size: 52px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--legal-iris-soft) 55%, var(--legal-surface));
+  border: 1px solid color-mix(in srgb, var(--legal-iris) 18%, transparent);
+  color: var(--legal-ink);
+  font-size: 0.92rem;
+  font-weight: 550;
+  line-height: 1.35;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+ion-checkbox.account-legal-check::part(label) {
+  margin-inline-start: 12px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+ion-checkbox.account-legal-check.is-checked {
+  background: var(--legal-iris-soft);
+  border-color: color-mix(in srgb, var(--legal-iris) 55%, transparent);
+  color: var(--legal-iris-ink);
+}
+
+ion-checkbox.account-legal-check.ion-focused,
+ion-checkbox.account-legal-check:focus-visible {
+  outline: 2px solid var(--legal-iris);
+  outline-offset: 2px;
+}
+
+ion-checkbox.account-legal-check.checkbox-disabled {
+  opacity: 0.7;
+}
+
+body:has(.sos-quick-access) .account-legal :is(ion-checkbox, ion-button) {
+  scroll-margin-block-end: calc(var(--legal-sos-clearance) - 40px);
+}
+
+/* Acciones. */
+.account-legal-actions {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+
+.account-legal ion-button {
+  margin: 0;
+  white-space: normal;
+}
+
+/* CTA: activo = degradado iris; ocupado = iris oscuro con spinner;
+   deshabilitado = iris suave con borde y texto iris oscuro, legible pero sin
+   invitar a pulsar. */
+.account-legal ion-button.account-legal-submit {
+  --background: var(--aw-action-gradient, linear-gradient(135deg, #6650d8, #5052d4));
+  --background-activated: var(--legal-iris-ink);
+  --background-focused: var(--legal-iris-ink);
+  --background-hover: var(--aw-iris-violet, #6650d8);
+  --color: #fff;
+  --border-radius: 16px;
+  --box-shadow:
+    0 16px 30px -14px color-mix(in srgb, var(--legal-iris) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  min-block-size: 54px;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.account-legal ion-button.account-legal-submit::part(native) {
+  min-block-size: 54px;
+}
+
+.account-legal ion-button.account-legal-submit.button-disabled {
+  opacity: 1;
+}
+
+.account-legal ion-button.account-legal-submit.is-disabled::part(native) {
+  background: var(--legal-iris-soft);
+  color: var(--legal-iris-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--legal-iris) 30%, transparent);
+}
+
+.account-legal ion-button.account-legal-submit.is-busy {
+  cursor: progress;
+}
+
+.account-legal ion-button.account-legal-submit.is-busy::part(native) {
+  background: linear-gradient(
+    135deg,
+    var(--legal-iris-ink),
+    color-mix(in srgb, var(--legal-iris) 88%, var(--legal-iris-ink))
+  );
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.account-legal-submit ion-spinner {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-inline-end: 8px;
+  color: currentColor;
+}
+
+.account-legal-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--legal-muted);
+}
+
+.account-legal-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #9b1c1c;
+  background: #fdeeee;
+  border: 1px solid #f4c7c7;
+}
+
+/* Estados sin documentos (cargando, sin publicar, error). */
+.account-legal-panel {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--legal-surface);
+  border: 1px solid var(--legal-line);
+  border-radius: 20px;
+}
+
+.account-legal-panel p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--legal-muted);
+}
+
+.account-legal-panel .account-legal-panel-lead {
+  font-weight: 600;
+  color: var(--legal-ink);
+}
+
+.account-legal-panel.is-error .account-legal-panel-lead {
+  color: #9b1c1c;
+}
+
+.account-legal-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-legal-loading ion-spinner {
+  flex: none;
+  color: var(--legal-iris);
+}
+
+.account-legal ion-button.account-legal-retry {
+  --color: var(--legal-iris-ink);
+  --border-color: color-mix(in srgb, var(--legal-iris) 45%, transparent);
+  --border-radius: 14px;
+  --background-hover: var(--legal-iris-soft);
+  justify-self: start;
+  min-block-size: 44px;
+  text-transform: none;
+  font-weight: 600;
+}
+
+/* Cerrar sesión: secundario y separado de la decisión principal. */
+.account-legal-footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 6px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--legal-line);
+}
+
+.account-legal ion-button.account-legal-signout {
+  --color: var(--legal-muted);
+  --color-hover: var(--legal-iris-ink);
+  --background-hover: var(--legal-iris-soft);
+  --border-radius: 12px;
+  min-block-size: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.account-legal ion-button.account-legal-signout::part(native) {
+  min-block-size: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ion-checkbox.account-legal-check {
+    transition: none;
+  }
+}

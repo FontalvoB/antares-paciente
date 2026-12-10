@@ -35,8 +35,22 @@ const ready = {
   }] },
 };
 
+// AWA-110: una sección por pantalla. Pantallas esperadas sin contacto guardado.
+const SCREENS = [
+  "goal", "data", "contacts-main", "activity", "preferences",
+  "parq", "nqs", "terms", "review-plan", "review",
+];
+// Secciones agrupadas a petición (tus datos, contactos completos, actividad y
+// ritmo, cada cuestionario de seguridad completo): donde no caben se desplaza
+// el contenido con el pie fijo al alcance, sin recortar textos ni campos.
+const TALL = {
+  320: new Set(["data", "contacts-main", "activity", "parq", "nqs"]),
+  390: new Set(["contacts-main", "parq", "nqs"]),
+};
+const HEIGHT = { 320: 650, 390: 844 };
+
 async function runJourney(browser, url, width) {
-  const context = await browser.newContext({ viewport: { width, height: 780 }, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: { width, height: HEIGHT[width] ?? 780 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   try {
     const token = `x.${Buffer.from(JSON.stringify({ sub: userId, exp: Date.now() / 1_000 + 3_600 })).toString("base64url")}.x`;
@@ -118,95 +132,247 @@ async function runJourney(browser, url, width) {
       }));
       assert.deepEqual(size, { pageFits: true, containerFits: true });
     };
-    const step = async (number, title) => {
+    const wizard = page.locator(".wl-wizard--stepped");
+    const bar = page.getByRole("progressbar", { name: "Progreso del objetivo" });
+    const footerState = () => page.evaluate(() => {
+      const view = document.querySelector(".journey-scroll").getBoundingClientRect();
+      const footer = document.querySelector(".wl-wizard--stepped .wl-footer").getBoundingClientRect();
+      const sos = document.querySelector(".sos-quick-access")?.getBoundingClientRect();
+      const clear = (node) => {
+        const box = node?.getBoundingClientRect();
+        return !box || !sos || box.right <= sos.left || box.bottom <= sos.top || box.top >= sos.bottom;
+      };
+      return {
+        footerInView: footer.top >= view.top && footer.bottom <= view.bottom + 1,
+        clearOfSos: clear(document.querySelector(".wl-wizard--stepped .wl-footer .cta-pill"))
+          && clear(document.querySelector(".wl-wizard--stepped .wl-footer .wl-back")),
+      };
+    });
+    const screen = async (key, title) => {
+      await expect(wizard).toHaveAttribute("data-screen", key, { timeout: 15_000 });
       const main = page.getByRole("heading", { level: 1, name: title, exact: true });
-      await expect(main).toBeVisible({ timeout: 15_000 });
+      await expect(main).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      await expect(page.getByRole("progressbar", { name: "Progreso del objetivo" }))
-        .toHaveAttribute("aria-valuenow", String(number));
-      await expect(page.getByText(`Paso ${number} de 3`, { exact: true })).toBeVisible();
+      // Progreso exacto: posición de la pantalla entre todas las del recorrido.
+      const number = SCREENS.indexOf(key) + 1;
+      await expect(bar).toHaveAttribute("aria-valuenow", String(number));
+      await expect(bar).toHaveAttribute("aria-valuemax", String(SCREENS.length));
+      await expect(page.getByText(`Paso ${number} de ${SCREENS.length}`, { exact: true })).toBeVisible();
       await expect(main).toHaveCSS("outline-style", "none");
       await assertLayout();
+      // Pie siempre al alcance y sin quedar debajo del SOS rápido.
+      const fit = await page.evaluate(() => {
+        const scroller = document.querySelector(".journey-scroll");
+        const rect = (node) => node?.getBoundingClientRect();
+        const footer = rect(document.querySelector(".wl-wizard--stepped .wl-footer"));
+        const cta = rect(document.querySelector(".wl-wizard--stepped .wl-footer .cta-pill"));
+        const back = rect(document.querySelector(".wl-wizard--stepped .wl-footer .wl-back"));
+        const sos = rect(document.querySelector(".sos-quick-access"));
+        const view = rect(scroller);
+        const clear = (box) => !box || !sos || box.right <= sos.left || box.bottom <= sos.top || box.top >= sos.bottom;
+        // Se mide la tarjeta del cuestionario: lo que la página añade debajo
+        // (p. ej. el consentimiento opcional del piloto) no cuenta como su contenido.
+        const card = rect(document.querySelector(".wl-wizard--stepped"));
+        return {
+          overflow: Math.round(card.bottom + scroller.scrollTop - view.bottom),
+          footerInView: footer.top >= view.top && footer.bottom <= view.bottom + 1,
+          clearOfSos: clear(cta) && clear(back),
+          // Un error visible añade una línea: se admite desplazar, nunca tapar el pie.
+          error: Boolean(document.querySelector(".wl-wizard--stepped > .wl-note-danger")),
+        };
+      });
+      assert.ok(fit.footerInView, `${key}: Volver y Continuar visibles`);
+      assert.ok(fit.clearOfSos, `${key}: Continuar no queda debajo del SOS`);
+      if (!fit.error && !TALL[width]?.has(key)) assert.ok(fit.overflow <= 1, `${key} cabe sin desplazar (${fit.overflow}px)`);
       if (screenshots) {
-        await page.screenshot({ path: join(screenshots, `${browser.browserType().name()}-${width}-step-${number}.png`), animations: "disabled" });
+        await page.screenshot({ path: join(screenshots, `${browser.browserType().name()}-${width}-${String(number).padStart(2, "0")}-${key}.png`), animations: "disabled" });
       }
     };
+    const spacing = async (names) => {
+      for (const name of names) {
+        const box = await field(name).evaluate((input) => {
+          const host = input.closest("ion-input");
+          const label = host.querySelector(".label-text-wrapper").getBoundingClientRect();
+          const box = input.closest(".native-wrapper").getBoundingClientRect();
+          const hint = host.querySelector(".input-bottom");
+          return {
+            labelGap: Math.round(box.top - label.bottom),
+            height: Math.round(box.height),
+            hintGap: hint ? Math.round(hint.getBoundingClientRect().top - box.bottom) : null,
+            hintBorder: hint ? getComputedStyle(hint).borderTopWidth : null,
+          };
+        });
+        assert.equal(box.labelGap, 7);
+        assert.equal(box.height, 48);
+        if (box.hintGap !== null) {
+          assert.equal(box.hintGap, 6);
+          assert.equal(box.hintBorder, "0px");
+        }
+      }
+    };
+    const noPlaceholders = () => expect(page.locator(".wl-content ion-input[data-wl-field] input[placeholder]:not([placeholder=''])")).toHaveCount(0);
 
     const section = (name) => page.getByRole("region", { name, exact: true });
     await page.goto(url);
-    // Pantalla 1 de 3: objetivo, datos y contactos de emergencia.
-    await step(1, "Tú y tu objetivo");
-    await heading("Tu objetivo");
+    await expect(wizard).toHaveAttribute("data-screen", "goal", { timeout: 15_000 });
+    // Con el aviso de Vita visible el área se encoge, pero el pie sigue al alcance.
+    assert.deepEqual(await footerState(), { footerInView: true, clearOfSos: true });
+    // El aviso de Vita es transitorio y encoge el área un momento: no cuenta para el ajuste.
+    const nudge = await page.addStyleTag({ content: ".patient-footer > .vita-nudge { display: none !important; }" });
+    await screen("goal", "Tu objetivo");
+    await expect(button("Volver")).toHaveCount(0);
     // La membresía ofrece las tres metas (ver WellnessJourneyPage.goals.test.tsx).
     for (const goal of ["Bajar de peso", "Subir masa muscular", "Definir"]) await expect(button(goal)).toBeVisible();
+    // Cada pantalla valida solo lo suyo.
+    await next();
+    await expect(page.getByRole("alert")).toHaveText("Selecciona tu objetivo.");
+    await screen("goal", "Tu objetivo");
     await button("Bajar de peso").click();
-    await heading("Tus datos");
-    await expect(page.locator(".wl-content ion-input[data-wl-field] input[placeholder]:not([placeholder=''])")).toHaveCount(0);
+    await next();
+
+    // Tus datos en una sola pantalla: nombre, sexo, edad y las cuatro medidas.
+    await screen("data", "Tus datos");
+    await noPlaceholders();
     await expect(field("name")).toHaveValue("Ana Prueba");
+    await expect(page.locator(".wl-adult-note")).toHaveCount(0);
+    await expect(field("age")).toHaveAccessibleDescription("Años completos · 18+");
     await expect(field("heightCm")).toHaveValue("");
-    await expect(field("age")).toHaveAccessibleDescription("En años completos.");
     await expect(field("heightCm")).toHaveAccessibleDescription("1,65 m = 165 cm");
-    for (const name of ["name", "age", "heightCm", "weightKg", "waistCm", "targetWeightKg"]) {
-      const spacing = await field(name).evaluate((input) => {
-        const host = input.closest("ion-input");
-        const label = host.querySelector(".label-text-wrapper").getBoundingClientRect();
-        const box = input.closest(".native-wrapper").getBoundingClientRect();
-        const hint = host.querySelector(".input-bottom");
-        return {
-          labelGap: Math.round(box.top - label.bottom),
-          height: Math.round(box.height),
-          hintGap: hint ? Math.round(hint.getBoundingClientRect().top - box.bottom) : null,
-          hintBorder: hint ? getComputedStyle(hint).borderTopWidth : null,
-        };
-      });
-      assert.equal(spacing.labelGap, 7);
-      assert.equal(spacing.height, 48);
-      if (spacing.hintGap !== null) {
-        assert.equal(spacing.hintGap, 6);
-        assert.equal(spacing.hintBorder, "0px");
-      }
-    }
+    // Un nombre largo cabe completo en su fila.
+    await field("name").fill("Mauricio Olop Olop");
+    assert.ok(await field("name").evaluate((input) => input.scrollWidth <= input.clientWidth), "el nombre no se recorta");
+    await field("name").fill("Ana Prueba");
+    // Validación en el orden visible: sin sexo, el error lleva a ese control.
+    const stepError = page.locator(".wl-wizard--stepped > .wl-note-danger[role=alert]");
+    await next();
+    await expect(stepError).toHaveText("Indica tu sexo para calcular el gasto energético.");
+    await button("Femenino").click();
+    await field("age").fill("17");
+    await next();
+    await expect(stepError).toHaveText("Esta versión es para mayores de 18 años.");
+    await expect(field("age")).toBeFocused();
+    await field("age").fill("35");
     await button("Cambiar idioma a English").click();
     await heading("Your data");
     await expect(field("heightCm")).toHaveAccessibleName("Height (in)");
+    await expect(field("age")).toHaveAccessibleDescription("Whole years · 18+");
     await button("Switch language to Español").click();
-    await button("Femenino").click();
-    for (const [name, value] of Object.entries({ age: 35, heightCm: 165, weightKg: 74, waistCm: 88 })) {
-      await field(name).fill(String(value));
-    }
     await expect(field("heightCm")).toHaveAccessibleDescription("1,65 m = 165 cm");
-    const contacts = section("Contactos de emergencia");
-    await expect(contacts.getByText("Obligatorio", { exact: true })).toBeVisible();
-    await contacts.locator('ion-input[id$="-name"] input').first().fill("Luis Prueba");
-    await contacts.locator('ion-input[id$="-cel"] input').first().fill("3001234567");
-    await assertLayout();
+    for (const [name, value] of Object.entries({ heightCm: 165, weightKg: 74 })) await field(name).fill(String(value));
+    await spacing(["name", "age", "heightCm", "weightKg", "waistCm", "targetWeightKg"]);
+    // Teclado abierto (WKWebView reduce el viewport visual): el campo enfocado queda sobre el pie.
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, "height", { configurable: true, value: 300 });
+      window.visualViewport.dispatchEvent(new Event("resize"));
+    });
+    await expect(page.locator("html")).toHaveClass(/kb-open/);
+    await field("targetWeightKg").focus();
+    await expect.poll(() => field("targetWeightKg").evaluate((input) => {
+      const box = input.closest(".native-wrapper").getBoundingClientRect();
+      return box.bottom <= document.querySelector(".wl-wizard--stepped .wl-footer").getBoundingClientRect().top;
+    })).toBe(true);
+    assert.equal((await footerState()).footerInView, true);
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, "height", { configurable: true, value: window.innerHeight });
+      window.visualViewport.dispatchEvent(new Event("resize"));
+    });
+    await expect(page.locator("html")).not.toHaveClass(/kb-open/);
+    await field("targetWeightKg").blur();
+    await field("waistCm").fill("88");
     // Simula «Continuar» después de que cambió el control, antes de que llegue el evento de Ionic.
     await field("targetWeightKg").evaluate((input) => {
       input.value = "68";
       [...document.querySelectorAll("ion-button")].find((node) => node.textContent.trim() === "Continuar").click();
     });
-    // Pantalla 2 de 3: actividad, preferencias, PAR-Q, NQS y aviso de bienestar.
-    await step(2, "Hábitos y seguridad");
-    for (const title of ["Actividad y ritmo", "Preferencias de alimentación"]) await heading(title);
-    await page.locator(".wl-option").filter({ hasText: "Ligero" }).click();
-    for (const [title, count] of [["Seguridad del ejercicio", 7], ["Seguridad de la nutrición", 6]]) {
-      const questions = section(title).locator(".wl-question");
-      await expect(questions).toHaveCount(count);
-      for (let index = 0; index < count; index++) {
-        await questions.nth(index).getByRole("button", { name: "No", exact: true }).click();
-      }
-      await expect(section(title).getByText(`${count} de ${count} respondidas`, { exact: true })).toBeVisible();
+
+    // Contactos: toda la sección en una pantalla, el principal completo y el opcional.
+    await screen("contacts-main", "Contactos de emergencia");
+    const contacts = section("Contactos de emergencia");
+    const contactInput = (id) => contacts.locator(`ion-input[id$="${id}"] input`).first();
+    await expect(contacts.getByText("Obligatorio", { exact: true })).toBeVisible();
+    for (const name of ["Nombre *", "Parentesco (opcional)", "Celular *", "Correo (opcional)"]) {
+      await expect(contacts.getByText(name, { exact: true }).first()).toBeAttached();
     }
-    await assertLayout();
+    await expect(contacts.locator("ion-select.emergency-contact-country").first()).toBeAttached();
+    await expect(button("Añadir contacto opcional")).toBeAttached();
+    await expect(page.locator('.wl-wizard--stepped[data-screen^="contacts-"]')).toHaveCount(1);
     await next();
-    await heading("Términos y aviso de bienestar");
+    await expect(contacts.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("El contacto principal requiere nombre y teléfono.");
+    await expect(contactInput("-name")).toBeFocused();
+    await contactInput("-name").fill("Luis Prueba");
+    await next();
+    await expect(contactInput("-cel")).toBeFocused();
+    await contactInput("-cel").fill("3001234567");
+    // El contacto opcional se despliega en la misma pantalla.
+    await button("Añadir contacto opcional").click();
+    await expect(contacts.getByText("Opcional", { exact: true })).toBeVisible();
+    await expect(contactInput("2-name")).toBeFocused();
+    await expect(wizard).toHaveAttribute("data-screen", "contacts-main");
+    assert.equal((await footerState()).footerInView, true);
+    await contactInput("2-name").fill("Eva Prueba");
+    await next();
+    await expect(contacts.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("Completa el nombre y el teléfono del segundo contacto o déjalo vacío.");
+    await expect(contactInput("2-cel")).toBeFocused();
+    await contactInput("2-name").fill("");
+    await next();
+
+    // Nivel de actividad y ritmo en la misma pantalla.
+    await screen("activity", "Actividad y ritmo");
+    await expect(page.getByText("Ritmo del plan", { exact: true })).toBeAttached();
+    // Volver conserva lo escrito en los contactos.
+    await button("Volver").click();
+    await screen("contacts-main", "Contactos de emergencia");
+    await expect(contactInput("-name")).toHaveValue("Luis Prueba");
+    await expect(contactInput("-cel")).toHaveValue("3001234567");
+    await next();
+    await screen("activity", "Actividad y ritmo");
+    await page.locator(".wl-option").filter({ hasText: "Ligero" }).click();
+    await next();
+    await screen("preferences", "Preferencias de alimentación");
+    await next();
+    // Cada cuestionario de seguridad completo en su pantalla.
+    for (const [key, title, count] of [["parq", "Seguridad del ejercicio", 7], ["nqs", "Seguridad de la nutrición", 6]]) {
+      await screen(key, title);
+      const questions = page.locator(".wl-question");
+      await expect(questions).toHaveCount(count);
+      await expect(page.getByText(`0 de ${count} respondidas`, { exact: true })).toBeVisible();
+      // Lista con aire: 10–12px entre tarjetas, 8–10px entre la pregunta y Sí/No.
+      const gaps = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll(".wl-question")];
+        const boxes = cards.map((card) => card.getBoundingClientRect());
+        const count = document.querySelector(".wl-safety-count").getBoundingClientRect();
+        return {
+          count: Math.round(boxes[0].top - count.bottom),
+          cards: boxes.slice(1).map((box, index) => Math.round(box.top - boxes[index].bottom)),
+          prompts: cards.map((card) => Math.round(card.querySelector(".wl-answer-row").getBoundingClientRect().top
+            - card.querySelector("legend").getBoundingClientRect().bottom)),
+        };
+      });
+      console.log(`${key} ${width}px: separación ${JSON.stringify(gaps)}`);
+      assert.ok(gaps.count >= 10, `${key}: aire bajo el conteo (${gaps.count}px)`);
+      for (const gap of gaps.cards) assert.ok(gap >= 10 && gap <= 12, `${key}: separación entre tarjetas ${gap}px`);
+      for (const gap of gaps.prompts) assert.ok(gap >= 8 && gap <= 10, `${key}: pregunta a Sí/No ${gap}px`);
+      await next();
+      await expect(page.getByRole("alert")).toHaveText(`Responde todas las preguntas de ${key === "parq" ? "seguridad del ejercicio" : "seguridad de la nutrición"}.`);
+      await expect(questions.first().getByRole("button", { name: "Sí", exact: true })).toBeFocused();
+      for (let index = 0; index < count; index++) await questions.nth(index).getByRole("button", { name: "No", exact: true }).click();
+      await expect(page.getByText(`${count} de ${count} respondidas`, { exact: true })).toBeVisible();
+      await next();
+    }
+    await screen("terms", "Términos y aviso de bienestar");
+    await next();
     await expect(page.getByRole("alert")).toHaveText("Falta aceptar los términos y el aviso de bienestar.");
     assert.equal(submissions.length, 0);
     await page.locator('ion-checkbox[data-wl-field="terms"]').evaluate((checkbox) => {
       checkbox.checked = true;
       [...document.querySelectorAll("ion-button")].find((node) => node.textContent.trim() === "Continuar").click();
     });
-    await step(3, "Revisa tus elecciones");
+    await screen("review-plan", "Revisa tus elecciones");
+    await expect(page.getByText("Bajar de peso", { exact: true })).toBeVisible();
+    await next();
+    await screen("review", "Revisa tus elecciones");
+    await expect(page.getByText("35", { exact: true })).toBeVisible();
+    await nudge.evaluate((node) => node.remove());
     assert.equal(contactWrites.length, 0);
 
     if (pilot) {
@@ -219,7 +385,7 @@ async function runJourney(browser, url, width) {
     if (pilot) {
       await expect(page.getByText("Estamos preparando tu plan")).toBeVisible();
       generation = { ...ready, submissionId: submissions[0].submissionId };
-      await heading("Tu plan y tu bandeja están listos");
+      await heading("Consultando tu plan…");
       // El registro y el objetivo aceptados por el servidor se miden aunque el plan aún no sea canónico.
       // El inicio del registro se guardó al abrir el cuestionario y sale solo tras aceptar en el paso 3.
       const sentNames = () => sentBatches.flatMap((batch) => batch.events.map((event) => event.name)).sort();
@@ -230,7 +396,8 @@ async function runJourney(browser, url, width) {
       const planBatches = () => sentBatches.filter((batch) => batch.events.some((event) => event.name === "plan_generado"));
       assert.equal(planBatches().length, 0, "un trabajo listo sin plan canónico no se mide");
       realMotorPlan = true;
-      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect(page.locator(".hm2-today-ready")).toBeVisible();
+      await heading("Tu plan y tu bandeja están listos");
       await expect.poll(() => planBatches().length).toBe(1);
       await context.setOffline(true);
       const queued = () => page.evaluate(() => {

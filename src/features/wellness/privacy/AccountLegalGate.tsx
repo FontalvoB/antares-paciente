@@ -1,4 +1,5 @@
-import { IonButton, IonCheckbox, IonSpinner } from "@ionic/react";
+import { IonButton, IonCheckbox, IonIcon, IonSpinner } from "@ionic/react";
+import { documentTextOutline, lockClosedOutline, logOutOutline, shieldCheckmark } from "ionicons/icons";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -8,6 +9,7 @@ import { ApiError, apiFetch } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
 import { createConsentRequestKey } from "../../../utils/legalConsents";
 import { sessionUserId } from "../../../utils/sessionIdentity";
+import "./account-legal.css";
 
 interface AccountDocument {
   scope: "account-terms" | "account-privacy";
@@ -69,6 +71,10 @@ export function useAccountLegalAccess(active: boolean, membership = false) {
 
 type Access = ReturnType<typeof useAccountLegalAccess>;
 
+/** La pantalla de confirmación de membresía (cualquier estado) está a la vista. */
+export const isMembershipLegalGate = (access: Pick<Access, "membership" | "canEnter">) =>
+  access.membership && !access.canEnter;
+
 export function AccountLegalPrompt({ access }: { access: Access }) {
   const { logout } = useApp();
   const { t } = useI18n();
@@ -79,14 +85,21 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
 
   return (
     <Screen hideNav>
-      <Scroll className="wellness-privacy-scroll" noNav>
-        <main className="wellness-privacy">
-          <h1 ref={title} tabIndex={-1}>
-            {access.membership ? t("Tu membresía está activa") : t("Documentos de la cuenta")}
-          </h1>
-          {access.membership && !access.unavailable && (
-            <p>{t("Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.")}</p>
-          )}
+      <Scroll className="account-legal-scroll" noNav>
+        <main className="account-legal">
+          <header className="account-legal-hero">
+            <span className="account-legal-hero-icon" aria-hidden="true">
+              <IonIcon icon={access.membership ? shieldCheckmark : documentTextOutline} />
+            </span>
+            <div className="account-legal-hero-text">
+              <h1 ref={title} tabIndex={-1}>
+                {access.membership ? t("Tu membresía está activa") : t("Documentos de la cuenta")}
+              </h1>
+              {access.membership && !access.unavailable && (
+                <p>{t("Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.")}</p>
+              )}
+            </div>
+          </header>
           {pending.length > 0 && access.accountId && access.status ? (
             <PendingDocuments
               key={access.accountId + ":" + pendingVersions}
@@ -96,24 +109,61 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
               reload={access.reload}
             />
           ) : access.loading ? (
-            <p role="status"><IonSpinner name="crescent" /> {t("Comprobando los documentos de tu cuenta…")}</p>
+            <div className="account-legal-panel">
+              <p role="status" className="account-legal-loading">
+                <IonSpinner name="crescent" /> {t("Comprobando los documentos de tu cuenta…")}
+              </p>
+            </div>
           ) : access.membership && access.unavailable ? (
-            <>
-              <p role="status">{t("Tu cuenta ya está vinculada a tu membresía.")}</p>
+            <div className="account-legal-panel">
+              <p role="status" className="account-legal-panel-lead">{t("Tu cuenta ya está vinculada a tu membresía.")}</p>
               <p>{t("Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.")}</p>
-              <IonButton onClick={() => void access.reload()}>{t("Reintentar")}</IonButton>
-            </>
+              <IonButton className="account-legal-retry" fill="outline" onClick={() => void access.reload()}>
+                {t("Reintentar")}
+              </IonButton>
+            </div>
           ) : (
-            <>
-              <p role="alert">{t("No pudimos comprobar los documentos de tu cuenta. Intenta de nuevo.")}</p>
-              {access.accountId && <IonButton onClick={() => void access.reload()}>{t("Reintentar")}</IonButton>}
-            </>
+            <div className="account-legal-panel is-error">
+              <p role="alert" className="account-legal-panel-lead">{t("No pudimos comprobar los documentos de tu cuenta. Intenta de nuevo.")}</p>
+              {access.accountId && (
+                <IonButton className="account-legal-retry" fill="outline" onClick={() => void access.reload()}>
+                  {t("Reintentar")}
+                </IonButton>
+              )}
+            </div>
           )}
-          <IonButton fill="clear" onClick={() => void logout()}>{t("Cerrar sesión")}</IonButton>
+          <footer className="account-legal-footer">
+            <IonButton className="account-legal-signout" fill="clear" size="small" onClick={() => void logout()}>
+              <IonIcon slot="start" icon={logOutOutline} aria-hidden="true" />
+              {t("Cerrar sesión")}
+            </IonButton>
+          </footer>
         </main>
       </Scroll>
     </Screen>
   );
+}
+
+const scopeIcon: Record<AccountDocument["scope"], string> = {
+  "account-terms": documentTextOutline,
+  "account-privacy": lockClosedOutline,
+};
+
+/** Encabezado legal en texto plano: línea corta numerada ("1. Objeto", "IV) Datos") o en mayúsculas. */
+const isHeadingLine = (text: string) => !text.includes("\n") && text.trim().length <= 90
+  && !/[.;,]$/.test(text.trim())
+  && (/^\s*(?:\d+(?:\.\d+)*[.)]?|[IVXLC]+[.)])\s+\S/.test(text)
+    || (/\p{Lu}{3}/u.test(text) && text === text.toLocaleUpperCase()));
+
+/**
+ * Divide el texto plano publicado en bloques por líneas en blanco, sin
+ * reescribir nada: cada bloque conserva sus saltos y sangrías (pre-wrap).
+ */
+function documentBlocks(content: string) {
+  const blocks = content.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/)
+    .map(block => block.replace(/^\n+|\n+$/g, ""))
+    .filter(block => block.trim().length > 0);
+  return blocks.map(text => ({ text, heading: blocks.length > 1 && isHeadingLine(text) }));
 }
 
 /**
@@ -169,30 +219,66 @@ function PendingDocuments({ items, locale, accountId, reload }: {
     }
   };
 
+  const ctaState = saving ? " is-busy" : allChecked ? "" : " is-disabled";
   return (
     <>
-      {items.map(({ document, scope }) => (
-        <section key={document.versionId} className="wellness-privacy-card" aria-labelledby={"account-legal-" + scope}>
-          <h2 id={"account-legal-" + scope}>{document.title}</h2>
-          <p>{t("Versión {version}", { version: document.version })}</p>
-          <div lang={document.locale} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{document.content}</div>
-          <IonCheckbox
-            checked={Boolean(checked[document.versionId])}
-            disabled={saving}
-            aria-describedby={"account-legal-" + scope}
-            onIonChange={event => {
-              const value = event.detail.checked;
-              setChecked(previous => ({ ...previous, [document.versionId]: value }));
-            }}
+      {items.map(({ document, scope }) => {
+        const isChecked = Boolean(checked[document.versionId]);
+        return (
+          <section
+            key={document.versionId}
+            className={"account-legal-doc is-" + scope}
+            aria-labelledby={"account-legal-" + scope}
           >
-            {t("He leído y acepto el documento mostrado.")}
-          </IonCheckbox>
-        </section>
-      ))}
-      <IonButton expand="block" disabled={!allChecked || saving} onClick={() => void accept()}>
-        {t(saving ? "Guardando…" : "Aceptar y continuar")}
-      </IonButton>
-      {error && <p role="alert">{t("No pudimos guardar tu decisión. Intenta de nuevo.")}</p>}
+            <header className="account-legal-doc-head">
+              <span className="account-legal-doc-icon" aria-hidden="true">
+                <IonIcon icon={scopeIcon[scope] ?? documentTextOutline} />
+              </span>
+              <div className="account-legal-doc-title">
+                <h2 id={"account-legal-" + scope}>{document.title}</h2>
+                <span className="account-legal-chip">{t("Versión {version}", { version: document.version })}</span>
+              </div>
+            </header>
+            <div className="account-legal-doc-body" lang={document.locale}>
+              {documentBlocks(document.content).map((block, index) => block.heading
+                ? <h3 key={index}>{block.text}</h3>
+                : <p key={index}>{block.text}</p>)}
+            </div>
+            <IonCheckbox
+              className={"account-legal-check" + (isChecked ? " is-checked" : "")}
+              labelPlacement="end"
+              justify="start"
+              checked={isChecked}
+              disabled={saving}
+              aria-describedby={"account-legal-" + scope}
+              onIonChange={event => {
+                const value = event.detail.checked;
+                setChecked(previous => ({ ...previous, [document.versionId]: value }));
+              }}
+            >
+              {t("He leído y acepto el documento mostrado.")}
+            </IonCheckbox>
+          </section>
+        );
+      })}
+      <div className="account-legal-actions">
+        {error && <p role="alert" className="account-legal-error">{t("No pudimos guardar tu decisión. Intenta de nuevo.")}</p>}
+        <IonButton
+          expand="block"
+          className={"account-legal-submit" + ctaState}
+          disabled={!allChecked || saving}
+          aria-describedby={!allChecked && !saving ? "account-legal-hint" : undefined}
+          onClick={() => void accept()}
+        >
+          {saving && <IonSpinner slot="start" name="crescent" aria-hidden="true" />}
+          {t(saving ? "Guardando…" : "Aceptar y continuar")}
+        </IonButton>
+        {!allChecked && !saving && (
+          <p id="account-legal-hint" className="account-legal-hint">
+            {t("Marca la casilla de cada documento para continuar.")}
+          </p>
+        )}
+      </div>
     </>
   );
 }

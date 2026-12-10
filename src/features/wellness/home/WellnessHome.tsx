@@ -157,9 +157,20 @@ export function WellnessHome({
 
   const submissionId = paidGeneration?.job.status === "ready" ? paidGeneration.job.submissionId : undefined;
   const confirmedPlan = motor.kind === "ready" && !motor.stale && motor.day.real === true;
+  const planLocked = motor.kind === "locked";
   useEffect(() => {
     if (planOwner && submissionId && confirmedPlan) recordPilotPlanGenerated(planOwner, submissionId);
   }, [planOwner, submissionId, confirmedPlan]);
+  // Inicio puede haber leído el Motor antes de que el trabajo publicara el plan.
+  useEffect(() => {
+    if (!planOwner || !submissionId || confirmedPlan || planLocked) return;
+    const refreshPlan = () => {
+      if (motorPlanUserId() === planOwner) window.dispatchEvent(new Event(MOTOR_DAY_REFRESH));
+    };
+    refreshPlan();
+    const retries = [2500, 6500].map((delay) => window.setTimeout(refreshPlan, delay));
+    return () => retries.forEach((id) => window.clearTimeout(id));
+  }, [confirmedPlan, planLocked, planOwner, submissionId]);
 
   const intake = useHomeNutritionIntake(planOwner, motor.kind === "ready" ? motor.day.todayLocalDate : null);
   const today = buildHomeToday({ motor, local: data, rewards: data.rewards, account: planOwner, intake, now });
@@ -188,10 +199,17 @@ export function WellnessHome({
   );
   const jobKey = paidGeneration?.job.generationId ?? local.job?.key;
   const [observedJob, setObservedJob] = useState<string>();
+  const [acknowledgedJob, setAcknowledgedJob] = useState<string>();
   useEffect(() => {
     if (isRunning && jobKey) setObservedJob(jobKey);
   }, [isRunning, jobKey]);
-  const finishedHere = Boolean(jobKey && isReady && observedJob === jobKey);
+  const syncingPaidPlan = Boolean(submissionId && planOwner && !confirmedPlan && !planLocked);
+  const finishedHere = Boolean(jobKey && isReady && !syncingPaidPlan && observedJob === jobKey && acknowledgedJob !== jobKey);
+  useEffect(() => {
+    if (!finishedHere || !jobKey) return;
+    const timeout = window.setTimeout(() => setAcknowledgedJob(jobKey), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [finishedHere, jobKey]);
   const inbox =
     paidGeneration?.job.inbox.items ??
     local.job?.inbox.map((item) => {
@@ -308,16 +326,26 @@ export function WellnessHome({
   // La entrada sigue el orden de lectura: acciones, plan, generación y Explora.
   const card = (order: number) => entrance.card(order);
 
-  const generationCard: ReactNode = artifacts && (isRunning || finishedHere || failed.length > 0) && (
-    <motion.section className="wh-card hm2-generation" aria-label={t("Preparación del plan")} {...card(4)}>
-      {(isRunning || finishedHere) && (
+  const generationCard: ReactNode = artifacts && (isRunning || syncingPaidPlan || finishedHere || failed.length > 0) && (
+    <motion.section className="wh-card hm2-generation" aria-label={t("Preparación del plan")}
+      data-phase={failed.length ? "failed" : syncingPaidPlan ? "syncing" : finishedHere ? "ready" : "running"} {...card(4)}>
+      {finishedHere && (
+        <div className="wh-card-head">
+          <h2><CompletionCheck animate /> {t("Tu plan y tu bandeja están listos")}</h2>
+        </div>
+      )}
+      {syncingPaidPlan && (
+        <div className="wh-card-head">
+          <div role="status"><h2>{t("Consultando tu plan…")}</h2></div>
+          <IonButton fill="clear" size="small" onClick={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}>
+            {t("Actualizar")}
+          </IonButton>
+        </div>
+      )}
+      {isRunning && (
         <>
           <div className="wh-card-head">
-            <h2>
-              {finishedHere
-                ? t("Tu plan y tu bandeja están listos")
-                : t("Estamos preparando tu plan")}
-            </h2>
+            <h2>{t("Estamos preparando tu plan")}</h2>
           </div>
           <IonList lines="none" className="wh-generation-list" aria-label={t("Progreso de la generación")}>
             {GENERATION_ARTIFACTS.map((id) => {
@@ -376,7 +404,8 @@ export function WellnessHome({
     </motion.section>
   );
 
-  const showOnboarding = today.status === "none";
+  const paidPlanAssembling = Boolean(paidGeneration && today.status === "none" && (isRunning || syncingPaidPlan));
+  const showOnboarding = today.status === "none" && !paidPlanAssembling;
 
   return (
     <Screen hideNav className="wh-screen hm2-screen">
@@ -445,7 +474,7 @@ export function WellnessHome({
           />
 
           <div className="wh-generation-status" aria-live="polite" aria-atomic="true">
-            {isReady && t("Tu plan y tu bandeja están listos")}
+            {isReady && !syncingPaidPlan && t("Tu plan y tu bandeja están listos")}
           </div>
 
           <div className="hm2-plan-region">
@@ -473,7 +502,7 @@ export function WellnessHome({
                   </IonButton>
                 )}
               </motion.section>
-            ) : (
+            ) : !paidPlanAssembling ? (
               <motion.div className="hm2-plan-summary" {...card(2)}>
                 <HomeTodayCard
                   today={today}
@@ -489,7 +518,7 @@ export function WellnessHome({
                     : dateText}
                 </p>
               </motion.div>
-            )}
+            ) : null}
           </div>
 
           {generationCard}

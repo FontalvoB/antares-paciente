@@ -26,6 +26,7 @@ import {
   type ProtocolStepId,
 } from "../state/wellness-home-store";
 import type { MotorDay } from "../calendar/motor-plan-api";
+import { MOTOR_DAY_REFRESH } from "../calendar/useMotorDay";
 import type { PaidGeneration } from "../generation/wellness-journey-api";
 
 const state = vi.hoisted(() => ({
@@ -37,6 +38,7 @@ const state = vi.hoisted(() => ({
   goBack: vi.fn(),
   canGoBack: false,
   lang: "es" as "es" | "en",
+  motorOwner: null as string | null,
   motor: { kind: "legacy" } as
     { kind: "legacy" | "unlinked" } | { kind: "ready"; day: MotorDay },
 }));
@@ -81,6 +83,10 @@ vi.mock("../../../components/LanguageToggle", () => ({
 vi.mock("../calendar/useMotorDay", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useMotorDay: () => state.motor,
+}));
+vi.mock("../calendar/motor-plan-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  motorPlanUserId: () => state.motorOwner,
 }));
 
 // Ionic overlays need a DOM portal in the browser; emulate their open lifecycle here.
@@ -163,6 +169,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   state.lang = "es";
   state.motor = { kind: "legacy" };
+  state.motorOwner = null;
 });
 
 afterEach(() => {
@@ -368,6 +375,51 @@ describe("WellnessHome (KAN-142)", () => {
     view.rerender(<WellnessHome paidGeneration={{ ...paid, job: { ...paid.job, status: "ready", nutrition: { status: "ready" } } }} />);
     expect(screen.getByText("Tu plan y tu bandeja están listos")).toBeTruthy();
     expect(screen.queryByText("Reintentar")).toBeNull();
+  });
+
+  it("recarga el plan al terminar, muestra el día y retira el aviso sin recargar la app", () => {
+    vi.useFakeTimers();
+    state.motorOwner = "paid-owner";
+    state.motor = { kind: "unlinked" };
+    const refresh = vi.fn();
+    window.addEventListener(MOTOR_DAY_REFRESH, refresh);
+    const pending = {
+      retry: vi.fn(), retrying: false, retryError: false,
+      job: {
+        generationId: "queued-plan", submissionId: "submission", status: "pending", attempts: 1,
+        exercise: { status: "pending" }, nutrition: { status: "pending" },
+        inbox: { status: "pending", items: [] },
+      },
+    } satisfies PaidGeneration;
+    const ready: PaidGeneration = {
+      ...pending, job: { ...pending.job, status: "ready",
+        exercise: { status: "ready" }, nutrition: { status: "ready" }, inbox: { status: "ready", items: [] } },
+    };
+    try {
+      const view = render(<WellnessHome paidGeneration={pending} />);
+      expect(screen.queryByText("Continuar cuestionarios")).toBeNull();
+      expect(refresh).not.toHaveBeenCalled();
+      view.rerender(<WellnessHome paidGeneration={ready} />);
+      expect(refresh).toHaveBeenCalledOnce();
+      expect(screen.getByText("Consultando tu plan…")).toBeTruthy();
+      act(() => vi.advanceTimersByTime(2500));
+      expect(refresh).toHaveBeenCalledTimes(2);
+      state.motor = {
+        kind: "ready",
+        day: { today: 1, todayLocalDate: localISODate(new Date()), status: { state: "active" },
+          logStatus: "open", streak: 0, real: true },
+      };
+      view.rerender(<WellnessHome paidGeneration={ready} />);
+      expect(screen.getByRole("heading", { name: "Tu plan de hoy" })).toBeTruthy();
+      const region = screen.getByRole("region", { name: "Preparación del plan" });
+      expect(within(region).getByRole("heading", { name: "Tu plan y tu bandeja están listos" })).toBeTruthy();
+      expect(region.querySelector("ion-progress-bar")).toBeNull();
+      act(() => vi.advanceTimersByTime(4500));
+      expect(screen.queryByRole("region", { name: "Preparación del plan" })).toBeNull();
+      expect(refresh).toHaveBeenCalledTimes(2);
+    } finally {
+      window.removeEventListener(MOTOR_DAY_REFRESH, refresh);
+    }
   });
 
   it("muestra el estado vacío de la bandeja cuando no hay mensajes", () => {

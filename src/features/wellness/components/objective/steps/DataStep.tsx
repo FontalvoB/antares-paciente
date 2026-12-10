@@ -115,12 +115,15 @@ export function DataStep({
   invalidField,
   errorId,
   prefs,
+  compactAgeNote = false,
 }: {
   draft: ObjectiveDraft;
   onChange: (patch: Partial<ObjectiveDraft>) => void;
   invalidField?: string;
   errorId: string;
   prefs: UnitPrefs;
+  /** Membresía: la edad mínima va en la ayuda de Edad en lugar de un aviso aparte. */
+  compactAgeNote?: boolean;
 }) {
   const { t, lang } = useI18n();
   const us = prefs.weight === "lb";
@@ -185,7 +188,9 @@ export function DataStep({
                 inputmode={field === "age" ? "numeric" : "decimal"}
                 label={t(us && usLabel ? usLabel : label)}
                 labelPlacement="stacked"
-                helperText={hint && !(us && unit) ? t(hint) : undefined}
+                helperText={field === "age" && compactAgeNote
+                  ? t("Años completos · {age}+", { age: String(MIN_AGE) })
+                  : hint && !(us && unit) ? t(hint) : undefined}
                 required
                 className={
                   invalidField === field ? "fld ion-invalid ion-touched" : "fld"
@@ -206,12 +211,12 @@ export function DataStep({
           );
         })}
       </div>
-      <p className="wl-note wl-note-info wl-adult-note">
+      {!compactAgeNote && <p className="wl-note wl-note-info wl-adult-note">
         <IonIcon icon={informationCircleOutline} aria-hidden="true" />
         {t("Este plan está disponible a partir de los {age} años.", {
           age: String(MIN_AGE),
         })}
-      </p>
+      </p>}
     </div>
   );
 }

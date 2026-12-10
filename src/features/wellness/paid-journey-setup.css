@@ -262,3 +262,153 @@
 @container (max-width: 265px) {
   .wl-wizard--paid .wl-field-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- Cuestionario de membresía alineado con Perla Viva ------------------
+   Solo `.journey-setup` (WellnessJourneyPage). La bienvenida, el acceso, la
+   confirmación legal y el ObjectiveWizard genérico no cambian. */
+
+/* Cabecera: Burbuja sin rostro + nombre + etiqueta de prueba, idioma a la derecha. */
+.journey-masthead--burbuja {
+  min-height: 64px;
+  margin-bottom: 14px;
+  padding-block: 4px;
+}
+.journey-burbuja {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "orb name" "orb caption";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 4px;
+  min-width: 0;
+}
+/* La marca compartida se «abre» para que orbe, nombre y etiqueta compartan rejilla. */
+.journey-masthead--burbuja .auth-burbuja-brand.is-compact {
+  --orb: 54px;
+  --orb-lift: 4px;
+  display: contents;
+}
+.journey-masthead--burbuja .auth-burbuja {
+  grid-area: orb;
+  margin: 4px 2px;
+}
+.journey-masthead--burbuja .auth-burbuja-name {
+  grid-area: name;
+  align-self: end;
+  color: var(--aw-iris-ink);
+  font-size: 14px;
+  letter-spacing: .14em;
+  line-height: 1.2;
+}
+.journey-burbuja-caption {
+  grid-area: caption;
+  align-self: start;
+  justify-self: start;
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris) 22%, transparent);
+  border-radius: 999px;
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.journey-masthead--burbuja ion-button {
+  --color: var(--aw-iris-ink);
+  --background: var(--aw-surface);
+  --background-hover: var(--aw-iris-soft);
+  --background-focused: var(--aw-iris-soft);
+  border: 1px solid var(--aw-line);
+  border-radius: 12px;
+  flex: none;
+}
+
+/* Acentos iris/lavanda en las tres pantallas del cuestionario. */
+.journey-setup .wl-wizard--paid[data-tone] {
+  --step-ink: var(--aw-iris-ink);
+  --step-color: var(--aw-iris);
+  --step-tint: var(--aw-iris-soft);
+  border-color: var(--aw-line);
+}
+
+/* Progreso compacto: «Paso X de 3» en píldora + barra fina iris. */
+.journey-setup .wl-paid-progress { gap: 12px; margin-bottom: 16px; }
+.journey-setup .wl-paid-progress .wl-step-count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+.journey-setup .wl-paid-progress ion-progress-bar {
+  --background: color-mix(in srgb, var(--aw-iris-soft) 70%, var(--aw-line));
+  --progress-background: linear-gradient(90deg, var(--aw-iris), var(--aw-iris-glow));
+  height: 6px;
+}
+
+/* Introducción: tarjeta lavanda, distinta de las secciones que siguen. */
+.journey-setup .wl-paid-heading {
+  margin-bottom: 20px;
+  padding: 14px 15px;
+  border-color: color-mix(in srgb, var(--aw-iris) 18%, var(--aw-line));
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 18%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--aw-iris-soft), var(--aw-surface));
+}
+.journey-setup .wl-paid-heading .wl-step-icon {
+  background: var(--aw-surface);
+  color: var(--aw-iris-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aw-iris) 16%, transparent);
+}
+.journey-setup .wl-wizard--paid .wl-paid-heading h1 { color: var(--aw-ink); }
+.journey-setup .wl-paid-heading p { color: var(--aw-muted); }
+
+/* Secciones (objetivo, datos, contactos…): título con icono en chip lavanda. */
+.journey-setup .wl-wizard--paid .wl-paid-section-title { color: var(--aw-ink); }
+.journey-setup .wl-wizard--paid .wl-paid-section-title ion-icon {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--aw-iris-soft);
+  font-size: 17px;
+}
+.journey-setup .wl-wizard--paid .wl-content legend {
+  margin-bottom: 2px;
+  color: var(--aw-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* Opciones de meta: estado seleccionado claro (borde iris, fondo lavanda, check). */
+.journey-setup .wl-wizard--paid .wl-option {
+  min-height: 56px;
+  border-color: var(--aw-line);
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.journey-setup .wl-wizard--paid .wl-option:hover { border-color: color-mix(in srgb, var(--aw-iris) 35%, var(--aw-line)); }
+.journey-setup .wl-wizard--paid .wl-option.is-selected {
+  border-color: var(--aw-iris);
+  background: var(--aw-iris-soft);
+  box-shadow: 0 0 0 1px var(--aw-iris);
+}
+.journey-setup .wl-wizard--paid .wl-option.is-selected .wl-option-ico {
+  background: var(--aw-iris-ink);
+  color: var(--aw-surface);
+}
+.journey-setup .wl-wizard--paid .wl-option.is-selected .wl-option-body b { color: var(--aw-iris-ink); }
+.journey-setup .wl-wizard--paid .wl-option-selected { font-size: 22px; color: var(--aw-iris-ink); }
+.journey-setup .wl-wizard--paid .wl-option:focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-setup .wl-wizard--paid .wl-option { transition: none; }
+}
+
+@media (max-width: 340px) {
+  .journey-masthead--burbuja .auth-burbuja-brand.is-compact { --orb: 44px; }
+  .journey-burbuja { column-gap: 10px; }
+  .journey-masthead--burbuja .auth-burbuja-name { font-size: 12.5px; letter-spacing: .1em; }
+}
