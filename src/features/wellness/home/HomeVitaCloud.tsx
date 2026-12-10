@@ -3,11 +3,13 @@ import { IonButton, IonSkeletonText } from "@ionic/react";
 import { motion, useAnimationControls, type PanInfo } from "framer-motion";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import { VitaPearl, type VitaPearlHandle } from "../../../components/brand/vita-pearl/VitaPearl";
+import { voicePhaseExpression } from "../../../components/brand/vita-pearl/voice-expression";
 import { useApp } from "../../../context/AppContext";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { light } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
+import { readVitaCallLevel, useVitaCallPresence } from "../vita/call-presence";
 
 /** Distancia o velocidad horizontal que descarta la nube al soltar. */
 const DISMISS_OFFSET = 88;
@@ -45,6 +47,12 @@ export function HomeVitaCloud({
   const { t } = useI18n();
   const { reducedMotion, transition } = useMotionPrefs();
   const { voiceOpen, voiceMinimized } = useApp();
+  // AWA-216: con la llamada minimizada, la Perla de Inicio sigue la fase real
+  // y lee el nivel que la llamada ya muestreó (voz del paciente al escuchar,
+  // de Vita al hablar). Sin llamada minimizada, reposa.
+  const call = useVitaCallPresence();
+  const liveCall = voiceOpen && voiceMinimized && call ? call : null;
+  const expression = liveCall ? voicePhaseExpression(liveCall.phase, liveCall.muted) : "rest";
   const orb = useAnimationControls();
   const pearl = useRef<VitaPearlHandle>(null);
   // Abrir Vita no espera a la Perla: la acción original va primero y el saludo la acompaña.
@@ -89,8 +97,11 @@ export function HomeVitaCloud({
           <VitaPearl
             ref={pearl}
             variant="home"
-            expression="rest"
+            expression={expression}
             reducedMotion={reducedMotion}
+            ambient
+            readInputLevel={expression === "listening" ? readVitaCallLevel : undefined}
+            readOutputLevel={expression === "speaking" ? readVitaCallLevel : undefined}
             // Con la llamada a pantalla completa encima, Inicio no se ve: la Perla duerme.
             paused={Boolean(voiceOpen && !voiceMinimized)}
             fallback={<img className="hm2-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}

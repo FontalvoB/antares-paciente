@@ -1,5 +1,6 @@
 import pearl from "../../assets/home-v2/pearl-home.webp";
-import { VitaPearl, type VitaPearlExpression } from "./vita-pearl/VitaPearl";
+import { VitaPearl } from "./vita-pearl/VitaPearl";
+import { voicePhaseExpression } from "./vita-pearl/voice-expression";
 import type { VoicePhase } from "../VoiceOrb";
 
 /** Luces de la escena, separadas de los controles y de su zona táctil. */
@@ -13,20 +14,6 @@ export function VitaVoiceAtmosphere() {
       <div className="vc-veil" />
     </div>
   );
-}
-
-const PHASE_EXPRESSION: Record<VoicePhase, VitaPearlExpression> = {
-  connecting: "connecting",
-  listening: "listening",
-  thinking: "thinking",
-  speaking: "speaking",
-  muted: "muted",
-  unavailable: "muted",
-};
-
-/** Fase real de la llamada → expresión de la Perla. */
-function voicePhaseExpression(phase: VoicePhase): VitaPearlExpression {
-  return PHASE_EXPRESSION[phase];
 }
 
 function BubbleBody() {
@@ -61,7 +48,7 @@ export function VitaVoiceBubble({
   /** Saludo breve al abrir la llamada: quien la monta lo concede una vez por llamada. */
   claimGreeting?: () => boolean;
 }) {
-  const expression = voicePhaseExpression(muted && phase === "listening" ? "muted" : phase);
+  const expression = voicePhaseExpression(phase, muted);
   return (
     <span className={`vc-burbuja${compact ? " vc-burbuja-compact" : ""}`} aria-hidden="true">
       {!compact && (

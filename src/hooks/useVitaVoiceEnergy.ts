@@ -1,8 +1,11 @@
 import { useEffect, type RefObject } from "react";
+import { publishVitaCallLevel } from "../features/wellness/vita/call-presence";
 
 /**
  * Pinta la energía del turno activo sin renders de React. El ataque rápido
  * sigue las sílabas; la caída más suave mantiene legibles las pausas.
+ * Con `shareWithApp` (llamada minimizada) también deja el nivel crudo ya
+ * muestreado para la Perla de Inicio, que lo suaviza a su manera.
  */
 export function useVitaVoiceEnergy(
   target: RefObject<HTMLDivElement | null>,
@@ -23,6 +26,7 @@ export function useVitaVoiceEnergy(
         let raw = 0;
         try { raw = readLevel(); } catch { /* SDK desconectado entre frames. */ }
         const level = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
+        if (shareWithApp) publishVitaCallLevel(level);
         energy += (level - energy) * (level > energy ? 0.62 : 0.25);
         if (painted !== surface) {
           clear(painted);
@@ -37,6 +41,8 @@ export function useVitaVoiceEnergy(
     return () => {
       cancelAnimationFrame(frame);
       clear(painted);
+      // Cada turno abre su propio muestreo: el nivel anterior no se filtra.
+      if (shareWithApp) publishVitaCallLevel(0);
     };
   }, [target, enabled, readLevel, shareWithApp]);
 }

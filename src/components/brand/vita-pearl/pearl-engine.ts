@@ -36,6 +36,8 @@ export interface PearlEngineOptions extends PearlEngineState {
   fps: number;
   /** Lectores vigentes; se consultan por referencia para no reiniciar el bucle. */
   readers: () => PearlReaders;
+  /** Asomos espontáneos en reposo (Inicio). Viven en el tiempo del modelo: sin bucle no hay asomo. */
+  ambient?: boolean;
   onFailure: () => void;
 }
 
@@ -67,7 +69,7 @@ export function createPearlEngine(options: PearlEngineOptions): PearlEngine {
     tone: options.tone,
     paused: options.paused,
   };
-  const model = createPearlModel(state.expression, state.reduced);
+  const model = createPearlModel(state.expression, state.reduced, options.ambient ?? false);
   if (state.reduced) settle(model);
   const interval = 1000 / Math.max(1, fps);
   let W = 0;
@@ -210,6 +212,8 @@ export function createPearlEngine(options: PearlEngineOptions): PearlEngine {
         if (state.reduced) {
           stop();
           clearGreetTimer();
+          // Sin bucle nada vencería un asomo o saludo en curso: vuelve a la pose real.
+          dropOneShot(model);
         }
       }
       if (state.expression !== prev.expression) {

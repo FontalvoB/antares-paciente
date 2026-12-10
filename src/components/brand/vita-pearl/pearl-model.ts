@@ -15,7 +15,8 @@ export type VitaPearlExpression =
   | "caring"
   | "delight";
 
-export type PearlStateName = VitaPearlExpression | "greet";
+/** `peek` es interno: el asomo espontáneo de Inicio en reposo, nunca una fase. */
+export type PearlStateName = VitaPearlExpression | "greet" | "peek";
 
 type Hsl = [number, number, number];
 
@@ -50,13 +51,13 @@ type NumValues = Record<NumKey, number>;
 
 export const PEARL_STATES: Record<PearlStateName, PearlStateDef> = {
   rest: {
-    face: 0, breathAmp: 0.022, breathPer: 5.6, wob: 1, stir: 0.18, halo: 0.22, flat: 0.16, sy: 1,
+    face: 0, breathAmp: 0.03, breathPer: 5.2, wob: 1, stir: 0.18, halo: 0.22, flat: 0.16, sy: 1,
     eyeOpen: 1, eyeSmile: 0, mouthSmile: 0.1, mouthW: 0.2, gazeX: 0, gazeY: 0, tilt: 0,
     pig: [[262, 70, 83], [205, 70, 85], [322, 58, 87], [168, 45, 84]], haloC: [265, 70, 72],
   },
   // Conectando: sin rostro (aún no hay nadie al otro lado), la materia se reúne.
   connecting: {
-    face: 0, breathAmp: 0.018, breathPer: 4.6, wob: 0.9, stir: 0.5, halo: 0.3, flat: 0.16, sy: 1,
+    face: 0, breathAmp: 0.028, breathPer: 3.6, wob: 1.1, stir: 0.6, halo: 0.3, flat: 0.16, sy: 1,
     eyeOpen: 1, eyeSmile: 0, mouthSmile: 0.1, mouthW: 0.2, gazeX: 0, gazeY: 0, tilt: 0,
     pig: [[258, 66, 80], [214, 68, 83], [290, 56, 85], [190, 50, 84]], haloC: [258, 66, 70],
   },
@@ -65,24 +66,31 @@ export const PEARL_STATES: Record<PearlStateName, PearlStateDef> = {
     eyeOpen: 1, eyeSmile: 0.55, mouthSmile: 0.6, mouthW: 0.24, gazeX: 0, gazeY: -0.12, tilt: -0.05,
     pig: [[282, 74, 81], [330, 72, 85], [205, 74, 83], [255, 70, 86]], haloC: [295, 70, 72], oneShot: 2.4,
   },
+  // Asomo de Inicio: el rostro sale un momento, parpadea y sonríe apenas, con
+  // el color y la boca cerrada del reposo (no imita escuchar ni hablar).
+  peek: {
+    face: 0.86, breathAmp: 0.024, breathPer: 4.6, wob: 1.05, stir: 0.22, halo: 0.26, flat: 0.15, sy: 1.02,
+    eyeOpen: 1, eyeSmile: 0.3, mouthSmile: 0.3, mouthW: 0.16, gazeX: 0, gazeY: -0.08, tilt: 0,
+    pig: [[262, 70, 83], [205, 70, 85], [322, 58, 87], [168, 45, 84]], haloC: [265, 70, 72], oneShot: 2.3,
+  },
   listening: {
-    face: 1, breathAmp: 0.012, breathPer: 4.8, wob: 0.6, stir: 0.22, halo: 0.4, flat: 0.15, sy: 1.03,
-    eyeOpen: 1, eyeSmile: 0.08, mouthSmile: 0.12, mouthW: 0.13, gazeX: 0, gazeY: -0.05, tilt: 0.07,
+    face: 1, breathAmp: 0.026, breathPer: 4.2, wob: 0.75, stir: 0.26, halo: 0.42, flat: 0.15, sy: 1.03,
+    eyeOpen: 1, eyeSmile: 0.08, mouthSmile: 0.14, mouthW: 0.13, gazeX: 0, gazeY: -0.05, tilt: 0.09,
     pig: [[200, 76, 79], [176, 55, 81], [248, 70, 83], [214, 80, 87]], haloC: [202, 80, 64],
   },
   thinking: {
-    face: 0.85, breathAmp: 0.016, breathPer: 6.4, wob: 0.8, stir: 1, halo: 0.3, flat: 0.17, sy: 0.99,
+    face: 0.95, breathAmp: 0.022, breathPer: 5.6, wob: 0.8, stir: 1, halo: 0.3, flat: 0.17, sy: 0.99,
     eyeOpen: 0.78, eyeSmile: 0, mouthSmile: -0.02, mouthW: 0.13, gazeX: 0.42, gazeY: -0.42, tilt: -0.03,
     pig: [[252, 62, 73], [276, 58, 77], [224, 62, 80], [300, 45, 83]], haloC: [254, 62, 62],
   },
   speaking: {
-    face: 1, breathAmp: 0.01, breathPer: 4, wob: 0.9, stir: 0.45, halo: 0.38, flat: 0.15, sy: 1.01,
+    face: 1, breathAmp: 0.014, breathPer: 3.8, wob: 1, stir: 0.45, halo: 0.38, flat: 0.15, sy: 1.01,
     eyeOpen: 0.95, eyeSmile: 0.22, mouthSmile: 0.22, mouthW: 0.2, gazeX: 0, gazeY: 0, tilt: 0,
     pig: [[288, 70, 79], [326, 68, 83], [252, 74, 81], [200, 60, 85]], haloC: [288, 70, 68],
   },
   // Micrófono silenciado: rostro presente, párpados bajos, tono apagado y quieto.
   muted: {
-    face: 0.9, breathAmp: 0.014, breathPer: 6.8, wob: 0.5, stir: 0.1, halo: 0.12, flat: 0.18, sy: 0.98,
+    face: 0.9, breathAmp: 0.02, breathPer: 6.4, wob: 0.55, stir: 0.1, halo: 0.12, flat: 0.18, sy: 0.98,
     eyeOpen: 0.38, eyeSmile: 0.12, mouthSmile: 0.04, mouthW: 0.12, gazeX: 0, gazeY: 0.1, tilt: 0,
     pig: [[252, 22, 80], [226, 24, 83], [276, 18, 85], [206, 18, 84]], haloC: [250, 18, 70],
   },
@@ -129,6 +137,14 @@ export interface PearlModel {
   envSpk: number;
   /** Hay lector real de salida; sin él la boca queda quieta, nunca simulada. */
   hasOutput: boolean;
+  /** Asomos espontáneos en reposo (solo Inicio). */
+  ambient: boolean;
+  peekAt: number;
+  peekN: number;
+  /** Miradas breves de atención mientras hay rostro. */
+  glanceAt: number;
+  glanceX: number;
+  glanceY: number;
   ringCool: number;
   rings: PearlRing[];
   motes: PearlMote[];
@@ -158,7 +174,12 @@ export function stateDef(model: PearlModel): PearlStateDef {
   return PEARL_STATES[model.state];
 }
 
-export function createPearlModel(expression: VitaPearlExpression, reduced = false): PearlModel {
+/** Primer asomo temprano; después alterna con respiración sin rostro. */
+const FIRST_PEEK = [1.6, 0.8] as const;
+const PEEK_GAP = [4.2, 3] as const;
+const nextIn = ([base, spread]: readonly [number, number]) => base + Math.random() * spread;
+
+export function createPearlModel(expression: VitaPearlExpression, reduced = false, ambient = false): PearlModel {
   const def = PEARL_STATES[expression];
   const cur = {} as NumValues;
   for (const key of NUM_KEYS) cur[key] = def[key];
@@ -168,6 +189,7 @@ export function createPearlModel(expression: VitaPearlExpression, reduced = fals
     sy: 1, syV: 0, hop: 0, hopV: 0, airborne: false, override: null, pressed: false,
     blinkAt: 2.5, blinkP: -1, sacAt: 0, sacX: 0, sacY: 0,
     env: 0, envSpk: 0, hasOutput: false, ringCool: 0,
+    ambient, peekAt: nextIn(FIRST_PEEK), peekN: 0, glanceAt: 0.8, glanceX: 0, glanceY: 0,
     rings: [], motes: [], sched: [], noiseT: 0,
   };
   return model;
@@ -216,9 +238,60 @@ function enter(model: PearlModel, name: PearlStateName) {
       model.syV += 0.8;
     } else if (name === "thinking") {
       model.sacAt = 0;
+    } else if (name === "peek") {
+      // Se agacha un poco y se estira al asomar, sin despegar del suelo.
+      at(model, 0, () => { model.override = 0.93; });
+      at(model, 0.16, () => { model.override = null; model.syV += 1.4; });
+      model.peekN += 1;
     }
   }
+  if (name === "rest" && model.ambient) model.peekAt = model.t + nextIn(PEEK_GAP);
   if (prev !== name) model.blinkAt = model.t + 0.45 + Math.random() * 0.6;
+  model.glanceAt = model.t + 0.6;
+}
+
+/** Próximo parpadeo: más seguido cuando presta atención. */
+function blinkGap(model: PearlModel) {
+  if (model.state === "listening") return 1.6 + Math.random() * 2.4;
+  if (model.state === "speaking") return 1.8 + Math.random() * 2.6;
+  if (model.state === "muted") return 2.6 + Math.random() * 3;
+  return 2.2 + Math.random() * 3;
+}
+
+/**
+ * Vida de los objetivos con rostro (sin reduced motion): miradas breves, el
+ * vaivén atento al escuchar y el asomo que mira a un lado y al otro.
+ */
+function liveTargets(model: PearlModel, tgt: NumValues) {
+  const st = model.state;
+  const t = model.t;
+  if (st === "listening" || st === "speaking" || st === "muted") {
+    if (t >= model.glanceAt) {
+      model.glanceAt = t + 1.4 + Math.random() * 1.8;
+      const centre = Math.random() < 0.35;
+      model.glanceX = centre ? 0 : (Math.random() - 0.5) * 0.4;
+      model.glanceY = centre ? 0 : (Math.random() - 0.5) * 0.14;
+    }
+    tgt.gazeX += model.glanceX;
+    tgt.gazeY += model.glanceY;
+  }
+  if (st === "listening") {
+    // Atento aunque nadie hable: se mece y se inclina hacia la voz.
+    tgt.tilt += 0.06 * Math.sin((t * 2 * Math.PI) / 3.4) + model.env * 0.12;
+    tgt.gazeY -= model.env * 0.06;
+    tgt.eyeOpen = Math.min(1.08, tgt.eyeOpen + model.env * 0.1);
+  } else if (st === "speaking") {
+    tgt.tilt += 0.05 * Math.sin(t * 1.9) * (0.4 + model.envSpk);
+    tgt.eyeSmile += model.envSpk * 0.16;
+  } else if (st === "thinking") {
+    tgt.tilt += 0.05 * Math.sin(t * 0.9);
+  } else if (st === "peek") {
+    const side = model.peekN % 2 ? -1 : 1;
+    tgt.gazeX = side * 0.24;
+    tgt.tilt = side * 0.07;
+    // Un asomo sí y otro no, la sonrisa es más clara.
+    if (model.peekN % 2 === 0) { tgt.eyeSmile = 0.5; tgt.mouthSmile = 0.42; }
+  }
 }
 
 /** Estado sostenido real (fase de llamada o reposo). Corta un momento breve en curso. */
@@ -314,6 +387,9 @@ export function step(model: PearlModel, rawDt: number, levels: PearlLevels = { i
     if (!action.done && model.stateT >= action.t) { action.done = true; action.fn(); }
   }
   expireOneShot(model);
+  if (model.ambient && !rm && !model.pressed && model.state === "rest" && model.held === "rest" && model.t >= model.peekAt) {
+    enter(model, "peek");
+  }
   const def = stateDef(model);
 
   const rate = rm ? 9 : 3.2;
@@ -329,6 +405,7 @@ export function step(model: PearlModel, rawDt: number, levels: PearlLevels = { i
     tgt.gazeX = model.sacX;
     tgt.gazeY = model.sacY;
   }
+  if (!rm) liveTargets(model, tgt);
   for (const key of NUM_KEYS) {
     const r = key === "face"
       ? (tgt.face > model.cur.face ? (rm ? 7 : 4.2) : (rm ? 7 : 2.6))
@@ -364,7 +441,8 @@ export function step(model: PearlModel, rawDt: number, levels: PearlLevels = { i
   if (!rm) model.noiseT += dt * (0.55 + model.cur.stir * 0.9);
 
   const breath = rm ? 0 : model.cur.breathAmp * Math.sin((model.t * 2 * Math.PI) / model.cur.breathPer);
-  let syT = model.cur.sy + breath + (rm ? 0 : model.envSpk * 0.045 + model.env * 0.02);
+  // Hablando se estira con la voz de Vita; escuchando se asienta y ensancha.
+  let syT = model.cur.sy + breath + (rm ? 0 : model.envSpk * 0.1 - model.env * 0.06);
   if (model.override != null) syT = model.override;
   if (model.pressed && !rm) syT = 0.84;
   if (model.airborne) {
@@ -396,7 +474,7 @@ export function step(model: PearlModel, rawDt: number, levels: PearlLevels = { i
       if (model.blinkP >= 1) {
         model.blinkP = -1;
         const double = model.state === "caring" && Math.random() < 0.35;
-        model.blinkAt = model.t + (double ? 0.18 : 2.4 + Math.random() * 3.6);
+        model.blinkAt = model.t + (double ? 0.18 : blinkGap(model));
       }
     }
   } else model.blinkP = -1;

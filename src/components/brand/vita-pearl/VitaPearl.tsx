@@ -18,7 +18,7 @@ export interface VitaPearlHandle {
 type Variant = "home" | "voice";
 
 const LAYOUTS: Record<Variant, PearlLayout> = {
-  home: { radius: 0.3, centerY: 0.48 },
+  home: { radius: 0.3, centerY: 0.48, faceScale: 1.18 },
   voice: { radius: 0.3, centerY: 0.5 },
 };
 const FPS: Record<Variant, number> = { home: 30, voice: 60 };
@@ -48,6 +48,7 @@ export function VitaPearl({
   readInputLevel,
   readOutputLevel,
   claimGreeting,
+  ambient = false,
   ref,
 }: {
   expression: VitaPearlExpression;
@@ -65,13 +66,15 @@ export function VitaPearl({
    * pasa decide cuántas veces (p. ej. una por llamada) y la marca como usada.
    */
   claimGreeting?: () => boolean;
+  /** Asoma el rostro de vez en cuando mientras reposa (Inicio). Nunca con reduced motion. */
+  ambient?: boolean;
   ref?: Ref<VitaPearlHandle>;
 }) {
   const [mode, setMode] = useState<"probe" | "canvas" | "live" | "fallback">("probe");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engine = useRef<PearlEngine | null>(null);
-  const latest = useRef({ expression, reducedMotion, tone, paused });
-  latest.current = { expression, reducedMotion, tone, paused };
+  const latest = useRef({ expression, reducedMotion, tone, paused, ambient });
+  latest.current = { expression, reducedMotion, tone, paused, ambient };
   const claim = useRef(claimGreeting);
   claim.current = claimGreeting;
   const readers = useRef<PearlReaders>({});
@@ -98,6 +101,7 @@ export function VitaPearl({
         reduced: initial.reducedMotion,
         tone: initial.tone,
         paused: initial.paused,
+        ambient: initial.ambient,
         readers: () => readers.current,
         onFailure: () => {
           engine.current = null;
@@ -128,7 +132,7 @@ export function VitaPearl({
   }), []);
 
   return (
-    <span className={`vita-pearl vita-pearl-${variant}`} data-pearl={mode} aria-hidden="true">
+    <span className={`vita-pearl vita-pearl-${variant}`} data-pearl={mode} data-expression={expression} aria-hidden="true">
       {mode !== "live" && fallback}
       {showCanvas && <canvas ref={canvasRef} className="vita-pearl-canvas" />}
     </span>

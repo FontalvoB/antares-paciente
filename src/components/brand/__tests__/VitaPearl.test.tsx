@@ -2,6 +2,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaPearl, type VitaPearlHandle } from "../vita-pearl/VitaPearl";
+import { createPearlEngine } from "../vita-pearl/pearl-engine";
 import { VitaVoiceBubble } from "../VitaVoicePresence";
 
 // AWA-216: Perla Viva sobre un Canvas 2D falso, con rAF y observadores controlados.
@@ -189,6 +190,44 @@ describe("VitaPearl", () => {
     const unused = vi.fn(() => true);
     render(<VitaVoiceBubble phase="connecting" claimGreeting={unused} />);
     expect(unused).not.toHaveBeenCalled();
+  });
+
+  it("Inicio en reposo asoma solo sin leer voz, y lo expone para QA", () => {
+    const input = vi.fn(() => 0.9);
+    const output = vi.fn(() => 0.9);
+    const { container } = render(<VitaPearl variant="home" expression="rest" ambient reducedMotion={false}
+      readInputLevel={input} readOutputLevel={output} fallback={fallback} />);
+    expect(container.querySelector(".vita-pearl")?.getAttribute("data-expression")).toBe("rest");
+    // ~4 s de cuadros: incluye el primer asomo.
+    flushFrames(120);
+    expect(input).not.toHaveBeenCalled();
+    expect(output).not.toHaveBeenCalled();
+  });
+
+  it("activar reduced motion a mitad de un asomo deja Inicio sin rostro", () => {
+    const canvas = document.createElement("canvas");
+    const engine = createPearlEngine({
+      canvas, layout: { radius: 0.3, centerY: 0.48 }, fps: 30, expression: "rest", reduced: false,
+      tone: "light", paused: false, ambient: true, readers: () => ({}), onFailure: vi.fn(),
+    });
+    for (let i = 0; i < 200 && engine.model.state !== "peek"; i++) flushFrames();
+    expect(engine.model.state).toBe("peek");
+    flushFrames(15);
+    expect(engine.model.cur.face).toBeGreaterThan(0.3);
+    act(() => engine.update({ reduced: true }));
+    expect(engine.model.state).toBe("rest");
+    expect(engine.model.cur.face).toBe(0);
+    expect(cancelAnimationFrame).toHaveBeenCalled();
+    flushFrames();
+    expect(frames).toHaveLength(0);
+    expect(engine.model.state).toBe("rest");
+    engine.destroy();
+  });
+
+  it("con reduced motion Inicio no asoma ni programa cuadros", () => {
+    render(<VitaPearl variant="home" expression="rest" ambient reducedMotion fallback={fallback} />);
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    expect(frames).toHaveLength(0);
   });
 
   it("la píldora compacta queda estática, sin lienzo", () => {
