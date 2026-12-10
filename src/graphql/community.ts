@@ -436,6 +436,42 @@ export const POST_QUERY = /* GraphQL */ `
   ${COMMENT_FRAGMENT}
 `
 
+/** Publicación destacada para Inicio: la elige y ordena el servidor (nullable). */
+export interface HomeCommunityHighlight {
+  id: string
+  excerpt: string
+  authorName: string
+  publishedAt: string
+  pinned: boolean
+}
+
+export interface HomeCommunityHighlightResult {
+  homeCommunityHighlight: HomeCommunityHighlight | null
+}
+
+export const HOME_COMMUNITY_HIGHLIGHT_QUERY = /* GraphQL */ `
+  query HomeCommunityHighlight {
+    homeCommunityHighlight {
+      id
+      excerpt
+      authorName
+      publishedAt
+      pinned
+    }
+  }
+`
+
+/** El alias mantiene el contrato PostResult, también al refrescar un detalle abierto desde Inicio. */
+export const HOME_COMMUNITY_POST_QUERY = /* GraphQL */ `
+  query HomeCommunityPost($id: UUID!) {
+    post: homeCommunityPost(id: $id) {
+      ...PostFields
+    }
+  }
+  ${POST_FRAGMENT}
+  ${COMMENT_FRAGMENT}
+`
+
 export const PROFILE_QUERY = /* GraphQL */ `
   query Profile($id: UUID!) {
     profile(id: $id) {

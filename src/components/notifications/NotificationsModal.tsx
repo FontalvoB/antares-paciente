@@ -50,10 +50,12 @@ import type { Screen } from "../../types";
 
 /** Destino clínico por prefijo del código de aviso. null = sin navegación. */
 export function resolveNotificationTarget(type: string): Screen | null {
-  if (type === "medication_reminder") return "home";
+  // AWA-221: Medicamentos y Protocolo ya están publicados; antes caían en Inicio.
+  if (type === "medication_reminder") return "medications";
   if (type.startsWith("appointment_")) return "home";
   if (type.startsWith("hydration_") || type.startsWith("nutrition_"))
     return "wellness-diet";
+  if (type.startsWith("streak_") || type.startsWith("racha_")) return "protocol";
   if (type.startsWith("chat_")) return "home";
   if (type.startsWith("community_") || type.startsWith("club_")) return "home";
   return null;
@@ -95,6 +97,32 @@ export function themeForNotification(type: string): IconTheme {
     return { icon: flameOutline, tone: "streak" };
   return { icon: notificationsOutline, tone: "default" };
 }
+
+/** Texto de la acción concreta de un aviso; `null` si no lleva a ningún sitio. */
+export function notificationActionLabel(type: string): string | null {
+  if (type === "health_test_reminder") return "Continuar cuestionarios";
+  switch (resolveNotificationTarget(type)) {
+    case "medications": return "Abrir medicamentos";
+    case "wellness-diet": return "Abrir nutrición";
+    case "protocol": return "Abrir protocolo";
+    default: return null;
+  }
+}
+
+/** Avisos sin leer que piden algo al paciente: prioridad alta o recordatorio accionable. */
+export function requiresAction(item: Pick<InAppNotification, "type" | "priority" | "readAt">): boolean {
+  if (item.readAt !== null) return false;
+  const priority = (item.priority ?? "").toLowerCase();
+  return (
+    priority === "high" ||
+    priority === "urgent" ||
+    item.type === "health_test_reminder" ||
+    item.type === "medication_reminder" ||
+    item.type.startsWith("hydration_")
+  );
+}
+
+const ACTION_GROUP = "Requieren tu acción";
 
 /** Marca temporal relativa ("hace {n} min", "Ayer", fecha dd/mm/aaaa). */
 export function formatNotificationTime(
@@ -144,10 +172,11 @@ export function NotificationsModal({
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const weekStart = new Date(dayStart);
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-    const buckets: Record<string, InAppNotification[]> = { Hoy: [], "Esta semana": [], Anteriores: [] };
+    const buckets: Record<string, InAppNotification[]> = { [ACTION_GROUP]: [], Hoy: [], "Esta semana": [], Anteriores: [] };
     for (const item of notifications) {
       const sent = new Date(item.sentAt).getTime();
-      const key = sent >= dayStart ? "Hoy" : sent >= weekStart.getTime() ? "Esta semana" : "Anteriores";
+      // Lo que requiere acción va primero y no se repite en su grupo de fecha.
+      const key = requiresAction(item) ? ACTION_GROUP : sent >= dayStart ? "Hoy" : sent >= weekStart.getTime() ? "Esta semana" : "Anteriores";
       buckets[key].push(item);
     }
     return Object.entries(buckets).filter(([, items]) => items.length > 0);
@@ -281,6 +310,7 @@ function NotificationCard({
   const { t } = useI18n();
   const theme = themeForNotification(item.type);
   const unread = item.readAt === null;
+  const action = notificationActionLabel(item.type);
   const localAchievement = item.id.startsWith("local-achievement:");
   const title = localAchievement ? item.title : t(item.title);
   const message = localAchievement ? item.message : t(item.message);
@@ -300,6 +330,7 @@ function NotificationCard({
           {unread && <i className="nt-dot" aria-hidden="true" />}
         </span>
         <span className="nt-msg">{message}</span>
+        {action && <span className="nt-action">{t(action)} →</span>}
         {item.type.startsWith("achievement_") && <span className="nt-achievement-share">{t("Compartir logro")} →</span>}
         <time className="nt-time" dateTime={item.sentAt}>
           {formatNotificationTime(item.sentAt, t)}

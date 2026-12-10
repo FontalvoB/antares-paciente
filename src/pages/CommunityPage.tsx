@@ -73,6 +73,7 @@ import type { Club } from "../graphql/clubs";
 import { coverGradient } from "../utils/clubs-helpers";
 import { initials } from "../utils/clubs-helpers";
 import { PostDetailModal } from "../components/community/PostDetailModal";
+import { useCommunityHomePost } from "../hooks/useCommunityHomePost";
 import { ComposePostModal } from "../components/community/ComposePostModal";
 import { MemberProfile } from "../components/community/MemberProfile";
 import { BlockedUsersPanel } from "../components/community/BlockedUsersPanel";
@@ -605,6 +606,24 @@ export function CommunityPage() {
   }, [tab, viewingId, feedScope]);
 
   const [activePost, setActivePost] = useState<Post | null>(null);
+  const [homePostId, setHomePostId] = useState<string | null>(null);
+  // Inicio (AWA-214): abre la conversación original por id; si ya no está, vuelve al feed.
+  useCommunityHomePost({
+    onPost: (post) => {
+      setTab("feed");
+      setHomePostId(post.id);
+      setActivePost(post);
+    },
+    onFailure: (reason) => {
+      setTab("feed");
+      showToast(
+        t(reason === "unavailable"
+          ? "Esa publicación ya no está disponible."
+          : "No pudimos abrir esa publicación. Intenta de nuevo."),
+        "warn",
+      );
+    },
+  });
   const [lightbox, setLightbox] = useState<{
     url: string;
     mediaType: "IMAGE" | "VIDEO" | null;
@@ -1824,8 +1843,12 @@ export function CommunityPage() {
             onToggleLike={handleToggleLike}
             onDeletePost={deleteOwnPost}
             post={activePost}
+            fromHome={activePost != null && activePost.id === homePostId}
             me={me}
-            onClose={() => setActivePost(null)}
+            onClose={() => {
+              setActivePost(null);
+              setHomePostId(null);
+            }}
             onAddComment={async (postId, body) => {
               return await addComment(postId, body);
             }}

@@ -11,6 +11,8 @@ import {
 import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
+
+vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 import {
   getGenerationState,
   requestGeneration,

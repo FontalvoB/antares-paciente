@@ -5998,7 +5998,7 @@
   "Empezar por: {step}": "Start with: {step}",
   "Mi objetivo": "My goal",
   "Vita sugiere": "Vita suggests",
-  "Soy Vita, tu asistente de IA. ¿En qué te ayudo hoy?": "I'm Vita, your AI assistant. How can I help today?",
+  "Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?": "I'm Vita, your AI health agent. How can I help today?",
   "Vita está hablando": "Vita is speaking",
   "Conoce qué datos se comparten y quién los recibe antes de usar la IA.": "Before using AI, see what data is shared and who receives it.",
   "Chat y voz": "Chat and voice",
@@ -6059,5 +6059,17 @@
   "Hora de la toma · todos los días": "Dose time · every day",
   "Vita te avisa a esa hora si tienes los recordatorios activos.": "Vita reminds you at that time if reminders are on.",
   "Consulta a tu profesional antes de combinar suplementos o péptidos.": "Check with your professional before combining supplements or peptides.",
-  "Suplemento guardado": "Supplement saved"
+  "Suplemento guardado": "Supplement saved",
+  "Vita, tu agente de salud con IA": "Vita, your AI health agent",
+  "Puntos {count}": "Points {count}",
+  "Abrir notificaciones": "Open notifications",
+  "Abrir notificaciones, {count} sin leer": "Open notifications, {count} unread",
+  "Requieren tu acción": "Needs your action",
+  "Abrir nutrición": "Open nutrition",
+  "Abrir protocolo": "Open protocol",
+  "Abrir medicamentos": "Open medications",
+  "Ver conversación": "View conversation",
+  "Ver conversación de {name} en Comunidad": "View {name}'s conversation in Community",
+  "Esa publicación ya no está disponible.": "That post is no longer available.",
+  "No pudimos abrir esa publicación. Intenta de nuevo.": "We couldn't open that post. Please try again."
 }

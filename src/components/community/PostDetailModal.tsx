@@ -17,7 +17,7 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useSubscription } from 'urql'
-import { COMMENT_ADDED_SUBSCRIPTION, POST_QUERY, type PostResult } from '../../graphql/community'
+import { COMMENT_ADDED_SUBSCRIPTION, HOME_COMMUNITY_POST_QUERY, POST_QUERY, type PostResult } from '../../graphql/community'
 import { countCommunityComments, mergeCommunityComments } from '../../utils/community-comments'
 import type { Comment, Post, Profile, RepostRef } from '../../graphql/community'
 import { useI18n } from '../../i18n/I18nContext'
@@ -254,6 +254,7 @@ export function PostDetailModal({
   onFetchPostReposts,
   onDeletePost,
   dark = false,
+  fromHome = false,
 }: {
   onToggleLike?: (p: Post) => Promise<void>
   onDeletePost?: (id: string) => Promise<void>
@@ -275,6 +276,7 @@ export function PostDetailModal({
   onToggleCommentLike?: (commentId: string, liked: boolean) => Promise<{ id: string; likes: { id: string; profileId: string }[] } | null>
   onFetchPostReposts?: (postId: string) => Promise<Pick<{ id: string; displayName: string; avatarUrl: string | null }, 'id' | 'displayName' | 'avatarUrl'>[]>
   dark?: boolean
+  fromHome?: boolean
 }) {
   const [comments, setComments] = useState<Comment[]>(post?.comments ?? [])
   const commentsSinceOpen = useRef<Comment[]>([])
@@ -291,7 +293,7 @@ export function PostDetailModal({
   const [modalOpen, setModalOpen] = useState(!!post)
 
   // Reabre con datos del servidor y recibe comentarios ERP → app mientras está abierto.
-  const [freshPost, refreshPost] = useQuery<PostResult>({ query: POST_QUERY,
+  const [freshPost, refreshPost] = useQuery<PostResult>({ query: fromHome ? HOME_COMMUNITY_POST_QUERY : POST_QUERY,
     variables: { id: post?.id ?? '' }, pause: !post, requestPolicy: 'network-only' })
   const [incomingComment] = useSubscription<{ commentAdded: Comment }>({
     query: COMMENT_ADDED_SUBSCRIPTION, pause: !post })
@@ -359,10 +361,16 @@ export function PostDetailModal({
 
   useEffect(() => {
     const updated = freshPost.data?.post
-    if (freshPost.fetching || !post || !updated || updated.id !== post.id) return
+    if (freshPost.fetching || !post) return
+    if (fromHome && updated === null && freshPost.operation?.variables?.id === post.id) {
+      onToast(t('Esa publicación ya no está disponible.'), 'warn')
+      onClose()
+      return
+    }
+    if (!updated || updated.id !== post.id) return
     setView(updated)
     setComments(mergeCommunityComments(updated.comments, commentsSinceOpen.current))
-  }, [freshPost.data, freshPost.fetching, post?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [freshPost.data, freshPost.fetching, fromHome, post?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const comment = incomingComment.data?.commentAdded

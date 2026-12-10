@@ -72,6 +72,8 @@ import {
   resolveNotificationTarget,
   themeForNotification,
   formatNotificationTime,
+  notificationActionLabel,
+  requiresAction,
 } from "../NotificationsModal";
 
 function notif(
@@ -93,19 +95,27 @@ describe("resolveNotificationTarget - deep links del mapa v5.1", () => {
   it.each([
     ["appointment_reminder", "home"],
     ["appointment_video_soon", "home"],
-    ["medication_reminder", "home"],
+    ["medication_reminder", "medications"],
     ["chat_followup", "home"],
     ["community_reply", "home"],
     ["club_event", "home"],
     ["hydration_nudge", "wellness-diet"],
     ["nutrition_plan", "wellness-diet"],
+    ["streak_milestone", "protocol"],
+    ["racha_semanal", "protocol"],
   ])("resuelve %s en %s", (type, target) => {
     expect(resolveNotificationTarget(type)).toBe(target);
   });
 
-  it("tipos desconocidos no navegan", () => {
-    expect(resolveNotificationTarget("streak_milestone")).toBeNull();
+  it("tipos desconocidos y logros locales no navegan", () => {
+    expect(resolveNotificationTarget("achievement_earned")).toBeNull();
     expect(resolveNotificationTarget("promo_xyz")).toBeNull();
+  });
+
+  it("Comunidad sigue en Próximamente: sus avisos no abren la pantalla de comunidad", () => {
+    for (const type of ["community_reply", "club_event"]) {
+      expect(resolveNotificationTarget(type)).not.toBe("com");
+    }
   });
 });
 
@@ -121,6 +131,41 @@ describe("themeForNotification — iconos temáticos", () => {
     expect(themeForNotification("club_event").tone).toBe("com");
     expect(themeForNotification("alert_lab").tone).toBe("alert");
     expect(themeForNotification("unknown_xyz").tone).toBe("default");
+  });
+});
+
+describe("notificationActionLabel — acción concreta por aviso (AWA-221)", () => {
+  it.each([
+    ["health_test_reminder", "Continuar cuestionarios"],
+    ["medication_reminder", "Abrir medicamentos"],
+    ["hydration_nudge", "Abrir nutrición"],
+    ["nutrition_plan", "Abrir nutrición"],
+    ["streak_milestone", "Abrir protocolo"],
+  ])("%s → %s", (type, label) => {
+    expect(notificationActionLabel(type)).toBe(label);
+  });
+
+  it("sin destino no hay acción ni destino inventado", () => {
+    for (const type of ["promo_xyz", "achievement_earned", "community_reply", "chat_followup", "appointment_reminder"]) {
+      expect(notificationActionLabel(type)).toBeNull();
+    }
+  });
+});
+
+describe("requiresAction — prioridad de lo accionable", () => {
+  const base = { type: "promo_xyz", priority: "normal", readAt: null as string | null };
+  it("prioriza sin leer con prioridad alta o recordatorio accionable", () => {
+    expect(requiresAction({ ...base, priority: "high" })).toBe(true);
+    expect(requiresAction({ ...base, priority: "URGENT" })).toBe(true);
+    for (const type of ["health_test_reminder", "medication_reminder", "hydration_nudge"]) {
+      expect(requiresAction({ ...base, type })).toBe(true);
+    }
+  });
+  it("no prioriza lo ya leído, lo informativo ni las celebraciones", () => {
+    expect(requiresAction({ ...base, priority: "high", readAt: "2026-10-15T10:00:00.000Z" })).toBe(false);
+    expect(requiresAction({ ...base, type: "streak_milestone" })).toBe(false);
+    expect(requiresAction({ ...base, type: "nutrition_plan" })).toBe(false);
+    expect(requiresAction(base)).toBe(false);
   });
 });
 
@@ -234,6 +279,40 @@ describe("NotificationsModal — agrupación y acciones", () => {
     fireEvent.click(screen.getByText("Hidratación"));
     expect(hookState.markAsRead).toHaveBeenCalledWith("n-week");
     expect(navigateMock).toHaveBeenCalledWith("wellness-diet");
+  });
+
+  it("pone primero «Requieren tu acción» sin repetir el aviso en su grupo de fecha", () => {
+    hookState.notifications = [
+      notif({ id: "info", type: "promo_xyz", title: "Novedad", sentAt: new Date().toISOString() }),
+      notif({ id: "med", type: "medication_reminder", title: "Toma tu medicamento", sentAt: new Date().toISOString() }),
+      notif({ id: "read-med", type: "medication_reminder", title: "Medicamento tomado", readAt: "2026-10-15T11:00:00.000Z", sentAt: new Date().toISOString() }),
+    ];
+    render(<NotificationsModal isOpen onClose={() => {}} />);
+    const headings = screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+    expect(headings).toEqual(["Requieren tu acción", "Hoy"]);
+    const action = screen.getByRole("region", { name: "Requieren tu acción" });
+    expect(action.textContent).toContain("Toma tu medicamento");
+    expect(action.textContent).not.toContain("Novedad");
+    expect(screen.getAllByText("Toma tu medicamento")).toHaveLength(1);
+    // La acción concreta se ve en la tarjeta y lleva a un destino ya publicado.
+    expect(action.textContent).toContain("Abrir medicamentos →");
+    fireEvent.click(screen.getByText("Toma tu medicamento"));
+    expect(hookState.markAsRead).toHaveBeenCalledWith("med");
+    expect(navigateMock).toHaveBeenCalledWith("medications");
+  });
+
+  it("una racha lleva al protocolo y un aviso sin destino no navega ni muestra acción", () => {
+    hookState.notifications = [
+      notif({ id: "streak", type: "streak_milestone", title: "Racha de 7 días", readAt: "2026-10-15T11:00:00.000Z" }),
+      notif({ id: "promo", type: "promo_xyz", title: "Novedad", readAt: "2026-10-15T11:00:00.000Z" }),
+    ];
+    render(<NotificationsModal isOpen onClose={() => {}} />);
+    expect(screen.getAllByText(/→$/)).toHaveLength(1);
+    fireEvent.click(screen.getByText("Racha de 7 días"));
+    expect(navigateMock).toHaveBeenLastCalledWith("protocol");
+    navigateMock.mockClear();
+    fireEvent.click(screen.getByText("Novedad"));
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   it("translates canonical server labels once and preserves localized achievement copy", () => {

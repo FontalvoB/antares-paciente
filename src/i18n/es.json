@@ -5998,7 +5998,7 @@
   "Empezar por: {step}": "Empezar por: {step}",
   "Mi objetivo": "Mi objetivo",
   "Vita sugiere": "Vita sugiere",
-  "Soy Vita, tu asistente de IA. ¿En qué te ayudo hoy?": "Soy Vita, tu asistente de IA. ¿En qué te ayudo hoy?",
+  "Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?": "Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?",
   "Vita está hablando": "Vita está hablando",
   "Conoce qué datos se comparten y quién los recibe antes de usar la IA.": "Conoce qué datos se comparten y quién los recibe antes de usar la IA.",
   "Chat y voz": "Chat y voz",
@@ -6059,5 +6059,17 @@
   "Hora de la toma · todos los días": "Hora de la toma · todos los días",
   "Vita te avisa a esa hora si tienes los recordatorios activos.": "Vita te avisa a esa hora si tienes los recordatorios activos.",
   "Consulta a tu profesional antes de combinar suplementos o péptidos.": "Consulta a tu profesional antes de combinar suplementos o péptidos.",
-  "Suplemento guardado": "Suplemento guardado"
+  "Suplemento guardado": "Suplemento guardado",
+  "Vita, tu agente de salud con IA": "Vita, tu agente de salud con IA",
+  "Puntos {count}": "Puntos {count}",
+  "Abrir notificaciones": "Abrir notificaciones",
+  "Abrir notificaciones, {count} sin leer": "Abrir notificaciones, {count} sin leer",
+  "Requieren tu acción": "Requieren tu acción",
+  "Abrir nutrición": "Abrir nutrición",
+  "Abrir protocolo": "Abrir protocolo",
+  "Abrir medicamentos": "Abrir medicamentos",
+  "Ver conversación": "Ver conversación",
+  "Ver conversación de {name} en Comunidad": "Ver conversación de {name} en Comunidad",
+  "Esa publicación ya no está disponible.": "Esa publicación ya no está disponible.",
+  "No pudimos abrir esa publicación. Intenta de nuevo.": "No pudimos abrir esa publicación. Intenta de nuevo."
 }

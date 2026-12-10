@@ -31643,6 +31643,7 @@ button:disabled {
 ion-button.cx-share { min-width: 44px; min-height: 44px; margin: 0; --padding-start: 9px; --padding-end: 9px; --color: var(--teal); }
 
 .nt-achievement-share { display: block; color: var(--teal); font-size: 12px; font-weight: 700; margin: 8px 0; }
+.nt-action { display: block; color: var(--teal); font-size: 12px; font-weight: 700; margin: 6px 0 2px; }
 
 ion-button.nut-intake-submit { margin-top: 16px; --background: var(--teal); }
 

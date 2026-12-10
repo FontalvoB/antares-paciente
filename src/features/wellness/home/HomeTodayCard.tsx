@@ -104,9 +104,6 @@ export function HomeTodayCard({
         <div className="hm2-today-head">
           <h2 id="hm2-today-title">{t("Tu plan de hoy")}</h2>
           <span className="hm2-plan-step-count" aria-hidden="true">{steps ? `${whole.format(steps.value)}/${whole.format(steps.goal)}` : "—"}</span>
-          {today.streak !== null && today.streak > 0 && (
-            <span className="hm2-streak">{t("Racha {count}", { count: whole.format(today.streak) })}</span>
-          )}
         </div>
         <IonProgressBar className="hm2-plan-progress" value={ratio(steps)} aria-label={t("Pasos del protocolo")} aria-valuetext={stepsText} />
         <div className="hm2-metrics">
