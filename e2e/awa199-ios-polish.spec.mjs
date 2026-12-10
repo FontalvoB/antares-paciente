@@ -417,9 +417,10 @@ test("AWA199-04 Editar registro: hoja a la medida y CTA iris", async ({
 }) => {
   await setUp(page, baseURL);
   await openNutrition(page);
+  // Pase 2: la siguiente comida pendiente se registra con «Registrar» en su fila.
   await page
     .getByRole("region", { name: t("Desayuno") })
-    .getByRole("button", { name: t("Lo comí"), exact: true })
+    .getByRole("button", { name: t("Registrar"), exact: true })
     .click();
   await page.locator('ion-segment-button[value="historial"]').click();
   await page.locator(".wl-diet-entry ion-button").first().click();

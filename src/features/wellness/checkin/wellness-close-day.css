@@ -79,9 +79,37 @@
   gap: 0.75rem;
 }
 
-@media (min-width: 40rem) {
+/* P2 · 05: energía y dolor en dos columnas desde 360 pt (adherencia y
+   ejercicio siguen apiladas: en inglés los segmentos no caben a media columna). */
+@media (min-width: 22.5rem) {
   .wc-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* En media columna el valor va bajo el título, no a su derecha. */
+  .wc-pair .wc-field-label {
+    padding-inline-end: 0;
+    margin-bottom: 0.25rem;
+  }
+  .wc-pair .wc-field-value {
+    position: static;
+    display: block;
+    max-width: none;
+    margin: 0 0 0.625rem;
+    text-align: start;
+  }
+  .wc-pair .wc-field {
+    padding: 0.75rem;
+  }
+  .wc-pair .wc-stepper {
+    padding: 0.125rem;
+  }
+  /* Cinco barras en media columna: objetivo ≥ 24 px (WCAG 2.2 · 2.5.8) y
+     toda la altura de 48 px como zona táctil. */
+  .wc-pair .wc-energy .wc-choices {
+    gap: 0.25rem;
+  }
+  .wc-pair .wc-energy ion-radio.wc-choice {
+    min-width: 1.5rem;
   }
 }
 
@@ -368,6 +396,7 @@ ion-radio.wc-choice::part(label) {
 }
 
 .wc-step-value {
+  white-space: nowrap;
   color: var(--aw-ink);
   font-size: 1.125rem;
   font-weight: 700;
