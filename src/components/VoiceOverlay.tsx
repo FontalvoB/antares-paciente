@@ -1,4 +1,5 @@
 import { setVitaCallLabel } from "../features/wellness/vita/call-label";
+import { setVitaCallPresence } from "../features/wellness/vita/call-presence";
 import { voiceMessage } from "../utils/voiceMessages";
 import type {
   VoiceMessagePayload,
@@ -191,6 +192,13 @@ function VoiceShell({
       delete root.dataset.vitaMinimizedMotion;
     };
   }, [inBackground, elevenPresence, phase, reducedMotion]);
+  // AWA-216: la Perla de Inicio sigue la fase real solo con la llamada
+  // minimizada; al restaurar o colgar vuelve a reposar.
+  useEffect(() => {
+    if (!inBackground || !elevenPresence) return;
+    setVitaCallPresence({ phase, muted });
+    return () => setVitaCallPresence(null);
+  }, [inBackground, elevenPresence, phase, muted]);
   // Cronómetro de la llamada: arranca al abrir la voz y sobrevive a minimizar.
   const callStart = useRef<number | null>(null);
   const [elapsed, setElapsed] = useState(0);

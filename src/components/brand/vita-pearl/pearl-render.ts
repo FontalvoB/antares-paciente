@@ -14,6 +14,8 @@ export interface PearlLayout {
   radius: number;
   /** Centro vertical del cuerpo respecto al alto del lienzo (0..1). */
   centerY: number;
+  /** Escala del rostro: en Inicio la Perla es pequeña y el rostro debe leerse. */
+  faceScale?: number;
 }
 
 interface Geometry {
@@ -69,8 +71,8 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       }
       if (!rm) {
         r += think * 0.04 * Math.sin(3 * th - m.t * 1.1);
-        r += m.envSpk * 0.04 * (0.55 + 0.45 * Math.cos(2 * th));
-        r += m.env * 0.03 * Math.sin(7 * th + m.t * 7) + m.env * 0.02;
+        r += m.envSpk * 0.06 * (0.55 + 0.45 * Math.cos(2 * th));
+        r += m.env * 0.035 * Math.sin(7 * th + m.t * 7) + m.env * 0.03;
       }
       const s = Math.sin(th);
       if (s > 0) r *= 1 - flat * Math.pow(s, 5);
@@ -197,7 +199,7 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
     if (m.pressed) return 0;
     if (m.state === "speaking") {
       // Sin lector real (o con reduced motion) la boca queda entreabierta y quieta.
-      return m.reduced || !m.hasOutput ? 0.28 : clamp(m.envSpk * 1.05, 0, 1);
+      return m.reduced || !m.hasOutput ? 0.28 : clamp(m.envSpk * 1.2, 0, 1);
     }
     return m.state === "delight" ? 0.18 * fv : 0;
   }
@@ -214,7 +216,8 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
     ctx.save();
     ctx.translate(fc[0], fc[1]);
     ctx.rotate(G.tilt);
-    ctx.scale(G.sx * (0.9 + 0.1 * fv), G.sy * (0.9 + 0.1 * fv));
+    const fs = (layout.faceScale ?? 1) * (0.9 + 0.1 * fv);
+    ctx.scale(G.sx * fs, G.sy * fs);
     const blink = m.blinkP >= 0 ? Math.sin(Math.PI * m.blinkP) : 0;
     const open = c.eyeOpen * (1 - blink);
     const spread = R * 0.15 * (1 - Math.abs(gx) * 0.18);
