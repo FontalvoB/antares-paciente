@@ -9,6 +9,8 @@ export type { VitaPearlExpression } from "./pearl-model";
 export interface VitaPearlHandle {
   /** Saludo breve (asoma el rostro y vuelve al estado real). */
   greet(): void;
+  /** Momento de logro breve; solo para un logro real recién confirmado. */
+  celebrate(): void;
   /** Aplastamiento al presionar. */
   press(): void;
   /** Suelta; `bounce` = rebote del soltar (no en una cancelación por scroll). */
@@ -48,6 +50,7 @@ export function VitaPearl({
   readInputLevel,
   readOutputLevel,
   claimGreeting,
+  claimCelebration,
   ambient = false,
   ref,
 }: {
@@ -66,6 +69,11 @@ export function VitaPearl({
    * pasa decide cuántas veces (p. ej. una por llamada) y la marca como usada.
    */
   claimGreeting?: () => boolean;
+  /**
+   * Se consulta una vez, al quedar vivo el lienzo: `true` = momento de logro.
+   * Quien la pasa garantiza que el logro es real y lo marca como usado.
+   */
+  claimCelebration?: () => boolean;
   /** Asoma el rostro de vez en cuando mientras reposa (Inicio). Nunca con reduced motion. */
   ambient?: boolean;
   ref?: Ref<VitaPearlHandle>;
@@ -77,6 +85,8 @@ export function VitaPearl({
   latest.current = { expression, reducedMotion, tone, paused, ambient };
   const claim = useRef(claimGreeting);
   claim.current = claimGreeting;
+  const celebration = useRef(claimCelebration);
+  celebration.current = claimCelebration;
   const readers = useRef<PearlReaders>({});
   readers.current = { input: readInputLevel, output: readOutputLevel };
 
@@ -125,8 +135,15 @@ export function VitaPearl({
     engine.current?.update({ expression, reduced: reducedMotion, tone, paused });
   }, [expression, reducedMotion, tone, paused, mode]);
 
+  // Al quedar vivo (una actualización, no un montaje: StrictMode no la repite).
+  // Con el respaldo estático no hay logro animado que mostrar.
+  useEffect(() => {
+    if (mode === "live" && celebration.current?.()) engine.current?.celebrate();
+  }, [mode]);
+
   useImperativeHandle(ref, () => ({
     greet: () => engine.current?.greet(),
+    celebrate: () => engine.current?.celebrate(),
     press: () => engine.current?.press(),
     release: (bounce: boolean) => engine.current?.release(bounce),
   }), []);

@@ -119,6 +119,60 @@ describe("VitaPearl", () => {
     vi.useRealTimers();
   });
 
+  it("reclama el logro una vez al quedar vivo y nunca con el respaldo", () => {
+    const claim = vi.fn(() => true);
+    const { rerender } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false}
+      claimCelebration={claim} fallback={fallback} />);
+    expect(claim).toHaveBeenCalledTimes(1);
+    rerender(<VitaPearl variant="home" expression="rest" reducedMotion={false} claimCelebration={claim} fallback={fallback} />);
+    expect(claim).toHaveBeenCalledTimes(1);
+    cleanup();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null);
+    const unused = vi.fn(() => true);
+    render(<VitaPearl variant="home" expression="rest" reducedMotion={false} claimCelebration={unused} fallback={fallback} />);
+    expect(unused).not.toHaveBeenCalled();
+  });
+
+  it("con reduced motion el logro es un rostro quieto que vuelve solo", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const ref = createRef<VitaPearlHandle>();
+    render(<VitaPearl ref={ref} variant="home" expression="rest" reducedMotion fallback={fallback} />);
+    const before = calls.draws;
+    act(() => ref.current!.celebrate());
+    expect(calls.draws).toBe(before + 1);
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(calls.draws).toBe(before + 2);
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("logro: salta con movimiento; con reduced motion sin salto ni aplastamiento", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const canvas = () => document.body.appendChild(document.createElement("canvas"));
+    const base = { layout: { radius: 0.3, centerY: 0.48 }, fps: 30, expression: "rest" as const, tone: "light" as const,
+      paused: false, readers: () => ({}), onFailure: vi.fn() };
+    const lively = createPearlEngine({ ...base, canvas: canvas(), reduced: false });
+    lively.celebrate();
+    expect(lively.model.state).toBe("delight");
+    flushFrames(12);
+    expect(lively.model.hop).toBeLessThan(0);
+    lively.destroy();
+    vi.mocked(requestAnimationFrame).mockClear();
+
+    const still = createPearlEngine({ ...base, canvas: canvas(), reduced: true });
+    still.celebrate();
+    expect(still.model.state).toBe("delight");
+    expect(still.model.cur.mouthSmile).toBeGreaterThan(0.5);
+    expect(still.model.hop).toBe(0);
+    expect(still.model.sy).toBe(1);
+    expect(still.model.motes).toHaveLength(0);
+    vi.advanceTimersByTime(3000);
+    expect(still.model.state).toBe("rest");
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    still.destroy();
+    vi.useRealTimers();
+  });
+
   it("duerme fuera de pantalla, en segundo plano y en pausa", () => {
     const { rerender } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false} fallback={fallback} />);
     flushFrames(2);

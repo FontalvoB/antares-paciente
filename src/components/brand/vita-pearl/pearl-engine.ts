@@ -1,4 +1,5 @@
 import {
+  celebrate as celebrateModel,
   createPearlModel,
   dropOneShot,
   expireOneShot,
@@ -44,6 +45,8 @@ export interface PearlEngineOptions extends PearlEngineState {
 export interface PearlEngine {
   update(next: Partial<PearlEngineState>): void;
   greet(): void;
+  /** Momento de logro breve. Solo para un logro real recién confirmado. */
+  celebrate(): void;
   press(): void;
   release(bounce: boolean): void;
   destroy(): void;
@@ -199,6 +202,28 @@ export function createPearlEngine(options: PearlEngineOptions): PearlEngine {
     if (!resizeObserver) globalThis.removeEventListener?.("resize", resize);
   }
 
+  /**
+   * Momento breve (saludo o logro). Sin movimiento: rostro quieto mientras dura
+   * y vuelta al estado real, sin saltos ni aplastamiento.
+   */
+  function playMoment(enterMoment: (target: PearlModel) => void) {
+    if (destroyed) return;
+    clearGreetTimer();
+    enterMoment(model);
+    if (!state.reduced) {
+      schedule();
+      return;
+    }
+    paintStill();
+    const duration = stateDef(model).oneShot ?? 0;
+    greetTimer = setTimeout(() => {
+      greetTimer = undefined;
+      model.stateT = duration;
+      expireOneShot(model);
+      paintStill();
+    }, duration * 1000);
+  }
+
   resize();
 
   return {
@@ -235,22 +260,10 @@ export function createPearlEngine(options: PearlEngineOptions): PearlEngine {
       }
     },
     greet() {
-      if (destroyed) return;
-      clearGreetTimer();
-      greetModel(model);
-      if (!state.reduced) {
-        schedule();
-        return;
-      }
-      // Sin movimiento: rostro quieto mientras dura el saludo y vuelta al estado real.
-      paintStill();
-      const duration = stateDef(model).oneShot ?? 0;
-      greetTimer = setTimeout(() => {
-        greetTimer = undefined;
-        model.stateT = duration;
-        expireOneShot(model);
-        paintStill();
-      }, duration * 1000);
+      playMoment(greetModel);
+    },
+    celebrate() {
+      playMoment(celebrateModel);
     },
     press() {
       if (destroyed || state.reduced) return;
