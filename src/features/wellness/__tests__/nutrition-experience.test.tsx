@@ -31,6 +31,14 @@ function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
   return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
 }
 
+// AWA-209: la ficha Suplemento depende del módulo de medicamentos (fuera de estas pruebas).
+vi.mock("../../../hooks/useMedicationCapabilities", () => ({
+  useMedicationCapabilities: () => ({ owner: null, enabled: false, canManage: false, canSnooze: false, isLoading: false }),
+}));
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => ({ invalidateQueries: () => Promise.resolve() }),
+}));
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({
     user: { nombre: "Ana" },

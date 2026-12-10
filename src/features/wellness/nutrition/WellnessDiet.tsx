@@ -76,6 +76,9 @@ import {
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
 import { VitaEntry, useVitaPanel } from "../vita";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
+import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
 import { HomeDock } from "../home/HomeDock";
 
 export function WellnessDiet() {
@@ -124,6 +127,10 @@ function WellnessDietDay({
 }) {
   const { user, showToast, openVoice } = useApp();
   const vita = useVitaPanel();
+  // AWA-209: registro rápido de suplemento desde Nutrición Hoy.
+  const medicationAccess = useMedicationCapabilities();
+  const queryClient = useQueryClient();
+  const [supplementOpen, setSupplementOpen] = useState(false);
   const askVita = () => {
     if (!vita.open()) openVoice();
   };
@@ -449,6 +456,7 @@ function WellnessDietDay({
                   }
                   onWater={() => addWater(250)}
                   onWaterMenu={() => setWaterMenu(true)}
+                  {...(medicationAccess.canManage ? { onSupplement: () => setSupplementOpen(true) } : {})}
                 />
                 {!nextPending && plan && (
                   <p className="wl-diet-meta" role="status">
@@ -646,6 +654,18 @@ function WellnessDietDay({
             recordMeal(capture.meal, activeDish.option, values)
           }
           onClose={closeCapture}
+        />
+      )}
+      {medicationAccess.owner && medicationAccess.canManage && (
+        <SupplementRegisterSheet
+          isOpen={supplementOpen}
+          owner={medicationAccess.owner}
+          onDismiss={() => setSupplementOpen(false)}
+          onSaved={() => {
+            setSupplementOpen(false);
+            showToast(t("Suplemento guardado"), "ok");
+            void queryClient.invalidateQueries({ queryKey: ["medications", "workspace", medicationAccess.owner] });
+          }}
         />
       )}
       <HomeDock current="wellness-diet" vitaExpanded={vita.expanded} onVita={askVita} />

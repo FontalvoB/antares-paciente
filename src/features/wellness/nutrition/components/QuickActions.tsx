@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { IonIcon } from "@ionic/react";
-import { cameraOutline, createOutline, waterOutline } from "ionicons/icons";
+import { cameraOutline, createOutline, flaskOutline, waterOutline } from "ionicons/icons";
 import { useI18n } from "../../../../i18n/I18nContext";
 import { hapticPress } from "../nutrition-feedback";
 
@@ -15,11 +15,13 @@ interface QuickActionsProps {
   onWater: () => void;
   /** Mantener pulsado +250 ml abre las cantidades (alternativa visible en la tarjeta de agua). */
   onWaterMenu: () => void;
+  /** Abre el sheet de suplemento (AWA-209); sin él, la ficha no aparece. */
+  onSupplement?: () => void;
 }
 
 /**
- * Acciones rápidas de Hoy: Foto, Manual y +250 ml. Suplemento (AWA-209) queda
- * fuera de alcance aunque aparezca en el mockup.
+ * Acciones rápidas de Hoy: Foto, Manual, +250 ml y, si la cuenta puede
+ * gestionar medicamentos, Suplemento (AWA-209).
  */
 export function QuickActions({
   online,
@@ -28,6 +30,7 @@ export function QuickActions({
   onManual,
   onWater,
   onWaterMenu,
+  onSupplement,
 }: QuickActionsProps) {
   const { t } = useI18n();
   const timer = useRef<number | null>(null);
@@ -103,6 +106,19 @@ export function QuickActions({
           <IonIcon icon={waterOutline} aria-hidden="true" />
           <span>{t("+250 ml")}</span>
         </button>
+        {onSupplement && (
+          <button
+            type="button"
+            className="wl-diet-quick-action wl-press"
+            onClick={() => {
+              hapticPress();
+              onSupplement();
+            }}
+          >
+            <IonIcon icon={flaskOutline} aria-hidden="true" />
+            <span>{t("Suplemento")}</span>
+          </button>
+        )}
       </div>
       {!online && (
         <p id="wl-diet-offline" className="wl-diet-offline" role="status">

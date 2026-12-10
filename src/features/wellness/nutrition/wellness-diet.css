@@ -1683,3 +1683,8 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
     transition: none;
   }
 }
+
+/* AWA-209: con Suplemento son cuatro fichas en una fila. */
+.wl-diet-quick-row:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wl-diet-quick-row:has(> :nth-child(4)) .wl-diet-quick-action { padding-inline: 2px; }
+.wl-diet-quick-row:has(> :nth-child(4)) .wl-diet-quick-action span { font-size: 12.5px; white-space: nowrap; letter-spacing: -0.01em; }
