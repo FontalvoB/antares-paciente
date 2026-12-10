@@ -74,11 +74,11 @@ describe("capacidades de Explora", () => {
     }
   });
 
-  it("Suplementos solo pasa a disponible con tratamientos reales y su conteo", () => {
+  it("Suplementos pasa a disponible con el módulo habilitado y abre su hoja", () => {
     const find = (items: Capability[]) => items.find((item) => item.id === "supplements")!;
     expect(find(withSupplements(CAPABILITIES, null)).status).toBe("upcoming");
     const two = find(withSupplements(CAPABILITIES, { dosesToday: 2 }));
-    expect(two).toMatchObject({ status: "available", target: { screen: "medications" }, detail: { text: "{count} tomas hoy", params: { count: "2" } } });
+    expect(two).toMatchObject({ status: "available", target: { flow: "supplements" }, detail: { text: "{count} tomas hoy", params: { count: "2" } } });
     expect(find(withSupplements(CAPABILITIES, { dosesToday: 1 })).detail?.text).toBe("1 toma hoy");
     expect(find(withSupplements(CAPABILITIES, { dosesToday: 0 })).detail?.text).toBe("Sin tomas hoy");
   });
@@ -98,9 +98,9 @@ describe("preferencias de Explora por cuenta", () => {
   });
 
   it("avisa una sola vez cuando un módulo marcado ya está disponible", () => {
-    setNotifyInterest("cuenta-a", "community", true);
+    setNotifyInterest("cuenta-a", "exercise", true);
     setNotifyInterest("cuenta-a", "podcast", true);
-    expect(takeReleasedInterests("cuenta-a")).toEqual(["community"]);
+    expect(takeReleasedInterests("cuenta-a")).toEqual(["exercise"]);
     expect(takeReleasedInterests("cuenta-a")).toEqual([]);
   });
 

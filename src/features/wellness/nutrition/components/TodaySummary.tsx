@@ -136,18 +136,24 @@ export function TodaySummary({
         ) : (
           <p role="status">{unavailable}</p>
         )}
-        {goal && (
-          <p className="wl-diet-meta">
-            {t("Meta diaria: {energy}", { energy: energy(goal.kcal) })}
-          </p>
-        )}
-        {menuKcal !== undefined && (
-          <p className="wl-diet-meta">
-            {t("Energía del menú")}: {energy(menuKcal)}
-          </p>
-        )}
-        {extra}
       </div>
+      {(goal || menuKcal !== undefined || extra) && (
+        // Pase 2: metas complementarias en una franja bajo anillo y barras.
+        <div className="wl-diet-summary-meta">
+          {goal && (
+            // El anillo ya muestra la meta ("de 2.060 kcal"): solo para lector.
+            <p className="wl-diet-meta wl-sr-only">
+              {t("Meta diaria: {energy}", { energy: energy(goal.kcal) })}
+            </p>
+          )}
+          {menuKcal !== undefined && (
+            <p className="wl-diet-meta">
+              {t("Energía del menú")}: {energy(menuKcal)}
+            </p>
+          )}
+          {extra}
+        </div>
+      )}
       {over && (
         <p className="wl-diet-over" role="status">
           <IonIcon icon={alertCircleOutline} aria-hidden="true" />{" "}

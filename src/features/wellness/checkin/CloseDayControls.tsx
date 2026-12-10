@@ -275,7 +275,7 @@ export function PainStepper({
         <output className="wc-step-value" aria-live="polite" aria-atomic="true">
           <span aria-hidden="true">
             {value ?? "–"}
-            <small> / {PAIN_RANGE.max}</small>
+            <small>/{PAIN_RANGE.max}</small>
           </span>
           <span className="wc-sr">
             {value === undefined

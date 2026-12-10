@@ -153,13 +153,12 @@
 }
 
 .wl-diet-scroll .wl-diet-notice {
-  /* AWA-199: aviso legal compacto bajo las pestañas; no ocupa el primer pliegue. */
-  margin: 0;
-  padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--aw-iris) 14%, transparent);
-  border-radius: var(--nd-radius-md);
-  background: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
-  color: var(--aw-iris-ink);
+  /* Pase 2: aviso legal como nota al pie del contenido, sin tarjeta. */
+  margin: 20px 4px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aw-muted);
   font-size: 0.875rem;
   line-height: 1.45;
 }
@@ -287,14 +286,19 @@
   display: grid;
   gap: 8px;
 }
-/* AWA-199: meta diaria, energía del menú y fibra forman un solo bloque de
-   datos dentro de la tarjeta, sin el margen de párrafo global entre líneas. */
-.wl-diet-summary .wl-diet-macros > .wl-diet-meta {
+/* Pase 2: meta diaria, energía del menú y fibra en una franja de ancho
+   completo bajo anillo y barras (el anillo ya no queda descolgado). */
+.wl-diet-summary-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--aw-line);
+}
+.wl-diet-summary-meta > .wl-diet-meta {
   margin: 0;
   line-height: 1.35;
-}
-.wl-diet-summary .wl-diet-macros > .wl-diet-meta + .wl-diet-meta {
-  margin-top: -4px;
 }
 .wl-diet-macro-row {
   display: flex;
@@ -1444,6 +1448,76 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   color: var(--wh);
 }
 
+/* ---------- Pase 2 · Plan (P2 · 02): selector de días arriba, comidas con foto ---------- */
+.wl-diet-body .premium-plan {
+  display: flex;
+  flex-direction: column;
+}
+.wl-diet-body .premium-plan > .nutrition-plan-refresh-error { order: 0; }
+.wl-diet-body .premium-plan > .nutrition-plan-menu { order: 1; margin-top: 0; }
+.wl-diet-body .premium-plan > .nutrition-plan-intro { order: 2; margin-top: 16px; }
+.wl-diet-body .premium-plan > .nutrition-plan-goals { order: 3; }
+.wl-diet-body .premium-plan > .nutrition-plan-guidance { order: 4; }
+/* El título "Tu menú de hoy" sigue para el lector de pantalla; el selector manda. */
+.wl-diet-body .nutrition-plan-menu-head {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Los accesos 2×2 repetían la lista de comidas: la lista es la navegación. */
+.wl-diet-body .nutrition-meal-navigation {
+  display: none;
+}
+.wl-diet-body .premium-days {
+  margin-bottom: 8px;
+  scroll-padding-inline: 16px;
+}
+.wl-diet-body .premium-days ion-button {
+  flex-basis: 48px;
+  height: 62px;
+  --border-radius: 24px;
+  border-radius: 24px;
+}
+.wl-diet-body .premium-days small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.wl-diet-body .premium-days ion-button.is-selected {
+  --background: var(--aw-iris);
+}
+.wl-diet-body .premium-plan .nutrition-plan-meals {
+  display: grid;
+  gap: 10px;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: url("../../../assets/home-v2/food.webp") center / 46px no-repeat,
+    linear-gradient(140deg, #fff3e2, #ffe6ec);
+  font-size: 0;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon ion-icon {
+  display: none;
+}
+.wl-diet-body .premium-plan .accordion-expanded .nutrition-plan-meal-icon {
+  background: url("../../../assets/home-v2/food.webp") center / 46px no-repeat,
+    linear-gradient(140deg, #ecebfb, #e4f1fb);
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-head p {
+  font-size: 0.8125rem;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-head p.premium-meal-preview {
+  overflow: hidden;
+  font-size: 0.875rem;
+  color: var(--aw-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ---------- Accesibilidad de preferencias del sistema ---------- */
 @media (prefers-reduced-motion: reduce) {
   /* Sin reset global: solo se retiran desplazamientos y bucles de este módulo. */
@@ -1493,3 +1567,124 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
     border: 1px solid var(--aw-line-strong);
   }
 }
+
+/* ---------- Pase 2 · comidas de hoy en filas compactas (P2 · 01) ---------- */
+.wl-diet-meal.is-compact {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: transparent;
+}
+.wl-diet-meal.is-compact.is-next,
+.wl-diet-meal.is-compact.is-open {
+  border-color: var(--nd-glass-edge);
+  background: var(--nd-glass);
+  box-shadow: var(--nd-shadow);
+}
+.wl-diet-meal-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.wl-diet-meal-art {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.wl-diet-meal-art.is-logged {
+  background: linear-gradient(140deg, #fff3e2, #ffe6ec);
+}
+.wl-diet-meal-art.is-logged img {
+  inline-size: 44px;
+  block-size: 44px;
+  object-fit: contain;
+}
+.wl-diet-meal-art.is-pending {
+  padding: 0;
+  border: 1.5px dashed color-mix(in srgb, var(--aw-iris) 45%, transparent);
+  background: color-mix(in srgb, var(--aw-iris-soft) 55%, transparent);
+  color: var(--aw-iris);
+  font-size: 1.25rem;
+  touch-action: manipulation;
+}
+.wl-diet-meal-art.is-pending:disabled {
+  opacity: 0.55;
+}
+.wl-diet-meal-toggle {
+  display: grid;
+  gap: 2px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.wl-diet-meal-toggle:focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.wl-diet-meal-title {
+  overflow: hidden;
+  color: var(--aw-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-diet-meal-sub {
+  overflow: hidden;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-diet-meal.is-compact .wl-diet-done {
+  display: grid;
+  place-items: center;
+  color: var(--nd-success);
+  font-size: 1.625rem;
+}
+.wl-diet-scroll.wl-pv ion-button.wl-diet-meal-cta {
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.wl-diet-meal-chevron {
+  color: var(--aw-muted);
+  font-size: 1.125rem;
+  transition: transform var(--nd-base, 240ms) var(--nd-ease);
+}
+.wl-diet-meal.is-open .wl-diet-meal-chevron {
+  transform: rotate(180deg);
+}
+.wl-diet-meal-details {
+  padding: 4px 4px 8px 60px;
+}
+.wl-diet-meal-details[hidden] {
+  display: none;
+}
+.wl-diet-meals .wl-diet-meal.is-compact + .wl-diet-meal.is-compact {
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-diet-meal-chevron {
+    transition: none;
+  }
+}
+
+/* AWA-209: con Suplemento son cuatro fichas en una fila. */
+.wl-diet-quick-row:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wl-diet-quick-row:has(> :nth-child(4)) .wl-diet-quick-action { padding-inline: 2px; }
+.wl-diet-quick-row:has(> :nth-child(4)) .wl-diet-quick-action span { font-size: 12.5px; white-space: nowrap; letter-spacing: -0.01em; }

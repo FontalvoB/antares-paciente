@@ -11,6 +11,7 @@ import { PatientFooter } from "../../../components/patient-footer";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
+import "./dock.css";
 
 const ITEMS: readonly { screen: Screen; label: string; icon: string }[] = [
   { screen: "home", label: "Inicio", icon: homeIcon },
@@ -20,23 +21,33 @@ const ITEMS: readonly { screen: Screen; label: string; icon: string }[] = [
 ];
 
 /**
- * Barra flotante de Inicio v2 (AWA-210): cuatro destinos reales y, al centro,
- * el orbe de Vita, que abre el mismo panel que la nube. Sustituye al
- * compositor del pie solo en Inicio; el resto de pantallas lo conservan.
+ * Barra flotante del Pase 2 (AWA-210, P2 · 01/06/15): cuatro destinos reales
+ * y, al centro, el orbe de Vita, que abre el mismo panel que la nube.
+ * Sustituye al compositor del pie en los destinos de la barra (Inicio,
+ * Nutrición y Ejercicio); el resto de pantallas conservan el compositor.
  */
-export function HomeDock({ vitaExpanded, onVita }: { vitaExpanded: boolean; onVita: () => void }) {
+export function HomeDock({
+  vitaExpanded,
+  onVita,
+  current = "home",
+}: {
+  vitaExpanded: boolean;
+  onVita: () => void;
+  /** Destino activo de la barra. */
+  current?: Screen;
+}) {
   const footer = useContext(PatientFooter);
   const { navigate } = useApp();
   const { t } = useI18n();
   const item = ({ screen, label, icon }: (typeof ITEMS)[number]) => {
-    const current = screen === "home";
+    const active = screen === current;
     return (
       <IonButton
         key={screen}
         fill="clear"
-        className={`hm2-dock-item${current ? " is-current" : ""}`}
-        aria-current={current ? "page" : undefined}
-        onClick={() => { if (!current) navigate(screen); }}
+        className={`hm2-dock-item${active ? " is-current" : ""}`}
+        aria-current={active ? "page" : undefined}
+        onClick={() => { if (!active) navigate(screen); }}
       >
         <span className="hm2-dock-item-inner">
           <img src={icon} alt="" width={24} height={24} aria-hidden="true" draggable={false} />

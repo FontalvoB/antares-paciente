@@ -463,3 +463,216 @@ ion-button.wx-back {
 .wx-scroll .wx-done h1 { color: var(--wm-ink); font-family: "Inter", sans-serif; }
 /* En la sesión guiada la técnica va fuera de tarjeta: mismo margen lateral. */
 .wx-scroll .wx-tech:not(.wx-card .wx-tech) { margin: 0 16px; padding-inline: 4px; }
+
+/* =====================================================================
+   Pase 2 · Ejercicio (Figma P2 · 06): hero oscuro con objeto 3D, CTA con
+   «Con Vita» y carrusel «Tu programa». Solo en la vista previa del día.
+   ===================================================================== */
+.wx-scroll.wx-scroll-p2 {
+  padding-bottom: calc(var(--hm2-dock-space, 96px) + 16px);
+}
+.app-shell .wx-scroll .wx-hero.wx-hero-p2,
+.wx-scroll .wx-hero.wx-hero-p2 {
+  margin: 4px 16px 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.wx-hero-kicker {
+  margin: 0 0 10px;
+  color: var(--wm-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.wx-hero-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 184px;
+  padding: 18px 16px 16px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #2b2a8c 0%, #3b3fb8 46%, #1c6f86 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  isolation: isolate;
+}
+.wx-hero-art {
+  position: absolute;
+  inset: 8px -18px auto auto;
+  width: 58%;
+  max-width: 220px;
+  height: auto;
+  z-index: -1;
+  filter: drop-shadow(0 12px 22px rgba(10, 10, 60, 0.35));
+}
+.wx-hero-card::after {
+  /* Velo inferior: asegura ≥ 4.5:1 del texto sobre el objeto 3D. */
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(30, 28, 110, 0) 0%, rgba(26, 24, 96, 0.78) 70%);
+}
+.wx-hero-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(10, 12, 50, 0.55);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wx-scroll .wx-hero-p2 .wx-eyebrow {
+  display: block;
+  margin: 0 0 2px;
+  padding: 0;
+  border: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wx-scroll .wx-hero-p2 h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(22px, 6vw, 26px);
+  line-height: 1.15;
+}
+.wx-scroll .wx-hero-p2 .wx-meta {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  font-weight: 500;
+}
+.wx-scroll .wx-hero-p2 .wx-deload {
+  align-self: flex-start;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* CTA principal + «Con Vita». */
+.wx-scroll-p2 .wx-start {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 4px 16px 18px;
+}
+.wx-scroll-p2 .wx-start ion-button {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.wx-with-vita {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px 0 8px;
+  border: 1px solid var(--wm-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--wm-violet, #4b3fc4);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--wm-shadow);
+}
+.wx-with-vita:focus-visible {
+  outline: 3px solid var(--wm-accent);
+  outline-offset: 2px;
+}
+.wx-with-vita-orb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: url("../../../assets/home-v2/pearl-home.webp") center / cover, radial-gradient(circle at 35% 30%, #fff, #c9c4f4 60%, #8f86e0);
+}
+
+/* Tu programa: carrusel con scroll-snap. */
+.wx-program-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px 10px;
+}
+.wx-program-head h2 {
+  margin: 0;
+  color: var(--wm-ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+.wx-program-head span {
+  color: var(--wm-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wx-scroll-p2 .wx-list.wx-program {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(72%, 240px);
+  align-items: start;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 2px 16px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wx-scroll-p2 .wx-list.wx-program::-webkit-scrollbar { display: none; }
+.wx-scroll-p2 .wx-program > li.wx-card {
+  scroll-snap-align: start;
+  margin: 0;
+  padding: 10px 10px 12px;
+  border-radius: 20px;
+  min-width: 0;
+}
+.wx-ex-art {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ece9fb 0%, #f6e8f3 100%);
+  overflow: hidden;
+}
+.wx-ex-art img {
+  width: auto;
+  height: 84px;
+  object-fit: contain;
+}
+.wx-scroll-p2 .wx-program .wx-ex-head h2 {
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.wx-scroll-p2 .wx-program .wx-body {
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wx-scroll-p2 .wx-guidance {
+  margin: 0 16px 8px;
+  color: var(--wm-muted);
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-scroll-p2 .wx-list.wx-program { scroll-behavior: auto; }
+}
+
+/* AWA-211: respaldo si el arte no carga. */
+.wx-hero-art.wx-art-fallback { width: 96px; height: 96px; inset: 16px 16px auto auto; color: rgba(255, 255, 255, 0.55); }
+.wx-ex-art .wx-art-fallback { width: 44px; height: 44px; color: var(--ion-color-primary, #4f46e5); opacity: 0.7; }

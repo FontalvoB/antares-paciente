@@ -4,6 +4,6 @@
  * mismo panel con `docked={false}` sin duplicar la entrada).
  */
 export { VitaEntry } from "./VitaEntry";
-export type { VitaEntryProps } from "./VitaEntry";
+export type { VitaEntryProps, VitaLive, VitaLiveAction } from "./VitaEntry";
 export { useVitaPanel } from "./panel-store";
 export type { VitaModuleId, VitaModuleSummary } from "./context";

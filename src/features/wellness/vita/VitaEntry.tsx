@@ -46,6 +46,9 @@ import {
   removeOutline,
   send as sendIcon,
   trashOutline,
+  appsOutline,
+  sparkles,
+  chevronDown,
 } from "ionicons/icons";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { ChatRichText } from "../../../components/ChatRichText";
@@ -61,6 +64,7 @@ import { captureChatImage, dataUrlToBlob } from "../../../services/media/camera-
 import { VITA_ATTACHMENT_LIMIT, VITA_FILE_ACCEPT } from "../../../services/chat/vita-attachments-service";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { chatTextForDisplay } from "../../../utils/chatNutritionVisibility";
+import { collapseVoiceTranscript } from "../../../utils/voiceTranscript";
 import { buildVitaModuleContext } from "./context";
 import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMinimized } from "./dock";
@@ -69,7 +73,28 @@ import { VitaNudge, VitaOrb } from "./VitaOrb";
 import { onVitaPanelRequest, setVitaPanelExpanded } from "./panel-store";
 import "./vita.css";
 
+/** Acción directa de Vita vivo: cierra el panel y la ejecuta. */
+export interface VitaLiveAction {
+  id: string;
+  label: string;
+  run: () => void;
+}
+
+/**
+ * Estado vacío proactivo (P2 · 07 · Vita vivo, AWA-201): saludo, una
+ * propuesta con acción y nubes «Para ahora». Todo sale de datos reales del
+ * día que calcula la pantalla de origen; sin datos, no se pinta.
+ */
+export interface VitaLive {
+  greeting: string;
+  progress?: string;
+  proposal?: { text: string; action?: VitaLiveAction };
+  chips: VitaLiveAction[];
+}
+
 export interface VitaEntryProps {
+  /** Estado vacío proactivo; hoy solo lo aporta Inicio. */
+  live?: VitaLive;
   explore?: {
     open: () => void;
     notices: { id: string; text: string; dismiss: () => void }[];
@@ -148,12 +173,14 @@ export function VitaEntry(props: VitaEntryProps) {
   return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false} footer />, footer);
 }
 
-function VitaPanel({ module, summary, explore, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
+function VitaPanel({ module, summary, explore, live, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
   const app = useApp();
   const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
-  const voiceMessages = (app.chat ?? []).filter(message => message.threadId === threadId && message.channel === "voice");
+  // AWA-202: la transcripción de voz se colapsa (parciales y «…» fuera) antes de pintarla.
+  const voiceMessages = collapseVoiceTranscript((app.chat ?? []).filter(message =>
+    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())));
   const appRef = useRef(app);
   appRef.current = app;
   const { t, lang } = useI18n();
@@ -162,6 +189,14 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
   const [open, setOpen] = useState(false);
+  // AWA-202: el aviso legal se muestra en una línea y se despliega a petición.
+  const [noteOpen, setNoteOpen] = useState(false);
+  // «Ahora no» oculta la propuesta mientras el panel siga abierto.
+  const [proposalHidden, setProposalHidden] = useState(false);
+  const runLive = (action: VitaLiveAction) => {
+    setOpen(false);
+    action.run();
+  };
   // Resalte de respuesta nueva: solo la que llega con éxito mientras el panel
   // está abierto. Ni el historial restaurado ni un remontaje lo reproducen, y
   // al cerrar se descarta para no repetirlo al reabrir.
@@ -217,7 +252,9 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
   // al mostrarse para no insistir aunque no se descarte.
   // En Inicio, Plan y pantallas de ajustes (Perfil, Privacidad, Notificaciones)
   // el globo sería ruido sobre listas interactivas: allí no se muestra.
-  const allowNudge = (docked || footer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
+  // Con la barra flotante (sin compositor) el orbe ya es la entrada: el aviso
+  // no se apila bajo la barra ni la empuja (Pase 2).
+  const allowNudge = (docked || footer && homeComposer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
   useEffect(() => {
     if (!allowNudge || !shouldShowVitaNudge(namespace)) return;
     const timer = window.setTimeout(() => {
@@ -504,6 +541,17 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
                   : t("Contexto: {modulo}", { modulo: moduleName })}
               </p>
             </div>
+            {explore && <IonButton
+              fill="clear"
+              className="vita-panel-icon"
+              aria-label={t("Explorar")}
+              onClick={() => {
+                openExploreAfterDismiss.current = true;
+                setOpen(false);
+              }}
+            >
+              <IonIcon slot="icon-only" icon={appsOutline} aria-hidden="true" />
+            </IonButton>}
             <IonButton
               fill="clear"
               className="vita-panel-icon"
@@ -529,34 +577,74 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
             </IonButton>
           </header>
 
-          <VitaWakeSetting />
+          <div className="vita-wake-row"><VitaWakeSetting /></div>
           <div ref={history} className="vita-panel-history">
-            {explore && (
-              <div className="vita-panel-explore">
-                <IonButton fill="outline" onClick={() => {
-                  openExploreAfterDismiss.current = true;
-                  setOpen(false);
-                }}>{t("Explorar")}</IonButton>
-                {explore.notices.length > 0 && (
-                  <div role="status">
-                    {explore.notices.map((notice) => (
-                      <div key={notice.id}>
-                        <p>{notice.text}</p>
-                        <IonButton fill="clear" onClick={notice.dismiss}>{t("Entendido")}</IonButton>
-                      </div>
-                    ))}
+            {explore && explore.notices.length > 0 && (
+              <div className="vita-panel-explore" role="status">
+                {explore.notices.map((notice) => (
+                  <div key={notice.id}>
+                    <p>{notice.text}</p>
+                    <IonButton fill="clear" onClick={notice.dismiss}>{t("Entendido")}</IonButton>
                   </div>
-                )}
+                ))}
               </div>
             )}
-            <p ref={note} className="vita-panel-note" role="note">
+            <p ref={note} className={`vita-panel-note${noteOpen ? " is-open" : ""}`} role="note">
               <IonIcon icon={informationCircle} aria-hidden="true" />
-              <span>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
+              <span id={`${titleId}-note`}>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
+              <button
+                type="button"
+                className="vita-panel-note-toggle"
+                aria-expanded={noteOpen}
+                aria-controls={`${titleId}-note`}
+                aria-label={noteOpen ? t("Ver menos") : t("Ver más")}
+                onClick={() => setNoteOpen((value) => !value)}
+              >
+                <IonIcon icon={chevronDown} aria-hidden="true" />
+              </button>
             </p>
 
             <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
               {!voiceMessages.length && !visibleMessages.length && (
-                <div className="vita-panel-empty">
+                <div className={`vita-panel-empty${live ? " is-live" : ""}`}>
+                  {live && (
+                    <div className="vita-live">
+                      <span className="vita-live-orb" aria-hidden="true">
+                        <PerlaOrb size="md" expressive state="idle" />
+                      </span>
+                      <h3 className="vita-live-hello">{live.greeting}</h3>
+                      {live.progress && <p className="vita-live-progress">{live.progress}</p>}
+                      {live.proposal && !proposalHidden && (
+                        <div className="vita-live-card">
+                          <IonIcon icon={sparkles} aria-hidden="true" />
+                          <p>{live.proposal.text}</p>
+                          {live.proposal.action && (
+                            <div className="vita-live-card-actions">
+                              <IonButton size="small" className="vita-live-primary" onClick={() => runLive(live.proposal!.action!)}>
+                                {live.proposal.action.label}
+                              </IonButton>
+                              <IonButton size="small" fill="clear" onClick={() => setProposalHidden(true)}>
+                                {t("Ahora no")}
+                              </IonButton>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {live.chips.length > 0 && (
+                        <>
+                          <p className="vita-live-label">{t("Para ahora")}</p>
+                          <div className="vita-live-chips">
+                            {live.chips.map((chip, index) => (
+                              <button key={chip.id} type="button" className="vita-live-chip"
+                                style={{ "--vita-i": index } as CSSProperties} onClick={() => runLive(chip)}>
+                                {chip.label}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
                   <p>{t("Pregúntame sobre lo que ves en esta pantalla.")}</p>
                   <div className="vita-panel-prompts">
                     {MODULE_PROMPTS[module].map((prompt, index) => (
@@ -590,7 +678,7 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
                   </div>
                 );
               })}
-              {conversation.pending && (
+              {conversation.thinking && (
                 <div className="vita-msg vita-msg-bot" aria-hidden="true">
                   <div className="vita-bubble vita-bubble-typing vita-bubble-thinking"><IonSpinner name="dots" /></div>
                 </div>

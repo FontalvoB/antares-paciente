@@ -339,14 +339,14 @@ ion-modal.vita-panel-modal {
   min-height: 44px;
 }
 
-.vita-panel-explore [role="status"] > div {
+.vita-panel-explore > div {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 12px;
 }
 
-.vita-panel-explore [role="status"] p {
+.vita-panel-explore p {
   margin: 0;
 }
 
@@ -755,3 +755,105 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aw-iris-glow) 45%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent); }
   100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--aw-iris-glow) 0%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent); }
 }
+
+/* AWA-202: cabecera del panel ordenada. «Hey Vita» en su propia fila con
+   padding de 16, aviso legal de una línea desplegable y Explorar como icono. */
+.vita-wake-row:empty { display: none; }
+.vita-wake-row {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--aw-line, rgba(60, 60, 110, 0.12));
+}
+.vita-wake-row ion-toggle {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+}
+.vita-panel-explore { margin: 12px 16px 0; }
+.vita-panel-note > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vita-panel-note.is-open > span { white-space: normal; }
+.vita-panel-note-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -4px -6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.vita-panel-note-toggle ion-icon { margin: 0; transition: transform 150ms ease; }
+.vita-panel-note.is-open .vita-panel-note-toggle ion-icon { transform: rotate(180deg); }
+.vita-panel-note-toggle:focus-visible { outline: 2px solid var(--aw-iris-ink); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .vita-panel-note-toggle ion-icon { transition: none; }
+}
+
+/* P2 · 07 · Vita vivo (AWA-201): estado vacío proactivo en Inicio. */
+.vita-panel-empty.is-live > p { margin-top: 18px; }
+.vita-live { display: grid; justify-items: center; text-align: center; gap: 6px; }
+.vita-live-orb { display: block; margin: 4px 0 6px; }
+.vita-live-hello {
+  margin: 0;
+  color: var(--aw-ink, #1b1d3a);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.vita-live-progress { margin: 0; color: var(--mu); font-size: 15px; }
+.vita-live-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris) 35%, transparent);
+  border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--aw-iris-soft) 92%, white), color-mix(in srgb, #d9f3f6 70%, white));
+  text-align: start;
+}
+.vita-live-card > ion-icon { color: var(--aw-iris); font-size: 20px; margin-top: 2px; }
+.vita-live-card > p { margin: 0; color: var(--aw-ink, #1b1d3a); font-size: 15px; line-height: 1.4; }
+.vita-live-card-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.vita-live-card-actions ion-button { margin: 0; min-height: 44px; }
+.vita-live-label {
+  justify-self: start;
+  margin: 14px 0 2px;
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 700;
+}
+.vita-live-chips { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.vita-live-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--aw-line, rgba(60, 60, 110, 0.14));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--aw-ink, #1b1d3a);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px -8px rgba(40, 40, 110, 0.35);
+}
+.vita-live-chip:focus-visible { outline: 3px solid var(--aw-iris-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-live-chip { animation: vita-live-in 240ms ease-out both; animation-delay: calc(var(--vita-i, 0) * 60ms); }
+}
+@keyframes vita-live-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.vita-live-card-actions ion-button.vita-live-primary {
+  --background: var(--aw-iris);
+  --background-activated: var(--aw-iris-ink);
+  --color: #fff;
+  --border-radius: 999px;
+}
+/* La etiqueta de «Hey Vita» pasa a dos líneas en lugar de cortarse. */
+.vita-wake-row ion-toggle::part(label) { white-space: normal; line-height: 1.3; }

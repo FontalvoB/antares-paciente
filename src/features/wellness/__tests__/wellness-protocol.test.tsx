@@ -134,7 +134,7 @@ describe("WellnessProtocol (KAN-143)", () => {
     expect(
       document.querySelector('[aria-current="step"] h2')?.textContent,
     ).toMatch(/Ejercicio/);
-    expect(screen.getByText("Siguiente")).toBeTruthy();
+    expect(screen.getByText("Siguiente paso")).toBeTruthy();
 
     fireEvent.click(solid()[0]);
     expect(solid()).toHaveLength(1);

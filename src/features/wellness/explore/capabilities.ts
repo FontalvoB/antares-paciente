@@ -50,7 +50,7 @@ export type CapabilityId =
   | "sos";
 
 /** Destino real: una pantalla, los cuestionarios o el SOS (flujos propios). */
-export type CapabilityTarget = { screen: Screen } | { flow: "tests" } | { flow: "panic" };
+export type CapabilityTarget = { screen: Screen } | { flow: "tests" } | { flow: "panic" } | { flow: "supplements" };
 
 /**
  * Arte de la tarjeta de Explorar: objeto 3D recortado (se pinta sobre su
@@ -140,11 +140,6 @@ export const CAPABILITIES: readonly Capability[] = [
     status: "available", target: { screen: "wellness-vitals" },
   },
   {
-    id: "community", title: "Comunidad", label: "Comunidad", description: "Publicaciones, amigos y apoyo.",
-    art: { src: communityArt, kind: "object", tint: tint.lilac },
-    status: "available", target: { screen: "com" }, photo: communityPhoto, rail: true, since: "2026-10-01",
-  },
-  {
     id: "assessments", title: "Cuestionarios", label: "Tests", description: "Personalizan mejor tu plan.",
     // Figma no tiene objeto para Cuestionarios: icono propio, no un asset del diseño.
     art: { kind: "icon", icon: clipboardOutline, tint: tint.iris },
@@ -176,6 +171,13 @@ export const CAPABILITIES: readonly Capability[] = [
     id: "academy", title: "Academia", label: "Academia", description: "Cursos cortos para tu plan de bienestar.",
     art: { src: academyArt, kind: "photo", tint: tint.cream },
     status: "upcoming", rail: true,
+  },
+  // Comunidad: Próximamente en Explorar e Inicio por decisión del owner (Pase 2,
+  // Figma P2 · 11/15); la pantalla `com` sigue existiendo para los accesos previos.
+  {
+    id: "community", title: "Comunidad", label: "Comunidad", description: "Clubs y retos con otros pacientes.",
+    art: { src: communityArt, kind: "object", tint: tint.lilac },
+    status: "upcoming", photo: communityPhoto, rail: true,
   },
   // "Dormir mejor" (Para hoy) aún no tiene módulo propio.
   {
@@ -259,7 +261,8 @@ export function withSupplements(items: readonly Capability[], supplements: { dos
   return items.map((item) => item.id !== "supplements" ? item : {
     ...item,
     status: "available",
-    target: { screen: "medications" },
+    // P2 · 13: hoja propia de Suplementos (sin ruta nueva), no Medicamentos.
+    target: { flow: "supplements" },
     detail: supplements.dosesToday === 1
       ? { text: "1 toma hoy" }
       : supplements.dosesToday > 1

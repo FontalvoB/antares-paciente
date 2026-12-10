@@ -16,7 +16,7 @@ const technique = { n: "QA", s: ["QA"], b: "QA", m: "QA", e: "QA", h: "QA" };
 const name = text("Marcha suave", "Gentle walk");
 const totals = { kcal: 400, protein: 20, carbs: 40, fat: 10 };
 
-export async function installFixture(context, baseURL, lang, { activation = false, timeZoneId } = {}) {
+export async function installFixture(context, baseURL, lang, { activation = false, timeZoneId, supplements = false } = {}) {
   let signedIn = !activation;
   let today = 1;
   let localDate = "2026-11-29";
@@ -149,12 +149,12 @@ export async function installFixture(context, baseURL, lang, { activation = fals
         } });
       }
       if (path === "/api/v1/me/capabilities") {
-        return reply({ modules: { medications: { enabled: true, canView: true } } });
+        return reply({ modules: { medications: { enabled: true, canView: true, canManage: supplements } } });
       }
       if (path === "/api/v1/me/medications") {
         return reply({
           patient: { id, name: "Ana QA", mrn: "QA" }, access: { enabled: true, revision: 1 },
-          treatments: [], doses: [], history: [],
+          ...(supplements ? supplementWorkspace() : { treatments: [], doses: [], history: [] }),
           summary: { activeTreatments: 0, scheduledDoses: 0, takenDoses: 0, pendingDoses: 0 },
         });
       }
@@ -189,5 +189,36 @@ export async function installFixture(context, baseURL, lang, { activation = fals
       steps = {};
       closed = false;
     },
+  };
+}
+
+/** Pase 2 · Suplementos (AWA-208): tres suplementos con tomas de hoy y registros de la semana. */
+function supplementWorkspace() {
+  const at = (daysAgo, hour) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hour, 0, 0, 0); return d.toISOString(); };
+  const treatment = (id, name, dosage, unit, time, instructions) => ({
+    id, medicationId: null, name, productType: "supplement", status: "active", origin: "patient_reported", revision: 1,
+    createdAt: at(10, 8), dosage, unit, route: "oral", instructions, times: [time], timeZone: "America/Bogota",
+    startDate: "2026-11-01", endDate: null,
+  });
+  const dose = (id, treatmentId, name, dosage, unit, hour, status) => ({
+    id, treatmentId, name, dosage, unit, scheduledAt: at(0, hour), timeZone: "America/Bogota", status,
+    occurredAt: status === "taken" ? at(0, hour) : null, revision: 1,
+  });
+  const event = (treatmentId, daysAgo, status) => ({
+    id: `${treatmentId}-${daysAgo}`, doseId: `h-${treatmentId}-${daysAgo}`, treatmentId, name: treatmentId, status,
+    occurredAt: at(daysAgo, 9), recordedAt: at(daysAgo, 9), reason: null, origin: "patient_reported",
+  });
+  return {
+    treatments: [
+      treatment("omega", "Omega 3", 1000, "mg", "08:00", "1 cápsula · desayuno"),
+      treatment("creatina", "Creatina", 5, "g", "06:00", "Con agua"),
+      treatment("colageno", "Colágeno hidrolizado", 10, "g", "23:00", "Péptidos"),
+    ],
+    doses: [
+      dose("d-omega", "omega", "Omega 3", 1000, "mg", 1, "taken"),
+      dose("d-creatina", "creatina", "Creatina", 5, "g", 2, "pending"),
+      dose("d-colageno", "colageno", "Colágeno hidrolizado", 10, "g", 23, "pending"),
+    ],
+    history: [1, 2, 3, 4, 5, 6].flatMap((daysAgo) => [event("omega", daysAgo, "taken"), event("creatina", daysAgo, daysAgo === 2 ? "omitted" : "taken")]),
   };
 }
