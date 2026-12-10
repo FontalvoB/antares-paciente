@@ -1,10 +1,13 @@
-/* Barra flotante del Pase 2: sustituye al compositor en Inicio y Nutrición. */
+/* Barra flotante del Pase 2: sustituye al compositor en Inicio, Nutrición y
+   Ejercicio (fuera de la sesión guiada, que conserva el compositor). */
 .patient-layout[data-patient-screen="home"],
-.patient-layout[data-patient-screen="wellness-diet"] {
+.patient-layout[data-patient-screen="wellness-diet"],
+.patient-layout[data-patient-screen="wellness-exercise"]:has(.hm2-dock) {
   --hm2-dock-space: 96px;
 }
 .patient-layout[data-patient-screen="home"] > .patient-footer,
-.patient-layout[data-patient-screen="wellness-diet"] > .patient-footer {
+.patient-layout[data-patient-screen="wellness-diet"] > .patient-footer,
+.patient-layout[data-patient-screen="wellness-exercise"] > .patient-footer:has(.hm2-dock) {
   position: absolute;
   inset: auto 0 0;
   z-index: 5;
@@ -13,7 +16,8 @@
   pointer-events: none;
 }
 .patient-layout[data-patient-screen="home"] > .patient-footer > *,
-.patient-layout[data-patient-screen="wellness-diet"] > .patient-footer > * { pointer-events: auto; }
+.patient-layout[data-patient-screen="wellness-diet"] > .patient-footer > *,
+.patient-layout[data-patient-screen="wellness-exercise"] > .patient-footer:has(.hm2-dock) > * { pointer-events: auto; }
 .hm2-dock {
   position: relative;
   display: grid;

@@ -5987,5 +5987,9 @@
   "No encontramos «{query}» en Explorar.": "No encontramos «{query}» en Explorar.",
   "Pregúntale a Vita": "Pregúntale a Vita",
   "Clubs y retos con otros pacientes.": "Clubs y retos con otros pacientes.",
-  "Tomar foto de {meal}": "Tomar foto de {meal}"
+  "Tomar foto de {meal}": "Tomar foto de {meal}",
+  "Sesión de hoy": "Sesión de hoy",
+  "Con Vita": "Con Vita",
+  "{count} ejercicios · {minutes} min": "{count} ejercicios · {minutes} min",
+  "1 ejercicio · {minutes} min": "1 ejercicio · {minutes} min"
 }
