@@ -50,7 +50,7 @@ export type CapabilityId =
   | "sos";
 
 /** Destino real: una pantalla, los cuestionarios o el SOS (flujos propios). */
-export type CapabilityTarget = { screen: Screen } | { flow: "tests" } | { flow: "panic" };
+export type CapabilityTarget = { screen: Screen } | { flow: "tests" } | { flow: "panic" } | { flow: "supplements" };
 
 /**
  * Arte de la tarjeta de Explorar: objeto 3D recortado (se pinta sobre su
@@ -261,7 +261,8 @@ export function withSupplements(items: readonly Capability[], supplements: { dos
   return items.map((item) => item.id !== "supplements" ? item : {
     ...item,
     status: "available",
-    target: { screen: "medications" },
+    // P2 · 13: hoja propia de Suplementos (sin ruta nueva), no Medicamentos.
+    target: { flow: "supplements" },
     detail: supplements.dosesToday === 1
       ? { text: "1 toma hoy" }
       : supplements.dosesToday > 1

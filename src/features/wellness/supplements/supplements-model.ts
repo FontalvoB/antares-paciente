@@ -1,0 +1,95 @@
+/**
+ * Suplementos (P2 · 13, AWA-208): reglas puras sobre los datos del módulo de
+ * medicamentos (`productType: "supplement"`). No inventa tomas: un día sin
+ * registros queda «sin dato», nunca como omitido.
+ */
+import type { MedicationDose, MedicationEvent, MedicationTreatment } from "../../../utils/medicationsApi";
+import { toLocalISODate } from "../../../utils/dates";
+
+export type WeekDayState = "taken" | "partial" | "missed" | "today" | "none" | "future";
+export type DoseState = "taken" | "due" | "upcoming" | "omitted";
+
+export interface WeekDay {
+  date: string;
+  state: WeekDayState;
+}
+
+export interface WeekAdherence {
+  days: WeekDay[];
+  /** Tomadas / (tomadas + omitidas) en la semana; `null` sin registros. */
+  percent: number | null;
+}
+
+export interface TodayDose {
+  dose: MedicationDose;
+  treatment: MedicationTreatment | undefined;
+  state: DoseState;
+}
+
+/** Suplementos activos del paciente. */
+export function activeSupplements(treatments: readonly MedicationTreatment[]): MedicationTreatment[] {
+  return treatments.filter((item) => item.productType === "supplement" && item.status === "active");
+}
+
+/** Lunes de la semana de `today` (semana de lunes a domingo, como el mockup). */
+function mondayOf(today: Date): Date {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return start;
+}
+
+/** Adherencia de la semana en curso a partir del historial de registros. */
+export function weekAdherence(
+  history: readonly MedicationEvent[],
+  supplementIds: ReadonlySet<string>,
+  today: Date,
+): WeekAdherence {
+  const todayKey = toLocalISODate(today);
+  const start = mondayOf(today);
+  let taken = 0;
+  let omitted = 0;
+  const days = Array.from({ length: 7 }, (_, index): WeekDay => {
+    const day = new Date(start);
+    day.setDate(start.getDate() + index);
+    const date = toLocalISODate(day);
+    if (date > todayKey) return { date, state: "future" };
+    const events = history.filter((event) =>
+      supplementIds.has(event.treatmentId) && toLocalISODate(new Date(event.occurredAt)) === date);
+    const dayTaken = events.filter((event) => event.status === "taken").length;
+    const dayOmitted = events.filter((event) => event.status === "omitted").length;
+    taken += dayTaken;
+    omitted += dayOmitted;
+    const state: WeekDayState = dayTaken && dayOmitted ? "partial"
+      : dayTaken ? "taken"
+      : dayOmitted ? "missed"
+      : date === todayKey ? "today"
+      : "none";
+    return { date, state };
+  });
+  return { days, percent: taken + omitted ? Math.round((taken / (taken + omitted)) * 100) : null };
+}
+
+/** Tomas de hoy de suplementos, por hora, con su estado accionable. */
+export function todayDoses(
+  doses: readonly MedicationDose[],
+  treatments: readonly MedicationTreatment[],
+  now: Date,
+): TodayDose[] {
+  const byId = new Map(activeSupplements(treatments).map((item) => [item.id, item]));
+  return doses
+    .filter((dose) => byId.has(dose.treatmentId) && dose.status !== "cancelled")
+    .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))
+    .map((dose) => ({
+      dose,
+      treatment: byId.get(dose.treatmentId),
+      state: dose.status === "taken" ? "taken"
+        : dose.status === "omitted" ? "omitted"
+        : Date.parse(dose.scheduledAt) <= now.getTime() ? "due"
+        : "upcoming",
+    }));
+}
+
+/** Tomas que faltan hoy (pendientes, vencidas o no). */
+export function pendingCount(items: readonly TodayDose[]): number {
+  return items.filter((item) => item.state === "due" || item.state === "upcoming").length;
+}

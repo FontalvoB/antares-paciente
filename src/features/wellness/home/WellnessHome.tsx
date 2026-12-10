@@ -37,6 +37,7 @@ import { wellnessPrivacyActor } from "../privacy/privacy-consent-store";
 import { VitaEntry, useVitaPanel } from "../vita";
 import { pickVitaSuggestion } from "../vita/vita-suggestions";
 import { buildVitaLive } from "../vita/vita-live";
+import { SupplementsSheet } from "../supplements/SupplementsSheet";
 import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
 import { useHomeEntrance } from "./home-motion";
@@ -116,6 +117,7 @@ export function WellnessHome({
   const entrance = useHomeEntrance();
   const [inboxOpen, setInboxOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [supplementsOpen, setSupplementsOpen] = useState(false);
   const openVitaAfterExplore = useRef(false);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -194,6 +196,7 @@ export function WellnessHome({
     setExploreOpen(false);
     if ("screen" in capability.target) navigate(capability.target.screen);
     else if (capability.target.flow === "panic") openPanic();
+    else if (capability.target.flow === "supplements") setSupplementsOpen(true);
     else openTests();
   };
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
@@ -445,6 +448,11 @@ export function WellnessHome({
         </div>
       </IonModal>
 
+      <SupplementsSheet
+        isOpen={supplementsOpen}
+        onDismiss={() => setSupplementsOpen(false)}
+        onPanic={() => { setSupplementsOpen(false); openPanic(); }}
+      />
       <ExploreSheet
         items={capabilities}
         usage={explore.usage}
