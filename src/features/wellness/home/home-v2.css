@@ -41,11 +41,13 @@
    Las fichas ocupan el espacio central sin reducir los controles táctiles. */
 .hm2-toolbar {
   --hm2-toolbar-gap: clamp(4px, 1.8cqw, 8px);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--hm2-toolbar-gap);
   min-width: 0;
 }
+.hm2-toolbar:has(> .aw-notification-bubble) { z-index: 3; }
 .hm2-screen ion-button.hm2-toolbar-button {
   flex: 0 0 44px;
   position: relative;

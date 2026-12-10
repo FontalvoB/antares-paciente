@@ -17,6 +17,13 @@ vi.mock("../../../components/Screen", () => ({
   Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+vi.mock("../../../components/notifications/NotificationsModal", () => ({
+  NotificationsModal: ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => isOpen && (
+    <div role="dialog" aria-label="Notificaciones">
+      <button onClick={onClose}>Cerrar bandeja</button>
+    </div>
+  ),
+}));
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   IonToggle: ({ checked, onIonChange, children }: {
@@ -36,6 +43,15 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("WellnessNotifications", () => {
+  it("opens the same notifications inbox from preferences", () => {
+    render(<WellnessNotifications />);
+    expect(screen.queryByRole("dialog", { name: "Notificaciones" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ver notificaciones" }));
+    expect(screen.getByRole("dialog", { name: "Notificaciones" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar bandeja" }));
+    expect(screen.queryByRole("dialog", { name: "Notificaciones" })).toBeNull();
+  });
+
   it("saves an individual toggle and restores it after reopening", () => {
     const name = "Recordatorio del protocolo";
     const view = render(<WellnessNotifications />);

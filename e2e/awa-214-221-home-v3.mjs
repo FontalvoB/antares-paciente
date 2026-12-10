@@ -5,7 +5,7 @@ import { mkdir, stat } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
-import { chromium, expect } from "playwright/test";
+import { chromium, expect, webkit } from "playwright/test";
 import { openVitaHome } from "./fixtures/vita-home.mjs";
 
 const staticBuild = process.env.COP_E2E_STATIC_BUILD ? resolve(process.env.COP_E2E_STATIC_BUILD) : null;
@@ -29,7 +29,9 @@ let browser;
 before(async () => {
   if (capture) await mkdir(capture, { recursive: true });
   const channel = process.env.COP_E2E_BROWSER_CHANNEL;
-  browser = await chromium.launch(channel ? { channel } : {});
+  browser = process.env.COP_E2E_BROWSER === "webkit"
+    ? await webkit.launch()
+    : await chromium.launch(channel ? { channel } : {});
 });
 after(async () => browser?.close());
 
@@ -60,6 +62,9 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     const date = now.slice(0, 10);
     const rewardDay = { localDate: date, steps: { exercise: 10 }, bonus: 0, closed: false };
     let reads = 0;
+    let bannerReads = 0;
+    let extraNotices = [];
+    const bannerId = "22222222-2222-4222-8222-222222222223";
     const openedPosts = [];
     const operations = [];
     let highlightReads = 0;
@@ -102,7 +107,8 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
           return reply({ today: rewardDay, balance: 125, legacyBalance: 0, level: 2, levelName: "QA",
             streak: 99, longestStreak: 99, history: [rewardDay] });
         case "/api/v1/program/notifications":
-          return reply({ total: 2, unreadCount: reads ? 1 : 2, items: [
+          return reply({ total: 2 + extraNotices.length, unreadCount: 2 - reads + extraNotices.length - bannerReads, items: [
+            ...extraNotices.map(item => item.id === bannerId && bannerReads ? { ...item, readAt: now } : item),
             { id: notice, type: "hydration_reminder", title: "Hydration fixture", message: "QA reminder",
               priority: "normal", channel: "inapp", sentAt: now, readAt: reads ? now : null },
             { id: user, type: "community_notice", title: "Community fixture", message: "QA information",
@@ -155,6 +161,10 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         case `/api/v1/program/notifications/${notice}/read`:
           assert.equal(request.method(), "POST");
           reads++;
+          return route.fulfill({ status: 204 });
+        case `/api/v1/program/notifications/${bannerId}/read`:
+          assert.equal(request.method(), "POST");
+          bannerReads++;
           return route.fulfill({ status: 204 });
       }
       return route.fulfill({ status: 404, json: {} });
@@ -221,6 +231,57 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect.poll(() => reads).toBe(1);
     await expect(page.getByRole("heading", { name: /^(Nutrición|Nutrition)$/ })).toBeVisible();
     await expect(page.getByRole("dialog", { name: es ? "Notificaciones" : "Notifications" })).toBeHidden();
+
+    if (width !== 390) {
+      const historyKey = "aw.notification-banners.v1." + user;
+      await expect.poll(() => page.evaluate(key => !!localStorage.getItem(key), historyKey)).toBe(true);
+      await page.getByRole("button", { name: es ? "Inicio" : "Home", exact: true }).click();
+      const popup = page.locator(".hm2-toolbar .aw-notification-bubble");
+      await expect(popup).toHaveCount(0);
+      const loadNotice = (id, title, offset, type = "hydration_reminder") => ({
+        id, type, title, message: "QA", priority: "normal", channel: "inapp",
+        sentAt: new Date(Date.parse(now) + offset).toISOString(), readAt: null,
+      });
+      const setTabHidden = (hidden) => page.evaluate((value) => {
+        Object.defineProperty(document, "hidden", { configurable: true, value });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, hidden);
+      if (!es) await setTabHidden(true);
+      extraNotices = [loadNotice(bannerId, "New hydration reminder", 1000)];
+      if (!es) extraNotices.push(loadNotice("extra-2", "Unread update", 2000, "info"));
+      if (!es) await setTabHidden(false);
+
+      await expect(popup.getByText(es ? "New hydration reminder" : "You have 2 new notifications.")).toBeVisible({
+        timeout: es ? 36_000 : 8_000,
+      });
+      const action = popup.getByRole("button", { name: es ? "Abrir nutrición" : "View notifications" });
+      await expect(action).toBeVisible();
+      assert.ok((await action.boundingBox()).height >= 44);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      const anchor = await page.locator(".hm2-toolbar .hm2-bell").boundingBox();
+      const bubble = await popup.boundingBox();
+      assert.ok(Math.abs((anchor.x + anchor.width) - (bubble.x + bubble.width)) <= 2);
+      assert.ok(bubble.y > anchor.y + anchor.height);
+      await expect(page.locator(".hm2-dock .aw-notification-bubble")).toHaveCount(0);
+      if (capture) await popup.screenshot({
+        path: join(capture, `aviso-${width}.png`), animations: "disabled",
+      });
+      await action.click();
+      await expect(popup).toHaveCount(0);
+      if (es) {
+        await expect.poll(() => bannerReads).toBe(1);
+        await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
+      } else {
+        const inbox = page.getByRole("dialog", { name: "Notifications" });
+        await expect(inbox).toBeVisible();
+        await expect(page.getByText("New hydration reminder")).toBeVisible();
+        assert.equal(bannerReads, 0);
+        await page.locator("ion-modal.notifications-modal ion-button.nt-close:visible").click({ timeout: 7000 });
+        await expect(inbox).toBeHidden();
+        await page.getByRole("button", { name: "Home", exact: true }).click();
+        await expect(page.getByText("Vita, your AI health agent", { exact: true })).toBeVisible();
+      }
+    }
 
     if (width === 390) {
       await page.getByRole("button", { name: "Inicio", exact: true }).click();

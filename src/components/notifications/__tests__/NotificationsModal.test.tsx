@@ -67,14 +67,8 @@ vi.mock("@ionic/react", () => ({
   IonSkeletonText: () => <span />,
 }));
 
-import {
-  NotificationsModal,
-  resolveNotificationTarget,
-  themeForNotification,
-  formatNotificationTime,
-  notificationActionLabel,
-  requiresAction,
-} from "../NotificationsModal";
+import { NotificationsModal, themeForNotification, formatNotificationTime } from "../NotificationsModal";
+import { resolveNotificationTarget, notificationActionLabel, requiresAction } from "../notification-presentation";
 
 function notif(
   overrides: Partial<InAppNotification> & { id: string },

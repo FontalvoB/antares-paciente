@@ -3,6 +3,7 @@ import { IonButton, IonDatetime, IonIcon, IonItem, IonList, IonPopover, IonToggl
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { calendarOutline, flameOutline, giftOutline, notificationsOutline, shieldCheckmarkOutline, sparklesOutline } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
+import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { checkinOwner } from "../checkin/checkin-store";
@@ -41,6 +42,7 @@ export function WellnessNotifications() {
   const [picker, setPicker] = useState<{ type: ReminderType; field: TimeField; event: Event }>();
   const [nativeGranted, setNativeGranted] = useState(false);
   const [requesting, setRequesting] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState<boolean | null>(null);
   const snoozeUntil = prefs.ai.snoozeUntil;
   const locale = lang === "es" ? "es-CO" : "en-US";
   const native = supportsNativeReminders();
@@ -98,6 +100,10 @@ export function WellnessNotifications() {
             <p><IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />{t("En la pantalla de bloqueo solo verás un aviso genérico.")}</p>
             <p>{t("Usamos la hora local del dispositivo. Si las horas de silencio coinciden, no hay silencio.")}</p>
           </header>
+          <IonButton expand="block" fill="outline" onClick={() => setInboxOpen(true)}>
+            <IonIcon slot="start" icon={notificationsOutline} aria-hidden="true" />
+            {t("Ver notificaciones")}
+          </IonButton>
 
           {REMINDER_TYPES.map((type) => {
             const [label, description, icon] = DETAILS[type];
@@ -195,6 +201,9 @@ export function WellnessNotifications() {
         </main>
       </Scroll>
       <VitaEntry module="notifications" />
+      {inboxOpen !== null && (
+        <NotificationsModal isOpen={inboxOpen} onClose={() => setInboxOpen(false)} onDismiss={() => setInboxOpen(null)} />
+      )}
     </Screen>
   );
 }

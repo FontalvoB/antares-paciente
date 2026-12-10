@@ -34,6 +34,7 @@ import type { PaginatedNotificationsResult } from "../services/notifications/typ
 const LIST_PAGE = 1;
 const LIST_PAGE_SIZE = 50;
 const STALE_MS = 60 * 1000;
+const FOREGROUND_REFRESH_MS = 30 * 1000;
 
 /** Fallo de transporte: la entrada se conserva en la cola offline (Fase 12). */
 function isTransportError(err: unknown): boolean {
@@ -53,6 +54,9 @@ export interface UseNotificationsResult {
   isError: boolean;
   /** Error subyacente, si lo hay. */
   error: ApiError | null;
+  /** Hubo una lectura exitosa desde que se montó este observador. */
+  hasFreshResult: boolean;
+  serverUpdatedAt: number;
   /** Marca un aviso como leído (red + actualización optimista de la cache). */
   markAsRead: (id: string) => Promise<void>;
   /** Marca todas las no leídas (best-effort por aviso, una sola actualización). */
@@ -61,7 +65,7 @@ export interface UseNotificationsResult {
   refresh: () => void;
 }
 
-export function useNotifications(): UseNotificationsResult {
+export function useNotifications(live = false): UseNotificationsResult {
   const queryClient = useQueryClient();
   const { owner, items: achievements } = useAchievements();
   const t = useT();
@@ -71,6 +75,8 @@ export function useNotifications(): UseNotificationsResult {
     queryKey: key,
     queryFn: () => fetchNotifications(LIST_PAGE, LIST_PAGE_SIZE),
     staleTime: STALE_MS,
+    refetchOnMount: live ? "always" : true,
+    refetchInterval: live ? FOREGROUND_REFRESH_MS : false,
     // R5.1: reintenta solo fallos de transporte/servidor, nunca negocio (4xx).
     retry: (failureCount, err) => {
       if (!(err instanceof ApiError)) return failureCount < 2;
@@ -202,6 +208,8 @@ export function useNotifications(): UseNotificationsResult {
     isLoading,
     isError,
     error: error ?? null,
+    hasFreshResult: query.isFetchedAfterMount && query.isSuccess && !query.isFetching,
+    serverUpdatedAt: query.dataUpdatedAt,
     markAsRead,
     markAllAsRead,
     refresh,
