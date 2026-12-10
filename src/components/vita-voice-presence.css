@@ -169,3 +169,13 @@
   .overlay-voice.vc-vita-scene { --vc-orb-size: min(44vw, 27dvh, 160px); }
   .vc-vita-scene .vc-center { gap: 10px; }
 }
+
+/* AWA-216: la voz del dispositivo (sin escena de Vita) también muestra la Perla
+   Viva. Su movimiento es propio: sin el pulso, el filtro ni el halo por fase del
+   orbe anterior. */
+.overlay-voice:not(.vc-vita-scene) .vc-orb:has(> .vita-pearl) {
+  animation: none;
+  box-shadow: none;
+  background: none;
+  filter: none;
+}

@@ -17,7 +17,7 @@ import { AvatarStage } from "../components/avatar/AvatarStage";
 import { WeightEvolutionSection } from "../components/avatar/WeightEvolutionSection";
 import type { AvatarState } from "../components/avatar/avatar-state";
 import { useAvatarConfiguration } from "../hooks/useAvatarConfiguration";
-import { getAccessToken, getMe } from "../utils/authApi";
+import { useCanRecordWeight } from "../hooks/useCanRecordWeight";
 
 export function AvatarPage({ onClose }: { onClose?: () => void } = {}) {
   const t = useT(),
@@ -27,20 +27,7 @@ export function AvatarPage({ onClose }: { onClose?: () => void } = {}) {
   const progress = useAvatarProgress(
     !authLoading && customization.status === "ready",
   );
-  const [canRecordWeight, setCanRecordWeight] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    const token = getAccessToken();
-    setCanRecordWeight(false);
-    if (!authLoading && token)
-      void getMe().then((me) => {
-        if (!cancelled && token === getAccessToken())
-          setCanRecordWeight(me?.roles.includes("Admin") === true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [authLoading, progress.owner]);
+  const canRecordWeight = useCanRecordWeight(!authLoading, progress.owner);
   const configuration = customization.value;
   const gender = configuration?.gender;
   const [selectedDate, setSelectedDate] = useState<string | null>(null);

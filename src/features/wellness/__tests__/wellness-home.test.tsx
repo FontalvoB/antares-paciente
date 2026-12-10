@@ -13,6 +13,7 @@ import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
 
 vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
+vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
 import {
   getGenerationState,
   requestGeneration,
@@ -482,18 +483,20 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.openTests).toHaveBeenCalledOnce();
   });
 
-  it("abre Nutrición y SOS desde Inicio; Comunidad es Próximamente en Explora", () => {
+  it("abre Nutrición desde Inicio y conserva SOS en Accesos; Comunidad es un módulo real en Explora (AWA-219)", () => {
     seedPlan(0);
     render(<WellnessHome />);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByText("Nutrición"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-diet");
-    fireEvent.click(screen.getByLabelText("Abrir SOS de emergencia"));
+    fireEvent.click(screen.getByLabelText("Abrir accesos"));
+    fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Abrir SOS de emergencia"));
     expect(state.openPanic).toHaveBeenCalledOnce();
-    // Pase 2: Comunidad queda Próximamente (Avisar), no navega.
+    // AWA-219: Comunidad ya no se anuncia como Próximamente en Inicio; abre la Comunidad real.
     const rail = within(screen.getByRole("list", { name: "Módulos para explorar" }));
     const community = rail.getByRole("heading", { name: "Comunidad" }).closest("article")!;
-    expect(within(community as HTMLElement).getByText("Próximamente")).toBeTruthy();
-    expect(state.navigate).not.toHaveBeenCalledWith("com");
+    expect(within(community as HTMLElement).queryByText("Próximamente")).toBeNull();
+    fireEvent.click(within(community as HTMLElement).getByLabelText("Comunidad. Clubs y retos con otros pacientes."));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
   });
 
   it("oculta solo el destacado si falla su imagen", () => {
@@ -507,12 +510,14 @@ describe("Módulos del nuevo Inicio", () => {
     expect(hub.getByText("Disponible")).toBeTruthy();
   });
 
-  it("Ver todo abre Medicamentos y Notificaciones, con Comunidad en Próximamente; la barra abre el perfil", () => {
+  it("Ver todo abre Medicamentos, Comunidad y Notificaciones; la barra abre el perfil", () => {
     seedPlan(0);
     render(<WellnessHome />);
     fireEvent.click(openExplore().getByText("Medicación"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
-    expect(openExplore().getByLabelText("Comunidad, Próximamente")).toBeTruthy();
+    expect(openExplore().queryByLabelText("Comunidad, Próximamente")).toBeNull();
+    fireEvent.click(openExplore().getByLabelText("Comunidad. Clubs y retos con otros pacientes."));
+    expect(state.navigate).toHaveBeenLastCalledWith("com");
     fireEvent.click(openExplore().getByText("Notificaciones"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-notifications");
     fireEvent.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByText("Perfil"));

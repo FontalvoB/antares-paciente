@@ -14,7 +14,7 @@ import {
   type RefresherEventDetail,
 } from "@ionic/react";
 import { motion } from "framer-motion";
-import { clipboardOutline, closeOutline, grid, mailOutline, medkit } from "ionicons/icons";
+import { clipboardOutline, closeOutline, grid, mailOutline } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "../../../components/Screen";
 import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
@@ -31,7 +31,7 @@ import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
 import { CONTENT_REVIEW_NOTICE, MOTOR_DAY_REFRESH, useMotorDay } from "../calendar/useMotorDay";
 import { MOTOR_PLAN_STATE, motorPlanUserId } from "../calendar/motor-plan-api";
 import { CompletionCheck } from "../components/CompletionCheck";
-import { CAPABILITIES, railCapabilities, withSupplements, type Capability } from "../explore/capabilities";
+import { CAPABILITIES, railCapabilities, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
 import { takeReleasedInterests, useExplorePrefs } from "../explore/explore-preferences";
 import {
   GENERATION_ARTIFACTS,
@@ -53,13 +53,14 @@ import { useHomeEntrance } from "./home-motion";
 import { HomeExploreRail } from "./HomeExplore";
 import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeDock } from "./HomeDock";
-import { HomeForToday } from "./HomeForToday";
+import { HomeForToday, HomeForTodayCompact, type ForTodayHandlers } from "./HomeForToday";
+import { usePinnedAbove } from "./usePinnedAbove";
 import { HomeTodayCard } from "./HomeTodayCard";
-import { HomeProtocolSteps } from "./HomeProtocolSteps";
 import { HomeToolbarStats, NotificationsBell } from "./HomeStatusStrip";
-import { HomeCommunityCard } from "./HomeCommunityCard";
+import { HomeCommunitySection } from "./HomeCommunitySection";
 import { useHomeCommunityHighlight } from "./useHomeCommunityHighlight";
-import { setCommunityPostHint } from "../../../utils/community-home-hint";
+import { useHomeCommunityEvents, type HomeCommunityEvent } from "./useHomeCommunityEvents";
+import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils/community-home-hint";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
 import { HomeRemaining } from "./HomeRemaining";
@@ -67,6 +68,7 @@ import { remainingHomeActions } from "./home-remaining-actions";
 import { useDismissedVitaSuggestions } from "./vita-cloud-store";
 import { useSupplementsToday } from "./useSupplementsToday";
 import { useWellnessOverview } from "./useWellnessOverview";
+import { verifiedPlanGoal } from "./home-plan-goal";
 import "./wellness-home.css";
 import "./home-v2.css";
 import "./home-vita-presence.css";
@@ -113,6 +115,8 @@ function planDate(iso: string): Date {
 
 /** Cuánto espera el refresco antes de soltar el indicador si nada responde. */
 const REFRESH_SETTLE_MS = 700;
+/** Alto de la tira compacta de "Para ahora" (ver `.hm2-for-today-compact`). */
+const FOR_TODAY_STRIP_HEIGHT = 72;
 
 /**
  * Inicio Perla Viva: saludo junto a Vita, compositor en el contenido,
@@ -145,6 +149,11 @@ export function WellnessHome({
   const [now, setNow] = useState(() => new Date());
   const [highlightRefresh, setHighlightRefresh] = useState(0);
   const communityPost = useHomeCommunityHighlight(planOwner, highlightRefresh);
+  const communityEvents = useHomeCommunityEvents(planOwner, highlightRefresh);
+  // Para ahora (AWA-215): al salir las tarjetas por arriba, la misma fila se fija encogida.
+  const contentRef = useRef<HTMLIonContentElement>(null);
+  const forTodayRef = useRef<HTMLUListElement>(null);
+  const forTodayPinned = usePinnedAbove(contentRef, forTodayRef, FOR_TODAY_STRIP_HEIGHT);
   useEffect(() => {
     const tick = () => setNow(new Date());
     const timer = window.setInterval(tick, 60_000);
@@ -177,6 +186,7 @@ export function WellnessHome({
   const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
     ? motor.day.exercise.minutes : null;
   const pendingCount = remainingHomeActions(today)?.pending.length ?? 0;
+  const verifiedGoal = verifiedPlanGoal(data, motor, planOwner);
   const motorStatus =
     motor.kind === "locked"
       ? motor.contentReview ? CONTENT_REVIEW_NOTICE : MOTOR_PLAN_STATE.locked
@@ -262,6 +272,11 @@ export function WellnessHome({
     setCommunityPostHint(planOwner, postId);
     navigate("com");
   };
+  // Igual que la publicación: solo viaja el id del club; Comunidad revalida el acceso.
+  const openCommunityEvent = (event: HomeCommunityEvent) => {
+    setCommunityClubEventsHint(planOwner, event.clubId);
+    navigate("com");
+  };
   const afterClosingShortcuts = (action: () => void) => {
     afterShortcuts.current = action;
     setShortcutsOpen(false);
@@ -278,7 +293,7 @@ export function WellnessHome({
   const supplements = useSupplementsToday();
   const supplementDoses = supplements?.dosesToday ?? null;
   const capabilities = useMemo(
-    () => withSupplements(CAPABILITIES, supplementDoses === null ? null : { dosesToday: supplementDoses }),
+    () => withCommunity(withSupplements(CAPABILITIES, supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
   );
   const rail = useMemo(() => railCapabilities(explore.usage, capabilities), [explore.usage, capabilities]);
@@ -290,6 +305,11 @@ export function WellnessHome({
     else if (capability.target.flow === "panic") openPanic();
     else if (capability.target.flow === "supplements") setSupplementsOpen(true);
     else openTests();
+  };
+  // Mismos destinos para las tarjetas y para su tira compacta.
+  const forTodayHandlers: ForTodayHandlers = {
+    onOpen: (capability) => capability.id === "nutrition" ? openNutritionToday() : openCapability(capability),
+    onHydration: openNutritionToday,
   };
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
   useEffect(() => {
@@ -409,7 +429,9 @@ export function WellnessHome({
 
   return (
     <Screen hideNav className="wh-screen hm2-screen">
-      <IonContent className="hm2-content" scrollY>
+      {/* "before": la tira fija va primero en el orden de foco, como se ve arriba. */}
+      <IonContent ref={contentRef} className="hm2-content" scrollY fixedSlotPlacement="before">
+        <HomeForTodayCompact slot="fixed" pinned={forTodayPinned} {...forTodayHandlers} />
         <IonRefresher slot="fixed" onIonRefresh={refresh} disabled={showOnboarding}>
           <IonRefresherContent />
         </IonRefresher>
@@ -422,10 +444,6 @@ export function WellnessHome({
               <HomeToolbarStats streak={streak} points={points} />
               <IonButton className="hm2-toolbar-button" aria-label={t("Abrir bandeja")} aria-haspopup="dialog" onClick={() => setInboxOpen(true)}>
                 <IonIcon slot="icon-only" icon={mailOutline} aria-hidden="true" />
-              </IonButton>
-              <IonButton className="hm2-sos" data-sos-access onClick={openPanic} aria-label={t("Abrir SOS de emergencia")}>
-                <IonIcon slot="start" icon={medkit} aria-hidden="true" />
-                SOS
               </IonButton>
               {planOwner && <NotificationsBell open={notificationsOpen} onOpen={() => setNotificationsOpen(true)} />}
             </div>
@@ -464,10 +482,10 @@ export function WellnessHome({
           />
 
           <HomeForToday
+            ref={forTodayRef}
             notify={explore.notify}
             exerciseMinutes={exerciseMinutes}
-            onOpen={(capability) => capability.id === "nutrition" ? openNutritionToday() : openCapability(capability)}
-            onHydration={openNutritionToday}
+            {...forTodayHandlers}
             onToggleNotify={explore.toggleNotify}
             onSeeAll={() => setExploreOpen(true)}
             cardMotion={card}
@@ -506,12 +524,15 @@ export function WellnessHome({
               <motion.div className="hm2-plan-summary" {...card(2)}>
                 <HomeTodayCard
                   today={today}
+                  totalDays={data.totalDays}
+                  goal={verifiedGoal}
+                  motorPlan={motor.kind === "ready"}
                   stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
                   statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
                   onOpen={() => navigate("protocol")}
+                  onOpenStep={openProtocolStep}
                   onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
                 />
-                <HomeProtocolSteps today={today} onOpenStep={openProtocolStep} />
                 <p className="hm2-plan-date">
                   {today.day !== null
                     ? t("{date} · Día {day}", { date: dateText, day: number.format(today.day) })
@@ -523,12 +544,19 @@ export function WellnessHome({
 
           {generationCard}
 
-          {communityPost && (
-            <HomeCommunityCard post={communityPost} onOpen={openCommunityPost} motionProps={card(4)} />
+          {planOwner && (
+            <HomeCommunitySection
+              post={communityPost}
+              events={communityEvents}
+              onOpenPost={openCommunityPost}
+              onOpenEvent={openCommunityEvent}
+              onOpenCommunity={() => navigate("com")}
+              motionProps={card(4)}
+            />
           )}
 
           <HomeExploreRail
-            items={communityPost ? rail.filter((item) => item.id !== "community") : rail}
+            items={planOwner ? rail.filter((item) => item.id !== "community") : rail}
             notify={explore.notify}
             onOpen={openCapability}
             onToggleNotify={explore.toggleNotify}

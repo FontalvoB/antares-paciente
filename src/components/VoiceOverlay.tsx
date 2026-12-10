@@ -25,9 +25,10 @@ import { call, chevronBack, mic, micOff } from "ionicons/icons";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { createVoiceMicLevel } from "../utils/voiceMicLevel";
 import { boostLevel, readAgentOutputLevel } from "../utils/agentLevel";
-import { VoiceOrb } from "./VoiceOrb";
 import { PerlaOrb } from "./brand/PerlaOrb";
 import { VitaVoiceAtmosphere, VitaVoiceBubble, VitaVoiceCadence } from "./brand/VitaVoicePresence";
+import { VitaPearl } from "./brand/vita-pearl/VitaPearl";
+import { voicePhaseExpression } from "./brand/vita-pearl/voice-expression";
 import type { VoicePhase } from "./VoiceOrb";
 import { useMotionPrefs } from "../hooks/useMotionPrefs";
 import { useVitaVoiceEnergy } from "../hooks/useVitaVoiceEnergy";
@@ -269,11 +270,17 @@ function VoiceShell({
                   readInputLevel={readPearlInput}
                   readOutputLevel={getOutputVolume}
                   claimGreeting={claimGreeting}
-                /> : <VoiceOrb
-                  phase={phase}
-                  active={active}
-                  getInputVolume={getInputVolume ?? micLevel.getVolume}
-                  getOutputVolume={getOutputVolume}
+                /> : active && <VitaPearl
+                  // AWA-216: la voz del dispositivo también muestra la Perla
+                  // Viva; sin escena nocturna, siempre en tono claro.
+                  variant="voice"
+                  expression={voicePhaseExpression(phase, muted)}
+                  tone="light"
+                  reducedMotion={reducedMotion}
+                  readInputLevel={muted ? undefined : readPearlInput}
+                  readOutputLevel={getOutputVolume}
+                  claimGreeting={claimGreeting}
+                  fallback={<VitaVoiceBubble compact />}
                 />}
               </div>
               <div className={`vc-status is-${phase}`} aria-live="polite">

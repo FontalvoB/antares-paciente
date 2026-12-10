@@ -443,6 +443,7 @@ export interface HomeCommunityHighlight {
   authorName: string
   publishedAt: string
   pinned: boolean
+  imageUrl: string
 }
 
 export interface HomeCommunityHighlightResult {
@@ -457,6 +458,7 @@ export const HOME_COMMUNITY_HIGHLIGHT_QUERY = /* GraphQL */ `
       authorName
       publishedAt
       pinned
+      imageUrl
     }
   }
 `

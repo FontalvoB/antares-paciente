@@ -9,6 +9,7 @@ import { VitaEntry } from "../vita";
 import { WellnessHome } from "../home/WellnessHome";
 
 vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
+vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
 import { WellnessProtocol } from "../protocol/WellnessProtocol";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";

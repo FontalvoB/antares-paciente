@@ -65,8 +65,8 @@ export function NotificationsBell({ open, onOpen }: { open: boolean; onOpen: () 
  *
  * Cada dato aparece solo si se conoce: `streak` es la racha del plan
  * (`plan.streak`) y `points` el saldo confirmado por el servidor. Un `null`
- * oculta la ficha en lugar de pintar un 0 inventado. Visualmente es icono y
- * número; el nombre accesible conserva la etiqueta completa y el valor exacto.
+ * oculta la ficha en lugar de pintar un 0 inventado. La etiqueta se ve junto
+ * al icono, y el nombre accesible conserva el valor exacto.
  * Este bloque es el único que cede ancho: los botones conservan su tamaño.
  */
 export function HomeToolbarStats({ streak, points }: { streak: number | null; points: number | null }) {
@@ -77,14 +77,20 @@ export function HomeToolbarStats({ streak, points }: { streak: number | null; po
     <div className="hm2-toolbar-stats" role={hasStats ? "group" : undefined} aria-label={hasStats ? t("Tu progreso") : undefined}>
       {streak !== null && (
         <IonChip className="hm2-stat hm2-stat-streak" role="img" aria-label={t("Racha {count}", { count: whole.format(streak) })}>
-          <IonIcon icon={flame} aria-hidden="true" />
-          <IonLabel aria-hidden="true">{compactCount(streak, lang)}</IonLabel>
+          <span className="hm2-stat-caption" aria-hidden="true">
+            <IonIcon icon={flame} />
+            {t("Racha")}
+          </span>
+          <IonLabel className="hm2-stat-value" aria-hidden="true">{compactCount(streak, lang)}</IonLabel>
         </IonChip>
       )}
       {points !== null && (
         <IonChip className="hm2-stat hm2-stat-points" role="img" aria-label={t("Puntos {count}", { count: whole.format(points) })}>
-          <IonIcon icon={star} aria-hidden="true" />
-          <IonLabel aria-hidden="true">{compactCount(points, lang)}</IonLabel>
+          <span className="hm2-stat-caption" aria-hidden="true">
+            <IonIcon icon={star} />
+            {t("Puntos")}
+          </span>
+          <IonLabel className="hm2-stat-value" aria-hidden="true">{compactCount(points, lang)}</IonLabel>
         </IonChip>
       )}
     </div>

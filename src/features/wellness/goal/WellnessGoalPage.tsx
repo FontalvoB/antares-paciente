@@ -11,6 +11,7 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { Screen } from "../../../components/Screen";
 import { ObjectiveWizard } from "../components/objective";
 import { checkinOwner } from "../checkin/checkin-store";
+import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { buildPlanPreview, evaluateGate } from "../domain";
 import type { GateResult, ObjectiveDraft, WellnessGoal } from "../domain";
 import {
@@ -107,7 +108,7 @@ export function WellnessGoalPage() {
         return;
       }
       setGate(localGate);
-      setResult(changePlanObjective(draft, preview));
+      setResult(changePlanObjective(draft, preview, new Date(), motorPlanUserId()));
       setStage("done");
     } catch {
       setGenerateError(true);

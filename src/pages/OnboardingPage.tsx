@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IonIcon } from "@ionic/react";
 import { shieldCheckmarkOutline } from "ionicons/icons";
 import { useApp } from "../context/AppContext";
+import { motorPlanUserId } from "../features/wellness/calendar/motor-plan-api";
 import { useI18n } from "../i18n/I18nContext";
 import type { UserProfile } from "../types";
 import type {
@@ -232,6 +233,7 @@ export function OnboardingPage() {
 
   const generatePlan = async () => {
     if (generationSubmitted.current) return;
+    const goalOwner = motorPlanUserId();
     generationSubmitted.current = true;
     let completed = false;
     setGenerating(true);
@@ -266,6 +268,7 @@ export function OnboardingPage() {
         const snapshot = savePlanSnapshot({
           name: withTerms.name.trim(),
           goal: result.plan.goal,
+          goalOwner: goalOwner === motorPlanUserId() ? goalOwner : undefined,
           startDate: localISODate(now),
           kcal: result.plan.kcal,
           proteinG: result.plan.proteinG,

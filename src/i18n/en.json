@@ -6073,8 +6073,13 @@
   "Abrir nutrición": "Open nutrition",
   "Abrir protocolo": "Open protocol",
   "Abrir medicamentos": "Open medications",
-  "Ver conversación": "View conversation",
-  "Ver conversación de {name} en Comunidad": "View {name}'s conversation in Community",
+  "Ver publicación de {name} en Comunidad": "View {name}'s post in Community",
   "Esa publicación ya no está disponible.": "That post is no longer available.",
-  "No pudimos abrir esa publicación. Intenta de nuevo.": "We couldn't open that post. Please try again."
+  "No pudimos abrir esa publicación. Intenta de nuevo.": "We couldn't open that post. Please try again.",
+  "Atajos directos": "Direct shortcuts",
+  "Próximos eventos de clubes": "Upcoming club events",
+  "{title}, {club}, {date} a las {time}. Ver eventos del club": "{title}, {club}, {date} at {time}. View club events",
+  "{date} · {time}": "{date} · {time}",
+  "Ir a Comunidad": "Go to Community",
+  "No pudimos abrir los eventos de ese club.": "We couldn't open that club's events."
 }

@@ -74,6 +74,8 @@ import { coverGradient } from "../utils/clubs-helpers";
 import { initials } from "../utils/clubs-helpers";
 import { PostDetailModal } from "../components/community/PostDetailModal";
 import { useCommunityHomePost } from "../hooks/useCommunityHomePost";
+import { takeCommunityClubEventsHint } from "../utils/community-home-hint";
+import { motorPlanUserId } from "../features/wellness/calendar/motor-plan-api";
 import { ComposePostModal } from "../components/community/ComposePostModal";
 import { MemberProfile } from "../components/community/MemberProfile";
 import { BlockedUsersPanel } from "../components/community/BlockedUsersPanel";
@@ -624,6 +626,18 @@ export function CommunityPage() {
       );
     },
   });
+  // Inicio (AWA-219): abre los Eventos del club de una actividad próxima, una sola vez
+  // y solo para la cuenta que la vio. El club se pide con el cliente de Comunidad.
+  const [clubEventsId, setClubEventsId] = useState<string | null>(null);
+  const clubHintConsumed = useRef(false);
+  useEffect(() => {
+    if (clubHintConsumed.current) return;
+    clubHintConsumed.current = true;
+    const clubId = takeCommunityClubEventsHint(motorPlanUserId());
+    if (!clubId) return;
+    setTab("clubes");
+    setClubEventsId(clubId);
+  }, []);
   const [lightbox, setLightbox] = useState<{
     url: string;
     mediaType: "IMAGE" | "VIDEO" | null;
@@ -1825,7 +1839,8 @@ export function CommunityPage() {
               </>
             )}
 
-            {tab === "clubes" && !blockedUsersOpen && <ClubsSection key={communityRevision} me={me} onToast={showToast} />}
+            {tab === "clubes" && !blockedUsersOpen && <ClubsSection key={communityRevision} me={me} onToast={showToast}
+              openEventsFor={clubEventsId} onOpenEventsDone={() => setClubEventsId(null)} />}
 
             {/* Espacio transparente al final del feed para el FAB */}
             <div style={{ height: 88 }} aria-hidden />
