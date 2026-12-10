@@ -43,6 +43,8 @@ export interface WellnessPlanObjective {
 export interface WellnessPlanSnapshot extends WellnessPlanObjective {
   name: string;
   goal: WellnessGoal;
+  /** Dueño del objetivo elegido; null indica un plan local sin cuenta. */
+  goalOwner?: string | null;
   /** Fecha local ISO (yyyy-mm-dd) del día 1. No cambia al cambiar objetivo. */
   startDate: string;
   kcal: number;
@@ -174,9 +176,13 @@ export function normalizePlanSnapshot(
   if (!stored || typeof stored.startDate !== "string") return null;
   const activity = finiteOrNull(stored.activity);
   const version = finiteOrNull(stored.version);
+  const goalKnown = stored.goal === "bajar" || stored.goal === "masa" || stored.goal === "def";
   return {
     name: stored.name ?? "",
     goal: stored.goal ?? "bajar",
+    ...(goalKnown && (stored.goalOwner === null || (typeof stored.goalOwner === "string" && stored.goalOwner))
+      ? { goalOwner: stored.goalOwner }
+      : {}),
     startDate: stored.startDate,
     kcal: finiteOrNull(stored.kcal) ?? 0,
     proteinG: finiteOrNull(stored.proteinG) ?? 0,

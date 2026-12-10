@@ -64,6 +64,8 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     mocks.eleven.status = "connected";
     mocks.eleven.endSession.mockImplementation(() => { mocks.sdkCallbacks.onDisconnect?.(); });
     mocks.speech.supported = true;
+    mocks.speech.muted = false;
+    mocks.speech.state = "listening";
     mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid" });
     mocks.revoke.mockReset().mockResolvedValue(true);
     vi.mocked(requireLegalConsent).mockResolvedValue(undefined);
@@ -230,6 +232,43 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(mocks.speech.toggleMute).toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText("Colgar"));
     expect(mocks.speech.cancelSpeech).toHaveBeenCalled();
+    expect(mocks.speech.teardown).toHaveBeenCalled();
+  });
+
+  it("AWA-216: la voz del dispositivo muestra la Perla Viva con la fase y el micrófono reales", async () => {
+    mocks.session.mockResolvedValue(null);
+    const { container, rerender } = render(<VoiceOverlay />);
+    fireEvent.click(await screen.findByText("Revisar y usar voz del dispositivo"));
+    await waitFor(() => expect(mocks.speech.startListening).toHaveBeenCalled());
+    expect(container.querySelector(".vc-vita-scene")).toBeNull();
+    expect(screen.getByText("Agentic Wellness IA")).toBeTruthy();
+    expect(screen.getByText("Escuchando…")).toBeTruthy();
+    const pearl = () => container.querySelector<HTMLElement>(".vc-orb .vita-pearl-voice");
+    expect(pearl()?.dataset.expression).toBe("listening");
+    // Sin Canvas 2D queda el respaldo estático, sin lienzo.
+    expect(pearl()?.dataset.pearl).toBe("fallback");
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(pearl()?.querySelector(".vc-burbuja-compact img")).not.toBeNull();
+    expect(container.querySelector(".vc-orb.is-listening")).not.toBeNull();
+
+    mocks.speech.muted = true;
+    rerender(<VoiceOverlay />);
+    expect(pearl()?.dataset.expression).toBe("muted");
+    expect(screen.getByText("Micrófono silenciado")).toBeTruthy();
+    expect(screen.getByLabelText("Activar micrófono")).toBeTruthy();
+
+    mocks.speech.muted = false;
+    mocks.speech.state = "processing";
+    rerender(<VoiceOverlay />);
+    expect(pearl()?.dataset.expression).toBe("thinking");
+    mocks.speech.state = "speaking";
+    rerender(<VoiceOverlay />);
+    expect(pearl()?.dataset.expression).toBe("speaking");
+    expect(screen.getByText("Respondiendo…")).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("Silenciar micrófono"));
+    expect(mocks.speech.toggleMute).toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText("Colgar"));
     expect(mocks.speech.teardown).toHaveBeenCalled();
   });
 

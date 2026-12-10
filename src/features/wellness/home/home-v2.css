@@ -8,7 +8,6 @@
   --hm2-water: #22b8cf;
   --hm2-streak-fill: #fdeede;
   --hm2-streak-ink: #b4530f;
-  --hm2-sos: #c81e3a;
   background: transparent;
   color: var(--aw-ink);
 }
@@ -38,18 +37,15 @@
 }
 
 /* ---- Cabecera y hero ---- */
-/* Una sola fila (AWA-214/221): accesos · racha · puntos · bandeja · SOS · campana.
-   Solo el bloque de estadísticas cede ancho; los botones y el SOS no se encogen. */
+/* Una sola fila: accesos · progreso · bandeja · campana.
+   Las fichas ocupan el espacio central sin reducir los controles táctiles. */
 .hm2-toolbar {
+  --hm2-toolbar-gap: clamp(4px, 1.8cqw, 8px);
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  gap: clamp(3px, 1.4vw, 8px);
+  gap: var(--hm2-toolbar-gap);
   min-width: 0;
-  container-type: inline-size;
 }
-.hm2-toolbar > * { flex-shrink: 0; }
-.hm2-toolbar > .hm2-toolbar-stats { flex: 1 1 0; }
 .hm2-screen ion-button.hm2-toolbar-button {
   flex: 0 0 44px;
   position: relative;
@@ -65,6 +61,7 @@
   --padding-end: 0;
   overflow: visible;
 }
+.hm2-toolbar-button::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
 .hm2-toolbar-button ion-icon { font-size: 19px; }
 .hm2-toolbar-button .hm2-inbox-badge {
   position: absolute;
@@ -77,7 +74,7 @@
   border-radius: 99px;
   font-size: 10px;
 }
-.hm2-screen .hm2-sos, .hm2-shortcuts .hm2-sos {
+.hm2-shortcuts .hm2-sos {
   height: 44px;
   min-height: 44px;
   width: 64px;
@@ -97,39 +94,63 @@
   letter-spacing: 0;
 }
 .hm2-sos ion-icon { font-size: 18px; margin: 0 3px 0 0; }
-/* Racha y puntos: icono y número; la etiqueta completa va en el nombre accesible. */
+/* El valor es la línea principal y la etiqueta nunca se abrevia. */
 .hm2-toolbar-stats {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(2px, 1vw, 6px);
+  flex: 1 1 0;
+  gap: var(--hm2-toolbar-gap);
   min-width: 0;
-  overflow: hidden;
 }
 .hm2-screen ion-chip.hm2-stat {
-  flex: 0 1 auto;
+  flex: 1 1 0;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   min-width: 0;
-  min-height: 28px;
-  padding: 0 7px;
-  --background: var(--hm2-card-fill);
-  --color: var(--aw-ink);
+  max-width: 112px;
+  height: 44px;
+  padding: 0 4px;
+  --background: var(--hm2-stat-fill);
+  --color: var(--hm2-stat-ink);
   border: 1px solid var(--hm2-card-border);
-  font-size: 12.5px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  border-radius: 15px;
+  cursor: default;
 }
-.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0 3px 0 0; font-size: 14px; flex: none; }
-.hm2-screen ion-chip.hm2-stat ion-label { margin: 0; white-space: nowrap; }
-.hm2-stat-streak { --background: var(--hm2-streak-fill); --color: var(--hm2-streak-ink); }
-.hm2-stat-streak ion-icon { color: var(--hm2-streak-ink); }
-.hm2-stat-points ion-icon { color: var(--aw-iris); }
-/* En 320 px, compactar las fichas sin apilarlas ni reducir los controles táctiles. */
-@container (max-width: 329px) {
-  .hm2-toolbar-stats { justify-content: center; gap: 3px; }
-  .hm2-screen ion-chip.hm2-stat { min-height: 24px; min-width: 14px; padding: 0 2px; border: 0; font-size: 11px; }
-  .hm2-screen ion-chip.hm2-stat ion-icon { font-size: 11px; margin-inline-end: 2px; }
-  .hm2-screen ion-chip.hm2-stat ion-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hm2-stat-streak {
+  --hm2-stat-fill: color-mix(in srgb, var(--hm2-streak-fill) 76%, var(--aw-surface));
+  --hm2-stat-ink: var(--hm2-streak-ink);
+}
+.hm2-stat-points {
+  --hm2-stat-fill: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
+  --hm2-stat-ink: var(--aw-iris-ink);
+}
+.hm2-stat-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.hm2-screen ion-chip.hm2-stat .hm2-stat-caption ion-icon {
+  margin: 0;
+  font-size: 13px;
+  color: inherit;
+  flex: none;
+}
+.hm2-screen ion-chip.hm2-stat .hm2-stat-value {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: clamp(16px, 4.4cqw, 18px);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .hm2-greeting { position: relative; z-index: 1; padding-top: 13px; }
 .hm2-greeting-sub { margin: 8px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--aw-deep); }
@@ -674,17 +695,22 @@
   --progress-background: var(--ion-color-danger);
 }
 
-/* ---- Comunidad: una publicación relevante, tarjeta compacta ---- */
+/* ---- Comunidad (AWA-219): eventos de clubes + publicación con foto en formato feed ---- */
 .hm2-community {
+  display: grid;
+  gap: 12px;
   margin-top: 14px;
-  padding: 14px 16px 6px;
+  min-width: 0;
+}
+.hm2-community-events,
+.hm2-community-post {
+  min-width: 0;
   border: 1px solid var(--hm2-card-border);
   border-radius: 22px;
   background: var(--hm2-card-fill);
   box-shadow: var(--hm2-shadow);
-  min-width: 0;
 }
-.hm2-community-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hm2-community-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline: 2px; }
 .hm2-community-icon {
   display: grid;
   place-items: center;
@@ -697,40 +723,147 @@
   font-size: 16px;
 }
 .hm2-community-head h2 { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -.02em; }
+
+/* Eventos de clubes (primero): ficha de fecha + título, club y hora. */
+.hm2-community-events { padding: 12px 14px 6px; }
+.hm2-community-events h3 { margin: 0 2px 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--aw-muted); }
+.hm2-community-event-list { padding: 0; background: transparent; }
+.hm2-screen ion-item.hm2-community-event {
+  --background: transparent;
+  --padding-start: 2px;
+  --inner-padding-end: 0;
+  --min-height: 56px;
+  border-radius: 14px;
+}
+.hm2-community-event-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 46px;
+  margin-inline-end: 12px;
+  border-radius: 12px;
+  background: var(--aw-iris-soft);
+  color: var(--aw-deep);
+}
+.hm2-community-event-day { font-size: 17px; line-height: 19px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.hm2-community-event-month { font-size: 10.5px; line-height: 13px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--aw-iris-ink); }
+.hm2-community-event > ion-icon[slot="end"] { margin-inline-start: 6px; font-size: 16px; color: var(--aw-muted); }
+.hm2-community-event ion-label { margin-block: 6px; min-width: 0; }
+.hm2-community-event h4 { margin: 0; font-size: 14px; line-height: 19px; font-weight: 650; color: var(--aw-ink); overflow-wrap: anywhere; }
+.hm2-community-event p { margin: 1px 0 0; font-size: 12.5px; line-height: 17px; color: var(--aw-muted); overflow-wrap: anywhere; }
+.hm2-community-event .hm2-community-event-club { color: var(--aw-deep); font-weight: 600; }
+
+/* Publicación (después): un solo botón con cabecera de autor, pie de foto,
+   foto real a todo el ancho y la acción "Ver publicación". */
+.hm2-community-post {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--aw-surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease;
+}
+.hm2-community-post:active { transform: scale(.985); }
+.hm2-community-post:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
+.hm2-community-post-head { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 12px 0 14px; }
+.hm2-community-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+.hm2-community-meta { display: block; flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12.5px; line-height: 17px; color: var(--aw-muted); overflow-wrap: anywhere; }
+.hm2-community-author { font-weight: 650; color: var(--aw-ink); }
 .hm2-screen ion-chip.hm2-community-pin {
   flex: none;
   margin: 0;
-  min-height: 24px;
+  min-height: 22px;
   padding: 0 8px;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 650;
   --background: var(--aw-iris-soft);
-  --color: var(--aw-deep);
+  --color: var(--aw-iris-ink);
 }
-.hm2-community-pin ion-icon { margin: 0 3px 0 0; font-size: 12px; }
-.hm2-community-meta { margin: 8px 0 0; font-size: 12.5px; line-height: 18px; color: var(--aw-muted); overflow-wrap: anywhere; }
-.hm2-community-author { font-weight: 650; color: var(--aw-ink); }
+.hm2-community-pin ion-icon { margin: 0 3px 0 0; font-size: 11px; color: var(--aw-iris); }
 .hm2-community-excerpt {
-  margin: 4px 0 0;
-  font-size: 14px;
+  margin: 0;
+  padding: 8px 14px 10px;
+  font-size: 14.5px;
   line-height: 20px;
   color: var(--aw-ink);
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  /* Pie de foto: tres líneas como máximo. */
   -webkit-line-clamp: 3;
   line-clamp: 3;
   overflow: hidden;
 }
+.hm2-community-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  max-height: 260px;
+  width: 100%;
+  overflow: hidden;
+  /* Fondo neutro de marca mientras llega la foto real: no es una imagen. */
+  background: linear-gradient(135deg, var(--aw-iris-soft), var(--aw-surface-2));
+}
+.hm2-community-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.hm2-community-media[data-loaded="true"] img { opacity: 1; }
+.hm2-community-read {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-top: 1px solid var(--aw-line);
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--aw-iris);
+}
+.hm2-community-read ion-icon { font-size: 16px; }
+
 .hm2-screen ion-button.hm2-community-cta {
+  justify-self: start;
   min-height: 44px;
-  margin: 2px 0 0;
-  margin-inline-start: -10px;
+  margin: -4px 0 0;
+  --padding-start: 2px;
   --color: var(--aw-iris);
   font-weight: 650;
   font-size: 14px;
 }
 .hm2-community-cta ion-icon { font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm2-community-post, .hm2-community-media img { transition: none; }
+  .hm2-community-post:active { transform: none; }
+}
+
 .hm2-progress { margin-top: 14px; }
 .hm2-progress .wh-plan-progress { margin: 0; }
 

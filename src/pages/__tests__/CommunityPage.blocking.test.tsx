@@ -7,6 +7,7 @@ import { CommunityPage } from '../CommunityPage'
 import { I18nProvider } from '../../i18n/I18nContext'
 import { useCommunity } from '../../hooks/useCommunity'
 import type { BlockedProfile, ChatGroup, Message, Post, Profile } from '../../graphql/community'
+import { setCommunityClubEventsHint } from '../../utils/community-home-hint'
 
 const app = vi.hoisted(() => ({ showToast: vi.fn(), navigate: vi.fn() }))
 vi.mock('../../context/AppContext', () => ({ useApp: () => ({ ...app, moduleReturnTo: 'prof', user: { id: 'me', cedula: 'me', nombre: 'Me' } }) }))
@@ -33,7 +34,15 @@ vi.mock('../../components/Screen', () => ({
   Scroll: ({ children, ref }: { children: ReactNode; ref: React.Ref<HTMLDivElement> }) => <div ref={ref}>{children}</div>,
 }))
 vi.mock('../../services/clubs-api', () => ({ fetchPublicClubPosts: vi.fn().mockResolvedValue([]) }))
-vi.mock('../../components/community/ClubsSection', () => ({ ClubsSection: () => null, toFeedPost: (post: Post) => post }))
+vi.mock('../../components/community/ClubsSection', () => ({
+  ClubsSection: ({ openEventsFor }: { openEventsFor?: string | null }) => <section data-testid='clubs' data-open-events={openEventsFor ?? ''} />,
+  toFeedPost: (post: Post) => post,
+}))
+const session = vi.hoisted(() => ({ owner: null as string | null }))
+vi.mock('../../features/wellness/calendar/motor-plan-api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  motorPlanUserId: () => session.owner,
+}))
 vi.mock('../../components/community/CommunityProfile', () => ({
   CommunityProfile: () => null, VIEW_TABS: [], formatCount: String,
 }))
@@ -130,7 +139,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Real network forbidden in blocking tests') }))
   vi.spyOn(HTMLElement.prototype, 'scrollTo').mockImplementation(() => {})
 })
-afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks(); session.owner = null })
 
 describe('community blocking', () => {
   it('loads blocked users beyond the server cap using bounded offsets and deduplicates overlapping pages', async () => {
@@ -239,5 +248,27 @@ describe('community blocking', () => {
     expect(result.current.blockedProfiles).toEqual([])
     expect(result.current.communityRevision).toBe(2)
     expect(fetch).not.toHaveBeenCalled()
+  })
+})
+
+describe('club events link from Inicio (AWA-219)', () => {
+  const CLUB = '22222222-2222-4222-8222-222222222222'
+  it('opens Clubs with the hinted club only for the same account, once', async () => {
+    session.owner = 'acct-home'
+    setCommunityClubEventsHint('acct-home', CLUB)
+    mountPage(fakeGraphQL())
+    expect((await screen.findByTestId('clubs')).getAttribute('data-open-events')).toBe(CLUB)
+    cleanup()
+    mountPage(fakeGraphQL())
+    await waitFor(() => expect(screen.getByText('Contenido del miembro')).toBeTruthy())
+    expect(screen.queryByTestId('clubs')).toBeNull()
+  })
+
+  it('ignores a hint left by another account', async () => {
+    session.owner = 'acct-home'
+    setCommunityClubEventsHint('another-account', CLUB)
+    mountPage(fakeGraphQL())
+    await waitFor(() => expect(screen.getByText('Contenido del miembro')).toBeTruthy())
+    expect(screen.queryByTestId('clubs')).toBeNull()
   })
 })

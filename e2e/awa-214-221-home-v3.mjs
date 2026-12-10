@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { mkdir, stat } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import { chromium, expect } from "playwright/test";
 import { openVitaHome } from "./fixtures/vita-home.mjs";
@@ -19,6 +20,8 @@ const user = "11111111-1111-4111-8111-111111111111";
 const notice = "22222222-2222-4222-8222-222222222222";
 const postId = "30303030-3030-4030-8030-303030303030";
 const postBody = "Un hábito sencillo para esta semana: deja un vaso de agua a la vista. ¿Qué recordatorio te funciona a ti?";
+const photoPath = "/api/v1/community/storage/community/posts/home-fixture.jpg";
+const photoFile = fileURLToPath(new URL("../src/assets/nutrition/daily-mediterranean.jpg", import.meta.url));
 const token = "x." + Buffer.from(JSON.stringify({
   sub: user, exp: Math.floor(Date.now() / 1000) + 86400,
 })).toString("base64url") + ".x";
@@ -79,6 +82,8 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       const path = new URL(request.url()).pathname;
       const reply = (json) => route.fulfill({ json });
       switch (path) {
+        case photoPath:
+          return route.fulfill({ path: photoFile, contentType: "image/jpeg" });
         case "/api/auth/refresh":
           return reply({ accessToken: token, expiresIn: 86400 });
         case "/api/auth/me":
@@ -125,12 +130,12 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
             avatarUrl: null, isSystem: true };
           const post = {
             id: postId, body: postBody, profile: author, createdAt: now, pinned: true,
-            comments: [], likes: [], reposts: [], mediaType: null, imageUrl: null, poll: null,
+            comments: [], likes: [], reposts: [], mediaType: "IMAGE", imageUrl: photoPath, poll: null,
           };
           if (name === "HomeCommunityHighlight") return olderCommunitySchema
             ? reply({ errors: [{ message: "Unknown field homeCommunityHighlight." }] })
             : reply({ data: { homeCommunityHighlight: {
-              id: postId, excerpt: postBody, authorName: author.displayName, publishedAt: now, pinned: true,
+              id: postId, excerpt: postBody, authorName: author.displayName, publishedAt: now, pinned: true, imageUrl: photoPath,
             } } });
           if (name === "HomeCommunityPost") return reply({ data: {
             post: operation.variables.id === postId ? post : null,
@@ -160,7 +165,9 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect(page.getByText(es ? "Vita, tu agente de salud con IA" : "Vita, your AI health agent", { exact: true })).toBeVisible();
     if (olderCommunitySchema) {
       await expect.poll(() => highlightReads).toBeGreaterThan(0);
-      await expect(page.getByRole("region", { name: "Comunidad", exact: true })).toHaveCount(0);
+      const communityEntry = page.getByRole("region", { name: "Comunidad", exact: true });
+      await expect(communityEntry.getByRole("button", { name: /Ver publicación/ })).toHaveCount(0);
+      await expect(communityEntry.getByRole("button", { name: "Ir a Comunidad" })).toBeVisible();
     }
     await expect(page.getByRole("img", { name: es ? "Racha 7" : "Streak 7", exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: es ? "Puntos 125" : "Points 125", exact: true })).toBeVisible();
@@ -185,19 +192,26 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     });
     await expect(bell).toBeVisible();
     const toolbar = page.locator(".hm2-toolbar");
+    await expect(toolbar.getByRole("button", { name: es ? "Abrir SOS de emergencia" : "Open emergency SOS" })).toHaveCount(0);
+    await expect(toolbar.getByText(es ? "Racha" : "Streak", { exact: true })).toBeVisible();
+    await expect(toolbar.getByText(es ? "Puntos" : "Points", { exact: true })).toBeVisible();
     await expect.poll(async () => {
       const boxes = await toolbar.evaluate((el) => [...el.querySelectorAll(":scope > ion-button, .hm2-stat")]
         .map((node) => {
-          const { left, right, top, bottom, height } = node.getBoundingClientRect();
-          return { left, right, middle: (top + bottom) / 2, height, button: node.tagName === "ION-BUTTON" };
+          const { left, right, top, bottom, height, width } = node.getBoundingClientRect();
+          const contentFits = [...node.querySelectorAll(".hm2-stat-caption, .hm2-stat-value")].every((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.left >= left && rect.right <= right && rect.top >= top && rect.bottom <= bottom;
+          });
+          return { left, right, middle: (top + bottom) / 2, height, width, contentFits, button: node.tagName === "ION-BUTTON" };
         }));
       return {
         items: boxes.length,
         aligned: Math.max(...boxes.map((b) => b.middle)) - Math.min(...boxes.map((b) => b.middle)) <= 2,
         fits: boxes.every((b, index) => b.left >= 0 && b.right <= width && (!index || boxes[index - 1].right <= b.left + 1)
-          && (!b.button || b.height >= 43.9)),
+          && b.contentFits && (!b.button || (b.height >= 43.9 && b.width >= 43.9))),
       };
-    }).toEqual({ items: 6, aligned: true, fits: true });
+    }).toEqual({ items: 5, aligned: true, fits: true });
     if (capture && es) await toolbar.screenshot({ path: join(capture, `cabecera-${width}.png`), animations: "disabled" });
     await bell.click();
     const priority = page.getByRole("region", { name: es ? "Requieren tu acción" : "Needs your action" });
@@ -213,11 +227,15 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       await expect.poll(() => highlightReads).toBeGreaterThan(0);
       const card = page.getByRole("region", { name: "Comunidad", exact: true });
       await expect(card.getByText(postBody, { exact: true })).toBeVisible();
+      if (!communityServer) {
+        await card.scrollIntoViewIfNeeded();
+        await expect.poll(() => card.locator("img").evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      }
       if (capture) {
         await card.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
         await card.screenshot({ path: join(capture, "comunidad-inicio.png"), animations: "disabled" });
       }
-      await card.getByRole("button", { name: /Ver conversación/ }).click();
+      await card.getByRole("button", { name: /Ver publicación/ }).click();
       const detail = page.locator("ion-modal.com-comments-modal");
       await expect.poll(() => openedPosts).toContain(postId);
       try {

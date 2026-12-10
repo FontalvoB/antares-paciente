@@ -6,6 +6,8 @@ import {
   type HomeCommunityHighlightResult,
 } from "../../../graphql/community";
 import { isCommunityPostId } from "../../../utils/community-home-hint";
+import { communityMediaUrl } from "../../../utils/community-media";
+import { getGatewayBaseUrl } from "../../../utils/apiBaseUrl";
 
 /** Tope defensivo del extracto: el servidor ya lo recorta, la tarjeta solo lo respeta. */
 const MAX_EXCERPT = 280;
@@ -14,12 +16,17 @@ const MAX_EXCERPT = 280;
 export function parseHomeCommunityHighlight(raw: unknown): HomeCommunityHighlight | null {
   if (!raw || typeof raw !== "object") return null;
   const item = raw as Record<string, unknown>;
-  const { id, excerpt, authorName, publishedAt, pinned } = item;
+  const { id, excerpt, authorName, publishedAt, pinned, imageUrl } = item;
   if (!isCommunityPostId(id)) return null;
   if (typeof excerpt !== "string" || !excerpt.trim()) return null;
   if (typeof authorName !== "string" || !authorName.trim()) return null;
   if (typeof publishedAt !== "string" || Number.isNaN(Date.parse(publishedAt))) return null;
   if (typeof pinned !== "boolean") return null;
+  if (typeof imageUrl !== "string") return null;
+  const image = imageUrl.trim();
+  const gateway = getGatewayBaseUrl();
+  const path = gateway && image.startsWith(`${gateway}/`) ? image.slice(gateway.length) : image;
+  if (!/^https:\/\//i.test(image) && !/^\/(?:storage|api\/v1\/community\/storage)\/community\/posts\//.test(path)) return null;
   const text = excerpt.trim();
   return {
     id,
@@ -27,6 +34,7 @@ export function parseHomeCommunityHighlight(raw: unknown): HomeCommunityHighligh
     authorName: authorName.trim(),
     publishedAt,
     pinned,
+    imageUrl: communityMediaUrl(image),
   };
 }
 

@@ -73,6 +73,7 @@ vi.mock("../home/useHomeNutritionIntake", () => ({ useHomeNutritionIntake: () =>
 vi.mock("../home/useHomeCommunityHighlight", () => ({
   useHomeCommunityHighlight: (owner: string | null) => owner ? state.highlight : null,
 }));
+vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
 vi.mock("../../../hooks/useNotifications", () => ({
   useNotifications: () => {
     state.useNotifications();
@@ -207,7 +208,12 @@ describe("Franja superior: racha y puntos reales", () => {
     state.rewards = { ...rewards({ streak: 0 }), account: state.account };
     render(<WellnessHome />);
     const strip = within(screen.getByRole("group", { name: "Tu progreso" }));
-    expect(strip.getByRole("img", { name: "Racha 30" })).toBeTruthy();
+    const streak = within(strip.getByRole("img", { name: "Racha 30" }));
+    expect(streak.getByText("Racha")).toBeTruthy();
+    expect(streak.getByText("30")).toBeTruthy();
+    const points = within(strip.getByRole("img", { name: "Puntos 120" }));
+    expect(points.getByText("Puntos")).toBeTruthy();
+    expect(points.getByText("120")).toBeTruthy();
     expect(strip.queryByRole("img", { name: "Racha 0" })).toBeNull();
     // Una sola ficha de racha en Inicio: la tarjeta del plan ya no la repite.
     expect(screen.getAllByRole("img", { name: /^Racha \d+$/ })).toHaveLength(1);
@@ -252,9 +258,31 @@ describe("Franja superior: racha y puntos reales", () => {
     signIn();
     state.motor = motorDay(9);
     render(<WellnessHome />);
-    expect(screen.getByRole("img", { name: "Streak 9" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Points 120" })).toBeTruthy();
+    expect(within(screen.getByRole("img", { name: "Streak 9" })).getByText("Streak")).toBeTruthy();
+    expect(within(screen.getByRole("img", { name: "Points 120" })).getByText("Points")).toBeTruthy();
     expect(screen.getByRole("group", { name: "Your progress" })).toBeTruthy();
+  });
+
+  it("abrevia los valores grandes sin perder el saldo exacto para lectores de pantalla", () => {
+    signIn();
+    state.motor = motorDay(9);
+    state.rewards = { ...rewards({ balance: 12500 }), account: state.account };
+    render(<WellnessHome />);
+    expect(within(screen.getByRole("img", { name: "Puntos 12.500" })).getByText("12,5K")).toBeTruthy();
+  });
+});
+
+describe("Controles de la franja superior", () => {
+  it("abre la bandeja desde la franja sin un SOS en línea", () => {
+    signIn();
+    state.motor = motorDay(9);
+    render(<WellnessHome />);
+    const inbox = screen.getByLabelText("Abrir bandeja");
+    const toolbar = within(inbox.closest<HTMLElement>(".hm2-toolbar")!);
+    expect(toolbar.getByLabelText("Abrir accesos")).toBeTruthy();
+    expect(toolbar.queryByLabelText("Abrir SOS de emergencia")).toBeNull();
+    fireEvent.click(inbox);
+    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Bandeja" })).toBeTruthy();
   });
 });
 
@@ -266,11 +294,12 @@ describe("Vista previa de Comunidad en Inicio", () => {
       excerpt: "Comparte tu meta de la semana.",
       authorName: "Equipo de bienestar",
       publishedAt: "2026-12-09T13:00:00Z",
+      imageUrl: "https://example.invalid/featured.webp",
       pinned: true,
     };
     render(<WellnessHome />);
     expect(screen.getByText("Comparte tu meta de la semana.")).toBeTruthy();
-    fireEvent.click(screen.getByLabelText("Ver conversación de Equipo de bienestar en Comunidad"));
+    fireEvent.click(screen.getByLabelText("Ver publicación de Equipo de bienestar en Comunidad"));
     expect(state.navigate).toHaveBeenCalledWith("com");
     expect(takeCommunityPostHint(state.account)).toBe(state.highlight.id);
     expect(takeCommunityPostHint(state.account)).toBeNull();

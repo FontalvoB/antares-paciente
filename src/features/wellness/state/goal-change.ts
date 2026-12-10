@@ -91,12 +91,14 @@ export function changePlanObjective(
   draft: ObjectiveDraft,
   preview: PlanPreview,
   now = new Date(),
+  goalOwner?: string | null,
 ): GoalChangeResult {
   const previous = loadPlanSnapshot();
   const next = savePlanSnapshot(
     {
       name: previous?.name || draft.name.trim(),
       goal: preview.goal,
+      goalOwner,
       startDate: previous?.startDate ?? localISODate(now),
       kcal: preview.kcal,
       proteinG: preview.proteinG,

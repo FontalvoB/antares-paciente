@@ -13,9 +13,13 @@ export function isCommunityPostId(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
 
+/** Club cuyo detalle de Eventos debe abrir Comunidad (AWA-219). */
+let pendingClub: { owner: string; clubId: string } | null = null;
+
 /** Guarda la pista; `false` si falta la cuenta o el id no es un UUID. */
 export function setCommunityPostHint(owner: string | null, postId: string): boolean {
   pending = null;
+  pendingClub = null;
   if (!owner || !isCommunityPostId(postId)) return false;
   pending = { owner, postId };
   return true;
@@ -26,4 +30,23 @@ export function takeCommunityPostHint(owner: string | null): string | null {
   const hint = pending;
   pending = null;
   return hint && owner && hint.owner === owner ? hint.postId : null;
+}
+
+/**
+ * Pide abrir los Eventos de un club. Reemplaza cualquier pista de publicación:
+ * Comunidad abre un solo destino. `false` si falta la cuenta o el id no es válido.
+ */
+export function setCommunityClubEventsHint(owner: string | null, clubId: string): boolean {
+  pending = null;
+  pendingClub = null;
+  if (!owner || !isCommunityPostId(clubId)) return false;
+  pendingClub = { owner, clubId };
+  return true;
+}
+
+/** Devuelve el club solo si la pista es de esta cuenta, y siempre la borra. */
+export function takeCommunityClubEventsHint(owner: string | null): string | null {
+  const hint = pendingClub;
+  pendingClub = null;
+  return hint && owner && hint.owner === owner ? hint.clubId : null;
 }

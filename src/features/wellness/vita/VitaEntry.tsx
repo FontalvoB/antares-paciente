@@ -50,7 +50,9 @@ import {
   sparkles,
   chevronDown,
 } from "ionicons/icons";
-import { PerlaOrb } from "../../../components/brand/PerlaOrb";
+import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
+import { VitaPearl, type VitaPearlExpression } from "../../../components/brand/vita-pearl/VitaPearl";
+import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { ChatRichText } from "../../../components/ChatRichText";
 import { useVitaCallLabel } from "./call-label";
 import { VitaWakeSetting } from "./VitaWake";
@@ -176,6 +178,27 @@ export function VitaEntry(props: VitaEntryProps) {
   return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false} footer />, footer);
 }
 
+/**
+ * Perla Viva de Vita en el panel de chat (AWA-216): la misma de Inicio y voz,
+ * decorativa. Sigue el estado real del chat y, sin lienzo, pinta la Perla
+ * estática en lugar del orbe con rostro anterior.
+ */
+function ChatPearl({ expression, reducedMotion, tone }: {
+  expression: VitaPearlExpression;
+  reducedMotion: boolean;
+  tone: "light" | "dark";
+}) {
+  return (
+    <VitaPearl
+      variant="home"
+      expression={expression}
+      reducedMotion={reducedMotion}
+      tone={tone}
+      fallback={<img className="vita-chat-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}
+    />
+  );
+}
+
 function VitaPanel({ module, summary, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
@@ -188,6 +211,9 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
   appRef.current = app;
   const { t, lang } = useI18n();
   const conversation = useVitaConversation(module, summary);
+  const { reducedMotion } = useMotionPrefs();
+  // Mismo estado que el texto `role="status"` de la cabecera y `.is-thinking`.
+  const pearlExpression: VitaPearlExpression = conversation.pending ? "thinking" : "rest";
   const namespace = conversation.namespace;
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
@@ -539,7 +565,7 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
         >
           <header className="vita-panel-head">
             <span className="vita-panel-avatar" aria-hidden="true">
-              <PerlaOrb size="sm" expressive state={conversation.pending ? "thinking" : "idle"} />
+              <ChatPearl expression={pearlExpression} reducedMotion={reducedMotion} tone="dark" />
             </span>
             <div className="vita-panel-identity">
               <h2 id={titleId} tabIndex={-1}>Vita</h2>
@@ -618,7 +644,7 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
                   {live && (
                     <div className="vita-live">
                       <span className="vita-live-orb" aria-hidden="true">
-                        <PerlaOrb size="md" expressive state="idle" />
+                        <ChatPearl expression={pearlExpression} reducedMotion={reducedMotion} tone="light" />
                       </span>
                       <h3 className="vita-live-hello">{live.greeting}</h3>
                       {live.progress && <p className="vita-live-progress">{live.progress}</p>}

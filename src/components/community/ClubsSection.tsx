@@ -61,13 +61,17 @@ import { PostCard } from "./PostCard";
 interface ClubsSectionProps {
   me: Profile | null;
   onToast: (message: string, kind?: ToastKind) => void;
+  /** Club cuyo detalle debe abrirse en Eventos (pista de Inicio, AWA-219). */
+  openEventsFor?: string | null;
+  /** Se llama al terminar de abrirlo (o al fallar) para no repetirlo. */
+  onOpenEventsDone?: () => void;
 }
 
 type InnerTab = "info" | "feed" | "eventos" | "lives";
 
 /** Sección "Clubes" integrada en la Comunidad: lista de clubes + detalle
  *  con feed (PostCard), eventos y lives. Datos mock (contrato congelado). */
-export function ClubsSection({ me, onToast }: ClubsSectionProps) {
+export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDone }: ClubsSectionProps) {
   const { t, lang } = useI18n();
   const [clubs, setClubs] = useState<Club[]>([]);
   const [myClubs, setMyClubs] = useState<Club[]>([]);
@@ -174,6 +178,34 @@ export function ClubsSection({ me, onToast }: ClubsSectionProps) {
     setInnerTab("info");
     await loadClub(clubId);
   };
+
+  // Desde Inicio: abre el club directamente en Eventos. La visibilidad la decide
+  // el servidor; si el club ya no se puede ver, vuelve a la lista con un aviso.
+  const eventsDone = useRef(onOpenEventsDone);
+  eventsDone.current = onOpenEventsDone;
+  useEffect(() => {
+    if (!openEventsFor) return;
+    let active = true;
+    setSelected(null);
+    setInnerTab("info");
+    loadClub(openEventsFor)
+      .then(() => {
+        if (active) setInnerTab("eventos");
+      })
+      .catch(() => {
+        if (!active) return;
+        setSelected(null);
+        onToast(t("No pudimos abrir los eventos de ese club."), "warn");
+      })
+      .finally(() => {
+        if (active) eventsDone.current?.();
+      });
+    return () => {
+      active = false;
+    };
+    // Solo reacciona a una nueva pista; `loadClub`, `onToast` y `t` no la cambian.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openEventsFor]);
 
   const backToList = () => {
     setSelected(null);

@@ -174,6 +174,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   // Comunidad: Próximamente en Explorar e Inicio por decisión del owner (Pase 2,
   // Figma P2 · 11/15); la pantalla `com` sigue existiendo para los accesos previos.
+  // Inicio la habilita con `withCommunity` (AWA-219).
   {
     id: "community", title: "Comunidad", label: "Comunidad", description: "Clubs y retos con otros pacientes.",
     art: { src: communityArt, kind: "object", tint: tint.lilac },
@@ -268,5 +269,17 @@ export function withSupplements(items: readonly Capability[], supplements: { dos
       : supplements.dosesToday > 1
         ? { text: "{count} tomas hoy", params: { count: String(supplements.dosesToday) } }
         : { text: "Sin tomas hoy" },
+  });
+}
+
+/**
+ * Comunidad (AWA-219) ya es un módulo real (pantalla `com`, KAN-135). En Inicio
+ * no se anuncia como "Próximamente": su tarjeta lleva a la Comunidad real.
+ */
+export function withCommunity(items: readonly Capability[]): Capability[] {
+  return items.map((item) => item.id !== "community" ? item : {
+    ...item,
+    status: "available",
+    target: { screen: "com" },
   });
 }

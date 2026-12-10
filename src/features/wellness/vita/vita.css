@@ -280,14 +280,12 @@ ion-modal.vita-panel-modal {
   box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--aw-deep) 60%, transparent);
 }
 .vita-panel-avatar {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
   width: 48px;
   height: 48px;
-}
-.vita-panel-avatar .perla-orb {
-  --perla-box: 48px;
 }
 .vita-panel-identity {
   flex: 1;
@@ -799,7 +797,25 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 /* P2 · 07 · Vita vivo (AWA-201): estado vacío proactivo en Inicio. */
 .vita-panel-empty.is-live > p { margin-top: 18px; }
 .vita-live { display: grid; justify-items: center; text-align: center; gap: 6px; }
-.vita-live-orb { display: block; margin: 4px 0 6px; }
+.vita-live-orb {
+  position: relative;
+  display: block;
+  inline-size: 88px;
+  aspect-ratio: 1;
+  margin: 4px 0 6px;
+}
+/* Respaldo estático de la Perla (AWA-216): mismo recorte que en Inicio y voz. */
+.vita-chat-pearl {
+  position: absolute;
+  inset-inline-start: -38.14%;
+  inset-block-start: -64.42%;
+  width: 203.85%;
+  height: auto;
+  max-width: none;
+  mask-image: radial-gradient(circle closest-side at 43.24% 49.72%, #000 74%, transparent 100%);
+  pointer-events: none;
+  user-select: none;
+}
 .vita-live-hello {
   margin: 0;
   color: var(--aw-ink, #1b1d3a);
