@@ -38,12 +38,22 @@
 }
 
 /* ---- Cabecera y hero ---- */
-.hm2-toolbar,
-.hm2-toolbar-end { display: flex; align-items: center; gap: 8px; }
-.hm2-toolbar { justify-content: space-between; }
+/* Una sola fila (AWA-214/221): accesos · racha · puntos · bandeja · SOS · campana.
+   Solo el bloque de estadísticas cede ancho; los botones y el SOS no se encogen. */
+.hm2-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(3px, 1.4vw, 8px);
+  min-width: 0;
+  container-type: inline-size;
+}
+.hm2-toolbar > * { flex-shrink: 0; }
+.hm2-toolbar > .hm2-toolbar-stats { flex: 1 1 0; }
 .hm2-screen ion-button.hm2-toolbar-button {
   flex: 0 0 44px;
   position: relative;
+  min-width: 44px;
   width: 44px;
   height: 44px;
   margin: 0;
@@ -72,6 +82,7 @@
   min-height: 44px;
   width: 64px;
   min-width: 64px;
+  flex: 0 0 64px;
   margin: 0;
   --background: var(--hm2-sos);
   --background-activated: #a3162e;
@@ -86,26 +97,40 @@
   letter-spacing: 0;
 }
 .hm2-sos ion-icon { font-size: 18px; margin: 0 3px 0 0; }
-/* Franja superior: racha, puntos y campana (AWA-214/221). */
-.hm2-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-width: 0; }
-.hm2-strip-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+/* Racha y puntos: icono y número; la etiqueta completa va en el nombre accesible. */
+.hm2-toolbar-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 1vw, 6px);
+  min-width: 0;
+  overflow: hidden;
+}
 .hm2-screen ion-chip.hm2-stat {
+  flex: 0 1 auto;
   margin: 0;
-  min-height: 32px;
-  padding: 0 10px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 7px;
   --background: var(--hm2-card-fill);
   --color: var(--aw-ink);
   border: 1px solid var(--hm2-card-border);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0 4px 0 0; font-size: 16px; }
+.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0 3px 0 0; font-size: 14px; flex: none; }
 .hm2-screen ion-chip.hm2-stat ion-label { margin: 0; white-space: nowrap; }
 .hm2-stat-streak { --background: var(--hm2-streak-fill); --color: var(--hm2-streak-ink); }
 .hm2-stat-streak ion-icon { color: var(--hm2-streak-ink); }
 .hm2-stat-points ion-icon { color: var(--aw-iris); }
-.hm2-strip .hm2-bell { margin-inline-start: auto; }
+/* En 320 px, compactar las fichas sin apilarlas ni reducir los controles táctiles. */
+@container (max-width: 329px) {
+  .hm2-toolbar-stats { justify-content: center; gap: 3px; }
+  .hm2-screen ion-chip.hm2-stat { min-height: 24px; min-width: 14px; padding: 0 2px; border: 0; font-size: 11px; }
+  .hm2-screen ion-chip.hm2-stat ion-icon { font-size: 11px; margin-inline-end: 2px; }
+  .hm2-screen ion-chip.hm2-stat ion-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
 .hm2-greeting { position: relative; z-index: 1; padding-top: 13px; }
 .hm2-greeting-sub { margin: 8px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--aw-deep); }
 .hm2-greeting h1 {
@@ -611,6 +636,64 @@
   font-weight: 600;
 }
 .hm2-screen .wh-card.hm2-generation { margin: 14px 0 0; }
+
+/* ---- Comunidad: una publicación relevante, tarjeta compacta ---- */
+.hm2-community {
+  margin-top: 14px;
+  padding: 14px 16px 6px;
+  border: 1px solid var(--hm2-card-border);
+  border-radius: 22px;
+  background: var(--hm2-card-fill);
+  box-shadow: var(--hm2-shadow);
+  min-width: 0;
+}
+.hm2-community-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hm2-community-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--aw-iris);
+  background: var(--aw-iris-soft);
+  font-size: 16px;
+}
+.hm2-community-head h2 { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -.02em; }
+.hm2-screen ion-chip.hm2-community-pin {
+  flex: none;
+  margin: 0;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  --background: var(--aw-iris-soft);
+  --color: var(--aw-deep);
+}
+.hm2-community-pin ion-icon { margin: 0 3px 0 0; font-size: 12px; }
+.hm2-community-meta { margin: 8px 0 0; font-size: 12.5px; line-height: 18px; color: var(--aw-muted); overflow-wrap: anywhere; }
+.hm2-community-author { font-weight: 650; color: var(--aw-ink); }
+.hm2-community-excerpt {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--aw-ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.hm2-screen ion-button.hm2-community-cta {
+  min-height: 44px;
+  margin: 2px 0 0;
+  margin-inline-start: -10px;
+  --color: var(--aw-iris);
+  font-weight: 650;
+  font-size: 14px;
+}
+.hm2-community-cta ion-icon { font-size: 16px; }
 .hm2-progress { margin-top: 14px; }
 .hm2-progress .wh-plan-progress { margin: 0; }
 

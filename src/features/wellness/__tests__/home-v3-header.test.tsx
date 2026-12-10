@@ -11,6 +11,8 @@ import { localISODate } from "../state/wellness-home-store";
 import type { MotorDay } from "../calendar/motor-plan-api";
 import type { ProtocolRewards } from "../protocol/protocol-rewards-api";
 import type { InAppNotification } from "../../../services/notifications/types";
+import type { HomeCommunityHighlight } from "../../../graphql/community";
+import { takeCommunityPostHint } from "../../../utils/community-home-hint";
 
 const TODAY = localISODate(new Date());
 
@@ -25,6 +27,7 @@ const state = vi.hoisted(() => ({
   },
   unreadCount: 0,
   notifications: [] as InAppNotification[],
+  highlight: null as HomeCommunityHighlight | null,
   useNotifications: vi.fn(),
 }));
 
@@ -67,6 +70,9 @@ vi.mock("../calendar/motor-plan-api", async (importOriginal) => ({
 }));
 vi.mock("../protocol/useProtocolRewards", () => ({ useProtocolRewards: () => state.rewards }));
 vi.mock("../home/useHomeNutritionIntake", () => ({ useHomeNutritionIntake: () => null }));
+vi.mock("../home/useHomeCommunityHighlight", () => ({
+  useHomeCommunityHighlight: (owner: string | null) => owner ? state.highlight : null,
+}));
 vi.mock("../../../hooks/useNotifications", () => ({
   useNotifications: () => {
     state.useNotifications();
@@ -158,6 +164,8 @@ beforeEach(() => {
   state.rewards = { account: null, unavailable: false, refresh: () => undefined };
   state.unreadCount = 0;
   state.notifications = [];
+  state.highlight = null;
+  takeCommunityPostHint(null);
 });
 
 afterEach(() => {
@@ -199,17 +207,17 @@ describe("Franja superior: racha y puntos reales", () => {
     state.rewards = { ...rewards({ streak: 0 }), account: state.account };
     render(<WellnessHome />);
     const strip = within(screen.getByRole("group", { name: "Tu progreso" }));
-    expect(strip.getByText("Racha 30")).toBeTruthy();
-    expect(strip.queryByText("Racha 0")).toBeNull();
+    expect(strip.getByRole("img", { name: "Racha 30" })).toBeTruthy();
+    expect(strip.queryByRole("img", { name: "Racha 0" })).toBeNull();
     // Una sola ficha de racha en Inicio: la tarjeta del plan ya no la repite.
-    expect(screen.getAllByText(/^Racha \d+$/)).toHaveLength(1);
+    expect(screen.getAllByRole("img", { name: /^Racha \d+$/ })).toHaveLength(1);
   });
 
   it("una racha en cero se muestra como cero, no se oculta ni se inventa", () => {
     signIn();
     state.motor = motorDay(0);
     render(<WellnessHome />);
-    expect(within(screen.getByRole("group", { name: "Tu progreso" })).getByText("Racha 0")).toBeTruthy();
+    expect(within(screen.getByRole("group", { name: "Tu progreso" })).getByRole("img", { name: "Racha 0" })).toBeTruthy();
   });
 
   it("sin plan no hay racha: ni ficha ni cero inventado", () => {
@@ -217,8 +225,8 @@ describe("Franja superior: racha y puntos reales", () => {
     state.motor = { kind: "unlinked" };
     state.rewards = { account: state.account, unavailable: true, refresh: () => undefined };
     render(<WellnessHome />);
-    expect(screen.queryByText(/^Racha \d+$/)).toBeNull();
-    expect(screen.queryByText(/^Puntos \d+$/)).toBeNull();
+    expect(screen.queryByRole("img", { name: /^Racha \d+$/ })).toBeNull();
+    expect(screen.queryByRole("img", { name: /^Puntos \d+$/ })).toBeNull();
   });
 
   it("los puntos salen del saldo confirmado y se ocultan si no hay confirmación", () => {
@@ -226,17 +234,17 @@ describe("Franja superior: racha y puntos reales", () => {
     state.motor = motorDay(4);
     state.rewards = { ...rewards({ balance: 1250 }), account: state.account };
     const view = render(<WellnessHome />);
-    expect(screen.getByText("Puntos 1.250")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Puntos 1.250" })).toBeTruthy();
 
     state.rewards = { account: state.account, unavailable: true, refresh: () => undefined };
     view.rerender(<WellnessHome />);
-    expect(screen.queryByText(/^Puntos/)).toBeNull();
+    expect(screen.queryByRole("img", { name: /^Puntos/ })).toBeNull();
     // La racha del plan sigue visible aunque las recompensas no respondan.
-    expect(screen.getByText("Racha 4")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Racha 4" })).toBeTruthy();
 
     state.rewards = { ...rewards(), account: "otra-cuenta" };
     view.rerender(<WellnessHome />);
-    expect(screen.queryByText(/^Puntos/)).toBeNull();
+    expect(screen.queryByRole("img", { name: /^Puntos/ })).toBeNull();
   });
 
   it("se traduce al inglés", () => {
@@ -244,9 +252,28 @@ describe("Franja superior: racha y puntos reales", () => {
     signIn();
     state.motor = motorDay(9);
     render(<WellnessHome />);
-    expect(screen.getByText("Streak 9")).toBeTruthy();
-    expect(screen.getByText("Points 120")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Streak 9" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Points 120" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Your progress" })).toBeTruthy();
+  });
+});
+
+describe("Vista previa de Comunidad en Inicio", () => {
+  it("solo pasa el id de la publicación auténtica a Comunidad y lo consume una vez", () => {
+    signIn();
+    state.highlight = {
+      id: "30303030-3030-4030-8030-303030303030",
+      excerpt: "Comparte tu meta de la semana.",
+      authorName: "Equipo de bienestar",
+      publishedAt: "2026-12-09T13:00:00Z",
+      pinned: true,
+    };
+    render(<WellnessHome />);
+    expect(screen.getByText("Comparte tu meta de la semana.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Ver conversación de Equipo de bienestar en Comunidad"));
+    expect(state.navigate).toHaveBeenCalledWith("com");
+    expect(takeCommunityPostHint(state.account)).toBe(state.highlight.id);
+    expect(takeCommunityPostHint(state.account)).toBeNull();
   });
 });
 

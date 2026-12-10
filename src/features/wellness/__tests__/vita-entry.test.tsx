@@ -7,6 +7,8 @@ import { PatientFooter } from "../../../components/patient-footer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaEntry } from "../vita";
 import { WellnessHome } from "../home/WellnessHome";
+
+vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 import { WellnessProtocol } from "../protocol/WellnessProtocol";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";

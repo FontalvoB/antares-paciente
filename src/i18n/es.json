@@ -6065,5 +6065,9 @@
   "Requieren tu acción": "Requieren tu acción",
   "Abrir nutrición": "Abrir nutrición",
   "Abrir protocolo": "Abrir protocolo",
-  "Abrir medicamentos": "Abrir medicamentos"
+  "Abrir medicamentos": "Abrir medicamentos",
+  "Ver conversación": "Ver conversación",
+  "Ver conversación de {name} en Comunidad": "Ver conversación de {name} en Comunidad",
+  "Esa publicación ya no está disponible.": "Esa publicación ya no está disponible.",
+  "No pudimos abrir esa publicación. Intenta de nuevo.": "No pudimos abrir esa publicación. Intenta de nuevo."
 }

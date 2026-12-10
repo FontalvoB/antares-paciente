@@ -6065,5 +6065,9 @@
   "Requieren tu acción": "Needs your action",
   "Abrir nutrición": "Open nutrition",
   "Abrir protocolo": "Open protocol",
-  "Abrir medicamentos": "Open medications"
+  "Abrir medicamentos": "Open medications",
+  "Ver conversación": "View conversation",
+  "Ver conversación de {name} en Comunidad": "View {name}'s conversation in Community",
+  "Esa publicación ya no está disponible.": "That post is no longer available.",
+  "No pudimos abrir esa publicación. Intenta de nuevo.": "We couldn't open that post. Please try again."
 }
