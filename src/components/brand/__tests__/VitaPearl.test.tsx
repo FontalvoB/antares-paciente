@@ -1,0 +1,199 @@
+import { act, cleanup, render } from "@testing-library/react";
+import { createRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { VitaPearl, type VitaPearlHandle } from "../vita-pearl/VitaPearl";
+import { VitaVoiceBubble } from "../VitaVoicePresence";
+
+// AWA-216: Perla Viva sobre un Canvas 2D falso, con rAF y observadores controlados.
+const calls = { draws: 0 };
+let failDraw = false;
+
+function fakeContext() {
+  const gradient = { addColorStop: vi.fn() };
+  const target: Record<string, unknown> = {};
+  return new Proxy(target, {
+    get(store, key: string) {
+      if (key in store) return store[key];
+      if (key === "clearRect") return () => { calls.draws += 1; if (failDraw) throw new Error("draw failed"); };
+      if (key.startsWith("create")) return () => gradient;
+      return () => undefined;
+    },
+    set(store, key: string, value) { store[key] = value; return true; },
+  });
+}
+
+let frames: FrameRequestCallback[] = [];
+let now = 0;
+const observers: { disconnect: ReturnType<typeof vi.fn>; callback: (entries: { isIntersecting: boolean }[]) => void }[] = [];
+const flushFrames = (count = 1) => {
+  for (let i = 0; i < count; i++) {
+    const pending = frames;
+    frames = [];
+    now += 34;
+    act(() => pending.forEach((cb) => cb(now)));
+  }
+};
+
+describe("VitaPearl", () => {
+  beforeEach(() => {
+    calls.draws = 0;
+    failDraw = false;
+    frames = [];
+    now = 0;
+    observers.length = 0;
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => fakeContext() as never);
+    vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 200, height: 200 } as DOMRect);
+    vi.stubGlobal("requestAnimationFrame", vi.fn((cb: FrameRequestCallback) => { frames.push(cb); return frames.length; }));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    class Observer {
+      disconnect = vi.fn();
+      callback: (entries: { isIntersecting: boolean }[]) => void;
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { this.callback = callback; observers.push(this); }
+      observe() {}
+    }
+    vi.stubGlobal("IntersectionObserver", Observer);
+    vi.stubGlobal("ResizeObserver", Observer);
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const fallback = <img className="pearl-fallback" src="pearl-home.webp" alt="" />;
+
+  it("pinta en Canvas y retira el respaldo cuando el lienzo vive", () => {
+    const { container } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false} fallback={fallback} />);
+    expect(container.querySelector("canvas")).not.toBeNull();
+    expect(container.querySelector(".pearl-fallback")).toBeNull();
+    expect(container.querySelector(".vita-pearl")?.getAttribute("aria-hidden")).toBe("true");
+    expect(calls.draws).toBeGreaterThan(0);
+    expect(frames.length).toBe(1);
+  });
+
+  it("se queda con el respaldo estático sin Canvas 2D", () => {
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null);
+    const { container } = render(<VitaPearl variant="voice" expression="listening" reducedMotion={false} fallback={fallback} />);
+    expect(container.querySelector(".pearl-fallback")).not.toBeNull();
+    expect(container.querySelector("canvas")).toBeNull();
+  });
+
+  it("vuelve al respaldo si getContext lanza", () => {
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(() => { throw new Error("blocked"); });
+    const { container } = render(<VitaPearl variant="voice" expression="listening" reducedMotion={false} fallback={fallback} />);
+    expect(container.querySelector(".pearl-fallback")).not.toBeNull();
+    expect(container.querySelector("canvas")).toBeNull();
+  });
+
+  it("vuelve al respaldo y apaga el bucle si un cuadro falla", () => {
+    const { container } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false} fallback={fallback} />);
+    failDraw = true;
+    flushFrames();
+    expect(container.querySelector(".pearl-fallback")).not.toBeNull();
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(frames).toHaveLength(0);
+  });
+
+  it("con reduced motion no hay rAF: un cuadro quieto por cambio de fase", () => {
+    const { rerender } = render(<VitaPearl variant="voice" expression="listening" reducedMotion fallback={fallback} />);
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    const drawn = calls.draws;
+    expect(drawn).toBeGreaterThan(0);
+    rerender(<VitaPearl variant="voice" expression="thinking" reducedMotion fallback={fallback} />);
+    expect(calls.draws).toBeGreaterThan(drawn);
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+  });
+
+  it("con reduced motion el saludo es un rostro quieto que vuelve solo", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const ref = createRef<VitaPearlHandle>();
+    render(<VitaPearl ref={ref} variant="home" expression="rest" reducedMotion fallback={fallback} />);
+    const before = calls.draws;
+    act(() => ref.current!.greet());
+    expect(calls.draws).toBe(before + 1);
+    act(() => void vi.advanceTimersByTime(2500));
+    expect(calls.draws).toBe(before + 2);
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("duerme fuera de pantalla, en segundo plano y en pausa", () => {
+    const { rerender } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false} fallback={fallback} />);
+    flushFrames(2);
+    const io = observers[1];
+    act(() => io.callback([{ isIntersecting: false }]));
+    flushFrames();
+    expect(frames).toHaveLength(0);
+    act(() => io.callback([{ isIntersecting: true }]));
+    expect(frames).toHaveLength(1);
+
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    flushFrames();
+    expect(frames).toHaveLength(0);
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(frames).toHaveLength(1);
+
+    rerender(<VitaPearl variant="home" expression="rest" reducedMotion={false} paused fallback={fallback} />);
+    flushFrames();
+    expect(frames).toHaveLength(0);
+  });
+
+  it("libera bucle y observadores al desmontar", () => {
+    const { unmount } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false} fallback={fallback} />);
+    unmount();
+    expect(cancelAnimationFrame).toHaveBeenCalled();
+    expect(observers.every((observer) => observer.disconnect.mock.calls.length > 0)).toBe(true);
+  });
+
+  it("no lee el micrófono silenciado y sí la voz de Vita aunque esté silenciado", () => {
+    const input = vi.fn(() => 0.7);
+    const output = vi.fn(() => 0.7);
+    const { rerender } = render(<VitaVoiceBubble phase="listening" muted readInputLevel={input} readOutputLevel={output} />);
+    flushFrames(4);
+    expect(input).not.toHaveBeenCalled();
+    expect(output).not.toHaveBeenCalled();
+
+    rerender(<VitaVoiceBubble phase="speaking" muted readInputLevel={input} readOutputLevel={output} />);
+    flushFrames(4);
+    expect(output).toHaveBeenCalled();
+    expect(input).not.toHaveBeenCalled();
+
+    rerender(<VitaVoiceBubble phase="listening" readInputLevel={input} readOutputLevel={output} />);
+    flushFrames(4);
+    expect(input).toHaveBeenCalled();
+  });
+
+  it("no reinicia el bucle cuando el contenedor cambia de lector", () => {
+    const { rerender } = render(<VitaVoiceBubble phase="speaking" readOutputLevel={() => 0.4} />);
+    const engines = observers.length;
+    rerender(<VitaVoiceBubble phase="speaking" readOutputLevel={() => 0.5} />);
+    rerender(<VitaVoiceBubble phase="speaking" readOutputLevel={() => 0.6} />);
+    expect(observers.length).toBe(engines);
+  });
+
+  it("reclama el saludo una sola vez por llamada y no sin lienzo", () => {
+    let greeted = false;
+    const claim = vi.fn(() => { if (greeted) return false; greeted = true; return true; });
+    const first = render(<VitaVoiceBubble phase="connecting" claimGreeting={claim} />);
+    expect(claim).toHaveBeenCalledTimes(1);
+    expect(claim).toHaveReturnedWith(true);
+    first.unmount();
+    render(<VitaVoiceBubble phase="listening" claimGreeting={claim} />);
+    expect(claim).toHaveBeenCalledTimes(2);
+    expect(claim).toHaveLastReturnedWith(false);
+    cleanup();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null);
+    const unused = vi.fn(() => true);
+    render(<VitaVoiceBubble phase="connecting" claimGreeting={unused} />);
+    expect(unused).not.toHaveBeenCalled();
+  });
+
+  it("la píldora compacta queda estática, sin lienzo", () => {
+    const { container } = render(<VitaVoiceBubble compact phase="speaking" readOutputLevel={() => 1} />);
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(container.querySelector(".vc-burbuja-body img")).not.toBeNull();
+  });
+});

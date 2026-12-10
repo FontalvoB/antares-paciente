@@ -1,0 +1,26 @@
+/* Perla Viva (AWA-216). El lienzo desborda su caja para el halo, el salto y la sombra. */
+.vita-pearl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.vita-pearl-canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.vita-pearl-home .vita-pearl-canvas { inset: -25%; width: 150%; height: 150%; }
+.vita-pearl-voice .vita-pearl-canvas { inset: -30%; width: 160%; height: 160%; }
+
+/* Con el lienzo vivo, la Perla ya se mueve y brilla sola: sin la deriva, el pulso
+   ni el halo CSS del orbe anterior, que duplicarían el movimiento. */
+.vc-burbuja-movement:has(> .vita-pearl[data-pearl="live"]) { animation: none; }
+.vc-vita-scene .vc-orb:has(.vita-pearl[data-pearl="live"]) {
+  animation: none;
+  box-shadow: none;
+  background: none;
+  filter: none;
+}
+.vc-vita-scene .vc-orb:has(.vita-pearl[data-pearl="live"])::before { content: none; }

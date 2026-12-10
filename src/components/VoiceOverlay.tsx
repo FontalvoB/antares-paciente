@@ -149,6 +149,22 @@ function VoiceShell({
     vitaSpeaking ? getOutputVolume?.() ?? 0 : boostLevel((getInputVolume ?? micLevel.getVolume)()),
   [vitaSpeaking, getOutputVolume, getInputVolume, micLevel]);
   useVitaVoiceEnergy(inBackground ? pill : scene, !reducedMotion && (vitaSpeaking || vitaListening), readTurnLevel, inBackground);
+  // Lectores de la Perla Viva: la voz del paciente solo con micrófono abierto;
+  // la de Vita siempre que hable. La Perla los lee solo en su cuadro animado.
+  const readPearlInput = useCallback(() => boostLevel((getInputVolume ?? micLevel.getVolume)()),
+    [getInputVolume, micLevel]);
+  // AWA-216: la Perla saluda al abrir la llamada, una sola vez por llamada.
+  // Se reclama cuando el lienzo queda vivo (el modal monta su contenido tarde);
+  // al restaurar desde minimizado ya no hay saludo.
+  const callGreeted = useRef(false);
+  const claimGreeting = useCallback(() => {
+    if (callGreeted.current) return false;
+    callGreeted.current = true;
+    return true;
+  }, []);
+  useEffect(() => {
+    if (!voiceOpen) callGreeted.current = false;
+  }, [voiceOpen]);
   useEffect(() => {
     micLevel.setMuted(muted);
   }, [micLevel, muted]);
@@ -238,7 +254,14 @@ function VoiceShell({
             </div>
             <div className="vc-center">
               <div className={orbClass} aria-hidden="true">
-                {elevenPresence ? <VitaVoiceBubble /> : <VoiceOrb
+                {elevenPresence ? <VitaVoiceBubble
+                  phase={phase}
+                  muted={muted}
+                  reducedMotion={reducedMotion}
+                  readInputLevel={readPearlInput}
+                  readOutputLevel={getOutputVolume}
+                  claimGreeting={claimGreeting}
+                /> : <VoiceOrb
                   phase={phase}
                   active={active}
                   getInputVolume={getInputVolume ?? micLevel.getVolume}
