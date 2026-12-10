@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "../i18n/I18nContext";
 
 /**
  * Subconjunto seguro de Markdown para las respuestas del agente en el chat:
@@ -55,16 +56,20 @@ function inline(text: string, keyBase: string): ReactNode[] {
   return out;
 }
 
+/** Indicador de escritura; la etiqueta sigue el idioma del usuario (AWA-202). */
+function TypingDots() {
+  const { t } = useI18n();
+  return (
+    <span className="typing" role="img" aria-label={t("Escribiendo")}>
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 export function ChatRichText({ text }: { text: string }) {
-  if (!text) {
-    return (
-      <span className="typing" aria-label="Escribiendo">
-        <i />
-        <i />
-        <i />
-      </span>
-    );
-  }
+  if (!text) return <TypingDots />;
   const lines = text.split("\n");
   const blocks: ReactNode[] = [];
   let list: ReactNode[] | null = null;

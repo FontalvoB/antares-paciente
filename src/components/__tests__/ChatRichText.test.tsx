@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import { ChatRichText } from "../ChatRichText";
+import { I18nProvider } from "../../i18n/I18nContext";
 
 describe("ChatRichText", () => {
   it("texto plano sin marcas se pinta igual", () => {
@@ -36,8 +37,10 @@ describe("ChatRichText", () => {
   });
 
   it("sin texto muestra indicador escribiendo, no burbuja vacía", () => {
-    const { container } = render(<ChatRichText text="" />);
+    const { container } = render(<I18nProvider><ChatRichText text="" /></I18nProvider>);
     expect(container.querySelector(".typing")).toBeTruthy();
+    // AWA-202: la etiqueta accesible sale del diccionario, no fija en español.
+    expect(container.querySelector(".typing")?.getAttribute("aria-label")).toBeTruthy();
   });
 
   it("separador --- se pinta como hr y no como texto literal", () => {

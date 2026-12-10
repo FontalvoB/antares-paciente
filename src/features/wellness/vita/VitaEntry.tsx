@@ -46,6 +46,8 @@ import {
   removeOutline,
   send as sendIcon,
   trashOutline,
+  appsOutline,
+  chevronDown,
 } from "ionicons/icons";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { ChatRichText } from "../../../components/ChatRichText";
@@ -61,6 +63,7 @@ import { captureChatImage, dataUrlToBlob } from "../../../services/media/camera-
 import { VITA_ATTACHMENT_LIMIT, VITA_FILE_ACCEPT } from "../../../services/chat/vita-attachments-service";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { chatTextForDisplay } from "../../../utils/chatNutritionVisibility";
+import { collapseVoiceTranscript } from "../../../utils/voiceTranscript";
 import { buildVitaModuleContext } from "./context";
 import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMinimized } from "./dock";
@@ -153,7 +156,9 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
   const callLabel = useVitaCallLabel();
   const app = useApp();
   const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
-  const voiceMessages = (app.chat ?? []).filter(message => message.threadId === threadId && message.channel === "voice");
+  // AWA-202: la transcripción de voz se colapsa (parciales y «…» fuera) antes de pintarla.
+  const voiceMessages = collapseVoiceTranscript((app.chat ?? []).filter(message =>
+    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())));
   const appRef = useRef(app);
   appRef.current = app;
   const { t, lang } = useI18n();
@@ -162,6 +167,8 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
   const [open, setOpen] = useState(false);
+  // AWA-202: el aviso legal se muestra en una línea y se despliega a petición.
+  const [noteOpen, setNoteOpen] = useState(false);
   // Resalte de respuesta nueva: solo la que llega con éxito mientras el panel
   // está abierto. Ni el historial restaurado ni un remontaje lo reproducen, y
   // al cerrar se descarta para no repetirlo al reabrir.
@@ -506,6 +513,17 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
                   : t("Contexto: {modulo}", { modulo: moduleName })}
               </p>
             </div>
+            {explore && <IonButton
+              fill="clear"
+              className="vita-panel-icon"
+              aria-label={t("Explorar")}
+              onClick={() => {
+                openExploreAfterDismiss.current = true;
+                setOpen(false);
+              }}
+            >
+              <IonIcon slot="icon-only" icon={appsOutline} aria-hidden="true" />
+            </IonButton>}
             <IonButton
               fill="clear"
               className="vita-panel-icon"
@@ -531,29 +549,31 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
             </IonButton>
           </header>
 
-          <VitaWakeSetting />
+          <div className="vita-wake-row"><VitaWakeSetting /></div>
           <div ref={history} className="vita-panel-history">
-            {explore && (
-              <div className="vita-panel-explore">
-                <IonButton fill="outline" onClick={() => {
-                  openExploreAfterDismiss.current = true;
-                  setOpen(false);
-                }}>{t("Explorar")}</IonButton>
-                {explore.notices.length > 0 && (
-                  <div role="status">
-                    {explore.notices.map((notice) => (
-                      <div key={notice.id}>
-                        <p>{notice.text}</p>
-                        <IonButton fill="clear" onClick={notice.dismiss}>{t("Entendido")}</IonButton>
-                      </div>
-                    ))}
+            {explore && explore.notices.length > 0 && (
+              <div className="vita-panel-explore" role="status">
+                {explore.notices.map((notice) => (
+                  <div key={notice.id}>
+                    <p>{notice.text}</p>
+                    <IonButton fill="clear" onClick={notice.dismiss}>{t("Entendido")}</IonButton>
                   </div>
-                )}
+                ))}
               </div>
             )}
-            <p ref={note} className="vita-panel-note" role="note">
+            <p ref={note} className={`vita-panel-note${noteOpen ? " is-open" : ""}`} role="note">
               <IonIcon icon={informationCircle} aria-hidden="true" />
-              <span>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
+              <span id={`${titleId}-note`}>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
+              <button
+                type="button"
+                className="vita-panel-note-toggle"
+                aria-expanded={noteOpen}
+                aria-controls={`${titleId}-note`}
+                aria-label={noteOpen ? t("Ver menos") : t("Ver más")}
+                onClick={() => setNoteOpen((value) => !value)}
+              >
+                <IonIcon icon={chevronDown} aria-hidden="true" />
+              </button>
             </p>
 
             <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
@@ -592,7 +612,7 @@ function VitaPanel({ module, summary, explore, docked = true, homeComposer = fal
                   </div>
                 );
               })}
-              {conversation.pending && (
+              {conversation.thinking && (
                 <div className="vita-msg vita-msg-bot" aria-hidden="true">
                   <div className="vita-bubble vita-bubble-typing vita-bubble-thinking"><IonSpinner name="dots" /></div>
                 </div>

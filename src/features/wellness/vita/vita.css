@@ -339,14 +339,14 @@ ion-modal.vita-panel-modal {
   min-height: 44px;
 }
 
-.vita-panel-explore [role="status"] > div {
+.vita-panel-explore > div {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 12px;
 }
 
-.vita-panel-explore [role="status"] p {
+.vita-panel-explore p {
   margin: 0;
 }
 
@@ -754,4 +754,44 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 @keyframes vitaReplyGlow {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aw-iris-glow) 45%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent); }
   100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--aw-iris-glow) 0%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent); }
+}
+
+/* AWA-202: cabecera del panel ordenada. «Hey Vita» en su propia fila con
+   padding de 16, aviso legal de una línea desplegable y Explorar como icono. */
+.vita-wake-row:empty { display: none; }
+.vita-wake-row {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--aw-line, rgba(60, 60, 110, 0.12));
+}
+.vita-wake-row ion-toggle {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+}
+.vita-panel-explore { margin: 12px 16px 0; }
+.vita-panel-note > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vita-panel-note.is-open > span { white-space: normal; }
+.vita-panel-note-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -4px -6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.vita-panel-note-toggle ion-icon { margin: 0; transition: transform 150ms ease; }
+.vita-panel-note.is-open .vita-panel-note-toggle ion-icon { transform: rotate(180deg); }
+.vita-panel-note-toggle:focus-visible { outline: 2px solid var(--aw-iris-ink); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .vita-panel-note-toggle ion-icon { transition: none; }
 }
