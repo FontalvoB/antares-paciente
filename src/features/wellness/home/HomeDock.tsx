@@ -8,7 +8,6 @@ import profileIcon from "../../../assets/home-v2/nav/nav-profile.svg";
 import pearlSrc from "../../../assets/home-v2/nav/nav-pearl.webp";
 import ringSrc from "../../../assets/home-v2/nav/nav-pearl-ring.webp";
 import { PatientFooter } from "../../../components/patient-footer";
-import { NotificationAnchor } from "../../../components/notifications/notification-anchor";
 import { VitaVoiceCadence } from "../../../components/brand/VitaVoicePresence";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -39,7 +38,6 @@ export function HomeDock({
   current?: Screen;
 }) {
   const footer = useContext(PatientFooter);
-  const attachNoticeAnchor = useContext(NotificationAnchor);
   const { navigate, voiceOpen, voiceMinimized, openVoice } = useApp();
   const activeCall = voiceOpen && voiceMinimized;
   const { t } = useI18n();
@@ -61,7 +59,7 @@ export function HomeDock({
     );
   };
   const dock = (
-    <nav ref={attachNoticeAnchor} className="hm2-dock" aria-label={t("Navegación principal")}>
+    <nav className="hm2-dock" aria-label={t("Navegación principal")}>
       {ITEMS.slice(0, 2).map(item)}
       {/* Botón nativo: IonButton solo copia aria-expanded al montar y quedaría
           desactualizado con el panel abierto (mismo caso que VitaOrb). */}

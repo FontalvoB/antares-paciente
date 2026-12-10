@@ -6742,10 +6742,9 @@ ion-toast.app-toast {
 .aw-notification-bubble {
   position: absolute;
   z-index: 4;
-  left: 50%;
-  bottom: calc(100% + 33px);
-  transform: translateX(-50%);
-  transform-origin: 50% 100%;
+  inset-inline-end: 0;
+  top: calc(100% + 9px);
+  transform-origin: calc(100% - 22px) 0;
   width: min(310px, 100%);
   padding: 7px 9px 8px 12px;
   display: grid;
@@ -6756,7 +6755,7 @@ ion-toast.app-toast {
   background: var(--aw-surface);
   box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--aw-deep) 34%, transparent);
   color: var(--aw-ink);
-  animation: aw-notification-from-pearl 240ms ease-out both;
+  animation: aw-notification-from-bell 220ms ease-out both;
 }
 
 .aw-notification-bubble::after {
@@ -6764,13 +6763,13 @@ ion-toast.app-toast {
   position: absolute;
   width: 12px;
   height: 12px;
-  left: 50%;
-  bottom: -7px;
-  transform: translateX(-50%) rotate(45deg);
+  inset-inline-end: 15px;
+  top: -7px;
+  transform: rotate(45deg);
   background: inherit;
-  border-block-end: 1px solid var(--aw-line);
-  border-inline-end: 1px solid var(--aw-line);
-  border-end-end-radius: 3px;
+  border-block-start: 1px solid var(--aw-line);
+  border-inline-start: 1px solid var(--aw-line);
+  border-start-start-radius: 3px;
   pointer-events: none;
 }
 
@@ -6805,22 +6804,6 @@ ion-toast.app-toast {
   --box-shadow: none;
 }
 
-.aw-notification-bubble-badge {
-  position: absolute;
-  z-index: 4;
-  left: calc(50% + 16px);
-  bottom: calc(100% + 9px);
-  min-width: 18px;
-  padding: 2px 4px;
-  border: 1px solid var(--aw-surface);
-  border-radius: 999px;
-  --background: var(--aw-iris);
-  --color: var(--aw-surface);
-  font-size: 10px;
-  line-height: 12px;
-  pointer-events: none;
-}
-
 .aw-notification-bubble .aw-notification-bubble-close {
   width: 44px;
   --padding-start: 0;
@@ -6840,15 +6823,13 @@ ion-toast.app-toast {
 }
 
 .kb-open .aw-notification-bubble,
-.kb-open .aw-notification-bubble-badge,
-body.vita-panel-open .aw-notification-bubble,
-body.vita-panel-open .aw-notification-bubble-badge {
+body.vita-panel-open .aw-notification-bubble {
   display: none;
 }
 
-@keyframes aw-notification-from-pearl {
-  from { opacity: 0; transform: translate(-50%, 10px) scale(.94); }
-  to { opacity: 1; transform: translateX(-50%) scale(1); }
+@keyframes aw-notification-from-bell {
+  from { opacity: 0; transform: translateY(-6px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

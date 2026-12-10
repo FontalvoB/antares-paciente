@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { App as NativeApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
-import { IonBadge, IonButton, IonIcon } from "@ionic/react";
+import { IonButton, IonIcon } from "@ionic/react";
 import { close, notificationsOutline } from "ionicons/icons";
 import { useApp } from "../../context/AppContext";
 import { useNotifications } from "../../hooks/useNotifications";
@@ -117,13 +117,9 @@ export function NotificationBannerHost({ account, anchor }: { account: string; a
 
   return (
     <>
-      {/* Burbuja no modal: IonPopover capturaría el foco o los toques del
-          contenido. El dock da un anclaje real sin simular un clic en Vita. */}
+      {/* Burbuja no modal: la campana la ancla sin capturar el foco ni los
+          toques del contenido, y sin tocar la entrada de Vita. */}
       {banner && anchor && canShowBubble && createPortal(
-        <>
-          <IonBadge className="aw-notification-bubble-badge" aria-hidden="true">
-            {banner.kind === "notice" ? 1 : banner.count}
-          </IonBadge>
           <aside className="aw-notification-bubble" aria-label={t("Notificaciones")}
             onKeyDown={event => { if (event.key === "Escape") setBanner(null); }}>
             <div className="aw-notification-bubble-copy">
@@ -137,8 +133,7 @@ export function NotificationBannerHost({ account, anchor }: { account: string; a
             <IonButton fill="clear" type="button" className="aw-notification-bubble-action" onClick={activate}>
               {action ? t(action) : t("Ver notificaciones")}
             </IonButton>
-          </aside>
-        </>,
+          </aside>,
         anchor,
       )}
       {inboxOpen !== null && (

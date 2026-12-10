@@ -29,7 +29,6 @@ vi.mock("../NotificationsModal", () => ({
   NotificationsModal: () => <div role="dialog" aria-label="Notificaciones" />,
 }));
 vi.mock("@ionic/react", () => ({
-  IonBadge: ({ children }: { children: ReactNode }) => <span aria-hidden="true">{children}</span>,
   IonButton: ({ children, onClick, "aria-label": label }: {
     children: ReactNode; onClick: () => void; "aria-label"?: string;
   }) => <button aria-label={label} onClick={onClick}>{children}</button>,
@@ -40,8 +39,8 @@ const notification = (id: string, seconds: number, type = "hydration_reminder"):
   id, type, title: id, sentAt: new Date(Date.UTC(2026, 11, 10, 12, 0, seconds)).toISOString(),
   channel: "inapp", readAt: null, priority: "normal", message: "",
 });
-let dock: HTMLElement;
-const host = (anchor: HTMLElement | null = dock) => <NotificationBannerHost account="a" anchor={anchor} />;
+let toolbar: HTMLElement;
+const host = (anchor: HTMLElement | null = toolbar) => <NotificationBannerHost account="a" anchor={anchor} />;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,12 +48,12 @@ beforeEach(() => {
   Object.assign(testState, { notifications: [], hasFreshResult: true, serverUpdatedAt: 1 });
   Object.assign(testState.app, { panicOpen: false, voiceOpen: false });
   vi.spyOn(document, "hidden", "get").mockReturnValue(false);
-  dock = document.createElement("nav");
-  document.body.appendChild(dock);
+  toolbar = document.createElement("div");
+  document.body.appendChild(toolbar);
 });
 afterEach(() => {
   cleanup();
-  dock.remove();
+  toolbar.remove();
   vi.restoreAllMocks();
 });
 
@@ -72,7 +71,7 @@ describe("NotificationBannerHost", () => {
     testState.serverUpdatedAt = 2;
     view.rerender(host());
     expect(screen.getByRole("status").textContent).toContain("Es hora de hidratarte");
-    expect(dock.contains(screen.getByRole("status"))).toBe(true);
+    expect(toolbar.contains(screen.getByRole("status"))).toBe(true);
     expect(testState.markAsRead).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Abrir nutrición" }));
     expect(testState.markAsRead).toHaveBeenCalledWith("Es hora de hidratarte");
@@ -122,7 +121,7 @@ describe("NotificationBannerHost", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("espera al orbe en lugar de poner un aviso suelto en otra pantalla", () => {
+  it("espera la campana en lugar de poner un aviso suelto en otra pantalla", () => {
     const view = render(host());
     testState.notifications = [notification("Nuevo recordatorio", 1)];
     testState.serverUpdatedAt = 2;

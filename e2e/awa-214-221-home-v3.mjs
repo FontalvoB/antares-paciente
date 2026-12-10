@@ -221,7 +221,8 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     if (width !== 390) {
       const historyKey = "aw.notification-banners.v1." + user;
       await expect.poll(() => page.evaluate(key => !!localStorage.getItem(key), historyKey)).toBe(true);
-      const popup = page.locator(".hm2-dock .aw-notification-bubble");
+      await page.getByRole("button", { name: es ? "Inicio" : "Home", exact: true }).click();
+      const popup = page.locator(".hm2-toolbar .aw-notification-bubble");
       await expect(popup).toHaveCount(0);
       const loadNotice = (id, title, offset, type = "hydration_reminder") => ({
         id, type, title, message: "QA", priority: "normal", channel: "inapp",
@@ -231,11 +232,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         Object.defineProperty(document, "hidden", { configurable: true, value });
         document.dispatchEvent(new Event("visibilitychange"));
       }, hidden);
-      if (es) {
-        await page.getByRole("button", { name: "Inicio", exact: true }).click();
-      } else {
-        await setTabHidden(true);
-      }
+      if (!es) await setTabHidden(true);
       extraNotices = [loadNotice(bannerId, "New hydration reminder", 1000)];
       if (!es) extraNotices.push(loadNotice("extra-2", "Unread update", 2000, "info"));
       if (!es) await setTabHidden(false);
@@ -247,10 +244,11 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       await expect(action).toBeVisible();
       assert.ok((await action.boundingBox()).height >= 44);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-      const pearl = await page.locator(".hm2-dock-vita").boundingBox();
+      const anchor = await page.locator(".hm2-toolbar .hm2-bell").boundingBox();
       const bubble = await popup.boundingBox();
-      assert.ok(Math.abs((pearl.x + pearl.width / 2) - (bubble.x + bubble.width / 2)) <= 2);
-      assert.ok(bubble.y + bubble.height < pearl.y);
+      assert.ok(Math.abs((anchor.x + anchor.width) - (bubble.x + bubble.width)) <= 2);
+      assert.ok(bubble.y > anchor.y + anchor.height);
+      await expect(page.locator(".hm2-dock .aw-notification-bubble")).toHaveCount(0);
       if (capture) await popup.screenshot({
         path: join(capture, `aviso-${width}.png`), animations: "disabled",
       });
