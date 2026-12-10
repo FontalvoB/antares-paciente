@@ -27,6 +27,7 @@ vi.mock("../../../i18n/I18nContext", () => ({
 }));
 vi.mock("../NotificationsModal", () => ({
   NotificationsModal: () => <div role="dialog" aria-label="Notificaciones" />,
+  themeForNotification: () => ({ icon: "water", tone: "hyd" }),
 }));
 vi.mock("@ionic/react", () => ({
   IonButton: ({ children, onClick, "aria-label": label }: {
@@ -71,6 +72,7 @@ describe("NotificationBannerHost", () => {
     testState.serverUpdatedAt = 2;
     view.rerender(host());
     expect(screen.getByRole("status").textContent).toContain("Es hora de hidratarte");
+    expect(screen.getByText("Nuevo aviso")).toBeTruthy();
     expect(toolbar.contains(screen.getByRole("status"))).toBe(true);
     expect(testState.markAsRead).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Abrir nutrición" }));
@@ -95,6 +97,7 @@ describe("NotificationBannerHost", () => {
     testState.serverUpdatedAt = 2;
     view.rerender(host());
     expect(screen.getByRole("status").textContent).toContain("Tienes 2 notificaciones nuevas.");
+    expect(screen.getByText("Ponte al día")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Ver notificaciones" }));
     expect(screen.getByRole("dialog", { name: "Notificaciones" })).toBeTruthy();
     expect(testState.markAsRead).not.toHaveBeenCalled();

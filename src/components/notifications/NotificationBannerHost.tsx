@@ -3,11 +3,11 @@ import { createPortal } from "react-dom";
 import { App as NativeApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { IonButton, IonIcon } from "@ionic/react";
-import { close, notificationsOutline } from "ionicons/icons";
+import { arrowForward, close, notificationsOutline } from "ionicons/icons";
 import { useApp } from "../../context/AppContext";
 import { useNotifications } from "../../hooks/useNotifications";
 import { useT } from "../../i18n/I18nContext";
-import { NotificationsModal } from "./NotificationsModal";
+import { NotificationsModal, themeForNotification } from "./NotificationsModal";
 import { readBannerHistory, saveBannerHistory, selectBanner, type NotificationBanner } from "./notification-banners";
 import { notificationActionLabel, resolveNotificationTarget } from "./notification-presentation";
 
@@ -93,6 +93,7 @@ export function NotificationBannerHost({ account, anchor }: { account: string; a
 
   const item = banner?.kind === "notice" ? banner.item : null;
   const action = item ? notificationActionLabel(item.type) : null;
+  const icon = item ? themeForNotification(item.type).icon : notificationsOutline;
   const message = item
     ? t(item.title)
     : banner?.kind === "summary" && banner.count > 1
@@ -122,8 +123,16 @@ export function NotificationBannerHost({ account, anchor }: { account: string; a
       {banner && anchor && canShowBubble && createPortal(
           <aside className="aw-notification-bubble" aria-label={t("Notificaciones")}
             onKeyDown={event => { if (event.key === "Escape") setBanner(null); }}>
+            <span className="aw-notification-bubble-signal" aria-hidden="true">
+              <IonIcon icon={icon} />
+              {banner.kind === "summary" && banner.count > 1 && (
+                <span className="aw-notification-bubble-count">{banner.count}</span>
+              )}
+            </span>
             <div className="aw-notification-bubble-copy">
-              <IonIcon icon={notificationsOutline} aria-hidden="true" />
+              <span className="aw-notification-bubble-kicker">
+                {item ? t("Nuevo aviso") : t("Ponte al día")}
+              </span>
               <p role="status">{message}</p>
             </div>
             <IonButton fill="clear" type="button" className="aw-notification-bubble-close"
@@ -132,6 +141,7 @@ export function NotificationBannerHost({ account, anchor }: { account: string; a
             </IonButton>
             <IonButton fill="clear" type="button" className="aw-notification-bubble-action" onClick={activate}>
               {action ? t(action) : t("Ver notificaciones")}
+              <IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
             </IonButton>
           </aside>,
         anchor,
