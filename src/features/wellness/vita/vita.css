@@ -855,3 +855,5 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   --color: #fff;
   --border-radius: 999px;
 }
+/* La etiqueta de «Hey Vita» pasa a dos líneas en lugar de cortarse. */
+.vita-wake-row ion-toggle::part(label) { white-space: normal; line-height: 1.3; }
