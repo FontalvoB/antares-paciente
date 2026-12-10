@@ -86,7 +86,28 @@
   letter-spacing: 0;
 }
 .hm2-sos ion-icon { font-size: 18px; margin: 0 3px 0 0; }
+/* Franja superior: racha, puntos y campana (AWA-214/221). */
+.hm2-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-width: 0; }
+.hm2-strip-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.hm2-screen ion-chip.hm2-stat {
+  margin: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  --background: var(--hm2-card-fill);
+  --color: var(--aw-ink);
+  border: 1px solid var(--hm2-card-border);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0 4px 0 0; font-size: 16px; }
+.hm2-screen ion-chip.hm2-stat ion-label { margin: 0; white-space: nowrap; }
+.hm2-stat-streak { --background: var(--hm2-streak-fill); --color: var(--hm2-streak-ink); }
+.hm2-stat-streak ion-icon { color: var(--hm2-streak-ink); }
+.hm2-stat-points ion-icon { color: var(--aw-iris); }
+.hm2-strip .hm2-bell { margin-inline-start: auto; }
 .hm2-greeting { position: relative; z-index: 1; padding-top: 13px; }
+.hm2-greeting-sub { margin: 8px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--aw-deep); }
 .hm2-greeting h1 {
   margin: 0;
   max-inline-size: min(77%, 12.2ch);
@@ -237,6 +258,48 @@
 .hm2-plan-step-count,
 .hm2-plan-date { font-size: 12px; color: var(--aw-muted); }
 .hm2-plan-date { margin: 4px 0 0; }
+/* Protocolo visible: cinco pasos con su estado confirmado (AWA-214). */
+.hm2-protocol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hm2-protocol-item { min-width: 0; }
+.hm2-screen ion-button.hm2-protocol-step {
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  --padding-start: 2px;
+  --padding-end: 2px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  --color: var(--aw-ink);
+  --border-radius: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* El contenido de ion-button vive en un span de fila dentro del shadow DOM: la columna va en el DOM claro. */
+.hm2-protocol-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.hm2-protocol-dot {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--aw-line);
+  color: var(--aw-muted);
+}
+.hm2-protocol-dot ion-icon { font-size: 16px; }
+.hm2-protocol-label { display: block; min-width: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-state="done"] > .hm2-protocol-step .hm2-protocol-dot { background: var(--aw-iris); color: var(--aw-surface); }
+[data-state="next"] > .hm2-protocol-step .hm2-protocol-dot { background: var(--hm2-card-fill); color: var(--aw-iris); box-shadow: 0 0 0 2px var(--aw-iris); }
+[data-state="todo"] > .hm2-protocol-step { --color: var(--aw-muted); }
 .hm2-today .hm2-plan-progress {
   margin: 6px 0;
   width: min(100%, 148px);

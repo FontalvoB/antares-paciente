@@ -17,8 +17,10 @@ import { motion } from "framer-motion";
 import { clipboardOutline, closeOutline, grid, mailOutline, medkit } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen } from "../../../components/Screen";
+import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
 import bagArt from "../../../assets/explore/bag.webp";
 import { useApp } from "../../../context/AppContext";
+import type { Screen as AppScreen } from "../../../types";
 import { useI18n } from "../../../i18n/I18nContext";
 import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
@@ -53,6 +55,8 @@ import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeDock } from "./HomeDock";
 import { HomeForToday } from "./HomeForToday";
 import { HomeTodayCard } from "./HomeTodayCard";
+import { HomeProtocolSteps } from "./HomeProtocolSteps";
+import { HomeStatusStrip } from "./HomeStatusStrip";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
 import { HomeRemaining } from "./HomeRemaining";
@@ -127,6 +131,7 @@ export function WellnessHome({
   const callLabel = useVitaCallLabel();
   const entrance = useHomeEntrance();
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
@@ -195,7 +200,7 @@ export function WellnessHome({
   // ---- Vita: el aviso más útil que no se descartó hoy ----
   const { dismissed, dismiss } = useDismissedVitaSuggestions(actor, today.date);
   const suggestion = today.status === "loading" ? null : pickVitaSuggestion(today, now, dismissed, (value) => number.format(value));
-  const introText = t("Soy Vita, tu asistente de IA. ¿En qué te ayudo hoy?");
+  const introText = t("Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?");
   const vitaSummary = {
     ...(today.day !== null ? { day: today.day, totalDays: data.totalDays } : {}),
     adherencePct: today.adherencePct,
@@ -210,7 +215,7 @@ export function WellnessHome({
   const showVoiceIntro = useHomeVitaIntro(
     planOwner,
     lang,
-    Boolean(inboxOpen || exploreOpen || shortcutsOpen || remainingOpen || supplementsOpen || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending),
+    Boolean(inboxOpen || notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || supplementsOpen || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending),
     startHomeVoice,
   );
   const askVita = () => {
@@ -221,6 +226,14 @@ export function WellnessHome({
     writeNutritionTab("hoy");
     navigate("wellness-diet");
   };
+  const openProtocolStep = (screen: AppScreen) => (screen === "wellness-diet" ? openNutritionToday() : navigate(screen));
+  // Racha: la del plan (`plan.streak`), nunca la de protocol-rewards (AWA-187).
+  const streak = today.status === "ready" ? today.streak : null;
+  // Puntos: solo el saldo confirmado por el servidor para esta cuenta; sin él no se pinta un 0.
+  const rewardsSnapshot = planOwner && data.rewards.account === planOwner && !data.rewards.unavailable
+    ? data.rewards.snapshot : undefined;
+  const points = typeof rewardsSnapshot?.balance === "number" && Number.isFinite(rewardsSnapshot.balance)
+    ? rewardsSnapshot.balance : null;
   const afterClosingShortcuts = (action: () => void) => {
     afterShortcuts.current = action;
     setShortcutsOpen(false);
@@ -369,7 +382,6 @@ export function WellnessHome({
               <div className="hm2-toolbar-end">
                 <IonButton className="hm2-toolbar-button" aria-label={t("Abrir bandeja")} aria-haspopup="dialog" onClick={() => setInboxOpen(true)}>
                   <IonIcon slot="icon-only" icon={mailOutline} aria-hidden="true" />
-                  {Boolean(inbox?.length) && <IonBadge className="hm2-inbox-badge" aria-hidden="true">{inbox?.length}</IonBadge>}
                 </IonButton>
                 <IonButton className="hm2-sos" data-sos-access onClick={openPanic} aria-label={t("Abrir SOS de emergencia")}>
                   <IonIcon slot="start" icon={medkit} aria-hidden="true" />
@@ -377,8 +389,14 @@ export function WellnessHome({
                 </IonButton>
               </div>
             </div>
+            <HomeStatusStrip
+              streak={streak}
+              points={points}
+              notifications={planOwner ? { open: notificationsOpen, onOpen: () => setNotificationsOpen(true) } : undefined}
+            />
             <motion.div className="hm2-greeting" {...entrance.greeting}>
               <h1>{greeting}</h1>
+              <p className="hm2-greeting-sub">{t("Vita, tu agente de salud con IA")}</p>
             </motion.div>
             <HomeVitaCloud
               suggestion={suggestion}
@@ -458,6 +476,7 @@ export function WellnessHome({
                   onOpen={() => navigate("protocol")}
                   onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
                 />
+                <HomeProtocolSteps today={today} onOpenStep={openProtocolStep} />
                 <p className="hm2-plan-date">
                   {today.day !== null
                     ? t("{date} · Día {day}", { date: dateText, day: number.format(today.day) })
@@ -510,6 +529,8 @@ export function WellnessHome({
         onOpenStep={(screen) => afterClosingRemaining(() => screen === "wellness-diet" ? openNutritionToday() : navigate(screen))}
         onNoPlan={() => afterClosingRemaining(() => motor.kind === "unlinked" ? openTests() : navigate("wellness-goal"))}
       />
+
+      {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 
       <IonModal isOpen={inboxOpen} onDidDismiss={() => setInboxOpen(false)} className="wh-detail-modal">
         <div className="wh-modal-content">
