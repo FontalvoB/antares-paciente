@@ -60,6 +60,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     const openedPosts = [];
     const operations = [];
     let highlightReads = 0;
+    const olderCommunitySchema = width === 320 && !communityServer;
     await page.addInitScript(({ lang, date, now, user }) => {
       localStorage.setItem("antares_lang", lang);
       localStorage.setItem("wellness.plan.v1", JSON.stringify({
@@ -126,9 +127,11 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
             id: postId, body: postBody, profile: author, createdAt: now, pinned: true,
             comments: [], likes: [], reposts: [], mediaType: null, imageUrl: null, poll: null,
           };
-          if (name === "HomeCommunityHighlight") return reply({ data: { homeCommunityHighlight: {
-            id: postId, excerpt: postBody, authorName: author.displayName, publishedAt: now, pinned: true,
-          } } });
+          if (name === "HomeCommunityHighlight") return olderCommunitySchema
+            ? reply({ errors: [{ message: "Unknown field homeCommunityHighlight." }] })
+            : reply({ data: { homeCommunityHighlight: {
+              id: postId, excerpt: postBody, authorName: author.displayName, publishedAt: now, pinned: true,
+            } } });
           if (name === "HomeCommunityPost") return reply({ data: {
             post: operation.variables.id === postId ? post : null,
           } });
@@ -155,6 +158,10 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await openVitaHome(page, origin);
     const es = lang === "es";
     await expect(page.getByText(es ? "Vita, tu agente de salud con IA" : "Vita, your AI health agent", { exact: true })).toBeVisible();
+    if (olderCommunitySchema) {
+      await expect.poll(() => highlightReads).toBeGreaterThan(0);
+      await expect(page.getByRole("region", { name: "Comunidad", exact: true })).toHaveCount(0);
+    }
     await expect(page.getByRole("img", { name: es ? "Racha 7" : "Streak 7", exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: es ? "Puntos 125" : "Points 125", exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: es ? "Racha 99" : "Streak 99", exact: true })).toHaveCount(0);
