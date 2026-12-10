@@ -6739,23 +6739,120 @@ ion-toast.app-toast {
   font-weight: 600;
 }
 
-ion-toast.aw-notification-banner {
-  --background: var(--aw-deep);
-  --color: var(--aw-surface);
-  --button-color: var(--aw-surface);
-  --border-radius: 16px;
-  --width: calc(100% - 24px);
-  --max-width: 440px;
-  --box-shadow: var(--ia-glass-shadow);
+.aw-notification-bubble {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(100% + 33px);
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  width: min(310px, 100%);
+  padding: 7px 9px 8px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  border: 1px solid var(--aw-line);
+  border-radius: 21px;
+  background: var(--aw-surface);
+  box-shadow: 0 12px 34px -10px color-mix(in srgb, var(--aw-deep) 34%, transparent);
+  color: var(--aw-ink);
+  animation: aw-notification-from-pearl 240ms ease-out both;
 }
 
-ion-toast.aw-notification-banner::part(button) {
-  min-width: 44px;
-  min-height: 44px;
+.aw-notification-bubble::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-block-end: 1px solid var(--aw-line);
+  border-inline-end: 1px solid var(--aw-line);
+  border-end-end-radius: 3px;
+  pointer-events: none;
 }
 
-ion-toast.aw-notification-banner::part(message) {
+.aw-notification-bubble-copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.aw-notification-bubble-copy ion-icon {
+  flex: 0 0 auto;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  font-size: 15px;
+}
+
+.aw-notification-bubble-copy p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.aw-notification-bubble ion-button {
+  height: 44px;
+  margin: 0;
+  --color: var(--aw-iris-ink);
+  --box-shadow: none;
+}
+
+.aw-notification-bubble-badge {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% + 16px);
+  bottom: calc(100% + 9px);
+  min-width: 18px;
+  padding: 2px 4px;
+  border: 1px solid var(--aw-surface);
+  border-radius: 999px;
+  --background: var(--aw-iris);
+  --color: var(--aw-surface);
+  font-size: 10px;
+  line-height: 12px;
+  pointer-events: none;
+}
+
+.aw-notification-bubble .aw-notification-bubble-close {
+  width: 44px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--aw-muted);
+}
+
+.aw-notification-bubble .aw-notification-bubble-action {
+  grid-column: 1 / -1;
+  justify-self: start;
+  --background: var(--aw-iris-soft);
+  --border-radius: 12px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.kb-open .aw-notification-bubble,
+.kb-open .aw-notification-bubble-badge,
+body.vita-panel-open .aw-notification-bubble,
+body.vita-panel-open .aw-notification-bubble-badge {
+  display: none;
+}
+
+@keyframes aw-notification-from-pearl {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(.94); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-notification-bubble { animation: none; }
 }
 
 /* ============================================================

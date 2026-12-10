@@ -40,6 +40,7 @@ import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VitaWelcome } from "./components/VitaWelcome";
 import { ToastHost } from "./components/ToastHost";
 import { NotificationBannerHost } from "./components/notifications/NotificationBannerHost";
+import { NotificationAnchor } from "./components/notifications/notification-anchor";
 import { OfflineBanner } from "./components/common/OfflineBanner";
 import { LoginPage } from "./pages/LoginPage";
 import { ConsentPreviewPage } from "./pages/ConsentPreviewPage";
@@ -376,6 +377,7 @@ function Router() {
 
 function Shell() {
   const { user, flow, navigate, authLoading, finishLogin, logout } = useApp();
+  const [notificationAnchor, setNotificationAnchor] = useState<HTMLElement | null>(null);
   const { lang } = useI18n();
   const welcome = usePaidWelcomeLink();
   // AWA-110: el enlace de contraseña nueva se muestra por encima de las rutas
@@ -499,7 +501,9 @@ function Shell() {
             />
           ) : legalAccess.canEnter ? (
             <AccountLegalStatusContext.Provider value={legalAccess.status}>
-              <Router />
+              <NotificationAnchor.Provider value={setNotificationAnchor}>
+                <Router />
+              </NotificationAnchor.Provider>
             </AccountLegalStatusContext.Provider>
           ) : (
             <AccountLegalPrompt access={legalAccess} />
@@ -514,7 +518,7 @@ function Shell() {
         <ToastHost />
         {!showingLinkFlow && welcome.launchReady && !authLoading && flow === "app" &&
           appReady && !awaitingPaidQuestionnaire && motorAccount && (
-            <NotificationBannerHost key={`notification-banners:${motorAccount}`} account={motorAccount} />
+            <NotificationBannerHost key={`notification-banners:${motorAccount}`} account={motorAccount} anchor={notificationAnchor} />
         )}
         {!showingLinkFlow && appReady && <VitaWelcome />}
         <OfflineBanner />

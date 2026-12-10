@@ -221,8 +221,8 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     if (width !== 390) {
       const historyKey = "aw.notification-banners.v1." + user;
       await expect.poll(() => page.evaluate(key => !!localStorage.getItem(key), historyKey)).toBe(true);
-      const toast = page.locator("ion-toast.aw-notification-banner");
-      await expect(toast).toHaveCount(0);
+      const popup = page.locator(".hm2-dock .aw-notification-bubble");
+      await expect(popup).toHaveCount(0);
       const loadNotice = (id, title, offset, type = "hydration_reminder") => ({
         id, type, title, message: "QA", priority: "normal", channel: "inapp",
         sentAt: new Date(Date.parse(now) + offset).toISOString(), readAt: null,
@@ -240,18 +240,22 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       if (!es) extraNotices.push(loadNotice("extra-2", "Unread update", 2000, "info"));
       if (!es) await setTabHidden(false);
 
-      await expect(toast.getByText(es ? "New hydration reminder" : "You have 2 new notifications.")).toBeVisible({
+      await expect(popup.getByText(es ? "New hydration reminder" : "You have 2 new notifications.")).toBeVisible({
         timeout: es ? 36_000 : 8_000,
       });
-      const action = toast.getByRole("button", { name: es ? "Abrir nutrición" : "View notifications" });
+      const action = popup.getByRole("button", { name: es ? "Abrir nutrición" : "View notifications" });
       await expect(action).toBeVisible();
       assert.ok((await action.boundingBox()).height >= 44);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-      if (capture) await toast.locator(".toast-wrapper").screenshot({
+      const pearl = await page.locator(".hm2-dock-vita").boundingBox();
+      const bubble = await popup.boundingBox();
+      assert.ok(Math.abs((pearl.x + pearl.width / 2) - (bubble.x + bubble.width / 2)) <= 2);
+      assert.ok(bubble.y + bubble.height < pearl.y);
+      if (capture) await popup.screenshot({
         path: join(capture, `aviso-${width}.png`), animations: "disabled",
       });
       await action.click();
-      await expect(toast).toHaveCount(0);
+      await expect(popup).toHaveCount(0);
       if (es) {
         await expect.poll(() => bannerReads).toBe(1);
         await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
