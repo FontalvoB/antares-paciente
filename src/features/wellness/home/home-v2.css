@@ -41,6 +41,7 @@
 /* Una sola fila (AWA-214/221): accesos · racha · puntos · bandeja · SOS · campana.
    Solo el bloque de estadísticas cede ancho; los botones y el SOS no se encogen. */
 .hm2-toolbar {
+  position: relative;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -48,6 +49,7 @@
   min-width: 0;
   container-type: inline-size;
 }
+.hm2-toolbar:has(> .aw-notification-bubble) { z-index: 3; }
 .hm2-toolbar > * { flex-shrink: 0; }
 .hm2-toolbar > .hm2-toolbar-stats { flex: 1 1 0; }
 .hm2-screen ion-button.hm2-toolbar-button {

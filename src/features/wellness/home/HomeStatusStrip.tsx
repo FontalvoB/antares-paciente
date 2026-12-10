@@ -1,5 +1,7 @@
 import { IonBadge, IonButton, IonChip, IonIcon, IonLabel } from "@ionic/react";
+import { useCallback, useContext } from "react";
 import { flame, notificationsOutline, star } from "ionicons/icons";
+import { NotificationAnchor } from "../../../components/notifications/notification-anchor";
 import { useNotifications } from "../../../hooks/useNotifications";
 import { useI18n } from "../../../i18n/I18nContext";
 
@@ -29,10 +31,16 @@ export function compactCount(value: number, lang: string): string {
  */
 export function NotificationsBell({ open, onOpen }: { open: boolean; onOpen: () => void }) {
   const { t } = useI18n();
+  const registerAnchor = useContext(NotificationAnchor);
+  // El globo va en la misma fila, no dentro del botón con otros controles.
+  const attach = useCallback((button: HTMLIonButtonElement | null) => {
+    registerAnchor?.(button?.parentElement ?? null);
+  }, [registerAnchor]);
   const { unreadCount } = useNotifications();
   const unread = Math.max(0, unreadCount);
   return (
     <IonButton
+      ref={attach}
       className="hm2-toolbar-button hm2-bell"
       aria-label={unread > 0
         ? t("Abrir notificaciones, {count} sin leer", { count: String(unread) })

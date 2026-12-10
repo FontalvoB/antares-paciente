@@ -28,9 +28,9 @@ import { useI18n } from "../../i18n/I18nContext";
 import { useApp } from "../../context/AppContext";
 import { useNotifications } from "../../hooks/useNotifications";
 import { formatDateForDisplay } from "../../utils/dates";
+import { notificationActionLabel, requiresAction, resolveNotificationTarget } from "./notification-presentation";
 
 import type { InAppNotification } from "../../services/notifications/types";
-import type { Screen } from "../../types";
 
 /**
  * Centro de avisos de salud in-app (Fase 11, tarea 2.3).
@@ -47,19 +47,6 @@ import type { Screen } from "../../types";
  * conteo. Todo texto visible pasa por `t()` (skill `i18n-translations`).
  */
 
-
-/** Destino clínico por prefijo del código de aviso. null = sin navegación. */
-export function resolveNotificationTarget(type: string): Screen | null {
-  // AWA-221: Medicamentos y Protocolo ya están publicados; antes caían en Inicio.
-  if (type === "medication_reminder") return "medications";
-  if (type.startsWith("appointment_")) return "home";
-  if (type.startsWith("hydration_") || type.startsWith("nutrition_"))
-    return "wellness-diet";
-  if (type.startsWith("streak_") || type.startsWith("racha_")) return "protocol";
-  if (type.startsWith("chat_")) return "home";
-  if (type.startsWith("community_") || type.startsWith("club_")) return "home";
-  return null;
-}
 
 interface IconTheme {
   icon: string;
@@ -98,30 +85,6 @@ export function themeForNotification(type: string): IconTheme {
   return { icon: notificationsOutline, tone: "default" };
 }
 
-/** Texto de la acción concreta de un aviso; `null` si no lleva a ningún sitio. */
-export function notificationActionLabel(type: string): string | null {
-  if (type === "health_test_reminder") return "Continuar cuestionarios";
-  switch (resolveNotificationTarget(type)) {
-    case "medications": return "Abrir medicamentos";
-    case "wellness-diet": return "Abrir nutrición";
-    case "protocol": return "Abrir protocolo";
-    default: return null;
-  }
-}
-
-/** Avisos sin leer que piden algo al paciente: prioridad alta o recordatorio accionable. */
-export function requiresAction(item: Pick<InAppNotification, "type" | "priority" | "readAt">): boolean {
-  if (item.readAt !== null) return false;
-  const priority = (item.priority ?? "").toLowerCase();
-  return (
-    priority === "high" ||
-    priority === "urgent" ||
-    item.type === "health_test_reminder" ||
-    item.type === "medication_reminder" ||
-    item.type.startsWith("hydration_")
-  );
-}
-
 const ACTION_GROUP = "Requieren tu acción";
 
 /** Marca temporal relativa ("hace {n} min", "Ayer", fecha dd/mm/aaaa). */
@@ -148,11 +111,14 @@ export function formatNotificationTime(
 export interface NotificationsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Permite retirar el modal después de que Ionic libere el fondo y el foco. */
+  onDismiss?: () => void;
 }
 
 export function NotificationsModal({
   isOpen,
   onClose,
+  onDismiss,
 }: NotificationsModalProps) {
   const { t } = useI18n();
   const { navigate, openTests } = useApp();
@@ -203,7 +169,7 @@ export function NotificationsModal({
   return (
     <IonModal
       isOpen={isOpen}
-      onDidDismiss={onClose}
+      onDidDismiss={onDismiss ?? onClose}
       initialBreakpoint={1}
       breakpoints={[0, 1]}
       handle

@@ -6739,6 +6739,181 @@ ion-toast.app-toast {
   font-weight: 600;
 }
 
+.aw-notification-bubble {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 0;
+  top: calc(100% + 11px);
+  transform-origin: calc(100% - 22px) 0;
+  width: min(326px, 100%);
+  padding: 13px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 38px;
+  column-gap: 9px;
+  row-gap: 13px;
+  align-items: start;
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 56%, var(--aw-deep));
+  border-radius: 23px;
+  background:
+    radial-gradient(ellipse at 94% -12%, color-mix(in srgb, var(--aw-iris-violet) 66%, transparent), transparent 63%),
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--aw-iris) 40%, transparent), transparent 68%),
+    linear-gradient(140deg, var(--aw-deep), var(--aw-night) 72%);
+  box-shadow:
+    0 16px 38px -9px color-mix(in srgb, var(--aw-deep) 54%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--aw-surface) 14%, transparent);
+  color: var(--aw-surface);
+  animation: aw-notification-from-bell 290ms cubic-bezier(.19, 1, .22, 1) both;
+}
+
+.aw-notification-bubble::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  inset-inline-end: 15px;
+  top: -7px;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--aw-iris-violet) 68%, var(--aw-night));
+  border-block-start: 1px solid color-mix(in srgb, var(--aw-iris-glow) 56%, var(--aw-deep));
+  border-inline-start: 1px solid color-mix(in srgb, var(--aw-iris-glow) 56%, var(--aw-deep));
+  border-start-start-radius: 3px;
+  pointer-events: none;
+}
+
+.aw-notification-bubble-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.aw-notification-bubble-signal {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin-block-start: 2px;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 74%, var(--aw-surface));
+  background: linear-gradient(150deg, var(--aw-iris-soft), var(--aw-iris-glow));
+  box-shadow: 0 4px 22px -8px var(--aw-iris-glow);
+  color: var(--aw-deep);
+  font-size: 21px;
+}
+
+.aw-notification-bubble-count {
+  position: absolute;
+  inset-inline-end: -5px;
+  top: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 3px;
+  border: 2px solid var(--aw-deep);
+  border-radius: 999px;
+  background: var(--aw-aqua);
+  color: var(--aw-night);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.aw-notification-bubble-kicker {
+  color: var(--aw-iris-soft);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.aw-notification-bubble-copy p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.aw-notification-bubble ion-button {
+  height: 44px;
+  margin: 0;
+  --box-shadow: none;
+}
+
+.aw-notification-bubble .aw-notification-bubble-close {
+  width: 44px;
+  margin: -4px -4px 0 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--aw-iris-soft);
+  --background-hover: var(--aw-surface);
+  --background-hover-opacity: .12;
+  --border-radius: 50%;
+  font-size: 17px;
+}
+
+.aw-notification-bubble .aw-notification-bubble-close::part(native):focus-visible,
+.aw-notification-bubble .aw-notification-bubble-action::part(native):focus-visible {
+  outline: 2px solid var(--aw-aqua);
+  outline-offset: -2px;
+}
+
+.aw-notification-bubble .aw-notification-bubble-action {
+  grid-column: 1 / -1;
+  width: 100%;
+  --background: var(--aw-iris-soft);
+  --color: var(--aw-iris-ink);
+  --background-hover: var(--aw-surface);
+  --background-hover-opacity: .38;
+  --border-radius: 14px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.aw-notification-bubble .aw-notification-bubble-action::part(native) {
+  justify-content: space-between;
+}
+
+.hm2-toolbar:has(> .aw-notification-bubble) .hm2-bell::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--aw-iris-glow);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .68;
+  animation: aw-notification-bell-signal 520ms ease-out both;
+}
+
+.kb-open .aw-notification-bubble,
+body.vita-panel-open .aw-notification-bubble {
+  display: none;
+}
+
+@keyframes aw-notification-from-bell {
+  from { opacity: 0; transform: translateY(-8px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes aw-notification-bell-signal {
+  from { opacity: 0; transform: scale(.8); }
+  40% { opacity: 1; transform: scale(1.10); }
+  to { opacity: .68; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-notification-bubble,
+  .hm2-toolbar:has(> .aw-notification-bubble) .hm2-bell::after { animation: none; }
+}
+
 /* ============================================================
    OFFLINE BANNER — resiliencia en red (Fase 12).
    Bento flotante no intrusivo: fixed bajo el notch, z-index 999,
