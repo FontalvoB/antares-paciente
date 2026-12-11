@@ -110,7 +110,7 @@ export function SectionHeader({
   return (
     <div className="com-sec" style={style}>
       <span className={`com-sech-ico ${tone}`}>
-        <IonIcon icon={icon} />
+        <IonIcon aria-hidden="true" icon={icon} />
       </span>
       {label}
       {count != null && <span className="com-sec-count">{count}</span>}
@@ -135,7 +135,7 @@ export function EmptyState({
   return (
     <div className="com-empty">
       <div className={`com-empty-ico tone-${tone}`}>
-        <IonIcon icon={icon} />
+        <IonIcon aria-hidden="true" icon={icon} />
       </div>
       <div className="com-empty-title">{title}</div>
       {hint && <div className="com-empty-hint">{hint}</div>}
@@ -156,7 +156,7 @@ export function ErrorCard({
   return (
     <div className="com-empty">
       <div className="com-empty-ico tone-red">
-        <IonIcon icon={alertCircle} />
+        <IonIcon aria-hidden="true" icon={alertCircle} />
       </div>
       <div className="com-empty-title">{t('Ups, algo salió mal')}</div>
       <div className="com-empty-hint">{message}</div>
@@ -263,7 +263,7 @@ export function BannedScreen({ reason }: { reason?: string | null }) {
       }}
     >
       <div className="com-empty-ico tone-red" style={{ width: 84, height: 84, fontSize: 40, animation: 'none' }}>
-        <IonIcon icon={ban} />
+        <IonIcon aria-hidden="true" icon={ban} />
       </div>
       <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>{t('Perfil suspendido')}</div>
       <div style={{ fontSize: 13, color: 'var(--mu)', lineHeight: 1.6, maxWidth: 280 }}>

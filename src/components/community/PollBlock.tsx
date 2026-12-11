@@ -33,7 +33,7 @@ export function PollBlock({
   return (
     <div className="poll-block">
       <div className="poll-head">
-        <IonIcon icon={statsChartOutline} /> {t('Encuesta')}
+        <IonIcon aria-hidden="true" icon={statsChartOutline} /> {t('Encuesta')}
       </div>
       {[...poll.options].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((option) => {
         const votes = option.votes.length

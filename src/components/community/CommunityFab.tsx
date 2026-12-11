@@ -122,7 +122,7 @@ export function CommunityFab({
             >
               <span className="comfab-item-lbl">{t(it.label)}</span>
               <span className={`comfab-item-ico tone-${it.tone}`}>
-                <IonIcon icon={it.icon} />
+                <IonIcon aria-hidden="true" icon={it.icon} />
               </span>
             </button>
           ))}
@@ -139,7 +139,7 @@ export function CommunityFab({
             : t("Abrir acciones de la comunidad")
         }
       >
-        <IonIcon icon={add} className="comfab-ico" />
+        <IonIcon aria-hidden="true" icon={add} className="comfab-ico" />
       </button>
     </div>
   );

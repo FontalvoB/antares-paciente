@@ -3,6 +3,7 @@ import { personOutline } from "ionicons/icons";
 import { PERLA_MARK_SRC } from "../components/brand/assets";
 import communityArtwork from "../assets/quick-access/community.png";
 import "../components/community/community-plan.css";
+import "../components/community/community-redesign.css";
 import { newestFirst } from '../utils/community-feed';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -24,12 +25,12 @@ import {
   globeOutline,
   people as peopleIcon,
   peopleOutline,
+  listOutline,
   personAddOutline,
   personRemoveOutline,
   searchOutline,
   sendOutline,
   shareSocialOutline,
-  sparklesOutline,
   starOutline,
 } from "ionicons/icons";
 import { Screen, Scroll } from "../components/Screen";
@@ -177,7 +178,7 @@ function BackButton({
           onClick={onClick}
           aria-label={resolvedLabel}
         >
-          <IonIcon slot="icon-only" icon={arrowBack} />
+          <IonIcon aria-hidden="true" slot="icon-only" icon={arrowBack} />
         </IonButton>
       </div>
     );
@@ -185,7 +186,7 @@ function BackButton({
   return (
     <div style={{ padding: 14 }}>
       <IonButton fill="outline" className="bt bt-mini" onClick={onClick}>
-        <IonIcon icon={arrowBack} style={{ marginRight: 6 }} /> {resolvedLabel}
+        <IonIcon aria-hidden="true" icon={arrowBack} style={{ marginRight: 6 }} /> {resolvedLabel}
       </IonButton>
     </div>
   );
@@ -944,10 +945,10 @@ export function CommunityPage() {
                 {tab === "feed" && (
                   <>
                     <div className="com-feed-header" ref={heroRef}>
-                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="Agentic Wellness IA" /></span><div><span className="com-feed-eyebrow">Agentic Wellness IA</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
+                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="Agentic Wellness IA" /></span><div><span className="com-feed-eyebrow">Agentic Wellness IA</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon aria-hidden="true" icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
                       <div className="com-feed-tools">
                         <IonButton fill="clear" onClick={() => { setBlockedUsersOpen(true); retryBlockedProfiles(); }}>
-                          <IonIcon icon={banOutline} slot="start" />{t('Usuarios bloqueados')}
+                          <IonIcon aria-hidden="true" icon={banOutline} slot="start" />{t('Usuarios bloqueados')}
                         </IonButton>
                         <img src={communityArtwork} alt="" width="84" height="58" />
                       </div>
@@ -960,7 +961,7 @@ export function CommunityPage() {
                             onClick={() => setFeedScope("forYou")}
                             aria-pressed={feedScope === "forYou"}
                           >
-                            <IonIcon icon={sparklesOutline} /> {t("Para ti")}
+                            <IonIcon aria-hidden="true" icon={listOutline} /> {t("Para ti")}
                           </button>
                           <button
                             type="button"
@@ -968,7 +969,7 @@ export function CommunityPage() {
                             onClick={() => setFeedScope("following")}
                             aria-pressed={feedScope === "following"}
                           >
-                            <IonIcon icon={peopleOutline} /> {t("Siguiendo")}
+                            <IonIcon aria-hidden="true" icon={peopleOutline} /> {t("Siguiendo")}
                           </button>
                         </div>
                       </div>
@@ -1002,7 +1003,7 @@ export function CommunityPage() {
                             });
                           }}
                         >
-                          <IonIcon icon={arrowUp} />
+                          <IonIcon aria-hidden="true" icon={arrowUp} />
                           <span>
                             {t("Ver")} {newPostsCount}{" "}
                             {newPostsCount === 1
@@ -1031,7 +1032,7 @@ export function CommunityPage() {
                         </>
                       ) : feed.length === 0 && clubFeed.length === 0 ? (
                         <EmptyState
-                          icon={sparklesOutline}
+                          icon={chatbubblesOutline}
                           tone="pur"
                           title={t("La comunidad está en silencio por ahora")}
                           hint={t(
@@ -1315,11 +1316,11 @@ export function CommunityPage() {
                     <div className="com-discover-header com-chat-header">
                       <div className="com-banner-main">
                         <div className="com-banner-title">
-                          <IonIcon icon={chatbubblesOutline} />{" "}
+                          <IonIcon aria-hidden="true" icon={chatbubblesOutline} />{" "}
                           {t("Chat Agentic Wellness IA")}
                         </div>
                         <div className="com-banner-sub">
-                          <IonIcon icon={peopleOutline} />{" "}
+                          <IonIcon aria-hidden="true" icon={peopleOutline} />{" "}
                           {t("Tus amigos y grupos")}
                         </div>
                       </div>
@@ -1329,14 +1330,14 @@ export function CommunityPage() {
                           onClick={() => setCreateOpen(true)}
                           aria-label={t("Nuevo grupo")}
                         >
-                          <IonIcon icon={personAddOutline} />
+                          <IonIcon aria-hidden="true" icon={personAddOutline} />
                         </IonButton>
                         <IonButton
                           className="chat-icon-btn"
                           onClick={() => setNewChatOpen(true)}
                           aria-label={t("Nuevo chat")}
                         >
-                          <IonIcon icon={createOutline} />
+                          <IonIcon aria-hidden="true" icon={createOutline} />
                         </IonButton>
                       </div>
                     </div>
@@ -1538,10 +1539,10 @@ export function CommunityPage() {
                     <div className="com-discover-header">
                       <div className="com-banner-main">
                         <div className="com-banner-title">
-                          <IonIcon icon={peopleOutline} /> {t("Amigos Agentic Wellness IA")}
+                          <IonIcon aria-hidden="true" icon={peopleOutline} /> {t("Amigos Agentic Wellness IA")}
                         </div>
                         <div className="com-banner-sub">
-                          <IonIcon icon={sparklesOutline} />{" "}
+                          <IonIcon aria-hidden="true" icon={personAddOutline} />{" "}
                           {t("Encuentra, conecta y sigue")}
                         </div>
                       </div>
@@ -1568,7 +1569,7 @@ export function CommunityPage() {
                           onClick={() => setAmigosTab("amigos")}
                           aria-pressed={amigosTab === "amigos"}
                         >
-                          <IonIcon icon={peopleIcon} /> {t("Amigos")}
+                          <IonIcon aria-hidden="true" icon={peopleIcon} /> {t("Amigos")}
                           <span className="amg-count">{friends.length}</span>
                         </button>
                         <button
@@ -1577,7 +1578,7 @@ export function CommunityPage() {
                           onClick={() => setAmigosTab("sugerencias")}
                           aria-pressed={amigosTab === "sugerencias"}
                         >
-                          <IonIcon icon={starOutline} /> {t("Descubrir")}
+                          <IonIcon aria-hidden="true" icon={starOutline} /> {t("Descubrir")}
                           <span className="amg-count">
                             {recommended.length}
                           </span>
@@ -1622,7 +1623,7 @@ export function CommunityPage() {
                                         showToast(t("Ya son amigos"), "info")
                                       }
                                     >
-                                      <IonIcon
+                                      <IonIcon aria-hidden="true"
                                         icon={checkmark}
                                         style={{ marginRight: 4 }}
                                       />{" "}
@@ -1635,7 +1636,7 @@ export function CommunityPage() {
                                         name: p.profile.displayName,
                                       })}
                                     >
-                                      <IonIcon
+                                      <IonIcon aria-hidden="true"
                                         icon={chatbubbleEllipsesOutline}
                                       />
                                     </IonButton>
@@ -1647,7 +1648,7 @@ export function CommunityPage() {
                                     disabled={busy}
                                     onClick={() => void handleFollowToggle(p)}
                                   >
-                                    <IonIcon
+                                    <IonIcon aria-hidden="true"
                                       icon={personRemoveOutline}
                                       style={{ marginRight: 4 }}
                                     />{" "}
@@ -1659,7 +1660,7 @@ export function CommunityPage() {
                                     disabled={busy}
                                     onClick={() => void handleFollowToggle(p)}
                                   >
-                                    <IonIcon
+                                    <IonIcon aria-hidden="true"
                                       icon={personAddOutline}
                                       style={{ marginRight: 4 }}
                                     />{" "}
@@ -1704,7 +1705,7 @@ export function CommunityPage() {
                                   className="bt bt-mini"
                                   onClick={() => setUnfollowTarget(f)}
                                 >
-                                  <IonIcon
+                                  <IonIcon aria-hidden="true"
                                     icon={personRemoveOutline}
                                     style={{ marginRight: 4 }}
                                   />{" "}
@@ -1717,7 +1718,7 @@ export function CommunityPage() {
                                     name: f.displayName,
                                   })}
                                 >
-                                  <IonIcon icon={chatbubbleEllipsesOutline} />
+                                  <IonIcon aria-hidden="true" icon={chatbubbleEllipsesOutline} />
                                 </IonButton>
                               </>
                             }
@@ -1762,7 +1763,7 @@ export function CommunityPage() {
                                     disabled={busy}
                                     onClick={() => setUnfollowTarget(f)}
                                   >
-                                    <IonIcon
+                                    <IonIcon aria-hidden="true"
                                       icon={personRemoveOutline}
                                       style={{ marginRight: 4 }}
                                     />{" "}
@@ -1776,7 +1777,7 @@ export function CommunityPage() {
                                       void handleFollow(f.id, f.displayName)
                                     }
                                   >
-                                    <IonIcon
+                                    <IonIcon aria-hidden="true"
                                       icon={personAddOutline}
                                       style={{ marginRight: 4 }}
                                     />{" "}
@@ -1797,11 +1798,11 @@ export function CommunityPage() {
                     <div className="com-banner anim-in">
                       <div className="com-banner-main">
                         <div className="com-banner-title">
-                          <IonIcon icon={shareSocialOutline} />{" "}
+                          <IonIcon aria-hidden="true" icon={shareSocialOutline} />{" "}
                           {t("Redes Agentic Wellness IA")}
                         </div>
                         <div className="com-banner-sub">
-                          <IonIcon icon={globeOutline} />{" "}
+                          <IonIcon aria-hidden="true" icon={globeOutline} />{" "}
                           {t("Nuestros canales y comunidades")}
                         </div>
                       </div>
@@ -1827,7 +1828,7 @@ export function CommunityPage() {
                             <div className="com-net-name">{r.name}</div>
                             <div className="com-net-sub">{r.sub}</div>
                           </div>
-                          <IonIcon
+                          <IonIcon aria-hidden="true"
                             icon={chevronForward}
                             className="com-net-arrow"
                           />
@@ -1848,7 +1849,7 @@ export function CommunityPage() {
 
           <div className={`com-topbar ${topbarOn ? "on" : ""}`} aria-hidden>
             <div className="com-topbar-title">
-              <IonIcon icon={globeOutline} style={{ fontSize: 16 }} />
+              <IonIcon aria-hidden="true" icon={globeOutline} style={{ fontSize: 16 }} />
               {t("Comunidad Agentic Wellness IA")}
             </div>
           </div>
@@ -1979,7 +1980,7 @@ export function CommunityPage() {
           />
 
           <nav className="com-main-nav" aria-label={t("Navegación de comunidad")}>
-            {([{id:"feed",label:"Feed",icon:globeOutline},{id:"amigos",label:"Descubrir",icon:peopleOutline},{id:"clubes",label:"Clubes",icon:peopleIcon},{id:"chat",label:"Chats",icon:chatbubblesOutline},{id:"perfil",label:"Perfil",icon:personOutline}] as const).map(item => <IonButton key={item.id} fill="clear" className={tab === item.id && !viewingId ? "is-current" : undefined} aria-current={tab === item.id && !viewingId ? "page" : undefined} onClick={() => handleFab(item.id)}><span className="com-nav-content"><IonIcon icon={item.icon} /><span>{t(item.label)}</span></span></IonButton>)}
+            {([{id:"feed",label:"Feed",icon:globeOutline},{id:"amigos",label:"Descubrir",icon:peopleOutline},{id:"clubes",label:"Clubes",icon:peopleIcon},{id:"chat",label:"Chats",icon:chatbubblesOutline},{id:"perfil",label:"Perfil",icon:personOutline}] as const).map(item => <IonButton key={item.id} fill="clear" className={tab === item.id && !viewingId ? "is-current" : undefined} aria-current={tab === item.id && !viewingId ? "page" : undefined} onClick={() => handleFab(item.id)}><span className="com-nav-content"><IonIcon aria-hidden="true" icon={item.icon} /><span>{t(item.label)}</span></span></IonButton>)}
           </nav>
 
           {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
@@ -2061,7 +2062,7 @@ function ClubFeedItem({
         </span>
         <span style={{ fontSize: 12.5, fontWeight: 800 }}>{club.name}</span>
         <span className="com-club-post-label">
-          <IonIcon icon={peopleOutline} />
+          <IonIcon aria-hidden="true" icon={peopleOutline} />
           {t("Club")}
         </span>
       </div>
@@ -2099,7 +2100,7 @@ function ClubFeedItem({
           disabled={!commentDraft.trim()}
           onClick={() => void onComment()}
         >
-          <IonIcon icon={sendOutline} />
+          <IonIcon aria-hidden="true" icon={sendOutline} />
         </IonButton>
       </div>
     </div>

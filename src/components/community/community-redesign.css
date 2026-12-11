@@ -1,0 +1,106 @@
+/*
+ * Retoque de Comunidad (lane design-social, 10-12-2026).
+ * Solo jerarquía y legibilidad; feed, clubes y liga conservan su estructura.
+ * - La franja fija «Para ti / Siguiendo» tiene fondo opaco: antes era
+ *   transparente y las publicaciones se leían por detrás al desplazar.
+ * - «Usuarios bloqueados» baja a acción secundaria (no compite con Publicar).
+ * - Activo del selector y «Publicar» en iris sólido, sin degradado ni sombra.
+ */
+body:not(.community-dark) .community-screen.community-feed-active .com-feed-sticky-tabs,
+body:not(.community-dark) .community-screen .com-feed-sticky-tabs.com-feed-sticky-tabs {
+  padding: var(--ui-space-2) var(--ui-space-4);
+  background: var(--ui-canvas);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+body:not(.community-dark) .community-screen .com-feed-tools ion-button {
+  --color: var(--ui-text-secondary);
+  font: 500 13px/1.2 var(--ui-font-sans);
+  text-transform: none;
+}
+
+body:not(.community-dark) .community-screen .com-scope-btn.on {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  box-shadow: none;
+}
+
+body:not(.community-dark) .community-screen .com-feed-heading .com-create-btn {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+}
+
+/* Auditoría: el selector de la franja es opaco (--wm-surface es translúcido). */
+body:not(.community-dark) .community-screen .com-feed-sticky-tabs .com-scope {
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+}
+/* Mismo activo iris en los segmentos de Amigos/Descubrir. */
+body:not(.community-dark) .community-screen .amg-tabs .com-scope-btn.on {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+/* C-1: el FAB es secundario (superficie + icono iris); «Publicar» es el
+   único primario de la vista. */
+body:not(.community-dark) .community-screen .comfab {
+  background: var(--ui-surface);
+  color: var(--ui-primary);
+  border: 1px solid var(--ui-border-strong);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-text) 12%, transparent);
+}
+body:not(.community-dark) .community-screen .comfab .comfab-ico { color: var(--ui-primary); }
+/* N-4: el final del contenido queda por encima del FAB en reposo. */
+body:not(.community-dark) .community-screen .screen-scroll { padding-bottom: 96px; }
+/* C-2: «Usuarios bloqueados» en una línea, al borde izquierdo. La línea
+   decorativa ::before (flex: 1) estrujaba el botón a dos líneas centradas. */
+body:not(.community-dark) .community-screen .com-feed-tools::before { display: none; }
+body:not(.community-dark) .community-screen .com-feed-tools ion-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+body:not(.community-dark) .community-screen .com-feed-tools img { margin-inline-start: auto; }
+/* C-4: «Fijado» como texto con icono, sin pastilla. */
+body:not(.community-dark) .community-screen .com-post-head .chip.chip-gold {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+}
+/* Placeholder largo del buscador: elipsis en vez de corte. */
+body:not(.community-dark) .community-screen ion-searchbar .searchbar-input {
+  text-overflow: ellipsis;
+}
+/* C-4: el rótulo «Agentic Wellness IA» como texto, no pastilla. */
+body:not(.community-dark) .community-screen .com-feed-eyebrow {
+  padding: 0;
+  border: 0;
+  color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+}
+/* Solape a 320: título y «Publicar» no caben en una fila; la cabecera
+   envuelve y «Publicar» baja bajo el título en vez de montarse. */
+body:not(.community-dark) .community-screen .com-feed-heading { flex-wrap: wrap; row-gap: var(--ui-space-3); }
+body:not(.community-dark) .community-screen .com-feed-heading .com-brand-lockup { flex: 1 1 auto; min-width: 0; }
+/* C-4: contadores de Amigos/Descubrir como texto, sin pastilla. */
+body:not(.community-dark) .community-screen .amg-tabs .amg-count {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: .8;
+}
+/* N-8: icono del subtítulo de Clubes al tamaño y alineación del de Amigos. */
+body:not(.community-dark) .community-screen .com-banner-sub { align-items: flex-start; }
+body:not(.community-dark) .community-screen .com-banner-sub ion-icon { flex: none; font-size: 16px; margin-top: 2px; }
+/* Foco visible en el buscador (teclado). */
+body:not(.community-dark) .community-screen ion-searchbar .searchbar-input-container:focus-within {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-radius-sm);
+}

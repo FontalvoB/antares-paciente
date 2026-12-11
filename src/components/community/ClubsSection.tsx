@@ -10,7 +10,7 @@ import {
   qrCodeOutline,
   radioOutline,
   sendOutline,
-  sparklesOutline,
+  thumbsUpOutline,
 } from "ionicons/icons";
 import type {
   Profile,
@@ -346,7 +346,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
       <>
         <div className="club-detail-backbar">
           <button type="button" className="club-detail-back" onClick={backToList}>
-            <IonIcon icon={arrowBack} /> {t("Volver a clubes")}
+            <IonIcon aria-hidden="true" icon={arrowBack} /> {t("Volver a clubes")}
           </button>
         </div>
         <div
@@ -505,7 +505,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                 shape="round"
                 onClick={() => setInnerTab(id)}
               >
-                <IonIcon icon={icon} slot="start" />
+                <IonIcon aria-hidden="true" icon={icon} slot="start" />
                 {label}
               </IonButton>
             ))}
@@ -625,7 +625,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                             if (post) void submitComment(post);
                           }}
                         >
-                          <IonIcon icon={sendOutline} />
+                          <IonIcon aria-hidden="true" icon={sendOutline} />
                         </IonButton>
                       </div>
                     )}
@@ -758,7 +758,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                         </span>
                       )}
                       <span className="club-live-ico" aria-hidden="true">
-                        <IonIcon icon={radioOutline} />
+                        <IonIcon aria-hidden="true" icon={radioOutline} />
                       </span>
                       <span className="club-live-kicker">
                         {live.status === "ACTIVO"
@@ -789,7 +789,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
         {/* Modal invitación QR */}
         {qrOpen && (
           <ModalOverlay onClose={() => setQrOpen(false)}>
-            <IonIcon
+            <IonIcon aria-hidden="true"
               icon={qrCodeOutline}
               style={{ fontSize: 90, color: "var(--ion-color-dark)" }}
             />
@@ -836,7 +836,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                 gap: 8,
               }}
             >
-              <IonIcon
+              <IonIcon aria-hidden="true"
                 icon={radioOutline}
                 style={{ fontSize: 22, color: "var(--ion-color-danger)" }}
               />
@@ -900,7 +900,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                 onClick={() => void sendChat()}
                 disabled={!draft.trim()}
               >
-                <IonIcon icon={sendOutline} />
+                <IonIcon aria-hidden="true" icon={sendOutline} />
               </IonButton>
             </div>
           </ModalOverlay>
@@ -915,8 +915,8 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
     <>
       <div className="com-discover-header com-clubs-header">
         <div className="com-banner-main">
-          <div className="com-banner-title"><IonIcon icon={peopleOutline} />{t("Clubes")}</div>
-          <div className="com-banner-sub"><IonIcon icon={sparklesOutline} />{t("Conecta a través de tus intereses")}</div>
+          <div className="com-banner-title"><IonIcon aria-hidden="true" icon={peopleOutline} />{t("Clubes")}</div>
+          <div className="com-banner-sub"><IonIcon aria-hidden="true" icon={albumsOutline} />{t("Conecta a través de tus intereses")}</div>
         </div>
         <IonButton
           size="small"
@@ -1045,7 +1045,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                       borderRadius: 99,
                     }}
                   >
-                    <IonIcon icon={sparklesOutline} style={{ fontSize: 12 }} />
+                    <IonIcon aria-hidden="true" icon={thumbsUpOutline} style={{ fontSize: 12 }} />
                     {t("Recomendado para ti")}
                   </span>
                 )}
@@ -1063,7 +1063,10 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                       borderRadius: 99,
                     }}
                   >
-                    {t("Miembro")} · {t(roleText(club.myMembership))}
+                    {/* Sin «Miembro · Miembro»: el rol solo se añade si no es el de miembro. */}
+                    {roleText(club.myMembership) === "Miembro"
+                      ? t("Miembro")
+                      : `${t("Miembro")} · ${t(roleText(club.myMembership))}`}
                   </span>
                 )}
               </div>
@@ -1081,7 +1084,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                 <span
                   style={{ fontSize: 12, color: "var(--ion-color-medium)" }}
                 >
-                  {t(visibilityText(club.visibility))} · {club.memberCount}{" "}
+                  {visibilityText(club.visibility) && `${t(visibilityText(club.visibility))} · `}{club.memberCount}{" "}
                   {t("miembros")}
                 </span>
                 <span
@@ -1096,7 +1099,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                   }}
                 >
                   {t("Ver el club")}
-                  <IonIcon icon={chevronForward} style={{ fontSize: 11 }} />
+                  <IonIcon aria-hidden="true" icon={chevronForward} style={{ fontSize: 11 }} />
                 </span>
               </div>
             </button>
@@ -1168,7 +1171,7 @@ function StatPill({ icon, text }: { icon: string; text: string }) {
         color: "var(--ion-color-dark)",
       }}
     >
-      <IonIcon
+      <IonIcon aria-hidden="true"
         icon={icon}
         style={{ fontSize: 13, color: "var(--ion-color-primary)" }}
       />
@@ -1192,7 +1195,7 @@ function DatePill({ iso, type }: { iso: string; type: ClubEvent["type"] }) {
       <span className="club-date-month">
         {d.toLocaleDateString(lang === "en" ? "en-US" : "es-CO", { month: "short" }).replace(".", "")}
       </span>
-      <IonIcon
+      <IonIcon aria-hidden="true"
         icon={type === "PRESENCIAL" ? calendarOutline : radioOutline}
         className="club-date-ico"
       />
@@ -1330,6 +1333,8 @@ function visibilityText(visibility: Club["visibility"]): string {
       return "Privado";
     case "INVITACION":
       return "Solo invitación";
+    default:
+      return "";
   }
 }
 

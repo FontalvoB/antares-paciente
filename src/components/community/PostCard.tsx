@@ -275,7 +275,7 @@ export function PostCard({
             className="chip chip-gold"
             style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}
           >
-            <IonIcon icon={pin} style={{ fontSize: 12 }} /> {t('Fijado')}
+            <IonIcon aria-hidden="true" icon={pin} style={{ fontSize: 12 }} /> {t('Fijado')}
           </span>
         )}
         {!post.clientStatus && <OwnPostDeleteButton postId={post.id} authorId={post.profile.id} myId={myId} onDelete={onDeletePost} onReport={() => openReport('post', post.id)} onToast={onToast} />}
@@ -305,7 +305,7 @@ export function PostCard({
           )}
           {dblTick > 0 && (
             <span key={dblTick} className="com-dbl-heart" aria-hidden>
-              <IonIcon icon={heart} />
+              <IonIcon aria-hidden="true" icon={heart} />
             </span>
           )}
         </div>
@@ -338,7 +338,7 @@ export function PostCard({
               ))}
             </span>
           )}
-          <IonIcon
+          <IonIcon aria-hidden="true"
             key={`${likedByMe}-${heartTick}`}
             className="com-react-ico"
             icon={likedByMe ? heart : heartOutline}
@@ -346,7 +346,7 @@ export function PostCard({
           <span className="com-react-count">{likeCount}</span>
         </button>
         <button type="button" className="com-act-btn" onClick={() => {if(!post.clientStatus)onOpen(post)}} aria-label={t('Ver comentarios')}>
-          <IonIcon className="com-react-ico" icon={chatbubbleEllipsesOutline} />
+          <IonIcon aria-hidden="true" className="com-react-ico" icon={chatbubbleEllipsesOutline} />
           <span className="com-react-count">{countCommunityComments(post.comments)}</span>
         </button>
         {onToggleRepost && (
@@ -356,7 +356,7 @@ export function PostCard({
             onClick={() => void handleRepost()}
             aria-label={t('Repostear')}
           >
-            <IonIcon className="com-react-ico" icon={repostedByMe ? repeat : repeatOutline} />
+            <IonIcon aria-hidden="true" className="com-react-ico" icon={repostedByMe ? repeat : repeatOutline} />
             {repostCount > 0 && (
               <span
                 className="com-react-count com-react-count-link"
@@ -371,7 +371,7 @@ export function PostCard({
           </button>
         )}
         <button type="button" className="com-act-btn" onClick={() => void sharePost()} aria-label={t('Compartir')}>
-          <IonIcon className="com-react-ico" icon={shareSocialOutline} />
+          <IonIcon aria-hidden="true" className="com-react-ico" icon={shareSocialOutline} />
         </button>
       </div>
 
@@ -390,7 +390,7 @@ export function PostCard({
                     onClick={() => void handleCommentLike(c.id, cLiked)}
                     aria-label={t('Me gusta del comentario')}
                   >
-                    <IonIcon icon={cLiked ? heart : heartOutline} style={{ fontSize: 12 }} />
+                    <IonIcon aria-hidden="true" icon={cLiked ? heart : heartOutline} style={{ fontSize: 12 }} />
                     {c.likes.length > 0 && <span>{c.likes.length}</span>}
                   </button>
                 )}
@@ -401,7 +401,7 @@ export function PostCard({
                     onClick={() => openReport('comment', c.id)}
                     aria-label={t('Reportar comentario')}
                   >
-                    <IonIcon icon={flagOutline} style={{ fontSize: 11 }} />
+                    <IonIcon aria-hidden="true" icon={flagOutline} style={{ fontSize: 11 }} />
                   </button>
                 )}
               </div>

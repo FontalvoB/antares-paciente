@@ -31,7 +31,6 @@ import {
   notificationsOutline,
   locationOutline,
   openOutline,
-  sparklesOutline,
   logoWhatsapp,
 } from "ionicons/icons";
 import { NotificationsModal } from "../components/notifications/NotificationsModal";
@@ -56,6 +55,7 @@ import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
 import { VitaEntry } from "../features/wellness/vita";
 import { WhatsAppLinkSheet } from "../components/WhatsAppLinkSheet";
 import { HapticsSetting } from "../components/HapticsSetting";
+import "./profile-redesign.css";
 
 /**
  * Tarjeta de contacto editable del paciente (FASE 2): email + celular con
@@ -491,7 +491,7 @@ export function ProfilePage() {
                   onClick={openAiDisclosure}
                 >
                   <IonIcon
-                    icon={sparklesOutline}
+                    icon={shieldCheckmarkOutline}
                     slot="start"
                     aria-hidden="true"
                   />
@@ -540,7 +540,7 @@ export function ProfilePage() {
                     showToast(t("Sesión cerrada"), "ok");
                   }}
                 >
-                  <IonIcon icon={logOutOutline} slot="start" />
+                  <IonIcon aria-hidden="true" icon={logOutOutline} slot="start" />
                   {t("Cerrar sesión")}
                 </IonButton>
                 <IonButton
@@ -550,7 +550,7 @@ export function ProfilePage() {
                   onClick={openAccountDeletion}
                   disabled={deleting}
                 >
-                  <IonIcon icon={trashOutline} slot="start" />
+                  <IonIcon aria-hidden="true" icon={trashOutline} slot="start" />
                   {t("Eliminar cuenta")}
                 </IonButton>
                 <div className="pf-signature">

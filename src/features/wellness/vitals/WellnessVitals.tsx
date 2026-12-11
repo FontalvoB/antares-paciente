@@ -28,6 +28,7 @@ import type { VitalWindow } from "./vitals-trend";
 import "../protocol/wellness-protocol.css";
 import "../wellness-plan-surface.css";
 import "./wellness-vitals.css";
+import "./vitals-redesign.css";
 import { VitaEntry } from "../vita";
 import { captureVital, fetchVitals, importLocalVitals, putVital, recordPilotVital, vitalsApiEnabled } from "./vitals-api";
 import type { VitalCapture } from "./vitals-api";
@@ -148,7 +149,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     maximumFractionDigits: 2,
   });
   const time = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-CO", {
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC",
   });
   const showUnit = (unit: string) => unit === "pasos" ? t("pasos") : unit === "lpm" ? t("lpm") : unit;
   const unit = showUnit(displayUnit(metric, prefs));
@@ -303,7 +304,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
             return (
               <li key={id} data-metric={id}>
                 <IonButton className={id === metric ? "wv-metric is-selected" : "wv-metric"} fill="outline" aria-pressed={id === metric}
-                  aria-controls="wv-detail" onClick={() => selectMetric(id)}>
+                  onClick={() => selectMetric(id)}>
                   <span className="wv-metric-content">
                     <IonIcon className="wv-symbol" icon={metricIcons[id]} aria-hidden="true" />
                     <span className="wv-metric-label">{t(VITAL_METRICS[id].label)}</span>

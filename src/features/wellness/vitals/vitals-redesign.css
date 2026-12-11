@@ -1,0 +1,460 @@
+/*
+ * Rediseño de Signos vitales (lane design-social, 10-12-2026).
+ * Dirección: una superficie por sección (lista agrupada iOS), cifras en
+ * Space Grotesk alineadas a la derecha, un único CTA sólido por pantalla
+ * («Guardar medición») y sin ilustración héroe. Solo tokens `--ui-*`.
+ * Va después de wellness-vitals.css y vitals-overview.css; todo se acota a
+ * `.wv-scroll` para no alterar el uso de VitalsOverview en Lecciones.
+ */
+
+/* Fondo liso: se retira la trama de puntos y el halo decorativo. */
+.app-shell .screen > .screen-scroll.wv-scroll {
+  background: var(--ui-canvas);
+}
+
+/* Aviso de bienestar: nota discreta, no franja de color. */
+.wv-notice {
+  border-bottom-color: var(--ui-border);
+  background: var(--ui-canvas);
+  color: var(--ui-text-secondary);
+  font: 500 12px/1.4 var(--ui-font-sans);
+}
+
+.wv-scroll .wv-content {
+  gap: var(--ui-space-6);
+  padding: 0 var(--ui-space-5) var(--ui-space-6);
+  color: var(--ui-text);
+}
+
+/* ---------- Cabecera ---------- */
+.wv-scroll .vitals-overview {
+  font-family: var(--ui-font-sans);
+  color: var(--ui-text);
+}
+.wv-scroll .vitals-overview .vo-head {
+  padding: var(--ui-space-3) 0 0;
+}
+.wv-scroll .vitals-overview .vo-kicker {
+  display: none;
+}
+.wv-scroll .vitals-overview .vo-title-row h1 {
+  margin: 0;
+  color: var(--ui-text);
+  font: var(--ui-text-display);
+  letter-spacing: -0.02em;
+}
+.wv-scroll .vitals-overview .vo-head p {
+  margin-top: var(--ui-space-1);
+  color: var(--ui-text-secondary);
+  font: var(--ui-text-body);
+}
+.wv-scroll .vitals-overview .vo-status {
+  padding: 6px 10px;
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+  --background: var(--ui-surface);
+  --color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+}
+.wv-scroll .vitals-overview .vo-status::before {
+  background: var(--ui-primary);
+}
+
+/* ---------- Resumen de hoy ---------- */
+/* La ilustración del reloj era decorativa (aria-hidden) y ocupaba media
+   pantalla: se retira. El titular queda como etiqueta del resumen. */
+.wv-scroll .vitals-overview .wearable-art {
+  display: none;
+}
+.wv-scroll .vitals-overview .wearable-showcase {
+  padding: var(--ui-space-5) 0 var(--ui-space-2);
+  text-align: start;
+}
+.wv-scroll .vitals-overview .wearable-showcase h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font: var(--ui-text-title-s);
+}
+.wv-scroll .vitals-overview .wearable-showcase p {
+  margin-top: 2px;
+  color: var(--ui-text-secondary);
+  font: 400 13px/1.4 var(--ui-font-sans);
+}
+.wv-scroll .vitals-overview .wearable-summary {
+  gap: 0;
+  margin: 0;
+  padding: var(--ui-space-3) 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: none;
+}
+.wv-scroll .vitals-overview .wearable-summary-item {
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+  padding: 2px 2px;
+  border: 0;
+  border-inline-start: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ui-text-secondary);
+  font: 600 11px/1.3 var(--ui-font-sans);
+}
+.wv-scroll .vitals-overview .wearable-summary-item:first-child {
+  border-inline-start: 0;
+}
+.wv-scroll .vitals-overview .wearable-summary-icon {
+  width: auto;
+  height: auto;
+  margin-bottom: 2px;
+  background: none;
+  color: var(--ui-primary);
+  font-size: 18px;
+}
+.wv-scroll .vitals-overview .wearable-summary-item strong {
+  color: var(--ui-text);
+  font: 700 16px/1.2 var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+.wv-scroll .vitals-overview .wearable-summary-item small {
+  color: var(--ui-text-secondary);
+  font: 500 11px/1.2 var(--ui-font-sans);
+}
+/* «Ver mediciones» solo desplaza a la lista: acción secundaria, no CTA. */
+.wv-scroll .vitals-overview .wearable-sync {
+  margin: var(--ui-space-1) 0 0;
+}
+/* Especificidad > regla global :is(.wv-scroll…) ion-button:not([fill]) (0,5,1). */
+.app-shell .screen-scroll.wv-scroll .vitals-overview ion-button.vo-primary:not([fill]) {
+  min-height: 44px;
+  --background: transparent;
+  --background-activated: var(--ui-pressed-overlay);
+  --color: var(--ui-primary);
+  --box-shadow: none;
+  --border-radius: var(--ui-radius-sm);
+  font: 600 15px/1.2 var(--ui-font-sans);
+}
+
+/* ---------- Lista de mediciones (selector de métrica) ---------- */
+.wv-scroll .wv-section-head {
+  margin: 0 0 var(--ui-space-2);
+  align-items: flex-end;
+}
+.wv-scroll .wv-section-head .vo-kicker {
+  display: none;
+}
+.wv-scroll .wv-section-head h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font: var(--ui-text-title-m);
+  letter-spacing: 0;
+}
+.wv-scroll .wv-count {
+  padding: 0;
+  border-radius: 0;
+  --background: transparent;
+  --color: var(--ui-text-secondary);
+  font: 600 13px/1.2 var(--ui-font-numeric);
+}
+.wv-scroll .wv-metrics {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.wv-scroll .wv-metrics > li + li {
+  border-top: 1px solid var(--ui-border);
+}
+.wv-scroll .wv-metric {
+  min-height: 64px;
+  --border-radius: 0;
+  --border-width: 0;
+  --background: transparent;
+  --background-activated: var(--ui-pressed-overlay);
+  --box-shadow: none;
+  --padding-start: var(--ui-space-4);
+  --padding-end: var(--ui-space-4);
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
+}
+.wv-scroll .wv-metric.is-selected {
+  --background: var(--ui-primary-soft);
+}
+.wv-scroll .wv-metric-content {
+  grid-template-columns: 36px minmax(0, 1fr) auto 18px;
+  column-gap: var(--ui-space-3);
+  row-gap: 2px;
+}
+.wv-scroll .wv-metric .wv-symbol {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  padding: 8px;
+  font-size: 20px;
+  background: var(--ui-surface-sunken);
+  color: var(--ui-primary);
+}
+.wv-scroll .wv-metric.is-selected .wv-symbol {
+  background: var(--ui-surface);
+}
+.wv-scroll .wv-metric-label {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--ui-text);
+  font: 600 15px/1.3 var(--ui-font-sans);
+}
+.wv-scroll .wv-metric-content > strong {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--ui-text);
+  font: 700 16px/1.3 var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wv-scroll .wv-selection {
+  grid-column: 4;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--ui-text-secondary);
+  font-size: 16px;
+}
+.wv-scroll .wv-metric.is-selected .wv-selection {
+  color: var(--ui-primary);
+  font-size: 18px;
+}
+.wv-scroll .wv-metric-content > :is(.wv-meta, .wv-empty) {
+  grid-column: 2 / 4;
+  grid-row: 2;
+}
+.wv-scroll .wv-metric .wv-empty {
+  color: var(--ui-text-secondary);
+  font: 400 13px/1.3 var(--ui-font-sans);
+}
+
+/* Origen como texto con color, no como pastilla. */
+.wv-scroll .wv-meta {
+  gap: 2px 6px;
+  color: var(--ui-text-secondary);
+  font: 400 12px/1.35 var(--ui-font-sans);
+}
+.wv-scroll .wv-source {
+  padding: 0;
+  border-radius: 0;
+  --background: transparent;
+  --color: var(--ui-text-secondary);
+  font: 600 12px/1.35 var(--ui-font-sans);
+}
+.wv-scroll .wv-source-apple {
+  --color: var(--ui-primary);
+}
+.wv-scroll .wv-source-watch {
+  --color: var(--ui-success);
+}
+.wv-scroll .wv-meta > * + *::before {
+  content: "·";
+  margin-inline-end: 6px;
+  color: var(--ui-text-secondary);
+}
+
+/* ---------- Detalle de la métrica seleccionada ---------- */
+.wv-scroll .wv-content .wv-detail {
+  padding: var(--ui-space-5) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: none;
+}
+.wv-scroll .wv-detail #wv-detail-title {
+  margin: 0;
+  padding-bottom: var(--ui-space-4);
+  border-bottom-color: var(--ui-border);
+  color: var(--ui-text);
+  font: var(--ui-text-title-m);
+}
+.wv-scroll .wv-detail #wv-detail-title .wv-symbol {
+  padding: 8px;
+  font-size: 20px;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+}
+.wv-scroll .wv-form {
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-4);
+}
+.wv-scroll .wv-form h3,
+.wv-scroll .wv-history h3 {
+  margin: 0;
+  color: var(--ui-text);
+  font: var(--ui-text-title-s);
+}
+.wv-scroll .wv-form :is(ion-input, ion-select) {
+  --border-color: var(--ui-border-strong);
+  --border-radius: var(--ui-radius-sm);
+  --highlight-color-focused: var(--ui-primary);
+  color: var(--ui-text);
+}
+.app-shell .screen-scroll.wv-scroll .wv-form ion-button.wp-primary:not([fill]) {
+  min-height: 48px;
+  margin: var(--ui-space-1) 0 0;
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+  --border-radius: var(--ui-radius-sm);
+  font: 700 15px/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wv-scroll .wv-message {
+  color: var(--ui-success);
+  font: 500 13px/1.4 var(--ui-font-sans);
+}
+.wv-scroll .wv-message.wv-error {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+}
+
+/* Historial */
+.wv-scroll .wv-history {
+  gap: var(--ui-space-3);
+  margin-top: var(--ui-space-4);
+  padding-top: var(--ui-space-4);
+  border-top-color: var(--ui-border);
+}
+.wv-scroll .wv-history ion-segment {
+  --background: var(--ui-surface-sunken);
+  border-radius: var(--ui-radius-sm);
+}
+.wv-scroll .wv-history ion-segment-button {
+  --indicator-color: var(--ui-surface);
+  --indicator-box-shadow: 0 1px 3px
+    color-mix(in srgb, var(--ui-text) 14%, transparent);
+  --color: var(--ui-text-secondary);
+  --color-checked: var(--ui-text);
+  --border-radius: var(--ui-radius-sm);
+  font: 600 13px/1.2 var(--ui-font-sans);
+}
+.wv-scroll .wv-detail .wv-chart {
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+}
+.wv-scroll .wv-chart figcaption {
+  color: var(--ui-text);
+  font: 600 13px/1.35 var(--ui-font-sans);
+}
+.wv-scroll .wv-y-axis,
+.wv-scroll .wv-dates {
+  color: var(--ui-text-secondary);
+  font: 500 12px/1.3 var(--ui-font-numeric);
+}
+.wv-scroll .wv-grid {
+  stroke: var(--ui-border);
+}
+.wv-scroll .wv-series {
+  color: var(--ui-primary);
+}
+.wv-scroll .wv-series-1 {
+  color: var(--ui-success);
+}
+.wv-scroll .wv-key {
+  border-top-color: var(--ui-primary);
+}
+.wv-scroll .wv-key-1 {
+  border-top-color: var(--ui-success);
+}
+.wv-scroll .wv-trend {
+  color: var(--ui-text);
+  font: 400 13px/1.45 var(--ui-font-sans);
+}
+.wv-scroll .wv-trend p {
+  color: var(--ui-text-secondary);
+}
+.wv-scroll .wv-day {
+  padding: var(--ui-space-3) 0;
+  border-top-color: var(--ui-border);
+}
+.wv-scroll .wv-reading > strong,
+.wv-scroll .wv-reading > span:first-child {
+  color: var(--ui-text);
+  font: 700 15px/1.3 var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+.wv-scroll .wv-previous {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+}
+.wv-scroll .wv-previous h4 {
+  color: var(--ui-text-secondary);
+  font: 600 12px/1.3 var(--ui-font-sans);
+}
+
+/* Foco visible con el token del contrato (2 px + 2 px). */
+.wv-scroll
+  .wv-content
+  :is(ion-button, ion-input, ion-select, ion-segment-button):focus-within,
+.wv-scroll .wv-content [tabindex="-1"]:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset, 2px);
+}
+.wv-scroll .wv-metric:focus-within {
+  border-radius: 0;
+  outline-offset: -2px;
+}
+
+/* En modo iOS Ionic ignora fill="outline": el campo se dibuja como caja
+   para que se lea como control (borde 3:1, WCAG 1.4.11). */
+.wv-scroll .wv-form :is(ion-input, ion-select) {
+  box-sizing: border-box;
+  min-height: 56px;
+  padding-inline: var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  --border-width: 0;
+  --inner-border-width: 0;
+  --highlight-height: 0;
+}
+.wv-scroll .wv-form :is(ion-input, ion-select).has-focus { border-color: var(--ui-primary); }
+.wv-scroll .wv-form ion-input.ion-invalid.ion-touched { border-color: var(--ui-danger); }
+/* IonInput aplica el padding con sus propiedades, no con el del host. */
+.wv-scroll .wv-form ion-input {
+  padding-inline: 0;
+  --padding-start: var(--ui-space-3);
+  --padding-end: var(--ui-space-3);
+  --padding-top: var(--ui-space-2);
+  --padding-bottom: var(--ui-space-2);
+}
+
+/* Auditoría: la gráfica no es una tarjeta dentro de la tarjeta de detalle. */
+.wv-scroll .wv-detail .wv-chart {
+  padding: var(--ui-space-4) 0 0;
+  border-top: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* N-1: a ≤360 px el valor baja a la segunda fila para que la etiqueta no
+   se parta a mitad de palabra («Presió/n»). */
+.wv-scroll .wv-metric-label { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (max-width: 360px) {
+  .wv-scroll .wv-metric-content { grid-template-columns: 36px minmax(0, 1fr) 18px; }
+  .wv-scroll .wv-metric-content > strong { grid-column: 2; grid-row: 2; justify-self: start; }
+  .wv-scroll .wv-metric-content > :not(strong, .wv-symbol, .wv-metric-label, .wv-selection) { grid-column: 2; grid-row: 3; }
+  .wv-scroll .wv-selection { grid-column: 3; }
+  /* N-17: sin valor, «Sin registros» ocupa la fila 2 (no queda vacía). */
+  .wv-scroll .wv-metric-content > .wv-empty { grid-row: 2; }
+}
+/* Foco visible en los campos del formulario (teclado). */
+.wv-scroll ion-input:focus-within,
+.wv-scroll ion-textarea:focus-within {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-radius-sm);
+}

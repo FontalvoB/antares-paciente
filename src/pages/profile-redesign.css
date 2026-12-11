@@ -1,0 +1,313 @@
+/*
+ * Rediseño de Perfil (lane design-social, 10-12-2026).
+ * Complementa los estilos de src/theme (que este lane no toca): identidad en
+ * superficie clara en vez del bloque degradado, títulos de sección sin barra
+ * lateral, accesos de privacidad como lista (no botones grises que parecen
+ * deshabilitados), CTA de guardar sólido iris y aire bajo el dock.
+ * Prefijo `.app-shell .pf-screen.pf-reference` para ganar a wellness-modules.css.
+ */
+
+/* ---------- Identidad ---------- */
+.app-shell .pf-screen.pf-reference .pf-identity {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: none;
+  color: var(--ui-text);
+}
+.app-shell .pf-screen.pf-reference .pf-identity::after {
+  content: none;
+}
+.app-shell .pf-screen.pf-reference .pf-identity .pf-person h2 {
+  color: var(--ui-text);
+  font: var(--ui-text-title-l);
+  letter-spacing: -0.01em;
+}
+.app-shell
+  .pf-screen.pf-reference
+  .pf-identity
+  :is(.pf-patient-label, .pf-city, .pf-doc) {
+  color: var(--ui-text-secondary);
+  font: 500 13px/1.4 var(--ui-font-sans);
+}
+.app-shell .pf-screen.pf-reference .pf-identity .pf-patient-label {
+  color: var(--ui-primary);
+}
+.app-shell .pf-screen.pf-reference .pf-identity .pf-doc span {
+  color: var(--ui-text-secondary);
+  font: 600 12px/1.4 var(--ui-font-sans);
+  letter-spacing: 0.02em;
+}
+.app-shell .pf-screen.pf-reference .pf-monogram {
+  border: 0;
+  background: var(--ui-primary-soft);
+  box-shadow: none;
+  color: var(--ui-primary-pressed);
+  font: 700 20px/1 var(--ui-font-sans);
+}
+
+/* Banner de avatar: superficie plana, sin degradado ni sombra. */
+.app-shell .pf-screen.pf-reference .pf-avatar-feature {
+  --background: var(--ui-surface);
+  --box-shadow: none;
+}
+.app-shell .pf-screen.pf-reference .pf-avatar-feature::part(native) {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+}
+.app-shell .pf-screen.pf-reference .pf-avatar-copy strong {
+  color: var(--ui-text);
+  font: var(--ui-text-title-s);
+}
+.app-shell .pf-screen.pf-reference .pf-feature-description {
+  color: var(--ui-text-secondary);
+  font: 400 13px/1.4 var(--ui-font-sans);
+}
+.app-shell .pf-screen.pf-reference .pf-avatar-next {
+  background: var(--ui-surface-sunken);
+  box-shadow: none;
+  color: var(--ui-text-secondary);
+}
+
+/* ---------- Títulos de sección: sin barra lateral ni eyebrow ---------- */
+.app-shell .pf-screen.pf-reference .pf-section-title {
+  margin: var(--ui-space-6) 0 var(--ui-space-3);
+  padding-left: 0;
+  border-left: 0;
+}
+.app-shell .pf-screen.pf-reference .pf-section-title h2 {
+  color: var(--ui-text);
+  font: var(--ui-text-title-m);
+  letter-spacing: -0.01em;
+}
+.app-shell .pf-screen.pf-reference .pf-section-title p {
+  color: var(--ui-text-secondary);
+  font: 400 13px/1.4 var(--ui-font-sans);
+}
+.app-shell .pf-screen.pf-reference .pf-eyebrow,
+.app-shell .pf-screen.pf-reference .pf-section-settings {
+  display: none;
+}
+
+/* ---------- Listas agrupadas ---------- */
+.app-shell
+  .pf-screen.pf-reference
+  :is(.pf-care .pf-menu, .pf-account .pf-account-menu) {
+  padding: 0 var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+}
+.app-shell .pf-screen.pf-reference .pf-menu .pf-menu-row + .pf-menu-row {
+  border-top-color: var(--ui-border);
+}
+.app-shell .pf-screen.pf-reference :is(.pf-care, .pf-account) ion-label h3 {
+  color: var(--ui-text);
+  font: 600 15px/1.3 var(--ui-font-sans);
+}
+.app-shell .pf-screen.pf-reference :is(.pf-care, .pf-account) ion-label p {
+  color: var(--ui-text-secondary);
+  font: 400 13px/1.4 var(--ui-font-sans);
+}
+.app-shell .pf-screen.pf-reference .pf-chevron {
+  color: var(--ui-text-secondary);
+}
+
+/* ---------- Formularios de contacto ---------- */
+.app-shell .pf-screen.pf-reference .pf-contact h3,
+.app-shell .pf-screen.pf-reference .pf-account .h3 {
+  color: var(--ui-text);
+  font: var(--ui-text-title-s);
+}
+/* Contacto de emergencia: sin la franja superior gruesa. */
+.app-shell
+  .pf-screen.pf-reference
+  ion-card:is(
+    .emergency-contact-card-primary,
+    .emergency-contact-card-optional
+  ) {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: none;
+}
+/* Guardar: sólido iris cuando hay cambios; deshabilitado se lee como tal. */
+.app-shell .pf-screen.pf-reference ion-button.bt-primary {
+  min-height: 48px;
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  font: 700 15px/1.2 var(--ui-font-sans);
+  text-transform: none;
+}
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled {
+  --background: var(--ui-surface-sunken);
+  --color: var(--ui-text-secondary);
+  opacity: 1;
+}
+
+/* ---------- Privacidad: filas de texto, no bloques grises ---------- */
+.app-shell .pf-screen.pf-reference .pf-account ion-button.bt-ghost {
+  min-height: 48px;
+  margin-top: 0 !important; /* anula el style inline de 12px: las filas van juntas */
+  --background: transparent;
+  --background-activated: var(--ui-pressed-overlay);
+  --color: var(--ui-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  --padding-start: var(--ui-space-2);
+  --padding-end: var(--ui-space-2);
+  font: 600 15px/1.2 var(--ui-font-sans);
+  text-transform: none;
+}
+.app-shell
+  .pf-screen.pf-reference
+  .pf-account
+  ion-button.bt-ghost::part(native) {
+  justify-content: flex-start;
+}
+.app-shell
+  .pf-screen.pf-reference
+  .pf-account
+  .pf-account-menu
+  + ion-button.bt-ghost {
+  margin-top: var(--ui-space-3) !important;
+}
+.app-shell
+  .pf-screen.pf-reference
+  .pf-account
+  ion-button.bt-ghost
+  .pf-language {
+  margin-inline-start: auto;
+  color: var(--ui-success);
+  font: 600 12px/1.2 var(--ui-font-sans);
+}
+
+/* Cerrar sesión / eliminar: separadas del resto y alineadas a la izquierda. */
+.app-shell .pf-screen.pf-reference .pf-logout {
+  margin-top: var(--ui-space-6);
+  min-height: 48px;
+  --color: var(--ui-text);
+  font: 600 15px/1.2 var(--ui-font-sans);
+}
+.app-shell .pf-screen.pf-reference .pf-delete-account {
+  min-height: 48px;
+  --color: var(--ui-danger);
+  font: 600 15px/1.2 var(--ui-font-sans);
+}
+.app-shell
+  .pf-screen.pf-reference
+  :is(.pf-logout, .pf-delete-account)::part(native) {
+  justify-content: flex-start;
+}
+
+/* Aire final: que el cierre no quede bajo el dock ni el botón SOS. */
+.app-shell .pf-screen.pf-reference .pf-closing {
+  margin-bottom: 120px;
+}
+
+.app-shell .pf-screen.pf-reference :is(.pf-menu-row, ion-button):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+
+/* Iteración 2: el tema pinta el deshabilitado en ::part(native); se iguala ahí. */
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled::part(native) {
+  border: 1px dashed var(--ui-border-strong);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+}
+.app-shell .pf-screen.pf-reference ion-button.bt-primary:not(.button-disabled)::part(native) {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+/* Enlaces de privacidad: todos centrados como cerrar sesión; el estado va en línea. */
+.app-shell .pf-screen.pf-reference .pf-account ion-button.bt-ghost .pf-language {
+  margin-inline-start: var(--ui-space-2);
+}
+
+/* Auditoría: el texto del avatar no toca el orbe a 375. */
+/* Aire entre añadir contacto, guardar y la lista de preferencias. */
+.app-shell .pf-screen.pf-reference .emergency-contact-add { margin-block: var(--ui-space-3); }
+.app-shell .pf-screen.pf-reference .pf-contact + .pf-account-menu,
+.app-shell .pf-screen.pf-reference .pf-account .pf-account-menu { margin-top: var(--ui-space-5); }
+/* Deshabilitado sin borde discontinuo (no existe en el sistema). */
+/* Las acciones finales van centradas como el resto: se anula el flex-start sin efecto. */
+.app-shell .pf-screen.pf-reference :is(.pf-logout, .pf-delete-account)::part(native) { justify-content: center; }
+.app-shell .pf-screen.pf-reference .pf-avatar-copy,
+.app-shell .pf-screen.pf-reference .pf-avatar-copy :is(strong, .pf-feature-description) {
+  flex: 1 1 auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Re-auditoría PR 123 ---------- */
+/* P-1: el texto del banner no invade el orbe. El tema reserva 114 px a la
+   derecha para orbe + chevron; se mantiene con margen y la descripción
+   envuelve en vez de empujar. */
+.app-shell .pf-screen.pf-reference .pf-avatar-copy {
+  min-width: 0;
+  padding-inline-end: 124px;
+}
+.app-shell .pf-screen.pf-reference .pf-avatar-copy strong { letter-spacing: 0; }
+
+/* P-2: deshabilitado = iris atenuado (misma convención que «Ya lo tomé»),
+   distinto del tonal claro de «Añadir contacto opcional». */
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled {
+  --background: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-surface));
+  --color: var(--ui-on-primary);
+}
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled::part(native) {
+  border: 0;
+  background: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-surface));
+  color: var(--ui-on-primary);
+}
+
+/* P-3 (N-14): los índices 6/7 dependen del orden del array de ProfilePage
+   («Signos vitales» es la 6.ª fila; Comunidad y Medicamentos, KAN-135, las
+   dos últimas). Si cambia el array, ajustar estos nth-child. */
+/* P-3: «Mi plan» en dos superficies: plan (filas 1-6) y módulos
+   independientes (Comunidad, Control de medicamentos; KAN-135). Solo
+   agrupación visual: mismas filas, mismo orden. */
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row {
+  --background: var(--ui-surface);
+  --padding-start: var(--ui-space-3);
+  --inner-padding-end: var(--ui-space-3);
+  border-inline: 1px solid var(--ui-border);
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row:is(:first-child, :nth-child(7)) {
+  border-top: 1px solid var(--ui-border);
+  border-top-left-radius: var(--ui-radius-lg);
+  border-top-right-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row:is(:nth-child(6), :last-child) {
+  border-bottom: 1px solid var(--ui-border);
+  border-bottom-left-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row:nth-child(7) { margin-top: var(--ui-space-4); }
+
+/* P-5: «Obligatorio» / «Opcional» como texto, no pastilla. */
+.app-shell .pf-screen.pf-reference ion-badge:is(.emergency-contact-required, .emergency-contact-optional-badge) {
+  padding: 0;
+  --background: transparent;
+  --color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Foco visible en los campos de contacto (teclado). */
+.app-shell .pf-screen.pf-reference :is(ion-input, ion-select, ion-textarea):focus-within {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-radius-sm);
+}

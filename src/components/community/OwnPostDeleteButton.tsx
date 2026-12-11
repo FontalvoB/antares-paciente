@@ -24,7 +24,7 @@ export function OwnPostDeleteButton({ postId, authorId, myId, onDelete, onDelete
   }
   return <>
     <IonButton fill="clear" className="com-delete-post" disabled={busy} aria-label={t('Opciones de publicación')} onClick={() => setMenu(true)}>
-      <IonIcon slot="icon-only" icon={ellipsisHorizontal} />
+      <IonIcon aria-hidden="true" slot="icon-only" icon={ellipsisHorizontal} />
     </IonButton>
     <IonActionSheet isOpen={menu} onDidDismiss={() => setMenu(false)} buttons={[
       ...(canDelete ? [{ text: t('Eliminar mi publicación'), icon: trashOutline, role: 'destructive', handler: () => { setMenu(false); setConfirm(true) } }] : []),
