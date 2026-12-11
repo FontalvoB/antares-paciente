@@ -1,106 +1,468 @@
 /* =====================================================================
    Suplementos (Figma P2 · 13 y P2 · 14, AWA-208/209).
+   Vidrio perla sobre el lienzo lavanda de Explorar, con el
+   iris de Inicio como único acento. Todo vive bajo `.sp-*`: no toca los
+   estilos compartidos de Explorar ni del anillo.
    ===================================================================== */
-.sp-inner { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+.hm2-supplements-page,
+.hm2-supplement-register-page {
+  --sp-glass: rgba(255, 255, 255, 0.74);
+  --sp-glass-strong: rgba(255, 255, 255, 0.92);
+  --sp-glass-border: rgba(255, 255, 255, 0.95);
+  --sp-shadow: 0 2px 4px rgba(28, 26, 58, 0.04), 0 14px 32px rgba(58, 47, 138, 0.09);
+  --sp-iris: var(--aw-iris, #5052d4);
+  --sp-iris-soft: rgba(80, 82, 212, 0.09);
+  --sp-success: var(--ui-success, #2e7d6b);
+  --sp-success-soft: rgba(230, 244, 239, 0.85);
+  --sp-rose: #a8264a;
+  --sp-rose-soft: #fbe9ee;
+}
+/* ---- Superficie base ---- */
 .sp-card {
-  margin: 0 0 14px;
-  padding: 16px;
-  border: 1px solid var(--wm-line, rgba(60, 60, 110, 0.12));
-  border-radius: 24px;
-  background: var(--wm-card, #fff);
-  box-shadow: var(--wm-shadow, 0 8px 24px -16px rgba(40, 40, 110, 0.35));
+  margin: 0 0 16px;
+  padding: 18px;
+  border: 1px solid var(--sp-glass-border);
+  border-radius: var(--ui-radius-xl, 26px);
+  background: var(--sp-glass);
+  box-shadow: var(--sp-shadow);
+  color: var(--aw-ink);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
 }
+.sp-icon-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sp-iris-soft);
+  color: var(--sp-iris);
+  font-size: 20px;
+}
+
+/* ---- Carga ---- */
+.sp-loading { display: grid; gap: 12px; margin-bottom: 16px; }
 .sp-skeleton {
-  height: 112px;
-  background: linear-gradient(90deg, #eef0f7 25%, #f7f8fc 50%, #eef0f7 75%) 0 0 / 200% 100%;
+  border-radius: 22px;
+  background: linear-gradient(90deg, rgba(238, 236, 249, 0.9) 25%, rgba(250, 249, 255, 0.95) 50%, rgba(238, 236, 249, 0.9) 75%) 0 0 / 200% 100%;
 }
+.sp-skeleton.is-hero { height: 200px; border-radius: 26px; }
+.sp-skeleton.is-row { height: 76px; }
 @media (prefers-reduced-motion: no-preference) {
   .sp-skeleton { animation: sp-shimmer 1.4s linear infinite; }
 }
 @keyframes sp-shimmer { to { background-position: -200% 0; } }
 
-.sp-week { display: flex; align-items: center; gap: 14px; }
-.sp-week .ia-ring { flex: none; }
-.sp-week .ia-ring strong { font-size: 17px; font-weight: 700; color: var(--wm-ink, #1b1d3a); font-variant-numeric: tabular-nums; }
-.sp-week-body { min-width: 0; flex: 1; }
-.sp-week-body h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--wm-ink, #1b1d3a); }
-.sp-week-body p { margin: 8px 0 0; color: var(--wm-muted, #5b6078); font-size: 14px; }
-.sp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.sp-day span {
+/* ---- Error ---- */
+.sp-error-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sp-error-card p { flex: 1 1 180px; margin: 0; font-size: 15px; line-height: 21px; color: var(--aw-ink); }
+.hm2-supplements-page ion-button.sp-ghost {
+  margin: 0 0 0 auto;
+  min-height: 44px;
+  --color: var(--sp-iris);
+  --border-radius: 999px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---- Héroe: avance de hoy + semana ---- */
+.sp-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 18px 18px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(196, 181, 253, 0.35) 0%, rgba(196, 181, 253, 0) 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(247, 244, 255, 0.8) 100%);
+}
+/* Con texto ampliado el texto baja bajo el anillo (la base crece en em). */
+.sp-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; }
+.sp-hero .ia-ring { flex: none; }
+.sp-ring-value { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; color: var(--aw-ink); }
+.sp-ring-value strong { font-size: 28px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.sp-ring-value span { font-size: 15px; font-weight: 600; color: var(--aw-muted); }
+.sp-ring-icon { font-size: 30px; color: var(--sp-iris); }
+.sp-hero-copy { min-width: 0; flex: 1 1 10.5em; }
+.sp-hero-copy h2 { margin: 0; text-wrap: balance; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--aw-ink); }
+.sp-hero-copy p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 4px 0 0;
+  text-wrap: pretty;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--aw-muted);
+  overflow-wrap: anywhere;
+}
+
+.sp-week { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(80, 82, 212, 0.1); }
+.sp-week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sp-week-head h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 650; color: var(--aw-ink); }
+.sp-week-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sp-iris-soft);
+  color: var(--aw-iris-ink, #4632a8);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.sp-day { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.sp-day-letter { font-size: 11.5px; line-height: 14px; font-weight: 650; color: var(--aw-muted); }
+.sp-day-dot {
   display: grid;
   place-items: center;
-  width: 100%;
-  max-width: 30px;
+  width: 34px;
+  max-width: 100%;
   aspect-ratio: 1;
-  margin: 0 auto;
   border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  background: #eef0f6;
-  color: #5b6078;
+  background: rgba(80, 82, 212, 0.06);
+  color: var(--aw-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.sp-day.is-taken span { background: #1f8a4c; color: #fff; }
-.sp-day.is-partial span { background: #d8f0e2; color: #14532d; }
-.sp-day.is-missed span { background: #fde2e4; color: #9f1239; }
-.sp-day.is-today span { background: #fff; color: var(--aw-iris-ink, #3730a3); box-shadow: inset 0 0 0 2px var(--aw-iris, #4f46e5); }
-.sp-day.is-future span { background: transparent; color: #8a8fa6; box-shadow: inset 0 0 0 1px #d6d9e6; }
+.sp-day-dot ion-icon { font-size: 17px; }
+.sp-day.is-taken .sp-day-dot { background: var(--aw-action-gradient, var(--sp-iris)); color: #fff; box-shadow: 0 4px 10px rgba(80, 82, 212, 0.25); }
+/* En parte: anillo iris a medias (tomas y omisiones el mismo día). */
+.sp-day.is-partial .sp-day-dot {
+  background:
+    radial-gradient(closest-side, #f3f0ff 76%, transparent 78% 100%),
+    conic-gradient(var(--sp-iris) 0 50%, rgba(80, 82, 212, 0.16) 50% 100%);
+  color: var(--aw-iris-ink, #4632a8);
+  font-weight: 700;
+}
+.sp-day.is-missed .sp-day-dot { background: var(--sp-rose-soft); color: var(--sp-rose); }
+.sp-day.is-future .sp-day-dot { background: transparent; color: #8f8ba8; box-shadow: inset 0 0 0 1px rgba(131, 125, 166, 0.35); }
+/* Hoy siempre se distingue, también si ya tiene registros. */
+.sp-day.is-current .sp-day-letter { color: var(--sp-iris); }
+.sp-day.is-current .sp-day-dot { outline: 2px solid var(--sp-iris); outline-offset: 1px; }
+.sp-day.is-current.is-today .sp-day-dot { background: #fff; color: var(--sp-iris); font-weight: 750; outline: none; box-shadow: inset 0 0 0 2px var(--sp-iris); }
 
-.sp-actions { display: flex; gap: 10px; margin: 0 0 18px; }
-.sp-actions ion-button.sp-add { flex: 1; margin: 0; min-height: 48px; --border-radius: 999px; --background: var(--aw-iris, #4f46e5); --color: #fff; }
-.sp-section-title { margin: 0 0 10px; font-size: 18px; font-weight: 700; color: var(--wm-ink, #1b1d3a); }
-.sp-doses { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+/* ---- Rutina de hoy ---- */
+.sp-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 26px 0 4px; }
+.sp-section-title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--aw-ink); }
+.hm2-supplements-page ion-button.sp-add {
+  flex: none;
+  margin: 0;
+  height: 44px;
+  min-height: 44px;
+  --color: var(--sp-iris);
+  --background: var(--sp-iris-soft);
+  --background-activated: var(--sp-iris);
+  --background-activated-opacity: 0.12;
+  --border-radius: 999px;
+  --padding-start: 12px;
+  --padding-end: 16px;
+  font-size: 15px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.hm2-supplements-page ion-button.sp-add ion-icon { font-size: 20px; margin-inline-end: 4px; }
+
+.sp-group { margin-top: 16px; }
+.sp-group-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; line-height: 20px; font-weight: 650; color: var(--aw-ink); }
+.sp-group-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; }
+.sp-group.is-morning .sp-group-icon { background: #fff1db; color: #a15c07; }
+.sp-group.is-afternoon .sp-group-icon { background: #cfeef6; color: #0e6f86; }
+.sp-group.is-night .sp-group-icon { background: #ebe6ff; color: #4632a8; }
+.sp-group-count { margin-inline-start: auto; font-size: 13px; font-weight: 600; color: var(--aw-muted); font-variant-numeric: tabular-nums; }
+
+.sp-doses { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .sp-dose {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 72px;
-  padding: 10px 12px;
-  border: 1px solid var(--wm-line, rgba(60, 60, 110, 0.12));
-  border-radius: 20px;
-  background: var(--wm-card, #fff);
+  min-height: 76px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--sp-glass-border);
+  border-radius: 22px;
+  background: var(--sp-glass);
+  box-shadow: 0 1px 2px rgba(28, 26, 58, 0.04), 0 8px 20px rgba(58, 47, 138, 0.06);
+  transition: background-color 240ms ease-out, box-shadow 240ms ease-out;
 }
-.sp-dose-art {
-  flex: none;
-  width: 52px;
-  height: 52px;
+.sp-dose-body { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.sp-dose-when { font-size: 12.5px; line-height: 17px; font-weight: 600; color: var(--aw-muted); font-variant-numeric: tabular-nums; }
+.sp-dose-body strong {
+  display: -webkit-box;
   overflow: hidden;
-  border-radius: 14px;
-  /* AWA-211: degradado de respaldo, nunca un hueco gris si la foto no carga. */
-  background: linear-gradient(135deg, #fbf4e2, #ecebfb);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--aw-ink);
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
-.sp-dose-art img { width: 100%; height: 100%; object-fit: cover; }
-.sp-dose-body { display: grid; min-width: 0; flex: 1; }
-.sp-dose-body strong { overflow: hidden; color: var(--wm-ink, #1b1d3a); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.sp-dose-body span { overflow: hidden; color: var(--wm-muted, #5b6078); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.sp-dose-end { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; font-size: 24px; }
-.sp-dose-end.is-taken { color: #1f8a4c; }
-.sp-dose-end.is-upcoming { color: var(--aw-iris-ink, #3730a3); font-size: 20px; border-radius: 50%; background: #f0effb; min-width: 40px; min-height: 40px; }
-.sp-dose-end.is-omitted { color: #9f1239; font-size: 13px; font-weight: 700; }
-.sp-dose ion-button.sp-take { flex: none; margin: 0; min-height: 40px; --border-radius: 999px; --background: var(--aw-iris, #4f46e5); --color: #fff; font-weight: 700; }
-.sp-empty { display: flex; align-items: center; gap: 12px; }
-.sp-empty p { margin: 0; color: var(--wm-muted, #5b6078); font-size: 15px; }
+.sp-dose-meta {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--aw-muted);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.sp-dose-meta:empty { display: none; }
+
+/* Toca ahora: la tarjeta se ilumina y el botón es la única acción. */
+.sp-dose.is-due {
+  background: var(--sp-glass-strong);
+  border-color: rgba(80, 82, 212, 0.28);
+  box-shadow: 0 0 0 3px rgba(80, 82, 212, 0.08), 0 10px 24px rgba(80, 82, 212, 0.12);
+}
+.sp-dose.is-due .sp-dose-when { color: var(--sp-iris); }
+.sp-dose.is-taken { background: var(--sp-success-soft); border-color: rgba(46, 125, 107, 0.14); box-shadow: none; }
+.sp-dose.is-taken .sp-dose-when { color: var(--sp-success); }
+.sp-dose.is-omitted { background: rgba(255, 255, 255, 0.5); box-shadow: none; }
+.sp-dose.is-omitted strong { color: var(--aw-muted); }
+
+.sp-dose-end { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+.sp-dose-end.is-taken { color: var(--sp-success); font-size: 32px; }
+.sp-dose-end.is-upcoming ion-icon,
+.sp-dose-end.is-omitted ion-icon {
+  box-sizing: content-box;
+  padding: 9px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.sp-dose-end.is-upcoming ion-icon { background: var(--sp-iris-soft); color: var(--sp-iris); }
+.sp-dose-end.is-omitted ion-icon { background: var(--sp-rose-soft); color: var(--sp-rose); }
+.hm2-supplements-page ion-button.sp-take {
+  flex: none;
+  margin: 0;
+  height: 44px;
+  min-height: 44px;
+  min-width: 96px;
+  --background: var(--aw-action-gradient, var(--sp-iris));
+  --background-activated: #3f41b3;
+  --color: #fff;
+  --border-radius: 999px;
+  --padding-start: 14px;
+  --padding-end: 18px;
+  --box-shadow: 0 6px 16px rgba(80, 82, 212, 0.28);
+  font-size: 15px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.hm2-supplements-page ion-button.sp-take ion-icon { font-size: 18px; margin-inline-end: 4px; }
+.hm2-supplements-page ion-button.sp-take ion-spinner { width: 24px; height: 24px; color: #fff; }
+/* Mientras otra toma se guarda, los demás botones esperan en tono suave. */
+.hm2-supplements-page ion-button.sp-take.button-disabled {
+  opacity: 1;
+  --background: rgba(80, 82, 212, 0.1);
+  --color: var(--aw-iris-ink, #4632a8);
+  --box-shadow: none;
+}
+.hm2-supplements-page ion-button.sp-take.button-disabled::part(native) {
+  background: rgba(80, 82, 212, 0.1);
+  color: var(--aw-iris-ink, #4632a8);
+}
+.hm2-supplements-page ion-button.sp-take.button-disabled.is-busy::part(native) {
+  background: var(--aw-action-gradient, var(--sp-iris));
+  color: #fff;
+}
+
+.sp-quiet { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.sp-quiet p { margin: 0; color: var(--aw-muted); font-size: 15px; line-height: 21px; }
+
+/* ---- Vacío: bienvenida con un solo CTA ---- */
+.sp-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 22px;
+  text-align: center;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(196, 181, 253, 0.3) 0%, rgba(196, 181, 253, 0) 70%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.92), rgba(246, 243, 255, 0.82));
+}
+.sp-welcome-art {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(140deg, #ece6ff, #dff4fb 60%, #f4e8f7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 12px 28px rgba(80, 82, 212, 0.14);
+}
+.sp-welcome-art img { width: 70%; height: 70%; object-fit: contain; }
+.sp-welcome h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.sp-welcome p { max-width: 30ch; margin: 6px 0 0; font-size: 15px; line-height: 21px; color: var(--aw-muted); }
+.hm2-supplements-page ion-button.sp-cta,
+ion-button.sp-save {
+  width: 100%;
+  margin: 18px 0 0;
+  height: 52px;
+  min-height: 52px;
+  --background: var(--aw-action-gradient, var(--sp-iris, #5052d4));
+  --background-activated: #3f41b3;
+  --color: #fff;
+  --border-radius: 999px;
+  --box-shadow: 0 10px 24px rgba(80, 82, 212, 0.28);
+  font-size: 16px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.hm2-supplements-page ion-button.sp-cta ion-icon { font-size: 20px; margin-inline-end: 6px; }
+
+.sp-how { margin-top: 26px; }
+.sp-how .sp-section-title { margin-bottom: 10px; font-size: 17px; line-height: 22px; }
+.sp-steps {
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  border: 1px solid var(--sp-glass-border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.sp-steps li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; font-size: 14.5px; line-height: 20px; color: var(--aw-ink); }
+.sp-steps li + li { border-top: 1px solid rgba(80, 82, 212, 0.08); }
+.sp-steps .sp-icon-badge { width: 36px; height: 36px; font-size: 18px; }
+
+/* ---- Nota de seguridad: siempre visible, sin alarma ---- */
 .sp-safety {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 24px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--aw-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+.sp-safety ion-icon { flex: none; margin-top: 1px; font-size: 17px; color: var(--sp-iris); }
+
+/* ---- Feedback de la toma: el check aparece con un pulso breve ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-dose-end.is-taken.is-fresh ion-icon { animation: sp-pop 420ms cubic-bezier(.16, 1, .3, 1) both; }
+  .sp-dose-end.is-taken.is-fresh::after {
+    content: "";
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(46, 125, 107, 0.35);
+    animation: sp-halo 640ms ease-out both;
+  }
+  .sp-dose-end.is-taken.is-fresh { position: relative; }
+}
+@keyframes sp-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes sp-halo { to { box-shadow: 0 0 0 14px rgba(46, 125, 107, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .sp-dose { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sp-card, .sp-dose, .sp-steps, .sp-safety { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+}
+
+/* ---- Vista de registro ---- */
+.sp-form { display: grid; gap: 18px; padding: 4px 0 12px; }
+.sp-block { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.sp-block-label { margin: 0; padding: 0; font-size: 14px; line-height: 20px; font-weight: 650; color: var(--aw-ink); }
+.sp-field {
+  --background: var(--ui-surface-sunken, #f1effa);
+  --border-radius: 16px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --highlight-color-focused: var(--aw-iris, #5052d4);
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.sp-dose-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--ui-surface-sunken, #f1effa); }
+.sp-dose-row .sp-units { flex: 1 1 150px; }
+.sp-dose-row .sp-units ion-chip.ia-chip[aria-checked="false"] { --background: #fff; }
+/* Unidades: objetivo táctil de 44 px (el chip base mide 32). */
+.sp-units ion-chip.ia-chip { height: 44px; min-height: 44px; min-width: 56px; justify-content: center; font-size: 15px; font-weight: 600; }
+/* Atajos de hora: tres losetas iguales, momento arriba y hora debajo. */
+.sp-times .ia-chips-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sp-times ion-chip.ia-chip {
+  justify-content: center;
+  height: auto;
+  min-height: 60px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  text-align: center;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+.sp-times ion-chip.ia-chip::first-line { font-weight: 500; }
+.sp-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  background: var(--ui-surface-sunken, #f1effa);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--aw-ink, #1c1a3a);
+}
+.sp-time input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(131, 125, 166, 0.45);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.sp-time input:focus-visible { outline: 2px solid var(--aw-iris, #5052d4); outline-offset: 2px; }
+.sp-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--ia-aura-fill, #ebe3fe);
+  color: var(--aw-ink, #1c1a3a);
+  font-size: 14px;
+  line-height: 20px;
+}
+.sp-summary img { flex: none; width: 44px; height: 44px; margin: -8px -4px -8px -8px; }
+.sp-summary strong { font-weight: 650; }
+.sp-summary-copy { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sp-summary-hint { color: var(--aw-muted, #5d5a7a); font-size: 13px; line-height: 19px; }
+.sp-error { display: block; font-size: 14px; }
+.sp-safety-inline {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin: 4px 0 0;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #fdf3dc;
-  color: #713f12;
-  font-size: 14px;
-  line-height: 1.4;
+  margin: 0;
+  color: var(--aw-muted, #5d5a7a);
+  font-size: 13px;
+  line-height: 19px;
 }
-.sp-safety ion-icon { flex: none; font-size: 18px; margin-top: 1px; }
-
-/* Sheet de registro. */
-.sp-form { display: grid; gap: 14px; padding: 4px 0 8px; }
-.sp-field { --background: #f4f4fb; --border-radius: 16px; --padding-start: 14px; border-radius: 16px; }
-.sp-dose-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.sp-dose-row .sp-units { flex: 1 1 160px; }
-.sp-time { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; background: #f4f4fb; font-size: 15px; font-weight: 600; color: var(--wm-ink, #1b1d3a); }
-.sp-time input { min-height: 40px; padding: 0 10px; border: 1px solid #d6d9e6; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
-.sp-hint, .sp-safety-inline { margin: -6px 0 0; color: var(--wm-muted, #5b6078); font-size: 13px; }
-.sp-safety-inline { margin: 0; }
-.sp-error { display: block; font-size: 14px; }
-ion-button.sp-save { margin: 0; min-height: 52px; --border-radius: 999px; --background: var(--aw-iris, #4f46e5); --color: #fff; font-weight: 700; }
+.sp-safety-inline ion-icon { flex: none; margin-top: 1px; font-size: 16px; color: var(--aw-iris, #5052d4); }
+ion-button.sp-save { margin: 0; }
+ion-button.sp-save.button-disabled::part(native) { background: var(--aw-action-gradient, #5052d4); color: #fff; opacity: 0.7; }

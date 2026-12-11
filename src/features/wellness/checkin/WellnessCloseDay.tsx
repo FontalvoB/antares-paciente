@@ -2,8 +2,23 @@ import { CompletionCheck } from "../components/CompletionCheck";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { VitaPearl } from "../../../components/brand/vita-pearl/VitaPearl";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
-import { IonButton, IonIcon, IonInput } from "@ionic/react";
-import { chevronForward, flashOutline } from "ionicons/icons";
+import { IonButton, IonIcon, IonInput, IonSpinner } from "@ionic/react";
+import {
+  alertCircleOutline,
+  checkmark,
+  chevronForward,
+  ellipseOutline,
+  fitnessOutline,
+  flagOutline,
+  flashOutline,
+  leafOutline,
+  listOutline,
+  lockClosedOutline,
+  moonOutline,
+  pieChartOutline,
+  resizeOutline,
+  walkOutline,
+} from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -33,7 +48,7 @@ import {
   syncMotorCheckins,
 } from "./checkin-store";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
-import { useMotorDay } from "../calendar/useMotorDay";
+import { MOTOR_DAY_REFRESH, useMotorDay } from "../calendar/useMotorDay";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { dailyEffects, shiftLocalDate } from "./close-day";
 import {
@@ -58,8 +73,7 @@ import {
   SymptomChips,
 } from "./CloseDayControls";
 import { BodyMeasuresSheet } from "./BodyMeasuresSheet";
-import { CloseDaySummary, StreakLine } from "./CloseDaySummary";
-import "../protocol/wellness-protocol.css";
+import { CloseDaySummary } from "./CloseDaySummary";
 import "./wellness-close-day.css";
 import { VitaEntry } from "../vita";
 import { recordPilotEvent } from "../analytics/pilot-analytics";
@@ -91,6 +105,7 @@ const ERROR_COPY: Record<Exclude<CloseDayField, Measure>, string> = {
   adherence: "Indica cuánto seguiste tu plan.",
   exercised: "Indica si hiciste ejercicio.",
 };
+const REQUIRED_COUNT = Object.keys(ERROR_COPY).length;
 
 export function WellnessCloseDay() {
   const { user, navigate } = useApp();
@@ -120,7 +135,7 @@ export function WellnessCloseDay() {
     Partial<Record<Measure, { raw: string; prefs: UnitPrefs }>>
   >({});
   const closeDayFocus = useRef<CloseDayFocus>(null);
-  const symptomHeading = useRef<HTMLLegendElement>(null);
+  const symptomHeading = useRef<HTMLHeadingElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [saveError, setSaveError] = useState<string>();
@@ -191,15 +206,12 @@ export function WellnessCloseDay() {
     const target = form.current?.querySelector<HTMLElement>(
       `[data-field="${field}"]`,
     );
-    const reduce = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
     target?.scrollIntoView?.({
       block: "center",
-      behavior: reduce ? "auto" : "smooth",
+      behavior: reducedMotion ? "auto" : "smooth",
     });
     target?.focus({ preventScroll: true });
-  }, [failedAttempts]);
+  }, [failedAttempts, reducedMotion]);
 
   const parsed = MEASURES.map((field) => {
     const entry = values[field.name];
@@ -221,6 +233,13 @@ export function WellnessCloseDay() {
     invalid: { weightKg: measureInvalid[0], waistCm: measureInvalid[1] },
   });
   const errors = new Set(attempted && !validation.ok ? validation.errors : []);
+  const answered = validation.ok
+    ? REQUIRED_COUNT
+    : REQUIRED_COUNT - validation.errors.filter((field) => field in ERROR_COPY).length;
+  const progressText = t("{done} de {total} preguntas respondidas", {
+    done: String(answered),
+    total: String(REQUIRED_COUNT),
+  });
   const fieldError = (field: Exclude<CloseDayField, Measure>) =>
     errors.has(field) ? t(ERROR_COPY[field]) : undefined;
   const update = (patch: Partial<CloseDayDraft>) =>
@@ -324,15 +343,24 @@ export function WellnessCloseDay() {
       ? [formatWellnessMeasurement(metric, field.unit, lang, prefs)]
       : [];
   }).join(" · ");
-  const adherenceOptions = (
-    Object.keys(ADHERENCE_LEVELS) as AdherenceLevel[]
-  ).map((level) => ({ value: level, label: t(ADHERENCE_LABELS[level]) }));
+  const adherenceDetails = {
+    all: { icon: flagOutline, hint: t("Todo lo previsto") },
+    most: { icon: pieChartOutline, hint: t("La mayor parte") },
+    little: { icon: ellipseOutline, hint: t("Una parte") },
+  };
+  const adherenceOptions = (Object.keys(ADHERENCE_LEVELS) as AdherenceLevel[]).map(
+    (level) => ({ value: level, label: t(ADHERENCE_LABELS[level]), ...adherenceDetails[level] }),
+  );
   const energyOptions = ENERGY_LEVELS.map((level) => ({
     value: String(level),
     label: t("Energía {value} de 5", { value: String(level) }),
     content: (
       <>
-        <span className="wc-bar" data-level={level} data-on={draft.energy !== undefined && level <= draft.energy ? "true" : undefined} aria-hidden="true" />
+        <span className="wc-energy-level" aria-hidden="true">
+          <IonIcon icon={checkmark} className="wc-energy-check" />
+          <span className="wc-bar" data-level={level} data-on={draft.energy !== undefined && level <= draft.energy ? "true" : undefined} />
+          <span>{level}</span>
+        </span>
         <span className="wc-sr">
           {t("Energía {value} de 5", { value: String(level) })}
         </span>
@@ -340,81 +368,108 @@ export function WellnessCloseDay() {
     ),
   }));
 
+  const fresh = justSaved === saveIdentity && record?.status !== "conflict";
+  const statusMessage =
+    record?.status === "conflict"
+      ? t("Se conservó el cierre que ya estaba registrado en el servidor.")
+      : (record?.serverDay !== undefined && record.status === "synced") || serverRecorded
+        ? t("Cierre sincronizado.")
+        : record?.serverDay === undefined
+          ? t("Cierre guardado en este dispositivo.")
+          : t("Guardado en este dispositivo. Se sincronizará al volver la conexión.");
+
   return (
-    <Screen>
-      <Scroll className="wp-scroll wc-scroll">
-        <header className="wp-hero wc-hero">
-          <h1 className="wp-title" ref={title} tabIndex={-1}>
-            {saved ? t("Día cerrado") : t("Cerrar el día")}
-          </h1>
-          {canSubmit && (
-            <p className="wc-date">
-              <time dateTime={date}>{formattedDate}</time>
-              {!saved && <> · {t("Menos de 1 minuto")}</>}
-            </p>
-          )}
-          {/* AWA-216 · Acompaña: presencia serena de Vita mientras se registra. Decorativa. */}
-          {canSubmit && !saved && (
-            <span className="wc-pearl wc-hero-pearl" aria-hidden="true">
-              <VitaPearl
-                variant="home"
-                expression="caring"
-                reducedMotion={reducedMotion}
-                fallback={<PerlaOrb size="sm" calm />}
-              />
-            </span>
-          )}
-        </header>
-        {!canSubmit ? (
-          <p role="status">
-            {t(
-              motor.kind === "locked"
-                ? "Plan bloqueado"
-                : motor.kind === "loading"
-                  ? "Consultando el plan…"
-                  : motor.kind === "unlinked"
-                    ? "Tu cuenta no tiene un plan vinculado."
-                    : "Día del plan no disponible",
-            )}
-          </p>
-        ) : saved ? (
-          <section
-            className={`wp-card wc-card wc-done${justSaved === saveIdentity ? " wc-fresh" : ""}`}
-          >
-            <div className="wc-saved-mark" aria-hidden="true">
-              {/* AWA-216 · Logro: una vez, al guardar un cierre nuevo; después, reposo. */}
-              <span className="wc-buddy wc-pearl">
-                <VitaPearl
-                  // Si la sincronización revela un conflicto, se vuelve a montar:
-                  // corta un logro en curso y ya no lo reclama.
-                  key={record?.status === "conflict" ? "conflict" : "saved"}
-                  variant="home"
-                  expression="rest"
-                  reducedMotion={reducedMotion}
-                  claimCelebration={claimCelebration}
-                  fallback={<PerlaOrb size="sm" calm />}
-                />
-              </span>
-              <CompletionCheck animate={justSaved === saveIdentity} />
+    <Screen className={reducedMotion ? "wc-screen wc-reduced-motion" : "wc-screen"}>
+      <Scroll className="wc-scroll">
+        {!saved && (
+          <header className="wc-hero">
+            <div className="wc-hero-head">
+              <div className="wc-hero-copy">
+                {canSubmit && <time className="wc-date" dateTime={date}>{formattedDate}</time>}
+                <h1 className="wc-title">{t("Cerrar el día")}</h1>
+                {canSubmit && <p>{t("Un momento para ti.")}</p>}
+              </div>
+              {canSubmit && (
+                <span className="wc-pearl wc-hero-pearl" aria-hidden="true">
+                  <VitaPearl
+                    variant="home"
+                    expression="caring"
+                    reducedMotion={reducedMotion}
+                    fallback={<PerlaOrb size="sm" calm />}
+                  />
+                </span>
+              )}
             </div>
-            <p className="wc-status" role="status">
-              {record?.status === "conflict"
-                ? t(
-                    "Se conservó el cierre que ya estaba registrado en el servidor.",
-                  )
-                : (record?.serverDay !== undefined &&
-                      record.status === "synced") ||
-                    serverRecorded
-                  ? t("Cierre sincronizado.")
-                  : record?.serverDay === undefined
-                    ? t("Cierre guardado en este dispositivo.")
-                    : t(
-                        "Guardado en este dispositivo. Se sincronizará al volver la conexión.",
-                      )}
+            {canSubmit && (
+              <div className="wc-progress">
+                <span className="wc-progress-text">{progressText}</span>
+                <div
+                  className="wc-progress-track"
+                  role="progressbar"
+                  aria-label={t("Progreso del cierre")}
+                  aria-valuemin={0}
+                  aria-valuemax={REQUIRED_COUNT}
+                  aria-valuenow={answered}
+                  aria-valuetext={progressText}
+                >
+                  {Array.from({ length: REQUIRED_COUNT }, (_, index) => (
+                    <span key={index} data-filled={index < answered} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </header>
+        )}
+        {!canSubmit ? (
+          <section className="wc-field wc-unavailable">
+            {motor.kind === "loading" ? (
+              <IonSpinner name="crescent" aria-hidden="true" />
+            ) : (
+              <IonIcon icon={motor.kind === "locked" ? lockClosedOutline : alertCircleOutline} aria-hidden="true" />
+            )}
+            <p role="status">
+              {motor.kind === "locked"
+                ? t("Plan bloqueado")
+                : motor.kind === "loading"
+                  ? t("Consultando el plan…")
+                  : motor.kind === "unlinked"
+                    ? t("Tu cuenta no tiene un plan vinculado.")
+                    : t("Día del plan no disponible")}
             </p>
+            {motor.kind === "error" && (
+              <IonButton className="wc-secondary" onClick={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}>
+                {t("Reintentar")}
+              </IonButton>
+            )}
+            {motor.kind !== "loading" && motor.kind !== "error" && (
+              <IonButton className="wc-secondary" onClick={() => navigate("home")}>
+                {t("Volver al inicio")}
+              </IonButton>
+            )}
+          </section>
+        ) : saved ? (
+          <section className={`wc-done${fresh ? " wc-fresh" : ""}`}>
+            <header className="wc-hero wc-done-hero">
+              <div className="wc-saved-mark" aria-hidden="true">
+                <span className="wc-buddy wc-pearl">
+                  <VitaPearl
+                    key={record?.status === "conflict" ? "conflict" : "saved"}
+                    variant="home"
+                    expression="rest"
+                    reducedMotion={reducedMotion}
+                    claimCelebration={claimCelebration}
+                    fallback={<PerlaOrb size="sm" calm />}
+                  />
+                </span>
+                <CompletionCheck animate={fresh && !reducedMotion} />
+              </div>
+              <time className="wc-date" dateTime={date}>{formattedDate}</time>
+              <h1 className="wc-title" ref={title} tabIndex={-1}>{t("Día cerrado")}</h1>
+              <p className="wc-status" role="status">{statusMessage}</p>
+            </header>
             <CloseDaySummary data={summary} />
             {effects && (
-              <>
+              <section className="wc-field wc-tomorrow">
                 <h2>{t("Tu plan para mañana")}</h2>
                 {effects.messages.length ? (
                   <ul className="wc-effects">
@@ -425,44 +480,46 @@ export function WellnessCloseDay() {
                 ) : (
                   <p>{t("Tu plan de mañana sigue igual.")}</p>
                 )}
-              </>
+              </section>
             )}
-            <IonButton expand="block" onClick={() => navigate("home")}>
+            <IonButton expand="block" className="wc-submit" onClick={() => navigate("home")}>
               {t("Volver al inicio")}
             </IonButton>
           </section>
         ) : (
           <form id="wc-form" ref={form} className="wc-form" aria-labelledby="wc-form-title" noValidate onSubmit={submit}>
             <h2 id="wc-form-title" className="wc-sr">{t("Registro de hoy")}</h2>
+            {motor.kind === "ready" && motor.stale && (
+              <p className="wc-notice" role="status">
+                <IonIcon icon={alertCircleOutline} aria-hidden="true" />
+                {t("Puedes guardar aquí. El cierre se sincronizará cuando vuelva la conexión.")}
+              </p>
+            )}
             <SleepControl
               value={draft.sleepHours}
               error={fieldError("sleepHours")}
               onChange={(sleepHours) => update({ sleepHours })}
             />
-            <div className="wc-pair">
-              <ChoiceGroup
-                field="energy"
-                label={t("Energía")}
-                icon={flashOutline}
-                className="wc-energy"
-                options={energyOptions}
-                value={
-                  draft.energy === undefined ? undefined : String(draft.energy)
-                }
-                display={
-                  draft.energy === undefined
-                    ? t("Sin registrar")
-                    : t("{value}/5", { value: String(draft.energy) })
-                }
-                error={fieldError("energy")}
-                onChange={(value) => update({ energy: Number(value) })}
-              />
-              <PainStepper
-                value={draft.pain}
-                error={fieldError("pain")}
-                onChange={(pain) => update({ pain })}
-              />
-            </div>
+            <ChoiceGroup
+              field="energy"
+              label={t("Energía")}
+              icon={flashOutline}
+              className="wc-energy"
+              options={energyOptions}
+              value={draft.energy === undefined ? undefined : String(draft.energy)}
+              display={
+                draft.energy === undefined
+                  ? t("Sin registrar")
+                  : t("{value}/5", { value: String(draft.energy) })
+              }
+              error={fieldError("energy")}
+              onChange={(value) => update({ energy: Number(value) })}
+            />
+            <PainStepper
+              value={draft.pain}
+              error={fieldError("pain")}
+              onChange={(pain) => update({ pain })}
+            />
             <SymptomChips
               headingRef={symptomHeading}
               selection={draft}
@@ -476,7 +533,8 @@ export function WellnessCloseDay() {
             <ChoiceGroup
               field="adherence"
               label={t("¿Cuánto seguiste tu plan?")}
-              className="wc-segmented"
+              icon={listOutline}
+              className="wc-tiles"
               options={adherenceOptions}
               value={draft.adherence}
               error={fieldError("adherence")}
@@ -485,10 +543,11 @@ export function WellnessCloseDay() {
             <ChoiceGroup
               field="exercised"
               label={t("¿Hiciste ejercicio hoy?")}
-              className="wc-segmented"
+              icon={fitnessOutline}
+              className="wc-tiles"
               options={[
-                { value: "yes", label: t("Sí") },
-                { value: "no", label: t("No") },
+                { value: "yes", label: t("Sí"), icon: walkOutline, hint: t("Hice ejercicio") },
+                { value: "no", label: t("No"), icon: leafOutline, hint: t("Día sin ejercicio") },
               ]}
               value={
                 draft.exercised === undefined
@@ -500,6 +559,14 @@ export function WellnessCloseDay() {
               error={fieldError("exercised")}
               onChange={(value) => update({ exercised: value === "yes" })}
             />
+            <IonButton fill="clear" className="wc-measures" onClick={() => setSheetOpen(true)}>
+              <IonIcon icon={resizeOutline} aria-hidden="true" />
+              <span className="wc-measures-label">{t("Peso y cintura")}</span>
+              <span className="wc-measures-value">
+                {measureSummary || t("Opcional")}
+              </span>
+              <IonIcon icon={chevronForward} aria-hidden="true" />
+            </IonButton>
           </form>
         )}
       </Scroll>
@@ -521,20 +588,6 @@ export function WellnessCloseDay() {
               )}
             </p>
           )}
-          <div className="wc-footer-row">
-            <StreakLine streak={summary.streak} />
-            <IonButton
-              fill="clear"
-              className="wc-measures"
-              onClick={() => setSheetOpen(true)}
-            >
-              <span>{t("Peso y cintura")}</span>
-              <span className="wc-measures-value">
-                {measureSummary || t("Opcional")}
-              </span>
-              <IonIcon icon={chevronForward} aria-hidden="true" />
-            </IonButton>
-          </div>
           <IonButton
             type="submit"
             form="wc-form"
@@ -543,12 +596,14 @@ export function WellnessCloseDay() {
             disabled={saving}
             onPointerDown={() => closeDayHaptics.press()}
           >
-            {saving ? t("Guardando…") : t("Guardar y cerrar el día")}
+            {saving ? <IonSpinner slot="start" name="crescent" aria-hidden="true" /> : <IonIcon slot="start" icon={moonOutline} aria-hidden="true" />}
+            <span role={saving ? "status" : undefined}>{saving ? t("Guardando…") : t("Guardar y cerrar el día")}</span>
           </IonButton>
         </div>
       )}
       <BodyMeasuresSheet
         open={sheetOpen && canSubmit && !saved}
+        reducedMotion={reducedMotion}
         onClose={() => setSheetOpen(false)}
         onPresented={() => {
           if (attempted) focusFirstMeasure();
@@ -587,6 +642,13 @@ export function WellnessCloseDay() {
               type="text"
               inputmode="decimal"
               enterkeyhint={index === 0 ? "next" : "done"}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                const next = MEASURES[index + 1];
+                if (next) void measureInputs.current[next.name]?.setFocus();
+                else setSheetOpen(false);
+              }}
               label={t(prefs.weight === "lb" ? field.usLabel : field.label)}
               labelPlacement="stacked"
               fill="outline"

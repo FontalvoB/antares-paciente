@@ -93,3 +93,40 @@ export function todayDoses(
 export function pendingCount(items: readonly TodayDose[]): number {
   return items.filter((item) => item.state === "due" || item.state === "upcoming").length;
 }
+
+export type DayPart = "morning" | "afternoon" | "night";
+
+export interface DoseGroup {
+  part: DayPart;
+  items: TodayDose[];
+}
+
+const DAY_PARTS: readonly DayPart[] = ["morning", "afternoon", "night"];
+
+/** Momento del día por la hora local: mañana 5–11, tarde 12–17, noche 18–4. */
+export function dayPartOf(scheduledAt: string): DayPart {
+  const hour = new Date(scheduledAt).getHours();
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 18) return "afternoon";
+  return "night";
+}
+
+/** Tomas de hoy agrupadas por momento del día (solo grupos con tomas). */
+export function groupByDayPart(items: readonly TodayDose[]): DoseGroup[] {
+  const groups = new Map<DayPart, TodayDose[]>();
+  for (const item of items) {
+    const part = dayPartOf(item.dose.scheduledAt);
+    groups.set(part, [...(groups.get(part) ?? []), item]);
+  }
+  return DAY_PARTS.filter((part) => groups.has(part)).map((part) => ({ part, items: groups.get(part)! }));
+}
+
+/** Avance real de hoy: tomas registradas como tomadas sobre las programadas. */
+export function todayProgress(items: readonly TodayDose[]): { taken: number; total: number } {
+  return { taken: items.filter((item) => item.state === "taken").length, total: items.length };
+}
+
+/** Siguiente toma por registrar: primero la vencida más antigua, luego la próxima. */
+export function nextDose(items: readonly TodayDose[]): TodayDose | undefined {
+  return items.find((item) => item.state === "due") ?? items.find((item) => item.state === "upcoming");
+}

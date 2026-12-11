@@ -70,9 +70,6 @@ vi.mock("../../../hooks/useNotifications", () => ({
     markAsRead: vi.fn(), markAllAsRead: vi.fn(), refresh: vi.fn(),
   }),
 }));
-vi.mock("../supplements/SupplementsSheet", () => ({
-  SupplementsSheet: ({ isOpen }: { isOpen: boolean }) => isOpen ? <div role="dialog" aria-label="Suplementos" /> : null,
-}));
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,

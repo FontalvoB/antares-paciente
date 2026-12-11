@@ -82,7 +82,9 @@ vi.mock("@ionic/react", () => ({
       {children}
     </button>
   ),
+  IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   IonIcon: () => null,
+  IonSpinner: () => null,
   IonInput: ({ label, value, onIonInput, className, errorText }: {
     label: string; value: string; className?: string; errorText: string;
     onIonInput: (event: { detail: { value: string } }) => void;
@@ -111,16 +113,16 @@ vi.mock("@ionic/react", () => ({
     children,
     value,
     onIonChange,
-    "aria-labelledby": labelledBy,
+    "aria-label": label,
   }: {
     children: ReactNode;
     value?: string;
-    "aria-labelledby": string;
+    "aria-label": string;
     onIonChange: (event: { detail: { value: string } }) => void;
   }) => (
     <div
       role="radiogroup"
-      aria-labelledby={labelledBy}
+      aria-label={label}
       data-value={value}
       onChange={(event) =>
         onIonChange({
@@ -137,9 +139,13 @@ vi.mock("@ionic/react", () => ({
       {children}
     </label>
   ),
-  IonModal: ({ children, isOpen }: { children: ReactNode; isOpen: boolean }) =>
+  IonModal: ({ children, isOpen, "aria-label": label }: {
+    children: ReactNode;
+    isOpen: boolean;
+    "aria-label": string;
+  }) =>
     isOpen ? (
-      <div role="dialog" aria-labelledby="wc-sheet-title">
+      <div role="dialog" aria-label={label}>
         {children}
       </div>
     ) : null,
@@ -281,6 +287,20 @@ describe("WellnessCloseDay", () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
     expect(haptics.error).toHaveBeenCalledTimes(1);
     expect(loadCheckins("patient")).toEqual({});
+  });
+
+  it("mide el avance solo con las cinco preguntas requeridas", () => {
+    render(<WellnessCloseDay />);
+    const progress = screen.getByRole("progressbar", { name: "Progreso del cierre" });
+    expect(progress.getAttribute("aria-valuenow")).toBe("0");
+    expect(progress.getAttribute("aria-valuemax")).toBe("5");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mareo" }));
+    expect(progress.getAttribute("aria-valuenow")).toBe("0");
+    choose("¿Hiciste ejercicio hoy?", "No");
+    fireEvent.click(screen.getByRole("button", { name: "Bajar dolor" }));
+    expect(progress.getAttribute("aria-valuetext")).toBe("2 de 5 preguntas respondidas");
+    completeRequired();
+    expect(progress.getAttribute("aria-valuetext")).toBe("5 de 5 preguntas respondidas");
   });
 
   it("anuncia el sueño en horas y minutos y aplica Ninguno como excluyente", () => {

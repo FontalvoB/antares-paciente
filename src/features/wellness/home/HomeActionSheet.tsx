@@ -10,7 +10,7 @@ export type HomeActionSheetState = {
 };
 
 export function HomeActionSheet({ open, onClose, onDidDismiss, kind, title, children }: HomeActionSheetState & {
-  kind: "symptoms" | "emergency" | "weight" | "compass";
+  kind: "compass";
   title?: string;
   children: ReactNode;
 }) {

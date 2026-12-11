@@ -85,6 +85,11 @@ import {
 import { WellnessNotifications } from "./features/wellness/notifications/WellnessNotifications";
 import { WellnessReminderHost } from "./features/wellness/notifications/WellnessReminderHost";
 import { WellnessVitals } from "./features/wellness/vitals/WellnessVitals";
+import { SupplementsPage } from "./features/wellness/supplements/SupplementsPage";
+import { SupplementRegisterPage } from "./features/wellness/supplements/SupplementRegisterPage";
+import { HomeSymptomsPage } from "./features/wellness/home/HomeSymptomsPage";
+import { HomeEmergencyContactPage } from "./features/wellness/home/HomeEmergencyContactPage";
+import { HomeWeightPage } from "./features/wellness/home/HomeWeightPage";
 import {
   checkinOwner,
   syncMotorCheckins,
@@ -295,6 +300,17 @@ function Router() {
         return <CommunityPage />;
       case "medications":
         return <MedicationsPage />;
+      // Accesos «Para ahora» de Inicio: vistas completas con volver a Inicio.
+      case "wellness-supplements":
+        return <SupplementsPage />;
+      case "wellness-supplements-new":
+        return <SupplementRegisterPage />;
+      case "wellness-symptoms":
+        return <HomeSymptomsPage />;
+      case "wellness-emergency":
+        return <HomeEmergencyContactPage />;
+      case "wellness-weight":
+        return <HomeWeightPage />;
       // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
       default:
         return <WellnessHome />;

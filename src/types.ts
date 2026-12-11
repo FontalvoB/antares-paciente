@@ -13,7 +13,13 @@ export type Screen =
   | "prof"
   // KAN-135: módulos reactivados, entrada desde menú/perfil/plan.
   | "com"
-  | "medications";
+  | "medications"
+  // Accesos «Para ahora» de Inicio: vistas completas con volver a Inicio.
+  | "wellness-supplements"
+  | "wellness-supplements-new"
+  | "wellness-symptoms"
+  | "wellness-emergency"
+  | "wellness-weight";
 
 // TODO KAN-146: los m?dulos legados todav?a emiten estos identificadores.
 // Son entradas compatibles para navigate() y se resuelven en Inicio.
@@ -47,6 +53,11 @@ export type TabId =
       | "wellness-year"
       | "com"
       | "medications"
+      | "wellness-supplements"
+      | "wellness-supplements-new"
+      | "wellness-symptoms"
+      | "wellness-emergency"
+      | "wellness-weight"
     >
   | "sos";
 

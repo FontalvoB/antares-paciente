@@ -5,7 +5,14 @@ import {
   IonRadio,
   IonRadioGroup,
 } from "@ionic/react";
-import { addOutline, moonOutline, pulseOutline, removeOutline } from "ionicons/icons";
+import {
+  addOutline,
+  checkmark,
+  heartOutline,
+  moonOutline,
+  pulseOutline,
+  removeOutline,
+} from "ionicons/icons";
 import type { CSSProperties, ReactNode } from "react";
 import { useI18n } from "../../../i18n/I18nContext";
 import { SYMPTOMS } from "./close-day";
@@ -62,15 +69,12 @@ export function CloseDayField({
       tabIndex={-1}
       aria-describedby={error ? errorId(field) : undefined}
     >
-      <legend id={labelId} className="wc-field-label">
+      <legend id={labelId} className="wc-sr">{label}</legend>
+      <div className="wc-field-head" aria-hidden="true">
         {icon && <IonIcon icon={icon} aria-hidden="true" />}
-        <span>{label}</span>
-      </legend>
-      {value !== undefined && (
-        <span className="wc-field-value" aria-hidden="true">
-          {value}
-        </span>
-      )}
+        <span className="wc-field-label">{label}</span>
+        {value !== undefined && <span className="wc-field-value">{value}</span>}
+      </div>
       {children}
       {error && (
         <p id={errorId(field)} className="wc-field-error">
@@ -167,9 +171,10 @@ export function SleepControl({
 
 export interface ChoiceOption<T extends string> {
   value: T;
-  /** Nombre accesible y texto visible salvo que `content` lo sustituya. */
   label: string;
   content?: ReactNode;
+  icon?: string;
+  hint?: string;
 }
 
 /**
@@ -207,11 +212,11 @@ export function ChoiceGroup<T extends string>({
       className={className}
     >
       <IonRadioGroup
-        className="wc-choices"
+        className={`wc-choices${error ? " ion-invalid ion-touched" : ""}`}
+        style={{ "--wc-choices": options.length } as CSSProperties}
         value={value}
         data-value={value}
-        aria-labelledby={`wc-${field}-label`}
-        aria-invalid={error ? "true" : undefined}
+        aria-label={label}
         onIonChange={(event) => {
           closeDayHaptics.selection();
           onChange(event.detail.value as T);
@@ -222,10 +227,26 @@ export function ChoiceGroup<T extends string>({
             key={option.value}
             value={option.value}
             className="wc-choice"
+            aria-describedby={option.hint ? `wc-${field}-${option.value}-hint` : undefined}
             labelPlacement="end"
             justify="start"
           >
-            {option.content ?? option.label}
+            {option.hint ? (
+              <span className="wc-tile">
+                <span className="wc-tile-icons" aria-hidden="true">
+                  <IonIcon icon={option.icon} />
+                  <IonIcon icon={checkmark} className="wc-tile-check" />
+                </span>
+                <span className="wc-tile-label">{option.label}</span>
+                <small
+                  aria-hidden="true"
+                  id={`wc-${field}-${option.value}-hint`}
+                  className="wc-tile-hint"
+                >
+                  {option.hint}
+                </small>
+              </span>
+            ) : option.content ?? option.label}
           </IonRadio>
         ))}
       </IonRadioGroup>
@@ -293,6 +314,7 @@ export function PainStepper({
           <IonIcon icon={addOutline} aria-hidden="true" />
         </IonButton>
       </div>
+      <p className="wc-pain-hint">{t("0 es sin dolor.")}</p>
     </CloseDayField>
   );
 }
@@ -303,7 +325,7 @@ export function SymptomChips({
   selection,
   onToggle,
 }: {
-  headingRef?: React.Ref<HTMLLegendElement>;
+  headingRef?: React.Ref<HTMLHeadingElement>;
   selection: SymptomSelection;
   onToggle: (choice: SymptomId | "none") => void;
 }) {
@@ -318,11 +340,19 @@ export function SymptomChips({
       })),
     ];
   return (
-    <fieldset className="wc-field wc-symptoms">
-      <legend className="wc-field-label" ref={headingRef} tabIndex={-1}>
-        <span>{t("¿Algo más hoy?")}</span>
-      </legend>
-      <span className="wc-field-value">{t("Opcional")}</span>
+    <section
+      className="wc-field wc-symptoms"
+      role="group"
+      aria-labelledby="wc-symptoms-title"
+      aria-describedby="wc-symptoms-optional"
+    >
+      <div className="wc-field-head">
+        <IonIcon icon={heartOutline} aria-hidden="true" />
+        <h2 className="wc-field-label" id="wc-symptoms-title" ref={headingRef} tabIndex={-1}>
+          {t("¿Algo más hoy?")}
+        </h2>
+        <span className="wc-optional" id="wc-symptoms-optional">{t("Opcional")}</span>
+      </div>
       <div className="wc-chips">
         {choices.map(({ id, label, checked }) => (
           <IonCheckbox
@@ -336,10 +366,13 @@ export function SymptomChips({
               onToggle(id);
             }}
           >
-            {label}
+            <span className="wc-chip-content">
+              <IonIcon icon={checkmark} className="wc-chip-check" aria-hidden="true" />
+              {label}
+            </span>
           </IonCheckbox>
         ))}
       </div>
-    </fieldset>
+    </section>
   );
 }

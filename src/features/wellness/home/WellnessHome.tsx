@@ -22,16 +22,15 @@ import contactArt from "../../../assets/explore/community.webp"; // Provisional:
 import weightArt from "../../../assets/explore/exercise.webp"; // Provisional: báscula.
 import { Screen } from "../../../components/Screen";
 import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
-import { WeightRecordModal } from "../../../components/avatar/WeightRecordModal";
 import { useApp } from "../../../context/AppContext";
 import type { Screen as AppScreen } from "../../../types";
 import { useI18n } from "../../../i18n/I18nContext";
-import { useCanRecordWeight } from "../../../hooks/useCanRecordWeight";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { setCloseDayFocus, type CloseDayFocus } from "../checkin/close-day-focus";
-import { measurementsKeys, programKeys } from "../../../hooks/queryKeys";
+import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
 import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
+import { contactFromProfile } from "../../../utils/emergencyContacts";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { writeNutritionTab } from "../nutrition/nutrition-tab";
 import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
@@ -52,7 +51,6 @@ import { useVitaCallLabel } from "../vita/call-label";
 import { buildVitaModuleContext } from "../vita/context";
 import { pickVitaSuggestion } from "../vita/vita-suggestions";
 import { buildVitaLive } from "../vita/vita-live";
-import { SupplementsSheet } from "../supplements/SupplementsSheet";
 import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
 import { useHomeVitaIntro } from "./useHomeVitaIntro";
@@ -62,9 +60,7 @@ import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeQuickActions, type QuickAction } from "./HomeQuickActions";
 import { HomeCompass, HomeCompassShortcuts } from "./HomeCompass";
 import { homeCompassAction, useCompassVisibility } from "./home-compass";
-import { HomeSymptomsSheet } from "./HomeSymptomsSheet";
-import { HomeEmergencyContactSheet } from "./HomeEmergencyContactSheet";
-import { HomeWeightSheet } from "./HomeWeightSheet";
+import { isContactComplete } from "./home-emergency-contact";
 import { useHomeBodyWeight } from "./useHomeBodyWeight";
 import { useInScrollView } from "./useInScrollView";
 import { HomeTodayCard } from "./HomeTodayCard";
@@ -153,13 +149,6 @@ export function WellnessHome({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [compassOpen, setCompassOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
-  const [supplementsOpen, setSupplementsOpen] = useState(false);
-  const [symptomsOpen, setSymptomsOpen] = useState(false);
-  const [emergencyOpen, setEmergencyOpen] = useState(false);
-  const [weightOpen, setWeightOpen] = useState(false);
-  const [adminWeightOpen, setAdminWeightOpen] = useState(false);
-  const afterSymptoms = useRef<(() => void) | null>(null);
-  const afterWeight = useRef<(() => void) | null>(null);
   const openVitaAfterExplore = useRef(false);
   const afterShortcuts = useRef<(() => void) | null>(null);
   const afterCompass = useRef<AppScreen | null>(null);
@@ -266,7 +255,6 @@ export function WellnessHome({
     openVoice();
   };
   const overlayOpen = Boolean(inboxOpen || notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
-    || supplementsOpen || symptomsOpen || emergencyOpen || weightOpen || adminWeightOpen
     || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending);
   const showVoiceIntro = useHomeVitaIntro(planOwner, lang, overlayOpen, startHomeVoice);
   const askVita = () => {
@@ -316,38 +304,39 @@ export function WellnessHome({
   const supplements = useSupplementsToday();
   const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
   const weight = useHomeBodyWeight(motor, planOwner);
-  const canAdminRecordWeight = useCanRecordWeight(weightOpen, planOwner);
   const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
   const weightKg = weight.latest?.kg;
-  const contactName = user.fam1Nombre?.trim().split(/\s+/)[0];
+  const primaryContact = contactFromProfile(user, 1);
+  const contactName = isContactComplete(primaryContact) ? primaryContact.name.trim().split(/\s+/)[0] : null;
   const quickActions = useMemo((): [QuickAction, QuickAction, QuickAction, QuickAction] => {
     const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     const bmiNumber = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const symptomSheet = Boolean(canManage && medicationOwner);
+    // Sin permiso del módulo de medicamentos, los síntomas se registran en el cierre del día.
+    const symptomsPage = Boolean(canManage && medicationOwner);
     return [
       supplements.status === "off"
         ? { id: "meal", art: nutritionArt, label: "Registrar comida", onOpen: openNutritionToday }
         : {
-          id: "supplements", art: medicationsArt, sheet: true,
+          id: "supplements", art: medicationsArt,
           label: weightProduct ? "Registrar producto" : "Registrar suplementos",
           ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : undefined,
           disabled: supplements.status === "loading",
           loading: supplements.status === "loading",
           meta: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
             : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
-          onOpen: () => setSupplementsOpen(true),
+          onOpen: () => navigate("wellness-supplements"),
         },
-      { id: "symptoms", art: heartArt, label: "Registrar síntomas", sheet: symptomSheet,
-        onOpen: () => { if (symptomSheet) setSymptomsOpen(true); else openCloseDay("symptoms"); } },
-      { id: "emergency", art: contactArt, label: "Contacto de emergencia", sheet: true,
+      { id: "symptoms", art: heartArt, label: "Registrar síntomas",
+        onOpen: () => { if (symptomsPage) navigate("wellness-symptoms"); else openCloseDay("symptoms"); } },
+      { id: "emergency", art: contactArt, label: "Contacto de emergencia",
         meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
-        onOpen: () => setEmergencyOpen(true) },
-      { id: "weight", art: weightArt, label: "Registrar peso", sheet: true,
+        onOpen: () => navigate("wellness-emergency") },
+      { id: "weight", art: weightArt, label: "Registrar peso",
         meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
-        onOpen: () => setWeightOpen(true) },
+        onOpen: () => navigate("wellness-weight") },
     ];
-  }, [canManage, contactName, locale, medicationOwner, openCloseDay, openNutritionToday,
+  }, [canManage, contactName, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
     supplementDoses, supplements.status, t, weight.bmi, weightKg, weightProduct]);
   const capabilities = useMemo(
     () => withCommunity(withSupplements(CAPABILITIES, supplementDoses === null ? null : { dosesToday: supplementDoses })),
@@ -360,7 +349,7 @@ export function WellnessHome({
     setExploreOpen(false);
     if ("screen" in capability.target) navigate(capability.target.screen);
     else if (capability.target.flow === "panic") openPanic();
-    else if (capability.target.flow === "supplements") setSupplementsOpen(true);
+    else if (capability.target.flow === "supplements") navigate("wellness-supplements");
     else openTests();
   };
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
@@ -724,39 +713,6 @@ export function WellnessHome({
         </div>
       </IonModal>
 
-      <SupplementsSheet
-        isOpen={supplementsOpen}
-        onDismiss={() => setSupplementsOpen(false)}
-        onPanic={() => { setSupplementsOpen(false); openPanic(); }}
-      />
-      <HomeSymptomsSheet
-        open={symptomsOpen} owner={canManage ? medicationOwner : null}
-        onClose={() => setSymptomsOpen(false)}
-        onDidDismiss={() => {
-          setSymptomsOpen(false);
-          const action = afterSymptoms.current;
-          afterSymptoms.current = null;
-          action?.();
-        }}
-        onPanic={() => { afterSymptoms.current = openPanic; setSymptomsOpen(false); }}
-      />
-      <HomeEmergencyContactSheet open={emergencyOpen}
-        onClose={() => setEmergencyOpen(false)} onDidDismiss={() => setEmergencyOpen(false)} />
-      <HomeWeightSheet open={weightOpen} weight={weight} admin={canAdminRecordWeight}
-        onClose={() => setWeightOpen(false)}
-        onDidDismiss={() => {
-          setWeightOpen(false);
-          const action = afterWeight.current;
-          afterWeight.current = null;
-          action?.();
-        }}
-        onRecord={() => {
-          if (!canAdminRecordWeight && !weight.canRecordToday) return;
-          afterWeight.current = canAdminRecordWeight ? () => setAdminWeightOpen(true) : () => openCloseDay("weight");
-          setWeightOpen(false);
-        }} />
-      {adminWeightOpen && <WeightRecordModal onClose={() => setAdminWeightOpen(false)}
-        onSaved={() => { void queryClient.invalidateQueries({ queryKey: measurementsKeys.myMetricsHistory }); }} />}
       <ExploreSheet
         items={capabilities}
         usage={explore.usage}

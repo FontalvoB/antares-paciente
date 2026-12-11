@@ -1,0 +1,402 @@
+/* Registrar síntomas (Inicio ▸ Para ahora). Perla Viva: tarjetas de vidrio perla
+   sobre el lienzo lavanda de la vista. Sin discos ni círculos detrás de iconos.
+   Todo está acotado a .hm2-symptoms-page para no tocar las vistas hermanas. */
+
+.hm2-symptoms-page {
+  --hs-card-fill: var(--ui-glass-fill);
+  --hs-card-border: var(--ui-glass-border);
+  --hs-field-fill: var(--ui-surface);
+  --hs-tile-fill: var(--ui-surface-sunken);
+  --hs-selected-fill: var(--ui-primary-soft);
+  --hs-selected-line: var(--ui-primary);
+  --hs-selected-ink: var(--ui-primary-pressed);
+}
+
+/* Ritmo vertical de la vista. */
+.hm2-symptoms-page .hm2-page-inner { gap: var(--ui-space-3); }
+
+.hs-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.hs-intro {
+  margin: -4px 0 0;
+  font: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+/* ---- Aviso SOS ---- */
+.hs-sos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--ui-space-2);
+  padding: 2px 4px 2px 12px;
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--ui-sos) 6%, var(--ui-surface));
+  border: 1px solid color-mix(in srgb, var(--ui-sos) 14%, transparent);
+}
+.hs-sos-icon { flex: none; font-size: 18px; color: var(--ui-sos); }
+.hs-sos-text {
+  flex: 1 1 10em;
+  margin: 0;
+  padding-block: 8px;
+  font: 500 13px/1.4 var(--ui-font-sans);
+  color: var(--ui-text);
+}
+.hm2-symptoms-page ion-button.hs-sos-button {
+  flex: none;
+  min-height: var(--ui-target);
+  height: auto;
+  margin: 0 0 0 auto;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --color: var(--ui-sos);
+  --border-radius: var(--ui-radius-pill);
+  --background-hover: color-mix(in srgb, var(--ui-sos) 8%, transparent);
+  --background-activated: color-mix(in srgb, var(--ui-sos) 12%, transparent);
+  font: 650 14px/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Con "Intenso" el mismo aviso gana presencia, sin alarmismo. */
+.hs-sos[data-raised] {
+  margin-top: var(--ui-space-3);
+  background: color-mix(in srgb, var(--ui-sos) 10%, var(--ui-surface));
+  border-color: color-mix(in srgb, var(--ui-sos) 32%, transparent);
+}
+.hs-sos[data-raised] .hs-sos-text { font-weight: 600; }
+
+/* ---- Avisos de conexión y error ---- */
+.hs-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--ui-radius-sm);
+  font: 500 13.5px/1.45 var(--ui-font-sans);
+}
+.hs-notice ion-icon { flex: none; font-size: 20px; margin-top: 1px; }
+.hs-notice[data-tone="offline"] { background: var(--ui-warning-soft); color: var(--ui-warning); }
+.hs-notice[data-tone="error"] { background: var(--ui-danger-soft); color: var(--ui-danger); }
+
+/* ---- Tarjetas de paso ---- */
+.hs-card {
+  min-width: 0;
+  margin: 0;
+  padding: var(--ui-space-4);
+  border: 1px solid var(--hs-card-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--hs-card-fill);
+  box-shadow: var(--ui-shadow-card);
+}
+/* <fieldset> trae su propio min-width y padding del navegador. */
+fieldset.hs-card { min-inline-size: 0; }
+.hs-step {
+  margin: 0 0 var(--ui-space-3);
+  padding: 0;
+  font: var(--ui-text-title-s);
+  font-size: 16px;
+  color: var(--ui-text);
+  letter-spacing: -.01em;
+}
+legend.hs-step { float: left; width: 100%; }
+legend.hs-step + * { clear: both; }
+
+/* ---- Síntomas frecuentes ---- */
+.hs-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-3);
+}
+.hs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ui-target);
+  margin: 0;
+  padding: 8px 16px 8px 12px;
+  border: 1.5px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  background: var(--hs-tile-fill);
+  color: var(--ui-text);
+  font: 600 14px/1.25 var(--ui-font-sans);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--motion-base) var(--motion-ease-standard),
+    border-color var(--motion-base) var(--motion-ease-standard),
+    transform var(--motion-micro) var(--motion-ease-out);
+}
+.hs-chip ion-icon { flex: none; font-size: 18px; color: var(--ui-primary); }
+.hs-chip[aria-pressed="true"] {
+  background: var(--hs-selected-fill);
+  border-color: var(--hs-selected-line);
+  color: var(--hs-selected-ink);
+}
+.hs-chip[aria-pressed="true"] ion-icon { color: var(--hs-selected-ink); }
+.hs-chip:active:not(:disabled) { transform: scale(.97); }
+/* global.css pinta todo button:disabled; aquí el chip conserva su estado y solo se atenúa. */
+.hm2-symptoms-page .hs-chip:disabled { background: var(--hs-tile-fill); color: var(--ui-text); opacity: var(--ui-disabled-opacity); cursor: default; }
+.hm2-symptoms-page .hs-chip[aria-pressed="true"]:disabled { background: var(--hs-selected-fill); color: var(--hs-selected-ink); }
+.hs-chip:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+
+/* ---- Campos ---- */
+.hs-field {
+  border: 1.5px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--hs-field-fill);
+  padding: 2px 14px;
+  transition: border-color var(--motion-base) var(--motion-ease-standard);
+}
+.hs-field + .hs-field { margin-top: var(--ui-space-3); }
+.hs-field:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-pressed-overlay); }
+.hs-field[data-invalid] { border-color: var(--ui-danger); }
+/* El error propio de ion-input queda solo para lectores de pantalla (aria-describedby);
+   el texto visible es .hs-field-error, fuera de la caja. */
+.hs-field ion-input .input-bottom {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.hs-field ion-input,
+.hs-field ion-textarea,
+.hs-field ion-select {
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--ui-text);
+  --placeholder-color: var(--ui-text-secondary);
+  --placeholder-opacity: 1;
+  --highlight-color-focused: var(--ui-primary);
+  min-height: 56px;
+  font: 400 16px/1.4 var(--ui-font-sans);
+}
+.hs-field ion-textarea,
+.hs-field ion-input { --border-width: 0; --highlight-height: 0; }
+.hs-field ion-textarea .textarea-wrapper,
+.hs-field ion-textarea .native-wrapper { border: 0; }
+.hs-field ion-select::part(label) { font: var(--ui-text-label); color: var(--ui-text-secondary); }
+.hs-field ion-select::part(icon) { color: var(--ui-text-secondary); opacity: 1; }
+.hs-field ion-input .label-text,
+.hs-field ion-textarea .label-text,
+.hs-field ion-select .label-text { font: var(--ui-text-label); color: var(--ui-text-secondary); }
+.hs-field ion-textarea { --padding-bottom: 6px; }
+.hs-field-error {
+  margin: 6px 2px 0;
+  font: 500 13px/1.4 var(--ui-font-sans);
+  color: var(--ui-danger);
+}
+
+/* ---- Intensidad ---- */
+.hs-severity-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.hs-severity { container: hs-severity / inline-size; }
+.hs-severity-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 92px;
+  padding: 12px 8px 10px;
+  border: 1.5px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: var(--hs-tile-fill);
+  color: var(--ui-text);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--motion-base) var(--motion-ease-standard),
+    border-color var(--motion-base) var(--motion-ease-standard),
+    transform var(--motion-micro) var(--motion-ease-out);
+}
+.hs-severity-option:active { transform: scale(.98); }
+.hs-severity-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.hs-severity-option:has(input:checked) {
+  background: var(--hs-selected-fill);
+  border-color: var(--hs-selected-line);
+  color: var(--hs-selected-ink);
+}
+.hs-severity-option:has(input:focus-visible) {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+.hs-severity:disabled .hs-severity-option { opacity: var(--ui-disabled-opacity); cursor: default; }
+.hs-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  margin-bottom: 4px;
+}
+.hs-bars i {
+  display: block;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--ui-border);
+  transition: background-color var(--motion-base) var(--motion-ease-standard);
+}
+.hs-bars i:nth-child(1) { height: 8px; }
+.hs-bars i:nth-child(2) { height: 13px; }
+.hs-bars i:nth-child(3) { height: 18px; }
+.hs-severity-option[data-level="1"] .hs-bars i:nth-child(-n + 1),
+.hs-severity-option[data-level="2"] .hs-bars i:nth-child(-n + 2),
+.hs-severity-option[data-level="3"] .hs-bars i:nth-child(-n + 3) { background: var(--ui-border-strong); }
+.hs-severity-option:has(input:checked)[data-level="1"] .hs-bars i:nth-child(-n + 1),
+.hs-severity-option:has(input:checked)[data-level="2"] .hs-bars i:nth-child(-n + 2),
+.hs-severity-option:has(input:checked)[data-level="3"] .hs-bars i:nth-child(-n + 3) { background: var(--ui-primary); }
+.hs-severity-label { font: 700 15px/1.2 var(--ui-font-sans); }
+.hs-severity-hint { font: 500 12px/1.3 var(--ui-font-sans); color: var(--ui-text-secondary); text-wrap: balance; }
+/* Con texto grande (o una hoja muy estrecha) las tres opciones pasan a filas. */
+@container hs-severity (max-width: 17em) {
+  .hs-severity-options { grid-template-columns: minmax(0, 1fr); }
+  .hs-severity-option {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    min-height: 56px;
+    padding: 10px 14px;
+    text-align: start;
+  }
+  .hs-bars { grid-row: span 2; margin: 0; }
+}
+.hs-severity-option:has(input:checked) .hs-severity-hint { color: var(--hs-selected-ink); }
+
+/* ---- Envío ---- */
+.hm2-symptoms-page ion-button.hs-primary {
+  min-height: 52px;
+  margin: var(--ui-space-1) 0 0;
+  --background: var(--aw-action-gradient);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-pill);
+  --box-shadow: 0 10px 22px color-mix(in srgb, var(--ui-primary) 26%, transparent);
+  font: 650 16px/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Solo se deshabilita mientras envía: mantiene la marca y muestra el spinner. */
+.hm2-symptoms-page ion-button.hs-primary.button-disabled {
+  --background: var(--aw-action-gradient);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+}
+.hm2-symptoms-page ion-button.hs-primary.button-disabled::part(native) {
+  background: var(--aw-action-gradient);
+  color: var(--ui-on-primary);
+  opacity: .82;
+}
+.hs-spinner { width: 18px; height: 18px; margin-inline-end: 10px; color: currentColor; }
+.hm2-symptoms-page ion-button.hs-secondary {
+  min-height: var(--ui-target);
+  margin: 0;
+  --color: var(--ui-primary);
+  font: 600 15px/1.2 var(--ui-font-sans);
+  text-transform: none;
+}
+
+/* ---- Confirmación ---- */
+.hs-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-6) var(--ui-space-2) 0;
+  text-align: center;
+}
+.hs-done-art {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--ui-primary) 18%, transparent));
+}
+.hs-done h3 {
+  margin: var(--ui-space-1) 0 0;
+  font: var(--ui-text-title-l);
+  letter-spacing: -.02em;
+  color: var(--ui-text);
+}
+.hs-done h3:focus { outline: none; }
+.hs-done h3:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: 4px; border-radius: 6px; }
+.hs-done-text { margin: 0; font: var(--ui-text-body-l); color: var(--ui-text-secondary); }
+.hs-done-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: var(--ui-space-2) 0 0;
+  padding: 8px 16px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--hs-tile-fill);
+  font: 600 14px/1.35 var(--ui-font-sans);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+.hs-done .hs-sos { width: 100%; text-align: start; }
+.hs-done-actions {
+  display: grid;
+  gap: var(--ui-space-1);
+  width: 100%;
+  margin-top: var(--ui-space-5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hs-done-art { animation: hs-pop var(--motion-enter) var(--motion-ease-out) both; }
+  .hs-done h3,
+  .hs-done-text,
+  .hs-done-summary { animation: hs-rise var(--motion-enter) var(--motion-ease-out) 60ms both; }
+  .hs-sos[data-raised],
+  .hs-notice { animation: hs-rise var(--motion-base) var(--motion-ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-chip,
+  .hs-severity-option,
+  .hs-field,
+  .hs-bars i { transition: none; }
+  .hs-chip:active:not(:disabled),
+  .hs-severity-option:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hm2-symptoms-page { --hs-card-fill: var(--ui-glass-opaque); --hs-card-border: var(--ui-border); }
+}
+
+@keyframes hs-pop {
+  from { opacity: 0; transform: scale(.6); }
+  70% { opacity: 1; transform: scale(1.06); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes hs-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

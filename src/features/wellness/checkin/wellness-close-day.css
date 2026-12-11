@@ -1,223 +1,204 @@
-/*
- * AWA-199 · Cerrar el día (Perla Viva, Figma 83:1368 adaptado al contrato).
- * Tarjetas de vidrio sobre lavado violeta, controles pill y un pie fijo con la
- * acción principal. Solo tokens --aw-*; fallbacks para movimiento reducido,
- * transparencia reducida y contraste alto al final del archivo.
- */
-
-.screen-scroll.wc-scroll {
-  --wc-glass: color-mix(in srgb, var(--aw-surface) 82%, transparent);
-  --wc-glass-edge: color-mix(in srgb, var(--aw-surface) 90%, transparent);
-  --wc-shadow:
-    0 1px 2px color-mix(in srgb, var(--aw-iris) 8%, transparent),
-    0 12px 32px color-mix(in srgb, var(--aw-iris) 10%, transparent);
-  --wc-track: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
-  --wc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  color: var(--aw-ink);
-  background:
-    radial-gradient(
-      120% 60% at 10% 0%,
-      color-mix(in srgb, var(--aw-iris-glow) 22%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      90% 50% at 100% 20%,
-      color-mix(in srgb, var(--aw-aqua) 16%, transparent),
-      transparent 65%
-    ),
-    color-mix(in srgb, var(--aw-iris-soft) 45%, var(--aw-canvas));
-  padding-inline: max(1rem, calc((100% - 34rem) / 2));
-  /* AWA-199: el pie ya no está dentro del scroller; basta un respiro final. */
-  padding-bottom: 1.25rem;
-  scroll-padding-block: 1rem;
+/* Cierre del día · superficies Perla y controles del registro. */
+.screen.wc-screen {
+  --wc-gutter: max(clamp(16px, 5vw, 22px), calc((100% - 556px) / 2));
+  --wc-glass: linear-gradient(160deg, var(--ui-surface) 12%, var(--ui-glass-fill));
+  --wc-edge: color-mix(in srgb, var(--aw-iris-glow) 17%, var(--ui-glass-border));
+  --wc-wash:
+    radial-gradient(ellipse at 96% 0%, color-mix(in srgb, var(--aw-iris-glow) 26%, transparent), transparent 52%),
+    radial-gradient(ellipse at 0% 37%, color-mix(in srgb, var(--aw-aqua) 13%, transparent), transparent 52%),
+    var(--ui-canvas);
+  min-width: 0;
+  color: var(--ui-text);
+  background: var(--wc-wash);
 }
 
-/* AWA-199: Día cerrado es corto; el grupo cabecera + resumen se centra en el
-   alto disponible en vez de dejar media pantalla vacía. Los márgenes auto se
-   anulan solos si el contenido no cabe, así que nunca recortan. */
-.screen-scroll.wc-scroll:has(> .wc-done) {
-  display: flex;
-  flex-direction: column;
-}
-.screen-scroll.wc-scroll:has(> .wc-done) > .wc-hero {
-  margin-top: auto;
-}
-.screen-scroll.wc-scroll > .wc-done {
-  margin-bottom: auto;
-}
-
-.app-shell:has(.ob-wrap) .wc-scroll {
-  padding-top: calc(96px + env(safe-area-inset-top, 0px));
+.screen.wc-screen > .screen-scroll.wc-scroll,
+.app-shell .screen.wc-screen > .screen-scroll.wc-scroll {
+  min-width: 0;
+  min-height: 0;
+  padding: 8px var(--wc-gutter) 20px;
+  scroll-padding-block: 16px;
+  background: transparent;
 }
 
 .wc-hero {
   display: grid;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
+  gap: 16px;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--wc-edge);
+  border-radius: var(--ui-radius-xl);
+  background:
+    radial-gradient(ellipse at 95% 12%, var(--ui-primary-soft), transparent 58%),
+    var(--wc-glass);
+  box-shadow: var(--ui-shadow-raised);
 }
 
-.wc-hero .wp-title {
+.wc-hero-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.wc-hero-copy {
+  display: grid;
+  grid-column: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wc-title,
+.wc-hero p {
   margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.wc-title {
+  color: var(--ui-text);
+  font: 700 1.875rem/1.1 var(--ui-font-sans);
+  letter-spacing: -0.04em;
 }
 
 .wc-date {
-  margin: 0;
-  color: var(--aw-muted);
+  color: var(--ui-primary-pressed);
   font-size: 0.875rem;
+  font-weight: 650;
 }
 
-/* AWA-216: Perla Viva de Vita en caja fija. El lienzo desborda ~25 % por lado
-   para halo y salto; queda dentro del padding del scroller (sin scroll lateral). */
+.wc-hero p {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
 .wc-pearl {
   position: relative;
   flex: none;
-  width: 3rem;
-  height: 3rem;
-}
-
-.wc-pearl > .vita-pearl {
   display: grid;
   place-items: center;
-}
-
-.wc-hero:has(> .wc-hero-pearl) {
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 0.75rem;
+  pointer-events: none;
 }
 
 .wc-hero-pearl {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  width: 3.5rem;
-  height: 3.5rem;
+  inline-size: clamp(46px, 15vw, 72px);
+  aspect-ratio: 1;
 }
 
-/* Con el lienzo vivo, el logro lo hace la Perla: sin el cabeceo CSS encima. */
-.wc-fresh .wc-buddy:has(> .vita-pearl[data-pearl="live"]) {
-  animation: none;
-}
-
-.wc-form {
+.wc-progress {
   display: grid;
-  gap: 0.75rem;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--wc-edge);
 }
 
-.wc-pair {
-  display: grid;
-  gap: 0.75rem;
+.wc-progress-text {
+  color: var(--ui-primary-pressed);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-/* P2 · 05: energía y dolor en dos columnas desde 360 pt (adherencia y
-   ejercicio siguen apiladas: en inglés los segmentos no caben a media columna). */
-@media (min-width: 22.5rem) {
-  .wc-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* En media columna el valor va bajo el título, no a su derecha. */
-  .wc-pair .wc-field-label {
-    padding-inline-end: 0;
-    margin-bottom: 0.25rem;
-  }
-  .wc-pair .wc-field-value {
-    position: static;
-    display: block;
-    max-width: none;
-    margin: 0 0 0.625rem;
-    text-align: start;
-  }
-  .wc-pair .wc-field {
-    padding: 0.75rem;
-  }
-  .wc-pair .wc-stepper {
-    padding: 0.125rem;
-  }
-  /* Cinco barras en media columna: objetivo ≥ 24 px (WCAG 2.2 · 2.5.8) y
-     toda la altura de 48 px como zona táctil. */
-  .wc-pair .wc-energy .wc-choices {
-    gap: 0.25rem;
-  }
-  .wc-pair .wc-energy ion-radio.wc-choice {
-    min-width: 1.5rem;
-  }
-}
+.wc-progress-track { display: flex; gap: 4px; }
 
-/* Campo: tarjeta de vidrio con su leyenda como cabecera. */
-.wc-field {
-  position: relative;
+.wc-progress-track > span {
+  flex: 1;
   min-width: 0;
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--wc-glass-edge);
-  border-radius: 1.5rem;
-  background: var(--wc-glass);
-  box-shadow: var(--wc-shadow);
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  transition: border-color 160ms var(--wc-ease);
+  height: 5px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-border);
 }
 
-.wc-field-label {
-  float: left;
+.wc-progress-track > [data-filled="true"] { background: var(--ui-primary); }
+
+.wc-form,
+.wc-done {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.screen.wc-screen > .wc-scroll:has(> .wc-done) {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  margin: 0 0 0.75rem;
-  padding: 0 6.5rem 0 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.3;
+  flex-direction: column;
 }
 
-.wc-field-label ion-icon {
+.wc-done { margin-block: auto; }
+
+.wc-field,
+.wc-summary {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--wc-edge);
+  border-radius: var(--ui-radius-lg);
+  background: var(--wc-glass);
+  box-shadow: var(--ui-shadow-card);
+}
+
+.wc-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+.wc-field-head > ion-icon,
+.wc-measures ion-icon {
   flex: none;
-  color: var(--aw-iris);
+  color: var(--ui-primary);
   font-size: 1.125rem;
 }
 
-.wc-field > :not(legend, .wc-field-value) {
-  clear: both;
+.wc-field-label {
+  flex: 1 1 10ch;
+  min-width: 0;
+  margin: 0;
+  color: var(--ui-text);
+  font: 700 1rem/1.25 var(--ui-font-sans);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.wc-field-value,
+.wc-optional {
+  max-inline-size: 100%;
+  color: var(--ui-primary-pressed);
+  font-size: 0.875rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .wc-field-value {
-  position: absolute;
-  inset-block-start: 1rem;
-  inset-inline-end: 1rem;
-  max-width: 6.5rem;
-  color: var(--aw-iris-ink);
-  font-size: 0.9375rem;
-  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary-soft);
   font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 
-.wc-symptoms .wc-field-value,
-.wc-field-value:is(:empty) {
-  color: var(--aw-muted);
-  font-weight: 500;
-  font-size: 0.875rem;
-}
+.wc-optional { color: var(--ui-text-secondary); }
 
-.wc-field[data-invalid="true"] {
-  border-color: var(--wellness-error);
-}
+.wc-field[data-invalid="true"] { border-color: var(--ui-danger); }
 
-.wc-field:focus-visible,
+.wc-screen :is(.wc-title, .wc-field-label, .wc-field, .wc-range, .wc-error):focus-visible,
 .wc-field[data-invalid="true"]:focus {
-  outline: 2px solid var(--aw-iris);
-  outline-offset: 3px;
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
 }
 
-.wc-field-error {
-  margin: 0.75rem 0 0;
-  color: var(--wellness-error);
+.wc-field-error,
+.wc-error {
+  margin: 0;
+  color: var(--ui-danger);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
+
+.wc-field-error { margin-top: 10px; }
 
 .wc-sr {
   position: absolute;
@@ -226,500 +207,605 @@
   margin: -1px;
   padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
-/* Sueño: rango nativo (tiene aria-valuetext) con pista rellena. */
+/* El rango nativo ofrece aria-valuetext en horas y minutos. */
 .wc-range {
-  --wc-active: var(--aw-iris);
+  --wc-active: var(--ui-primary);
   display: block;
   width: 100%;
-  height: 2.75rem;
+  min-height: var(--ui-target);
   margin: 0;
+  border-radius: var(--ui-radius-pill);
   background: transparent;
   appearance: none;
-  -webkit-appearance: none;
   cursor: pointer;
   touch-action: pan-y;
 }
 
-.wc-range[data-pending="true"] {
-  --wc-active: var(--aw-line-strong);
-}
+.wc-range[data-pending="true"] { --wc-active: var(--ui-border-strong); }
 
 .wc-range::-webkit-slider-runnable-track {
   height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--wc-active) var(--wc-fill),
-    var(--aw-line) var(--wc-fill)
-  );
+  border-radius: var(--ui-radius-pill);
+  background: linear-gradient(to right, var(--wc-active) var(--wc-fill), var(--ui-border) var(--wc-fill));
 }
 
 .wc-range::-moz-range-track {
   height: 6px;
-  border-radius: 999px;
-  background: var(--aw-line);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-border);
 }
 
 .wc-range::-moz-range-progress {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--ui-radius-pill);
   background: var(--wc-active);
 }
 
 .wc-range::-webkit-slider-thumb {
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-top: calc(3px - 0.75rem);
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
   border: 2px solid var(--wc-active);
   border-radius: 50%;
-  background: var(--aw-surface);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--aw-iris) 24%, transparent);
-  -webkit-appearance: none;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-raised);
+  appearance: none;
 }
 
 .wc-range::-moz-range-thumb {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 20px;
+  height: 20px;
   border: 2px solid var(--wc-active);
   border-radius: 50%;
-  background: var(--aw-surface);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--aw-iris) 24%, transparent);
-}
-
-.wc-range:focus-visible {
-  outline: 2px solid var(--aw-iris);
-  outline-offset: 3px;
-  border-radius: 999px;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-raised);
 }
 
 .wc-range-ends {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  color: var(--aw-muted);
+  gap: 4px;
+}
+
+.wc-range-ends,
+.wc-pain-hint {
+  color: var(--ui-text-secondary);
   font-size: 0.875rem;
 }
 
-/* Elección única: radios de Ionic con forma de segmento o de barra. */
+/* Radios con etiquetas que crecen en el espacio disponible. */
 .wc-choices {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 0.25rem;
+  grid-template-columns: repeat(var(--wc-choices), minmax(var(--ui-target), 1fr));
+  gap: 5px;
+  min-width: 0;
 }
 
-ion-radio.wc-choice {
-  --wc-bg: transparent;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  border-radius: 999px;
-  background: var(--wc-bg);
-  color: var(--aw-ink);
-  font-size: 0.9375rem;
+.wc-tiles .wc-choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5em), 1fr));
+  gap: 7px;
+}
+
+.wc-screen ion-radio.wc-choice {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  font-size: 0.875rem;
   font-weight: 600;
-  transition:
-    background-color 120ms var(--wc-ease),
-    color 120ms var(--wc-ease);
 }
 
-ion-radio.wc-choice::part(container) {
-  display: none;
-}
+.wc-screen ion-radio.wc-choice::part(container),
+ion-checkbox.wc-chip::part(container) { display: none; }
 
-ion-radio.wc-choice::part(label) {
+.wc-screen ion-radio.wc-choice::part(label) {
   width: 100%;
+  min-width: 0;
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  text-align: center;
+  padding: 8px;
   white-space: normal;
 }
 
-.wc-segmented .wc-choices {
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--wc-track);
+.wc-screen ion-radio.wc-choice.radio-checked,
+.wc-screen ion-checkbox.wc-chip.checkbox-checked {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+  font-weight: 800;
 }
 
-.wc-segmented ion-radio.wc-choice.radio-checked {
-  --wc-bg: var(--aw-iris);
-  color: var(--aw-surface);
+.wc-screen :is(ion-radio.wc-choice, ion-checkbox.wc-chip).ion-focused {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
 }
 
-/* AWA-199: un único anillo. La regla global `.wp-scroll ion-radio:focus-within`
-   pintaba un contorno exterior separado (hueco + borde) que además aparecía al
-   tocar. Aquí no hay contorno; el foco de teclado (.ion-focused) es un solo
-   anillo pegado al segmento: interior si no está marcado, exterior sin hueco
-   si lo está. */
-.wc-scroll ion-radio.wc-choice:is(:focus-within, .ion-focused) {
-  outline: none;
+.wc-tile,
+.wc-tile-icons {
+  display: flex;
+  min-width: 0;
 }
 
-.wc-scroll ion-radio.wc-choice.ion-focused {
-  box-shadow: inset 0 0 0 2px var(--aw-iris);
+.wc-tile {
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
-.wc-scroll .wc-segmented ion-radio.wc-choice.radio-checked.ion-focused {
-  box-shadow: 0 0 0 2px var(--aw-iris-ink);
+.wc-tile-icons {
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 2px;
+  color: var(--ui-primary);
+  font-size: 1.125rem;
 }
 
-.wc-energy .wc-choices {
-  align-items: end;
-  gap: 0.375rem;
+.wc-tile-icons ion-icon { flex: none; }
+.wc-tile-check { visibility: hidden; }
+.wc-choice.radio-checked .wc-tile-check { visibility: visible; }
+
+.wc-tile-hint {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .wc-energy ion-radio.wc-choice::part(label) {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 3rem;
-  padding: 0.25rem 0;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.wc-energy-level {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 2px;
+  min-height: 44px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .wc-bar {
   display: block;
-  width: min(100%, 1.75rem);
-  border-radius: 0.5rem;
-  background: var(--aw-line);
-  transition: background-color 120ms var(--wc-ease);
+  width: 12px;
+  height: calc(8px + 3px * var(--wc-level));
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-border-strong);
 }
 
-.wc-bar[data-level="1"] {
-  height: 1rem;
-}
-.wc-bar[data-level="2"] {
-  height: 1.375rem;
-}
-.wc-bar[data-level="3"] {
-  height: 1.75rem;
-}
-.wc-bar[data-level="4"] {
-  height: 2.125rem;
-}
-.wc-bar[data-level="5"] {
-  height: 2.5rem;
-}
-.wc-bar[data-on="true"] {
-  background: var(--aw-iris);
+.wc-bar[data-level="1"] { --wc-level: 1; }
+.wc-bar[data-level="2"] { --wc-level: 2; }
+.wc-bar[data-level="3"] { --wc-level: 3; }
+.wc-bar[data-level="4"] { --wc-level: 4; }
+.wc-bar[data-level="5"] { --wc-level: 5; }
+.wc-bar[data-on="true"] { background: var(--ui-primary); }
+
+.wc-energy-check {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 2px;
+  visibility: hidden;
+  font-size: 12px;
 }
 
-/* Dolor: stepper pill con botones de 44 px. */
+.wc-choice.radio-checked .wc-energy-check { visibility: visible; }
+
+/* Dolor · los botones conservan su área táctil con texto ampliado. */
 .wc-stepper {
   display: grid;
-  grid-template-columns: 2.75rem 1fr 2.75rem;
+  grid-template-columns: var(--ui-target) minmax(0, 1fr) var(--ui-target);
   align-items: center;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--wc-track);
+  padding: 4px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
 }
 
-.wc-step {
-  --border-radius: 999px;
+ion-button.wc-step {
+  --border-radius: var(--ui-radius-sm);
+  --background: var(--ui-surface);
+  --color: var(--ui-primary-pressed);
   --padding-start: 0;
   --padding-end: 0;
-  --color: var(--aw-iris-ink);
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--ui-target);
+  min-height: var(--ui-target);
   margin: 0;
   font-size: 1.125rem;
 }
 
 .wc-step-value {
-  white-space: nowrap;
-  color: var(--aw-ink);
-  font-size: 1.125rem;
-  font-weight: 700;
+  color: var(--ui-text);
+  font: 700 1.25rem/1.2 var(--ui-font-numeric);
   font-variant-numeric: tabular-nums;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .wc-step-value small {
-  color: var(--aw-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: var(--ui-text-secondary);
+  font: 500 0.875rem/1.3 var(--ui-font-sans);
 }
 
-/* Síntomas: casillas de Ionic con forma de chip. */
+.wc-pain-hint { margin: 8px 0 0; }
+
+/* Etiqueta opcional y chips circulan en el flujo y admiten varias líneas. */
 .wc-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 6px;
+  min-width: 0;
 }
 
-ion-checkbox.wc-chip {
-  min-height: 2.75rem;
-  border: 1px solid var(--aw-line);
-  border-radius: 999px;
-  background: var(--aw-surface);
-  color: var(--aw-ink);
+.wc-screen ion-checkbox.wc-chip {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
   font-size: 0.875rem;
   font-weight: 600;
-  transition:
-    background-color 120ms var(--wc-ease),
-    color 120ms var(--wc-ease),
-    border-color 120ms var(--wc-ease);
-}
-
-ion-checkbox.wc-chip::part(container) {
-  display: none;
 }
 
 ion-checkbox.wc-chip::part(label) {
+  min-width: 0;
   margin: 0;
-  padding: 0.625rem 1rem;
+  padding: 7px 10px;
+  white-space: normal;
 }
 
-ion-checkbox.wc-chip.checkbox-checked {
-  border-color: var(--aw-iris);
-  background: var(--aw-iris);
-  color: var(--aw-surface);
-}
-
-ion-checkbox.wc-chip.ion-focused {
-  outline: 2px solid var(--aw-iris);
-  outline-offset: 2px;
-}
-
-/* Pie: racha, hoja opcional y acción principal. AWA-199: en flujo, después
-   del scroller (flex: none), así nunca tapa contenido. El inset inferior ya
-   lo consume el marco (.app-safe-viewport); fuera del marco se respeta. */
-.wc-footer {
-  position: relative;
-  z-index: 2;
-  flex: none;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem max(1rem, calc((100% - 34rem) / 2)) 0.75rem;
-  border-top: 1px solid var(--aw-line);
-  border-radius: 1.5rem 1.5rem 0 0;
-  background: var(--aw-surface);
-  box-shadow: 0 -6px 20px color-mix(in srgb, var(--aw-iris) 8%, transparent);
-}
-
-.app-shell:not(:has(.patient-layout)) .wc-footer {
-  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-}
-
-.wc-footer-row {
+.wc-chip-content {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
+  gap: 4px;
+  overflow-wrap: anywhere;
 }
 
-.wc-streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
+.wc-chip-check { display: none; flex: none; font-size: 1em; }
+.wc-chip.checkbox-checked .wc-chip-check { display: inline-block; }
+
+ion-button.wc-measures {
+  --background: var(--wc-glass);
+  --border-color: var(--wc-edge);
+  --border-style: solid;
+  --border-width: 1px;
+  --border-radius: var(--ui-radius-md);
+  --color: var(--ui-text);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-width: 0;
+  height: auto;
+  min-height: 52px;
   margin: 0;
-  color: var(--aw-ink);
   font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.wc-streak ion-icon {
-  color: var(--aw-iris);
-  font-size: 1.125rem;
-}
-
-.wc-measures {
-  --padding-start: 0.5rem;
-  --padding-end: 0.25rem;
-  --color: var(--aw-iris-ink);
-  min-height: 2.75rem;
-  margin: 0 0 0 auto;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 650;
   text-transform: none;
 }
 
-.wc-measures::part(native) {
-  gap: 0.375rem;
+ion-button.wc-measures::part(native) {
+  min-height: 52px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 8px;
+  padding-block: 8px;
+  text-align: start;
   white-space: normal;
 }
 
+.wc-measures-label,
+.wc-measures-value { max-width: 100%; overflow-wrap: anywhere; }
+
 .wc-measures-value {
-  margin-inline-start: 0.375rem;
-  color: var(--aw-muted);
+  margin-inline-start: auto;
+  color: var(--ui-text-secondary);
   font-weight: 500;
 }
 
-.wc-measures ion-icon {
-  margin-inline-start: 0.25rem;
+/* Fuera del scroller: la acción permanece visible sin tapar campos. */
+.wc-footer {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px var(--wc-gutter) 12px;
+  border-top: 1px solid var(--wc-edge);
+  background: var(--wc-glass);
+  backdrop-filter: blur(var(--ui-glass-blur));
 }
 
-.wc-submit {
-  --border-radius: 999px;
-  --background: var(--aw-iris);
-  --background-activated: var(--aw-iris-ink);
-  --color: var(--aw-surface);
-  min-height: 3.25rem;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
+.screen.wc-screen:not(.patient-layout *) > :is(.wc-scroll, .wc-footer) {
+  padding-inline: max(var(--wc-gutter), env(safe-area-inset-left, 0px)) max(var(--wc-gutter), env(safe-area-inset-right, 0px));
 }
 
-.wc-submit::part(native) {
-  white-space: normal;
+.screen.wc-screen:not(.patient-layout *) .wc-footer {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
 .wc-error {
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-danger-soft);
+}
+
+ion-button.wc-submit,
+ion-button.wc-secondary {
+  --border-radius: var(--ui-radius-pill);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-width: 0;
+  height: auto;
+  min-height: 50px;
   margin: 0;
-  color: var(--wellness-error);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button.wc-submit {
+  --background: var(--ui-accent-gradient);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+}
+
+ion-button.wc-secondary {
+  --background: var(--ui-primary-soft);
+  --color: var(--ui-primary-pressed);
+}
+
+ion-button:is(.wc-submit, .wc-secondary)::part(native) {
+  min-height: 50px;
+  padding-block: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wc-submit :is(ion-icon, ion-spinner) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.wc-notice,
+.wc-unavailable {
+  color: var(--ui-text-secondary);
   font-size: 0.875rem;
-  font-weight: 600;
+  line-height: 1.4;
 }
 
-/* Guardado: estado, resumen real y efectos de mañana. AWA-199: orbe + check
-   y estado en una sola fila; el resto ocupa el ancho completo. */
-.wc-done {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem 0.75rem;
-}
-
-.wc-done > :not(.wc-saved-mark, .wc-status) {
-  grid-column: 1 / -1;
-}
-
-.wc-done :is(h2, p) {
+.wc-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
 }
 
-.wc-status {
-  color: var(--aw-muted);
-}
+.wc-notice ion-icon { flex: none; font-size: 1.125rem; }
 
-.wc-summary {
+.wc-unavailable {
   display: grid;
-  gap: 0.75rem;
+  justify-items: start;
+  gap: 8px;
 }
 
-.wc-summary h2 {
-  font-size: 1rem;
+.wc-unavailable p { margin: 0; }
+.wc-unavailable :is(ion-icon, ion-spinner) { color: var(--ui-primary); font-size: 1.5rem; }
+
+.wc-done-hero {
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 16px 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--ui-primary-soft), transparent 68%),
+    var(--wc-glass);
+  text-align: center;
 }
 
-/* AWA-199: filas etiqueta/valor (lista agrupada iOS) en lugar de tres
-   baldosas estrechas donde "1 de 5 pasos" se partía en dos líneas. */
+.wc-done-hero .wc-saved-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 74px;
+  block-size: 76px;
+  color: var(--ui-primary-pressed);
+}
+
+.wc-saved-mark .wc-pearl { width: 62px; height: 62px; }
+
+.wc-saved-mark .wm-check {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+
+.wc-fresh .wc-buddy:has(> .vita-pearl[data-pearl="live"]) { animation: none; }
+.wc-reduced-motion .wc-fresh :is(.wc-buddy, .wc-summary) { animation: none; }
+
+.wc-summary,
+.wc-tomorrow { display: grid; gap: 10px; }
+
+.wc-done :is(h2, p) { margin: 0; }
+.wc-done h2 { font: 700 1rem/1.3 var(--ui-font-sans); }
+.wc-done p, .wc-effects { overflow-wrap: anywhere; }
+
 .wc-summary dl {
-  display: grid;
   margin: 0;
-  padding: 0 1rem;
-  border-radius: 1rem;
-  background: var(--wc-track, var(--aw-surface-2));
+  padding: 0 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
 }
 
 .wc-summary dl > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.75rem 0;
+  gap: 4px 12px;
+  min-height: var(--ui-target);
+  padding: 10px 0;
 }
 
-.wc-summary dl > div + div {
-  border-top: 1px solid var(--aw-line);
-}
+.wc-summary dl > div + div { border-top: 1px solid var(--ui-border); }
 
-.wc-summary dt {
-  min-width: 0;
-  color: var(--aw-muted);
+.wc-summary dt,
+.wc-streak {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ui-text-secondary);
   font-size: 0.875rem;
+}
+
+.wc-summary :is(dt, .wc-streak) ion-icon {
+  flex: none;
+  align-self: center;
+  color: var(--ui-primary);
+  font-size: 1.125rem;
 }
 
 .wc-summary dd {
+  min-width: 0;
   margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 700;
+  color: var(--ui-text);
+  font: 700 0.9375rem/1.3 var(--ui-font-sans);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-.wc-effects {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding-inline-start: 1.25rem;
+.wc-tomorrow { color: var(--ui-text-secondary); font-size: 0.875rem; }
+.wc-tomorrow h2 { color: var(--ui-text); }
+.wc-effects { display: grid; gap: 6px; margin: 0; padding-inline-start: 1.25em; }
+
+/* La altura visible del shell también se aplica al overlay con teclado. */
+ion-modal.wc-sheet {
+  --height: min(23rem, 100%);
+  --max-height: calc(var(--app-viewport-height, 100dvh) - var(--app-safe-top, 0px) - 64px);
+  --width: min(100%, 556px);
+  --border-radius: var(--ui-radius-xl);
+  --background: var(--ui-canvas);
+  --backdrop-opacity: 0.3;
 }
 
-/* Hoja Peso y cintura. */
+/* El SOS permanece accesible por encima de la hoja sin cubrir su formulario. */
+body:has(ion-modal.wc-sheet.show-modal) .sos-layer ion-button.sos-quick-access {
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  bottom: auto;
+}
+
+/* Mantiene SOS por encima de la hoja, con espacio libre para los campos y Listo. */
+body:has(ion-modal.wc-sheet.show-modal) .sos-layer ion-button.sos-quick-access {
+  top: calc(var(--app-safe-top, 0px) + 10px);
+  bottom: auto;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  width: 64px;
+  height: 44px;
+  --border-radius: 22px;
+  border-radius: 22px;
+  border-width: 2px;
+}
+
+body:has(ion-modal.wc-sheet.show-modal) .sos-quick-access-content {
+  flex-direction: row;
+  gap: 4px;
+}
+
+body:has(ion-modal.wc-sheet.show-modal) .sos-quick-access-content ion-icon {
+  font-size: 16px;
+}
+
+ion-content.wc-sheet-content { --background: var(--ui-canvas); }
+
 .wc-sheet-body {
   display: grid;
-  gap: 1rem;
-  padding: 1.5rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
-  color: var(--aw-ink);
+  gap: 12px;
+  min-width: 0;
+  padding: 22px max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  color: var(--ui-text);
+  background: radial-gradient(ellipse at 95% 0%, var(--ui-primary-soft), transparent 58%);
 }
 
-.wc-sheet-body :is(h2, p) {
-  margin: 0;
-}
-
-.wc-sheet-body p {
-  color: var(--aw-muted);
-  font-size: 0.875rem;
-}
+.wc-sheet-body header { display: grid; gap: 4px; }
+.wc-sheet-body header ion-icon { color: var(--ui-primary); font-size: 1.25rem; }
+.wc-sheet-body h2 { margin: 0; font: 700 1.375rem/1.2 var(--ui-font-sans); }
+.wc-sheet-body p { margin: 0; color: var(--ui-text-secondary); font-size: 0.875rem; }
 
 .wc-sheet-body ion-input {
-  --border-color: var(--aw-line-strong);
-  min-height: 2.75rem;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --highlight-height: 0;
+  --highlight-color-focused: var(--ui-primary);
+  min-height: 52px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  font-size: 1rem;
 }
 
-.wc-sheet-body ion-input:focus-within {
-  outline: 2px solid var(--aw-iris);
-  outline-offset: 2px;
-  border-radius: 0.75rem;
+.wc-sheet-body ion-input.has-focus {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
 }
 
 .wc-sheet-body .ion-invalid {
-  --border-color: var(--wellness-error);
-  --highlight-color-invalid: var(--wellness-error);
+  --highlight-color-invalid: var(--ui-danger);
+  border-color: var(--ui-danger);
 }
 
-/* Presión inmediata, solo si el sistema permite movimiento. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(ion-radio.wc-choice, ion-checkbox.wc-chip, .wc-step, .wc-submit) {
-    transition-property: transform, background-color, color, border-color;
-    transition-duration: 120ms;
-    transition-timing-function: var(--wc-ease);
+  .wc-progress-track > span,
+  .wc-screen :is(ion-radio.wc-choice, ion-checkbox.wc-chip) {
+    transition: background-color var(--motion-micro) var(--motion-ease-out), border-color var(--motion-micro) var(--motion-ease-out);
   }
 
-  :is(ion-radio.wc-choice, ion-checkbox.wc-chip, .wc-step):active {
-    transform: scale(0.96);
-  }
-
-  .wc-submit:active {
-    transform: scale(0.98);
-  }
-
-  .wc-fresh .wc-summary dl > div {
-    animation: wm-appear 320ms 120ms var(--wc-ease) both;
-  }
+  .wc-fresh .wc-summary { animation: wm-appear var(--motion-enter) var(--motion-ease-out) both; }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .wc-field {
-    background: var(--aw-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .wc-unavailable ion-spinner,
+  .wc-submit ion-spinner { display: none; }
 }
 
-@media (prefers-contrast: more) {
-  .wc-field,
-  .wc-footer {
-    border: 1px solid var(--aw-line-strong);
-    background: var(--aw-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .screen.wc-screen {
+    --wc-wash: var(--ui-canvas);
+    --wc-edge: var(--ui-border-strong);
+    --wc-glass: var(--ui-surface);
   }
 
-  ion-checkbox.wc-chip {
-    border-color: var(--aw-line-strong);
+  .wc-screen :is(.wc-hero, .wc-footer),
+  .wc-sheet-body {
+    background: var(--ui-surface);
+    backdrop-filter: none;
   }
+
+  .wc-screen :is(ion-radio.wc-choice, ion-checkbox.wc-chip) { border-color: var(--ui-border-strong); }
+  .wc-screen :is(ion-radio.wc-choice.radio-checked, ion-checkbox.wc-chip.checkbox-checked) { border-color: var(--ui-primary-pressed); }
 }

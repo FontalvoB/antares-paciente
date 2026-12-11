@@ -19,4 +19,9 @@ export const SCREEN_LABELS: Record<Screen, string> = {
   prof: "Perfil",
   com: "Comunidad",
   medications: "Medicamentos",
+  "wellness-supplements": "Suplementos",
+  "wellness-supplements-new": "Registrar suplemento",
+  "wellness-symptoms": "Registrar síntomas",
+  "wellness-emergency": "Contacto de emergencia",
+  "wellness-weight": "Peso e IMC",
 };

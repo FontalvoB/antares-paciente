@@ -1,0 +1,400 @@
+/* Vista "Contacto de emergencia" de Inicio (lavanda/perla, vidrio suave).
+   Todo va bajo `.hm2-emergency-page`: el formulario compartido con Perfil
+   (`EmergencyContactSection`) solo cambia de piel dentro de esta vista.
+   El lienzo con luces vive en home-action-page.css. */
+
+.hm2-emg {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  color: var(--aw-ink);
+}
+
+.hm2-emg-view {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  animation: hm2-emg-in var(--motion-enter, 220ms) var(--motion-ease-out, ease-out) both;
+}
+@keyframes hm2-emg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Superficies ---- */
+.hm2-emg-points,
+.hm2-emg-card,
+.hm2-emergency-page ion-card.emergency-contact-card {
+  background: var(--ia-glass-fill);
+  border: 1px solid var(--ia-glass-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow-raised);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hm2-emg-points,
+  .hm2-emg-card,
+  .hm2-emergency-page ion-card.emergency-contact-card {
+    background: var(--ia-glass-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---- Botón principal (gradiente iris, píldora) ---- */
+.hm2-emergency-page ion-button.hm2-emg-primary,
+.hm2-emergency-page .pf-contact > ion-button.bt-primary {
+  height: auto;
+  min-height: 52px;
+  margin: 2px 0 0;
+  --border-radius: var(--ui-radius-pill);
+  --background: var(--aw-action-gradient);
+  --background-activated: var(--aw-iris-ink);
+  --color: var(--ui-on-primary);
+  --box-shadow: 0 10px 24px color-mix(in srgb, var(--aw-iris) 24%, transparent);
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.hm2-emergency-page ion-button.hm2-emg-primary ion-icon { font-size: 20px; }
+.hm2-emergency-page .pf-contact > ion-button.bt-primary[disabled],
+.hm2-emergency-page .pf-contact > ion-button.bt-primary.button-disabled {
+  --box-shadow: none;
+  opacity: var(--ui-disabled-opacity);
+}
+.hm2-emergency-page ion-button:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+
+/* ---- Estado vacío ---- */
+.hm2-emg-empty { justify-items: stretch; }
+.hm2-emg-empty-art {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  margin-top: 4px;
+}
+.hm2-emg-empty-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--aw-iris-glow) 34%, transparent) 0%, color-mix(in srgb, var(--aw-aqua) 14%, transparent) 52%, transparent 72%);
+  animation: hm2-emg-breathe 4.8s var(--motion-ease-standard, ease-in-out) infinite alternate;
+}
+.hm2-emg-empty-core {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--ia-aura-fill);
+  border: 2px solid var(--ui-surface);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--aw-iris) 22%, transparent);
+  color: var(--aw-iris-ink);
+}
+.hm2-emg-empty-core ion-icon { font-size: 32px; }
+@keyframes hm2-emg-breathe {
+  from { transform: scale(0.92); opacity: 0.75; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+.hm2-emg-empty-copy { display: grid; gap: 6px; text-align: center; }
+.hm2-emg-lead { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.hm2-emg-body { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--aw-muted); text-wrap: pretty; }
+
+.hm2-emg-points {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  list-style: none;
+}
+.hm2-emg-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--aw-ink);
+}
+.hm2-emg-point-icon {
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+}
+.hm2-emg-point-icon ion-icon { font-size: 17px; }
+.hm2-emg-points li > span:last-child { padding-top: 6px; min-width: 0; }
+
+/* ---- Resumen ---- */
+.hm2-emg-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-success-soft);
+  color: var(--aw-ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.hm2-emg-status-dot {
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-success);
+}
+.hm2-emg-status-dot ion-icon { font-size: 17px; }
+
+.hm2-emg-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+}
+.hm2-emg-person { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.hm2-emg-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--ia-aura-fill);
+  border: 2px solid var(--ui-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aw-iris-glow) 28%, transparent);
+  color: var(--aw-iris-ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.hm2-emg-person-text { display: grid; gap: 2px; min-width: 0; }
+.hm2-emg-eyebrow { margin: 0; font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--aw-muted); }
+.hm2-emg-name {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.hm2-emg-relationship {
+  justify-self: start;
+  margin: 4px 0 0;
+  padding: 3px 10px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--aw-iris-soft);
+  color: var(--aw-iris-ink);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.hm2-emg-details {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--aw-line);
+}
+.hm2-emg-details > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hm2-emg-details dt { display: grid; place-items: center; flex: 0 0 20px; color: var(--aw-muted); }
+.hm2-emg-details dt ion-icon { font-size: 18px; }
+.hm2-emg-details dd { margin: 0; min-width: 0; font-size: 15px; line-height: 1.4; color: var(--aw-ink); }
+.hm2-emg-phone { font-family: var(--ui-font-numeric); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.hm2-emg-email { overflow-wrap: anywhere; }
+.hm2-emg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hm2-emergency-page ion-button.hm2-emg-call {
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  --border-radius: var(--ui-radius-pill);
+  --background: var(--aw-iris-soft);
+  --background-activated: color-mix(in srgb, var(--aw-iris) 18%, var(--aw-iris-soft));
+  --color: var(--aw-iris-ink);
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.hm2-emg-card--compact { gap: 12px; padding: 14px 16px; }
+.hm2-emg-card--compact .hm2-emg-avatar { width: 44px; height: 44px; font-size: 15px; }
+.hm2-emg-card--compact .hm2-emg-name { font-size: 16px; }
+.hm2-emg-hint,
+.hm2-emg-footnote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--aw-muted); }
+.hm2-emg-footnote { text-align: center; font-size: 12.5px; padding-inline: 8px; }
+
+/* ---- Sin conexión ---- */
+.hm2-emg-offline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-warning-soft);
+  color: var(--ui-warning);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.hm2-emg-offline ion-icon { flex: 0 0 auto; margin-top: 1px; font-size: 18px; }
+
+/* ---- Edición: formulario compartido con piel de Inicio ---- */
+/* El estilo inline `marginTop: 18` de la sección solo sobra dentro de la hoja. */
+.hm2-emergency-page .pf-contact { display: grid; gap: 14px; margin-top: 0 !important; }
+.hm2-emergency-page .pf-contact > h3 { display: none; }
+.hm2-emergency-page .emergency-contacts-form { gap: 14px; }
+.hm2-emergency-page .emergency-contacts-intro {
+  align-items: center;
+  margin: 0;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--aw-iris-soft) 70%, transparent);
+  color: var(--aw-ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.hm2-emergency-page .emergency-contacts-intro ion-icon {
+  margin: 0;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--aw-iris-ink);
+  font-size: 18px;
+}
+.hm2-emergency-page ion-card.emergency-contact-card,
+.hm2-emergency-page ion-card.emergency-contact-card-primary,
+.hm2-emergency-page ion-card.emergency-contact-card-optional { border-top-width: 1px; border-top-color: var(--ia-glass-border); color: var(--aw-ink); }
+.hm2-emergency-page .emergency-contact-card ion-card-content { padding: 16px 16px 4px; }
+.hm2-emergency-page .emergency-contact-card-heading { margin-bottom: 16px; flex-wrap: nowrap; }
+.hm2-emergency-page .emergency-contact-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ia-aura-fill);
+  color: var(--aw-iris-ink);
+}
+.hm2-emergency-page .emergency-contact-card-title { min-width: 0; }
+.hm2-emergency-page .emergency-contact-card-title h4 { color: var(--aw-ink); font-size: 16px; font-weight: 700; }
+.hm2-emergency-page .emergency-contact-card-title p { color: var(--aw-muted); font-size: 12.5px; }
+.hm2-emergency-page .emergency-contact-card-heading ion-badge { flex: 0 0 auto; padding: 5px 10px; border-radius: var(--ui-radius-pill); font-size: 11px; font-weight: 650; }
+.hm2-emergency-page ion-badge.emergency-contact-required { --background: var(--aw-iris-soft); --color: var(--aw-iris-ink); }
+.hm2-emergency-page ion-badge.emergency-contact-optional-badge { --background: var(--ui-surface-sunken); --color: var(--aw-muted); }
+.hm2-emergency-page .emergency-contact-fields .field { margin-bottom: 14px; }
+.hm2-emergency-page .emergency-contact-fields .field > label { margin-bottom: 6px; color: var(--aw-ink); font-size: 13px; font-weight: 600; }
+.hm2-emergency-page ion-input.fld,
+.hm2-emergency-page ion-select.fld {
+  min-height: 48px;
+  --background: var(--ui-surface);
+  --border-radius: var(--ui-radius-sm);
+  --highlight-color-focused: var(--aw-iris);
+  border: 1.5px solid color-mix(in srgb, var(--ui-border-strong) 55%, var(--ui-border));
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--aw-ink);
+  transition: border-color var(--motion-base, 180ms) var(--motion-ease-standard, ease), box-shadow var(--motion-base, 180ms) var(--motion-ease-standard, ease);
+}
+.hm2-emergency-page ion-input.fld.has-focus,
+.hm2-emergency-page ion-select.fld.has-focus,
+.hm2-emergency-page ion-select.fld.select-expanded {
+  border-color: var(--aw-iris);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aw-iris) 16%, transparent);
+}
+.hm2-emergency-page ion-input.fld.input-disabled,
+.hm2-emergency-page ion-select.fld.select-disabled { opacity: var(--ui-disabled-opacity); }
+.hm2-emergency-page .emergency-contact-phone { grid-template-columns: minmax(84px, 0.55fr) minmax(0, 1.45fr); }
+.hm2-emergency-page .emergency-contact-phone ion-input.fld { --padding-start: 12px; --padding-end: 10px; font-variant-numeric: tabular-nums; }
+.hm2-emergency-page .emergency-contact-country { --padding-start: 12px; --padding-end: 10px; }
+.hm2-emergency-page .emergency-contact-country { font-size: 15px; font-family: var(--ui-font-numeric); }
+.hm2-emergency-page .emergency-contact-field-hint { margin-top: 6px; color: var(--aw-muted); font-size: 12.5px; }
+.hm2-emergency-page ion-button.emergency-contact-add {
+  height: auto;
+  min-height: 52px;
+  --border-radius: var(--ui-radius-lg);
+  --border-style: dashed;
+  --border-width: 1.5px;
+  --border-color: color-mix(in srgb, var(--aw-iris) 45%, transparent);
+  --background: color-mix(in srgb, var(--ui-surface) 60%, transparent);
+  --color: var(--aw-iris-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.hm2-emergency-page ion-button.emergency-contact-remove { height: auto; min-height: 44px; margin: 0 0 8px -8px; --color: var(--ui-danger); font-size: 13px; }
+.hm2-emergency-page .emergency-contact-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.hm2-emergency-page ion-button.hm2-emg-cancel {
+  height: auto;
+  min-height: 44px;
+  margin: -6px 0 0;
+  --color: var(--aw-muted);
+  --border-radius: var(--ui-radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---- Anchos estrechos y texto grande ---- */
+@media (max-width: 370px) {
+  .hm2-emg { gap: 16px; }
+  .hm2-emg-card { padding: 14px; }
+  .hm2-emg-avatar { width: 46px; height: 46px; font-size: 16px; }
+  .hm2-emergency-page .emergency-contact-card ion-card-content { padding: 14px 12px 4px; }
+  .hm2-emergency-page .emergency-contact-card-icon { display: none; }
+  .hm2-emergency-page .emergency-contact-phone { grid-template-columns: minmax(76px, 0.5fr) minmax(0, 1.5fr); gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm2-emg-view,
+  .hm2-emg-empty-ring { animation: none; }
+  .hm2-emergency-page ion-input.fld,
+  .hm2-emergency-page ion-select.fld { transition: none; }
+}
+
+/* ---- Ajustes del formulario compartido y tarjeta compacta ---- */
+.hm2-emergency-page .emergency-contact-fields .field > label { text-transform: none; letter-spacing: 0; }
+.hm2-emergency-page ion-select.fld::part(inner),
+.hm2-emergency-page ion-select.fld::part(container),
+.hm2-emergency-page ion-select.fld::part(text) { flex: 1 1 auto; }
+.hm2-emergency-page ion-select.fld::part(icon) { margin-inline-start: auto; color: var(--aw-muted); }
+.hm2-emg-card--compact .hm2-emg-person { align-items: center; }
+.hm2-emg-card--compact .hm2-emg-person-text { flex: 1 1 auto; }
+.hm2-emg-phone--inline { margin: 2px 0 0; font-size: 14px; color: var(--aw-muted); }
+.hm2-emergency-page ion-button.hm2-emg-call--icon {
+  flex: 0 0 48px;
+  width: 48px;
+  min-height: 48px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%;
+}
+.hm2-emergency-page ion-button.hm2-emg-call--icon ion-icon { font-size: 21px; }

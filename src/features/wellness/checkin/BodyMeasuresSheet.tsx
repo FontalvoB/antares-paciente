@@ -1,4 +1,5 @@
-import { IonButton, IonModal } from "@ionic/react";
+import { IonButton, IonContent, IonIcon, IonModal } from "@ionic/react";
+import { resizeOutline } from "ionicons/icons";
 import type { ReactNode } from "react";
 import { useI18n } from "../../../i18n/I18nContext";
 
@@ -9,11 +10,13 @@ import { useI18n } from "../../../i18n/I18nContext";
  */
 export function BodyMeasuresSheet({
   open,
+  reducedMotion,
   onClose,
   onPresented,
   children,
 }: {
   open: boolean;
+  reducedMotion: boolean;
   onClose: () => void;
   onPresented?: () => void;
   children: ReactNode;
@@ -23,20 +26,27 @@ export function BodyMeasuresSheet({
     <IonModal
       className="wc-sheet"
       isOpen={open}
-      breakpoints={[0, 0.62, 1]}
-      initialBreakpoint={0.62}
-      aria-labelledby="wc-sheet-title"
+      breakpoints={[0, 1]}
+      initialBreakpoint={1}
+      handle={false}
+      animated={!reducedMotion}
+      aria-label={t("Peso y cintura")}
       onDidPresent={onPresented}
       onDidDismiss={onClose}
     >
-      <div className="wc-sheet-body">
-        <h2 id="wc-sheet-title">{t("Peso y cintura")}</h2>
-        <p>{t("Opcional. Usa las unidades de tu perfil.")}</p>
-        {children}
-        <IonButton expand="block" onClick={onClose}>
-          {t("Listo")}
-        </IonButton>
-      </div>
+      <IonContent className="wc-sheet-content">
+        <div className="wc-sheet-body">
+          <header>
+            <IonIcon icon={resizeOutline} aria-hidden="true" />
+            <h2>{t("Peso y cintura")}</h2>
+            <p>{t("Opcional. Usa las unidades de tu perfil.")}</p>
+          </header>
+          {children}
+          <IonButton expand="block" className="wc-submit" onClick={onClose}>
+            {t("Listo")}
+          </IonButton>
+        </div>
+      </IonContent>
     </IonModal>
   );
 }

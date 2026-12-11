@@ -1,0 +1,143 @@
+/* Vistas completas de «Para ahora» (Inicio): Suplementos, Síntomas, Contacto
+   de emergencia y Peso e IMC. Misma cabecera, lienzo y márgenes en las cuatro.
+   La barra común (volver + SOS) la pinta PatientLayout encima; el lienzo va en
+   el marco para que barra y contenido formen una sola superficie. */
+
+.patient-layout:is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"],
+  [data-patient-screen="wellness-symptoms"],
+  [data-patient-screen="wellness-emergency"],
+  [data-patient-screen="wellness-weight"]
+) .patient-toolbar { background: transparent; }
+
+/* Lienzo de la vista bajo la barra de estado, la barra común y el contenido
+   (también en el panel que se mueve con el gesto de volver). `fixed` alinea
+   el degradado del marco con el del panel (sin costura). */
+.app-shell:has(.patient-layout:not(.patient-peek):is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"],
+  [data-patient-screen="wellness-symptoms"],
+  [data-patient-screen="wellness-emergency"],
+  [data-patient-screen="wellness-weight"]
+)),
+.patient-layout:is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"],
+  [data-patient-screen="wellness-symptoms"],
+  [data-patient-screen="wellness-emergency"],
+  [data-patient-screen="wellness-weight"]
+),
+.patient-layout:is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"],
+  [data-patient-screen="wellness-symptoms"],
+  [data-patient-screen="wellness-emergency"],
+  [data-patient-screen="wellness-weight"]
+) > .patient-screen { background: var(--aw-canvas); }
+
+/* Suplementos: lienzo lavanda de Explorar con sus luces iris, aqua y menta. */
+.app-shell:has(.patient-layout:not(.patient-peek):is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"]
+)),
+.patient-layout:is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"]
+),
+.patient-layout:is(
+  [data-patient-screen="wellness-supplements"],
+  [data-patient-screen="wellness-supplements-new"]
+) > .patient-screen {
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(196, 181, 253, 0.55) 0%, rgba(196, 181, 253, 0) 60%),
+    radial-gradient(90% 50% at 0% 55%, rgba(165, 243, 252, 0.35) 0%, rgba(165, 243, 252, 0) 65%),
+    radial-gradient(90% 45% at 100% 100%, rgba(187, 247, 208, 0.35) 0%, rgba(187, 247, 208, 0) 65%),
+    #f5f4fa;
+  background-attachment: fixed;
+}
+
+/* Contacto de emergencia: luces suaves iris y aqua arriba. */
+.app-shell:has(.patient-layout:not(.patient-peek)[data-patient-screen="wellness-emergency"]),
+.patient-layout[data-patient-screen="wellness-emergency"],
+.patient-layout[data-patient-screen="wellness-emergency"] > .patient-screen {
+  background:
+    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 16%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 50% at 0% 8%, color-mix(in srgb, var(--aw-aqua) 12%, transparent) 0%, transparent 65%),
+    var(--aw-canvas);
+  background-attachment: fixed;
+}
+
+.screen.hm2-page {
+  --hm2-gutter: clamp(16px, 5cqw, 22px);
+  background: transparent;
+  color: var(--aw-ink);
+}
+
+.hm2-page-scroll {
+  /* El teclado no debe tapar el campo con foco ni el botón de guardar. */
+  scroll-padding-block: 24px 128px;
+}
+.screen.hm2-page > .screen-scroll.hm2-page-scroll { padding-bottom: 0; }
+
+.hm2-page-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 600px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 4px var(--hm2-gutter) 32px;
+}
+
+/* ---- Cabecera: misma en las cuatro vistas ---- */
+.hm2-page-head { display: grid; gap: 4px; margin-bottom: var(--ui-space-2); }
+.hm2-page-eyebrow {
+  margin: 0;
+  font: 600 13px/18px var(--ui-font-sans);
+  color: var(--aw-iris, var(--ui-primary));
+}
+.hm2-page-eyebrow::first-letter { text-transform: uppercase; }
+.hm2-page-title {
+  margin: 0;
+  font: var(--ui-text-display);
+  letter-spacing: -0.02em;
+  color: var(--aw-ink);
+  overflow-wrap: anywhere;
+}
+.hm2-page-title:focus { outline: none; }
+.hm2-page-title:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: 6px;
+}
+.hm2-page-subtitle {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--aw-muted);
+}
+
+/* ---- Acción fija al pie (fuera del desplazamiento) ---- */
+.hm2-page-footer {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 600px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 12px var(--hm2-gutter) 16px;
+}
+.hm2-page ion-button.hm2-page-primary {
+  min-height: 48px;
+  margin: 0;
+  --background: var(--aw-action-gradient);
+  --color: var(--aw-surface);
+  font-weight: 650;
+  text-transform: none;
+}

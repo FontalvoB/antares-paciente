@@ -1484,6 +1484,11 @@ export function AppProvider({
           case "wellness-notifications":
           case "wellness-year":
           case "prof":
+          case "wellness-supplements":
+          case "wellness-supplements-new":
+          case "wellness-symptoms":
+          case "wellness-emergency":
+          case "wellness-weight":
             go(target);
             return;
           default:

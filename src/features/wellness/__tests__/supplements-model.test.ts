@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { MedicationDose, MedicationEvent, MedicationTreatment } from "../../../utils/medicationsApi";
-import { activeSupplements, pendingCount, todayDoses, weekAdherence } from "../supplements/supplements-model";
+import {
+  activeSupplements,
+  dayPartOf,
+  groupByDayPart,
+  nextDose,
+  pendingCount,
+  todayDoses,
+  todayProgress,
+  weekAdherence,
+} from "../supplements/supplements-model";
 
 const treatment = (id: string, patch: Partial<MedicationTreatment> = {}): MedicationTreatment => ({
   id, medicationId: null, name: id, productType: "supplement", status: "active", origin: "patient_reported",
@@ -53,5 +62,26 @@ describe("suplementos (AWA-208)", () => {
     ], [treatment("omega"), treatment("creatina"), treatment("colageno"), treatment("med", { productType: "medication" })], now);
     expect(items.map((item) => [item.dose.id, item.state])).toEqual([["a", "taken"], ["b", "due"], ["c", "upcoming"]]);
     expect(pendingCount(items)).toBe(2);
+  });
+
+  it("agrupa por momento del día y mide el avance real de hoy", () => {
+    const items = todayDoses([
+      dose("n", "magnesio", at(2026, 12, 9, 22)),
+      dose("m", "omega", at(2026, 12, 9, 8), "taken"),
+      dose("t", "creatina", at(2026, 12, 9, 14)),
+      dose("o", "colageno", at(2026, 12, 9, 9), "omitted"),
+      dose("e", "zinc", at(2026, 12, 9, 2)),
+    ], [treatment("omega"), treatment("creatina"), treatment("colageno"), treatment("magnesio"), treatment("zinc")], now);
+    expect(groupByDayPart(items).map((group) => [group.part, group.items.map((item) => item.dose.id)])).toEqual([
+      ["morning", ["m", "o"]],
+      ["afternoon", ["t"]],
+      ["night", ["e", "n"]],
+    ]);
+    expect(dayPartOf(at(2026, 12, 9, 12))).toBe("afternoon");
+    expect(dayPartOf(at(2026, 12, 9, 18))).toBe("night");
+    expect(todayProgress(items)).toEqual({ taken: 1, total: 5 });
+    // La vencida más antigua va antes que la próxima.
+    expect(nextDose(items)?.dose.id).toBe("e");
+    expect(nextDose([])).toBeUndefined();
   });
 });

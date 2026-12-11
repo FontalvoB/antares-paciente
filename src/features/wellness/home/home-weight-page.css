@@ -1,0 +1,294 @@
+/* Vista "Peso e IMC" (Inicio → Para ahora → Registrar peso).
+   Vive fuera de .hm2-screen: los --hm2-* de Inicio no llegan aquí, así que se
+   declaran los propios sobre la vista. */
+.screen.hm2-weight-page {
+  --wt-card-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, color-mix(in srgb, var(--aw-iris-soft) 38%, #fff) 100%);
+  --wt-card-border: color-mix(in srgb, var(--aw-iris-glow) 18%, rgba(255, 255, 255, 0.9));
+  --wt-shadow: 0 1px 2px rgba(28, 26, 58, 0.04), 0 10px 26px rgba(58, 47, 138, 0.07);
+  --wt-radius: var(--ui-radius-xl, 26px);
+}
+
+.hm2-weight-page .hm2-page-inner { gap: 16px; }
+
+.hm2-wt {
+  container-type: inline-size;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  color: var(--aw-ink);
+}
+
+.hm2-wt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hm2-wt h3,
+.hm2-wt p { margin: 0; }
+
+.hm2-wt-label {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aw-muted);
+}
+
+.hm2-wt-fine { font-size: 12.5px; line-height: 1.45; color: var(--aw-muted); }
+
+/* ---- Tarjetas ---- */
+.hm2-wt-card,
+.hm2-wt-hero {
+  position: relative;
+  border-radius: var(--wt-radius);
+  background: var(--wt-card-fill);
+  box-shadow: 0 0 0 1px var(--wt-card-border), var(--wt-shadow);
+}
+.hm2-wt-card { display: grid; gap: 10px; padding: 16px; }
+
+/* ---- Héroe: el número protagonista ---- */
+.hm2-wt-hero {
+  display: grid;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Halo perla, decorativo. */
+.hm2-wt-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40% -30% auto auto;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--aw-iris-glow) 26%, transparent) 0%, color-mix(in srgb, var(--aw-aqua) 10%, transparent) 45%, transparent 70%);
+  pointer-events: none;
+}
+.hm2-wt-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-height: 24px;
+}
+.hm2-wt-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 6px;
+  border-radius: var(--ui-radius-pill, 999px);
+  background: color-mix(in srgb, var(--aw-iris-soft) 80%, #fff);
+  color: var(--aw-iris-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.hm2-wt-today ion-icon { font-size: 16px; flex: none; }
+
+.hm2-wt-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 2px 0 0;
+  color: var(--aw-ink);
+}
+.hm2-wt-num {
+  font-family: var(--ui-font-numeric, "Space Grotesk", sans-serif);
+  font-size: clamp(44px, 15cqw, 60px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.hm2-wt-unit { font-size: 18px; font-weight: 600; color: var(--aw-muted); }
+.hm2-wt-when { font-size: 13.5px; line-height: 1.4; color: var(--aw-muted); }
+.hm2-wt-delta {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--ui-radius-pill, 999px);
+  background: color-mix(in srgb, var(--aw-surface) 70%, transparent);
+  box-shadow: 0 0 0 1px var(--aw-line);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--aw-ink);
+}
+/* Dirección neutra: el mismo tono para subir y bajar, sin juicio. */
+.hm2-wt-delta ion-icon { flex: none; font-size: 15px; color: var(--aw-muted); }
+
+/* ---- Evolución ---- */
+.hm2-wt-spark {
+  position: relative;
+  height: 72px;
+  margin: 2px 4px 0;
+}
+.hm2-wt-spark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hm2-wt-spark-area { fill: color-mix(in srgb, var(--aw-iris-soft) 75%, transparent); }
+.hm2-wt-spark-line {
+  fill: none;
+  stroke: var(--aw-iris);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hm2-wt-spark-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aw-surface);
+  box-shadow: 0 0 0 1.5px var(--aw-iris);
+  transform: translate(-50%, -50%);
+}
+.hm2-wt-spark-dot[data-last] {
+  width: 12px;
+  height: 12px;
+  background: var(--aw-iris-ink);
+  box-shadow: 0 0 0 3px var(--aw-surface), 0 0 0 7px color-mix(in srgb, var(--aw-iris-glow) 22%, transparent);
+}
+.hm2-wt-spark-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--aw-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- IMC: valor, escala y contexto en calma ---- */
+.hm2-wt-bmi-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.hm2-wt-bmi-value {
+  font-family: var(--ui-font-numeric, "Space Grotesk", sans-serif);
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--aw-ink);
+}
+.hm2-wt-bmi-cat {
+  align-self: center;
+  margin-inline-start: auto;
+  padding: 5px 10px;
+  --background: color-mix(in srgb, var(--aw-surface) 75%, transparent);
+  --color: var(--aw-muted);
+  box-shadow: 0 0 0 1px var(--aw-line);
+  border-radius: var(--ui-radius-pill, 999px);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: normal;
+  text-align: start;
+}
+/* La escala compartida usa blancos en Perfil corporal; aquí el fondo es claro. */
+.hm2-wt-bmi .bp-bmi-track { background: var(--aw-line); }
+.hm2-wt-bmi .bp-bmi-healthy { background: color-mix(in srgb, var(--aw-iris-glow) 55%, transparent); }
+.hm2-wt-bmi .bp-bmi-pin { background: var(--aw-iris-ink); border-color: var(--aw-surface); box-shadow: none; }
+.hm2-wt-bmi .bp-bmi-legend { color: var(--aw-muted); }
+
+.hm2-wt-hint,
+.hm2-wt-offline,
+.hm2-wt-closed {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--aw-muted);
+}
+.hm2-wt-hint { padding: 14px 16px; }
+.hm2-wt-hint ion-icon,
+.hm2-wt-offline ion-icon,
+.hm2-wt-closed ion-icon { flex: none; font-size: 20px; margin-top: -1px; color: var(--aw-iris-ink); }
+.hm2-wt-offline {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
+  box-shadow: 0 0 0 1px var(--aw-line);
+}
+.hm2-wt-offline ion-icon { color: var(--aw-muted); }
+
+/* ---- Vacío ---- */
+.hm2-wt-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 20px 26px;
+  text-align: center;
+  border-radius: var(--wt-radius);
+  background: var(--wt-card-fill);
+  box-shadow: 0 0 0 1px var(--wt-card-border), var(--wt-shadow);
+}
+.hm2-wt-empty-art {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff 0%, transparent 55%),
+    linear-gradient(150deg, color-mix(in srgb, var(--aw-iris-soft) 90%, #fff), color-mix(in srgb, var(--aw-aqua) 18%, var(--aw-iris-soft)));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 8px 20px color-mix(in srgb, var(--aw-iris) 14%, transparent);
+  color: var(--aw-iris-ink);
+}
+.hm2-wt-empty-art ion-icon { font-size: 32px; }
+.hm2-wt-empty h3 { font-size: 17px; line-height: 1.3; font-weight: 700; color: var(--aw-ink); }
+.hm2-wt-empty p { max-width: 30ch; font-size: 14px; line-height: 1.45; color: var(--aw-muted); }
+
+/* ---- Carga ---- */
+.hm2-wt-skel { margin: 0; border-radius: 10px; --background-rgb: 102, 80, 216; }
+.hm2-wt-skel-eyebrow { width: 34%; height: 12px; }
+.hm2-wt-skel-value { width: 52%; height: 48px; margin: 6px 0 4px; border-radius: 14px; }
+.hm2-wt-skel-line { width: 70%; height: 14px; }
+
+/* ---- Acción ---- */
+/* La acción queda fija al pie de la vista (`.hm2-page-footer`). */
+.hm2-weight-page ion-button.hm2-wt-cta {
+  min-height: 52px;
+  --box-shadow: 0 10px 24px color-mix(in srgb, var(--aw-iris) 22%, transparent);
+  font-size: 16px;
+}
+.hm2-wt-cta-note { text-align: center; }
+.hm2-wt-closed {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--aw-iris-soft) 55%, transparent);
+  color: var(--aw-ink);
+}
+
+/* ---- Movimiento: breve y solo si la persona no pidió reducirlo ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .hm2-wt-hero,
+  .hm2-wt-card,
+  .hm2-wt-empty { animation: hm2-wt-rise var(--motion-enter, 220ms) var(--motion-ease-out, ease-out) both; }
+  .hm2-wt-trend { animation-delay: 40ms; }
+  .hm2-wt-bmi,
+  .hm2-wt-hint { animation-delay: 80ms; }
+  .hm2-wt-spark svg { animation: hm2-wt-draw 700ms var(--motion-ease-out, ease-out) 120ms both; }
+  .hm2-wt-today { animation: hm2-wt-pop 360ms var(--motion-ease-out, ease-out) 160ms both; }
+}
+@keyframes hm2-wt-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes hm2-wt-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
+@keyframes hm2-wt-pop { from { opacity: 0; transform: scale(0.92); } }

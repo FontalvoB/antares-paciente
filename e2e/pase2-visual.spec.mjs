@@ -59,7 +59,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   }
   await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota", supplements: STEPS.includes("supplements") });
   await page.goto("/");
-  await expect(page.getByText(/Hola/).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Para ahora", exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
 test("Pase 2 · capturas", async ({ page }) => {
@@ -84,15 +84,19 @@ test("Pase 2 · capturas", async ({ page }) => {
     await home(page);
   }
   if (STEPS.includes("supplements")) {
-    await page.getByRole("button", { name: /^Suplementos\./ }).first().click();
-    await page.waitForTimeout(1500);
+    const supplements = page.locator('[data-patient-screen="wellness-supplements"]');
+    const register = page.locator('[data-patient-screen="wellness-supplements-new"]');
+    await page.locator('[data-quick="supplements"]').click();
+    await expect(supplements.getByRole("heading", { name: "Suplementos", exact: true })).toBeVisible();
     await shot(page, "40-suplementos");
     await scroll(page, 400); await shot(page, "41-suplementos-scroll");
-    await page.getByRole("button", { name: "Agregar suplemento" }).click();
-    await page.waitForTimeout(1200);
+    // Vacío: CTA de bienvenida; con suplementos: «Agregar» de la cabecera.
+    await supplements.getByRole("button", { name: /^Agregar (mi primer )?suplemento$/ }).first().click();
+    await expect(register.getByRole("heading", { name: "Registrar suplemento", exact: true })).toBeVisible();
     await shot(page, "42-registrar");
-    await page.keyboard.press("Escape"); await page.waitForTimeout(600);
-    await page.keyboard.press("Escape"); await page.waitForTimeout(600);
+    await register.getByRole("button", { name: "Volver a Suplementos", exact: true }).click();
+    await supplements.getByRole("button", { name: "Volver a Inicio", exact: true }).click();
+    await expect(page.locator('[data-patient-screen="home"]')).toBeVisible();
   }
   if (STEPS.includes("diet")) {
     await page.locator(".hm2-dock").getByRole("button", { name: "Nutrición" }).click();

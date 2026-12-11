@@ -1,0 +1,276 @@
+import type { ChangeEvent, ComponentProps, ReactNode } from "react";
+import { MotionConfig } from "framer-motion";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../../../../utils/apiClient";
+import { HomeSymptomsPage } from "../HomeSymptomsPage";
+
+const state = vi.hoisted(() => ({
+  session: "owner-1" as string | null,
+  report: vi.fn(),
+  ids: 0,
+  treatments: [] as { id: string; name: string; status: string }[],
+  toast: vi.fn(),
+  goBack: vi.fn(),
+  openPanic: vi.fn(),
+  capabilities: { canManage: true, owner: "owner-1" as string | null, isLoading: false },
+}));
+
+vi.mock("../../../../i18n/I18nContext", () => {
+  const t = (key: string) => key;
+  return { useI18n: () => ({ t, lang: "es" }), useT: () => t };
+});
+vi.mock("../../../../context/AppContext", () => ({
+  useApp: () => ({ showToast: state.toast, goBack: state.goBack, openPanic: state.openPanic }),
+}));
+vi.mock("../../../../hooks/useMedicationCapabilities", () => ({ useMedicationCapabilities: () => state.capabilities }));
+vi.mock("../../../../utils/authApi", () => ({ getAccessToken: () => "token" }));
+vi.mock("../../../../utils/sessionIdentity", () => ({ sessionUserId: () => state.session }));
+vi.mock("../../../../utils/medicationMonitoringApi", () => ({ reportMyEffect: state.report }));
+vi.mock("../../../../utils/medicationsApi", () => ({ createMedicationRequestId: () => `req-${++state.ids}` }));
+vi.mock("../../../../hooks/useDailyMedications", () => ({
+  useDailyMedications: () => ({ data: { treatments: state.treatments } }),
+}));
+vi.mock("@ionic/react", () => {
+  type Field = { label?: string; value?: string; disabled?: boolean; placeholder?: string; className?: string;
+    onIonInput?: (event: { detail: { value: string } }) => void; onKeyDown?: ComponentProps<"input">["onKeyDown"] };
+  const change = (handler: Field["onIonInput"]) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    handler?.({ detail: { value: event.target.value } });
+  return {
+    IonIcon: () => null,
+    IonSpinner: () => <span data-testid="spinner" />,
+    IonInput: ({ label, value, disabled, onIonInput, className, onKeyDown }: Field) =>
+      <input aria-label={label} value={value ?? ""} disabled={disabled} className={className}
+        onKeyDown={onKeyDown} onChange={change(onIonInput)} />,
+    IonTextarea: ({ label, value, disabled, onIonInput }: Field) =>
+      <textarea aria-label={label} value={value ?? ""} disabled={disabled} onChange={change(onIonInput)} />,
+    IonSelect: ({ label, children }: { label?: string; children: ReactNode }) => <div role="listbox" aria-label={label}>{children}</div>,
+    IonSelectOption: ({ children }: { children: ReactNode }) => <div role="option" aria-selected="false">{children}</div>,
+    IonButton: ({ children, className, disabled, onClick, type }: ComponentProps<"button">) =>
+      <button type={type ?? "button"} {...{ className, disabled, onClick }}>{children}</button>,
+  };
+});
+
+let queryClient: QueryClient;
+// Sin animaciones: evitan AbortError de WAAPI en happy-dom al desmontar la vista.
+const mount = () => render(
+  <MotionConfig skipAnimations>
+    <QueryClientProvider client={queryClient}>
+      <HomeSymptomsPage />
+    </QueryClientProvider>
+  </MotionConfig>,
+);
+const sheet = () => within(document.body);
+const submit = () => fireEvent.click(sheet().getByRole("button", { name: /Enviar reporte|Reintentar/ }));
+const flush = () => act(async () => { await Promise.resolve(); });
+const setOnline = (online: boolean) => Object.defineProperty(navigator, "onLine", { configurable: true, get: () => online });
+
+beforeEach(() => {
+  queryClient = new QueryClient();
+  state.session = "owner-1";
+  state.ids = 0;
+  state.treatments = [];
+  state.report.mockReset();
+  state.toast.mockReset();
+  state.goBack.mockReset();
+  state.openPanic.mockReset();
+  state.capabilities = { canManage: true, owner: "owner-1", isLoading: false };
+  setOnline(true);
+});
+afterEach(() => cleanup());
+
+describe("Registrar síntomas", () => {
+  it("es una vista completa: título h1 con foco, sin diálogo ni botón Cerrar", () => {
+    mount();
+    const title = screen.getByRole("heading", { level: 1, name: "Registrar síntomas" });
+    expect(document.activeElement).toBe(title);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
+  });
+
+  it("sin permiso del módulo solo muestra el aviso y el SOS", () => {
+    state.capabilities = { canManage: false, owner: "owner-1", isLoading: false };
+    mount();
+    expect(screen.getByText("Tu equipo de salud verá este reporte.")).toBeTruthy();
+    expect(screen.queryByLabelText("Síntoma")).toBeNull();
+    fireEvent.click(screen.getByText("Abrir SOS"));
+    expect(state.openPanic).toHaveBeenCalledTimes(1);
+  });
+
+  it("mientras confirma el permiso muestra la carga, no el aviso de respaldo", () => {
+    state.capabilities = { canManage: false, owner: "owner-1", isLoading: true };
+    mount();
+    expect(screen.getByRole("status", { name: "Cargando…" })).toBeTruthy();
+    expect(screen.queryByText("Abrir SOS")).toBeNull();
+  });
+
+  it("muestra el aviso, el SOS y los síntomas frecuentes; un atajo llena el campo y se puede quitar", () => {
+    mount();
+    expect(sheet().getByText("Tu equipo de salud verá este reporte.")).toBeTruthy();
+    expect(sheet().getByText("Si es una urgencia, usa SOS.")).toBeTruthy();
+    const presets = within(sheet().getByRole("group", { name: "¿Qué sientes?" })).getAllByRole("button");
+    expect(presets.map((preset) => preset.textContent))
+      .toEqual(["Dolor de cabeza", "Fatiga", "Mareo", "Náuseas", "Hambre", "Insomnio"]);
+    const fatigue = sheet().getByRole("button", { name: "Fatiga" });
+    fireEvent.keyDown(fatigue, { key: " " });
+    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("Fatiga");
+    expect(fatigue.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(fatigue);
+    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("");
+    expect(fatigue.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("intensidad leve por defecto; Intenso destaca el mismo aviso SOS", () => {
+    mount();
+    expect((sheet().getByRole("radio", { name: /Leve/ }) as HTMLInputElement).checked).toBe(true);
+    expect(sheet().getAllByText("Abrir SOS")).toHaveLength(1);
+    fireEvent.click(sheet().getByRole("radio", { name: /Intenso/ }));
+    expect(sheet().getAllByText("Abrir SOS")).toHaveLength(2);
+    fireEvent.click(sheet().getAllByText("Abrir SOS")[1]);
+    expect(state.openPanic).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin síntoma no envía y pide elegir o escribir", () => {
+    mount();
+    submit();
+    expect(sheet().getByRole("alert").textContent).toBe("Elige o escribe qué sientes.");
+    // ion-input traduce estas clases a aria-invalid/aria-describedby en el <input> nativo.
+    expect(sheet().getByLabelText("Síntoma").className).toBe("ion-invalid ion-touched");
+    expect(state.report).not.toHaveBeenCalled();
+    fireEvent.click(sheet().getByRole("button", { name: "Mareo" }));
+    expect(sheet().queryByRole("alert")).toBeNull();
+  });
+
+  it("envía el contrato existente, invalida los reportes y confirma en la vista; «Listo» vuelve", async () => {
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    let resolve!: () => void;
+    state.report.mockReturnValue(new Promise<void>((done) => { resolve = done; }));
+    mount();
+    fireEvent.change(sheet().getByLabelText("Síntoma"), { target: { value: "  Dolor de espalda " } });
+    fireEvent.click(sheet().getByRole("radio", { name: /Moderado/ }));
+    fireEvent.change(sheet().getByLabelText("Detalles (opcional)"), { target: { value: " Desde la mañana " } });
+    submit();
+    expect(sheet().getByRole("button", { name: "Enviando…" })).toHaveProperty("disabled", true);
+    expect(sheet().getByRole("button", { name: "Mareo" })).toHaveProperty("disabled", true);
+    expect(state.report).toHaveBeenCalledWith("owner-1", {
+      treatmentId: null, symptom: "Dolor de espalda", severity: "moderate", notes: "Desde la mañana", clientRequestId: "req-1",
+    });
+    await act(async () => { resolve(); });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["medications", "effects", "owner-1"] });
+    expect(sheet().getByRole("heading", { name: "Reporte enviado" })).toBe(document.activeElement);
+    expect(sheet().getByText("Dolor de espalda")).toBeTruthy();
+    expect(sheet().getByText("Moderado")).toBeTruthy();
+    expect(sheet().queryByText("Abrir SOS")).toBeNull();
+    fireEvent.click(sheet().getByRole("button", { name: "Listo" }));
+    expect(state.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("«Registrar otro» vuelve a un formulario limpio con un id nuevo", async () => {
+    state.report.mockResolvedValue(undefined);
+    mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Hambre" }));
+    submit();
+    await flush();
+    fireEvent.click(sheet().getByRole("button", { name: "Registrar otro" }));
+    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("");
+    fireEvent.click(sheet().getByRole("button", { name: "Hambre" }));
+    submit();
+    await flush();
+    expect(state.report.mock.calls.map(([, body]) => body.clientRequestId)).toEqual(["req-1", "req-2"]);
+  });
+
+  it("sin señal conserva el reporte y el reintento reutiliza el mismo id", async () => {
+    state.report.mockRejectedValueOnce(new ApiError({ message: "x", errorType: "network" }))
+      .mockRejectedValueOnce(new ApiError({ message: "x", errorType: "TIMEOUT" }))
+      .mockRejectedValueOnce(new ApiError({ message: "x", status: 500 }))
+      .mockResolvedValueOnce(undefined);
+    mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Insomnio" }));
+    submit();
+    await flush();
+    expect(sheet().getByRole("alert").textContent)
+      .toBe("Sin conexión. Tu reporte sigue aquí; envíalo cuando vuelva la señal.");
+    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("Insomnio");
+    submit();
+    await flush();
+    expect(sheet().getByRole("alert").textContent)
+      .toBe("No recibimos respuesta. Tu reporte sigue aquí; inténtalo de nuevo.");
+    submit();
+    await flush();
+    expect(sheet().getByRole("alert").textContent).toBe("No pudimos enviar el reporte. Inténtalo de nuevo.");
+    submit();
+    await flush();
+    expect(state.report.mock.calls.map(([, body]) => body.clientRequestId)).toEqual(["req-1", "req-1", "req-1", "req-1"]);
+    expect(sheet().getByText("Reporte enviado")).toBeTruthy();
+  });
+
+  it("si cambian los datos tras un error, el reintento usa un id nuevo", async () => {
+    state.report.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(undefined);
+    mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Náuseas" }));
+    submit();
+    await flush();
+    fireEvent.click(sheet().getByRole("radio", { name: /Intenso/ }));
+    submit();
+    await flush();
+    expect(state.report.mock.calls.map(([, body]) => body.clientRequestId)).toEqual(["req-1", "req-2"]);
+    expect(sheet().getAllByText("Abrir SOS")).toHaveLength(1);
+  });
+
+  it("avisa sin conexión antes de enviar", () => {
+    setOnline(false);
+    mount();
+    expect(sheet().getByRole("status").textContent)
+      .toBe("Estás sin conexión. Puedes llenar el reporte y enviarlo cuando vuelva la señal.");
+    act(() => { setOnline(true); window.dispatchEvent(new Event("online")); });
+    expect(sheet().queryByRole("status")).toBeNull();
+  });
+
+  it("no envía ni confirma si la sesión ya es de otra cuenta", async () => {
+    state.report.mockImplementation(async () => { state.session = "other"; });
+    mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Mareo" }));
+    state.session = "other";
+    submit();
+    expect(state.report).not.toHaveBeenCalled();
+    state.session = "owner-1";
+    submit();
+    await flush();
+    expect(state.report).toHaveBeenCalledTimes(1);
+    expect(sheet().queryByText("Reporte enviado")).toBeNull();
+  });
+
+  it("Enter en «Síntoma» no envía: pasa a la intensidad elegida", () => {
+    mount();
+    const input = sheet().getByLabelText("Síntoma");
+    fireEvent.change(input, { target: { value: "Dolor de espalda" } });
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    input.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(sheet().getByRole("radio", { name: /Leve/ }));
+    expect(state.report).not.toHaveBeenCalled();
+  });
+
+  it("si se sale de la vista mientras envía, confirma con un toast", async () => {
+    let resolve!: () => void;
+    state.report.mockReturnValue(new Promise<void>((done) => { resolve = done; }));
+    const view = mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Fatiga" }));
+    submit();
+    view.unmount();
+    await act(async () => { resolve(); });
+    expect(state.toast).toHaveBeenCalledWith("Reporte guardado", "ok");
+  });
+
+  it("solo ofrece asociar un medicamento cuando hay tratamientos activos", () => {
+    mount();
+    expect(sheet().queryByRole("listbox", { name: "Medicamento asociado (opcional)" })).toBeNull();
+    cleanup();
+    state.treatments = [{ id: "t1", name: "Metformina", status: "active" }, { id: "t2", name: "Antiguo", status: "ended" }];
+    mount();
+    const select = sheet().getByRole("listbox", { name: "Medicamento asociado (opcional)" });
+    expect(within(select).getAllByRole("option").map((option) => option.textContent))
+      .toEqual(["Sin medicamento asociado", "Metformina"]);
+  });
+});

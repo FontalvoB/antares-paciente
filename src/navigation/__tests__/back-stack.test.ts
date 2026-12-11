@@ -104,4 +104,23 @@ describe("pila de historial de pantallas", () => {
     expect(canGoBackFrom("home")).toBe(false);
     expect(canGoBackFrom("wellness-diet")).toBe(true);
   });
+
+  it("las vistas «Para ahora» de Inicio son empujadas y vuelven a Inicio", () => {
+    const pages: Screen[] = [
+      "wellness-supplements",
+      "wellness-symptoms",
+      "wellness-emergency",
+      "wellness-weight",
+    ];
+    for (const page of pages) {
+      expect(isTabScreen(page)).toBe(false);
+      expect(canGoBackFrom(page)).toBe(true);
+      const stack = pushScreen([], "home", page);
+      expect(popScreen(stack)).toEqual({ target: "home", stack: [] });
+    }
+    // Inicio → Suplementos → Registrar suplemento: volver recorre la pila.
+    let stack = pushScreen([], "home", "wellness-supplements");
+    stack = pushScreen(stack, "wellness-supplements", "wellness-supplements-new");
+    expect(popScreen(stack)).toEqual({ target: "wellness-supplements", stack: ["home"] });
+  });
 });

@@ -1,5 +1,5 @@
 import { IonIcon } from "@ionic/react";
-import { flameOutline } from "ionicons/icons";
+import { checkboxOutline, flameOutline, waterOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { CloseDaySummaryData } from "./close-day-summary";
 
@@ -14,7 +14,7 @@ function useStreakText() {
         : t("Racha actual: {count} días", { count: String(streak) });
 }
 
-export function StreakLine({ streak }: { streak: number | null }) {
+function StreakLine({ streak }: { streak: number | null }) {
   const text = useStreakText()(streak);
   if (!text) return null;
   return (
@@ -39,7 +39,7 @@ export function CloseDaySummary({ data }: { data: CloseDaySummaryData }) {
       <h2 id="wc-summary-title">{t("Tu día en resumen")}</h2>
       <dl>
         <div>
-          <dt>{t("Protocolo")}</dt>
+          <dt><IonIcon icon={checkboxOutline} aria-hidden="true" />{t("Protocolo")}</dt>
           <dd>
             {t("{done} de {total} pasos", {
               done: String(data.protocolDone),
@@ -48,11 +48,11 @@ export function CloseDaySummary({ data }: { data: CloseDaySummaryData }) {
           </dd>
         </div>
         <div>
-          <dt>{t("Agua")}</dt>
+          <dt><IonIcon icon={waterOutline} aria-hidden="true" />{t("Agua")}</dt>
           <dd>{t("{value} ml", { value: number.format(data.waterMl) })}</dd>
         </div>
         <div>
-          <dt>{t("Calorías registradas")}</dt>
+          <dt><IonIcon icon={flameOutline} aria-hidden="true" />{t("Calorías registradas")}</dt>
           <dd>{t("{value} kcal", { value: number.format(data.kcal) })}</dd>
         </div>
       </dl>

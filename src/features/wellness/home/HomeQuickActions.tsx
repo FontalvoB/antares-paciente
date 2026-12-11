@@ -11,7 +11,6 @@ export type QuickAction = {
   ariaLabel?: string;
   meta?: string;
   tone?: "attention";
-  sheet?: boolean;
   disabled?: boolean;
   /** Meta aún cargando: se pinta un esqueleto en su lugar. */
   loading?: boolean;
@@ -28,12 +27,10 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
   const grid = useRef<HTMLUListElement>(null);
   useEffect(() => {
     // Ionic hereda estos atributos al hidratar, pero no observa los cambios de estado.
-    for (const { id, loading, sheet } of actions) {
+    for (const { id, loading } of actions) {
       const native = grid.current?.querySelector(`[data-quick="${id}"]`)?.shadowRoot?.querySelector('[part="native"]');
       if (loading) native?.setAttribute("aria-busy", "true");
       else native?.removeAttribute("aria-busy");
-      if (sheet) native?.setAttribute("aria-haspopup", "dialog");
-      else native?.removeAttribute("aria-haspopup");
     }
   }, [actions]);
 
@@ -57,7 +54,6 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
                 data-quick={action.id}
                 disabled={action.disabled}
                 aria-busy={action.loading || undefined}
-                aria-haspopup={action.sheet ? "dialog" : undefined}
                 aria-label={action.meta ? `${name}. ${action.meta}` : name}
                 onClick={action.onOpen}
               >

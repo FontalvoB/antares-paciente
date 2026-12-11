@@ -120,8 +120,10 @@ describe("Para ahora", () => {
     expect(within(quick()).getByText("Registrar producto")).toBeTruthy();
     const action = within(quick()).getByLabelText("Registrar tu producto de control de peso. Sin tomas hoy");
     expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(medicationsArt);
+    expect(action.hasAttribute("aria-haspopup")).toBe(false);
     fireEvent.click(action);
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(state.navigate).toHaveBeenCalledWith("wellness-supplements");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("sin módulo ofrece Registrar comida en Nutrición Hoy, con cuatro acciones", () => {
@@ -143,39 +145,40 @@ describe("Para ahora", () => {
     expect(takeCloseDayFocus()).toBeNull();
   });
 
-  it("con permiso abre la hoja de reporte con presets y SOS", () => {
+  it("con permiso abre la vista de síntomas, sin hoja", () => {
     state.canManage = true;
     mount();
-    fireEvent.click(within(quick()).getByLabelText("Registrar síntomas"));
-    const sheet = within(screen.getByRole("dialog", { name: "Registrar síntomas" }));
-    const preset = sheet.getByRole("button", { name: "Dolor de cabeza" });
-    fireEvent.keyDown(preset, { key: "Enter" });
-    expect((sheet.getByLabelText("Síntoma") as HTMLInputElement).value).toBe("Dolor de cabeza");
-    expect(sheet.getByText("Abrir SOS")).toBeTruthy();
-    expect(state.navigate).not.toHaveBeenCalled();
+    const action = within(quick()).getByLabelText("Registrar síntomas");
+    expect(action.hasAttribute("aria-haspopup")).toBe(false);
+    fireEvent.click(action);
+    expect(state.navigate).toHaveBeenCalledWith("wellness-symptoms");
+    expect(takeCloseDayFocus()).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("usa solo el nombre de pila y abre el formulario existente de contacto", () => {
+  it("usa solo el nombre de pila y abre la vista de contacto", () => {
     state.user.fam1Nombre = "Contacto Demo";
     mount();
     expect(within(quick()).getByText("Contacto")).toBeTruthy();
-    fireEvent.click(within(quick()).getByLabelText("Contacto de emergencia. Contacto"));
-    const sheet = within(screen.getByRole("dialog", { name: "Contacto de emergencia" }));
-    expect(sheet.getByText("Guardar contacto de emergencia")).toBeTruthy();
+    const action = within(quick()).getByLabelText("Contacto de emergencia. Contacto");
+    expect(action.hasAttribute("aria-haspopup")).toBe(false);
+    fireEvent.click(action);
+    expect(state.navigate).toHaveBeenCalledWith("wellness-emergency");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("abre el resumen de peso y envía al cierre con el hint de medidas", () => {
+  it("abre la vista de peso; el traspaso al cierre vive en la vista", () => {
     state.motor = { kind: "ready", day: {
       today: 11, todayLocalDate: "2026-12-11", personId: "test-person", status: { state: "active" },
       logStatus: "open", streak: 0,
     } };
     mount();
-    fireEvent.click(within(quick()).getByLabelText("Registrar peso. IMC 27,4"));
-    const sheet = within(screen.getByRole("dialog", { name: "Peso e IMC" }));
-    expect(sheet.getByText("Sobrepeso · OMS")).toBeTruthy();
-    fireEvent.click(sheet.getByText("Registrar peso de hoy"));
-    expect(state.navigate).toHaveBeenCalledWith("wellness-checkin");
-    expect(takeCloseDayFocus()).toBe("weight");
+    const action = within(quick()).getByLabelText("Registrar peso. IMC 27,4");
+    expect(action.hasAttribute("aria-haspopup")).toBe(false);
+    fireEvent.click(action);
+    expect(state.navigate).toHaveBeenCalledWith("wellness-weight");
+    expect(takeCloseDayFocus()).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("distingue la carga de la disponibilidad sin inventar el conteo", () => {
