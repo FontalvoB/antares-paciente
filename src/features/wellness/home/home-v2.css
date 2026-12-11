@@ -613,136 +613,102 @@
 /* El toque mide 44 pt aunque la pastilla se vea de 28. */
 .hm2-rail-notify::after { content: ""; position: absolute; inset: -8px -4px; }
 
-/* ---- Para ahora: 4 tarjetas ilustradas siempre visibles ----
-   2×2 en teléfono (139 px a 320) y 4×1 desde 560 px. Arte recortado
-   abajo al final, sin disco detrás. Adaptado de .hm2-tile (HEAD). */
+/* ---- Para ahora: cuatro accesos ilustrados en una sola fila ---- */
 .hm2-quick {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 560px) {
-  .hm2-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 .hm2-quick > li { min-width: 0; display: flex; }
 
-.hm2-screen ion-button.hm2-tile {
+.hm2-screen ion-button.hm2-quick-action {
   flex: 1;
   width: 100%;
   height: auto;
-  min-height: 128px;
+  min-height: 44px;
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
   --padding-top: 0;
   --padding-bottom: 0;
-  --border-radius: 20px;
-  --background: var(--hm2-card-fill);
-  --background-hover: var(--aw-iris-soft);
-  --background-hover-opacity: 0.35;
-  --background-activated: var(--aw-iris);
-  --background-activated-opacity: 0.06;
+  --border-radius: var(--radius-sm);
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
   --background-focused: transparent;
-  --box-shadow: var(--hm2-shadow);
+  --ripple-color: transparent;
+  --box-shadow: none;
   --color: var(--aw-ink);
-  border-radius: 20px;
-  outline: 1px solid var(--hm2-card-border);
-  outline-offset: -1px;
   font: inherit;
   letter-spacing: 0;
   text-transform: none;
 }
 /* Ionic baja la opacidad al 50 % si está deshabilitado. Mientras carga, el
-   tile sigue visible y solo la meta muestra el esqueleto. */
-.hm2-screen ion-button.hm2-tile.button-disabled { opacity: 1; }
-.hm2-screen ion-button.hm2-tile.button-disabled .hm2-tile-art img { opacity: 0.55; }
+   acceso sigue visible y solo la meta muestra el esqueleto. */
+.hm2-screen ion-button.hm2-quick-action.button-disabled { opacity: 1; }
+.hm2-quick-action.button-disabled .hm2-quick-art { opacity: 0.55; }
 
-.hm2-tile-inner {
+.hm2-quick-inner {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   align-self: stretch;
   width: 100%;
-  min-height: 128px;
-  gap: 4px;
-  overflow: hidden;
-  border-radius: 20px;
-  padding: 12px 12px 0;
-  box-sizing: border-box;
-}
-/* Tintes: degradado de HEAD (173°, transparente hasta el 39 %). */
-.hm2-tile-aqua .hm2-tile-inner   { background: linear-gradient(173deg, transparent 39%, color-mix(in srgb, var(--aw-aqua) 18%, var(--aw-surface))); }
-.hm2-tile-iris .hm2-tile-inner   { background: linear-gradient(173deg, transparent 39%, var(--aw-iris-soft)); }
-.hm2-tile-peach .hm2-tile-inner  { background: linear-gradient(173deg, transparent 39%, var(--hm2-streak-fill)); }
-.hm2-tile-violet .hm2-tile-inner { background: linear-gradient(173deg, transparent 39%, color-mix(in srgb, var(--aw-iris-glow) 20%, var(--aw-surface))); }
-
-.hm2-tile-copy {
-  display: flex;
   min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 2px;
-  text-align: start;
+  padding: 2px 1px;
+  box-sizing: border-box;
+  text-align: center;
 }
-.hm2-tile-label {
+.hm2-quick-art {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
   max-width: 100%;
-  font-size: 0.875rem;
-  line-height: 1.22;
-  letter-spacing: -0.01em;
-  font-weight: 600;
-  text-align: start;
+  margin-bottom: 2px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--aw-iris-ink) 10%, transparent));
+}
+.hm2-quick-label,
+.hm2-quick-meta {
+  max-width: 100%;
   white-space: normal;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  overflow-wrap: anywhere;
 }
-.hm2-tile-meta {
-  max-width: 100%;
-  font: 500 0.75rem/1.3 var(--ion-font-family);
+.hm2-quick-label {
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.hm2-quick-meta {
+  font-size: 0.625rem;
+  line-height: 1.2;
+  font-weight: 500;
   color: var(--aw-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-/* "Atención" (contacto sin registrar): solo color y peso, sin punto ni disco.
-   #b4530f sobre blanco ≈ 4,9:1. La meta queda en la zona aún transparente del degradado. */
-.hm2-tile-meta[data-tone="attention"] { color: var(--hm2-streak-ink); font-weight: 650; }
-.hm2-tile-meta-skeleton { width: 64px; height: 12px; margin: 2px 0 0; border-radius: 6px; }
+.hm2-quick-meta[data-tone="attention"] { color: var(--hm2-streak-ink); font-weight: 650; }
+.hm2-quick-meta-skeleton { width: min(100%, 64px); height: 12px; margin: 0; border-radius: 6px; }
 
-.hm2-tile-art {
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  margin-top: auto;
-  margin-inline-end: -2px;
-  margin-bottom: -2px;
-}
-.hm2-tile-art img {
-  display: block;
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--aw-iris-ink) 12%, transparent));
+@media (min-width: 375px) {
+  .hm2-quick { gap: 8px; }
+  .hm2-quick-label { font-size: 0.75rem; }
+  .hm2-quick-meta { font-size: 0.6875rem; }
+  .hm2-quick-art { width: 48px; height: 48px; }
 }
 
-@media (min-width: 400px) {
-  .hm2-tile-art img { width: 64px; height: 64px; }
-}
-
-/* Foco de teclado: anillo hacia dentro (la rejilla no recorta, pero así no tapa al vecino). */
-.hm2-screen ion-button.hm2-tile.ion-focused,
-.hm2-screen ion-button.hm2-tile:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
-.hm2-tile::part(native):focus-visible { outline: none; }
+.hm2-quick-action::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
+.hm2-quick-action.ion-activated .hm2-quick-inner { opacity: 0.85; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hm2-tile-art img { transition: transform 0.18s ease; }
-  .hm2-screen ion-button.hm2-tile.ion-activated .hm2-tile-art img { transform: scale(0.94); }
+  .hm2-quick-inner { transition: transform 0.16s ease, opacity 0.16s ease; }
+  .hm2-quick-action.ion-activated .hm2-quick-inner { transform: scale(0.96); }
 }
 @media (max-width: 340px) {
-  .hm2-tile-inner { padding-inline: 10px; }
   .hm2-dock .hm2-dock-item-inner span { font-size: 11px; }   /* se conserva de la regla borrada */
 }
 

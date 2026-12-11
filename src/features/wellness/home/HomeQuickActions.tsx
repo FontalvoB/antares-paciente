@@ -1,15 +1,12 @@
 import { useEffect, useRef } from "react";
 import { IonButton, IonSkeletonText } from "@ionic/react";
-import { motion, type MotionProps } from "framer-motion";
+import { motion, useReducedMotion, type MotionProps } from "framer-motion";
 import { useI18n } from "../../../i18n/I18nContext";
-
-export type QuickActionTint = "aqua" | "iris" | "peach" | "violet";
 
 export type QuickAction = {
   id: "supplements" | "symptoms" | "emergency" | "weight" | "meal";
   /** Ilustración recortada (webp con alfa). Nunca va sobre un disco. */
   art: string;
-  tint: QuickActionTint;
   label: string;
   ariaLabel?: string;
   meta?: string;
@@ -27,6 +24,7 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
   motionProps?: MotionProps;
 }) {
   const { t } = useI18n();
+  const reducedMotion = useReducedMotion();
   const grid = useRef<HTMLUListElement>(null);
   useEffect(() => {
     // Ionic hereda estos atributos al hidratar, pero no observa los cambios de estado.
@@ -55,7 +53,7 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
             <li key={action.id}>
               <IonButton
                 fill="clear"
-                className={`hm2-quick-action hm2-tile hm2-tile-${action.tint}`}
+                className="hm2-quick-action"
                 data-quick={action.id}
                 disabled={action.disabled}
                 aria-busy={action.loading || undefined}
@@ -63,16 +61,13 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
                 aria-label={action.meta ? `${name}. ${action.meta}` : name}
                 onClick={action.onOpen}
               >
-                <span className="hm2-tile-inner">
-                  <span className="hm2-tile-copy">
-                    <span className="hm2-tile-label">{label}</span>
-                    {action.loading
-                      ? <IonSkeletonText animated className="hm2-tile-meta-skeleton" />
-                      : <span className="hm2-tile-meta" data-tone={action.tone}>{action.meta ?? " "}</span>}
-                  </span>
-                  <span className="hm2-tile-art" aria-hidden="true">
-                    <img src={action.art} alt="" width={64} height={64} decoding="async" draggable={false} />
-                  </span>
+                <span className="hm2-quick-inner">
+                  <img className="hm2-quick-art" aria-hidden="true" src={action.art} alt=""
+                    width={48} height={48} decoding="async" draggable={false} />
+                  <span className="hm2-quick-label">{label}</span>
+                  {action.loading
+                    ? <IonSkeletonText animated={!reducedMotion} className="hm2-quick-meta-skeleton" />
+                    : action.meta && <span className="hm2-quick-meta" data-tone={action.tone}>{action.meta}</span>}
                 </span>
               </IonButton>
             </li>

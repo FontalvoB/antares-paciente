@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { homeCompassAction } from "../home-compass";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { homeCompassAction, useCompassVisibility } from "../home-compass";
 import type { HomeToday, MotorDayView } from "../home-today";
 
 const date = "2026-12-11";
@@ -16,6 +17,71 @@ const motor: Extract<MotorDayView, { kind: "ready" }> = {
 };
 const pick = (day: HomeToday = today, source: MotorDayView = motor, account: string | null = "account") =>
   homeCompassAction(day, source, account);
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("Visibilidad de Brújula", () => {
+  it("usa el scroll de Ionic y solo muestra la barra después del borde inferior de la tarjeta", async () => {
+    const root = document.createElement("div");
+    const getScrollElement = vi.fn(async () => root);
+    const content = Object.assign(document.createElement("ion-content"), { getScrollElement });
+    const contentRef = { current: content };
+    const hero = document.createElement("section");
+    hero.className = "hm2-hero";
+    const plan = document.createElement("div");
+    plan.append(hero);
+    const planRef = { current: plan };
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const observers: { notify: IntersectionObserverCallback; options?: IntersectionObserverInit }[] = [];
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(notify: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        observers.push({ notify, options });
+      }
+      observe = observe;
+      disconnect = disconnect;
+    });
+
+    const { result, rerender } = renderHook((hasPlan: boolean) => useCompassVisibility(contentRef, planRef, hasPlan), {
+      initialProps: false,
+    });
+    expect(result.current).toBe(false);
+    expect(getScrollElement).not.toHaveBeenCalled();
+
+    await act(async () => { rerender(true); });
+    expect(result.current).toBe(false);
+    expect(getScrollElement).toHaveBeenCalledOnce();
+    expect(observers[0]?.options?.root).toBe(root);
+    expect(observe).toHaveBeenCalledWith(hero);
+
+    const report = (bottom: number, isIntersecting: boolean) => act(() => {
+      observers[0].notify([{
+        boundingClientRect: { bottom }, rootBounds: { top: 10 }, isIntersecting,
+      } as IntersectionObserverEntry], {} as IntersectionObserver);
+    });
+    report(900, false); // La tarjeta queda debajo del área visible.
+    expect(result.current).toBe(false);
+    report(11, true);
+    expect(result.current).toBe(false);
+    report(10, true);
+    expect(result.current).toBe(false);
+    report(9, false);
+    expect(result.current).toBe(true);
+    report(11, true);
+    expect(result.current).toBe(false);
+    report(9, false);
+    expect(result.current).toBe(true);
+
+    rerender(false);
+    expect(result.current).toBe(false);
+    expect(disconnect).toHaveBeenCalledOnce();
+    report(9, false);
+    expect(result.current).toBe(false);
+  });
+});
 
 describe("Brújula de Inicio", () => {
   it("abre el primer paso pendiente con los destinos existentes y avanza con un estado confirmado", () => {

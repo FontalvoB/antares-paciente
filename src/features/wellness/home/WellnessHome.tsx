@@ -61,7 +61,7 @@ import { HomeExploreRail } from "./HomeExplore";
 import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeQuickActions, type QuickAction } from "./HomeQuickActions";
 import { HomeCompass, HomeCompassShortcuts } from "./HomeCompass";
-import { homeCompassAction } from "./home-compass";
+import { homeCompassAction, useCompassVisibility } from "./home-compass";
 import { HomeSymptomsSheet } from "./HomeSymptomsSheet";
 import { HomeEmergencyContactSheet } from "./HomeEmergencyContactSheet";
 import { HomeWeightSheet } from "./HomeWeightSheet";
@@ -171,6 +171,7 @@ export function WellnessHome({
   const contentRef = useRef<HTMLIonContentElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const headInView = useInScrollView(contentRef, headRef);
+  const planRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const tick = () => setNow(new Date());
     const timer = window.setInterval(tick, 60_000);
@@ -201,6 +202,7 @@ export function WellnessHome({
   const intake = useHomeNutritionIntake(planOwner, motor.kind === "ready" ? motor.day.todayLocalDate : null);
   const today = buildHomeToday({ motor, local: data, rewards: data.rewards, account: planOwner, intake, now });
   const compassAction = homeCompassAction(today, motor, planOwner);
+  const compassVisible = useCompassVisibility(contentRef, planRef, today.status === "ready");
   const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
     ? motor.day.exercise.minutes : null;
   const pendingCount = remainingHomeActions(today)?.pending.length ?? null;
@@ -324,9 +326,9 @@ export function WellnessHome({
     const symptomSheet = Boolean(canManage && medicationOwner);
     return [
       supplements.status === "off"
-        ? { id: "meal", art: nutritionArt, tint: "aqua", label: "Registrar comida", onOpen: openNutritionToday }
+        ? { id: "meal", art: nutritionArt, label: "Registrar comida", onOpen: openNutritionToday }
         : {
-          id: "supplements", art: medicationsArt, tint: "aqua", sheet: true,
+          id: "supplements", art: medicationsArt, sheet: true,
           label: weightProduct ? "Registrar producto" : "Registrar suplementos",
           ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : undefined,
           disabled: supplements.status === "loading",
@@ -335,12 +337,12 @@ export function WellnessHome({
             : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
           onOpen: () => setSupplementsOpen(true),
         },
-      { id: "symptoms", art: heartArt, tint: "iris", label: "Registrar síntomas", sheet: symptomSheet,
+      { id: "symptoms", art: heartArt, label: "Registrar síntomas", sheet: symptomSheet,
         onOpen: () => { if (symptomSheet) setSymptomsOpen(true); else openCloseDay("symptoms"); } },
-      { id: "emergency", art: contactArt, tint: "peach", label: "Contacto de emergencia", sheet: true,
+      { id: "emergency", art: contactArt, label: "Contacto de emergencia", sheet: true,
         meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
         onOpen: () => setEmergencyOpen(true) },
-      { id: "weight", art: weightArt, tint: "violet", label: "Registrar peso", sheet: true,
+      { id: "weight", art: weightArt, label: "Registrar peso", sheet: true,
         meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => setWeightOpen(true) },
@@ -488,6 +490,9 @@ export function WellnessHome({
         <IonRefresher slot="fixed" onIonRefresh={refresh} disabled={showOnboarding}>
           <IonRefresherContent />
         </IonRefresher>
+        {/* Sin tarjeta del plan lista, Brújula queda oculta y la cabecera conserva Accesos. */}
+        <HomeCompass action={compassAction} visible={compassVisible}
+          moreOpen={compassOpen} onNavigate={openProtocolStep} onMore={() => setCompassOpen(true)} />
         <div className="hm2-inner">
           <header className="hm2-header">
             <div className="hm2-toolbar">
@@ -537,9 +542,6 @@ export function WellnessHome({
 
           <HomeQuickActions actions={quickActions} onSeeAll={() => setExploreOpen(true)} motionProps={card(1)} />
 
-          <HomeCompass action={compassAction} moreOpen={compassOpen} onNavigate={openProtocolStep}
-            onMore={() => setCompassOpen(true)} />
-
           <div className="wh-generation-status" aria-live="polite" aria-atomic="true">
             {isReady && !syncingPaidPlan && t("Tu plan y tu bandeja están listos")}
           </div>
@@ -567,7 +569,7 @@ export function WellnessHome({
                 )}
               </motion.section>
             ) : !paidPlanAssembling ? (
-              <motion.div className="hm2-plan-summary" {...card(2)}>
+              <motion.div ref={planRef} className="hm2-plan-summary" {...card(2)}>
                 <HomeTodayCard
                   today={today}
                   totalDays={data.totalDays}

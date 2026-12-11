@@ -1,5 +1,6 @@
 vi.mock("../../../hooks/useMyMetricsHistory", () => ({ useMyMetricsHistory: () => ({ isLoading: false }) }));
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
@@ -7,9 +8,10 @@ import {
   fireEvent,
   render as renderComponent,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
-import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, type ReactElement, type ReactNode, type Ref } from "react";
 import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
 import { AppDock } from "../../../components/shell/AppDock";
@@ -43,7 +45,7 @@ const state = vi.hoisted(() => ({
   lang: "es" as "es" | "en",
   motorOwner: null as string | null,
   motor: { kind: "legacy" } as
-    { kind: "legacy" | "unlinked" | "loading" } | { kind: "ready"; day: MotorDay },
+    { kind: "legacy" | "unlinked" | "loading" | "error" } | { kind: "ready"; day: MotorDay },
 }));
 
 vi.mock("../../../context/AppContext", () => ({
@@ -95,7 +97,11 @@ vi.mock("../calendar/motor-plan-api", async (importOriginal) => ({
 // Ionic overlays need a DOM portal in the browser; emulate their open lifecycle here.
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  IonContent: ({ children, ref }: { children: ReactNode; ref?: Ref<Pick<HTMLIonContentElement, "getScrollElement">> }) => {
+    const root = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => ({ getScrollElement: async () => root.current! }), []);
+    return <div ref={root}>{children}</div>;
+  },
   IonRefresher: () => null,
   IonItem: ({ button, onClick, children }: { button?: boolean; onClick?: () => void; children: ReactNode }) =>
     button ? <button type="button" onClick={onClick}>{children}</button> : <div>{children}</div>,
@@ -179,6 +185,7 @@ afterEach(() => {
   cleanup();
   queryClient.clear();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 /** Inicio tal como lo pinta PatientLayout: la página y el dock del shell (AppDock). */
@@ -445,6 +452,48 @@ describe("WellnessHome (KAN-142)", () => {
 });
 
 describe("Módulos del nuevo Inicio", () => {
+  it("activa Brújula en el slot fijo solo al pasar la tarjeta del plan", async () => {
+    const callbacks = new Map<Element, IntersectionObserverCallback>();
+    vi.stubGlobal("IntersectionObserver", class {
+      observe: (target: Element) => void;
+      constructor(notify: IntersectionObserverCallback) {
+        this.observe = (target) => { callbacks.set(target, notify); };
+      }
+      disconnect() {}
+    });
+    seedPlan(0);
+    const view = render(<MotionConfig skipAnimations><WellnessHome /></MotionConfig>);
+    const hero = screen.getByRole("region", { name: "Tu plan de hoy" });
+    await waitFor(() => expect(callbacks.has(hero)).toBe(true));
+    const compass = view.container.querySelector(".hm2-compass")!;
+    expect(compass.getAttribute("slot")).toBe("fixed");
+    expect(compass.hasAttribute("inert")).toBe(true);
+    expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
+
+    const reportBottom = (bottom: number) => act(() => {
+      callbacks.get(hero)!([{
+        boundingClientRect: { bottom }, rootBounds: { top: 10 },
+      } as IntersectionObserverEntry], {} as IntersectionObserver);
+    });
+    reportBottom(11);
+    expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
+    reportBottom(9);
+    expect(screen.getByRole("navigation", { name: "Brújula" })).toBe(compass);
+    expect(compass.hasAttribute("inert")).toBe(false);
+    fireEvent.click(within(compass as HTMLElement).getByLabelText("Más accesos"));
+    expect(screen.getByRole("heading", { name: "Accesos de Inicio" })).toBeTruthy();
+    reportBottom(11);
+    expect(compass.hasAttribute("inert")).toBe(true);
+    expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
+  });
+
+  it.each(["unlinked", "loading", "error"] as const)("mantiene Brújula oculta con el plan en estado %s", (kind) => {
+    state.motor = { kind };
+    render(<WellnessHome />);
+    expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
+    expect(screen.getByLabelText("Abrir accesos")).toBeTruthy();
+  });
+
   it("muestra el compositor y las acciones antes del estado del plan", () => {
     state.motor = { kind: "unlinked" };
     render(<WellnessHome />);

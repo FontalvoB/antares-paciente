@@ -22,6 +22,9 @@
 
 ## 1. Pedido 1: "Para ahora" vuelve a las tarjetas ilustradas
 
+> Revision: borderless single row of 4 illustrated shortcuts (user request, tiles/squares rejected).
+> Esta revisión sustituye la propuesta de tarjetas descrita en esta sección y conserva el mapeo de ilustraciones.
+
 ### 1.1 Decisión de rejilla (con números)
 
 - **4 en una fila a 320**: (288 − 3×8) / 4 = **66 px por tile**. Quedan 50 px de interior con 8 px de padding. "suplementos" y "emergencia" a 14 px miden ≈ 80 px, y el arte no pasaría de 40 px. Eso es la fila de iconos actual con fondo de color, no una tarjeta ilustrada. **Descartado.**
@@ -671,3 +674,7 @@ La regla `.hm2-hero-ring .ia-ring-center, .hm2-hero-ring-unknown { flex-directio
 5. **`ion-focused` / `ion-activated`:** el estilo de foco y de pulsado de la píldora depende de las clases que Ionic pone en el host. En jsdom no existen, así que valida el foco solo en e2e.
 6. **Texto al 130 % a 320:** el chip de Día puede partirse en 2 líneas (regla `white-space: normal` a ≤ 360). Es aceptable y preferible a un desbordamiento.
 7. **`hyphens: auto`** depende del atributo `lang` del documento. Si `<html lang>` no sigue al idioma de la app, la partición puede no ocurrir y la palabra pasa entera a la línea siguiente gracias a `overflow-wrap: break-word`.
+
+## 6. Brújula al desplazar Inicio
+
+Brújula aparece fija a 6 px del borde superior de `IonContent` cuando el borde inferior de la tarjeta del plan queda por encima del área de scroll. Al volver a ver parte de la tarjeta, la barra se desvanece y sale de la navegación por teclado y del árbol de accesibilidad. Con movimiento reducido el cambio es inmediato. En onboarding, carga o error del plan, Brújula queda oculta y la cabecera ofrece «Accesos».
