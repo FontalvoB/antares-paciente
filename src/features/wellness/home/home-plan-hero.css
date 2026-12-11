@@ -74,6 +74,10 @@
   gap: 12px;
   margin-top: 22px;
 }
+/* Conserva un carril lateral para que el SOS no tape la leyenda del anillo al desplazar. */
+:root:has(.sos-quick-access) .hm2-hero-main {
+  padding-inline-end: calc(var(--sos-quick-access-size, 58px) - 8px);
+}
 .hm2-hero-goal { flex: 1; min-width: 0; }
 .hm2-hero-eyebrow {
   display: block;
