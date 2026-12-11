@@ -419,3 +419,23 @@
 .wx-scroll.wx-scroll ion-range {
   padding-inline: 0;
 }
+
+/* ---------- Auditoría i3 ---------- */
+/* El final (avisos) no puede quedar bajo el dock ni el home indicator. */
+/* Especificidad (0,5,0): .app-shell .screen-scroll:not(.no-nav) de
+   wellness-premium.css fijaba 24-32 px y el aviso quedaba bajo el dock. */
+.patient-layout[data-patient-screen] .screen-scroll.wx-scroll.wx-scroll-p2 {
+  padding-bottom: calc(var(--ui-dock-space) + env(safe-area-inset-bottom, 0px) + 40px);
+}
+/* WCAG 1.4.11: raíl apagado y pista del rango ≥ 3:1 contra la superficie. */
+.wx-scroll.wx-scroll .wx-toggles ion-toggle {
+  --track-background: var(--ui-border-strong);
+}
+.wx-scroll.wx-scroll ion-range {
+  --bar-background: var(--ui-border-strong);
+  --knob-box-shadow: 0 0 0 1px var(--ui-border-strong), 0 2px 6px rgba(28, 26, 58, 0.16);
+}
+/* Sin hueco muerto al final de «Antes de empezar». */
+.wx-scroll.wx-scroll .wx-card .wx-toggles ion-toggle:last-child {
+  margin-bottom: -8px;
+}

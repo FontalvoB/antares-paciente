@@ -222,3 +222,30 @@
     border: 1px solid var(--ui-border-strong);
   }
 }
+
+/* ---------- Auditoría i3 ---------- */
+/* Cofre bloqueado: el candado de la fila y la línea «Falta completar» ya lo
+   dicen; el botón deshabilitado repetía el estado por tercera vez. Se oculta
+   solo mientras está bloqueado; desbloqueado vuelve a ser la acción. */
+.wp-protocol-scroll .wp-steps-p2 > li.is-locked ion-button[disabled] {
+  display: none;
+}
+/* «Falta completar» como línea de estado, no caja ámbar dentro de la lista. */
+.wp-protocol-scroll .wp-steps-p2 > li.is-locked .wp-note.wp-note-warn {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--ui-warning);
+  font-size: 0.875rem;
+}
+.wp-protocol-scroll .wp-steps-p2 > li.is-row:has(.wp-note-warn) .wp-step-details {
+  padding: 0 16px 14px 72px;
+}
+/* Secundarias del paso destacado: misma línea base y sin hueco final. */
+.wp-steps-p2 > li.is-next .wp-actions > ion-button.wp-secondary {
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.wp-steps-p2 > li.wp-card.is-next {
+  padding-bottom: 10px;
+}

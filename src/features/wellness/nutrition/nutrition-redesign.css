@@ -702,3 +702,114 @@
     border: 1px solid var(--ui-border-strong);
   }
 }
+
+/* =====================================================================
+   Auditoría i4 (design-auditor): como mucho tres superficies en Hoy
+   (resumen, comidas, agua). Registro rápido y sugerencia de Vita pasan al
+   lienzo; heatmap legible; una sola acción visible por comida plegada.
+   ===================================================================== */
+
+/* Registro rápido: fila de acciones sobre el lienzo (icono en círculo
+   tonal + etiqueta), patrón de acciones de iOS; sin tarjeta. */
+.wl-diet-scroll.wl-pv .wl-diet-quick-row {
+  gap: 8px;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action,
+.wl-diet-scroll.wl-pv .wl-diet-quick-action + .wl-diet-quick-action {
+  min-height: 72px;
+  padding: 4px 0;
+  gap: 6px;
+  border-radius: var(--ui-radius-sm);
+  box-shadow: none;
+  font-size: 0.8125rem;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action ion-icon {
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action.is-primary ion-icon {
+  background: var(--ui-primary-soft);
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:disabled ion-icon {
+  background: var(--ui-surface-sunken);
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Sugerencia de Vita sobre el lienzo: orbe, porqué y acciones. */
+.wl-diet-scroll.wl-pv .wl-diet-vita {
+  padding: 4px 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Fila de comida siguiente: «Registrar» ya está en la cabecera; el «Lo comí»
+   del detalle repetía la misma acción (sigue en las demás comidas). */
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-next:not(.is-logged) .wl-diet-actions ion-button.wl-tonal {
+  display: none;
+}
+
+/* Agua: el acento de la paleta; el cian queda solo como color de dato
+   (carbohidratos) en las barras de macros. */
+.wl-diet-scroll.wl-pv .wl-diet-water h2 ion-icon {
+  color: var(--ui-primary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-water ion-progress-bar {
+  --progress-background: var(--ui-primary);
+}
+
+/* Heatmap: celdas circulares separadas; pasado sin registro con contorno,
+   hoy con anillo del acento, futuro solo número atenuado. */
+.wl-diet-scroll.wl-pv .wl-diet-grid {
+  border-spacing: 0 4px;
+  border-collapse: separate;
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell span {
+  width: min(34px, 100%);
+  border-radius: var(--ui-radius-pill);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-level-0:not(:disabled) span {
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+.wl-diet-scroll.wl-pv .wl-diet-legend .is-level-0 {
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell:disabled span {
+  box-shadow: none;
+  color: color-mix(in srgb, var(--ui-text-secondary) 60%, transparent);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-today span {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--ui-primary);
+  color: var(--ui-primary-pressed);
+  font-weight: 650;
+}
+.wl-diet-scroll.wl-pv .wl-diet-legend i {
+  border-radius: var(--ui-radius-pill);
+}
+/* Sin ningún día con registros la leyenda no corresponde con nada. */
+.wl-diet-scroll.wl-pv
+  .wl-diet-calendar:not(:has(:is(.is-level-1, .is-level-2, .is-level-3, .is-level-4).wl-diet-cell))
+  .wl-diet-legend {
+  display: none;
+}
+/* Los días fuera del plan son <button disabled>: la regla global de botón
+   deshabilitado les ponía fondo gris y formaba un bloque continuo. */
+.wl-diet-scroll.wl-pv .wl-diet-cell,
+.wl-diet-scroll.wl-pv .wl-diet-cell:disabled {
+  background: none;
+  opacity: 1;
+}

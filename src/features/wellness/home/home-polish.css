@@ -46,3 +46,20 @@ body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
   ion-icon {
   font-size: 18px;
 }
+
+/* Auditoría i3: con la tira «Para ahora» fijada arriba (solo existe al hacer
+   scroll), el SOS se aloja en su extremo derecho y la tira le reserva hueco:
+   ya no cruza el contenido que se desplaza. En reposo sigue bajo la barra. */
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek)):has(.hm2-for-today-compact)
+  .sos-layer
+  ion-button.sos-quick-access {
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+}
+body:has(.sos-quick-access) .hm2-screen .hm2-carousel {
+  /* SOS 48 px + margen 20 + aire 8. */
+  padding-inline-end: 76px;
+}
+/* La tira fija era translúcida y dejaba leer textos cortados por detrás. */
+.hm2-screen .hm2-carousel {
+  background: var(--ui-canvas);
+}

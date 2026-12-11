@@ -375,7 +375,13 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             </div>
           </header>
           <IonProgressBar
-            value={(session.index + 1) / plan.exercises.length}
+            // Auditoría: al empezar la barra no debe leerse como «terminado»; avanza
+            // con el tiempo del ejercicio en curso.
+            value={
+              (session.index +
+                Math.min(1, Math.max(0, 1 - remaining / Math.max(1, durationFor(currentExercise))))) /
+              plan.exercises.length
+            }
             className="wx-progress"
             aria-label={t("Progreso de la sesión")}
           />

@@ -18,6 +18,8 @@ export default defineConfig({
   projects: [
     { name: "webkit-375", use: { browserName: "webkit", ...iphone(375, 812) } },
     { name: "webkit-390", use: { browserName: "webkit", ...iphone(390, 844) } },
+    { name: "webkit-320", use: { browserName: "webkit", ...iphone(320, 568) } },
+    { name: "webkit-430", use: { browserName: "webkit", ...iphone(430, 932) } },
   ],
   webServer: {
     command: "npm run dev -- --host 127.0.0.1 --port 41763 --strictPort",
