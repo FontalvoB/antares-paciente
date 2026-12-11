@@ -11,7 +11,7 @@
      es `--ui-*` + `--motion-*` (final del fichero). Las que valen lo mismo que
      un token del contrato ya son alias suyos (`var(--ui-*)`).
 
-     Agentic Wellness IA — iris operativo de la orbe perla-iris. Mismos valores
+     Agentic Wellness AI — iris operativo de la orbe perla-iris. Mismos valores
      que el ERP (coppaddresd-front/app/globals.css) para que agente, marca y
      voz hablen el mismo idioma visual en web y móvil. */
   --aw-canvas: var(--ui-canvas);

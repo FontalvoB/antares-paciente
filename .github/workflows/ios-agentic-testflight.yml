@@ -1,22 +1,4 @@
-# =============================================================================
-# iOS · TestFlight — CI/CD de ANTARES Paciente (Ionic + Capacitor 8)
-#
-# Push/merge a `dev` → build web (tsc + vite) → firma + archive + upload a
-# TestFlight. El carril (Agentic Wellness o legado) se deduce del manifiesto
-# `dist/ios-release-target.json` del propio build, sin casillas manuales.
-#
-# Las validaciones largas (vitest, i18n, E2E) corren en paralelo en
-# `.github/workflows/validate.yml` y NO bloquean la publicación en `dev`.
-# En pull requests solo corre ese workflow de validaciones.
-#
-# Manual: Actions ▸ "iOS · TestFlight" ▸ Run workflow (con opción dry-run).
-#
-# Requisitos (una sola vez): secretos APP_STORE_CONNECT_*, APPLE_TEAM_ID,
-# MATCH_PASSWORD y MATCH_GIT_BASIC_AUTHORIZATION, más el repo de certificados.
-# Paso a paso: docs/IOS_CICD_TESTFLIGHT.md
-# =============================================================================
-
-name: iOS · TestFlight
+name: Agentic Wellness AI · iOS TestFlight
 
 on:
   push:
@@ -26,8 +8,6 @@ on:
       - "**.md"
       - ".agents/**"
       - "android/**"
-  # Para desplegar también desde `main` (cuando se promueva):
-  #   branches: [dev, main]
   workflow_dispatch:
     inputs:
       skip_upload:
@@ -47,7 +27,7 @@ on:
 # Un push nuevo reemplaza al build pendiente; las ejecuciones manuales no se
 # cancelan entre sí.
 concurrency:
-  group: ios-testflight-${{ github.ref }}
+  group: ios-agentic-testflight-dev
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
@@ -68,13 +48,14 @@ jobs:
   #    build` incluye `tsc -b`, y las guardas de release fallan cerrado.
   # ---------------------------------------------------------------------------
   build:
+    if: github.ref == 'refs/heads/dev'
     name: Build web de producción
     # Imagen fija (no `ubuntu-latest`): evita migraciones sorpresa de runner.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       upload_allowed: ${{ steps.destination.outputs.upload_allowed }}
-      lane: ${{ steps.destination.outputs.lane }}
+      signing_present: ${{ steps.signing.outputs.present }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -103,27 +84,21 @@ jobs:
 
       - name: Verificar el destino de TestFlight
         id: destination
-        env:
-          SKIP_UPLOAD: ${{ inputs.skip_upload }}
         run: |
           set -euo pipefail
-          # El carril se deduce del manifiesto del mismo build (Agentic vs legado),
-          # así un push/merge a `dev` publica sin casillas manuales.
-          if output="$(node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json com.coppadresd.mobile auto 2>&1)"; then
-            printf '%s\n' "$output"
-            lane="$(printf '%s\n' "$output" | sed -n 's/^lane=//p' | tail -n 1)"
-            test -n "$lane"
-            echo "lane=$lane" >> "$GITHUB_OUTPUT"
-            echo "upload_allowed=true" >> "$GITHUB_OUTPUT"
-          else
-            printf '%s\n' "$output" >&2
-            echo "upload_allowed=false" >> "$GITHUB_OUTPUT"
-            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$SKIP_UPLOAD" != "true" ]; then
-              echo "::error::El build no coincide con ningún destino iOS soportado."
-              exit 1
-            fi
-            echo "::notice::Upload omitido: el build no declara un destino iOS soportado."
-          fi
+          node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json ai.agenticwellness.app agentic
+          echo "upload_allowed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar el perfil de distribución de Agentic
+        id: signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          profile=profiles/appstore/AppStore_ai.agenticwellness.app.mobileprovision
+          present=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/match-certificates?recursive=1" \
+            --jq ".tree | any(.path == \"$profile\")")
+          echo "present=$present" >> "$GITHUB_OUTPUT"
 
       - name: Publicar `dist/` para el job de firma
         uses: actions/upload-artifact@v7
@@ -132,17 +107,49 @@ jobs:
           path: dist/
           retention-days: 3
 
-  # ---------------------------------------------------------------------------
-  # 2) Firma + archive + IPA + upload a TestFlight (macOS con Xcode).
-  # ---------------------------------------------------------------------------
-  testflight:
-    name: iOS → TestFlight
+  provision-signing:
+    name: Crear perfil de distribución de Agentic
     needs: build
-    # El dry run manual solo archiva; los demás eventos necesitan que el build
-    # de producción declare un destino iOS soportado.
+    if: needs.build.outputs.signing_present == 'false'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Crear el perfil App Store con Match
+        env:
+          ASC_KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          GH_TOKEN_WRITE: ${{ github.token }}
+          MATCH_GIT_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          MATCH_GIT_BRANCH: match-certificates
+        run: |
+          set -euo pipefail
+          umask 077
+          export APP_STORE_CONNECT_API_KEY_PATH="$RUNNER_TEMP/agentic-asc.p8"
+          printf '%s' "$ASC_KEY_B64" | base64 --decode > "$APP_STORE_CONNECT_API_KEY_PATH"
+          export MATCH_GIT_BASIC_AUTHORIZATION
+          MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$GH_TOKEN_WRITE" | base64 | tr -d '\n')"
+          echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
+          bundle exec fastlane ios signing
+
+  testflight:
+    name: Agentic Wellness AI → TestFlight
+    needs: [build, provision-signing]
     if: >-
-      needs.build.outputs.upload_allowed == 'true' ||
-      (github.event_name == 'workflow_dispatch' && inputs.skip_upload)
+      !cancelled() && needs.build.result == 'success' &&
+      needs.build.outputs.upload_allowed == 'true' &&
+      (needs.provision-signing.result == 'success' || needs.provision-signing.result == 'skipped')
     # La imagen xcode-27 es ARM64 e incluye el SDK de iOS 27.
     runs-on: xcode-27
     timeout-minutes: 120
@@ -196,7 +203,7 @@ jobs:
 
       - name: Preparar configuración iOS de Firebase si está habilitada
         env:
-          FIREBASE_IOS_CONFIG_B64: ${{ secrets.FIREBASE_IOS_CONFIG_B64 }}
+          FIREBASE_IOS_CONFIG_B64: ${{ secrets.AGENTIC_FIREBASE_IOS_CONFIG_B64 }}
         run: |
           set -euo pipefail
           if [ -n "$FIREBASE_IOS_CONFIG_B64" ]; then
@@ -204,7 +211,7 @@ jobs:
             printf '%s' "$FIREBASE_IOS_CONFIG_B64" | base64 --decode > "$config"
             /usr/bin/plutil -lint -s "$config"
             bundle_id=$(/usr/libexec/PlistBuddy -c 'Print BUNDLE_ID' "$config")
-            test "$bundle_id" = 'com.coppadresd.mobile'
+            test "$bundle_id" = 'ai.agenticwellness.app'
           fi
 
       - name: Credencial de lectura para los certificados (GITHUB_TOKEN)
@@ -222,23 +229,15 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          # Certificados: rama interna `match-certificates` del propio repo
-          # (cifrados con MATCH_PASSWORD). Para usar un repo privado aparte,
-          # definí las variables MATCH_GIT_URL/MATCH_GIT_BRANCH y restaurá la
-          # credencial PAT (ver docs/IOS_CICD_TESTFLIGHT.md).
-          # OJO: si la variable de repo no existe, `vars.X` llega como cadena
-          # vacía y fastlane la prioriza sobre el Matchfile (rompe el clone).
-          # Por eso SIEMPRE tiene que resolver a un valor no vacío.
-          MATCH_GIT_URL: "${{ vars.MATCH_GIT_URL || 'https://github.com/FontalvoB/antares-paciente.git' }}"
-          MATCH_GIT_BRANCH: "${{ vars.MATCH_GIT_BRANCH || 'match-certificates' }}"
+          MATCH_GIT_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          MATCH_GIT_BRANCH: match-certificates
           MATCH_READONLY: "true"
           BUILD_NUMBER: ${{ inputs.build_number }}
           # No esperar el procesado de Apple: el build llega a testers cuando
           # App Store Connect termina, sin retener el runner ni la cola.
           WAIT_FOR_PROCESSING: "false"
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          # El carril lo resolvió el job de build desde el manifiesto.
-          RELEASE_LANE: ${{ needs.build.outputs.lane }}
+          RELEASE_LANE: agentic
         run: |
           set -euo pipefail
           if [ "$SKIP_UPLOAD" = "true" ]; then

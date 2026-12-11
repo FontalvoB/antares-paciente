@@ -26,7 +26,7 @@ import { VitaEntry } from "../vita";
 
 const SAVE_ERROR = "No pudimos guardar tu decisión. Intenta de nuevo.";
 const PURPOSE = "Usamos estos datos para adaptar tu plan, guardar tus registros y mostrar tu progreso.";
-const SHARING = "Tu plan y tus registros de bienestar se guardan en el servidor de Agentic Wellness IA y puede verlos el profesional autorizado que te acompaña. No vendemos tus datos de bienestar.";
+const SHARING = "Tu plan y tus registros de bienestar se guardan en el servidor de Agentic Wellness AI y puede verlos el profesional autorizado que te acompaña. No vendemos tus datos de bienestar.";
 const SENSITIVE = "Registramos tu edad, peso, cintura, las molestias o los cambios que notas en tu cuerpo, las respuestas a los cuestionarios PAR-Q y NQS, tus signos vitales y tus planes de bienestar.";
 const SCOPES: Record<WellnessConsentScope, { title: string; label: string; description: string }> = {
   "sensitive-data": {
@@ -37,12 +37,12 @@ const SCOPES: Record<WellnessConsentScope, { title: string; label: string; descr
   "apple-health": {
     title: "Apple Health",
     label: "Acepto conectar Apple Health para ver mi actividad y progreso.",
-    description: "Al activar Apple Health, te pediremos acceso de lectura a pasos, distancia, energía de actividad, sueño, frecuencia cardíaca y frecuencia cardíaca en reposo. Podrás elegir qué compartir con la app. Los resúmenes que se sincronicen irán al servidor de Agentic Wellness IA para tu seguimiento.",
+    description: "Al activar Apple Health, te pediremos acceso de lectura a pasos, distancia, energía de actividad, sueño, frecuencia cardíaca y frecuencia cardíaca en reposo. Podrás elegir qué compartir con la app. Los resúmenes que se sincronicen irán al servidor de Agentic Wellness AI para tu seguimiento.",
   },
   notifications: {
     title: "Notificaciones del dispositivo",
     label: "Acepto registrar este dispositivo para recibir notificaciones.",
-    description: "Si activas las notificaciones, el servidor de Agentic Wellness IA guarda un identificador del dispositivo para enviarte avisos. Puedes cambiar el permiso en los ajustes del dispositivo.",
+    description: "Si activas las notificaciones, el servidor de Agentic Wellness AI guarda un identificador del dispositivo para enviarte avisos. Puedes cambiar el permiso en los ajustes del dispositivo.",
   },
 };
 
@@ -256,7 +256,7 @@ export function WellnessPrivacy() {
 
           <section className="wellness-privacy-card">
             <h2>{t("Tus datos en este dispositivo")}</h2>
-            <p>{t("Puedes descargar los registros locales en JSON o borrarlos de este dispositivo. Para datos ya enviados al ERP o a tu profesional, solicita la copia o el borrado a Agentic Wellness IA.")}</p>
+            <p>{t("Puedes descargar los registros locales en JSON o borrarlos de este dispositivo. Para datos ya enviados al ERP o a tu profesional, solicita la copia o el borrado a Agentic Wellness AI.")}</p>
             <p>{t("El archivo puede contener información sensible. Guárdalo en un lugar seguro.")}</p>
             <div className="wellness-privacy-actions">
               <IonButton expand="block" disabled={exporting} onClick={() => void exportData()}>

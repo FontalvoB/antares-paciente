@@ -13,8 +13,8 @@ Comunidad y Medicamentos funcionan en el mapa de navegación v5.1.
 ## appId
 
 - Android: `com.coppadresd.app` (`capacitor.config.ts`, `android/app/build.gradle`). Es el que usan los flujos.
-- iOS: el bundle es `com.coppadresd.mobile` (`ios/App/App.xcodeproj`). Para ejecutarlos en un simulador iOS,
-  copia los flujos cambiando `appId` o usa `launchApp: { appId: com.coppadresd.mobile }`.
+- iOS: el bundle es `ai.agenticwellness.app` (`ios/App/App.xcodeproj`). Para ejecutarlos en un simulador iOS,
+  copia los flujos cambiando `appId` o usa `launchApp: { appId: ai.agenticwellness.app }`.
 
 ## Requisitos
 

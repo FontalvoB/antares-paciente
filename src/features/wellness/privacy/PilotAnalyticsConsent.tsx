@@ -9,7 +9,7 @@ import {
 import "./wellness-privacy.css";
 
 const TITLE = "Medición del piloto (opcional)";
-const LEAD = "Si aceptas, la app enviará al servidor de Agentic Wellness IA avisos asociados a tu cuenta, solo para medir el piloto.";
+const LEAD = "Si aceptas, la app enviará al servidor de Agentic Wellness AI avisos asociados a tu cuenta, solo para medir el piloto.";
 const SENT_TITLE = "Enviamos avisos sobre";
 const SENT = [
   "Cuándo empezaste y terminaste tu registro",

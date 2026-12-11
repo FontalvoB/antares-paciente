@@ -19,7 +19,7 @@ describe("PaidJourneyMasthead", () => {
     expect(img!.closest("[aria-hidden='true']")).toBeTruthy();
     // Ni la Perla con rostro anterior ni la orbe de Vita.
     expect(header!.querySelector("img[src*='perla-iris'], .perla-orb")).toBeNull();
-    expect(screen.getByText("Agentic Wellness IA")).toBeTruthy();
+    expect(screen.getByText("Agentic Wellness AI")).toBeTruthy();
     expect(screen.getByText("Flujo de prueba").className).toBe("journey-burbuja-caption");
     expect(screen.getByRole("button", { name: "ES" })).toBeTruthy();
     expect(header!.querySelector("h1, h2")).toBeNull();

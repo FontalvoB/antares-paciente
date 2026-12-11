@@ -138,7 +138,7 @@ export function HealthAccessoryPage() {
     },
     {
       title: t("Vuelve y autoriza la lectura"),
-      body: t("Elige las categorías que quieres compartir con Copp Adresd."),
+      body: t("Elige las categorías que quieres compartir con Agentic Wellness AI."),
     },
   ];
   const guides = [
@@ -214,7 +214,7 @@ export function HealthAccessoryPage() {
   } else if (denied) {
     title = t("No tenemos permiso de lectura");
     detail = settingsRequired
-      ? t("Activa el permiso en Health Connect > Permisos de apps > Copp Adresd.")
+      ? t("Activa el permiso en Health Connect > Permisos de apps > Agentic Wellness AI.")
       : t("Puedes activarlo en Health Connect o seguir a mano.");
   } else if (health?.error === "no-data") {
     title = t("Todavía no encontramos datos");
@@ -275,9 +275,9 @@ export function HealthAccessoryPage() {
           <section className="health-hero">
             <p>
               {ios
-                ? t("Tus datos llegan a Copp Adresd a través de Apple Health.")
+                ? t("Tus datos llegan a Agentic Wellness AI a través de Apple Health.")
                 : t(
-                    "Tus datos llegan a Copp Adresd a través de Health Connect.",
+                    "Tus datos llegan a Agentic Wellness AI a través de Health Connect.",
                   )}
             </p>
             <div
@@ -286,10 +286,10 @@ export function HealthAccessoryPage() {
               aria-label={
                 ios
                   ? t(
-                      "Tu accesorio guarda datos en Apple Health y Copp Adresd los lee con tu permiso.",
+                      "Tu accesorio guarda datos en Apple Health y Agentic Wellness AI los lee con tu permiso.",
                     )
                   : t(
-                      "Tu accesorio guarda datos en Health Connect y Copp Adresd los lee con tu permiso.",
+                      "Tu accesorio guarda datos en Health Connect y Agentic Wellness AI los lee con tu permiso.",
                     )
               }
             >
@@ -305,7 +305,7 @@ export function HealthAccessoryPage() {
               <IonIcon icon={arrowForwardOutline} aria-hidden="true" />
               <span>
                 <IonIcon icon={fitnessOutline} />
-                <b>{t("Copp Adresd")}</b>
+                <b>{t("Agentic Wellness AI")}</b>
               </span>
             </div>
           </section>
@@ -464,10 +464,10 @@ export function HealthAccessoryPage() {
               <p>
                 {ios
                   ? t(
-                      "Puedes quitar el permiso cuando quieras en Ajustes > Salud > Acceso a datos y dispositivos > Copp Adresd.",
+                      "Puedes quitar el permiso cuando quieras en Ajustes > Salud > Acceso a datos y dispositivos > Agentic Wellness AI.",
                     )
                   : t(
-                      "Puedes quitar el permiso cuando quieras en Health Connect > Permisos de apps > Copp Adresd.",
+                      "Puedes quitar el permiso cuando quieras en Health Connect > Permisos de apps > Agentic Wellness AI.",
                     )}
               </p>
             </div>
@@ -509,7 +509,7 @@ export function HealthAccessoryPage() {
             </h2>
             <p>
               {t(
-                "Copp Adresd solo lee los datos que autorices. No vendemos tus datos ni los usamos para publicidad.",
+                "Agentic Wellness AI solo lee los datos que autorices. No vendemos tus datos ni los usamos para publicidad.",
               )}
             </p>
             <IonButton
@@ -584,7 +584,7 @@ export function HealthAccessoryPage() {
           </IonList>
           <p>
             {t(
-              "Guardamos tus pasos, distancia, energía activa y sueño en Copp Adresd para mostrar tu progreso. Las lecturas de frecuencia cardíaca se muestran en este dispositivo.",
+              "Guardamos tus pasos, distancia, energía activa y sueño en Agentic Wellness AI para mostrar tu progreso. Las lecturas de frecuencia cardíaca se muestran en este dispositivo.",
             )}
           </p>
           <IonButton

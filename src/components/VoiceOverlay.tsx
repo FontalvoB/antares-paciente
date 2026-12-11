@@ -258,7 +258,7 @@ function VoiceShell({
                 <IonIcon icon={chevronBack} />
               </IonButton>
               <span className="vc-brand">
-                {elevenPresence ? "Vita" : "Agentic Wellness IA"}<span>{t("Asistente de voz")}</span>
+                {elevenPresence ? "Vita" : "Agentic Wellness AI"}<span>{t("Asistente de voz")}</span>
               </span>
             </div>
             <div className="vc-center">

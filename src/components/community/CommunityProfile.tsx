@@ -159,7 +159,7 @@ export function CommunityProfile({
 
   async function shareProfile() {
     try {
-      const result = await shareCommunityContent(t('Comunidad Agentic Wellness IA'), `${me?.displayName ?? handle} · Agentic Wellness IA\n${me?.bio ?? ''}`)
+      const result = await shareCommunityContent(t('Comunidad Agentic Wellness AI'), `${me?.displayName ?? handle} · Agentic Wellness AI\n${me?.bio ?? ''}`)
       if (result === 'copied') onToast(t('Contenido copiado para compartir'), 'ok')
     } catch { onToast(t('No se pudo compartir. Inténtalo de nuevo.'), 'err') }
   }
@@ -285,7 +285,7 @@ export function CommunityProfile({
       </div>
       <p className="compf-bio">{me?.bio?.trim() || t('Comparte lo que haces con la comunidad.')}</p>
       <div className="compf-secondary-meta">
-        <span className="compf-brand-badge"><img src={PERLA_MARK_SRC} alt="" />Agentic Wellness IA</span>
+        <span className="compf-brand-badge"><img src={PERLA_MARK_SRC} alt="" />Agentic Wellness AI</span>
         <span className="compf-points-badge" role="img" aria-label={pointsTotal == null ? t('Puntos por confirmar') : `${formatCount(pointsTotal, lang)} ${t('pts')}`}><IonIcon icon={sparklesOutline} aria-hidden="true" /><b aria-hidden="true">{pointsTotal == null ? '—' : formatCount(pointsTotal, lang)}</b><span aria-hidden="true">{t('pts')}</span></span>
       </div>
       {meLoading && !me ? <div className="compf-skel" /> : <div className="compf-stat-buttons">

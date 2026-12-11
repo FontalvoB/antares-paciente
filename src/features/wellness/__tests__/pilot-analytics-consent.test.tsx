@@ -66,7 +66,7 @@ it("está apagado por defecto y explica el aviso, el destino y la retirada", () 
   const box = screen.getByRole<HTMLInputElement>("checkbox", { name: /avisos de uso de la app/ });
   expect(box.checked).toBe(false);
   expect(screen.getByRole("heading", { name: "Medición del piloto (opcional)" })).toBeTruthy();
-  expect(screen.getByText(/al servidor de Agentic Wellness IA avisos asociados a tu cuenta/).textContent)
+  expect(screen.getByText(/al servidor de Agentic Wellness AI avisos asociados a tu cuenta/).textContent)
     .toContain("solo para medir el piloto.");
   // Qué se envía y qué nunca, en grupos con su propio subtítulo.
   const sent = screen.getByRole("heading", { name: "Enviamos avisos sobre" }).parentElement!;

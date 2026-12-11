@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import "./perla-orb.css";
 
 /**
- * Orbe perla-iris: la presencia de Vita y la marca Agentic Wellness IA.
+ * Orbe perla-iris: la presencia de Vita y la marca Agentic Wellness AI.
  *
  * Misma composición que la orbe del ERP (`coppaddresd-front/.../brand-orb.tsx`):
  * un cuerpo claro y difuminado con nubes de color y, encima, capas de ojos

@@ -1,5 +1,5 @@
 /**
- * Dominio del onboarding de Agentic Wellness IA (KAN-136).
+ * Dominio del onboarding de Agentic Wellness AI (KAN-136).
  *
  * Estos tipos son el contrato entre la UI, el mock de servicio y la compuerta
  * PAR-Q/NQS. Cuando Diomedes publique el contrato `/v1` (KAN-130) solo cambia

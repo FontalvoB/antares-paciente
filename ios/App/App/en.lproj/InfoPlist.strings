@@ -1,11 +1,11 @@
 /* Textos de permisos del sistema para la localización inglesa de iOS. */
-"NSBluetoothAlwaysUsageDescription" = "Agentic Wellness IA uses Bluetooth to connect compatible sensors, such as heart rate monitors, bands and watches, and read your vital signs.";
-"NSBluetoothPeripheralUsageDescription" = "Agentic Wellness IA uses Bluetooth to connect compatible sensors, such as heart rate monitors, bands and watches, and read your vital signs.";
-"NSCameraUsageDescription" = "Agentic Wellness IA uses the camera for telemedicine consultations, meal analysis, and reading medication labels.";
-"NSHealthShareUsageDescription" = "Agentic Wellness IA reads, only with your permission, the steps, activity, sleep and heart rate your wearable saves to Health, to show your progress in the wellness program. We don't sell this data or use it for advertising.";
-"NSHealthUpdateUsageDescription" = "Agentic Wellness IA uses Health only to show your wellness progress. Access in this version is read-only.";
-"NSLocationWhenInUseUsageDescription" = "Agentic Wellness IA uses your location to identify the country's emergency number and share your location with your contact if you activate SOS.";
+"NSBluetoothAlwaysUsageDescription" = "Agentic Wellness AI uses Bluetooth to connect compatible sensors, such as heart rate monitors, bands and watches, and read your vital signs.";
+"NSBluetoothPeripheralUsageDescription" = "Agentic Wellness AI uses Bluetooth to connect compatible sensors, such as heart rate monitors, bands and watches, and read your vital signs.";
+"NSCameraUsageDescription" = "Agentic Wellness AI uses the camera for telemedicine consultations, meal analysis, and reading medication labels.";
+"NSHealthShareUsageDescription" = "Agentic Wellness AI reads, only with your permission, the steps, activity, sleep and heart rate your wearable saves to Health, to show your progress in the wellness program. We don't sell this data or use it for advertising.";
+"NSHealthUpdateUsageDescription" = "Agentic Wellness AI uses Health only to show your wellness progress. Access in this version is read-only.";
+"NSLocationWhenInUseUsageDescription" = "Agentic Wellness AI uses your location to identify the country's emergency number and share your location with your contact if you activate SOS.";
 "NSSpeechRecognitionUsageDescription" = "Hey Vita is recognized on your device to start a voice conversation.";
 "NSMicrophoneUsageDescription" = "The microphone lets you talk to Vita, detect Hey Vita inside the app, and join telemedicine visits.";
-"NSPhotoLibraryAddUsageDescription" = "Agentic Wellness IA saves photos of your meals for your nutrition log.";
-"NSPhotoLibraryUsageDescription" = "Agentic Wellness IA accesses your photos to analyze your meals.";
+"NSPhotoLibraryAddUsageDescription" = "Agentic Wellness AI saves photos of your meals for your nutrition log.";
+"NSPhotoLibraryUsageDescription" = "Agentic Wellness AI accesses your photos to analyze your meals.";

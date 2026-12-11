@@ -23,5 +23,5 @@ git_branch(ENV["MATCH_GIT_BRANCH"].to_s.empty? ? "match-certificates" : ENV["MAT
 # La rama ya existe: clonar solo esa rama evita traer el historial completo de
 # la app (rápido en CI) y sigue permitiendo hacer push al renovar certificados.
 clone_branch_directly(true)
-app_identifier("com.coppadresd.mobile")
+app_identifier("ai.agenticwellness.app")
 team_id(ENV["APPLE_TEAM_ID"].to_s.empty? ? "XZSSM34MU6" : ENV["APPLE_TEAM_ID"])
