@@ -12,7 +12,7 @@ import { VitaVoiceCadence } from "../../../components/brand/VitaVoicePresence";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
-import "./dock.css";
+import "../../../components/shell/app-dock.css";
 
 const ITEMS: readonly { screen: Screen; label: string; icon: string }[] = [
   { screen: "home", label: "Inicio", icon: homeIcon },

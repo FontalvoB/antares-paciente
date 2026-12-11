@@ -624,7 +624,8 @@ export function ProfilePage() {
             onClose={() => setNotificationsOpen(false)}
           />
         )}
-        <VitaEntry module="profile" summary={{ language: lang }} />
+        {/* El dock de pestañas (AppDock) sustituye al compositor del pie. */}
+        <VitaEntry module="profile" composer={false} summary={{ language: lang }} />
       </Screen>
     </MotionConfig>
   );

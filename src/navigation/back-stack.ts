@@ -24,8 +24,11 @@ export const TAB_SCREENS = [
   "prof",
 ] as const satisfies readonly Screen[];
 
+/** Destino de la barra inferior. */
+export type TabScreen = (typeof TAB_SCREENS)[number];
+
 /** `screen` es un destino de la barra inferior. */
-export function isTabScreen(screen: Screen): boolean {
+export function isTabScreen(screen: Screen): screen is TabScreen {
   return (TAB_SCREENS as readonly Screen[]).includes(screen);
 }
 
