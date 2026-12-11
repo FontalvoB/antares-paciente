@@ -118,6 +118,7 @@ ion-popover.patient-menu {
 /* Perfil reduce su margen lateral a 12 px por debajo de 375 px. */
 @media (max-width: 374px) { .pf-heading > .patient-toolbar { margin-inline: 2px; } }
 .patient-toolbar > ion-button.ui-back {
+  flex: 0 1 auto;
   font: 600 1rem/1.2 var(--ion-font-family);
   letter-spacing: normal;
   text-transform: none;

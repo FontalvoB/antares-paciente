@@ -309,8 +309,8 @@ async function cancelSOS(page, ui) {
   await expect(dialog).toBeHidden();
 }
 
-async function formContrast(form) {
-  return form.getByRole("heading").evaluate((text) => {
+async function textContrast(textLocator) {
+  return textLocator.evaluate((text) => {
     const parse = (rgb) => {
       const m = rgb.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/);
       if (!m) throw new Error("Se esperaba un color RGB: " + rgb);
@@ -573,7 +573,8 @@ for (const scenario of scenarios) {
       await button("Cerrar el día").click();
       const form = by("form", "Registro de hoy");
       await expect(form).toBeVisible();
-      expect(await formContrast(form)).toBeGreaterThanOrEqual(4.5);
+      const symptomsHeading = form.getByRole("heading", { name: t("¿Algo más hoy?"), exact: true });
+      expect(await textContrast(symptomsHeading)).toBeGreaterThanOrEqual(4.5);
       await cancelSOS(page, ui);
       await expect(page.locator(".wc-scroll time")).toHaveAttribute(
         "datetime",

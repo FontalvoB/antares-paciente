@@ -714,12 +714,6 @@ ion-modal.wc-sheet {
   --backdrop-opacity: 0.3;
 }
 
-/* El SOS permanece accesible por encima de la hoja sin cubrir su formulario. */
-body:has(ion-modal.wc-sheet.show-modal) .sos-layer ion-button.sos-quick-access {
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  bottom: auto;
-}
-
 /* Mantiene SOS por encima de la hoja, con espacio libre para los campos y Listo. */
 body:has(ion-modal.wc-sheet.show-modal) .sos-layer ion-button.sos-quick-access {
   top: calc(var(--app-safe-top, 0px) + 10px);

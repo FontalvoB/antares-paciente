@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from "react";
 import { I18nProvider } from "../../i18n/I18nContext";
 import { LoginPage } from "../LoginPage";
@@ -94,7 +94,7 @@ describe("paid account activation with a purchase code", () => {
   it("checks the email, then creates the account on the same screen with the exact body", async () => {
     await reachDetails(" buyer@example.invalid ");
     expect(requestAt(0)).toEqual({ url: base + "/check-activation", body: { email: "buyer@example.invalid" } });
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Create your account" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Create your account" })));
 
     const fixed = screen.getByLabelText("Membership email") as HTMLInputElement;
     expect(fixed.value).toBe("buyer@example.invalid");

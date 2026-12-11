@@ -13,7 +13,7 @@ import { WellnessHome } from "../WellnessHome";
 
 const state = vi.hoisted(() => ({
   navigate: vi.fn(),
-  user: { id: "test-user", nombre: "Paciente demo", fam1Nombre: "" },
+  user: { id: "test-user", nombre: "Paciente demo", fam1Nombre: "", fam1Cel: "" },
   goal: null as string | null,
   motor: { kind: "unlinked" } as MotorDayView,
   canManage: false,
@@ -83,6 +83,7 @@ beforeEach(() => {
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   state.navigate.mockClear();
   state.user.fam1Nombre = "";
+  state.user.fam1Cel = "";
   state.goal = null;
   state.motor = { kind: "unlinked" };
   state.canManage = false;
@@ -158,6 +159,7 @@ describe("Para ahora", () => {
 
   it("usa solo el nombre de pila y abre la vista de contacto", () => {
     state.user.fam1Nombre = "Contacto Demo";
+    state.user.fam1Cel = "+12025550102";
     mount();
     expect(within(quick()).getByText("Contacto")).toBeTruthy();
     const action = within(quick()).getByLabelText("Contacto de emergencia. Contacto");
@@ -165,6 +167,12 @@ describe("Para ahora", () => {
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-emergency");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("muestra el contacto como pendiente cuando falta el teléfono", () => {
+    state.user.fam1Nombre = "Contacto Demo";
+    mount();
+    expect(within(quick()).getByLabelText("Contacto de emergencia. Sin registrar")).toBeTruthy();
   });
 
   it("abre la vista de peso; el traspaso al cierre vive en la vista", () => {
