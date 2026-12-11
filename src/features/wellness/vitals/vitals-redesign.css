@@ -439,3 +439,20 @@
   border-radius: 0;
   background: transparent;
 }
+
+/* N-1: a ≤360 px el valor baja a la segunda fila para que la etiqueta no
+   se parta a mitad de palabra («Presió/n»). */
+.wv-scroll .wv-metric-label { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (max-width: 360px) {
+  .wv-scroll .wv-metric-content { grid-template-columns: 36px minmax(0, 1fr) 18px; }
+  .wv-scroll .wv-metric-content > strong { grid-column: 2; grid-row: 2; justify-self: start; }
+  .wv-scroll .wv-metric-content > :not(strong, .wv-symbol, .wv-metric-label, .wv-selection) { grid-column: 2; grid-row: 3; }
+  .wv-scroll .wv-selection { grid-column: 3; }
+}
+/* Foco visible en los campos del formulario (teclado). */
+.wv-scroll ion-input:focus-within,
+.wv-scroll ion-textarea:focus-within {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-radius-sm);
+}

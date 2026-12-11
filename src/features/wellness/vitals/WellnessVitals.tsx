@@ -304,7 +304,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
             return (
               <li key={id} data-metric={id}>
                 <IonButton className={id === metric ? "wv-metric is-selected" : "wv-metric"} fill="outline" aria-pressed={id === metric}
-                  aria-controls="wv-detail" onClick={() => selectMetric(id)}>
+                  onClick={() => selectMetric(id)}>
                   <span className="wv-metric-content">
                     <IonIcon className="wv-symbol" icon={metricIcons[id]} aria-hidden="true" />
                     <span className="wv-metric-label">{t(VITAL_METRICS[id].label)}</span>

@@ -792,3 +792,27 @@
 }
 .medications-page.medications-page .medications-effect-cta::part(native) { border: 1px solid var(--ui-border); }
 .medications-page.medications-page .medications-effect-cta .medications-monitoring-icon { background: var(--ui-primary-soft); color: var(--ui-primary); }
+
+/* N-2: las etiquetas del control segmentado no se parten («Inventari/o»). */
+.medications-page.medications-page .medications-tabs ion-segment-button {
+  --padding-start: 2px;
+  --padding-end: 2px;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: manual;
+}
+@media (max-width: 360px) {
+  .medications-page.medications-page .medications-tabs ion-segment-button { font-size: 11px; }
+}
+/* N-10: un solo color de estado en Inventario: el aviso lo da el texto
+   «6 días»; el cubo vuelve a iris. */
+.medications-page.medications-page .medications-stock-card.is-low-stock .medications-monitoring-icon { color: var(--ui-primary); }
+/* El tema parte la etiqueta en cualquier punto (overflow-wrap: anywhere). */
+.medications-page.medications-page .medications-tabs ion-segment-button span {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 360px) {
+  .medications-page.medications-page .medications-tabs ion-segment-button span { font-size: 10.5px; letter-spacing: -0.01em; }
+}

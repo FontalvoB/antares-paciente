@@ -269,12 +269,12 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             if (quickDoseActions) void recordDose(dose, "taken");
             else showPhoto();
           }}>
-          <IonIcon icon={quickDoseActions || !canScan ? checkmarkCircleOutline : cameraOutline} slot="start" />
+          <IonIcon aria-hidden="true" icon={quickDoseActions || !canScan ? checkmarkCircleOutline : cameraOutline} slot="start" />
           {t(quickDoseActions ? "Ya lo tomé" : "Registrar toma")}
         </IonButton>
         {quickDoseActions && canScan && <IonButton className="medications-photo-optional" fill="outline"
           disabled={Boolean(busy) || future} onClick={showPhoto}>
-          <IonIcon icon={cameraOutline} slot="start" />
+          <IonIcon aria-hidden="true" icon={cameraOutline} slot="start" />
           {t("Registrar con foto")}
         </IonButton>}
       </div> : dose.occurredAt ? <span className="medications-recorded">
@@ -400,7 +400,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             {deviating && <p>{t("No estás siguiendo el plan asignado")}</p>}
           </section>}
         </>}
-        {capabilities.canManage && !(tab === "today" && showEmptyToday) && <IonButton className="medications-add" size="small" onClick={() => setAdding(true)}><IonIcon slot="start" icon={addOutline} />{t("Añadir medicamento")}</IonButton>}
+        {capabilities.canManage && !(tab === "today" && showEmptyToday) && <IonButton className="medications-add" size="small" onClick={() => setAdding(true)}><IonIcon aria-hidden="true" slot="start" icon={addOutline} />{t("Añadir medicamento")}</IonButton>}
         {actionError && !selectedDose && <p role="alert" className="medications-error">{actionError}</p>}
         {tab === "today" && <section className="medications-today" aria-label={t(isToday ? "Dosis de hoy" : "Tomas programadas")}>
           {firstLowStock && <div className="medications-low-stock">
@@ -465,7 +465,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             </div>
             {treatment.instructions && <p className="medications-instructions">{treatment.instructions}</p>}
             <div className="medications-treatment-meta"><span>{formatDateForDisplay(treatment.startDate)}{treatment.endDate ? ` — ${formatDateForDisplay(treatment.endDate)}` : ""}</span><span>{t(treatment.origin === "patient_reported" ? "Registrado por ti" : treatment.origin === "staff_recorded" ? "Registrado por tu equipo" : "Registro anterior")}</span></div>
-            {capabilities.canManage && treatment.origin === "patient_reported" && treatment.status !== "completed" && <div className="medications-treatment-actions"><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, treatment.status === "paused" ? "active" : "paused")}><IonIcon icon={treatment.status === "paused" ? playOutline : pauseOutline} slot="start" />{t(treatment.status === "paused" ? "Reanudar" : "Pausar")}</IonButton><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, "completed")}>{t("Finalizar")}</IonButton></div>}
+            {capabilities.canManage && treatment.origin === "patient_reported" && treatment.status !== "completed" && <div className="medications-treatment-actions"><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, treatment.status === "paused" ? "active" : "paused")}><IonIcon aria-hidden="true" icon={treatment.status === "paused" ? playOutline : pauseOutline} slot="start" />{t(treatment.status === "paused" ? "Reanudar" : "Pausar")}</IonButton><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, "completed")}>{t("Finalizar")}</IonButton></div>}
           </article>) : <section className="medications-state"><img className="medications-state-art" src={medicationArtwork} alt="" /><h3>{t("Aún no tienes medicamentos registrados")}</h3>{capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}</section>}
         </section>}
         {tab === "inventory" && owner && <PatientMedicationInventory owner={owner} canManage={capabilities.canManage}/>}

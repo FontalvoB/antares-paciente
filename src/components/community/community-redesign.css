@@ -8,7 +8,6 @@
  */
 body:not(.community-dark) .community-screen.community-feed-active .com-feed-sticky-tabs,
 body:not(.community-dark) .community-screen .com-feed-sticky-tabs.com-feed-sticky-tabs {
-  margin-inline: calc(-1 * var(--ui-space-1));
   padding: var(--ui-space-2) var(--ui-space-4);
   background: var(--ui-canvas);
   border-bottom: 1px solid var(--ui-border);
@@ -52,6 +51,8 @@ body:not(.community-dark) .community-screen .comfab {
   box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-text) 12%, transparent);
 }
 body:not(.community-dark) .community-screen .comfab .comfab-ico { color: var(--ui-primary); }
+/* N-4: el final del contenido queda por encima del FAB en reposo. */
+body:not(.community-dark) .community-screen .screen-scroll { padding-bottom: 96px; }
 /* C-2: «Usuarios bloqueados» en una línea, al borde izquierdo. La línea
    decorativa ::before (flex: 1) estrujaba el botón a dos líneas centradas. */
 body:not(.community-dark) .community-screen .com-feed-tools::before { display: none; }
@@ -93,4 +94,13 @@ body:not(.community-dark) .community-screen .amg-tabs .amg-count {
   color: inherit;
   font: inherit;
   opacity: .8;
+}
+/* N-8: icono del subtítulo de Clubes al tamaño y alineación del de Amigos. */
+body:not(.community-dark) .community-screen .com-banner-sub { align-items: flex-start; }
+body:not(.community-dark) .community-screen .com-banner-sub ion-icon { flex: none; font-size: 16px; margin-top: 2px; }
+/* Foco visible en el buscador (teclado). */
+body:not(.community-dark) .community-screen ion-searchbar .searchbar-input-container:focus-within {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-radius-sm);
 }
