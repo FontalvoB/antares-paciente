@@ -1066,12 +1066,28 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   .vita-panel-input {
     order: -1;
     flex-basis: 100%;
+    min-height: 40px;
+    --padding-top: 6px;
+    --padding-bottom: 2px;
+  }
+  /* Placeholder completo en dos líneas en vez de cortado. */
+  .vita-panel-input textarea::placeholder {
+    white-space: normal;
+  }
+  .vita-panel-composer {
+    margin: 4px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+    padding: 4px 6px;
+    gap: 0;
+  }
+  .vita-panel-head {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 2px);
+    padding-bottom: 6px;
   }
   .vita-panel ion-button.vita-panel-send {
     margin-inline-start: auto;
   }
   /* Aviso legal: el texto baja a su propia fila (bajo el icono, el chevron y
-     el SOS) y se lee en tres líneas; el chevron sigue mostrándolo entero. */
+     el SOS) y se lee en dos líneas; el chevron sigue mostrándolo entero. */
   body.vita-panel-open .vita-panel-note {
     flex-wrap: wrap;
     padding-right: 12px;
@@ -1086,7 +1102,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
     white-space: normal;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     overflow: hidden;
   }
   .vita-panel-note.is-open > span {
