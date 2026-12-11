@@ -85,7 +85,7 @@ export function buildVitaLive({ today, suggestion, now, name, t, format, navigat
   return {
     greeting,
     ...(today.steps ? {
-      progress: t("Llevas {done} de {total} pasos. Te propongo lo siguiente.", {
+      progress: t("Llevas {done} de {total} pasos de hoy.", {
         done: format(today.steps.value), total: format(today.steps.goal),
       }),
     } : {}),

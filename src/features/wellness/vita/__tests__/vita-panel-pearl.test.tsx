@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   props: [] as Record<string, unknown>[],
   reducedMotion: false,
+  chat: [] as Record<string, unknown>[],
 }));
 
 vi.mock("../../../../components/brand/vita-pearl/VitaPearl", () => ({
@@ -31,7 +32,7 @@ vi.mock("../../../../context/AppContext", () => ({
   useApp: () => ({
     user: null,
     threadId: "thread",
-    chat: [],
+    chat: state.chat,
     captureHistoryHydrator: () => vi.fn(),
     captureChatGuard: () => () => true,
     navigate: vi.fn(),
@@ -74,6 +75,9 @@ vi.mock("@ionic/react", async (original) => ({
   IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <div role="dialog">{children}</div> : null,
   IonActionSheet: () => null,
+  IonAlert: ({ isOpen, header, buttons }: { isOpen: boolean; header: string; buttons: { text: string; handler?: () => void }[] }) =>
+    isOpen ? <div role="alertdialog">{header}{buttons.map((button) =>
+      <button key={button.text} type="button" onClick={button.handler}>{button.text}</button>)}</div> : null,
   IonTextarea: ({ value, onIonInput, onKeyDown, "aria-label": label }: {
     value: string; "aria-label": string;
     onIonInput: (event: { detail: { value: string } }) => void;
@@ -100,6 +104,7 @@ describe("VitaEntry — Perla Viva del panel", () => {
   beforeEach(() => {
     state.props = [];
     state.reducedMotion = false;
+    state.chat = [];
     localStorage.clear();
   });
   afterEach(cleanup);
@@ -116,9 +121,9 @@ describe("VitaEntry — Perla Viva del panel", () => {
     expect(document.querySelector(".vita-live-orb")!.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("reposa en tono oscuro sobre la cabecera morada y claro sobre la bienvenida", () => {
+  it("reposa en tono claro sobre la cabecera clara y sobre la bienvenida", () => {
     openPanel();
-    expect(header()!.dataset).toMatchObject({ expression: "rest", tone: "dark", variant: "home" });
+    expect(header()!.dataset).toMatchObject({ expression: "rest", tone: "light", variant: "home" });
     expect(welcome()!.dataset).toMatchObject({ expression: "rest", tone: "light", variant: "home" });
   });
 
@@ -137,7 +142,7 @@ describe("VitaEntry — Perla Viva del panel", () => {
     const dialog = openPanel();
     fireEvent.change(dialog.getByLabelText("Escribe un mensaje…"), { target: { value: "Hola" } });
     fireEvent.keyDown(dialog.getByLabelText("Escribe un mensaje…"), { key: "Enter" });
-    expect(dialog.getByText("Preparando tu respuesta…")).toBeTruthy();
+    expect(dialog.getByText("Pensando…")).toBeTruthy();
     expect(header()!.dataset.expression).toBe("thinking");
     await act(async () => complete({ reply: "Listo.", threadId: "thread" }));
     expect(dialog.getByText("Listo.")).toBeTruthy();
@@ -149,5 +154,57 @@ describe("VitaEntry — Perla Viva del panel", () => {
     openPanel();
     expect(state.props.length).toBeGreaterThan(0);
     for (const props of state.props) expect(props.reducedMotion).toBe(true);
+  });
+
+  // Lane N: estados del agente, cancelación, reintento y borrado confirmado.
+  it("detiene la respuesta en curso desde el botón de enviar", async () => {
+    vi.mocked(sendChatMessage).mockImplementationOnce(() => new Promise(() => {}));
+    const dialog = openPanel();
+    fireEvent.change(dialog.getByLabelText("Escribe un mensaje…"), { target: { value: "Hola" } });
+    fireEvent.keyDown(dialog.getByLabelText("Escribe un mensaje…"), { key: "Enter" });
+    expect(document.querySelector(".vita-thinking")).not.toBeNull();
+    fireEvent.click(dialog.getByLabelText("Detener respuesta"));
+    expect(dialog.getByText("Respuesta detenida")).toBeTruthy();
+    expect(document.querySelector(".vita-thinking")).toBeNull();
+    expect(dialog.getByLabelText("Enviar")).toBeTruthy();
+  });
+
+  it("sin conexión marca el mensaje como no enviado y lo reintenta sin duplicarlo", async () => {
+    const { ApiError } = await import("../../../../utils/apiClient");
+    vi.mocked(sendChatMessage)
+      .mockRejectedValueOnce(new ApiError({ message: "x", errorType: "network" }))
+      .mockResolvedValueOnce({ reply: "Ya estoy.", threadId: "thread" });
+    const dialog = openPanel();
+    fireEvent.change(dialog.getByLabelText("Escribe un mensaje…"), { target: { value: "¿Sigues ahí?" } });
+    await act(async () => { fireEvent.keyDown(dialog.getByLabelText("Escribe un mensaje…"), { key: "Enter" }); });
+    expect(dialog.getByText("No se envió")).toBeTruthy();
+    expect(dialog.getByRole("alert").textContent).toContain("Sin conexión");
+    await act(async () => { fireEvent.click(dialog.getByText("Reintentar el último mensaje")); });
+    expect(dialog.getAllByText("¿Sigues ahí?")).toHaveLength(1);
+    expect(dialog.getByText("Ya estoy.")).toBeTruthy();
+    expect(dialog.queryByText("No se envió")).toBeNull();
+  });
+
+  it("pide confirmación antes de borrar la conversación", async () => {
+    vi.mocked(sendChatMessage).mockResolvedValueOnce({ reply: "Hola.", threadId: "thread" });
+    const dialog = openPanel();
+    fireEvent.change(dialog.getByLabelText("Escribe un mensaje…"), { target: { value: "Hola" } });
+    await act(async () => { fireEvent.keyDown(dialog.getByLabelText("Escribe un mensaje…"), { key: "Enter" }); });
+    fireEvent.click(dialog.getByLabelText("Borrar el historial de Vita en Inicio"));
+    expect(dialog.getByText("Hola.")).toBeTruthy();
+    expect(screen.getByRole("alertdialog").textContent).toContain("¿Borrar esta conversación?");
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByText("Borrar"));
+    expect(dialog.queryByText("Hola.")).toBeNull();
+  });
+
+  it("agrupa la transcripción de voz bajo su propio rótulo, sin inventar horas", () => {
+    state.chat = [
+      { id: "v1", role: "bot", text: "Hola, soy Vita.", threadId: "thread", channel: "voice", status: "final" },
+      { id: "v2", role: "user", text: "¿Por dónde empiezo?", threadId: "thread", channel: "voice", status: "final" },
+    ];
+    const dialog = openPanel();
+    expect(dialog.getByText("Conversación por voz")).toBeTruthy();
+    expect(dialog.getByText("¿Por dónde empiezo?")).toBeTruthy();
+    expect(document.querySelectorAll(".vita-msg-voice .vita-msg-time")).toHaveLength(0);
   });
 });
