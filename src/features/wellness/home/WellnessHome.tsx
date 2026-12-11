@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  IonBadge,
   IonButton,
   IonContent,
   IonIcon,
@@ -16,13 +15,21 @@ import {
 import { motion } from "framer-motion";
 import { clipboardOutline, closeOutline, grid, mailOutline } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
+import medicationsArt from "../../../assets/explore/medications.webp";
+import nutritionArt from "../../../assets/explore/nutrition.webp";
+import heartArt from "../../../assets/explore/heart.webp";
+import contactArt from "../../../assets/explore/community.webp"; // Provisional: tarjeta de contacto.
+import weightArt from "../../../assets/explore/exercise.webp"; // Provisional: báscula.
 import { Screen } from "../../../components/Screen";
 import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
-import bagArt from "../../../assets/explore/bag.webp";
+import { WeightRecordModal } from "../../../components/avatar/WeightRecordModal";
 import { useApp } from "../../../context/AppContext";
 import type { Screen as AppScreen } from "../../../types";
 import { useI18n } from "../../../i18n/I18nContext";
-import { programKeys } from "../../../hooks/queryKeys";
+import { useCanRecordWeight } from "../../../hooks/useCanRecordWeight";
+import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
+import { setCloseDayFocus, type CloseDayFocus } from "../checkin/close-day-focus";
+import { measurementsKeys, programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
 import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
@@ -52,8 +59,14 @@ import { useHomeVitaIntro } from "./useHomeVitaIntro";
 import { useHomeEntrance } from "./home-motion";
 import { HomeExploreRail } from "./HomeExplore";
 import { ExploreSheet } from "../explore/ExploreSheet";
-import { HomeForToday, HomeForTodayCompact, type ForTodayHandlers } from "./HomeForToday";
-import { usePinnedAbove } from "./usePinnedAbove";
+import { HomeQuickActions, type QuickAction } from "./HomeQuickActions";
+import { HomeCompass, HomeCompassShortcuts } from "./HomeCompass";
+import { homeCompassAction } from "./home-compass";
+import { HomeSymptomsSheet } from "./HomeSymptomsSheet";
+import { HomeEmergencyContactSheet } from "./HomeEmergencyContactSheet";
+import { HomeWeightSheet } from "./HomeWeightSheet";
+import { useHomeBodyWeight } from "./useHomeBodyWeight";
+import { useInScrollView } from "./useInScrollView";
 import { HomeTodayCard } from "./HomeTodayCard";
 import { HomeToolbarStats, NotificationsBell } from "./HomeStatusStrip";
 import { HomeCommunitySection } from "./HomeCommunitySection";
@@ -62,11 +75,11 @@ import { useHomeCommunityEvents, type HomeCommunityEvent } from "./useHomeCommun
 import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils/community-home-hint";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
-import { HomeRemaining } from "./HomeRemaining";
+import { HomeRemaining, HomeRemainingTrigger } from "./HomeRemaining";
 import { remainingHomeActions } from "./home-remaining-actions";
 import { useDismissedVitaSuggestions } from "./vita-cloud-store";
 import { useSupplementsToday } from "./useSupplementsToday";
-import { useWellnessOverview } from "./useWellnessOverview";
+import { GOAL_LABEL, useWellnessOverview } from "./useWellnessOverview";
 import { verifiedPlanGoal } from "./home-plan-goal";
 import "./wellness-home.css";
 import "./home-v2.css";
@@ -114,8 +127,6 @@ function planDate(iso: string): Date {
 
 /** Cuánto espera el refresco antes de soltar el indicador si nada responde. */
 const REFRESH_SETTLE_MS = 700;
-/** Alto de la tira compacta de "Para ahora" (ver `.hm2-for-today-compact`). */
-const FOR_TODAY_STRIP_HEIGHT = 72;
 
 /**
  * Inicio Perla Viva: saludo junto a Vita, compositor en el contenido,
@@ -126,7 +137,7 @@ export function WellnessHome({
 }: {
   paidGeneration?: PaidGeneration;
 }) {
-  const { user, navigate, openTests, openVoice, openPanic, showToast, voiceOpen, voiceMinimized, panicOpen, vitaWelcomePending } = useApp();
+  const { user, screen, navigate, openTests, openVoice, openPanic, showToast, voiceOpen, voiceMinimized, panicOpen, vitaWelcomePending } = useApp();
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const data = useWellnessOverview(user.nombre);
@@ -140,19 +151,26 @@ export function WellnessHome({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [compassOpen, setCompassOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
   const [supplementsOpen, setSupplementsOpen] = useState(false);
+  const [symptomsOpen, setSymptomsOpen] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [weightOpen, setWeightOpen] = useState(false);
+  const [adminWeightOpen, setAdminWeightOpen] = useState(false);
+  const afterSymptoms = useRef<(() => void) | null>(null);
+  const afterWeight = useRef<(() => void) | null>(null);
   const openVitaAfterExplore = useRef(false);
   const afterShortcuts = useRef<(() => void) | null>(null);
+  const afterCompass = useRef<AppScreen | null>(null);
   const afterRemaining = useRef<(() => void) | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [highlightRefresh, setHighlightRefresh] = useState(0);
   const communityPost = useHomeCommunityHighlight(planOwner, highlightRefresh);
   const communityEvents = useHomeCommunityEvents(planOwner, highlightRefresh);
-  // Para ahora (AWA-215): al salir las tarjetas por arriba, la misma fila se fija encogida.
   const contentRef = useRef<HTMLIonContentElement>(null);
-  const forTodayRef = useRef<HTMLUListElement>(null);
-  const forTodayPinned = usePinnedAbove(contentRef, forTodayRef, FOR_TODAY_STRIP_HEIGHT);
+  const headRef = useRef<HTMLDivElement>(null);
+  const headInView = useInScrollView(contentRef, headRef);
   useEffect(() => {
     const tick = () => setNow(new Date());
     const timer = window.setInterval(tick, 60_000);
@@ -182,9 +200,10 @@ export function WellnessHome({
 
   const intake = useHomeNutritionIntake(planOwner, motor.kind === "ready" ? motor.day.todayLocalDate : null);
   const today = buildHomeToday({ motor, local: data, rewards: data.rewards, account: planOwner, intake, now });
+  const compassAction = homeCompassAction(today, motor, planOwner);
   const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
     ? motor.day.exercise.minutes : null;
-  const pendingCount = remainingHomeActions(today)?.pending.length ?? 0;
+  const pendingCount = remainingHomeActions(today)?.pending.length ?? null;
   const verifiedGoal = verifiedPlanGoal(data, motor, planOwner);
   const motorStatus =
     motor.kind === "locked"
@@ -244,20 +263,22 @@ export function WellnessHome({
     setVitaVoiceOrigin(buildVitaModuleContext("home", vitaSummary));
     openVoice();
   };
-  const showVoiceIntro = useHomeVitaIntro(
-    planOwner,
-    lang,
-    Boolean(inboxOpen || notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || supplementsOpen || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending),
-    startHomeVoice,
-  );
+  const overlayOpen = Boolean(inboxOpen || notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
+    || supplementsOpen || symptomsOpen || emergencyOpen || weightOpen || adminWeightOpen
+    || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending);
+  const showVoiceIntro = useHomeVitaIntro(planOwner, lang, overlayOpen, startHomeVoice);
   const askVita = () => {
     if (voiceOpen && voiceMinimized) openVoice();
     else if (!vita.open()) startHomeVoice();
   };
-  const openNutritionToday = () => {
+  const openNutritionToday = useCallback(() => {
     writeNutritionTab("hoy");
     navigate("wellness-diet");
-  };
+  }, [navigate]);
+  const openCloseDay = useCallback((focus: CloseDayFocus) => {
+    setCloseDayFocus(focus);
+    navigate("wellness-checkin");
+  }, [navigate]);
   const openProtocolStep = (screen: AppScreen) => (screen === "wellness-diet" ? openNutritionToday() : navigate(screen));
   // Racha: la del plan (`plan.streak`), nunca la de protocol-rewards (AWA-187).
   const streak = today.status === "ready" ? today.streak : null;
@@ -289,8 +310,43 @@ export function WellnessHome({
 
   // ---- Explorar ----
   const explore = useExplorePrefs(actor);
+  const { canManage, owner: medicationOwner } = useMedicationCapabilities();
   const supplements = useSupplementsToday();
-  const supplementDoses = supplements?.dosesToday ?? null;
+  const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
+  const weight = useHomeBodyWeight(motor, planOwner);
+  const canAdminRecordWeight = useCanRecordWeight(weightOpen, planOwner);
+  const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
+  const weightKg = weight.latest?.kg;
+  const contactName = user.fam1Nombre?.trim().split(/\s+/)[0];
+  const quickActions = useMemo((): [QuickAction, QuickAction, QuickAction, QuickAction] => {
+    const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    const bmiNumber = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const symptomSheet = Boolean(canManage && medicationOwner);
+    return [
+      supplements.status === "off"
+        ? { id: "meal", art: nutritionArt, tint: "aqua", label: "Registrar comida", onOpen: openNutritionToday }
+        : {
+          id: "supplements", art: medicationsArt, tint: "aqua", sheet: true,
+          label: weightProduct ? "Registrar producto" : "Registrar suplementos",
+          ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : undefined,
+          disabled: supplements.status === "loading",
+          loading: supplements.status === "loading",
+          meta: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
+            : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
+          onOpen: () => setSupplementsOpen(true),
+        },
+      { id: "symptoms", art: heartArt, tint: "iris", label: "Registrar síntomas", sheet: symptomSheet,
+        onOpen: () => { if (symptomSheet) setSymptomsOpen(true); else openCloseDay("symptoms"); } },
+      { id: "emergency", art: contactArt, tint: "peach", label: "Contacto de emergencia", sheet: true,
+        meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
+        onOpen: () => setEmergencyOpen(true) },
+      { id: "weight", art: weightArt, tint: "violet", label: "Registrar peso", sheet: true,
+        meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
+          : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
+        onOpen: () => setWeightOpen(true) },
+    ];
+  }, [canManage, contactName, locale, medicationOwner, openCloseDay, openNutritionToday,
+    supplementDoses, supplements.status, t, weight.bmi, weightKg, weightProduct]);
   const capabilities = useMemo(
     () => withCommunity(withSupplements(CAPABILITIES, supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
@@ -304,11 +360,6 @@ export function WellnessHome({
     else if (capability.target.flow === "panic") openPanic();
     else if (capability.target.flow === "supplements") setSupplementsOpen(true);
     else openTests();
-  };
-  // Mismos destinos para las tarjetas y para su tira compacta.
-  const forTodayHandlers: ForTodayHandlers = {
-    onOpen: (capability) => capability.id === "nutrition" ? openNutritionToday() : openCapability(capability),
-    onHydration: openNutritionToday,
   };
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
   useEffect(() => {
@@ -347,7 +398,7 @@ export function WellnessHome({
 
   const generationCard: ReactNode = artifacts && (isRunning || syncingPaidPlan || finishedHere || failed.length > 0) && (
     <motion.section className="wh-card hm2-generation" aria-label={t("Preparación del plan")}
-      data-phase={failed.length ? "failed" : syncingPaidPlan ? "syncing" : finishedHere ? "ready" : "running"} {...card(4)}>
+      data-phase={failed.length ? "failed" : syncingPaidPlan ? "syncing" : finishedHere ? "ready" : "running"} {...card(3)}>
       {finishedHere && (
         <div className="wh-card-head">
           <h2><CompletionCheck animate /> {t("Tu plan y tu bandeja están listos")}</h2>
@@ -426,11 +477,14 @@ export function WellnessHome({
   const paidPlanAssembling = Boolean(paidGeneration && today.status === "none" && (isRunning || syncingPaidPlan));
   const showOnboarding = today.status === "none" && !paidPlanAssembling;
 
+  const remainingTrigger = (
+    <HomeRemainingTrigger count={pendingCount} loading={today.status === "loading"}
+      expanded={remainingOpen} onOpen={() => setRemainingOpen(true)} />
+  );
+
   return (
     <Screen hideNav className="wh-screen hm2-screen">
-      {/* "before": la tira fija va primero en el orden de foco, como se ve arriba. */}
-      <IonContent ref={contentRef} className="hm2-content" scrollY fixedSlotPlacement="before">
-        <HomeForTodayCompact slot="fixed" pinned={forTodayPinned} {...forTodayHandlers} />
+      <IonContent ref={contentRef} className="hm2-content" scrollY>
         <IonRefresher slot="fixed" onIonRefresh={refresh} disabled={showOnboarding}>
           <IonRefresherContent />
         </IonRefresher>
@@ -446,11 +500,8 @@ export function WellnessHome({
               </IonButton>
               {planOwner && <NotificationsBell open={notificationsOpen} onOpen={() => setNotificationsOpen(true)} />}
             </div>
-            <motion.div className="hm2-greeting" {...entrance.greeting}>
-              <h1>{greeting}</h1>
-              <p className="hm2-greeting-sub">{t("Vita, tu agente de salud con IA")}</p>
-            </motion.div>
             <HomeVitaCloud
+              headRef={headRef}
               suggestion={suggestion}
               loading={today.status === "loading"}
               expanded={vita.expanded}
@@ -458,8 +509,12 @@ export function WellnessHome({
               onDismiss={suggestion && suggestion.id !== "ask" ? () => dismiss(suggestion.id) : undefined}
               intro={showVoiceIntro ? { text: introText, startVoice: startHomeVoice } : undefined}
               activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
+              blocked={overlayOpen || screen !== "home"}
+              inView={headInView}
               delay={entrance.cloudDelay}
-            />
+            >
+              <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1>
+            </HomeVitaCloud>
           </header>
 
           <VitaEntry
@@ -480,29 +535,21 @@ export function WellnessHome({
             summary={vitaSummary}
           />
 
-          <HomeForToday
-            ref={forTodayRef}
-            notify={explore.notify}
-            exerciseMinutes={exerciseMinutes}
-            {...forTodayHandlers}
-            onToggleNotify={explore.toggleNotify}
-            onSeeAll={() => setExploreOpen(true)}
-            cardMotion={card}
-          />
+          <HomeQuickActions actions={quickActions} onSeeAll={() => setExploreOpen(true)} motionProps={card(1)} />
+
+          <HomeCompass action={compassAction} moreOpen={compassOpen} onNavigate={openProtocolStep}
+            onMore={() => setCompassOpen(true)} />
 
           <div className="wh-generation-status" aria-live="polite" aria-atomic="true">
             {isReady && !syncingPaidPlan && t("Tu plan y tu bandeja están listos")}
           </div>
 
           <div className="hm2-plan-region">
-            <IonButton fill="clear" className="hm2-bag-trigger" onClick={() => setRemainingOpen(true)}
-              aria-label={t("Hoy te queda")} aria-haspopup="dialog" aria-expanded={remainingOpen}>
-              <img src={bagArt} width={48} height={48} alt="" />
-              {pendingCount > 0 && <IonBadge aria-hidden="true">{number.format(pendingCount)}</IonBadge>}
-            </IonButton>
             {showOnboarding ? (
               <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
-                <h2 id="hm2-onboarding-title">{t("Tu plan de bienestar")}</h2>
+                <header className="hm2-onboarding-head">
+                  <h2 id="hm2-onboarding-title">{t("Tu plan de bienestar")}</h2>
+                </header>
                 <p>
                   {motor.kind === "unlinked"
                     ? t("Aún no tienes un plan activo. Puedes continuar con tus cuestionarios.")
@@ -530,6 +577,8 @@ export function WellnessHome({
                   statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
                   onOpen={() => navigate("protocol")}
                   onOpenStep={openProtocolStep}
+                  trailing={remainingTrigger}
+                  onOpenMetrics={openNutritionToday}
                   onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
                 />
                 <p className="hm2-plan-date">
@@ -543,6 +592,14 @@ export function WellnessHome({
 
           {generationCard}
 
+          <HomeExploreRail
+            items={planOwner ? rail.filter((item) => item.id !== "community") : rail}
+            notify={explore.notify}
+            onOpen={openCapability}
+            onToggleNotify={explore.toggleNotify}
+            cardMotion={(index) => card(4 + index)}
+          />
+
           {planOwner && (
             <HomeCommunitySection
               post={communityPost}
@@ -550,20 +607,28 @@ export function WellnessHome({
               onOpenPost={openCommunityPost}
               onOpenEvent={openCommunityEvent}
               onOpenCommunity={() => navigate("com")}
-              motionProps={card(4)}
+              motionProps={card(9)}
             />
           )}
 
-          <HomeExploreRail
-            items={planOwner ? rail.filter((item) => item.id !== "community") : rail}
-            notify={explore.notify}
-            onOpen={openCapability}
-            onToggleNotify={explore.toggleNotify}
-            cardMotion={(index) => card(5 + index)}
-          />
 
         </div>
       </IonContent>
+
+      <HomeCompassShortcuts
+        open={compassOpen}
+        onClose={() => setCompassOpen(false)}
+        onDidDismiss={() => {
+          setCompassOpen(false);
+          const destination = afterCompass.current;
+          afterCompass.current = null;
+          if (destination) openProtocolStep(destination);
+        }}
+        onNavigate={(destination) => {
+          afterCompass.current = destination;
+          setCompassOpen(false);
+        }}
+      />
 
       <HomeShortcuts
         open={shortcutsOpen}
@@ -662,6 +727,34 @@ export function WellnessHome({
         onDismiss={() => setSupplementsOpen(false)}
         onPanic={() => { setSupplementsOpen(false); openPanic(); }}
       />
+      <HomeSymptomsSheet
+        open={symptomsOpen} owner={canManage ? medicationOwner : null}
+        onClose={() => setSymptomsOpen(false)}
+        onDidDismiss={() => {
+          setSymptomsOpen(false);
+          const action = afterSymptoms.current;
+          afterSymptoms.current = null;
+          action?.();
+        }}
+        onPanic={() => { afterSymptoms.current = openPanic; setSymptomsOpen(false); }}
+      />
+      <HomeEmergencyContactSheet open={emergencyOpen}
+        onClose={() => setEmergencyOpen(false)} onDidDismiss={() => setEmergencyOpen(false)} />
+      <HomeWeightSheet open={weightOpen} weight={weight} admin={canAdminRecordWeight}
+        onClose={() => setWeightOpen(false)}
+        onDidDismiss={() => {
+          setWeightOpen(false);
+          const action = afterWeight.current;
+          afterWeight.current = null;
+          action?.();
+        }}
+        onRecord={() => {
+          if (!canAdminRecordWeight && !weight.canRecordToday) return;
+          afterWeight.current = canAdminRecordWeight ? () => setAdminWeightOpen(true) : () => openCloseDay("weight");
+          setWeightOpen(false);
+        }} />
+      {adminWeightOpen && <WeightRecordModal onClose={() => setAdminWeightOpen(false)}
+        onSaved={() => { void queryClient.invalidateQueries({ queryKey: measurementsKeys.myMetricsHistory }); }} />}
       <ExploreSheet
         items={capabilities}
         usage={explore.usage}

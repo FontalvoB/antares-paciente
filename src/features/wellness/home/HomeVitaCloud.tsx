@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { IonButton, IonSkeletonText } from "@ionic/react";
-import { motion, useAnimationControls, type PanInfo } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { IonButton } from "@ionic/react";
+import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import { VitaPearl, type VitaPearlHandle } from "../../../components/brand/vita-pearl/VitaPearl";
 import { voicePhaseExpression } from "../../../components/brand/vita-pearl/voice-expression";
@@ -10,21 +10,15 @@ import { light } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
 import { readVitaCallLevel, useVitaCallPresence } from "../vita/call-presence";
+import { HomeVitaBubble } from "./HomeVitaBubble";
+import { BUBBLE_TIMING, useVitaBubbleSchedule } from "./useVitaBubbleSchedule";
 
-/** Distancia o velocidad horizontal que descarta la nube al soltar. */
-const DISMISS_OFFSET = 88;
-const DISMISS_VELOCITY = 600;
-
-/** "Nube nueva = rebote del orbe + haptic light (máx. 1 por sesión)". */
 let bouncedThisSession = false;
-const seenThisSession = new Set<string>();
+const seenTipsThisSession = new Set<string>();
 
-/**
- * Nube de Vita junto al orbe (AWA-210). Tocar abre Vita; deslizar a un lado
- * descarta el aviso (también con el botón "Descartar aviso", visible al
- * enfocarlo con teclado o lector de pantalla).
- */
 export function HomeVitaCloud({
+  children,
+  headRef,
   suggestion,
   loading,
   expanded,
@@ -32,8 +26,12 @@ export function HomeVitaCloud({
   onDismiss,
   intro,
   activeCallLabel,
+  blocked = false,
+  inView = true,
   delay = 0,
 }: {
+  children?: ReactNode;
+  headRef?: Ref<HTMLDivElement>;
   suggestion: VitaSuggestion | null;
   loading: boolean;
   expanded: boolean;
@@ -41,6 +39,8 @@ export function HomeVitaCloud({
   onDismiss?: () => void;
   intro?: { text: string; startVoice: () => void };
   activeCallLabel?: string;
+  blocked?: boolean;
+  inView?: boolean;
   /** Retraso de la capa "nube" en la entrada de Inicio. */
   delay?: number;
 }) {
@@ -61,122 +61,111 @@ export function HomeVitaCloud({
     pearl.current?.greet();
   };
   const openVita = withGreeting(onOpen);
-  const [dragging, setDragging] = useState(false);
-  const dragged = useRef(false);
-  const id = suggestion?.id;
-
+  const orbButtonRef = useRef<HTMLIonButtonElement>(null);
+  const [introFinished, setIntroFinished] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const notice = !loading && suggestion?.id !== "ask" ? suggestion : null;
+  const tipText = notice && t(notice.text, notice.params);
+  const content = activeCallLabel ? { key: "call", kind: "call", text: activeCallLabel, action: t("Restaurar llamada"), open: openVita }
+    : intro && !introFinished ? { key: "intro", kind: "intro", text: intro.text, action: t("Hablar con Vita"), open: () => {
+      setIntroFinished(true);
+      withGreeting(intro.startVoice)();
+    } }
+    : notice && tipText ? { key: `${notice.id}:${tipText}`, kind: "tip", text: tipText, action: undefined, open: openVita }
+    : null;
+  const key = content?.key ?? null;
+  const tip = content?.kind === "tip";
+  const persistent = content?.kind === "call";
+  const bubble = useVitaBubbleSchedule({
+    contentKey: key, blocked, inView, persistent,
+    visibleMs: content?.kind === "intro" ? BUBBLE_TIMING.introVisibleMs : BUBBLE_TIMING.visibleMs,
+    onExpire: () => setIntroFinished(true),
+  });
+  const visibleText = bubble.visible ? content?.text : undefined;
+  const wasVisible = useRef<string | null>(null);
+  const announcedCall = useRef(false);
   useEffect(() => {
-    if (!id || loading || seenThisSession.has(id)) return;
-    const first = seenThisSession.size === 0;
-    seenThisSession.add(id);
-    // La primera nube de la sesión llega con la entrada; el rebote marca la nube nueva.
+    if (wasVisible.current === "intro" && (!visibleText || key !== "intro")) setIntroFinished(true);
+    if (!persistent) announcedCall.current = false;
+    if (!visibleText || !key) {
+      wasVisible.current = null;
+      setAnnouncement("");
+      return;
+    }
+    if (wasVisible.current === key) return;
+    wasVisible.current = key;
+    if (bubble.firstAppearance || (persistent && !announcedCall.current)) {
+      if (persistent) announcedCall.current = true;
+      setAnnouncement(t("Vita: {text}", { text: visibleText }));
+    }
+    if (!tip) return;
+    if (!reducedMotion) pearl.current?.greet();
+    if (seenTipsThisSession.has(key)) return;
+    const first = seenTipsThisSession.size === 0;
+    seenTipsThisSession.add(key);
     if (first || bouncedThisSession) return;
     bouncedThisSession = true;
     light();
     if (!reducedMotion) void orb.start({ scale: [1, 1.08, 1], transition: transition("playful") });
-  }, [id, loading, orb, reducedMotion, transition]);
+  }, [bubble.firstAppearance, key, orb, persistent, reducedMotion, t, tip, transition, visibleText]);
 
-  const endDrag = (_: unknown, info: PanInfo) => {
-    setDragging(false);
-    if (Math.abs(info.offset.x) > DISMISS_OFFSET || Math.abs(info.velocity.x) > DISMISS_VELOCITY) onDismiss?.();
+  const dismissBubble = () => {
+    bubble.hide();
+    if (content?.kind === "intro") setIntroFinished(true);
+    else onDismiss?.();
+    const button = orbButtonRef.current;
+    (button?.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button)?.focus();
   };
 
   return (
-    <motion.div
-      className="hm2-vita"
-      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      // "Nube con pop 0.8/0.35": spring `momentum`; con reduced motion, fundido.
-      transition={{ ...transition("momentum"), delay }}
-    >
-      <motion.div className="hm2-hero-orb" animate={orb}>
-        <span className="hm2-call-wave hm2-call-wave-one" aria-hidden="true" />
-        <span className="hm2-call-wave hm2-call-wave-two" aria-hidden="true" />
-        <span className="hm2-call-wave hm2-call-wave-three" aria-hidden="true" />
-        <span className="hm2-orb-art" aria-hidden="true">
-          <VitaPearl
-            ref={pearl}
-            variant="home"
-            expression={expression}
-            reducedMotion={reducedMotion}
-            ambient
-            readInputLevel={expression === "listening" ? readVitaCallLevel : undefined}
-            readOutputLevel={expression === "speaking" ? readVitaCallLevel : undefined}
-            // Con la llamada a pantalla completa encima, Inicio no se ve: la Perla duerme.
-            paused={Boolean(voiceOpen && !voiceMinimized)}
-            fallback={<img className="hm2-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}
-          />
-        </span>
-        <IonButton fill="clear" className="hm2-hero-orb-action" onClick={openVita}
-          aria-label={t("Abrir Vita")} aria-haspopup="dialog" aria-expanded={expanded}
-          // Presionar aplasta la Perla; un scroll que cancela el toque la suelta sin rebote.
-          onPointerDown={(event) => { if (event.button === 0) pearl.current?.press(); }}
-          onPointerUp={() => pearl.current?.release(true)}
-          onPointerCancel={() => pearl.current?.release(false)}
-          onPointerLeave={() => pearl.current?.release(false)}
-          onKeyDown={(event) => { if ((event.key === " " || event.key === "Enter") && !event.repeat) pearl.current?.press(); }}
-          onKeyUp={(event) => { if (event.key === " " || event.key === "Enter") pearl.current?.release(true); }}
-          onBlur={() => pearl.current?.release(false)} />
-      </motion.div>
-      {activeCallLabel ? (
-        <div className="hm2-cloud-track hm2-live-call">
-          <button type="button" className="hm2-cloud" aria-haspopup="dialog" onClick={openVita}>
-            <span className="hm2-cloud-name">{t("Vita")}</span>
-            <span className="hm2-cloud-text">{activeCallLabel}</span>
-            <span className="hm2-intro-voice-link">{t("Restaurar llamada")}</span>
-          </button>
-        </div>
-      ) : intro ? (
-        <div className="hm2-cloud-track hm2-cloud-intro">
-          <button type="button" className="hm2-cloud" aria-haspopup="dialog" onClick={withGreeting(intro.startVoice)}>
-            <span className="hm2-cloud-name">{t("Vita")}</span>
-            <span className="hm2-cloud-text">{intro.text}</span>
-            <span className="hm2-intro-voice-link">{t("Hablar con Vita")}</span>
-          </button>
-        </div>
-      ) : loading || !suggestion ? (
-        <div className="hm2-cloud hm2-cloud-skeleton" role="status" aria-label={t("Cargando…")}>
-          <IonSkeletonText animated style={{ width: "88%", height: 12 }} />
-          <IonSkeletonText animated style={{ width: "62%", height: 12 }} />
-        </div>
-      ) : (
-        <motion.div
-          key={suggestion.id}
-          className="hm2-cloud-track"
-          drag={onDismiss ? "x" : false}
-          dragSnapToOrigin
-          dragElastic={0.5}
-          dragMomentum={false}
-          onDragStart={() => { setDragging(true); dragged.current = true; }}
-          onDragEnd={endDrag}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={transition("default")}
-          data-dragging={dragging || undefined}
-        >
-          <button
-            type="button"
-            className="hm2-cloud"
-            aria-haspopup="dialog"
-            aria-expanded={expanded}
-            aria-label={`${t(suggestion.text, suggestion.params)} ${t("Abrir Vita")}`}
-            onPointerDown={() => { dragged.current = false; }}
-            onClick={(event) => {
-              // Un arrastre que termina sobre la nube no cuenta como toque.
-              if (dragged.current) { event.preventDefault(); dragged.current = false; return; }
-              openVita();
-            }}
-          >
-            <span className="hm2-cloud-name">{t("Vita")}</span>
-            <span className="hm2-cloud-text">{t(suggestion.text, suggestion.params)}</span>
-          </button>
-          {onDismiss && (
-            <button type="button" className="hm2-cloud-dismiss" onClick={onDismiss}>
-              {t("Descartar aviso")}
-            </button>
-          )}
+    <>
+      <div className="hm2-head-row" ref={headRef}>
+        {children}
+        <motion.div className="hm2-hero-orb"
+          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+          animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+          transition={{ ...transition("momentum"), delay }}>
+          <motion.div className="hm2-orb-bounce" animate={orb}>
+            <span className="hm2-call-wave hm2-call-wave-one" aria-hidden="true" />
+            <span className="hm2-call-wave hm2-call-wave-two" aria-hidden="true" />
+            <span className="hm2-call-wave hm2-call-wave-three" aria-hidden="true" />
+            <span className="hm2-orb-art" aria-hidden="true">
+              <VitaPearl
+                ref={pearl}
+                variant="home"
+                expression={expression}
+                reducedMotion={reducedMotion}
+                ambient
+                readInputLevel={expression === "listening" ? readVitaCallLevel : undefined}
+                readOutputLevel={expression === "speaking" ? readVitaCallLevel : undefined}
+                // Con la llamada a pantalla completa encima, Inicio no se ve: la Perla duerme.
+                paused={Boolean(voiceOpen && !voiceMinimized)}
+                fallback={<img className="hm2-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}
+              />
+            </span>
+            <span className="hm2-ai-tag" aria-hidden="true">{t("IA")}</span>
+            <IonButton ref={orbButtonRef} fill="clear" className="hm2-hero-orb-action" onClick={openVita}
+              aria-label={t("Abrir Vita, tu agente de salud con IA")} aria-haspopup="dialog" aria-expanded={expanded}
+              // Presionar aplasta la Perla; un scroll que cancela el toque la suelta sin rebote.
+              onPointerDown={(event) => { if (event.button === 0) pearl.current?.press(); }}
+              onPointerUp={() => pearl.current?.release(true)}
+              onPointerCancel={() => pearl.current?.release(false)}
+              onPointerLeave={() => pearl.current?.release(false)}
+              onKeyDown={(event) => { if ((event.key === " " || event.key === "Enter") && !event.repeat) pearl.current?.press(); }}
+              onKeyUp={(event) => { if (event.key === " " || event.key === "Enter") pearl.current?.release(true); }}
+              onBlur={() => pearl.current?.release(false)} />
+          </motion.div>
         </motion.div>
-      )}
-    </motion.div>
+      </div>
+      <div className="hm2-bubble-space">
+        <AnimatePresence>
+          {bubble.visible && content && (
+            <HomeVitaBubble key={content.key} text={content.text} action={content.action} live={persistent}
+              expanded={expanded} onOpen={content.open} onDismiss={persistent ? undefined : dismissBubble} onHold={bubble.hold} />
+          )}
+        </AnimatePresence>
+      </div>
+      <span className="wl-sr-only" aria-live="polite">{announcement}</span>
+    </>
   );
 }

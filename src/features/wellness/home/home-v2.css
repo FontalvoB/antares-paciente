@@ -1,7 +1,6 @@
 /* Inicio Perla Viva. Referencia: 01 · Inicio, marco de 375 × 812. */
 .app-shell .screen.hm2-screen, .hm2-screen {
   --hm2-gutter: clamp(16px, 5cqw, 22px);
-  --hm2-tile-height: clamp(146px, 46cqw, 177px);
   --hm2-card-fill: rgba(255, 255, 255, 0.82);
   --hm2-card-border: rgba(255, 255, 255, 0.9);
   --hm2-shadow: 0 2px 4px rgba(28, 26, 58, 0.05), 0 12px 28px rgba(58, 47, 138, 0.08);
@@ -47,7 +46,7 @@
   gap: var(--hm2-toolbar-gap);
   min-width: 0;
 }
-.hm2-toolbar:has(> .aw-notification-bubble) { z-index: 3; }
+.hm2-toolbar:has(> .aw-notification-bubble) { z-index: 5; }
 .hm2-screen ion-button.hm2-toolbar-button {
   flex: 0 0 44px;
   position: relative;
@@ -154,37 +153,43 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hm2-greeting { position: relative; z-index: 1; padding-top: 13px; }
-.hm2-greeting-sub { margin: 8px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--aw-deep); }
-.hm2-greeting h1 {
+/* ---- Header corto: saludo + Perla ---- */
+.hm2-header {
+  --hm2-pearl-size: clamp(96px, 30cqw, 120px);
+  position: relative;
+  z-index: 3;
+}
+.hm2-head-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hm2-pearl-size);
+  align-items: start;
+  column-gap: 4px;
+  min-height: var(--hm2-pearl-size);
+  margin-top: 6px;
+  isolation: isolate;
+}
+.hm2-greeting {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  max-inline-size: min(77%, 12.2ch);
-  font-size: clamp(33px, 10cqw, 43px);
-  line-height: 1.05;
+  padding-top: 10px;
+  font-size: clamp(28px, 8.6cqw, 36px);
+  line-height: 1.06;
   font-weight: 720;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   color: var(--aw-ink);
   overflow-wrap: anywhere;
 }
-
-/* Texto de Vita a la izquierda, Burbuja a la derecha. El halo del asset
-   se desvanece antes de sus bordes rectos, como en Acceso. */
-.hm2-vita {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 51%) minmax(0, 1fr);
-  align-items: start;
-  min-height: clamp(104px, 30cqw, 122px);
-  margin-top: 10px;
-  isolation: isolate;
-}
+/* .hm2-vita deja de existir como caja: HomeVitaCloud devuelve un fragmento <>orbe + burbuja</>.
+   La entrada (opacity/scale + delay) pasa al motion.div .hm2-hero-orb; la burbuja tiene su propio motion. */
 .hm2-hero-orb {
-  position: absolute;
-  inline-size: clamp(112px, 38cqw, 152px);
+  position: relative;
+  inline-size: var(--hm2-pearl-size);
   aspect-ratio: 1;
-  inset-inline-end: 2px;
-  bottom: 12px;
+  grid-column: 2;
 }
+.hm2-orb-bounce { position: absolute; inset: 0; }
 .hm2-pearl {
   position: absolute;
   inset-inline-start: -38.14%;
@@ -205,16 +210,89 @@
   --border-radius: 50%;
   --background-activated-opacity: .08;
 }
-.hm2-cloud-track { position: relative; min-width: 0; touch-action: pan-y; }
-.hm2-cloud {
+
+/* Divulgación de IA persistente (AWA-221) */
+.hm2-ai-tag {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 6px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 40%, transparent);
+  background: color-mix(in srgb, var(--aw-surface) 88%, transparent);
+  color: var(--aw-iris-ink);
+  font: 700 10px/14px var(--ion-font-family);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* ---- Burbuja de cómic de Vita ---- */
+.hm2-bubble-space {
   display: grid;
-  gap: 5px;
-  width: 100%;
-  min-height: 58px;
+  position: relative;
+}
+.hm2-bubble-slot {
+  /* Si cambia el contenido, la salida y la entrada comparten la misma fila. */
+  grid-area: 1 / 1;
+  align-self: start;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  margin-inline: -16px;
+  padding: 12px 16px 8px;
+}
+.hm2-bubble {
+  --bubble-bg: color-mix(in srgb, var(--aw-surface) 94%, transparent);
+  --bubble-line: color-mix(in srgb, var(--aw-iris-glow) 34%, transparent);
+  inline-size: min(calc(100% - var(--hm2-pearl-size) * 0.35), 300px);
+  transform-origin: calc(100% - 30px) 0;   /* nace de la colita, bajo la Perla */
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.hm2-bubble-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  border-radius: 20px 8px 20px 20px;       /* esquina corta junto a la colita */
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bubble-bg), var(--bubble-bg)) padding-box,
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--aw-iris-glow) 55%, transparent),
+      color-mix(in srgb, var(--aw-aqua) 40%, transparent) 55%,
+      color-mix(in srgb, var(--aw-iris-glow) 30%, transparent)) border-box;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--aw-ink) 5%, transparent),
+    0 10px 24px color-mix(in srgb, var(--aw-iris-ink) 12%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+}
+/* Colita: apunta hacia arriba, a la Perla */
+.hm2-bubble-body::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  inset-inline-end: 24px;
+  width: 13px;
+  height: 13px;
+  background: var(--bubble-bg);
+  border-top: 1px solid var(--bubble-line);
+  border-inline-start: 1px solid var(--bubble-line);
+  border-top-left-radius: 3px;
+  transform: rotate(45deg);
+}
+.hm2-bubble-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
   margin: 0;
-  padding: 0 8px 4px 0;
+  padding: 10px 4px 12px 14px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 20px;
   background: transparent;
   color: var(--aw-ink);
   font: inherit;
@@ -222,32 +300,30 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.hm2-cloud:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 2px; }
-.hm2-cloud-name { font-size: 13px; font-weight: 650; color: var(--aw-deep); }
-.hm2-cloud-text { font-size: clamp(14px, 4.4cqw, 17px); line-height: 1.42; font-weight: 450; }
-.hm2-cloud-intro .hm2-cloud-name { min-height: 16px; }
-.hm2-cloud-intro .hm2-cloud-text { font-size: clamp(14px, 4.1cqw, 16px); }
-.hm2-intro-voice-link { font-size: 13px; line-height: 1.35; color: var(--aw-iris-ink); font-weight: 650; }
-.hm2-cloud-skeleton { display: flex; flex-direction: column; justify-content: center; gap: 6px; cursor: default; }
-.hm2-cloud-track[data-dragging] .hm2-cloud { cursor: grabbing; }
-/* Alternativa accesible al swipe: visible solo con foco de teclado/lector. */
-.hm2-cloud-dismiss {
-  position: absolute;
-  inset-inline-end: 8px;
-  top: -14px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--aw-ink);
-  color: #fff;
-  font: 600 12px/1 var(--ion-font-family);
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
+.hm2-bubble-main:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
+.hm2-bubble-name { font-size: 12px; line-height: 16px; font-weight: 650; color: var(--aw-iris-ink); }
+.hm2-bubble-text {
+  font-size: 14.5px;
+  line-height: 1.38;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  white-space: nowrap;
 }
-.hm2-cloud-dismiss:focus-visible { clip-path: none; width: auto; height: auto; overflow: visible; outline: 2px solid var(--aw-iris); }
+.hm2-bubble-action { font-size: 13px; line-height: 18px; font-weight: 650; color: var(--aw-iris-ink); }
+.hm2-screen ion-button.hm2-bubble-close {
+  width: 36px;
+  height: 36px;
+  margin: 2px 2px 0 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%;
+  --color: var(--aw-muted);
+  --background-activated: var(--aw-iris);
+  --background-activated-opacity: 0.08;
+}
+.hm2-bubble-close ion-icon { font-size: 16px; }
 
 /* El mismo compositor funciona aquí sin ocupar la barra inferior. */
 .hm2-screen .vita-home-composer-inline {
@@ -367,7 +443,6 @@
   line-height: 16px;
   font-weight: 600;
 }
-.hm2-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 6px; }
 .hm2-metric { min-width: 0; }
 .hm2-metric-label { display: block; font-size: 11.5px; line-height: 16px; color: var(--aw-muted); }
 .hm2-metric ion-progress-bar {
@@ -538,22 +613,27 @@
 /* El toque mide 44 pt aunque la pastilla se vea de 28. */
 .hm2-rail-notify::after { content: ""; position: absolute; inset: -8px -4px; }
 
-/* ---- Para ahora: dos tarjetas completas y un tercer acceso visible ---- */
-.hm2-for-today {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--hm2-gutter);
-  scrollbar-width: none;
-  margin: -5px calc(-1 * var(--hm2-gutter)) -11px;
-  padding: 5px var(--hm2-gutter) 14px;
+/* ---- Para ahora: 4 tarjetas ilustradas siempre visibles ----
+   2×2 en teléfono (139 px a 320) y 4×1 desde 560 px. Arte recortado
+   abajo al final, sin disco detrás. Adaptado de .hm2-tile (HEAD). */
+.hm2-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
-.hm2-for-today > li { flex: 0 0 clamp(124px, 39cqw, 156px); scroll-snap-align: start; }
-.hm2-screen .hm2-tile {
+@media (min-width: 560px) {
+  .hm2-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.hm2-quick > li { min-width: 0; display: flex; }
+
+.hm2-screen ion-button.hm2-tile {
+  flex: 1;
   width: 100%;
-  min-height: var(--hm2-tile-height);
+  height: auto;
+  min-height: 128px;
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
@@ -561,54 +641,109 @@
   --padding-bottom: 0;
   --border-radius: 20px;
   --background: var(--hm2-card-fill);
+  --background-hover: var(--aw-iris-soft);
+  --background-hover-opacity: 0.35;
   --background-activated: var(--aw-iris);
   --background-activated-opacity: 0.06;
+  --background-focused: transparent;
   --box-shadow: var(--hm2-shadow);
   --color: var(--aw-ink);
   border-radius: 20px;
   outline: 1px solid var(--hm2-card-border);
   outline-offset: -1px;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
 }
+/* Ionic baja la opacidad al 50 % si está deshabilitado. Mientras carga, el
+   tile sigue visible y solo la meta muestra el esqueleto. */
+.hm2-screen ion-button.hm2-tile.button-disabled { opacity: 1; }
+.hm2-screen ion-button.hm2-tile.button-disabled .hm2-tile-art img { opacity: 0.55; }
+
 .hm2-tile-inner {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: stretch;
+  align-self: stretch;
   width: 100%;
-  min-height: var(--hm2-tile-height);
-  gap: 3px;
+  min-height: 128px;
+  gap: 4px;
   overflow: hidden;
   border-radius: 20px;
-  padding: 13px 12px 0;
+  padding: 12px 12px 0;
+  box-sizing: border-box;
 }
-.hm2-tile-food .hm2-tile-inner { background: linear-gradient(173deg, transparent 39%, color-mix(in srgb, var(--aw-aqua) 17%, var(--aw-surface))); }
-.hm2-tile-exercise .hm2-tile-inner { background: linear-gradient(173deg, transparent 39%, var(--aw-iris-soft)); }
-.hm2-tile-water .hm2-tile-inner { background: linear-gradient(173deg, transparent 39%, color-mix(in srgb, var(--aw-aqua) 22%, var(--aw-surface))); }
-.hm2-tile-sleep .hm2-tile-inner { background: linear-gradient(173deg, transparent 39%, var(--aw-iris-soft)); }
+/* Tintes: degradado de HEAD (173°, transparente hasta el 39 %). */
+.hm2-tile-aqua .hm2-tile-inner   { background: linear-gradient(173deg, transparent 39%, color-mix(in srgb, var(--aw-aqua) 18%, var(--aw-surface))); }
+.hm2-tile-iris .hm2-tile-inner   { background: linear-gradient(173deg, transparent 39%, var(--aw-iris-soft)); }
+.hm2-tile-peach .hm2-tile-inner  { background: linear-gradient(173deg, transparent 39%, var(--hm2-streak-fill)); }
+.hm2-tile-violet .hm2-tile-inner { background: linear-gradient(173deg, transparent 39%, color-mix(in srgb, var(--aw-iris-glow) 20%, var(--aw-surface))); }
+
 .hm2-tile-copy {
   display: flex;
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 2px;
   text-align: start;
 }
-.hm2-tile-duration { color: var(--aw-muted); font-size: 12px; line-height: 1.3; }
-.hm2-tile-art { display: flex; width: 100%; justify-content: center; align-items: center; }
-.hm2-tile-art img { display: block; width: 100%; height: clamp(76px, 25cqw, 103px); object-fit: contain; }
 .hm2-tile-label {
   max-width: 100%;
-  font-size: 15px;
+  font-size: 0.875rem;
   line-height: 1.22;
   letter-spacing: -0.01em;
   font-weight: 600;
   text-align: start;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.hm2-tile-meta {
+  max-width: 100%;
+  font: 500 0.75rem/1.3 var(--ion-font-family);
+  color: var(--aw-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* "Atención" (contacto sin registrar): solo color y peso, sin punto ni disco.
+   #b4530f sobre blanco ≈ 4,9:1. La meta queda en la zona aún transparente del degradado. */
+.hm2-tile-meta[data-tone="attention"] { color: var(--hm2-streak-ink); font-weight: 650; }
+.hm2-tile-meta-skeleton { width: 64px; height: 12px; margin: 2px 0 0; border-radius: 6px; }
+
+.hm2-tile-art {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  margin-top: auto;
+  margin-inline-end: -2px;
+  margin-bottom: -2px;
+}
+.hm2-tile-art img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--aw-iris-ink) 12%, transparent));
+}
+
+@media (min-width: 400px) {
+  .hm2-tile-art img { width: 64px; height: 64px; }
+}
+
+/* Foco de teclado: anillo hacia dentro (la rejilla no recorta, pero así no tapa al vecino). */
+.hm2-screen ion-button.hm2-tile.ion-focused,
+.hm2-screen ion-button.hm2-tile:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
+.hm2-tile::part(native):focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm2-tile-art img { transition: transform 0.18s ease; }
+  .hm2-screen ion-button.hm2-tile.ion-activated .hm2-tile-art img { transform: scale(0.94); }
 }
 @media (max-width: 340px) {
-  .hm2-screen .hm2-tile-inner { padding-inline: 10px; }
-  .hm2-dock .hm2-dock-item-inner span { font-size: 11px; }
+  .hm2-tile-inner { padding-inline: 10px; }
+  .hm2-dock .hm2-dock-item-inner span { font-size: 11px; }   /* se conserva de la regla borrada */
 }
 
 /* ---- Onboarding corto, generación y progreso ---- */
@@ -623,33 +758,71 @@
 .hm2-onboarding h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.025em; }
 .hm2-onboarding p { margin: 6px 0 14px; font-size: 14px; line-height: 1.4; color: var(--aw-muted); }
 .hm2-plan-region { position: relative; }
-.hm2-plan-region :is(.hm2-onboarding h2, .hm2-onboarding p, .hm2-today-head) { padding-inline-end: 52px; }
-.hm2-screen .hm2-bag-trigger {
-  position: absolute;
-  z-index: 2;
-  top: -6px;
-  inset-inline-end: -3px;
-  width: 52px;
-  height: 52px;
-  margin: 0;
-  --padding-start: 0;
-  --padding-end: 0;
-  --border-radius: 50%;
-  --background: var(--hm2-card-fill);
-  --box-shadow: var(--hm2-shadow);
+.hm2-onboarding-head { display: flex; align-items: center; gap: 8px; }
+/* ---- "Hoy te queda": píldora de 32 px con zona táctil de 44 px ----
+   El ion-button mide 44 y es transparente; la píldora visible es el span.
+   Margen negativo vertical para que la fila de chips siga midiendo 32. */
+.hm2-screen ion-button.hm2-remaining-trigger {
+  flex: none;
+  height: 44px;
+  min-height: 44px;
+  margin: -6px -4px -6px 0;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --background-focused: transparent;
+  --color: var(--aw-iris-ink);
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.hm2-bag-trigger img { display: block; object-fit: contain; }
-.hm2-plan-region:has(.hm2-onboarding) .hm2-bag-trigger { top: 10px; inset-inline-end: 10px; }
-.hm2-bag-trigger ion-badge {
-  position: absolute;
-  top: 2px;
-  inset-inline-end: 2px;
-  padding: 3px 5px;
-  --background: var(--aw-iris);
-  border: 1px solid var(--aw-surface);
-  border-radius: 99px;
-  font-size: 10px;
+.hm2-remaining-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--aw-iris) 12%, var(--aw-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-iris) 18%, transparent);
+  color: var(--aw-iris-ink);
+  font: 650 0.8125rem/1 var(--ion-font-family);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 }
+.hm2-remaining-pill ion-icon { font-size: 16px; flex: none; }
+.hm2-remaining-trigger:is([data-remaining-trigger="done"], [data-remaining-trigger="unknown"]) .hm2-remaining-pill {
+  background: var(--hm2-hero-chip, color-mix(in srgb, var(--aw-surface) 70%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-line) 80%, transparent);
+  color: var(--aw-deep);
+}
+.hm2-remaining-trigger[data-remaining-trigger="done"] .hm2-remaining-pill ion-icon { color: var(--aw-iris-violet); }
+.hm2-screen ion-button.hm2-remaining-trigger.ion-activated .hm2-remaining-pill {
+  background: color-mix(in srgb, var(--aw-iris) 20%, var(--aw-surface));
+}
+.hm2-screen ion-button.hm2-remaining-trigger.ion-focused .hm2-remaining-pill,
+.hm2-screen ion-button.hm2-remaining-trigger:focus-visible .hm2-remaining-pill {
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+.hm2-remaining-trigger::part(native):focus-visible { outline: none; }
+.hm2-remaining-skeleton { width: 104px; height: 32px; margin: 0; border-radius: 999px; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hm2-remaining-pill { transition: none; }
+}
+.hm2-remaining-icon {
+  display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 14px;
+  background: var(--aw-iris-soft); color: var(--aw-iris-ink);
+}
+.hm2-remaining-icon ion-icon { font-size: 26px; }
+.hm2-shortcuts-art-icon { display: grid; place-items: center; width: 52px; height: 52px; color: var(--aw-iris-ink); }
+.hm2-shortcuts-art-icon ion-icon { font-size: 30px; }
 .hm2-screen .hm2-primary {
   width: 100%;
   min-height: 44px;
@@ -958,10 +1131,9 @@ ion-modal.hm2-remaining-compact { --height: min(51%, 370px); }
   padding: 22px 18px max(18px, var(--app-safe-bottom));
   color: var(--aw-ink);
 }
-.hm2-remaining-header { display: grid; grid-template-columns: minmax(0, 1fr) 54px 40px; align-items: start; gap: 2px; }
+.hm2-remaining-header { display: grid; grid-template-columns: minmax(0, 1fr) 48px 44px; align-items: start; gap: 2px; }
 .hm2-remaining-header h2 { margin: 5px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; }
 .hm2-remaining-header p { margin: 0; color: var(--aw-muted); font-size: 14px; line-height: 1.4; }
-.hm2-remaining-bag { width: 54px; height: 54px; object-fit: contain; }
 .hm2-remaining-close {
   width: 44px; height: 44px; margin: 0;
   --padding-start: 0; --padding-end: 0; --border-radius: 50%; --color: var(--aw-ink);
@@ -999,3 +1171,69 @@ ion-modal.hm2-remaining-compact { --height: min(51%, 370px); }
 @media (min-width: 640px) {
   .hm2-rail { margin: 0; padding-inline: 0; }
 }
+
+
+.hm2-screen .hm2-community { margin-top: 28px; }
+
+ion-modal.hm2-sheet {
+  --hm2-gutter: clamp(16px, 5cqw, 22px);
+  --height: min(90%, 710px);
+  --width: min(100%, 460px);
+  --border-radius: 28px 28px 0 0;
+  --background: var(--aw-canvas);
+  --backdrop-opacity: 0.32;
+  --handle-color: var(--aw-line-strong);
+}
+.hm2-sheet::part(backdrop) { backdrop-filter: blur(5px); }
+.hm2-sheet-content { --background: transparent; }
+.hm2-sheet .hm2-remaining-panel {
+  padding: 22px var(--hm2-gutter) calc(24px + var(--ion-safe-area-bottom, 0px));
+}
+.hm2-sheet .hm2-remaining-header {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.hm2-sheet .hm2-remaining-header h2,
+.hm2-sheet #hm2-emergency-title { font-size: 20px; font-weight: 700; color: var(--aw-ink); }
+.hm2-sheet .hm2-remaining-close { grid-column: 2; }
+.hm2-emergency-sheet .hm2-remaining-panel { position: relative; }
+.hm2-emergency-sheet .hm2-remaining-header { position: absolute; top: 18px; inset-inline-end: var(--hm2-gutter); }
+.hm2-emergency-sheet .hm2-sheet-note { padding-inline-end: 48px; }
+.medications-symptom-presets ion-chip:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
+.hm2-sheet ion-button.hm2-sheet-primary {
+  min-height: 48px;
+  margin: 0;
+  --background: var(--aw-action-gradient);
+  --color: var(--aw-surface);
+  font-weight: 650;
+  text-transform: none;
+}
+.hm2-symptoms-sos { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hm2-symptoms-sos ion-button { min-height: 44px; }
+.hm2-symptoms-sheet .medications-editor-report { margin: 0; }
+.medications-symptom-presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.medications-symptom-presets ion-chip { margin: 0; min-height: 44px; }
+/* La escala compartida usa blancos en Perfil corporal; la hoja tiene fondo claro. */
+.hm2-weight-card .bp-bmi-track { background: var(--aw-line); }
+.hm2-weight-card .bp-bmi-healthy { background: var(--aw-iris-glow); }
+.hm2-weight-card .bp-bmi-pin { background: var(--aw-iris-ink); border-color: var(--aw-surface); box-shadow: none; }
+.hm2-weight-card .bp-bmi-legend { color: var(--aw-muted); }
+.hm2-weight-meta { margin: 0; color: var(--aw-muted); font-size: 13px; }
+.hm2-bubble-main { min-height: 44px; }
+.hm2-bubble-body::after { pointer-events: none; }
+.hm2-bubble-close::part(native) { margin: -4px; min-width: 44px; min-height: 44px; }
+.hm2-weight-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(170deg, var(--aw-surface) 0%, color-mix(in srgb, var(--aw-iris-soft) 45%, var(--aw-surface)) 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aw-iris-glow) 16%, transparent);
+}
+.hm2-weight-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hm2-weight-kg { font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--aw-ink); }
+.hm2-weight-bmi { font-size: 20px; font-weight: 700; color: var(--aw-iris-ink); font-variant-numeric: tabular-nums; }
+.hm2-weight-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--aw-muted); }
+.hm2-weight-spark { width: 100%; height: 36px; display: block; }
+.hm2-weight-cat { justify-self: start; --background: var(--aw-iris-soft); --color: var(--aw-iris-ink); font-weight: 600; }
+.hm2-sheet-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--aw-muted); }

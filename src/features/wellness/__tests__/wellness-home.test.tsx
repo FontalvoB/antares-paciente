@@ -1,3 +1,4 @@
+vi.mock("../../../hooks/useMyMetricsHistory", () => ({ useMyMetricsHistory: () => ({ isLoading: false }) }));
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -42,7 +43,7 @@ const state = vi.hoisted(() => ({
   lang: "es" as "es" | "en",
   motorOwner: null as string | null,
   motor: { kind: "legacy" } as
-    { kind: "legacy" | "unlinked" } | { kind: "ready"; day: MotorDay },
+    { kind: "legacy" | "unlinked" | "loading" } | { kind: "ready"; day: MotorDay },
 }));
 
 vi.mock("../../../context/AppContext", () => ({
@@ -453,7 +454,18 @@ describe("Módulos del nuevo Inicio", () => {
     expect(composer?.compareDocumentPosition(quick)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(quick.compareDocumentPosition(plan)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(quick).getByLabelText("Registrar comida")).toBeTruthy();
-    expect(within(quick).getByLabelText("Sesión de hoy")).toBeTruthy();
+    expect(quick.querySelectorAll(".hm2-quick [data-quick]")).toHaveLength(4);
+  });
+
+  it("deja Explora antes de Comunidad y después del plan", () => {
+    state.motorOwner = "acct-order";
+    state.motor = { kind: "unlinked" };
+    render(<WellnessHome />);
+    const plan = screen.getByRole("region", { name: "Tu plan de bienestar" });
+    const explore = document.getElementById("hm2-explore-title")!;
+    const community = document.getElementById("hm2-community-title")!;
+    expect(plan.compareDocumentPosition(explore)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(explore.compareDocumentPosition(community)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("abre Accesos y navega con sus destinos existentes al cerrarlo", () => {
@@ -469,11 +481,13 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-privacy");
   });
 
-  it("abre la bolsa y separa los pasos pendientes de los ya hechos", () => {
+  it("abre Hoy te queda y separa los pasos pendientes de los ya hechos", () => {
     seedPlan(0);
     saveProtocolHistory({ [localISODate(new Date())]: ["diet"] });
     render(<WellnessHome />);
-    fireEvent.click(screen.getByLabelText("Hoy te queda"));
+    const trigger = screen.getByLabelText("Te quedan 3: acciones de hoy");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
     const bag = within(screen.getByRole("dialog"));
     expect(bag.getByRole("heading", { name: "Hoy te queda" })).toBeTruthy();
     expect(bag.getByText("3 acciones pendientes")).toBeTruthy();
@@ -482,9 +496,10 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-exercise");
   });
 
-  it("desde Accesos la bolsa sin plan no inventa tareas y deja abrir cuestionarios", () => {
+  it("desde Accesos, Hoy te queda sin plan no inventa tareas y deja abrir cuestionarios", () => {
     state.motor = { kind: "unlinked" };
-    render(<WellnessHome />);
+    const { container } = render(<WellnessHome />);
+    expect(container.querySelector("[data-remaining-trigger]")).toBeNull();
     fireEvent.click(screen.getByLabelText("Abrir accesos"));
     fireEvent.click(within(screen.getByRole("dialog")).getByText("Hoy te queda"));
     const bag = within(screen.getByRole("dialog"));
@@ -492,6 +507,36 @@ describe("Módulos del nuevo Inicio", () => {
     expect(bag.queryByText(/acciones pendientes/)).toBeNull();
     fireEvent.click(bag.getByText("Continuar cuestionarios"));
     expect(state.openTests).toHaveBeenCalledOnce();
+  });
+
+  it("muestra Todo listo solo con los pendientes confirmados en cero", () => {
+    seedPlan(0);
+    saveProtocolHistory({ [localISODate(new Date())]: ALL });
+    render(<WellnessHome />);
+    const trigger = screen.getByLabelText("Todo listo: acciones de hoy");
+    expect(trigger.getAttribute("data-remaining-trigger")).toBe("done");
+    expect(trigger.textContent).toBe("Todo listo");
+  });
+
+  it("mientras carga el plan muestra un esqueleto en lugar del disparador", () => {
+    state.motor = { kind: "loading" };
+    const { container } = render(<WellnessHome />);
+    const skeleton = container.querySelector("ion-skeleton-text.hm2-remaining-skeleton");
+    expect(skeleton?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector("[data-remaining-trigger]")).toBeNull();
+  });
+
+  it("con plan pero sin pasos confirmados no inventa un conteo", () => {
+    state.motorOwner = "acct-no-steps";
+    state.motor = { kind: "ready", day: {
+      today: 8, todayLocalDate: localISODate(new Date()), status: { state: "active" },
+      logStatus: "open", streak: 0,
+    } };
+    const { container } = render(<WellnessHome />);
+    const trigger = container.querySelector('[data-remaining-trigger="unknown"]');
+    expect(trigger?.textContent).toBe("Hoy te queda");
+    expect(trigger?.hasAttribute("aria-label")).toBe(false);
+    expect(trigger?.getAttribute("aria-haspopup")).toBe("dialog");
   });
 
   it("abre Nutrición desde Inicio y conserva SOS en Accesos; Comunidad es un módulo real en Explora (AWA-219)", () => {

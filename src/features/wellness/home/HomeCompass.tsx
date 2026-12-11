@@ -1,0 +1,82 @@
+import { IonButton, IonIcon } from "@ionic/react";
+import {
+  calendarOutline, checkmark, chevronForward, compassOutline, fitnessOutline, gridOutline,
+  heartOutline, listOutline, moonOutline, restaurantOutline, walkOutline,
+} from "ionicons/icons";
+import { useI18n } from "../../../i18n/I18nContext";
+import type { Screen } from "../../../types";
+import { HomeActionSheet, type HomeActionSheetState } from "./HomeActionSheet";
+import type { homeCompassAction } from "./home-compass";
+import "./home-compass.css";
+
+const ICON = { rest: compassOutline, next: compassOutline, close: moonOutline, done: checkmark };
+
+export function HomeCompass({ action, moreOpen, onNavigate, onMore }: {
+  action: ReturnType<typeof homeCompassAction>;
+  moreOpen: boolean;
+  onNavigate: (screen: Screen) => void;
+  onMore: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const number = new Intl.NumberFormat(lang);
+  const progress = action.progress;
+
+  return (
+    <nav className="hm2-compass" data-tone={action.tone} aria-label={t("Brújula")}>
+      <div className="hm2-compass-surface">
+        <IonButton className="hm2-compass-primary" fill="clear" onClick={() => onNavigate(action.screen)}>
+          <span className="hm2-compass-primary-layout">
+            <span className="hm2-compass-dial" aria-hidden="true"><IonIcon icon={ICON[action.tone]} /></span>
+            <span className="hm2-compass-copy">
+              <span className="hm2-compass-eyebrow">
+                {progress
+                  ? t("Siguiente paso · {done} de {total}", { done: number.format(progress.done), total: number.format(progress.total) })
+                  : t(action.eyebrow)}
+              </span>
+              <strong>{t(action.label)}</strong>
+            </span>
+            <IonIcon className="hm2-compass-arrow" icon={chevronForward} aria-hidden="true" />
+          </span>
+        </IonButton>
+        <IonButton className="hm2-compass-more" fill="clear" aria-label={t("Más accesos")}
+          aria-haspopup="dialog" aria-expanded={moreOpen} onClick={onMore}>
+          <span className="hm2-compass-more-layout"><IonIcon icon={gridOutline} aria-hidden="true" />{t("Más")}</span>
+        </IonButton>
+      </div>
+    </nav>
+  );
+}
+
+const SHORTCUT_GROUPS = [
+  { title: "Tu día", links: [
+    { label: "Programa", screen: "wellness-plan", icon: calendarOutline },
+    { label: "Protocolo", screen: "protocol", icon: listOutline },
+    { label: "Cierre del día", screen: "wellness-checkin", icon: moonOutline },
+  ] },
+  { title: "Registros", links: [
+    { label: "Nutrición", screen: "wellness-diet", icon: restaurantOutline },
+    { label: "Ejercicio", screen: "wellness-exercise", icon: walkOutline },
+    { label: "Signos vitales", screen: "wellness-vitals", icon: heartOutline },
+    { label: "Medicamentos", screen: "medications", icon: fitnessOutline },
+  ] },
+] as const satisfies readonly { title: string; links: readonly { label: string; screen: Screen; icon: string }[] }[];
+
+export function HomeCompassShortcuts({ onNavigate, ...sheet }: HomeActionSheetState & { onNavigate: (screen: Screen) => void }) {
+  const { t } = useI18n();
+  return (
+    <HomeActionSheet {...sheet} kind="compass" title={t("Accesos de Inicio")}>
+      {SHORTCUT_GROUPS.map(({ title, links }) => (
+        <section className="hm2-compass-group" key={title} aria-label={t(title)}>
+          <h3>{t(title)}</h3>
+          <ul>{links.map(({ label, screen, icon }) => (
+            <li key={screen}>
+              <IonButton fill="clear" expand="block" onClick={() => onNavigate(screen)}>
+                <span className="hm2-compass-link"><IonIcon icon={icon} aria-hidden="true" />{t(label)}</span>
+              </IonButton>
+            </li>
+          ))}</ul>
+        </section>
+      ))}
+    </HomeActionSheet>
+  );
+}

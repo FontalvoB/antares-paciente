@@ -1,0 +1,163 @@
+.hm2-compass {
+  /* El scroll de Ionic ya queda dentro de las zonas seguras de la app. */
+  position: sticky;
+  inset-block-start: 6px;
+  z-index: 3;
+  margin-block: 16px 12px;
+  --compass-ink: var(--aw-surface);
+  --compass-subtitle: color-mix(in srgb, var(--aw-surface) 91%, var(--aw-iris-glow));
+  --compass-base: color-mix(in srgb, var(--aw-ink) 79%, var(--aw-iris-violet));
+  --compass-edge: color-mix(in srgb, var(--aw-iris-ink) 82%, var(--aw-ink));
+  --compass-glow: color-mix(in srgb, var(--aw-iris-violet) 64%, var(--compass-edge));
+  --compass-border: color-mix(in srgb, var(--aw-iris-glow) 72%, transparent);
+  --compass-chip: color-mix(in srgb, var(--aw-surface) 15%, transparent);
+  --compass-grain: .19;
+}
+.hm2-compass[data-tone="rest"], .hm2-compass[data-tone="done"] {
+  --compass-ink: var(--aw-ink);
+  --compass-subtitle: var(--aw-muted);
+  --compass-base: color-mix(in srgb, var(--aw-iris-soft) 62%, var(--aw-surface));
+  --compass-edge: var(--aw-surface);
+  --compass-glow: var(--compass-base);
+  --compass-border: var(--aw-line);
+  --compass-chip: color-mix(in srgb, var(--aw-iris) 9%, transparent);
+  --compass-grain: .11;
+}
+.hm2-compass[data-tone="done"] {
+  --compass-base: color-mix(in srgb, var(--aw-mint, #9ce7d3) 27%, var(--aw-surface));
+}
+.hm2-compass-surface {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(52px, max-content);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--compass-border);
+  border-radius: 21px;
+  background: radial-gradient(ellipse at 84% -28%, var(--compass-glow), transparent 72%),
+    linear-gradient(115deg, var(--compass-base), var(--compass-edge));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--aw-surface) 24%, transparent),
+    0 7px 18px color-mix(in srgb, var(--aw-iris-ink) 21%, transparent);
+}
+.hm2-compass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: var(--compass-grain);
+  background: url("./compass-grain.svg") repeat;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.hm2-compass ion-button {
+  min-height: 54px;
+  min-width: 0;
+  margin: 0;
+  --color: var(--compass-ink);
+  --border-radius: 16px;
+  --background-hover: var(--compass-ink);
+  --background-hover-opacity: .09;
+  --background-activated: var(--compass-ink);
+  --background-activated-opacity: .15;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+.hm2-compass ion-button::part(native):focus-visible {
+  outline: 2px solid var(--compass-ink);
+  outline-offset: -3px;
+}
+.hm2-compass .hm2-compass-primary { --padding-start: 7px; --padding-end: 7px; }
+.hm2-compass .hm2-compass-more { --background: var(--compass-chip); --padding-start: 6px; --padding-end: 6px; }
+.hm2-compass-primary-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+.hm2-compass-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 20%, var(--aw-surface), var(--aw-iris-soft) 53%, var(--aw-iris-glow));
+  box-shadow: inset 0 0 0 1px var(--aw-surface), 0 2px 9px color-mix(in srgb, var(--aw-iris-glow) 40%, transparent);
+  color: var(--aw-iris-ink);
+}
+.hm2-compass-dial::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dotted currentColor;
+  border-radius: inherit;
+  opacity: .42;
+}
+.hm2-compass-dial ion-icon { font-size: 21px; }
+.hm2-compass-copy { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.hm2-compass-eyebrow {
+  font-size: .6875rem;
+  line-height: 1.22;
+  font-weight: 720;
+  letter-spacing: .025em;
+  text-wrap: balance;
+  text-transform: uppercase;
+  color: var(--compass-subtitle);
+}
+.hm2-compass-copy strong { font-size: .9375rem; line-height: 1.2; font-weight: 740; }
+.hm2-compass-arrow { font-size: 14px; }
+.hm2-compass-more-layout { display: grid; justify-items: center; gap: 3px; font-size: .6875rem; font-weight: 720; }
+.hm2-compass-more-layout ion-icon { font-size: 17px; }
+/* Deja a los objetivos de teclado por debajo de la tarjeta fija. */
+.hm2-content::part(scroll) { scroll-padding-block-start: 82px; }
+ion-modal.hm2-sheet.hm2-compass-sheet { --height: min(84%, 530px); }
+/* El SOS flotante del Shell permanece disponible por encima de los modales. */
+.hm2-sheet.hm2-compass-sheet .hm2-remaining-panel {
+  padding-bottom: calc(168px + var(--ion-safe-area-bottom, 0px));
+}
+.hm2-compass-group + .hm2-compass-group { margin-block-start: 16px; }
+.hm2-compass-group h3 {
+  margin: 0 0 6px;
+  color: var(--aw-muted);
+  font-size: .75rem;
+  font-weight: 720;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.hm2-compass-group ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hm2-compass-group ion-button {
+  margin: 0;
+  min-height: 48px;
+  --border-radius: 12px;
+  --background: var(--aw-surface);
+  --color: var(--aw-ink);
+  --padding-start: 9px;
+  --padding-end: 9px;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  font-size: .8125rem;
+  font-weight: 670;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+.hm2-compass-group ion-button::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
+.hm2-compass-link { display: flex; align-items: center; text-align: start; gap: 7px; width: 100%; overflow-wrap: anywhere; }
+.hm2-compass-link ion-icon { font-size: 17px; flex: none; color: var(--aw-iris-ink); }
+@media (max-height: 440px) { .hm2-compass { position: relative; inset-block-start: auto; } }

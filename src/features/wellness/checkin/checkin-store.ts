@@ -1,5 +1,6 @@
 import type { UserProfile } from "../../../types";
 import { localISODate, parseLocalDate } from "../state/wellness-home-store";
+import type { MotorDayView } from "../home/home-today";
 import type { DailyCheckin } from "./close-day";
 import { ApiError } from "../../../utils/apiClient";
 import { MOTOR_CLOSURE_CONFIRMED, cachedMotorPerson, confirmStoredMotorClosure, motorPlanUserId, sendMotorClosure } from "../calendar/motor-plan-api";
@@ -24,6 +25,17 @@ export function checkinOwner(user: Partial<UserProfile> | undefined): string {
 
 export function motorCheckinOwner(account: string, personId: string): string {
   return `motor-real:${account}:${personId}`;
+}
+
+export function closeDayScope(
+  motor: MotorDayView, user: Partial<UserProfile> | undefined,
+  localDate = localISODate(new Date()), account = motorPlanUserId(),
+) {
+  const remote = motor.kind === "ready" ? motor.day : undefined;
+  const scope = account && remote?.personId ? motorCheckinOwner(account, remote.personId)
+    : motor.kind === "legacy" ? checkinOwner(user) : undefined;
+  const date = remote?.todayLocalDate ?? localDate;
+  return { date, scope, key: checkinKey(date, remote?.today) };
 }
 
 function storageKey(owner: string): string {
@@ -52,9 +64,9 @@ function writeCheckin(owner: string, record: SavedCheckin): void {
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }));
 }
 
-export function checkinHistory(owner: string): Record<string, DailyCheckin> {
+export function checkinHistory(owner: string, includePendingMotor = false): Record<string, DailyCheckin> {
   return Object.fromEntries(
-    Object.values(loadCheckins(owner)).filter(({ serverDay }) => serverDay === undefined)
+    Object.values(loadCheckins(owner)).filter(({ serverDay, status }) => serverDay === undefined || (includePendingMotor && status === "pending"))
       .map(({ date, input }) => [date, input]),
   );
 }

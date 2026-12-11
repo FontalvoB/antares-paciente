@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { IonBadge, IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { arrowForward, flagOutline, trophyOutline } from "ionicons/icons";
+import { arrowForward, chevronForward, flagOutline, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
 import { GlassCard, ProgressRing } from "../../../components/ia";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -22,7 +22,7 @@ const ratio = (progress: Metric | null) =>
  * Barra de agua o kcal. Monta en 0 y pasa al valor en el siguiente frame para
  * que el trazo de 600 ms (CSS en `home-v2.css`) se vea; con reduced motion, directo.
  */
-function DayBar({ label, value, progress, tone }: { label: string; value: string; progress: Metric | null; tone: "water" | "kcal" }) {
+function DayBar({ icon, label, value, progress, tone }: { icon: string; label: string; value: string; progress: Metric | null; tone: "water" | "kcal" }) {
   const { reducedMotion } = useMotionPrefs();
   const target = ratio(progress);
   const [shown, setShown] = useState(reducedMotion ? target : 0);
@@ -32,11 +32,31 @@ function DayBar({ label, value, progress, tone }: { label: string; value: string
     return () => cancelAnimationFrame(frame);
   }, [target, reducedMotion]);
   return (
-    <div className={`hm2-metric hm2-metric-${tone}`}>
-      <span className="hm2-metric-label">{label}</span>
+    <span className={`hm2-metric hm2-metric-${tone}`}>
+      <span className="hm2-metric-label"><IonIcon icon={icon} aria-hidden="true" />{label}</span>
       <IonProgressBar value={shown} aria-label={label} aria-valuetext={value} />
       <strong className="hm2-metric-value">{value}</strong>
-    </div>
+    </span>
+  );
+}
+
+export function HomeDayMetrics({ water, kcal, waterText, kcalText, onOpen }: {
+  water: Metric | null;
+  kcal: Metric | null;
+  waterText: string;
+  kcalText: string;
+  onOpen: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <IonButton fill="clear" className="hm2-day-metrics" onClick={onOpen}
+      aria-label={`${t("Agua")}: ${waterText}. ${t("Kcal")}: ${kcalText}. ${t("Abrir Nutrición de hoy")}`}>
+      <span className="hm2-day-metrics-grid" aria-hidden="true">
+        <DayBar icon={waterOutline} label={t("Agua")} value={waterText} progress={water} tone="water" />
+        <DayBar icon={flameOutline} label={t("Kcal")} value={kcalText} progress={kcal} tone="kcal" />
+      </span>
+      <IonIcon className="hm2-day-metrics-chevron" icon={chevronForward} aria-hidden="true" />
+    </IonButton>
   );
 }
 
@@ -56,6 +76,8 @@ export function HomeTodayCard({
   onOpen,
   onOpenStep,
   onRetry,
+  trailing,
+  onOpenMetrics,
 }: {
   today: HomeToday;
   /** Duración del programa (denominador del día y la semana). */
@@ -69,6 +91,8 @@ export function HomeTodayCard({
   onOpen: () => void;
   onOpenStep: (screen: Screen) => void;
   onRetry: () => void;
+  trailing?: ReactNode;
+  onOpenMetrics: () => void;
 }) {
   const { t, lang } = useI18n();
   const locale = lang === "en" ? "en-US" : "es-CO";
@@ -78,13 +102,21 @@ export function HomeTodayCard({
   if (today.status === "loading") {
     return (
       <GlassCard as="section" className="hm2-hero hm2-hero-skeleton" aria-label={t("Tu plan de hoy")} aria-busy="true">
-        <IonSkeletonText animated className="hm2-hero-skeleton-chip" />
+        <div className="hm2-hero-chips">
+          <div className="hm2-hero-chip-list">
+            <IonSkeletonText animated className="hm2-hero-skeleton-chip" />
+          </div>
+          {trailing}
+        </div>
         <div className="hm2-hero-main">
           <div className="hm2-hero-goal">
             <IonSkeletonText animated style={{ width: "45%", height: 12 }} />
             <IonSkeletonText animated style={{ width: "80%", height: 26, marginTop: 8 }} />
           </div>
-          <IonSkeletonText animated className="hm2-hero-skeleton-ring" />
+          <div className="hm2-hero-ring-col">
+            <IonSkeletonText animated className="hm2-hero-skeleton-ring" />
+            <IonSkeletonText animated className="hm2-hero-skeleton-caption" />
+          </div>
         </div>
         <IonSkeletonText animated style={{ width: "100%", height: 56, marginTop: 16, borderRadius: 16 }} />
       </GlassCard>
@@ -121,6 +153,7 @@ export function HomeTodayCard({
   const stepsText = steps
     ? t("{done} de {total} pasos", { done: whole.format(steps.value), total: whole.format(steps.goal) })
     : t("Pasos no disponibles");
+  const stepsCount = steps ? `${whole.format(steps.value)}/${whole.format(steps.goal)}` : "—";
   const hasMetrics = Boolean(today.water || today.kcal);
 
   return (
@@ -128,20 +161,23 @@ export function HomeTodayCard({
       <GlassCard as="section" className="hm2-hero" aria-labelledby="hm2-today-title" data-paused={today.paused || undefined}>
         <h2 id="hm2-today-title" className="hm2-hero-sr">{t("Tu plan de hoy")}</h2>
         <div className="hm2-hero-chips">
-          <IonBadge className="hm2-hero-chip hm2-hero-day">
-            <IonIcon icon={flagOutline} aria-hidden="true" />
-            {day === null
-              ? t("Día del plan no disponible")
-              : t("Día {day} de {total}", { day: whole.format(day), total: whole.format(totalDays) })}
-          </IonBadge>
-          {day !== null && (
-            <IonBadge className="hm2-hero-chip hm2-hero-week">
-              {t("Semana {week} de {total}", {
-                week: whole.format(Math.ceil(day / 7)),
-                total: whole.format(Math.ceil(totalDays / 7)),
-              })}
+          <div className="hm2-hero-chip-list">
+            <IonBadge className="hm2-hero-chip hm2-hero-day">
+              <IonIcon icon={flagOutline} aria-hidden="true" />
+              {day === null
+                ? t("Día del plan no disponible")
+                : t("Día {day} de {total}", { day: whole.format(day), total: whole.format(totalDays) })}
             </IonBadge>
-          )}
+            {day !== null && (
+              <IonBadge className="hm2-hero-chip hm2-hero-week">
+                {t("Semana {week} de {total}", {
+                  week: whole.format(Math.ceil(day / 7)),
+                  total: whole.format(Math.ceil(totalDays / 7)),
+                })}
+              </IonBadge>
+            )}
+          </div>
+          {trailing}
         </div>
 
         <div className="hm2-hero-main">
@@ -151,17 +187,21 @@ export function HomeTodayCard({
             <p className="hm2-hero-source">{motorPlan ? t("Plan del Motor 365") : t("Plan personalizado con IA")}</p>
           </div>
           {steps ? (
-            <ProgressRing className="hm2-hero-ring" value={ratio(steps)} size={96} stroke={6}
-              label={t("Actividades completadas")} valueText={stepsText}>
-              <IonIcon icon={trophyOutline} />
-              <strong className="hm2-plan-step-count">{`${whole.format(steps.value)}/${whole.format(steps.goal)}`}</strong>
-              <span className="hm2-hero-ring-caption">{t("Actividades completadas")}</span>
-            </ProgressRing>
+            <div className="hm2-hero-ring-col">
+              <ProgressRing className="hm2-hero-ring" value={ratio(steps)} size={88} stroke={6}
+                label={t("Actividades completadas")} valueText={stepsText}>
+                <IonIcon icon={trophyOutline} />
+                <strong className="hm2-plan-step-count" data-wide={stepsCount.length > 3 || undefined}>{stepsCount}</strong>
+              </ProgressRing>
+              <span className="hm2-hero-ring-caption" aria-hidden="true">{t("Actividades completadas")}</span>
+            </div>
           ) : (
             // Pasos sin confirmar: anillo vacío con "—", nunca un 0/5 inventado.
-            <div className="hm2-hero-ring hm2-hero-ring-unknown" aria-hidden="true">
-              <IonIcon icon={trophyOutline} />
-              <strong className="hm2-plan-step-count">—</strong>
+            <div className="hm2-hero-ring-col" aria-hidden="true">
+              <div className="hm2-hero-ring hm2-hero-ring-unknown">
+                <IonIcon icon={trophyOutline} />
+                <strong className="hm2-plan-step-count">{stepsCount}</strong>
+              </div>
               <span className="hm2-hero-ring-caption">{t("Actividades completadas")}</span>
             </div>
           )}
@@ -169,12 +209,6 @@ export function HomeTodayCard({
 
         <HomeProtocolSteps today={today} onOpenStep={onOpenStep} />
 
-        {hasMetrics && (
-          <div className="hm2-metrics hm2-hero-metrics">
-            <DayBar label={t("Agua")} value={water} progress={today.water} tone="water" />
-            <DayBar label={t("Kcal")} value={kcal} progress={today.kcal} tone="kcal" />
-          </div>
-        )}
         {stepsUnavailable && <p className="hm2-note" role="status">{t("No pudimos cargar tus pasos de hoy.")}</p>}
         {today.paused && <p className="hm2-note" role="status">{t("Plan en pausa")}</p>}
 
@@ -184,6 +218,8 @@ export function HomeTodayCard({
           <IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
         </IonButton>
       </GlassCard>
+      {hasMetrics && <HomeDayMetrics water={today.water} kcal={today.kcal}
+        waterText={water} kcalText={kcal} onOpen={onOpenMetrics} />}
       <div className="hm2-hero-progress">
         <WellnessProgress day={day} totalDays={totalDays} />
       </div>

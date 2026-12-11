@@ -35,6 +35,39 @@ before(async () => {
 });
 after(async () => browser?.close());
 
+async function expectQuickGrid(page, columns) {
+  const grid = page.locator(".hm2-quick");
+  const tiles = grid.locator("[data-quick]");
+  await expect(tiles).toHaveCount(4);
+  for (const tile of await tiles.all()) await expect(tile).toBeVisible();
+  await expect.poll(() => grid.evaluate((el) => ({
+    columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+    noOverflow: el.scrollWidth === el.clientWidth,
+  }))).toEqual({ columns, noOverflow: true });
+}
+
+async function measureHomeRing(page) {
+  return page.getByRole("progressbar", { name: "Actividades completadas" }).evaluate((ring) => {
+    const count = ring.querySelector(".hm2-plan-step-count");
+    const caption = ring.nextElementSibling;
+    const box = ring.getBoundingClientRect();
+    const text = count.getBoundingClientRect();
+    const captionBox = caption.getBoundingClientRect();
+    const captionStyle = getComputedStyle(caption);
+    return {
+      ringWidth: ring.offsetWidth,
+      inset: Math.min(text.left - box.left, box.right - text.right) - 6, // Grosor del trazo.
+      verticalInset: Math.min(text.top - box.top, box.bottom - text.bottom) - 6,
+      countFontSize: Number.parseFloat(getComputedStyle(count).fontSize),
+      countWidth: text.width,
+      captionWidth: caption.offsetWidth,
+      captionBelow: captionBox.top >= box.bottom,
+      captionLines: Math.round(captionBox.height / Number.parseFloat(captionStyle.lineHeight)),
+      captionFits: caption.scrollWidth === caption.clientWidth,
+    };
+  });
+}
+
 for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [1200, "en", false]]) {
   test(`Inicio v3 ${width}px ${lang}, reduced=${reduced}`, async (t) => {
     const context = await browser.newContext({
@@ -171,8 +204,57 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     });
 
     await openVitaHome(page, origin);
+    if (width === 320 || width === 390) {
+      await t.test("El compositor sigue accesible con el aviso de Vita", async () => {
+        const bubble = page.locator(".hm2-bubble:not([inert])");
+        const composer = page.locator(".vita-home-composer-inline");
+        const headRow = page.locator(".hm2-head-row");
+        await expect(bubble).toBeVisible();
+        await expect.poll(async () => {
+          const body = await bubble.locator(".hm2-bubble-body").boundingBox();
+          const form = await composer.boundingBox();
+          return body !== null && form !== null && body.y + body.height <= form.y;
+        }).toBe(true);
+        await composer.locator(".vita-home-input input").click({ trial: true });
+        await composer.locator(".vita-home-mic").click({ trial: true });
+        await bubble.locator(".hm2-bubble-close").click();
+        await expect.poll(async () => {
+          const row = await headRow.boundingBox();
+          const form = await composer.boundingBox();
+          return row !== null && form !== null && Math.abs(form.y - row.y - row.height) < 1;
+        }).toBe(true);
+      });
+    }
+    if (width === 320 || width === 390) {
+      await expectQuickGrid(page, 2);
+      const pill = page.locator("[data-remaining-trigger]");
+      await expect(pill).toBeVisible();
+      assert.ok(await pill.evaluate((el) => el.offsetHeight >= 44));
+      assert.equal(await pill.locator(".hm2-remaining-pill").evaluate((el) => el.offsetHeight), 32);
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+      const ring = await measureHomeRing(page);
+      assert.equal(ring.ringWidth, 88);
+      assert.ok(ring.inset >= 8 && ring.verticalInset >= 0);
+      assert.ok(ring.captionBelow && ring.captionFits && ring.captionWidth <= 96);
+      assert.equal(ring.captionLines, 2);
+
+      if (width === 320) {
+        const scaledText = await page.addStyleTag({ content: "html { font-size: 130% }" });
+        const scaled = await measureHomeRing(page);
+        assert.ok(scaled.countFontSize > ring.countFontSize);
+        assert.ok(scaled.inset >= 0 && scaled.verticalInset >= 0 && scaled.countWidth <= 74);
+        assert.ok(scaled.captionBelow && scaled.captionFits && scaled.captionWidth <= 96);
+        await expectQuickGrid(page, 2);
+        await scaledText.evaluate((style) => style.remove());
+      } else {
+        await page.setViewportSize({ width: 768, height: 870 });
+        await expectQuickGrid(page, 4);
+        await page.setViewportSize({ width, height: 870 });
+      }
+    }
     const es = lang === "es";
-    await expect(page.getByText(es ? "Vita, tu agente de salud con IA" : "Vita, your AI health agent", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: es ? "Abrir Vita, tu agente de salud con IA" : "Open Vita, your AI health agent", exact: true })).toBeVisible();
+    await expect(page.locator(".hm2-ai-tag")).toHaveText(es ? "IA" : "AI");
     if (olderCommunitySchema) {
       await expect.poll(() => highlightReads).toBeGreaterThan(0);
       const communityEntry = page.getByRole("region", { name: "Comunidad", exact: true });
@@ -196,6 +278,38 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         return label.top >= icon.bottom && label.width <= stack.getBoundingClientRect().width + 1;
       })));
     }
+
+    const compass = page.getByRole("navigation", { name: es ? "Brújula" : "Compass" });
+    const compassMore = compass.getByRole("button", { name: es ? "Más accesos" : "More shortcuts" });
+    await expect(compass).toHaveAttribute("data-tone", "next");
+    await expect(compass.getByRole("button", { name: es ? /Siguiente paso · 1 de 5.*Nutrición/ : /Next step · 1 of 5.*Nutrition/ })).toBeVisible();
+    assert.ok(await compass.locator(".hm2-compass-surface").evaluate((el) =>
+      getComputedStyle(el, "::before").backgroundImage.includes("compass-grain") ||
+      getComputedStyle(el, "::before").backgroundImage.includes("data:image/svg")));
+    const homeScroll = page.locator(".hm2-content");
+    await homeScroll.evaluate(async (el) => {
+      const scroll = await el.getScrollElement();
+      scroll.scrollTop = scroll.scrollHeight;
+    });
+    await expect.poll(async () => {
+      const bar = await compass.boundingBox();
+      const content = await homeScroll.boundingBox();
+      return Math.abs(bar.y - content.y - 6);
+    }).toBeLessThan(2);
+    await expect(compassMore).toBeInViewport();
+    if (capture && es) await page.screenshot({ path: join(capture, `brujula-${width}.png`), animations: "disabled" });
+    await compassMore.click();
+    const compassDialog = page.getByRole("dialog", { name: es ? "Accesos de Inicio" : "Home shortcuts" });
+    await expect(compassDialog).toBeVisible();
+    const compassSheet = page.locator("ion-modal.hm2-compass-sheet");
+    await expect(compassSheet.getByRole("listitem").getByRole("button")).toHaveCount(7);
+    await expect(compassSheet.getByRole("button", { name: /SOS/ })).toHaveCount(0);
+    if (capture && es) await page.screenshot({ path: join(capture, `brujula-mas-${width}.png`), animations: "disabled" });
+    await compassSheet.getByRole("button", { name: es ? "Protocolo" : "Protocol", exact: true }).click();
+    await expect(compassDialog).toBeHidden();
+    await expect(page.locator('.patient-layout[data-patient-screen="protocol"]')).toBeVisible();
+    await page.getByRole("button", { name: es ? "Volver a Inicio" : "Back to Home", exact: true }).click({ timeout: 5000 });
+    await expect(compass).toHaveAttribute("data-tone", "next");
 
     const bell = page.getByRole("button", {
       name: es ? "Abrir notificaciones, 2 sin leer" : "Open notifications, 2 unread", exact: true,
@@ -279,7 +393,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         await page.locator("ion-modal.notifications-modal ion-button.nt-close:visible").click({ timeout: 7000 });
         await expect(inbox).toBeHidden();
         await page.getByRole("button", { name: "Home", exact: true }).click();
-        await expect(page.getByText("Vita, your AI health agent", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Open Vita, your AI health agent", exact: true })).toBeVisible();
       }
     }
 
