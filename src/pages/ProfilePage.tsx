@@ -56,6 +56,7 @@ import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
 import { VitaEntry } from "../features/wellness/vita";
 import { WhatsAppLinkSheet } from "../components/WhatsAppLinkSheet";
 import { HapticsSetting } from "../components/HapticsSetting";
+import "./profile-redesign.css";
 
 /**
  * Tarjeta de contacto editable del paciente (FASE 2): email + celular con
