@@ -34,7 +34,7 @@
   box-shadow: none;
 }
 .medications-page.medications-page .medications-tabs ion-segment-button {
-  --border-radius: 11px;
+  --border-radius: var(--ui-radius-sm);
   --indicator-color: var(--ui-surface);
   --indicator-box-shadow: 0 1px 3px
     color-mix(in srgb, var(--ui-text) 14%, transparent);
@@ -648,4 +648,45 @@
   padding: 0;
   background: transparent;
   font: 600 12px/1.2 var(--ui-font-sans);
+}
+
+/* Auditoría: Mi lista, Inventario e Historial agrupados en una superficie con filas. */
+.medications-page.medications-page .medications-treatment-list,
+.medications-page.medications-page .medications-inventory,
+.medications-page.medications-page .medications-history-view section { gap: 0; }
+.medications-page.medications-page :is(.medications-treatment, .medications-stock-card, .medications-history-treatment) {
+  margin: 0;
+  border-radius: 0;
+  border-bottom-width: 0;
+}
+.medications-page.medications-page :is(.medications-treatment, .medications-stock-card, .medications-history-treatment):not(:is(.medications-treatment, .medications-stock-card, .medications-history-treatment) + *) {
+  border-top-left-radius: var(--ui-radius-lg);
+  border-top-right-radius: var(--ui-radius-lg);
+}
+.medications-page.medications-page :is(.medications-treatment, .medications-stock-card, .medications-history-treatment):not(:has(+ :is(.medications-treatment, .medications-stock-card, .medications-history-treatment))) {
+  margin-bottom: var(--ui-space-4);
+  border-bottom-width: 1px;
+  border-bottom-left-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
+}
+/* Estado del historial con el mismo punto que Mi lista. */
+.medications-page.medications-page .medications-history-treatment .medications-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  --background: transparent; --color: var(--ui-success);
+  color: var(--ui-success);
+}
+.medications-page.medications-page .medications-history-treatment .medications-badge::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+}
+/* Reportar síntoma: icono separado del texto. */
+.medications-page.medications-page .medications-effect-cta::part(native) { gap: var(--ui-space-3); }
+/* Adherencia: barras más bajas y texto con aire. */
+.medications-page.medications-page .medications-weekly-bar-track { height: 40px; }
+.medications-page.medications-page .medications-weekly-bars { margin-top: var(--ui-space-3); }
+.medications-page.medications-page .medications-weekly-card > p { margin-top: var(--ui-space-3); }
+/* Acciones de inventario y aviso alineadas al borde del bloque. */
+.medications-page.medications-page :is(.medications-stock-actions, .medications-low-stock) ion-button[fill="clear"],
+.medications-page.medications-page .medications-low-stock ion-button {
+  --padding-start: 0;
+  margin-inline-start: 0;
 }

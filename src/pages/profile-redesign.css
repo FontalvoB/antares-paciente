@@ -226,3 +226,23 @@
 .app-shell .pf-screen.pf-reference .pf-account ion-button.bt-ghost .pf-language {
   margin-inline-start: var(--ui-space-2);
 }
+
+/* Auditoría: el texto del avatar no toca el orbe a 375. */
+.app-shell .pf-screen.pf-reference .pf-avatar-copy {
+  min-width: 0;
+  padding-inline-end: var(--ui-space-3);
+}
+/* Aire entre añadir contacto, guardar y la lista de preferencias. */
+.app-shell .pf-screen.pf-reference .emergency-contact-add { margin-block: var(--ui-space-3); }
+.app-shell .pf-screen.pf-reference .pf-contact + .pf-account-menu,
+.app-shell .pf-screen.pf-reference .pf-account .pf-account-menu { margin-top: var(--ui-space-5); }
+/* Deshabilitado sin borde discontinuo (no existe en el sistema). */
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled::part(native) { border: 0; }
+/* Las acciones finales van centradas como el resto: se anula el flex-start sin efecto. */
+.app-shell .pf-screen.pf-reference :is(.pf-logout, .pf-delete-account)::part(native) { justify-content: center; }
+.app-shell .pf-screen.pf-reference .pf-avatar-copy,
+.app-shell .pf-screen.pf-reference .pf-avatar-copy :is(strong, .pf-feature-description) {
+  flex: 1 1 auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

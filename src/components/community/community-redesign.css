@@ -10,7 +10,7 @@ body:not(.community-dark) .community-screen.community-feed-active .com-feed-stic
 body:not(.community-dark) .community-screen .com-feed-sticky-tabs.com-feed-sticky-tabs {
   margin-inline: calc(-1 * var(--ui-space-1));
   padding: var(--ui-space-2) var(--ui-space-4);
-  background: color-mix(in srgb, var(--ui-canvas) 96%, transparent);
+  background: var(--ui-canvas);
   border-bottom: 1px solid var(--ui-border);
 }
 
@@ -31,4 +31,29 @@ body:not(.community-dark) .community-screen .com-feed-heading .com-create-btn {
   --background-activated: var(--ui-primary-pressed);
   --color: var(--ui-on-primary);
   --box-shadow: none;
+}
+
+/* Auditoría: el selector de la franja es opaco (--wm-surface es translúcido). */
+body:not(.community-dark) .community-screen .com-feed-sticky-tabs .com-scope {
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+}
+/* Mismo activo iris en los segmentos de Amigos/Descubrir. */
+body:not(.community-dark) .community-screen .amg-tabs .com-scope-btn.on {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+/* FAB de crear en iris sólido, sin degradado. */
+body:not(.community-dark) .community-screen .comfab {
+  background: var(--ui-primary);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ui-primary) 30%, transparent);
+}
+/* «Usuarios bloqueados»: icono pegado al texto, alineado a la izquierda. */
+body:not(.community-dark) .community-screen .com-feed-tools ion-button::part(native) {
+  justify-content: flex-start;
+  gap: var(--ui-space-2);
+}
+/* Placeholder largo del buscador: elipsis en vez de corte. */
+body:not(.community-dark) .community-screen ion-searchbar .searchbar-input {
+  text-overflow: ellipsis;
 }

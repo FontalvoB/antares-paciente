@@ -337,7 +337,7 @@
     color-mix(in srgb, var(--ui-text) 14%, transparent);
   --color: var(--ui-text-secondary);
   --color-checked: var(--ui-text);
-  --border-radius: 11px;
+  --border-radius: var(--ui-radius-sm);
   font: 600 13px/1.2 var(--ui-font-sans);
 }
 .wv-scroll .wv-detail .wv-chart {
@@ -430,4 +430,12 @@
   --padding-end: var(--ui-space-3);
   --padding-top: var(--ui-space-2);
   --padding-bottom: var(--ui-space-2);
+}
+
+/* Auditoría: la gráfica no es una tarjeta dentro de la tarjeta de detalle. */
+.wv-scroll .wv-detail .wv-chart {
+  padding: var(--ui-space-4) 0 0;
+  border-top: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: transparent;
 }
