@@ -45,7 +45,7 @@ export const VITA_AGENT_STATE_LABEL: Record<
   writing: "Escribiendo…",
   offline: "Sin conexión",
   error: "No disponible ahora",
-  ready: "Lista · {modulo}",
+  ready: "Disponible · {modulo}",
 };
 
 interface TimedMessage {

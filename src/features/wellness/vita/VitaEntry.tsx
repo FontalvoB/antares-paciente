@@ -355,10 +355,16 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
     };
   }, [nudge]);
 
+  // El registro es el contenedor con scroll (no `.vita-panel-history`). Se
+  // desplaza tras pintar para incluir la tarjeta de error y su botón.
+  const logRef = useRef<HTMLDivElement>(null);
+  const lastText = conversation.messages.at(-1)?.text.length ?? 0;
   useEffect(() => {
-    const log = history.current;
-    if (open && log && (conversation.messages.length || voiceMessages.length)) log.scrollTop = log.scrollHeight;
-  }, [open, conversation.messages.length, conversation.pending, voiceMessages.length]);
+    const log = logRef.current;
+    if (!open || !log || !(conversation.messages.length || voiceMessages.length)) return;
+    const frame = requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+    return () => cancelAnimationFrame(frame);
+  }, [open, conversation.messages.length, conversation.pending, conversation.failure, lastText, voiceMessages.length]);
 
   const openPanel = () => {
     setNudge(false);
@@ -670,7 +676,7 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
               </button>
             </p>
 
-            <div className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
+            <div ref={logRef} className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
               {!voiceMessages.length && !visibleMessages.length && (
                 <div className={`vita-panel-empty${live ? " is-live" : ""}`}>
                   {live && (
@@ -772,7 +778,6 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
               {conversation.thinking && (
                 <div className="vita-msg vita-msg-bot vita-thinking" aria-hidden="true">
                   <span className="vita-thinking-dots"><i /><i /><i /></span>
-                  <span>{t("Vita está pensando…")}</span>
                 </div>
               )}
               {!conversation.pending && (conversation.failure === "offline" || conversation.failure === "service") && (
@@ -784,12 +789,12 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
                     </p>
                     <p>
                       {conversation.failure === "offline"
-                        ? t("Tu mensaje no se envió. Revisa tu conexión a internet y vuelve a intentarlo.")
+                        ? t("Tu último mensaje no se envió. Revisa tu conexión a internet y vuelve a intentarlo.")
                         : conversation.notice}
                     </p>
                     {conversation.retryable && (
-                      <IonButton size="small" fill="outline" className="vita-turn-retry" onClick={() => void conversation.retry()}>
-                        {t("Reintentar")}
+                      <IonButton size="small" fill="outline" className="vita-turn-retry" aria-label={t("Reintentar el último mensaje")} onClick={() => void conversation.retry()}>
+                        {t("Reintentar el último mensaje")}
                       </IonButton>
                     )}
                   </div>

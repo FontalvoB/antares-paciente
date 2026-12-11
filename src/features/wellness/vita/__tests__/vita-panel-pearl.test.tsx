@@ -162,10 +162,10 @@ describe("VitaEntry — Perla Viva del panel", () => {
     const dialog = openPanel();
     fireEvent.change(dialog.getByLabelText("Escribe un mensaje…"), { target: { value: "Hola" } });
     fireEvent.keyDown(dialog.getByLabelText("Escribe un mensaje…"), { key: "Enter" });
-    expect(dialog.getByText("Vita está pensando…")).toBeTruthy();
+    expect(document.querySelector(".vita-thinking")).not.toBeNull();
     fireEvent.click(dialog.getByLabelText("Detener respuesta"));
     expect(dialog.getByText("Respuesta detenida")).toBeTruthy();
-    expect(dialog.queryByText("Vita está pensando…")).toBeNull();
+    expect(document.querySelector(".vita-thinking")).toBeNull();
     expect(dialog.getByLabelText("Enviar")).toBeTruthy();
   });
 
@@ -179,7 +179,7 @@ describe("VitaEntry — Perla Viva del panel", () => {
     await act(async () => { fireEvent.keyDown(dialog.getByLabelText("Escribe un mensaje…"), { key: "Enter" }); });
     expect(dialog.getByText("No se envió")).toBeTruthy();
     expect(dialog.getByRole("alert").textContent).toContain("Sin conexión");
-    await act(async () => { fireEvent.click(dialog.getByText("Reintentar")); });
+    await act(async () => { fireEvent.click(dialog.getByText("Reintentar el último mensaje")); });
     expect(dialog.getAllByText("¿Sigues ahí?")).toHaveLength(1);
     expect(dialog.getByText("Ya estoy.")).toBeTruthy();
     expect(dialog.queryByText("No se envió")).toBeNull();

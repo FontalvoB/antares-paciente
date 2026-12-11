@@ -406,9 +406,7 @@ ion-modal.vita-panel-modal {
   font-weight: 600;
   text-align: left;
 }
-.vita-panel-prompts ion-button::part(native) {
-  justify-content: flex-start;
-}
+
 .vita-msg {
   display: flex;
   flex-direction: column;
@@ -896,10 +894,8 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   border-color: color-mix(in srgb, var(--ui-primary) 35%, var(--ui-border));
 }
 
-/* Mensaje no enviado: queda en pantalla con su estado, nunca desaparece. */
-.vita-msg.is-unsent .vita-bubble {
-  opacity: 0.72;
-}
+/* Mensaje no enviado: queda en pantalla con su contraste intacto; el estado
+   lo lleva la línea «No se envió» (texto rojo ≥ 4,5:1). */
 .vita-msg-unsent {
   color: var(--ui-danger);
   font-weight: 600;
@@ -956,10 +952,6 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 }
 
 /* Detener: mismo sitio que enviar, para cancelar con el pulgar. */
-.vita-panel ion-button.vita-panel-stop {
-  --background: var(--ui-text);
-  --color: var(--ui-on-primary);
-}
 .vita-panel ion-button.vita-panel-stop ion-icon { font-size: 18px; }
 
 /* Transparencia: qué es dato y qué es recomendación. */
