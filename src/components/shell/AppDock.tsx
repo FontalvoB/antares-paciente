@@ -50,7 +50,10 @@ export function AppDock({ current }: { current: TabScreen }) {
     const active = screen === current;
     return (
       <IonButton
-        key={screen}
+        // IonButton copia aria-* a su botón interno solo al montar: el dock
+        // persiste entre pestañas, así que el botón se remonta cuando cambia
+        // su estado activo para que aria-current no quede desactualizado.
+        key={`${screen}:${active ? "current" : "idle"}`}
         fill="clear"
         className={`hm2-dock-item${active ? " is-current" : ""}`}
         aria-current={active ? "page" : undefined}

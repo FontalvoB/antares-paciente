@@ -47,6 +47,20 @@ describe("AppDock: barra de pestañas del shell", () => {
     expect(nav.getAttribute("role")).toBeNull();
   });
 
+  it("al cambiar de pestaña remonta los botones afectados y mueve aria-current", () => {
+    const { rerender } = render(<AppDock current="home" />);
+    const before = screen.getByText("Inicio").closest("ion-button");
+    const untouched = screen.getByText("Ejercicio").closest("ion-button");
+    rerender(<AppDock current="prof" />);
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    const current = nav.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].textContent).toContain("Perfil");
+    // IonButton solo hereda aria-* al montar: el que cambia de estado es otro nodo.
+    expect(screen.getByText("Inicio").closest("ion-button")).not.toBe(before);
+    expect(screen.getByText("Ejercicio").closest("ion-button")).toBe(untouched);
+  });
+
   it("navega a las otras pestañas y no re-navega a la activa", () => {
     render(<AppDock current="home" />);
     fireEvent.click(screen.getByText("Inicio"));
