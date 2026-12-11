@@ -830,3 +830,15 @@
   overflow: visible;
   text-overflow: clip;
 }
+
+/* 320 px: con «Lo comí» de vuelta, las acciones no parten su etiqueta; si no
+   caben en una fila pasan a la siguiente. */
+.wl-diet-scroll.wl-pv .wl-diet-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 8px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-actions ion-button {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
