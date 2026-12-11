@@ -226,9 +226,20 @@
 /* ---------- Auditoría i3 ---------- */
 /* Cofre bloqueado: el candado de la fila y la línea «Falta completar» ya lo
    dicen; el botón deshabilitado repetía el estado por tercera vez. Se oculta
-   solo mientras está bloqueado; desbloqueado vuelve a ser la acción. */
+   solo a la vista (patrón visually-hidden): sigue en el árbol accesible para
+   que el lector de pantalla anuncie «Cofre bloqueado, no disponible» y para
+   los E2E de cierre offline (kan173). Nunca display:none: lo sacaría del
+   árbol. Desbloqueado vuelve a ser la acción visible. */
 .wp-protocol-scroll .wp-steps-p2 > li.is-locked ion-button[disabled] {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* «Falta completar» como línea de estado, no caja ámbar dentro de la lista. */
 .wp-protocol-scroll .wp-steps-p2 > li.is-locked .wp-note.wp-note-warn {

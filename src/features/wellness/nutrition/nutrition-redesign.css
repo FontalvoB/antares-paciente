@@ -754,11 +754,9 @@
   box-shadow: none;
 }
 
-/* Fila de comida siguiente: «Registrar» ya está en la cabecera; el «Lo comí»
-   del detalle repetía la misma acción (sigue en las demás comidas). */
-.wl-diet-scroll.wl-pv .wl-diet-meal.is-next:not(.is-logged) .wl-diet-actions ion-button.wl-tonal {
-  display: none;
-}
+/* «Lo comí» NO se oculta en la comida siguiente: marca la comida al instante
+   (escribe el paso del día), mientras «Registrar» abre el formulario. No son
+   la misma acción (lo protege kan173-matrix). */
 
 /* Agua: el acento de la paleta; el cian queda solo como color de dato
    (carbohidratos) en las barras de macros. */
