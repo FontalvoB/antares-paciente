@@ -7,20 +7,24 @@
 }
 
 :root {
-  /* Agentic Wellness IA — iris operativo de la orbe perla-iris. Mismos valores
+  /* LEGADO. Las familias de este bloque no se usan en CSS nuevo: el contrato
+     es `--ui-*` + `--motion-*` (final del fichero). Las que valen lo mismo que
+     un token del contrato ya son alias suyos (`var(--ui-*)`).
+
+     Agentic Wellness IA — iris operativo de la orbe perla-iris. Mismos valores
      que el ERP (coppaddresd-front/app/globals.css) para que agente, marca y
      voz hablen el mismo idioma visual en web y móvil. */
-  --aw-canvas: #f5f4fa;
-  --aw-surface: #ffffff;
+  --aw-canvas: var(--ui-canvas);
+  --aw-surface: var(--ui-surface);
   --aw-surface-2: #faf9fd;
-  --aw-line: #e6e4f1;
-  --aw-line-strong: #837da6;
-  --aw-ink: #1c1a3a;
-  --aw-muted: #5d5a7a;
-  --aw-iris: #5052d4;
+  --aw-line: var(--ui-border);
+  --aw-line-strong: var(--ui-border-strong);
+  --aw-ink: var(--ui-text);
+  --aw-muted: var(--ui-text-secondary);
+  --aw-iris: var(--ui-primary);
   --aw-iris-violet: #6650d8;
-  --aw-iris-ink: #4632a8;
-  --aw-iris-soft: #ebe5ff;
+  --aw-iris-ink: var(--ui-primary-pressed);
+  --aw-iris-soft: var(--ui-primary-soft);
   --aw-iris-glow: #9b83f3;
   --aw-aqua: #67e8f9;
   --aw-deep: #1e1b4b;
@@ -34,16 +38,21 @@
   /* Componentes base IA-native (AWA-204, Figma "Pase 2 · IA-native").
      Vidrio sobre el lienzo lavanda; `--ia-glass-opaque` es la versión sin
      transparencia para `prefers-reduced-transparency`. */
-  --ia-glass-fill: rgba(255, 255, 255, 0.72);
-  --ia-glass-opaque: #f9f9fb;
-  --ia-glass-border: rgba(255, 255, 255, 0.92);
-  --ia-glass-blur: 20px;
-  --ia-glass-shadow: 0 8px 24px rgba(28, 26, 58, 0.06);
+  --ia-glass-fill: var(--ui-glass-fill);
+  --ia-glass-opaque: var(--ui-glass-opaque);
+  --ia-glass-border: var(--ui-glass-border);
+  --ia-glass-blur: var(--ui-glass-blur);
+  --ia-glass-shadow: var(--ui-shadow-raised);
   --ia-radius-card: 24px;
-  --ia-soft: #f1effa;
+  --ia-soft: var(--ui-surface-sunken);
   --ia-face-ink: #4a4766;
   --ia-selected-fill: #e0e0f5;
-  --ia-aura-fill: linear-gradient(135deg, #ebe3fe 0%, #e1d6ff 55%, #dbcffe 100%);
+  --ia-aura-fill: linear-gradient(
+    135deg,
+    #ebe3fe 0%,
+    #e1d6ff 55%,
+    #dbcffe 100%
+  );
   --ia-aura-border: conic-gradient(
     from 0deg,
     #dcb4e9,
@@ -66,12 +75,12 @@
   --wellness-dark-glass: rgba(255, 255, 255, 0.1);
   --wellness-dark-track: rgba(255, 255, 255, 0.3);
   --wellness-accent: #dcebfa;
-  --wellness-success: #2e7d6b;
-  --wellness-success-bg: #e6f4ef;
+  --wellness-success: var(--ui-success);
+  --wellness-success-bg: var(--ui-success-soft);
   --wellness-warning: #b7791f;
-  --wellness-warning-bg: #fdf3e1;
-  --wellness-error: #b42318;
-  --wellness-error-bg: #fdecea;
+  --wellness-warning-bg: var(--ui-warning-soft);
+  --wellness-error: var(--ui-danger);
+  --wellness-error-bg: var(--ui-danger-soft);
   --wellness-shadow: 0 8px 24px rgba(11, 42, 74, 0.08);
   --wellness-radius: 22px;
   --wellness-space: 16px;
@@ -120,7 +129,7 @@
   --wm-progress: linear-gradient(90deg, #ebcbd5, #aca6dd);
   --wm-cta: linear-gradient(105deg, #7a55bd, #4f63c4);
   --wm-cta-ink: #fff;
-  --wm-shadow: 0 5px 16px #42246e0d;
+  --wm-shadow: var(--ui-shadow-card);
   --wm-radius-lg: 22px;
   --wm-radius: 18px;
   --macro-carbs: #b7791f;
@@ -132,21 +141,25 @@
   --voice-orb-sky: #8fb8ff;
   --voice-orb-snow: #fafcff;
   --voice-orb-black: #000000;
-  --ion-font-family: "Inter", system-ui, sans-serif;
-  --ion-color-primary: #142855;
-  --ion-color-primary-rgb: 20, 40, 85;
+  /* Puente Ionic → contrato (`--ui-*`). `primary` deja de ser navy: todo
+     control Ionic sin estilo propio (IonButton, IonToggle, IonSpinner,
+     IonCheckbox…) pasa a iris. `--ion-background-color` sigue en blanco
+     (= --ui-surface) para no repintar los sheets/IonModal fuera de la ola. */
+  --ion-font-family: var(--ui-font-sans);
+  --ion-color-primary: #5052d4;
+  --ion-color-primary-rgb: 80, 82, 212;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #0d1c3d;
-  --ion-color-primary-tint: #2b4374;
+  --ion-color-primary-shade: #4632a8;
+  --ion-color-primary-tint: #6650d8;
   --ion-color-secondary: #035d4d;
   --ion-color-secondary-rgb: 3, 93, 77;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
   --ion-color-secondary-shade: #024036;
   --ion-color-secondary-tint: #1d7361;
-  --ion-background-color: #ffffff;
-  --ion-text-color: #142855;
+  --ion-background-color: var(--ui-surface);
+  --ion-text-color: var(--ui-text);
   --ion-toolbar-background: transparent;
   --ion-safe-area-top: env(safe-area-inset-top, 0px);
   --ion-safe-area-bottom: env(safe-area-inset-bottom, 0px);
@@ -305,54 +318,120 @@ ion-app {
 }
 
 /* ---------------------------------------------------------------
-   Base de experiencia (aw-ux-base). Documentación:
-   src/components/shell/README.md.
+   CONTRATO DE DISEÑO (Fase 2 · paso 1, lane A): `--ui-*` + `--motion-*`.
+   Documentación y reglas: src/components/shell/README.md.
+
+   - CSS nuevo o tocado lee SOLO `--ui-*` y `--motion-*`.
+   - Las familias anteriores (`--aw-*`, `--wm-*`, `--wellness-*`,
+     `--wh-home-*`, `--ia-*`, `--brand-*`, `--home-*`, `--mod-*`) quedan
+     como legado: las que tienen el mismo valor ya son alias de este
+     contrato; el resto conserva su valor y se retira cuando su conteo
+     de usos llegue a 0. No se redefine `--ui-*` fuera de este bloque:
+     las variantes locales se hacen con propiedades de componente.
+   - Contrastes sobre #ffffff salvo indicación.
    --------------------------------------------------------------- */
 :root {
+  /* Color (Perla Iris). */
+  --ui-canvas: #f5f4fa; /* fondo de app */
+  --ui-surface: #ffffff; /* tarjetas sólidas */
+  --ui-surface-raised: var(--ui-surface); /* compatibilidad aw-ux-base */
+  --ui-surface-sunken: #f1effa; /* tiles, campos */
+  --ui-text: #1c1a3a; /* 16.1:1 */
+  --ui-text-secondary: #5d5a7a; /* ≈6.5:1, apto a 12 px */
+  --ui-border: #e6e4f1; /* separadores decorativos */
+  --ui-border-strong: #837da6; /* ≈3.9:1, bordes de control (WCAG 1.4.11) */
+  --ui-primary: #5052d4; /* ≈6:1, texto y CTA */
+  --ui-primary-pressed: #4632a8;
+  --ui-primary-soft: #ebe5ff; /* chips, seleccionado */
+  --ui-on-primary: #ffffff;
+  --ui-accent-gradient: linear-gradient(
+    135deg,
+    #6650d8,
+    #5052d4
+  ); /* solo CTA principal */
+  --ui-success: #2e7d6b;
+  --ui-success-soft: #e6f4ef;
+  /* El ámbar de marca da 3.3:1 sobre blanco; se oscurece para texto AA. */
+  --ui-warning: color-mix(in srgb, #b7791f 70%, #1e1b4b);
+  --ui-warning-soft: #fdf3e1;
+  --ui-danger: #b42318;
+  --ui-danger-soft: #fdecea;
+  /* SOS (decisión 6): #e0344f con blanco da 4.4:1 (no llega a AA); #c8203d, 5.6:1. */
+  --ui-sos: #c8203d;
+  --ui-on-sos: #ffffff;
+  --ui-focus: #5052d4; /* anillo 2 px + offset 2 px */
+
+  /* Vidrio y scrims. */
+  --ui-glass-fill: rgba(255, 255, 255, 0.72);
+  --ui-glass-border: rgba(255, 255, 255, 0.92);
+  --ui-glass-blur: 20px;
+  --ui-glass-opaque: #f9f9fb; /* prefers-reduced-transparency */
+  --ui-scrim: color-mix(in srgb, #1e1b4b 22%, transparent);
+
+  /* Estados compartidos (pressed, hover, disabled). */
+  --ui-pressed-overlay: color-mix(in srgb, var(--ui-primary) 14%, transparent);
+  --ui-hover-overlay: color-mix(in srgb, var(--ui-primary) 8%, transparent);
+  --ui-disabled-opacity: 0.55;
+
+  /* Radio (escala Figma 7:103). */
+  --ui-radius-sm: 14px; /* controles, campos, botones no pill */
+  --ui-radius-md: 18px; /* tarjeta pequeña, tile */
+  --ui-radius-lg: 22px; /* tarjeta estándar, sheet */
+  --ui-radius-xl: 26px; /* tarjeta héroe */
+  --ui-radius-pill: 999px; /* acciones, chips, dock, badges */
+  --ui-radius-control: var(--ui-radius-sm); /* compatibilidad aw-ux-base */
+
+  /* Espaciado, base 4. */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px; /* margen lateral de pantalla */
+  --ui-space-6: 24px; /* entre secciones */
+
+  /* Tipografía (`font` shorthand). Tracking -0.02em solo en display/title-l.
+     Mínimo absoluto 11 px. Inputs: body-l (16 px) para evitar el zoom de iOS. */
+  --ui-font-sans: "Inter", system-ui, sans-serif;
+  --ui-font-numeric: "Space Grotesk", "Inter", sans-serif; /* solo cifras */
+  --ui-text-display: 700 28px/1.1 var(--ui-font-sans);
+  --ui-text-title-l: 700 22px/1.2 var(--ui-font-sans);
+  --ui-text-title-m: 700 18px/1.25 var(--ui-font-sans);
+  --ui-text-title-s: 700 15px/1.3 var(--ui-font-sans);
+  --ui-text-body: 400 14px/1.45 var(--ui-font-sans);
+  --ui-text-body-l: 400 16px/1.45 var(--ui-font-sans);
+  --ui-text-label: 600 12px/1.3 var(--ui-font-sans);
+  --ui-text-caption: 500 11px/1.3 var(--ui-font-sans);
+
+  /* Sombra. */
+  --ui-shadow-card: 0 5px 16px rgba(66, 36, 110, 0.05);
+  --ui-shadow-raised: 0 8px 24px rgba(28, 26, 58, 0.06);
+  --ui-shadow-float:
+    0 2px 6px rgba(28, 26, 58, 0.08), 0 24px 48px -8px rgba(70, 50, 168, 0.16); /* dock, sheets, CTA flotante */
+
   /* Movimiento: entrar con ease-out, salir con ease-in. Solo transform,
-     opacity, filter y color; nunca propiedades de layout. */
-  --motion-micro: 120ms;
-  --motion-fast: 150ms;
-  --motion-base: 180ms;
-  --motion-enter: 220ms;
+     opacity, filter y color; nunca propiedades de layout. Springs de gesto
+     (framer-motion): bounce 0, duration 0.3–0.4; rebote solo tras flick. */
+  --motion-micro: 120ms; /* pressed */
+  --motion-fast: 150ms; /* salidas, crossfade entre pestañas */
+  --motion-base: 180ms; /* cambios de estado */
+  --motion-enter: 220ms; /* entrada de pantalla hija */
   --motion-exit: var(--motion-fast);
   --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Color semántico sobre la paleta violeta clara vigente (--wm-*, --aw-*).
-     Los componentes nuevos usan solo estos alias, nunca hex. */
-  --ui-surface: var(--wm-canvas);
-  --ui-surface-raised: var(--wm-surface-solid);
-  --ui-surface-sunken: var(--wm-tile);
-  --ui-text: var(--wm-ink);
-  --ui-text-secondary: var(--wm-muted);
-  --ui-primary: var(--wm-violet);
-  --ui-primary-pressed: var(--aw-deep);
-  --ui-primary-soft: var(--wm-pill-bg);
-  --ui-on-primary: var(--wm-cta-ink);
-  --ui-border: var(--wm-line);
-  --ui-border-strong: var(--aw-line-strong);
-  --ui-focus: var(--wm-ink);
-  --ui-success: var(--wellness-success);
-  --ui-success-soft: var(--wellness-success-bg);
-  /* El ámbar de marca da 3.3:1 sobre blanco; se oscurece para texto AA. */
-  --ui-warning: color-mix(in srgb, var(--wellness-warning) 70%, var(--aw-deep));
-  --ui-warning-soft: var(--wellness-warning-bg);
-  --ui-danger: var(--wellness-error);
-  --ui-scrim: color-mix(in srgb, var(--aw-deep) 22%, transparent);
-
-  /* Estados compartidos (pressed, hover, disabled). */
-  --ui-pressed-overlay: color-mix(in srgb, var(--wm-violet) 14%, transparent);
-  --ui-hover-overlay: color-mix(in srgb, var(--wm-violet) 8%, transparent);
-  --ui-disabled-opacity: 0.55;
-
-  /* Iconografía: un solo set (ionicons), dos tamaños, target táctil fijo. */
+  /* Layout y capas. Los overlays de Ionic gestionan su propio z-index. */
+  --ui-target: 44px;
   --ui-icon-sm: 20px;
   --ui-icon-md: 24px;
-  --ui-target: 44px;
-  --ui-radius-control: 14px;
-  --ui-radius-pill: 999px;
+  --ui-header-h: 44px;
+  --ui-dock-h: 64px;
+  --ui-dock-space: 96px; /* reserva de scroll bajo el dock */
+  --ui-z-header: 10;
+  --ui-z-dock: 20;
+  --ui-z-banner: 60;
+  --ui-z-toast: 80;
+  --ui-z-sos: 90;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -191,7 +191,7 @@ ion-button.ui-back.ion-activated ion-icon {
   flex-direction: column;
   min-block-size: 0;
   min-inline-size: 0;
-  background: var(--ui-surface);
+  background: var(--ui-canvas);
 }
 .patient-stage > .patient-layout {
   z-index: 1;
