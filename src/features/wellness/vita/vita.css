@@ -265,6 +265,8 @@ ion-modal.vita-panel-modal {
   display: flex;
   flex-direction: column;
   height: 100%;
+  /* Contenedor para el reflujo con texto grande (200 %) o anchos mínimos. */
+  container: vita-panel / inline-size;
   background: var(--aw-canvas);
   color: var(--aw-ink);
   font-family: "Inter", system-ui, sans-serif;
@@ -301,9 +303,8 @@ ion-modal.vita-panel-modal {
   font-size: 13px;
   font-weight: 500;
   color: var(--ui-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* El estado del agente nunca se recorta: en anchos mínimos pasa a 2 líneas. */
+  overflow-wrap: anywhere;
 }
 .vita-panel ion-button.vita-panel-icon {
   width: 44px;
@@ -839,13 +840,11 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
    señal animada y se detiene con `prefers-reduced-motion`. */
 .vita-panel-status {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
 }
 .vita-panel-status > span:last-child {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .vita-state-dot {
   flex: none;
@@ -1036,3 +1035,51 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   color: var(--ui-primary-pressed);
 }
 .vita-panel .vita-action-controls.is-done > p.vita-action-kind { color: var(--ui-success); }
+
+/* Texto al 200 % o pantallas muy estrechas (ancho efectivo < 300 px): la
+   cabecera y el compositor no caben en una fila con objetivos de 44 px.
+   - El avatar es decorativo (aria-hidden): se oculta.
+   - La identidad baja a su propia línea; las acciones (incluido cerrar)
+     quedan siempre visibles en la primera.
+   - El campo de texto ocupa la fila completa y las herramientas van debajo. */
+@container vita-panel (max-width: 299px) {
+  .vita-panel-head {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0;
+  }
+  .vita-panel-avatar {
+    display: none;
+  }
+  .vita-panel-identity {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .vita-panel-identity h2,
+  .vita-panel-identity p {
+    white-space: normal;
+  }
+  .vita-panel-composer {
+    flex-wrap: wrap;
+    border-radius: var(--ui-radius-lg, 22px);
+  }
+  .vita-panel-input {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .vita-panel ion-button.vita-panel-send {
+    margin-inline-start: auto;
+  }
+  /* El aviso de error apila icono y texto para no gastar una columna. */
+  .vita-turn-error {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+/* Anchos mínimos (320): el avatar decorativo cede su sitio para que el estado
+   del agente quepa en una línea y la nota/SOS conserven su alineación. */
+@container vita-panel (max-width: 339px) {
+  .vita-panel-avatar {
+    display: none;
+  }
+}
