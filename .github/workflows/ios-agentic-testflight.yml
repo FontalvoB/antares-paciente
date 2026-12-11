@@ -131,13 +131,15 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           GH_TOKEN_WRITE: ${{ github.token }}
+          MATCH_GIT_FULL_NAME: github-actions[bot]
+          MATCH_GIT_USER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           MATCH_GIT_URL: ${{ github.server_url }}/${{ github.repository }}.git
           MATCH_GIT_BRANCH: match-certificates
         run: |
           set -euo pipefail
           umask 077
-          export APP_STORE_CONNECT_API_KEY_PATH="$RUNNER_TEMP/agentic-asc.p8"
-          printf '%s' "$ASC_KEY_B64" | base64 --decode > "$APP_STORE_CONNECT_API_KEY_PATH"
+          export AGENTIC_ASC_P8_PATH="$RUNNER_TEMP/agentic-asc.p8"
+          printf '%s' "$ASC_KEY_B64" | base64 --decode > "$AGENTIC_ASC_P8_PATH"
           export MATCH_GIT_BASIC_AUTHORIZATION
           MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$GH_TOKEN_WRITE" | base64 | tr -d '\n')"
           echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
@@ -196,7 +198,7 @@ jobs:
           mkdir -p "$KEY_DIR"
           printf '%s' "$ASC_KEY_B64" | base64 --decode > "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
           chmod 600 "$KEY_DIR"/AuthKey_*.p8
-          echo "APP_STORE_CONNECT_API_KEY_PATH=$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+          echo "AGENTIC_ASC_P8_PATH=$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
 
       - name: Capacitor sync (ios)
         run: npx cap sync ios

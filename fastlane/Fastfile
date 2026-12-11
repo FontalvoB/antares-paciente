@@ -40,7 +40,7 @@ def apple_team_id
 end
 
 def asc_key_path
-  ENV["APP_STORE_CONNECT_API_KEY_PATH"] ||
+  ENV["AGENTIC_ASC_P8_PATH"] ||
     File.join(Dir.home, ".appstoreconnect", "private_keys", "AuthKey_#{ENV['APP_STORE_CONNECT_KEY_ID']}.p8")
 end
 
