@@ -20,7 +20,7 @@ const scenarios = [
 // inferior y el resto de destinos desde la hoja "Ver todo".
 async function homeProfile(page, t) {
   await page
-    .getByRole("navigation", { name: t("Navegación principal"), exact: true })
+    .getByRole("navigation", { name: t("Secciones"), exact: true })
     .getByRole("button", { name: t("Perfil"), exact: true })
     .click();
 }
@@ -360,7 +360,7 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
   });
   // En Inicio la barra inferior (con la perla de Vita) ocupa el lugar del composer.
   const dock = page.getByRole("navigation", {
-    name: "Navegación principal",
+    name: "Secciones",
     exact: true,
   });
   await expect(dock).toBeVisible();

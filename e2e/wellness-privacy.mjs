@@ -40,7 +40,7 @@ try {
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(origin);
-      const nav = page.getByRole("navigation", { name: "Navegación principal" });
+      const nav = page.getByRole("navigation", { name: "Secciones" });
       await expect(nav, `Home load errors: ${errors.join(", ")}`).toBeVisible();
       await nav.getByRole("button", { name: "Perfil", exact: true }).click();
       await page.getByRole("button", { name: "Privacidad y datos", exact: true }).click();
