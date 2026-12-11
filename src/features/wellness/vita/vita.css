@@ -1070,6 +1070,28 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   .vita-panel ion-button.vita-panel-send {
     margin-inline-start: auto;
   }
+  /* Aviso legal: el texto baja a su propia fila (bajo el icono, el chevron y
+     el SOS) y se lee en tres líneas; el chevron sigue mostrándolo entero. */
+  body.vita-panel-open .vita-panel-note {
+    flex-wrap: wrap;
+    padding-right: 12px;
+  }
+  /* La primera fila (icono + chevron) deja el hueco del SOS a la derecha. */
+  .vita-panel-note-toggle {
+    margin-inline-end: auto;
+  }
+  .vita-panel-note > span {
+    order: 1;
+    flex-basis: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .vita-panel-note.is-open > span {
+    display: block;
+  }
   /* El aviso de error apila icono y texto para no gastar una columna. */
   .vita-turn-error {
     grid-template-columns: minmax(0, 1fr);
