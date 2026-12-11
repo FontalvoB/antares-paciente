@@ -96,7 +96,9 @@ describe("HomeVitaCloud: Perla Viva", () => {
 
   it("la nube de llamada activa restaura la llamada y saluda", () => {
     const onOpen = vi.fn(() => state.order.push("open"));
-    const view = render(<HomeVitaCloud suggestion={null} loading={false} expanded={false} onOpen={onOpen} activeCallLabel="Vita te escucha" />);
+    const view = render(<HomeVitaCloud suggestion={null} loading={false} expanded={false} onOpen={onOpen}
+      activeCallLabel="Vita te escucha" blocked inView={false} />);
+    expect(view.getByText("Vita te escucha").closest(".hm2-bubble-slot")).not.toBeNull();
     fireEvent.click(view.getByText("Restaurar llamada"));
     expect(state.order).toEqual(["open", "greet"]);
   });
@@ -109,6 +111,21 @@ describe("HomeVitaCloud: Perla Viva", () => {
     view.rerender(<HomeVitaCloud {...props} loading={false} suggestion={{ id: "ask", text: "¿En qué te ayudo hoy?" }} />);
     act(() => vi.advanceTimersByTime(301_200));
     expect(view.container.querySelector(".hm2-bubble")).toBeNull();
+    expect(view.container.querySelector(".hm2-bubble-slot")).toBeNull();
+  });
+
+  it("reserva espacio debajo de la fila observada y desactiva el aviso al abrir un modal", () => {
+    vi.useFakeTimers();
+    const props = { intro: { text: "Saludo de Vita", startVoice: vi.fn() }, suggestion: null,
+      loading: false, expanded: false, onOpen: vi.fn() };
+    const view = render(<HomeVitaCloud {...props} />);
+    const row = view.container.querySelector(".hm2-head-row");
+    expect(view.container.querySelector(".hm2-bubble-slot")).toBeNull();
+    act(() => vi.advanceTimersByTime(1200));
+    const bubble = view.getByText("Saludo de Vita").closest(".hm2-bubble")!;
+    expect(row?.nextElementSibling).toBe(bubble.closest(".hm2-bubble-space"));
+    view.rerender(<HomeVitaCloud {...props} blocked />);
+    expect(bubble.hasAttribute("inert")).toBe(true);
   });
 
   it("después de 9 s de intro deja espacio al primer tip y solo rebota al llegar el segundo", () => {

@@ -1,21 +1,45 @@
+import { useEffect, useRef } from "react";
 import {
-  IonAccordion, IonAccordionGroup, IonBadge, IonButton, IonContent, IonIcon, IonItem,
+  IonAccordion, IonAccordionGroup, IonButton, IonContent, IonIcon, IonItem,
   IonLabel, IonList, IonModal, IonSkeletonText,
 } from "@ionic/react";
-import { checkboxOutline, checkmark, close, ellipseOutline } from "ionicons/icons";
+import { checkboxOutline, checkmark, checkmarkDoneOutline, close, ellipseOutline, listOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import type { HomeToday } from "./home-today";
 import { remainingHomeActions } from "./home-remaining-actions";
 
-export function HomeRemainingTrigger({ count, expanded, onOpen }: { count: number; expanded: boolean; onOpen: () => void }) {
+export function HomeRemainingTrigger({ count, loading = false, expanded, onOpen }: {
+  /** Pendientes de hoy; null indica que los pasos no están disponibles. */
+  count: number | null;
+  loading?: boolean;
+  expanded: boolean;
+  onOpen: () => void;
+}) {
   const { t, lang } = useI18n();
+  const trigger = useRef<HTMLIonButtonElement>(null);
+  useEffect(() => {
+    // Ionic copia aria-expanded al botón interno al hidratar, pero no observa sus cambios.
+    trigger.current?.shadowRoot?.querySelector('[part="native"]')?.setAttribute("aria-expanded", String(expanded));
+  }, [expanded, loading]);
+
+  if (loading) return <IonSkeletonText animated className="hm2-remaining-skeleton" aria-hidden="true" />;
+
   const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO");
+  const state = count === null ? "unknown" : count === 0 ? "done" : "pending";
+  const visible = count === null ? t("Hoy te queda")
+    : count === 0 ? t("Todo listo")
+    : count === 1 ? t("Te queda 1") : t("Te quedan {count}", { count: number.format(count) });
+  // El nombre accesible empieza por el texto visible y añade contexto.
+  const name = state === "unknown" ? undefined : t("{status}: acciones de hoy", { status: visible });
+
   return (
-    <IonButton fill="clear" className="hm2-remaining-trigger" onClick={onOpen}
-      aria-label={t("Hoy te queda")} aria-haspopup="dialog" aria-expanded={expanded}>
-      <IonIcon slot="icon-only" icon={checkboxOutline} aria-hidden="true" />
-      {count > 0 && <IonBadge aria-hidden="true">{number.format(count)}</IonBadge>}
+    <IonButton fill="clear" className="hm2-remaining-trigger" data-remaining-trigger={state}
+      ref={trigger} onClick={onOpen} aria-label={name} aria-haspopup="dialog" aria-expanded={expanded}>
+      <span className="hm2-remaining-pill">
+        <IonIcon icon={state === "done" ? checkmarkDoneOutline : listOutline} aria-hidden="true" />
+        <span>{visible}</span>
+      </span>
     </IonButton>
   );
 }

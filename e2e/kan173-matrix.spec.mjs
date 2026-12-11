@@ -79,7 +79,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await expect(rail).toBeVisible();
   await expect(dockOrb).toBeVisible();
   await expect(cloudOrb.locator("canvas")).toBeVisible();
-  expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(88);
+  expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(128);
   expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
   expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);
   expect(await cloudOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(96);
@@ -95,18 +95,18 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await expect(tiles.nth(2)).toContainText("Contacto de emergencia");
   await expect(tiles.nth(3)).toContainText("Registrar peso");
   for (const item of await tiles.all()) {
-    expect((await item.boundingBox()).height).toBeGreaterThanOrEqual(80);
+    expect((await item.boundingBox()).height).toBeGreaterThanOrEqual(128);
   }
-  // Las cuatro acciones caben en una fila sin scroll horizontal.
+  // Las cuatro acciones caben en dos filas sin scroll horizontal.
   const compact = await actions.evaluate((list) => ({
     width: list.clientWidth,
     content: list.scrollWidth,
-    height: list.offsetHeight,
+    columns: getComputedStyle(list).gridTemplateColumns.split(" ").length,
     page: document.documentElement.scrollWidth,
   }));
   expect(compact.width).toBeLessThanOrEqual(320);
   expect(compact.content).toBeLessThanOrEqual(compact.width);
-  expect(compact.height).toBeLessThanOrEqual(104);
+  expect(compact.columns).toBe(2);
   expect(compact.page).toBeLessThanOrEqual(320);
   await actions.scrollIntoViewIfNeeded();
   for (const item of await tiles.all()) await expect(item).toBeInViewport({ ratio: 0.98 });

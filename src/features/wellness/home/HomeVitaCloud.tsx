@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { IonButton } from "@ionic/react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
@@ -17,6 +17,8 @@ let bouncedThisSession = false;
 const seenTipsThisSession = new Set<string>();
 
 export function HomeVitaCloud({
+  children,
+  headRef,
   suggestion,
   loading,
   expanded,
@@ -28,6 +30,8 @@ export function HomeVitaCloud({
   inView = true,
   delay = 0,
 }: {
+  children?: ReactNode;
+  headRef?: Ref<HTMLDivElement>;
   suggestion: VitaSuggestion | null;
   loading: boolean;
   expanded: boolean;
@@ -115,49 +119,52 @@ export function HomeVitaCloud({
 
   return (
     <>
-      <motion.div className="hm2-hero-orb"
-        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
-        animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-        transition={{ ...transition("momentum"), delay }}>
-        <motion.div className="hm2-orb-bounce" animate={orb}>
-          <span className="hm2-call-wave hm2-call-wave-one" aria-hidden="true" />
-          <span className="hm2-call-wave hm2-call-wave-two" aria-hidden="true" />
-          <span className="hm2-call-wave hm2-call-wave-three" aria-hidden="true" />
-          <span className="hm2-orb-art" aria-hidden="true">
-            <VitaPearl
-              ref={pearl}
-              variant="home"
-              expression={expression}
-              reducedMotion={reducedMotion}
-              ambient
-              readInputLevel={expression === "listening" ? readVitaCallLevel : undefined}
-              readOutputLevel={expression === "speaking" ? readVitaCallLevel : undefined}
-              // Con la llamada a pantalla completa encima, Inicio no se ve: la Perla duerme.
-              paused={Boolean(voiceOpen && !voiceMinimized)}
-              fallback={<img className="hm2-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}
-            />
-          </span>
-          <span className="hm2-ai-tag" aria-hidden="true">{t("IA")}</span>
-          <IonButton ref={orbButtonRef} fill="clear" className="hm2-hero-orb-action" onClick={openVita}
-            aria-label={t("Abrir Vita, tu agente de salud con IA")} aria-haspopup="dialog" aria-expanded={expanded}
-            // Presionar aplasta la Perla; un scroll que cancela el toque la suelta sin rebote.
-            onPointerDown={(event) => { if (event.button === 0) pearl.current?.press(); }}
-            onPointerUp={() => pearl.current?.release(true)}
-            onPointerCancel={() => pearl.current?.release(false)}
-            onPointerLeave={() => pearl.current?.release(false)}
-            onKeyDown={(event) => { if ((event.key === " " || event.key === "Enter") && !event.repeat) pearl.current?.press(); }}
-            onKeyUp={(event) => { if (event.key === " " || event.key === "Enter") pearl.current?.release(true); }}
-            onBlur={() => pearl.current?.release(false)} />
+      <div className="hm2-head-row" ref={headRef}>
+        {children}
+        <motion.div className="hm2-hero-orb"
+          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+          animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+          transition={{ ...transition("momentum"), delay }}>
+          <motion.div className="hm2-orb-bounce" animate={orb}>
+            <span className="hm2-call-wave hm2-call-wave-one" aria-hidden="true" />
+            <span className="hm2-call-wave hm2-call-wave-two" aria-hidden="true" />
+            <span className="hm2-call-wave hm2-call-wave-three" aria-hidden="true" />
+            <span className="hm2-orb-art" aria-hidden="true">
+              <VitaPearl
+                ref={pearl}
+                variant="home"
+                expression={expression}
+                reducedMotion={reducedMotion}
+                ambient
+                readInputLevel={expression === "listening" ? readVitaCallLevel : undefined}
+                readOutputLevel={expression === "speaking" ? readVitaCallLevel : undefined}
+                // Con la llamada a pantalla completa encima, Inicio no se ve: la Perla duerme.
+                paused={Boolean(voiceOpen && !voiceMinimized)}
+                fallback={<img className="hm2-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}
+              />
+            </span>
+            <span className="hm2-ai-tag" aria-hidden="true">{t("IA")}</span>
+            <IonButton ref={orbButtonRef} fill="clear" className="hm2-hero-orb-action" onClick={openVita}
+              aria-label={t("Abrir Vita, tu agente de salud con IA")} aria-haspopup="dialog" aria-expanded={expanded}
+              // Presionar aplasta la Perla; un scroll que cancela el toque la suelta sin rebote.
+              onPointerDown={(event) => { if (event.button === 0) pearl.current?.press(); }}
+              onPointerUp={() => pearl.current?.release(true)}
+              onPointerCancel={() => pearl.current?.release(false)}
+              onPointerLeave={() => pearl.current?.release(false)}
+              onKeyDown={(event) => { if ((event.key === " " || event.key === "Enter") && !event.repeat) pearl.current?.press(); }}
+              onKeyUp={(event) => { if (event.key === " " || event.key === "Enter") pearl.current?.release(true); }}
+              onBlur={() => pearl.current?.release(false)} />
+          </motion.div>
         </motion.div>
-      </motion.div>
-      {((!blocked && inView) || persistent) && (
+      </div>
+      <div className="hm2-bubble-space">
         <AnimatePresence>
           {bubble.visible && content && (
             <HomeVitaBubble key={content.key} text={content.text} action={content.action} live={persistent}
               expanded={expanded} onOpen={content.open} onDismiss={persistent ? undefined : dismissBubble} onHold={bubble.hold} />
           )}
         </AnimatePresence>
-      )}
+      </div>
       <span className="wl-sr-only" aria-live="polite">{announcement}</span>
     </>
   );

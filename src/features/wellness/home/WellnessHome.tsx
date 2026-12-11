@@ -13,8 +13,13 @@ import {
   type RefresherEventDetail,
 } from "@ionic/react";
 import { motion } from "framer-motion";
-import { callOutline, clipboardOutline, closeOutline, grid, leafOutline, mailOutline, restaurantOutline, scaleOutline, thermometerOutline } from "ionicons/icons";
+import { clipboardOutline, closeOutline, grid, mailOutline } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
+import medicationsArt from "../../../assets/explore/medications.webp";
+import nutritionArt from "../../../assets/explore/nutrition.webp";
+import heartArt from "../../../assets/explore/heart.webp";
+import contactArt from "../../../assets/explore/community.webp"; // Provisional: tarjeta de contacto.
+import weightArt from "../../../assets/explore/exercise.webp"; // Provisional: báscula.
 import { Screen } from "../../../components/Screen";
 import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
 import { WeightRecordModal } from "../../../components/avatar/WeightRecordModal";
@@ -198,7 +203,7 @@ export function WellnessHome({
   const compassAction = homeCompassAction(today, motor, planOwner);
   const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
     ? motor.day.exercise.minutes : null;
-  const pendingCount = remainingHomeActions(today)?.pending.length ?? 0;
+  const pendingCount = remainingHomeActions(today)?.pending.length ?? null;
   const verifiedGoal = verifiedPlanGoal(data, motor, planOwner);
   const motorStatus =
     motor.kind === "locked"
@@ -319,22 +324,23 @@ export function WellnessHome({
     const symptomSheet = Boolean(canManage && medicationOwner);
     return [
       supplements.status === "off"
-        ? { id: "meal", icon: restaurantOutline, label: "Registrar comida", onOpen: openNutritionToday }
+        ? { id: "meal", art: nutritionArt, tint: "aqua", label: "Registrar comida", onOpen: openNutritionToday }
         : {
-          id: "supplements", icon: leafOutline, sheet: true,
+          id: "supplements", art: medicationsArt, tint: "aqua", sheet: true,
           label: weightProduct ? "Registrar producto" : "Registrar suplementos",
           ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : undefined,
           disabled: supplements.status === "loading",
+          loading: supplements.status === "loading",
           meta: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
             : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
           onOpen: () => setSupplementsOpen(true),
         },
-      { id: "symptoms", icon: thermometerOutline, label: "Registrar síntomas", sheet: symptomSheet,
+      { id: "symptoms", art: heartArt, tint: "iris", label: "Registrar síntomas", sheet: symptomSheet,
         onOpen: () => { if (symptomSheet) setSymptomsOpen(true); else openCloseDay("symptoms"); } },
-      { id: "emergency", icon: callOutline, label: "Contacto de emergencia", sheet: true,
+      { id: "emergency", art: contactArt, tint: "peach", label: "Contacto de emergencia", sheet: true,
         meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
         onOpen: () => setEmergencyOpen(true) },
-      { id: "weight", icon: scaleOutline, label: "Registrar peso", sheet: true,
+      { id: "weight", art: weightArt, tint: "violet", label: "Registrar peso", sheet: true,
         meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => setWeightOpen(true) },
@@ -471,7 +477,10 @@ export function WellnessHome({
   const paidPlanAssembling = Boolean(paidGeneration && today.status === "none" && (isRunning || syncingPaidPlan));
   const showOnboarding = today.status === "none" && !paidPlanAssembling;
 
-  const remainingTrigger = <HomeRemainingTrigger count={pendingCount} expanded={remainingOpen} onOpen={() => setRemainingOpen(true)} />;
+  const remainingTrigger = (
+    <HomeRemainingTrigger count={pendingCount} loading={today.status === "loading"}
+      expanded={remainingOpen} onOpen={() => setRemainingOpen(true)} />
+  );
 
   return (
     <Screen hideNav className="wh-screen hm2-screen">
@@ -491,21 +500,21 @@ export function WellnessHome({
               </IonButton>
               {planOwner && <NotificationsBell open={notificationsOpen} onOpen={() => setNotificationsOpen(true)} />}
             </div>
-            <div className="hm2-head-row" ref={headRef}>
+            <HomeVitaCloud
+              headRef={headRef}
+              suggestion={suggestion}
+              loading={today.status === "loading"}
+              expanded={vita.expanded}
+              onOpen={askVita}
+              onDismiss={suggestion && suggestion.id !== "ask" ? () => dismiss(suggestion.id) : undefined}
+              intro={showVoiceIntro ? { text: introText, startVoice: startHomeVoice } : undefined}
+              activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
+              blocked={overlayOpen || screen !== "home"}
+              inView={headInView}
+              delay={entrance.cloudDelay}
+            >
               <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1>
-              <HomeVitaCloud
-                suggestion={suggestion}
-                loading={today.status === "loading"}
-                expanded={vita.expanded}
-                onOpen={askVita}
-                onDismiss={suggestion && suggestion.id !== "ask" ? () => dismiss(suggestion.id) : undefined}
-                intro={showVoiceIntro ? { text: introText, startVoice: startHomeVoice } : undefined}
-                activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
-                blocked={overlayOpen || screen !== "home"}
-                inView={headInView}
-                delay={entrance.cloudDelay}
-              />
-            </div>
+            </HomeVitaCloud>
           </header>
 
           <VitaEntry
@@ -540,7 +549,6 @@ export function WellnessHome({
               <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
                 <header className="hm2-onboarding-head">
                   <h2 id="hm2-onboarding-title">{t("Tu plan de bienestar")}</h2>
-                  {remainingTrigger}
                 </header>
                 <p>
                   {motor.kind === "unlinked"

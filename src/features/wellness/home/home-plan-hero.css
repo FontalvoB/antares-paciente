@@ -34,14 +34,24 @@
   white-space: nowrap;
 }
 
-/* Chips: el día con bandera y la semana. Incluyen el acceso a "Hoy te queda". */
+/* Los chips se apilan si no caben; "Hoy te queda" se queda arriba al final. */
 .hm2-hero-chips {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  min-height: 32px;
+}
+.hm2-hero-chip-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  min-height: 32px;
+  min-width: 0;
+  padding-top: 2px;
 }
+.hm2-hero-chips > .hm2-remaining-trigger,
+.hm2-hero-chips > .hm2-remaining-skeleton { grid-column: 2; justify-self: end; }
 .hm2-screen ion-badge.hm2-hero-chip {
   display: inline-flex;
   --background: var(--hm2-hero-chip);
@@ -53,15 +63,17 @@
   align-items: center;
   gap: 6px;
   min-height: 28px;
+  max-width: 100%;
   border-radius: 999px;
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: 0.78125rem;
+  line-height: 1.44;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: start;
 }
 .hm2-screen ion-badge.hm2-hero-day { box-shadow: none; }
-.hm2-hero-day ion-icon { font-size: 16px; color: var(--aw-iris-violet); }
+.hm2-hero-day ion-icon { flex: none; font-size: 16px; color: var(--aw-iris-violet); }
 .hm2-screen ion-badge.hm2-hero-week { --background: var(--hm2-hero-glow); --color: var(--hm2-hero-accent); }
 
 /* Objetivo y anillo de actividades. */
@@ -92,13 +104,21 @@
 }
 .hm2-hero-source { margin: 4px 0 0; font-size: 12.5px; line-height: 18px; color: var(--aw-muted); }
 
+.hm2-hero-ring-col {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+}
 .hm2-screen .hm2-hero-ring {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 84px;
-  height: 84px;
+  width: 88px;
+  height: 88px;
   padding: 0;
   border-radius: 50%;
   background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
@@ -107,25 +127,31 @@
 .hm2-hero-ring .ia-ring-center,
 .hm2-hero-ring-unknown {
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   text-align: center;
   color: var(--hm2-hero-ink);
 }
 .hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 6px var(--aw-line); }
-.hm2-hero-ring ion-icon { font-size: 18px; color: var(--hm2-hero-accent); }
+.hm2-hero-ring ion-icon { font-size: 16px; color: var(--hm2-hero-accent); }
 .hm2-hero-ring .hm2-plan-step-count {
-  font-size: 20px;
+  font-size: 1.375rem;
   line-height: 1.1;
   font-weight: 700;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--hm2-hero-ink);
+  white-space: nowrap;
 }
+/* Con dos cifras, Inter supera el ancho interior previsto al ampliar el texto. */
+.hm2-hero-ring .hm2-plan-step-count[data-wide] { scale: 0.9 1; }
 .hm2-hero-ring-caption {
-  max-width: 64px;
-  font-size: 9.5px;
-  line-height: 1.2;
+  max-width: 96px;
+  font-size: 0.6875rem;
+  line-height: 1.25;
   font-weight: 500;
+  text-align: center;
   color: var(--hm2-hero-accent);
+  overflow-wrap: break-word;
 }
 
 /* Pasos reales del protocolo en círculos blancos (mantiene las clases `hm2-protocol-*`). */
@@ -245,8 +271,9 @@
 .hm2-screen .hm2-hero-progress .wh-plan-progress:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 3px; }
 
 /* Estados: cargando y no disponible con la misma silueta. */
-.hm2-hero-skeleton-chip { width: 132px; height: 30px; border-radius: 999px; }
-.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 84px; height: 84px; border-radius: 50%; }
+.hm2-hero-skeleton-chip { width: 132px; max-width: 100%; height: 30px; border-radius: 999px; }
+.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 88px; height: 88px; margin: 0; border-radius: 50%; }
+.hm2-hero-skeleton-caption { width: 72px; height: 10px; margin: 0; border-radius: 5px; }
 .hm2-screen .hm2-hero-state {
   display: flex;
   align-items: center;
@@ -256,14 +283,13 @@
 .hm2-hero-state h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
 .hm2-hero-state p { margin: 4px 0 0; font-size: 14px; color: var(--aw-muted); }
 
-/* 320 pt: anillo y círculos algo menores para que todo quepa sin scroll lateral. */
+/* 320 pt: conservar el diámetro del anillo y ajustar el espacio de la tarjeta. */
 @media (max-width: 360px) {
   .hm2-screen .hm2-hero { padding: 14px 12px 16px; }
-  .hm2-hero-ring .hm2-plan-step-count { font-size: 20px; }
   .hm2-hero .hm2-protocol-dot { inline-size: 40px; block-size: 40px; }
   .hm2-hero .hm2-protocol-dot ion-icon { font-size: 19px; }
   .hm2-screen .hm2-hero ion-button.hm2-protocol-step { font-size: 11px; }
-  .hm2-screen ion-badge.hm2-hero-chip { font-size: 12px; --padding-start: 10px; --padding-end: 10px; }
+  .hm2-screen ion-badge.hm2-hero-chip { font-size: 0.75rem; --padding-start: 10px; --padding-end: 10px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

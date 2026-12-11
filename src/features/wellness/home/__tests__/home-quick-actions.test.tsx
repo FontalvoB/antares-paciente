@@ -2,6 +2,11 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import medicationsArt from "../../../../assets/explore/medications.webp";
+import nutritionArt from "../../../../assets/explore/nutrition.webp";
+import heartArt from "../../../../assets/explore/heart.webp";
+import contactArt from "../../../../assets/explore/community.webp";
+import weightArt from "../../../../assets/explore/exercise.webp";
 import type { MotorDayView } from "../home-today";
 import { takeCloseDayFocus } from "../../checkin/close-day-focus";
 import { WellnessHome } from "../WellnessHome";
@@ -54,8 +59,9 @@ vi.mock("@ionic/react", async (original) => ({
   IonTextarea: () => null,
   IonSelect: () => null,
   IonSelectOption: () => null,
-  IonButton: ({ children, className, disabled, onClick, "aria-label": label, "data-quick": quickId }: ComponentProps<"button"> & { "data-quick"?: string }) =>
-    <button type="button" {...{ className, disabled, onClick }} data-quick={quickId} aria-label={label}>{children}</button>,
+  IonButton: ({ children, className, disabled, onClick, "aria-label": label, "aria-busy": busy, "data-quick": quickId }:
+    ComponentProps<"button"> & { "data-quick"?: string }) =>
+    <button type="button" {...{ className, disabled, onClick }} data-quick={quickId} aria-label={label} aria-busy={busy}>{children}</button>,
   IonModal: ({ children, isOpen, onDidDismiss, "aria-labelledby": labelledBy }: {
     children: ReactNode; isOpen: boolean; onDidDismiss?: () => void; "aria-labelledby"?: string;
   }) => {
@@ -93,9 +99,16 @@ afterEach(() => {
 describe("Para ahora", () => {
   it("muestra solo cuatro accesos, sin duplicados, con contacto vacío e IMC real", () => {
     const { container } = mount();
-    expect([...quick().querySelectorAll("[data-quick]")].map((el) => el.getAttribute("data-quick")))
+    const tiles = [...quick().querySelectorAll("[data-quick]")];
+    expect(tiles.map((el) => el.getAttribute("data-quick")))
       .toEqual(["supplements", "symptoms", "emergency", "weight"]);
-    expect(within(quick()).getByText("Sin registrar").getAttribute("data-tone")).toBe("attention");
+    const arts = tiles.map((tile) => tile.querySelector('.hm2-tile-art[aria-hidden="true"] img[alt=""]'));
+    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([medicationsArt, heartArt, contactArt, weightArt]);
+    const tints = ["aqua", "iris", "peach", "violet"];
+    tiles.forEach((tile, index) => expect(tile.classList.contains(`hm2-tile-${tints[index]}`)).toBe(true));
+    for (const art of arts) expect(art?.closest('[class*="-disc"], [class*="-circle"]')).toBeNull();
+    expect(tiles[2].querySelector('.hm2-tile-meta[data-tone="attention"]')?.textContent).toBe("Sin registrar");
+    expect(within(quick()).getByRole("button", { name: "Contacto de emergencia. Sin registrar" })).toBe(tiles[2]);
     expect(within(quick()).getByText("IMC 27,4")).toBeTruthy();
     expect(container.querySelector(".hm2-carousel")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Atajos directos" })).toBeNull();
@@ -105,7 +118,9 @@ describe("Para ahora", () => {
     state.goal = "Bajar de peso";
     mount();
     expect(within(quick()).getByText("Registrar producto")).toBeTruthy();
-    fireEvent.click(within(quick()).getByLabelText(/^Registrar tu producto de control de peso/));
+    const action = within(quick()).getByLabelText("Registrar tu producto de control de peso. Sin tomas hoy");
+    expect(action.querySelector(".hm2-tile-art img")?.getAttribute("src")).toBe(medicationsArt);
+    fireEvent.click(action);
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
@@ -113,7 +128,9 @@ describe("Para ahora", () => {
     state.medications.enabled = false;
     mount();
     expect(quick().querySelectorAll("[data-quick]")).toHaveLength(4);
-    fireEvent.click(within(quick()).getByLabelText("Registrar comida"));
+    const action = within(quick()).getByLabelText("Registrar comida");
+    expect(action.querySelector(".hm2-tile-art img")?.getAttribute("src")).toBe(nutritionArt);
+    fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-diet");
     expect(location.search).toBe("?tab=hoy");
   });
@@ -166,6 +183,8 @@ describe("Para ahora", () => {
     mount();
     const action = within(quick()).getByLabelText("Registrar suplementos");
     expect(action.hasAttribute("disabled")).toBe(true);
+    expect(action.getAttribute("aria-busy")).toBe("true");
+    expect(action.querySelector("ion-skeleton-text.hm2-tile-meta-skeleton")).not.toBeNull();
     expect(action.textContent).not.toContain("Sin tomas hoy");
   });
 });
