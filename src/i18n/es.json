@@ -6079,5 +6079,22 @@
   "{title}, {club}, {date} a las {time}. Ver eventos del club": "{title}, {club}, {date} a las {time}. Ver eventos del club",
   "{date} · {time}": "{date} · {time}",
   "Ir a Comunidad": "Ir a Comunidad",
-  "No pudimos abrir los eventos de ese club.": "No pudimos abrir los eventos de ese club."
+  "No pudimos abrir los eventos de ese club.": "No pudimos abrir los eventos de ese club.",
+  "Escribiendo…": "Escribiendo…",
+  "No disponible ahora": "No disponible ahora",
+  "Lista · {modulo}": "Lista · {modulo}",
+  "Conversación por voz": "Conversación por voz",
+  "Por escrito": "Por escrito",
+  "No se envió": "No se envió",
+  "Vita está pensando…": "Vita está pensando…",
+  "Vita no pudo responder": "Vita no pudo responder",
+  "Tu mensaje no se envió. Revisa tu conexión a internet y vuelve a intentarlo.": "Tu mensaje no se envió. Revisa tu conexión a internet y vuelve a intentarlo.",
+  "Vita respondió:": "Vita respondió:",
+  "¿Borrar esta conversación?": "¿Borrar esta conversación?",
+  "Se borra lo que hablaste con Vita en {modulo} en este dispositivo. No se puede deshacer.": "Se borra lo que hablaste con Vita en {modulo} en este dispositivo. No se puede deshacer.",
+  "Borrar": "Borrar",
+  "De tu plan de hoy": "De tu plan de hoy",
+  "Te recomiendo": "Te recomiendo",
+  "Acción sugerida": "Acción sugerida",
+  "Te pediré confirmación antes de registrarla.": "Te pediré confirmación antes de registrarla."
 }

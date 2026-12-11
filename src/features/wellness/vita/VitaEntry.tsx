@@ -21,6 +21,7 @@ import { PatientFooter } from "../../../components/patient-footer";
 import type { CSSProperties, ChangeEvent, FormEvent, KeyboardEvent } from "react";
 import {
   IonActionSheet,
+  IonAlert,
   IonButton,
   IonChip,
   IonIcon,
@@ -28,13 +29,14 @@ import {
   IonModal,
   IonNote,
   IonProgressBar,
-  IonSpinner,
   IonTextarea,
 } from "@ionic/react";
 import { CameraSource } from "@capacitor/camera";
 import {
+  alertCircleOutline,
   arrowUpOutline,
   chatbubbleEllipsesOutline,
+  cloudOfflineOutline,
   attachOutline,
   cameraOutline,
   close,
@@ -45,9 +47,9 @@ import {
   mic,
   removeOutline,
   send as sendIcon,
+  stop as stopIcon,
   trashOutline,
   appsOutline,
-  sparkles,
   chevronDown,
 } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
@@ -73,6 +75,7 @@ import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMi
 import { useVitaConversation } from "./useVitaConversation";
 import { VitaNudge, VitaOrb } from "./VitaOrb";
 import { onVitaPanelRequest, setVitaPanelExpanded } from "./panel-store";
+import { VITA_AGENT_STATE_LABEL, showTimeAt, vitaAgentState } from "./agent-state";
 import "./vita.css";
 
 /** Acción directa de Vita vivo: cierra el panel y la ejecuta. */
@@ -276,6 +279,25 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
   const homeText = homeDraft.scope === conversation.scope ? homeDraft.text : "";
   const setHomeText = (value: string) => setHomeDraft({ scope: conversation.scope, text: value });
   const locale = lang === "en" ? "en-US" : "es-ES";
+  const agentState = vitaAgentState({
+    voiceOpen,
+    pending: conversation.pending,
+    thinking: conversation.thinking,
+    failure: conversation.failure,
+  });
+  const statusLabel = agentState === "voice"
+    ? callLabel || t("Conectando con Vita…")
+    : t(VITA_AGENT_STATE_LABEL[agentState], { modulo: moduleName });
+  // Borrar la conversación es irreversible: se confirma antes.
+  const [confirmClear, setConfirmClear] = useState(false);
+  // Mensaje del usuario cuya respuesta se detuvo a petición (solo en memoria).
+  const [stoppedId, setStoppedId] = useState<string | null>(null);
+  const stop = () => {
+    const last = [...conversation.messages].reverse().find((message) => message.role === "user");
+    setStoppedId(last?.id ?? null);
+    conversation.cancel();
+    void input.current?.setFocus?.();
+  };
 
   // Aviso proactivo: como máximo una vez por día local y por cuenta. Se marca
   // al mostrarse para no insistir aunque no se descarte.
@@ -380,6 +402,7 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
     const files = draft.take();
     if (!files) return;
     setText("");
+    setStoppedId(null);
     // El foco vuelve al campo: el botón de enviar queda deshabilitado tras enviar.
     void input.current?.setFocus?.();
     await conversation.send({ text: message, attachments: files, promptKey: value === text ? undefined : promptKey });
@@ -428,6 +451,14 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
   // entradas no se pintan como burbujas vacías ni con textos de relleno.
   const visibleMessages = conversation.messages.filter((message) =>
     message.role === "user" ? Boolean(message.text || message.promptKey || message.attachments) : Boolean(message.text || message.actions?.length));
+  const consentNotice = conversation.failure === "consent" ? conversation.notice : "";
+  // Anuncio único por respuesta completa (el registro no lee fragmentos sueltos).
+  const lastReply = conversation.replyId
+    ? conversation.messages.find((message) => message.id === conversation.replyId)
+    : undefined;
+  const announcement = lastReply?.text
+    ? `${t("Vita respondió:")} ${chatTextForDisplay(lastReply.text)}`
+    : "";
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
@@ -554,6 +585,7 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
       >
         <section
           className={`vita-panel${conversation.pending ? " is-thinking" : ""}`}
+          data-agent-state={agentState}
           data-vita-panel={module}
           onKeyDown={(event) => {
             // Escape cierra aunque el foco esté en un control interno.
@@ -565,14 +597,13 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
         >
           <header className="vita-panel-head">
             <span className="vita-panel-avatar" aria-hidden="true">
-              <ChatPearl expression={pearlExpression} reducedMotion={reducedMotion} tone="dark" />
+              <ChatPearl expression={pearlExpression} reducedMotion={reducedMotion} tone="light" />
             </span>
             <div className="vita-panel-identity">
               <h2 id={titleId} tabIndex={-1}>Vita</h2>
-              <p role="status">
-                {conversation.pending
-                  ? t("Preparando tu respuesta…")
-                  : t("Contexto: {modulo}", { modulo: moduleName })}
+              <p className="vita-panel-status" role="status">
+                <span className="vita-state-dot" aria-hidden="true" />
+                <span>{statusLabel}</span>
               </p>
             </div>
             {explore && <IonButton
@@ -591,7 +622,8 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
               className="vita-panel-icon"
               disabled={!conversation.messages.length}
               aria-label={t("Borrar el historial de Vita en {modulo}", { modulo: moduleName })}
-              onClick={conversation.clear}
+              aria-haspopup="dialog"
+              onClick={() => setConfirmClear(true)}
             >
               <IonIcon slot="icon-only" icon={trashOutline} aria-hidden="true" />
             </IonButton>
@@ -638,7 +670,7 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
               </button>
             </p>
 
-            <div className="vita-panel-log" role="log" aria-live="polite" aria-label={t("Conversación con Vita")}>
+            <div className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
               {!voiceMessages.length && !visibleMessages.length && (
                 <div className={`vita-panel-empty${live ? " is-live" : ""}`}>
                   {live && (
@@ -647,10 +679,15 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
                         <ChatPearl expression={pearlExpression} reducedMotion={reducedMotion} tone="light" />
                       </span>
                       <h3 className="vita-live-hello">{live.greeting}</h3>
-                      {live.progress && <p className="vita-live-progress">{live.progress}</p>}
+                      {live.progress && (
+                        <p className="vita-live-progress">
+                          <span className="vita-provenance">{t("De tu plan de hoy")}</span>
+                          {live.progress}
+                        </p>
+                      )}
                       {live.proposal && !proposalHidden && (
-                        <div className="vita-live-card">
-                          <IonIcon icon={sparkles} aria-hidden="true" />
+                        <div className="vita-live-card" role="group" aria-labelledby={`${titleId}-proposal`}>
+                          <p className="vita-kind" id={`${titleId}-proposal`}>{t("Te recomiendo")}</p>
                           <p>{live.proposal.text}</p>
                           {live.proposal.action && (
                             <div className="vita-live-card-actions">
@@ -689,14 +726,23 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
                   </div>
                 </div>
               )}
-              {voiceMessages.map(message => <div key={message.id} className={`vita-msg vita-msg-${message.role === "user" ? "user" : "bot"}`}>
+              {voiceMessages.length > 0 && (
+                <p className="vita-log-divider">{t("Conversación por voz")}</p>
+              )}
+              {voiceMessages.map(message => <div key={message.id} className={`vita-msg vita-msg-voice vita-msg-${message.role === "user" ? "user" : "bot"}`}>
                 <div className="vita-bubble"><ChatRichText text={chatTextForDisplay(message.text)} /></div>
               </div>)}
-              {visibleMessages.map((message) => {
+              {voiceMessages.length > 0 && visibleMessages.length > 0 && (
+                <p className="vita-log-divider">{t("Por escrito")}</p>
+              )}
+              {visibleMessages.map((message, index) => {
                 const isUser = message.role === "user";
+                const failed = isUser && conversation.unsentIds.includes(message.id);
+                const stopped = isUser && message.id === stoppedId && !conversation.pending;
+                const streaming = !isUser && conversation.pending && index === visibleMessages.length - 1;
                 return (
-                  <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}${!isUser && message.id === freshReplyId ? " vita-msg-fresh" : ""}`}>
-                    <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}`} role={message.failed ? "status" : undefined}>
+                  <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}${!isUser && message.id === freshReplyId ? " vita-msg-fresh" : ""}${failed ? " is-unsent" : ""}`}>
+                    <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}${streaming ? " is-streaming" : ""}`} role={message.failed ? "status" : undefined}>
                       {isUser && message.attachments ? (
                         <IonChip className="vita-file-chip">
                           <IonIcon icon={imagesOutline} aria-hidden="true" />
@@ -708,27 +754,60 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
                         : message.text && <ChatRichText text={chatTextForDisplay(message.text)} />}
                       {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
                     </div>
-                    <span className="vita-msg-time">{time(message.at)}</span>
+                    {failed ? (
+                      <span className="vita-msg-meta vita-msg-unsent">
+                        <IonIcon icon={alertCircleOutline} aria-hidden="true" />
+                        {t("No se envió")}
+                      </span>
+                    ) : stopped ? (
+                      <span className="vita-msg-meta">{t("Respuesta detenida")}</span>
+                    ) : streaming ? (
+                      <span className="vita-msg-meta">{t("Escribiendo…")}</span>
+                    ) : showTimeAt(visibleMessages, index) ? (
+                      <span className="vita-msg-meta vita-msg-time">{time(message.at)}</span>
+                    ) : null}
                   </div>
                 );
               })}
               {conversation.thinking && (
-                <div className="vita-msg vita-msg-bot" aria-hidden="true">
-                  <div className="vita-bubble vita-bubble-typing vita-bubble-thinking"><IonSpinner name="dots" /></div>
+                <div className="vita-msg vita-msg-bot vita-thinking" aria-hidden="true">
+                  <span className="vita-thinking-dots"><i /><i /><i /></span>
+                  <span>{t("Vita está pensando…")}</span>
+                </div>
+              )}
+              {!conversation.pending && (conversation.failure === "offline" || conversation.failure === "service") && (
+                <div className={`vita-turn-error is-${conversation.failure}`} role="alert">
+                  <IonIcon icon={conversation.failure === "offline" ? cloudOfflineOutline : alertCircleOutline} aria-hidden="true" />
+                  <div>
+                    <p className="vita-turn-error-title">
+                      {conversation.failure === "offline" ? t("Sin conexión") : t("Vita no pudo responder")}
+                    </p>
+                    <p>
+                      {conversation.failure === "offline"
+                        ? t("Tu mensaje no se envió. Revisa tu conexión a internet y vuelve a intentarlo.")
+                        : conversation.notice}
+                    </p>
+                    {conversation.retryable && (
+                      <IonButton size="small" fill="outline" className="vita-turn-retry" onClick={() => void conversation.retry()}>
+                        {t("Reintentar")}
+                      </IonButton>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
+            <p className="vita-sr-only" aria-live="polite">{announcement}</p>
           </div>
 
-          {(conversation.notice || draft.error || draft.files.length > 0 || draft.phase) && (
+          {(consentNotice || draft.error || draft.files.length > 0 || draft.phase) && (
             <div className="vita-panel-draft">
               <div role="status" aria-live="polite">
                 {draft.phase === "uploading" && t("Subiendo adjunto a Vita…")}
                 {draft.phase === "removing" && t("Quitando adjunto…")}
                 {!draft.phase && draft.files.length === VITA_ATTACHMENT_LIMIT && t("Ya tienes el máximo de adjuntos para este mensaje.")}
               </div>
-              {(conversation.notice || draft.error) && (
-                <IonNote role="alert" color="danger">{conversation.notice || draft.error}</IonNote>
+              {(consentNotice || draft.error) && (
+                <IonNote role="alert" color="danger">{consentNotice || draft.error}</IonNote>
               )}
               {draft.phase === "uploading" && (
                 <>
@@ -798,17 +877,37 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
               onIonInput={(event) => setText(event.detail.value ?? "")}
               onKeyDown={onComposerKey}
             />
-            <IonButton
-              className="vita-panel-send"
-              aria-label={t("Enviar")}
-              disabled={busy || (!text.trim() && !draft.files.length)}
-              onClick={() => void submit()}
-            >
-              <IonIcon slot="icon-only" icon={sendIcon} aria-hidden="true" />
-            </IonButton>
+            {conversation.pending ? (
+              <IonButton
+                className="vita-panel-send vita-panel-stop"
+                aria-label={t("Detener respuesta")}
+                onClick={stop}
+              >
+                <IonIcon slot="icon-only" icon={stopIcon} aria-hidden="true" />
+              </IonButton>
+            ) : (
+              <IonButton
+                className="vita-panel-send"
+                aria-label={t("Enviar")}
+                disabled={busy || (!text.trim() && !draft.files.length)}
+                onClick={() => void submit()}
+              >
+                <IonIcon slot="icon-only" icon={sendIcon} aria-hidden="true" />
+              </IonButton>
+            )}
           </div>
         </section>
 
+        <IonAlert
+          isOpen={confirmClear}
+          header={t("¿Borrar esta conversación?")}
+          message={t("Se borra lo que hablaste con Vita en {modulo} en este dispositivo. No se puede deshacer.", { modulo: moduleName })}
+          onDidDismiss={() => setConfirmClear(false)}
+          buttons={[
+            { text: t("Cancelar"), role: "cancel" },
+            { text: t("Borrar"), role: "destructive", handler: () => { setStoppedId(null); conversation.clear(); } },
+          ]}
+        />
         <IonActionSheet
           isOpen={sheetOpen}
           header={t("Adjuntar al chat")}

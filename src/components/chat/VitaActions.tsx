@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { IonAlert, IonButton, IonSpinner } from "@ionic/react";
+import { IonAlert, IonButton } from "@ionic/react";
 import { useApp } from "../../context/AppContext";
 import { isComingSoonTask } from "../../data/program";
 import { useI18n } from "../../i18n/I18nContext";
@@ -89,10 +89,17 @@ function VitaActionControls({ action }: { action: VitaAction }) {
     try { await readVitaContext(action, context(), false); }
     catch { if (current()) setMessage("Actividad registrada. No pudimos actualizar el programa; vuelve a abrirlo."); }
   });
-  return <div className="vita-action-controls">
-    <IonButton fill="outline" disabled={busy || invalid} onClick={open}>{t(destination.label)}</IonButton>
-    {!comingSoon && (action.destination === "podcast" || action.destination === "exercise") && !recorded && <IonButton fill="clear" disabled={busy || invalid || dialogClosing} onClick={prepare}>{t("Registrar que terminé")}</IonButton>}
-    {busy && <IonSpinner name="dots" aria-label={t("Comprobando…")} />}
+  const canRecord = !comingSoon && (action.destination === "podcast" || action.destination === "exercise") && !recorded;
+  // Transparencia (§8): la acción se rotula como sugerencia, el registro avisa
+  // de que pedirá confirmación y el resultado queda como hecho o como aviso.
+  return <div className={`vita-action-controls${recorded ? " is-done" : ""}`} data-state={busy ? "checking" : recorded ? "done" : invalid ? "invalid" : "idle"}>
+    <p className="vita-action-kind">{recorded ? t("Hecho") : t("Acción sugerida")}</p>
+    <div className="vita-action-buttons">
+      <IonButton fill="outline" disabled={busy || invalid} onClick={open}>{t(destination.label)}</IonButton>
+      {canRecord && <IonButton fill="clear" disabled={busy || invalid || dialogClosing} onClick={prepare}>{t("Registrar que terminé")}</IonButton>}
+    </div>
+    {canRecord && !busy && !message && <p className="vita-action-hint">{t("Te pediré confirmación antes de registrarla.")}</p>}
+    {busy && <p className="vita-action-hint" role="status">{t("Comprobando…")}</p>}
     {message && <p role="status">{t(message)}</p>}
     <IonAlert isOpen={Boolean(proposal)} backdropDismiss={false}
       onWillDismiss={() => { setDialogClosing(true); setProposal(null); }} onDidDismiss={() => setDialogClosing(false)}
