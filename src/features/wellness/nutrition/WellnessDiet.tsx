@@ -70,6 +70,7 @@ import "../wellness.css";
 import "../protocol/wellness-protocol.css";
 import "../wellness-plan-surface.css";
 import "./wellness-diet.css";
+import "./nutrition-redesign.css";
 import { NutritionPlanTab } from "../../../components/nutrition/NutritionPlanTab";
 import {
   useMyNutritionPlan,

@@ -84,6 +84,7 @@ import { verifiedPlanGoal } from "./home-plan-goal";
 import "./wellness-home.css";
 import "./home-v2.css";
 import "./home-vita-presence.css";
+import "./home-polish.css";
 
 const ARTIFACT_LABEL = {
   exercise: "Ejercicio",
