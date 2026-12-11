@@ -40,7 +40,6 @@ import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
 import "./wellness-exercise.css";
 import { VitaEntry, useVitaPanel } from "../vita";
-import { HomeDock } from "../home/HomeDock";
 import exerciseArt from "../../../assets/explore/exercise.webp";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
@@ -143,7 +142,6 @@ export function WellnessExercise() {
           <p className="wx-body">{t(message)}</p>
         </div>
       </Scroll>
-      <ExerciseDock />
       <VitaEntry module="exercise" composer={false} summary={{ sessionActive: false,
         ...(motor.kind === "ready" ? { day: motor.day.today } : {}) }} />
     </Screen>
@@ -155,14 +153,6 @@ function ExerciseArt({ className }: { className?: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <IonIcon className={`wx-art-fallback ${className ?? ""}`.trim()} icon={barbellOutline} aria-hidden="true" />;
   return <img className={className} src={exerciseArt} alt="" aria-hidden="true" onError={() => setFailed(true)} />;
-}
-
-/** Barra flotante del Pase 2 (P2 · 06): sustituye al compositor fuera de la sesión guiada. */
-function ExerciseDock() {
-  const { openVoice } = useApp();
-  const vita = useVitaPanel();
-  return <HomeDock current="wellness-exercise" vitaExpanded={vita.expanded}
-    onVita={() => { if (!vita.open()) openVoice(); }} />;
 }
 
 interface ServerExercise {
@@ -587,7 +577,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           {t("Contenido orientativo de bienestar. Complementa las indicaciones de tu profesional de la salud.")}
         </p>
       </Scroll>
-      <ExerciseDock />
       <VitaEntry
         module="exercise"
         composer={false}

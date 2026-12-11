@@ -32,8 +32,7 @@ import {
 import "../wellness.css";
 import "./wellness-protocol.css";
 import "../wellness-plan-surface.css";
-import { VitaEntry, useVitaPanel } from "../vita";
-import { HomeDock } from "../home/HomeDock";
+import { VitaEntry } from "../vita";
 import { ProgressRing } from "../../../components/ia/ProgressRing";
 
 const STEP_META: Record<
@@ -77,9 +76,8 @@ const MOODS = [
 ] as const;
 
 export function WellnessProtocol() {
-  const { user, navigate, showToast, openVoice } = useApp();
+  const { user, navigate, showToast } = useApp();
   const { t, lang } = useI18n();
-  const vita = useVitaPanel();
   // Fila compacta desplegada (P2 · 08): el detalle de cada paso vive en la fila.
   const [openRow, setOpenRow] = useState<ProtocolStepId | null>(null);
   const [justCompleted, setJustCompleted] = useState<ProtocolStepId>();
@@ -502,16 +500,9 @@ export function WellnessProtocol() {
           },
         ]}
       />
-      <HomeDock
-        current="protocol"
-        vitaExpanded={vita.expanded}
-        onVita={() => {
-          if (!vita.open()) openVoice();
-        }}
-      />
+      {/* Pantalla hija: sin dock de pestañas; Vita vuelve al compositor del pie. */}
       <VitaEntry
         module="protocol"
-        composer={false}
         summary={{
           day: data.day,
           protocolDone: data.protocolDone,

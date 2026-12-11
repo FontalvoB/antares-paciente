@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
+import { AppDock } from "../../../components/shell/AppDock";
 
 vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
@@ -179,6 +180,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** Inicio tal como lo pinta PatientLayout: la página y el dock del shell (AppDock). */
+function HomeWithDock() {
+  return (
+    <>
+      <WellnessHome />
+      <AppDock current="home" />
+    </>
+  );
+}
+
 describe("WellnessHome (KAN-142)", () => {
   it("inicia el objetivo en modo local y lleva a cuestionarios si la cuenta no tiene plan", () => {
     const view = render(<WellnessHome />);
@@ -240,7 +251,7 @@ describe("WellnessHome (KAN-142)", () => {
 
   it("lleva a los cuestionarios y a Vita", () => {
     seedPlan(0);
-    render(<WellnessHome />);
+    render(<HomeWithDock />);
     openInbox();
     fireEvent.click(screen.getByText("Continuar cuestionarios"));
     expect(state.openTests).toHaveBeenCalled();
@@ -485,8 +496,8 @@ describe("Módulos del nuevo Inicio", () => {
 
   it("abre Nutrición desde Inicio y conserva SOS en Accesos; Comunidad es un módulo real en Explora (AWA-219)", () => {
     seedPlan(0);
-    render(<WellnessHome />);
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByText("Nutrición"));
+    render(<HomeWithDock />);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Secciones" })).getByText("Nutrición"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-diet");
     fireEvent.click(screen.getByLabelText("Abrir accesos"));
     fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Abrir SOS de emergencia"));
@@ -512,7 +523,7 @@ describe("Módulos del nuevo Inicio", () => {
 
   it("Ver todo abre Medicamentos, Comunidad y Notificaciones; la barra abre el perfil", () => {
     seedPlan(0);
-    render(<WellnessHome />);
+    render(<HomeWithDock />);
     fireEvent.click(openExplore().getByText("Medicación"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
     expect(openExplore().queryByLabelText("Comunidad, Próximamente")).toBeNull();
@@ -520,7 +531,7 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("com");
     fireEvent.click(openExplore().getByText("Notificaciones"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-notifications");
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByText("Perfil"));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Secciones" })).getByText("Perfil"));
     expect(state.navigate).toHaveBeenLastCalledWith("prof");
   });
 });
