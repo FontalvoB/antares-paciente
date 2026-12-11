@@ -453,13 +453,13 @@
 .xp-peek-body .xp-peek-open { width: 100%; margin-top: 4px; }
 .xp-peek-body .hm2-notify-pill { margin-top: 4px; }
 
-.xp-modal[data-reduced-motion] :is(.xp-tile, .xp-notify) { transition: none; }
-.xp-modal[data-reduced-motion] .xp-tile:active { transform: none; }
-.xp-modal[data-reduced-transparency] { --xp-card-fill: var(--wh); }
-.xp-peek[data-reduced-transparency] { --background: var(--wh); }
-.xp-modal[data-reduced-transparency] .xp-tile::part(native),
-.xp-modal[data-reduced-transparency] .xp-feature-notify,
-.xp-peek[data-reduced-transparency]::part(content) {
+.xp-modal[data-reduced-motion="true"] :is(.xp-tile, .xp-notify) { transition: none; }
+.xp-modal[data-reduced-motion="true"] .xp-tile:active { transform: none; }
+.xp-modal[data-reduced-transparency="true"] { --xp-card-fill: var(--wh); }
+.xp-peek[data-reduced-transparency="true"] { --background: var(--wh); }
+.xp-modal[data-reduced-transparency="true"] .xp-tile::part(native),
+.xp-modal[data-reduced-transparency="true"] .xp-feature-notify,
+.xp-peek[data-reduced-transparency="true"]::part(content) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
