@@ -174,7 +174,12 @@ export function TodayMealCard({
           <strong>{energy(values.kcal)}</strong> · {macros(values)}
         </p>
         <div className="wl-diet-actions">
-          {!entry && <IonButton onClick={onEat}>{t("Lo comí")}</IonButton>}
+          {/* Rediseño: «Registrar» de la fila es el primario; «Lo comí» es tonal. */}
+          {!entry && (
+            <IonButton className="wl-tonal" onClick={onEat}>
+              {t("Lo comí")}
+            </IonButton>
+          )}
           <IonButton
             fill="clear"
             disabled={!online && !hasDraft}
