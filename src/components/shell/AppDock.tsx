@@ -1,10 +1,6 @@
-import { useContext } from "react";
+import { useContext, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { IonButton } from "@ionic/react";
-import homeIcon from "../../assets/home-v2/nav/nav-home.svg";
-import nutritionIcon from "../../assets/home-v2/nav/nav-nutrition.svg";
-import exerciseIcon from "../../assets/home-v2/nav/nav-exercise.svg";
-import profileIcon from "../../assets/home-v2/nav/nav-profile.svg";
 import pearlSrc from "../../assets/home-v2/nav/nav-pearl.webp";
 import ringSrc from "../../assets/home-v2/nav/nav-pearl-ring.webp";
 import { PatientFooter } from "../patient-footer";
@@ -13,13 +9,23 @@ import { useApp } from "../../context/AppContext";
 import { useI18n } from "../../i18n/I18nContext";
 import { useVitaPanel } from "../../features/wellness/vita";
 import type { TabScreen } from "../../navigation/back-stack";
+import {
+  DockExerciseIcon,
+  DockHomeIcon,
+  DockNutritionIcon,
+  DockProfileIcon,
+} from "./AppDockIcons";
 import "./app-dock.css";
 
-const ITEMS: readonly { screen: TabScreen; label: string; icon: string }[] = [
-  { screen: "home", label: "Inicio", icon: homeIcon },
-  { screen: "wellness-diet", label: "Nutrición", icon: nutritionIcon },
-  { screen: "wellness-exercise", label: "Ejercicio", icon: exerciseIcon },
-  { screen: "prof", label: "Perfil", icon: profileIcon },
+const ITEMS: readonly {
+  screen: TabScreen;
+  label: string;
+  Icon: ComponentType<{ className?: string }>;
+}[] = [
+  { screen: "home", label: "Inicio", Icon: DockHomeIcon },
+  { screen: "wellness-diet", label: "Nutrición", Icon: DockNutritionIcon },
+  { screen: "wellness-exercise", label: "Ejercicio", Icon: DockExerciseIcon },
+  { screen: "prof", label: "Perfil", Icon: DockProfileIcon },
 ];
 
 /**
@@ -29,7 +35,9 @@ const ITEMS: readonly { screen: TabScreen; label: string; icon: string }[] = [
  * acción (abre el panel o recupera la llamada), no una pestaña.
  *
  * Accesibilidad: `nav` con nombre único («Secciones») y `aria-current="page"`
- * en el destino activo. Sin `role="tablist"`: no hay paneles asociados.
+ * en el destino activo. El activo no depende solo del color (WCAG 1.4.1):
+ * icono y etiqueta pasan a iris (`currentColor`) y el icono gana una pastilla
+ * de fondo (`--ui-primary-soft`). Sin `role="tablist"`: no hay paneles asociados.
  *
  * Convive con el compositor de Vita del pie: si una pantalla raíz muestra el
  * compositor (sesión guiada de Ejercicio), el dock se oculta por CSS
@@ -46,7 +54,7 @@ export function AppDock({ current }: { current: TabScreen }) {
     // Sin panel montado que escuche, se abre la voz directamente.
     else if (!vita.open()) openVoice();
   };
-  const item = ({ screen, label, icon }: (typeof ITEMS)[number]) => {
+  const item = ({ screen, label, Icon }: (typeof ITEMS)[number]) => {
     const active = screen === current;
     return (
       <IonButton
@@ -62,15 +70,10 @@ export function AppDock({ current }: { current: TabScreen }) {
         }}
       >
         <span className="hm2-dock-item-inner">
-          <img
-            src={icon}
-            alt=""
-            width={24}
-            height={24}
-            aria-hidden="true"
-            draggable={false}
-          />
-          <span>{t(label)}</span>
+          <span className="hm2-dock-item-icon" data-dock-icon>
+            <Icon />
+          </span>
+          <span className="hm2-dock-item-label">{t(label)}</span>
         </span>
       </IonButton>
     );

@@ -24,43 +24,80 @@
 .patient-layout > .patient-footer:has(> .app-dock):not(:has(.vita-home-composer)) {
   position: absolute;
   inset: auto 0 0;
-  z-index: 5;
-  padding: 16px 16px 8px;
-  background: linear-gradient(180deg, rgba(242, 243, 250, 0) 0%, rgba(242, 243, 250, 0.86) 45%, rgba(240, 244, 250, 0.97) 100%);
+  z-index: var(--ui-z-dock);
+  padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-2);
+  background: var(--ui-dock-scrim);
   pointer-events: none;
 }
 .patient-layout > .patient-footer:has(> .app-dock):not(:has(.vita-home-composer)) > * { pointer-events: auto; }
+/* Unidad de escala del Pase 2: `--hm2-unit` (1 pt de Figma). Fuera de Inicio
+   no está definida y el fallback `1px` es esa misma unidad, no un valor de
+   diseño: por eso los `calc(N * var(--hm2-unit, 1px))` no son literales. */
 .hm2-dock {
   position: relative;
   display: grid;
   /* Centros de Figma a 343 pt: 34 / 103 / 171.5 / 240 / 309. */
-  grid-template-columns: 68fr 70fr 67fr 70fr 68fr;
+  /* minmax(0, …): con texto grande las columnas no crecen; la etiqueta se
+     acorta con elipsis (el nombre accesible sigue completo). */
+  grid-template-columns: minmax(0, 68fr) minmax(0, 70fr) minmax(0, 67fr) minmax(0, 70fr) minmax(0, 68fr);
   align-items: center;
-  max-width: 560px;
+  max-width: var(--ui-dock-max-w);
   height: calc(64 * var(--hm2-unit, 1px));
   margin: 0 auto;
   padding: 0;
   border-radius: var(--ui-radius-pill);
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: var(--ui-shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: var(--ui-dock-fill);
+  box-shadow: var(--ui-shadow-float), var(--ui-dock-highlight);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur));
+  backdrop-filter: blur(var(--ui-glass-blur));
 }
-.hm2-dock ion-button { text-transform: none; letter-spacing: 0; --box-shadow: none; }
+.hm2-dock ion-button { text-transform: none; letter-spacing: 0; --box-shadow: none; min-width: 0; }
 .hm2-dock .hm2-dock-item {
-  height: 56px;
+  height: var(--ui-dock-item-h);
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
-  --border-radius: 24px;
+  --border-radius: var(--ui-dock-item-radius);
   --color: var(--ui-text-secondary);
   --background-activated: var(--ui-primary);
   --background-activated-opacity: 0.06;
 }
+/* Activo: color (icono y etiqueta heredan `currentColor`) + una señal que no
+   es color (WCAG 1.4.1): pastilla tras el icono. El peso de la etiqueta no
+   cambia: en 600, «Nutrición» no cabe en la columna a 320 px. */
 .hm2-dock .hm2-dock-item.is-current { --color: var(--ui-primary); }
-.hm2-dock-item-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.hm2-dock-item-inner img { width: 24px; height: 24px; max-width: none; display: block; }
-.hm2-dock-item-inner span { font-size: 12px; line-height: 14px; font-weight: 500; white-space: nowrap; }
+.hm2-dock-item-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-1);
+  width: 100%;
+  min-width: 0;
+}
+.hm2-dock-item-icon {
+  display: grid;
+  place-items: center;
+  width: var(--ui-dock-indicator-w);
+  height: var(--ui-dock-indicator-h);
+  border-radius: var(--ui-radius-pill);
+  color: inherit;
+  transition: background-color var(--motion-base) var(--motion-ease-out);
+}
+.hm2-dock-item-icon svg { width: var(--ui-icon-md); height: var(--ui-icon-md); display: block; }
+.hm2-dock-item.is-current .hm2-dock-item-icon { background: var(--ui-primary-soft); }
+.hm2-dock-item-label {
+  font: var(--ui-dock-label);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Foco por teclado de las pestañas, igual que los primitivos (ui-base.css). */
+.hm2-dock .hm2-dock-item.ion-focused {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-dock-item-radius);
+}
 .hm2-dock .hm2-dock-vita {
   position: relative;
   display: block;
@@ -78,12 +115,12 @@
   touch-action: manipulation;
 }
 .hm2-dock .hm2-dock-vita:active .hm2-dock-vita-art { transform: scale(0.96); }
-.hm2-dock-vita-art { position: relative; display: block; width: calc(62 * var(--hm2-unit, 1px)); height: calc(62 * var(--hm2-unit, 1px)); transition: transform 120ms ease-out; }
+.hm2-dock-vita-art { position: relative; display: block; width: calc(62 * var(--hm2-unit, 1px)); height: calc(62 * var(--hm2-unit, 1px)); transition: transform var(--motion-micro) var(--motion-ease-out); }
 /* Recortes con halo: anillo 62 pt en (14, 4) de 90 × 90; esfera 52 pt en (33.67, 33.67) de 119.67. */
 .hm2-dock-ring, .hm2-dock-pearl { max-width: none; max-height: none; }
 .hm2-dock-ring { position: absolute; left: calc(-14 * var(--hm2-unit, 1px)); top: calc(-4 * var(--hm2-unit, 1px)); width: calc(90 * var(--hm2-unit, 1px)); height: calc(90 * var(--hm2-unit, 1px)); pointer-events: none; }
 .hm2-dock-pearl { position: absolute; left: calc(-28.67 * var(--hm2-unit, 1px)); top: calc(-28.67 * var(--hm2-unit, 1px)); width: calc(119.67 * var(--hm2-unit, 1px)); height: calc(119.67 * var(--hm2-unit, 1px)); pointer-events: none; }
-.hm2-dock .hm2-dock-vita:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: 2px; border-radius: 50%; }
+.hm2-dock .hm2-dock-vita:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: var(--ui-focus-offset); border-radius: 50%; }
 @media (prefers-reduced-transparency: reduce) {
   .hm2-dock { background: var(--ui-glass-opaque); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -93,13 +130,13 @@
 
 /* Nutrición reserva el alto de la barra al final del scroll. */
 .patient-layout[data-patient-screen="wellness-diet"] .screen-scroll {
-  padding-bottom: calc(var(--hm2-dock-space) + 16px);
+  padding-bottom: calc(var(--hm2-dock-space) + var(--ui-space-4));
 }
 
 
 /* Perfil reserva el alto del dock al final del scroll. */
 .patient-layout[data-patient-screen="prof"] .pf-scroll {
-  padding-bottom: calc(var(--hm2-dock-space, 0px) + 16px);
+  padding-bottom: calc(var(--hm2-dock-space, 0px) + var(--ui-space-4));
 }
 
 /* Protocolo es pantalla hija: sin dock (vuelve el compositor en el pie, en

@@ -427,11 +427,35 @@ ion-app {
   --ui-header-h: 44px;
   --ui-dock-h: 64px;
   --ui-dock-space: 96px; /* reserva de scroll bajo el dock */
+  --ui-focus-width: 2px; /* anillo de foco de los primitivos */
+  --ui-focus-offset: 2px;
   --ui-z-header: 10;
   --ui-z-dock: 20;
   --ui-z-banner: 60;
   --ui-z-toast: 80;
   --ui-z-sos: 90;
+
+  /* Dock de pestañas (AppDock). Valores propios del componente, aquí para
+     que app-dock.css no lleve literales. */
+  --ui-dock-fill: rgba(
+    255,
+    255,
+    255,
+    0.8
+  ); /* algo más opaco que --ui-glass-fill */
+  --ui-dock-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --ui-dock-scrim: linear-gradient(
+    180deg,
+    rgba(242, 243, 250, 0) 0%,
+    rgba(242, 243, 250, 0.86) 45%,
+    rgba(240, 244, 250, 0.97) 100%
+  ); /* degradado del pie flotante sobre el contenido */
+  --ui-dock-max-w: 560px; /* tablet: el dock no se estira */
+  --ui-dock-item-h: 56px;
+  --ui-dock-item-radius: 24px;
+  --ui-dock-indicator-w: 48px; /* pastilla del destino activo */
+  --ui-dock-indicator-h: 28px;
+  --ui-dock-label: 500 12px/14px var(--ui-font-sans);
 }
 
 @media (prefers-reduced-motion: reduce) {

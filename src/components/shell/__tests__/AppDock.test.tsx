@@ -3,6 +3,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AppDock } from "../AppDock";
 import { PatientLayout } from "../../PatientLayout";
 import type { Screen } from "../../../types";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// Vitest no sirve CSS (`?raw` llega vacío): se lee el fichero tal cual.
+const dockCss = readFileSync(
+  resolve(process.cwd(), "src/components/shell/app-dock.css"),
+  "utf8",
+);
 
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -59,6 +67,45 @@ describe("AppDock: barra de pestañas del shell", () => {
     // IonButton solo hereda aria-* al montar: el que cambia de estado es otro nodo.
     expect(screen.getByText("Inicio").closest("ion-button")).not.toBe(before);
     expect(screen.getByText("Ejercicio").closest("ion-button")).toBe(untouched);
+  });
+
+  it("el icono inactivo no lleva el color primario: hereda currentColor del estado", () => {
+    render(<AppDock current="wellness-exercise" />);
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    const items = [...nav.querySelectorAll("ion-button.hm2-dock-item")];
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      // Sin <img> con color fijo: SVG en línea pintado con currentColor.
+      expect(item.querySelector("img")).toBeNull();
+      const paint = [...item.querySelectorAll("svg *")].flatMap((node) =>
+        ["fill", "stroke"]
+          .map((attr) => node.getAttribute(attr))
+          .filter((value): value is string => value !== null),
+      );
+      expect(paint.length).toBeGreaterThan(0);
+      expect(paint.every((v) => v === "currentColor" || v === "none")).toBe(true);
+    }
+    const inactive = items.filter((i) => !i.classList.contains("is-current"));
+    expect(inactive.map((i) => i.textContent)).toEqual(["Inicio", "Nutrición", "Perfil"]);
+    // El primario solo se asigna al color del destino activo.
+    const primaryRules = dockCss
+      .split("}")
+      .filter((rule) => /--color:\s*var\(--ui-primary\)/.test(rule));
+    expect(primaryRules).toHaveLength(1);
+    expect(primaryRules[0]).toContain(".is-current");
+  });
+
+  it("el activo tiene una señal que no es color: pastilla tras el icono", () => {
+    expect(dockCss).toMatch(
+      /\.hm2-dock-item\.is-current \.hm2-dock-item-icon \{ background: var\(--ui-primary-soft\); \}/,
+    );
+    expect(dockCss).toMatch(/\.hm2-dock-item\.ion-focused \{[^}]*var\(--ui-focus\)/);
+  });
+
+  it("app-dock.css no lleva colores, duraciones ni z-index literales (contrato de tokens)", () => {
+    const code = dockCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|\d+ms\b/i);
+    expect(code).not.toMatch(/z-index:\s*\d/);
   });
 
   it("navega a las otras pestañas y no re-navega a la activa", () => {
