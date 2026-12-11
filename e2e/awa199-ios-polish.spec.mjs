@@ -462,13 +462,15 @@ test("AWA199-05 Cerrar el día: el pie nunca tapa el formulario", async ({
   await page.waitForTimeout(400);
   await shot(page, "close-day-top");
   const scroller = page.locator(".wc-scroll");
-  const footer = page.locator(".wc-footer");
   // En cualquier posición de scroll, el pie no se superpone al área desplazable.
   for (const position of [0, 300, 99_999]) {
     await scroller.evaluate((el, y) => el.scrollTo(0, y), position);
     await page.waitForTimeout(150);
-    const [s, f] = [await scroller.boundingBox(), await footer.boundingBox()];
-    expect(f.y).toBeGreaterThanOrEqual(s.y + s.height - 1);
+    const gap = await scroller.evaluate((el) => {
+      const footer = el.parentElement.querySelector(".wc-footer");
+      return footer.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(-1);
   }
   await shot(page, "close-day-bottom");
   // "Peso y cintura" y "Opcional" separados.
