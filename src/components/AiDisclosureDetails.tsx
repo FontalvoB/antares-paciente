@@ -47,7 +47,7 @@ export function AiDisclosureDetails() {
       </DetailSection>
 
       <DetailSection id="ai-providers" title={t("A quién se envían")} icon={cloudOutline}>
-        <p>{t("Estos proveedores procesan los datos por cuenta de Agentic Wellness IA.")}</p>
+        <p>{t("Estos proveedores procesan los datos por cuenta de Agentic Wellness AI.")}</p>
         <IonList lines="none" className="ai-provider-list">
           {PROVIDERS.map((provider) => (
             <IonItem key={provider.name}>

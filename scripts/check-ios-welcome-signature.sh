@@ -8,7 +8,7 @@ shopt -s nullglob
 apps=("$tempdir"/Payload/*.app)
 test "${#apps[@]}" -eq 1
 /usr/bin/codesign -d --entitlements :- "${apps[0]}" > "$tempdir/entitlements.plist"
-test "$(/usr/libexec/PlistBuddy -c 'Print :application-identifier' "$tempdir/entitlements.plist")" = XZSSM34MU6.com.coppadresd.mobile
+test "$(/usr/libexec/PlistBuddy -c 'Print :application-identifier' "$tempdir/entitlements.plist")" = XZSSM34MU6.ai.agenticwellness.app
 domains=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' "$tempdir/entitlements.plist")
 grep -Eq '^[[:space:]]*applinks:agenticwellness\.ai[[:space:]]*$' <<< "$domains"
 grep -Eq '^[[:space:]]*applinks:www\.agenticwellness\.ai[[:space:]]*$' <<< "$domains"

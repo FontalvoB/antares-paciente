@@ -239,13 +239,13 @@ const BRAND_ICONS = {
 const REDES: { icon: string; name: string; sub: string; bg: string }[] = [
   {
     icon: BRAND_ICONS.tiktok,
-    name: "TikTok Agentic Wellness IA",
+    name: "TikTok Agentic Wellness AI",
     sub: "@antaresbiohacking · 48.2K",
     bg: "linear-gradient(135deg,#010101,#232028)",
   },
   {
     icon: BRAND_ICONS.instagram,
-    name: "Instagram Agentic Wellness IA",
+    name: "Instagram Agentic Wellness AI",
     sub: "@antares.biohacking · 23.7K",
     bg: "linear-gradient(135deg,#F58529,#DD2A7B 52%,#8134AF 78%,#515BD4)",
   },
@@ -257,14 +257,14 @@ const REDES: { icon: string; name: string; sub: string; bg: string }[] = [
   },
   {
     icon: BRAND_ICONS.youtube,
-    name: "YouTube Agentic Wellness IA",
+    name: "YouTube Agentic Wellness AI",
     sub: "SUMMITs · Clases · 8.1K",
     bg: "linear-gradient(135deg,#FF0000,#C4302B)",
   },
   {
     icon: BRAND_ICONS.whatsapp,
     name: "WhatsApp Miami",
-    sub: "Grupo Agentic Wellness IA · 284",
+    sub: "Grupo Agentic Wellness AI · 284",
     bg: "linear-gradient(135deg,#25D366,#128C7E)",
   },
 ];
@@ -944,7 +944,7 @@ export function CommunityPage() {
                 {tab === "feed" && (
                   <>
                     <div className="com-feed-header" ref={heroRef}>
-                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="Agentic Wellness IA" /></span><div><span className="com-feed-eyebrow">Agentic Wellness IA</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
+                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="Agentic Wellness AI" /></span><div><span className="com-feed-eyebrow">Agentic Wellness AI</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
                       <div className="com-feed-tools">
                         <IonButton fill="clear" onClick={() => { setBlockedUsersOpen(true); retryBlockedProfiles(); }}>
                           <IonIcon icon={banOutline} slot="start" />{t('Usuarios bloqueados')}
@@ -1035,7 +1035,7 @@ export function CommunityPage() {
                           tone="pur"
                           title={t("La comunidad está en silencio por ahora")}
                           hint={t(
-                            "Sé la primera persona en compartir algo con Agentic Wellness IA.",
+                            "Sé la primera persona en compartir algo con Agentic Wellness AI.",
                           )}
                         />
                       ) : (
@@ -1316,7 +1316,7 @@ export function CommunityPage() {
                       <div className="com-banner-main">
                         <div className="com-banner-title">
                           <IonIcon icon={chatbubblesOutline} />{" "}
-                          {t("Chat Agentic Wellness IA")}
+                          {t("Chat Agentic Wellness AI")}
                         </div>
                         <div className="com-banner-sub">
                           <IonIcon icon={peopleOutline} />{" "}
@@ -1538,7 +1538,7 @@ export function CommunityPage() {
                     <div className="com-discover-header">
                       <div className="com-banner-main">
                         <div className="com-banner-title">
-                          <IonIcon icon={peopleOutline} /> {t("Amigos Agentic Wellness IA")}
+                          <IonIcon icon={peopleOutline} /> {t("Amigos Agentic Wellness AI")}
                         </div>
                         <div className="com-banner-sub">
                           <IonIcon icon={sparklesOutline} />{" "}
@@ -1551,7 +1551,7 @@ export function CommunityPage() {
                         mode="md"
                         className="com-searchbar"
                         value={q}
-                        placeholder={t("Buscar amigos en Agentic Wellness IA…")}
+                        placeholder={t("Buscar amigos en Agentic Wellness AI…")}
                         onIonInput={(e) => {
                           const v = e.detail.value ?? "";
                           setQ(v);
@@ -1798,7 +1798,7 @@ export function CommunityPage() {
                       <div className="com-banner-main">
                         <div className="com-banner-title">
                           <IonIcon icon={shareSocialOutline} />{" "}
-                          {t("Redes Agentic Wellness IA")}
+                          {t("Redes Agentic Wellness AI")}
                         </div>
                         <div className="com-banner-sub">
                           <IonIcon icon={globeOutline} />{" "}
@@ -1849,7 +1849,7 @@ export function CommunityPage() {
           <div className={`com-topbar ${topbarOn ? "on" : ""}`} aria-hidden>
             <div className="com-topbar-title">
               <IonIcon icon={globeOutline} style={{ fontSize: 16 }} />
-              {t("Comunidad Agentic Wellness IA")}
+              {t("Comunidad Agentic Wellness AI")}
             </div>
           </div>
 

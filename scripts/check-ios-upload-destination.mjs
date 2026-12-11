@@ -2,25 +2,23 @@
 // push a `dev` publique sin depender de una casilla manual en el workflow.
 import { readFileSync } from 'node:fs';
 
-const legacyBundle = 'com.coppadresd.mobile';
-const legacyGateway = 'https://erp.coppadresd.com';
-const legacyWeb = ['https://coppadresd.com', 'https://www.coppadresd.com'];
+const agenticBundle = 'ai.agenticwellness.app';
 const agenticGateway = 'https://erp.agenticwellness.ai';
 const agenticWeb = ['https://agenticwellness.ai', 'https://www.agenticwellness.ai'];
 const matches = (value, origin) => value === origin || value === origin + '/';
-const lanes = new Set(['auto', 'legacy', 'agentic']);
+const lanes = new Set(['auto', 'agentic']);
 
 function rejectUpload(reason) {
   console.error('TestFlight upload blocked: ' + reason);
   process.exit(1);
 }
 
-const [, , manifestPath, bundleIdentifier, requestedLane = 'legacy'] = process.argv;
+const [, , manifestPath, bundleIdentifier, requestedLane = 'agentic'] = process.argv;
 if (!lanes.has(requestedLane)) {
   rejectUpload('unknown release lane');
 }
-if (bundleIdentifier !== legacyBundle) {
-  rejectUpload('the bundle identifier does not match the existing iOS app record');
+if (bundleIdentifier !== agenticBundle) {
+  rejectUpload('the bundle identifier does not match the Agentic Wellness AI iOS app record');
 }
 
 let target;
@@ -34,29 +32,11 @@ if (target?.schema !== 1 || target.mode !== 'production') {
   rejectUpload('the manifest does not describe a supported production build');
 }
 
-// `auto` sigue la marca del gateway con el que se compiló el payload. El resto
-// de carriles son explícitos (pruebas y ejecuciones locales).
-const lane = requestedLane === 'auto'
-  ? (String(target.gateway).includes(new URL(agenticGateway).hostname) ? 'agentic' : 'legacy')
-  : requestedLane;
-
-if (lane === 'agentic') {
-  if (!matches(target.gateway, agenticGateway)
-      || !agenticWeb.some(origin => matches(target.web, origin))
-      || !matches(target.paidWelcome, 'https://agenticwellness.ai')) {
-    rejectUpload('the Agentic release requires the production gateway, website and exact welcome-link origin');
-  }
-  console.log('Agentic Wellness TestFlight destination verified.');
-  console.log('lane=agentic');
-  process.exit(0);
+if (!matches(target.gateway, agenticGateway)
+    || !agenticWeb.some(origin => matches(target.web, origin))
+    || !matches(target.paidWelcome, 'https://agenticwellness.ai')) {
+  rejectUpload('the Agentic release requires the production gateway, website and exact welcome-link origin');
 }
 
-if (lane !== 'legacy') rejectUpload('unknown release lane');
-
-if (!matches(target.gateway, legacyGateway) ||
-    !legacyWeb.some(origin => matches(target.web, origin)) || target.paidWelcome) {
-  rejectUpload('the web payload does not target both legacy Copp Adresd origins');
-}
-
-console.log('Legacy TestFlight destination verified.');
-console.log('lane=legacy');
+console.log('Agentic Wellness AI TestFlight destination verified.');
+console.log('lane=agentic');

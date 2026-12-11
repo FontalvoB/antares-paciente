@@ -17,12 +17,12 @@ require "base64"
 #   bundle exec fastlane ios build          # archive + IPA sin subir
 #   bundle exec fastlane ios beta           # flujo completo hasta TestFlight
 #
-# CI: .github/workflows/ios-testflight.yml (Mac + secrets; ver
+# CI: .github/workflows/ios-agentic-testflight.yml (Mac + secrets; ver
 # docs/IOS_CICD_TESTFLIGHT.md).
 # =============================================================================
 
-APP_IDENTIFIER = "com.coppadresd.mobile"
-APP_NAME       = "Copp Adresd"
+APP_IDENTIFIER = "ai.agenticwellness.app"
+APP_NAME       = "Agentic Wellness AI"
 SCHEME         = "App"
 PROJECT        = "ios/App/App.xcodeproj"
 ROOT           = File.expand_path("..", __dir__)
@@ -40,7 +40,7 @@ def apple_team_id
 end
 
 def asc_key_path
-  ENV["APP_STORE_CONNECT_API_KEY_PATH"] ||
+  ENV["AGENTIC_ASC_P8_PATH"] ||
     File.join(Dir.home, ".appstoreconnect", "private_keys", "AuthKey_#{ENV['APP_STORE_CONNECT_KEY_ID']}.p8")
 end
 
@@ -66,14 +66,10 @@ def match_profile_name
   "match AppStore #{APP_IDENTIFIER}"
 end
 
-# Canal de publicación iOS. El workflow lo resuelve desde el manifiesto del
-# build (`auto` → agentic | legacy) y lo pasa como RELEASE_LANE. En local se
-# conserva AGENTIC_WELCOME_RELEASE=true como atajo equivalente.
+# La ficha independiente solo publica el payload Agentic.
 def release_lane
   lane = ENV["RELEASE_LANE"].to_s.strip
-  return lane unless lane.empty?
-
-  ENV["AGENTIC_WELCOME_RELEASE"] == "true" ? "agentic" : "legacy"
+  lane.empty? ? "agentic" : lane
 end
 
 def agentic_release?
@@ -328,7 +324,7 @@ platform :ios do
 
     actual_bundle = get_ipa_info_plist_value(ipa: ipa, key: "CFBundleIdentifier").to_s
     unless actual_bundle == APP_IDENTIFIER
-      UI.user_error!("El bundle identifier del IPA no corresponde a la ficha de Copp Adresd. No se subirá a TestFlight.")
+      UI.user_error!("El bundle identifier del IPA no corresponde a la ficha de Agentic Wellness AI. No se subirá a TestFlight.")
     end
 
     # 8-9) Upload a App Store Connect y publicación en TestFlight.

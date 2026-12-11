@@ -2,7 +2,7 @@ import { BRAND_NAME } from "../utils/brand";
 import { PerlaOrb } from "./brand/PerlaOrb";
 import type { PerlaSize } from "./brand/PerlaOrb";
 
-/** Marca Agentic Wellness IA: orbe perla-iris + nombre. Sustituye al símbolo
+/** Marca Agentic Wellness AI: orbe perla-iris + nombre. Sustituye al símbolo
  * histórico de CoppAddresd en acceso, splash y cabeceras. La orbe es Vita con
  * personalidad (salta, mira y guiña); `calm` la deja serena (p. ej. SOS). */
 export function BrandWordmark({

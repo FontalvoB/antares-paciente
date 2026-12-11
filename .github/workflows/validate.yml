@@ -2,7 +2,7 @@
 # Validaciones — ANTARES Paciente
 #
 # Corre en push a `dev` y en pull requests hacia `dev`, en paralelo con el
-# despliegue iOS (`.github/workflows/ios-testflight.yml`). Un fallo aquí NO
+# despliegue iOS (`.github/workflows/ios-agentic-testflight.yml`). Un fallo aquí NO
 # bloquea la publicación en TestFlight de `dev`, pero deja el commit en rojo
 # para que se corrija antes de promover.
 # =============================================================================

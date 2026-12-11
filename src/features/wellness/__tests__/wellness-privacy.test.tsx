@@ -111,7 +111,7 @@ it.each(["es", "en"])("muestra la marca vigente en todos los textos de consentim
   );
 
   expect(container.textContent).not.toMatch(/COPP-ADRESD/i);
-  expect(screen.getAllByText(/Agentic Wellness IA/)).toHaveLength(5);
+  expect(screen.getAllByText(/Agentic Wellness AI/)).toHaveLength(5);
 });
 
 it("no bloquea el formulario en desarrollo; el muro se exige en producción", () => {

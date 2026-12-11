@@ -6,5 +6,5 @@
 # (NO cambiar: la app ya existe en App Store Connect con estos valores).
 # =============================================================================
 
-app_identifier("com.coppadresd.mobile")
+app_identifier("ai.agenticwellness.app")
 team_id(ENV["APPLE_TEAM_ID"].to_s.empty? ? "XZSSM34MU6" : ENV["APPLE_TEAM_ID"])

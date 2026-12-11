@@ -1,5 +1,5 @@
 /**
- * Servicio del onboarding de Agentic Wellness IA (KAN-136).
+ * Servicio del onboarding de Agentic Wellness AI (KAN-136).
  *
  * MODO ACTUAL: mock aislado. El contrato `/v1` lo publica Diomedes (KAN-130);
  * hasta entonces este módulo simula:

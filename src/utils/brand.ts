@@ -1,1 +1,1 @@
-export const BRAND_NAME = "Agentic Wellness IA";
+export const BRAND_NAME = "Agentic Wellness AI";

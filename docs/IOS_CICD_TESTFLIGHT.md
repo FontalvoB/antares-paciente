@@ -1,44 +1,23 @@
-# CI/CD iOS → TestFlight (ANTARES Paciente)
+# CI/CD iOS → TestFlight
 
-El pipeline valida `dev` y compila el bundle web de producción. El carril de
-publicación (Agentic Wellness o legado) se deduce del manifiesto del propio
-build, así que un push/merge a `dev` publica en TestFlight sin casillas
-manuales.
+Los cambios de la app publicados en `dev` ejecutan
+[`ios-agentic-testflight.yml`](../.github/workflows/ios-agentic-testflight.yml).
+El único destino de subida es **Agentic Wellness AI** (`ai.agenticwellness.app`,
+App Store Connect `6846115246`). Se verifica el ambiente de producción que
+contiene el build, el identificador firmado, el número de compilación y los
+dominios asociados antes del upload.
 
-- **Workflow**: `.github/workflows/ios-testflight.yml`
-- **Automatización**: `fastlane/` (Fastfile, Appfile, Matchfile) + `Gemfile`
-- **Estado actual (verificado)**: implementado; requiere completar los
-  [secretos](#secretos-de-github-actions) una sola vez (sección
-  [Puesta en marcha](#puesta-en-marcha-pasos-humanos)).
+Si falta el perfil de distribución de Agentic, un job lo crea mediante Fastlane
+Match en `match-certificates` usando los secretos existentes de GitHub. La firma
+y subida habitual usa el perfil en modo de solo lectura. La configuración Firebase
+para Agentic es opcional y se configura con `AGENTIC_FIREBASE_IOS_CONFIG_B64`.
 
----
+El workflow anterior, `ios-testflight.yml`, queda deshabilitado en GitHub Actions.
+La validación de PR sigue en `validate.yml`. Las compilaciones llegan a TestFlight;
+la selección de una compilación para revisión y el lanzamiento público se
+gestionan por separado en App Store Connect.
 
-## Selección automática del carril (KAN-182 · AWA-165)
-
-- `scripts/check-ios-upload-destination.mjs` corre con el carril `auto`: lee
-  `gateway` de `dist/ios-release-target.json` y resuelve `agentic` cuando el
-  payload apunta a `erp.agenticwellness.ai`, o `legacy` en caso contrario.
-- Push/merge a `dev` que compile (`tsc + vite`) y declare un destino soportado
-  firma y sube automáticamente a la ficha `com.coppadresd.mobile`. Las
-  validaciones largas (vitest, i18n, E2E) corren en paralelo en
-  `.github/workflows/validate.yml` y no bloquean el upload. Un payload que no
-  declare un destino soportado (gateway/web extraños, modo distinto de
-  `production`, manifiesto ausente) omite el upload y deja un aviso, sin romper
-  el merge.
-- `WAIT_FOR_PROCESSING=false`: el job no espera el procesado de Apple; el build
-  aparece para los testers cuando App Store Connect termina y el runner queda
-  libre para el siguiente merge.
-- La ejecución manual sube por defecto; `skip_upload=true` sigue disponible
-  como dry run (archiva sin subir). Si se pide upload con un destino no
-  soportado, el workflow falla antes de firmar.
-- `fastlane ios beta` vuelve a comprobar el manifiesto copiado a
-  `ios/App/App/public` por Capacitor (carril explícito vía `RELEASE_LANE`), y
-  verifica el `CFBundleIdentifier` y el `CFBundleVersion` del IPA exportado
-  antes de subirlo. El manifiesto se genera con el mismo ambiente con el que
-  Vite construye el payload, no con el ambiente de firma.
-- Cuando exista la ficha iOS independiente de Agentic Wellness (AWA-173), basta
-  con cambiar `APP_IDENTIFIER` y la validación de carril `agentic`; el resto del
-  pipeline no cambia.
+## Historial y referencias de la configuración anterior
 
 ---
 

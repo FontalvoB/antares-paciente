@@ -56,7 +56,7 @@ describe("acceso Perla Viva", () => {
     expect(img!.getAttribute("src")).toMatch(/pearl-home/);
     expect(img!.getAttribute("alt")).toBe("");
     expect(img!.closest("[aria-hidden='true']")).toBeTruthy();
-    expect(screen.getByText("Agentic Wellness IA")).toBeTruthy();
+    expect(screen.getByText("Agentic Wellness AI")).toBeTruthy();
     // Ni la Perla con ojos de BrandWordmark ni su subrayado anterior.
     expect(screen.queryByTestId("legacy-wordmark")).toBeNull();
     expect(container.querySelector(".perla-orb, .auth-underline")).toBeNull();
