@@ -88,6 +88,12 @@ test("design-core · capturas", async ({ page }) => {
     await shot(page, "20-ejercicio");
     await scroll(page, 600); await shot(page, "21-ejercicio-scroll");
     await scroll(page, 900); await shot(page, "22-ejercicio-end");
+    await scroll(page, -3000);
+    await page.locator(".wx-start ion-button").first().click();
+    await page.waitForTimeout(1200);
+    await shot(page, "23-ejercicio-sesion");
+    await page.locator(".wx-tech summary").first().click();
+    await scroll(page, 500); await shot(page, "24-ejercicio-tecnica");
   }
   if (STEPS.includes("protocol")) {
     await dock(page, "Inicio");

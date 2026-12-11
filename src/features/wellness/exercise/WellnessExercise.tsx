@@ -39,6 +39,7 @@ import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
 import "./wellness-exercise.css";
+import "./exercise-redesign.css";
 import { VitaEntry, useVitaPanel } from "../vita";
 import exerciseArt from "../../../assets/explore/exercise.webp";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
@@ -352,7 +353,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     return (
       <Screen>
         <Scroll className="wx-scroll">
-          <WellnessGuidance kind="exercise" className="ion-padding-horizontal ion-padding-vertical" />
           <header className="wx-session-head">
             <IonButton
               className="wx-back"
@@ -409,6 +409,8 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             </IonButton>
           </div>
           <div key={session.index} className="wm-exercise-enter"><ExerciseTechnique exercise={currentExercise} /></div>
+          {/* Rediseño: el aviso sigue visible, pero tras la acción (antes era lo primero que se leía). */}
+          <WellnessGuidance kind="exercise" className="wx-session-guidance" />
         </Scroll>
         <VitaEntry module="exercise" summary={{ sessionActive: true }} />
       </Screen>

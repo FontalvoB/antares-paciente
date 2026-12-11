@@ -1,0 +1,421 @@
+/* =====================================================================
+   Ejercicio · rediseño lane design-core (10-12-2026).
+   Capa de presentación sobre wellness-exercise.css: mismas piezas y
+   acciones. Cambios: margen lateral 20, «Tu programa» como lista vertical
+   agrupada (el carrusel cortaba tarjetas y repetía la misma mancuerna),
+   un solo primario sólido por vista, sesión guiada sin tarjeta de título y
+   técnica legible por bloques. El hero perlado se conserva.
+   Solo tokens --ui-* (src/theme, contrato PR #121).
+   ===================================================================== */
+
+.wx-scroll.wx-scroll {
+  --dc-hairline: color-mix(in srgb, var(--ui-border) 85%, transparent);
+  --dc-gutter: var(--ui-space-5);
+}
+
+/* ---------- Botones: primario sólido, secundario tonal, sin píldora ---------- */
+.wx-scroll.wx-scroll :is(.wx-start, .wx-session-actions, .wx-done) ion-button,
+.wx-scroll.wx-scroll .wx-card ion-button {
+  --border-radius: var(--ui-radius-control);
+}
+.wx-scroll.wx-scroll ion-button:not([fill]):not(.wx-back) {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+  font-weight: 600;
+}
+.wx-scroll.wx-scroll ion-button[fill="outline"]:not(.wx-back) {
+  --border-width: 0;
+  --background: var(--ui-primary-soft);
+  --background-activated: color-mix(
+    in srgb,
+    var(--ui-primary) 18%,
+    var(--ui-surface)
+  );
+  --color: var(--ui-primary-pressed);
+  font-weight: 600;
+}
+.wx-scroll.wx-scroll ion-button[fill="clear"]:not(.wx-back) {
+  --color: var(--ui-primary);
+}
+.wx-scroll.wx-scroll ion-button:not(.wx-back)::part(native):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+
+/* ---------- Hero del día (se conserva; solo margen del sistema) ---------- */
+.wx-scroll .wx-hero.wx-hero-p2 {
+  margin: 4px var(--dc-gutter) 20px;
+}
+.wx-scroll.wx-scroll .wx-hero-kicker {
+  margin-bottom: 8px;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.wx-scroll.wx-scroll .wx-hero-card {
+  border-radius: var(--ui-radius-xl);
+}
+.wx-scroll.wx-scroll .wx-hero-chip {
+  font-family: var(--ui-font-numeric);
+}
+
+/* ---------- Superficies ---------- */
+.wx-scroll.wx-scroll .wx-card {
+  margin: 0 var(--dc-gutter) 16px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wx-scroll.wx-scroll .wx-card h2 {
+  margin: 0 0 2px;
+  font: var(--ui-text-title-m);
+  letter-spacing: -0.01em;
+  color: var(--ui-text);
+}
+.wx-scroll.wx-scroll .wx-body {
+  margin: 0 0 4px;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* ---------- Antes de empezar: filas de ajuste, no formulario ---------- */
+.wx-scroll.wx-scroll .wx-range-label {
+  margin-top: 8px;
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.wx-scroll.wx-scroll .wx-range-label strong {
+  font-family: var(--ui-font-numeric);
+  font-weight: 600;
+  color: var(--ui-primary);
+}
+.wx-scroll.wx-scroll ion-range {
+  --bar-background: var(--ui-surface-sunken);
+  --bar-background-active: var(--ui-primary);
+  --bar-height: 4px;
+  --knob-size: 26px;
+  padding-top: 0;
+}
+.wx-scroll.wx-scroll .wx-toggles {
+  gap: 0;
+  margin-top: 4px;
+}
+.wx-scroll.wx-scroll .wx-toggles ion-toggle {
+  min-height: 48px;
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  --track-background: var(--ui-surface-sunken);
+  --track-background-checked: var(--ui-primary);
+}
+
+/* ---------- Avisos de adaptación ---------- */
+.wx-scroll.wx-scroll .wx-note {
+  margin: 0 var(--dc-gutter) 16px;
+  padding: 12px 14px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-warning-soft);
+  color: var(--ui-warning);
+  font-size: 0.875rem;
+}
+.wx-scroll.wx-scroll .wx-note-stop {
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+}
+
+/* ---------- Empezar + Con Vita: un primario, un secundario tonal ---------- */
+.wx-scroll-p2.wx-scroll .wx-start {
+  gap: 8px;
+  margin: 0 var(--dc-gutter) 28px;
+}
+.wx-scroll-p2.wx-scroll .wx-start ion-button {
+  height: 48px;
+}
+.wx-scroll.wx-scroll .wx-with-vita {
+  min-height: 48px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-primary-soft);
+  box-shadow: none;
+  color: var(--ui-primary-pressed);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.wx-scroll.wx-scroll .wx-with-vita:active {
+  background: color-mix(in srgb, var(--ui-primary) 18%, var(--ui-surface));
+}
+.wx-scroll.wx-scroll .wx-with-vita:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+.wx-scroll.wx-scroll .wx-with-vita-orb {
+  width: 28px;
+  height: 28px;
+}
+
+/* ---------- Tu programa: lista vertical agrupada ---------- */
+.wx-scroll.wx-scroll .wx-program-head {
+  margin: 0 var(--dc-gutter) 10px;
+}
+.wx-scroll.wx-scroll .wx-program-head h2 {
+  font: var(--ui-text-title-m);
+  letter-spacing: -0.01em;
+  color: var(--ui-text);
+}
+.wx-scroll.wx-scroll .wx-program-head span {
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.wx-scroll-p2.wx-scroll .wx-list.wx-program {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  gap: 0;
+  margin: 0 var(--dc-gutter) 28px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  scroll-snap-type: none;
+}
+.wx-scroll-p2.wx-scroll .wx-program > li.wx-card {
+  margin: 0;
+  padding: 14px 16px 4px;
+  border-radius: 0;
+  box-shadow: none;
+}
+.wx-scroll-p2.wx-scroll .wx-program > li.wx-card + li.wx-card {
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+/* La misma mancuerna en cada ejercicio no informa: el arte vive en el hero. */
+.wx-scroll-p2.wx-scroll .wx-program .wx-ex-art {
+  display: none;
+}
+.wx-scroll.wx-scroll .wx-ex-head {
+  gap: 12px;
+}
+.wx-scroll.wx-scroll .wx-ex-num {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+  font-family: var(--ui-font-numeric);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.wx-scroll-p2.wx-scroll .wx-program .wx-ex-head h2 {
+  margin: 0;
+  font: 600 1rem/1.3 var(--ui-font-sans);
+  letter-spacing: 0;
+}
+.wx-scroll-p2.wx-scroll .wx-program :is(.wx-body, .wx-dose) {
+  margin-left: 40px;
+}
+.wx-scroll-p2.wx-scroll .wx-program .wx-body {
+  margin-top: 4px;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  -webkit-line-clamp: 2;
+}
+.wx-scroll.wx-scroll .wx-dose {
+  margin-top: 4px;
+  margin-bottom: 0;
+  color: var(--ui-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Técnica: disclosure con bloques legibles ---------- */
+.wx-scroll.wx-scroll .wx-tech {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 1px solid var(--dc-hairline);
+}
+.wx-scroll-p2.wx-scroll .wx-program .wx-tech {
+  margin-left: 40px;
+}
+.wx-scroll.wx-scroll .wx-tech summary {
+  justify-content: space-between;
+  min-height: 44px;
+  color: var(--ui-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+}
+.wx-scroll.wx-scroll .wx-tech summary::-webkit-details-marker {
+  display: none;
+}
+.wx-scroll.wx-scroll .wx-tech summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 160ms ease;
+}
+.wx-scroll.wx-scroll .wx-tech[open] summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.wx-scroll.wx-scroll .wx-tech ol {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.wx-scroll.wx-scroll .wx-tech p {
+  margin: 0 0 10px;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+/* «Respiración», «Evita», «Más fácil»: etiqueta encima del texto. */
+.wx-scroll.wx-scroll .wx-tech p strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ui-text);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+/* ---------- Próximos desbloqueos: filas, no píldoras grises ---------- */
+.wx-scroll.wx-scroll .wx-unlocks {
+  gap: 0;
+  margin-top: 4px;
+}
+.wx-scroll.wx-scroll .wx-unlocks li {
+  padding: 12px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+}
+.wx-scroll.wx-scroll .wx-unlocks li + li {
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+.wx-scroll.wx-scroll .wx-unlocks li span:last-child {
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------- Pie: avisos ---------- */
+.wx-scroll.wx-scroll :is(.wx-guidance, .wx-legal) {
+  margin: 0 var(--dc-gutter) 8px;
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: start;
+}
+
+/* ---------- Sesión guiada ---------- */
+.wx-scroll.wx-scroll .wx-session-head {
+  gap: 12px;
+  margin: 8px var(--dc-gutter) 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.wx-scroll.wx-scroll ion-button.wx-back {
+  width: 44px;
+  height: 44px;
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+  --box-shadow: var(--ui-shadow-card);
+}
+.wx-scroll.wx-scroll .wx-session-head .wx-eyebrow {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wx-scroll.wx-scroll .wx-session-head h1 {
+  margin: 2px 0 0;
+  font: var(--ui-text-title-l);
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+.wx-scroll.wx-scroll .wx-progress {
+  height: 6px;
+  margin: 0 var(--dc-gutter) 24px;
+  width: auto;
+  --background: var(--ui-surface-sunken);
+  --progress-background: var(--ui-primary);
+}
+.wx-scroll.wx-scroll .wx-timer {
+  margin: 0 auto 24px;
+}
+.wx-scroll.wx-scroll .wx-timer strong {
+  font-family: var(--ui-font-numeric);
+  font-size: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+.wx-scroll.wx-scroll .wx-timer span {
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+}
+/* Pausar y Siguiente en una fila al pulgar: el primario ocupa más. */
+.wx-scroll.wx-scroll .wx-session-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+  margin: 0 var(--dc-gutter) 8px;
+}
+.wx-scroll.wx-scroll .wx-session-actions ion-button {
+  height: 52px;
+  margin: 0;
+}
+.wx-scroll.wx-scroll .wx-tech:not(.wx-card .wx-tech) {
+  margin: 8px var(--dc-gutter) 16px;
+  padding-inline: 0;
+}
+.wx-scroll.wx-scroll .wx-session-guidance {
+  margin: 8px var(--dc-gutter) 16px;
+  padding: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-scroll.wx-scroll .wx-tech summary::after {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wx-scroll.wx-scroll :is(.wx-card, .wx-list.wx-program) {
+    border: 1px solid var(--ui-border-strong);
+  }
+}
+
+/* i2: la etiqueta del rango alinea con el título de la tarjeta. */
+.wx-scroll.wx-scroll ion-range::part(label) {
+  margin-inline: 0;
+}
+.wx-scroll.wx-scroll ion-range {
+  padding-inline: 0;
+}
