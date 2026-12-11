@@ -249,3 +249,15 @@
 .wp-steps-p2 > li.wp-card.is-next {
   padding-bottom: 10px;
 }
+
+/* Auditoría i5: subtítulos a dos líneas en vez de truncar a una (320 px). */
+.wp-protocol-scroll .wp-row-status {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+/* El candado ya está en la fila; la línea de estado no lo repite. */
+.wp-protocol-scroll .wp-steps-p2 > li.is-locked .wp-note-warn ion-icon {
+  display: none;
+}

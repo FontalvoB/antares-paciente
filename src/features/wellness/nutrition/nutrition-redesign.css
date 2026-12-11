@@ -813,3 +813,22 @@
   background: none;
   opacity: 1;
 }
+
+/* ---------- Auditoría i5 ---------- */
+/* Hoy: anillo de 2 px en el acento (la regla histórica usaba outline tinta). */
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-today span {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+/* Futuro (después de hoy) atenuado; antes del inicio conserva el número. */
+.wl-diet-scroll.wl-pv td:has(.is-today) ~ td .wl-diet-cell span,
+.wl-diet-scroll.wl-pv tr:has(.is-today) ~ tr .wl-diet-cell span {
+  opacity: 0.4;
+}
+/* 320 px: el subtítulo de la comida puede ocupar dos líneas (kcal visibles). */
+.wl-diet-scroll.wl-pv .wl-diet-meal-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}

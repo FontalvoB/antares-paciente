@@ -439,3 +439,10 @@
 .wx-scroll.wx-scroll .wx-card .wx-toggles ion-toggle:last-child {
   margin-bottom: -8px;
 }
+/* Auditoría i5: el pomo no sobresale del margen interior de la tarjeta. */
+.wx-scroll.wx-scroll ion-range {
+  padding-inline: 14px;
+}
+.wx-scroll.wx-scroll ion-range::part(label) {
+  margin-inline-start: -14px;
+}

@@ -42,6 +42,8 @@ async function scroll(page, px) {
     const els = [...document.querySelectorAll("*")].filter((el) => el.scrollHeight > el.clientHeight + 30 && /(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.getBoundingClientRect().height > 200 && el.offsetParent !== null);
     els.sort((a, b) => b.clientHeight - a.clientHeight)[0]?.scrollBy(0, y);
   }, px);
+  // Deja asentar animaciones de entrada/salida ligadas al scroll (tira fijada).
+  await page.waitForTimeout(600);
 }
 
 async function consent(page) {

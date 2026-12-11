@@ -62,4 +62,36 @@ body:has(.sos-quick-access) .hm2-screen .hm2-carousel {
 /* La tira fija era translúcida y dejaba leer textos cortados por detrás. */
 .hm2-screen .hm2-carousel {
   background: var(--ui-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* La franja de 3 px sobre y bajo la pista también tapa el contenido. */
+.hm2-screen .hm2-for-today-compact {
+  background: var(--ui-canvas);
+  box-shadow: 0 1px 0 var(--ui-border);
+}
+/* A 320 px «Emocional» se partía a media palabra (overflow-wrap: anywhere). */
+.hm2-hero .hm2-protocol-label {
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+@media (max-width: 359px) {
+  .hm2-hero .hm2-protocol-label {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+    /* home-v2 recorta la etiqueta al ancho de la columna (overflow hidden). */
+    overflow: visible;
+    max-inline-size: none;
+  }
+  .hm2-hero .hm2-protocol-stack {
+    max-width: none;
+  }
+  /* El recorte venía del padding interno de ion-button (16 px por lado). */
+  .hm2-screen .hm2-hero ion-button.hm2-protocol-step {
+    --padding-start: 0;
+    --padding-end: 0;
+  }
+  .hm2-screen .hm2-hero ion-button.hm2-protocol-step::part(native) {
+    overflow: visible;
+  }
 }
