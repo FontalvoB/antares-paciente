@@ -1,0 +1,48 @@
+/* =====================================================================
+   Inicio · retoque mínimo lane design-core (10-12-2026).
+   Por decisión del owner Inicio NO se reordena ni se reinventa: saludo,
+   nube de Vita, «Tu día», «Para ahora», Explora y Comunidad quedan igual.
+   Solo se corrigen dos defectos objetivos del backlog:
+   - P0-2: el SOS flotante tapaba el anillo de «Tu plan de bienestar».
+   - P0-3/P0-4: el contenido seguía visible a ambos lados del dock y bajo
+     el home indicator («fantasma»); ahora se desvanece antes del dock.
+   ===================================================================== */
+
+/* P0-3/P0-4: fundido del scroll en la franja que ocupa el dock. El final del
+   contenido no se pierde: .hm2-inner ya reserva el alto del dock + 24 px. */
+.hm2-screen .hm2-content {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--hm2-dock-space, 96px) - 8px),
+    transparent calc(100% - var(--hm2-dock-space, 96px) + 40px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--hm2-dock-space, 96px) - 8px),
+    transparent calc(100% - var(--hm2-dock-space, 96px) + 40px)
+  );
+}
+
+/* P0-2: en Inicio el SOS flotante sube a la esquina superior derecha, bajo la
+   barra de herramientas: el mismo lugar donde el resto de pantallas muestra
+   SOS en la cabecera. Deja libre el anillo de «Tu plan» y la tarjeta Explora.
+   Sigue siempre visible y con objetivo ≥ 44 px. */
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
+  .sos-layer
+  ion-button.sos-quick-access {
+  top: calc(env(safe-area-inset-top, 0px) + 68px);
+  right: var(--ui-space-5);
+  bottom: auto;
+  width: 48px;
+  height: 48px;
+  border-width: 2px;
+}
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
+  .sos-quick-access-content {
+  font-size: 11px;
+}
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
+  .sos-quick-access-content
+  ion-icon {
+  font-size: 18px;
+}

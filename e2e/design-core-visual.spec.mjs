@@ -32,7 +32,13 @@ async function shot(page, name) {
 
 /** Desplaza el contenedor con scroll más alto de la vista activa. */
 async function scroll(page, px) {
-  await page.evaluate((y) => {
+  await page.evaluate(async (y) => {
+    // Inicio usa ion-content (scroll en shadow DOM); el resto, contenedores propios.
+    const contents = [...document.querySelectorAll("ion-content")].filter((c) => c.offsetParent !== null && c.getBoundingClientRect().height > 300);
+    for (const c of contents) {
+      const inner = await c.getScrollElement?.();
+      if (inner && inner.scrollHeight > inner.clientHeight + 30) { inner.scrollBy(0, y); return; }
+    }
     const els = [...document.querySelectorAll("*")].filter((el) => el.scrollHeight > el.clientHeight + 30 && /(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.getBoundingClientRect().height > 200 && el.offsetParent !== null);
     els.sort((a, b) => b.clientHeight - a.clientHeight)[0]?.scrollBy(0, y);
   }, px);
