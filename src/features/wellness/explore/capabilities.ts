@@ -6,7 +6,6 @@
  * "Ver todo") y la vista Explorar lo leen; ningún módulo sin implementación
  * real se marca como disponible. Los textos son claves i18n.
  */
-import { clipboardOutline } from "ionicons/icons";
 import type { Screen } from "../../../types";
 import podcastPhoto from "../../../assets/home-v2/podcast.webp";
 import supplementsPhoto from "../../../assets/home-v2/supplements.webp";
@@ -27,6 +26,7 @@ import podcastArt from "../../../assets/explore/podcast.webp";
 import podcastFeature from "../../../assets/explore/podcast-feature.webp";
 import supplementsArt from "../../../assets/explore/supplements.webp";
 import sleepArt from "../../../assets/explore/sleep.webp";
+import assessmentsArt from "../../../assets/explore/cuestionarios.webp";
 import ringArt from "../../../assets/home-v2/nav/nav-pearl-ring.webp";
 
 export type CapabilityId =
@@ -35,8 +35,6 @@ export type CapabilityId =
   | "supplements"
   | "academy"
   | "sleep"
-  | "telemedicine"
-  | "labs"
   | "nutrition"
   | "exercise"
   | "medications"
@@ -141,8 +139,8 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "assessments", title: "Cuestionarios", label: "Tests", description: "Personalizan mejor tu plan.",
-    // Figma no tiene objeto para Cuestionarios: icono propio, no un asset del diseño.
-    art: { kind: "icon", icon: clipboardOutline, tint: tint.iris },
+    // Arte propio publicado en la biblioteca del ERP ("Arte · Cuestionarios").
+    art: { src: assessmentsArt, kind: "object", tint: tint.iris },
     status: "available", target: { flow: "tests" },
   },
   {
@@ -184,16 +182,6 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     id: "sleep", title: "Dormir mejor", label: "Dormir", description: "Rutinas y consejos para descansar mejor.",
     art: { src: sleepArt, kind: "photo", tint: tint.lilac },
-    status: "upcoming",
-  },
-  {
-    id: "telemedicine", title: "Telemedicina", label: "Telemedicina", description: "Consulta a tu equipo por video.",
-    art: { src: vitalsArt, kind: "photo", tint: tint.sky },
-    status: "upcoming",
-  },
-  {
-    id: "labs", title: "Laboratorios", label: "Laboratorios", description: "Resultados explicados por Vita.",
-    art: { src: heartArt, kind: "object", tint: tint.rose },
     status: "upcoming",
   },
 ];
