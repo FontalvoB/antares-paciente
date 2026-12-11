@@ -108,7 +108,8 @@
   font-size: .6875rem;
   line-height: 1.22;
   font-weight: 720;
-  letter-spacing: .055em;
+  letter-spacing: .025em;
+  text-wrap: balance;
   text-transform: uppercase;
   color: var(--compass-subtitle);
 }
@@ -118,10 +119,10 @@
 .hm2-compass-more-layout ion-icon { font-size: 17px; }
 /* Deja a los objetivos de teclado por debajo de la tarjeta fija. */
 .hm2-content::part(scroll) { scroll-padding-block-start: 82px; }
-ion-modal.hm2-sheet.hm2-compass-sheet { --height: min(75%, 480px); }
+ion-modal.hm2-sheet.hm2-compass-sheet { --height: min(84%, 530px); }
 /* El SOS flotante del Shell permanece disponible por encima de los modales. */
 .hm2-sheet.hm2-compass-sheet .hm2-remaining-panel {
-  padding-bottom: calc(96px + var(--ion-safe-area-bottom, 0px));
+  padding-bottom: calc(168px + var(--ion-safe-area-bottom, 0px));
 }
 .hm2-compass-group + .hm2-compass-group { margin-block-start: 16px; }
 .hm2-compass-group h3 {
@@ -150,7 +151,7 @@ ion-modal.hm2-sheet.hm2-compass-sheet { --height: min(75%, 480px); }
   --padding-end: 9px;
   --padding-top: 6px;
   --padding-bottom: 6px;
-  font-size: .875rem;
+  font-size: .8125rem;
   font-weight: 670;
   letter-spacing: normal;
   text-transform: none;

@@ -24,6 +24,7 @@ export function homeCompassAction(today: HomeToday, motor: MotorDayView, account
   if (!account || motor.kind !== "ready" || motor.stale || motor.day.real !== true
     || today.status !== "ready" || motor.day.todayLocalDate !== today.date) return PROGRAM;
   if (motor.day.logStatus === "recorded") {
+    if (!motor.day.personId) return PROGRAM;
     return { tone: "done", eyebrow: "Día cerrado", label: "Ver resumen", screen: "wellness-checkin" };
   }
   if (today.paused) return { ...PROGRAM, eyebrow: "Plan en pausa" };

@@ -218,14 +218,16 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect(compassMore).toBeInViewport();
     if (capture && es) await page.screenshot({ path: join(capture, `brujula-${width}.png`), animations: "disabled" });
     await compassMore.click();
-    const compassSheet = page.getByRole("dialog", { name: es ? "Accesos de Inicio" : "Home shortcuts" });
+    const compassDialog = page.getByRole("dialog", { name: es ? "Accesos de Inicio" : "Home shortcuts" });
+    await expect(compassDialog).toBeVisible();
+    const compassSheet = page.locator("ion-modal.hm2-compass-sheet");
     await expect(compassSheet.getByRole("listitem").getByRole("button")).toHaveCount(7);
     await expect(compassSheet.getByRole("button", { name: /SOS/ })).toHaveCount(0);
     if (capture && es) await page.screenshot({ path: join(capture, `brujula-mas-${width}.png`), animations: "disabled" });
     await compassSheet.getByRole("button", { name: es ? "Protocolo" : "Protocol", exact: true }).click();
-    await expect(compassSheet).toBeHidden();
+    await expect(compassDialog).toBeHidden();
     await expect(page.locator('.patient-layout[data-patient-screen="protocol"]')).toBeVisible();
-    await page.getByRole("button", { name: es ? "Inicio" : "Home", exact: true }).click();
+    await page.getByRole("button", { name: es ? "Volver a Inicio" : "Back to Home", exact: true }).click({ timeout: 5000 });
     await expect(compass).toHaveAttribute("data-tone", "next");
 
     const bell = page.getByRole("button", {

@@ -62,5 +62,7 @@ describe("Brújula de Inicio", () => {
     expect(pick(today, { ...motor, day: { ...motor.day, logStatus: "recorded" } })).toMatchObject({
       tone: "done", eyebrow: "Día cerrado", label: "Ver resumen", screen: "wellness-checkin",
     });
+    expect(pick(today, { ...motor, day: { ...motor.day, logStatus: "recorded", personId: undefined } }))
+      .toMatchObject({ tone: "rest", screen: "wellness-plan" });
   });
 });
