@@ -104,6 +104,11 @@ test("design-core · capturas", async ({ page }) => {
     await shot(page, "30-protocolo");
     await scroll(page, 600); await shot(page, "31-protocolo-scroll");
     await scroll(page, 900); await shot(page, "32-protocolo-end");
+    // Fixture local (sin backend): marca un paso para ver el estado «hecho».
+    await scroll(page, -3000);
+    await page.locator(".wp-steps-p2 li.is-next ion-button.wp-primary").first().click();
+    await page.waitForTimeout(1500);
+    await scroll(page, 300); await shot(page, "33-protocolo-hecho");
   }
   report.push({ consoleErrors: errors });
   if (SHOTS) writeFileSync(`${SHOTS}/${test.info().project.name}-report.json`, JSON.stringify(report, null, 2));

@@ -32,6 +32,7 @@ import {
 import "../wellness.css";
 import "./wellness-protocol.css";
 import "../wellness-plan-surface.css";
+import "./protocol-redesign.css";
 import { VitaEntry } from "../vita";
 import { ProgressRing } from "../../../components/ia/ProgressRing";
 
