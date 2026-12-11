@@ -336,7 +336,7 @@ export function ComposePostModal({
             onClick={onClose}
             aria-label={t("Cerrar")}
           >
-            <IonIcon icon={close} />
+            <IonIcon aria-hidden="true" icon={close} />
           </IonButton>
         </div>
 
@@ -387,7 +387,7 @@ export function ComposePostModal({
               className={`cpm-type ${type === opt.id ? "on" : ""}`}
               onClick={() => pickType(opt.id)}
             >
-              <IonIcon icon={opt.icon} />
+              <IonIcon aria-hidden="true" icon={opt.icon} />
               {t(opt.labelKey)}
             </button>
           ))}
@@ -449,7 +449,7 @@ export function ComposePostModal({
                       setPollOptions((prev) => prev.filter((_, j) => j !== i))
                     }
                   >
-                    <IonIcon icon={trashOutline} />
+                    <IonIcon aria-hidden="true" icon={trashOutline} />
                   </button>
                 )}
               </div>
@@ -460,7 +460,7 @@ export function ComposePostModal({
                 className="cpm-poll-add"
                 onClick={() => setPollOptions((prev) => [...prev, ""])}
               >
-                <IonIcon icon={add} /> {t("Agregar opción")}
+                <IonIcon aria-hidden="true" icon={add} /> {t("Agregar opción")}
               </button>
             )}
           </div>
@@ -494,7 +494,7 @@ export function ComposePostModal({
                     window.setTimeout(() => taRef.current?.focus(), 60);
                   }}
                 >
-                  <IonIcon icon={idea.icon} className="cpm-idea-ico" />
+                  <IonIcon aria-hidden="true" icon={idea.icon} className="cpm-idea-ico" />
                   <span>{t(idea.textKey)}</span>
                 </button>
               ))}
@@ -522,7 +522,7 @@ export function ComposePostModal({
             onClick={() => mediaRef.current?.click()}
           >
             <span className="cpm-drop-ico">
-              <IonIcon
+              <IonIcon aria-hidden="true"
                 icon={type === "video" ? videocamOutline : imageOutline}
               />
             </span>
@@ -558,7 +558,7 @@ export function ComposePostModal({
               onClick={clearMedia}
               aria-label={t("Quitar adjunto")}
             >
-              <IonIcon icon={trashOutline} />
+              <IonIcon aria-hidden="true" icon={trashOutline} />
             </button>
             {uploading && (
               <div className="cpm-media-uploading">
@@ -602,7 +602,7 @@ export function ComposePostModal({
               t("Publicando…")
             ) : (
               <>
-                <IonIcon
+                <IonIcon aria-hidden="true"
                   icon={send}
                   style={{ marginRight: 4, verticalAlign: "-2px" }}
                 />{" "}
@@ -614,7 +614,7 @@ export function ComposePostModal({
       </div>
       {celebrate && (
         <div className="com-pop" role="status" aria-live="polite">
-          <IonIcon icon={checkmark} />
+          <IonIcon aria-hidden="true" icon={checkmark} />
         </div>
       )}
     </IonModal>

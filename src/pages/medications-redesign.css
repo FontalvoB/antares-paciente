@@ -829,5 +829,15 @@
 }
 /* M-4: «Ver movimientos» en la misma fila que «Añadir reposición» y
    «Ajustar» (flujo en línea; el registro de movimientos sigue debajo). */
-.medications-page.medications-page .medications-stock-actions { display: inline-flex; vertical-align: middle; margin-inline-end: var(--ui-space-4); }
-.medications-page.medications-page .medications-stock-card .medications-stock-actions + ion-button[fill="clear"] { display: inline-flex; vertical-align: middle; margin-top: 0; margin-bottom: calc(-1 * var(--ui-space-2)); }
+/* El aire superior va en el elemento previo y no en las acciones, para que al
+   envolver la segunda fila no herede margen. Enlaces de texto a 44 px (táctil
+   mínimo) en vez de los 48 px de botón del tema. */
+.medications-page.medications-page .medications-stock-card ion-card-content > :has(+ .medications-stock-actions) { margin-bottom: 10px; }
+.medications-page.medications-page .medications-stock-card .medications-stock-actions { display: inline-flex; vertical-align: top; margin-top: 0; margin-inline-end: var(--ui-space-4); }
+.medications-page.medications-page .medications-stock-card :is(.medications-stock-actions ion-button, .medications-stock-actions + ion-button)[fill="clear"] { height: 44px; min-height: 44px; }
+.medications-page.medications-page .medications-stock-card .medications-stock-actions + ion-button[fill="clear"] { display: inline-flex; vertical-align: top; margin-top: 0; margin-bottom: 0; }
+
+/* N-22: columnas por contenido también por encima de 360 px, para que la
+   pestaña activa conserve aire en el indicador con cualquier etiqueta. */
+.medications-page.medications-page .medications-tabs { display: flex; }
+.medications-page.medications-page .medications-tabs ion-segment-button { flex: 1 1 auto; min-width: 0; }
