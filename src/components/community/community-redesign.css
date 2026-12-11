@@ -1,0 +1,34 @@
+/*
+ * Retoque de Comunidad (lane design-social, 10-12-2026).
+ * Solo jerarquía y legibilidad; feed, clubes y liga conservan su estructura.
+ * - La franja fija «Para ti / Siguiendo» tiene fondo opaco: antes era
+ *   transparente y las publicaciones se leían por detrás al desplazar.
+ * - «Usuarios bloqueados» baja a acción secundaria (no compite con Publicar).
+ * - Activo del selector y «Publicar» en iris sólido, sin degradado ni sombra.
+ */
+body:not(.community-dark) .community-screen.community-feed-active .com-feed-sticky-tabs,
+body:not(.community-dark) .community-screen .com-feed-sticky-tabs.com-feed-sticky-tabs {
+  margin-inline: calc(-1 * var(--ui-space-1));
+  padding: var(--ui-space-2) var(--ui-space-4);
+  background: color-mix(in srgb, var(--ui-canvas) 96%, transparent);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+body:not(.community-dark) .community-screen .com-feed-tools ion-button {
+  --color: var(--ui-text-secondary);
+  font: 500 13px/1.2 var(--ui-font-sans);
+  text-transform: none;
+}
+
+body:not(.community-dark) .community-screen .com-scope-btn.on {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  box-shadow: none;
+}
+
+body:not(.community-dark) .community-screen .com-feed-heading .com-create-btn {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+}

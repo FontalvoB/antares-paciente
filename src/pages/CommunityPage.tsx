@@ -3,6 +3,7 @@ import { personOutline } from "ionicons/icons";
 import { PERLA_MARK_SRC } from "../components/brand/assets";
 import communityArtwork from "../assets/quick-access/community.png";
 import "../components/community/community-plan.css";
+import "../components/community/community-redesign.css";
 import { newestFirst } from '../utils/community-feed';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
