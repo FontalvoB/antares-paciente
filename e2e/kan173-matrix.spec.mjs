@@ -372,10 +372,39 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
       return box ? box.y + box.height : Infinity;
     })
     .toBeLessThanOrEqual(548);
+  // Contrato del shell (Fase 2 · paso 1): en las pantallas raíz el dock
+  // sustituye al compositor de Vita y el scroll reserva --ui-dock-space.
   await homeProfile(page, (label) => label);
+  await expect(dock).toBeVisible();
+  await expect(page.locator(".patient-footer form")).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const box = await dock.boundingBox();
+      return box ? box.y + box.height : Infinity;
+    })
+    .toBeLessThanOrEqual(548);
+  const reserve = await page.evaluate(() => {
+    const layout = document.querySelector(".patient-layout:not(.patient-peek)");
+    const scroll = layout.querySelector(".pf-scroll");
+    const token = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--ui-dock-space"),
+    );
+    return {
+      token,
+      layout: parseFloat(getComputedStyle(layout).getPropertyValue("--hm2-dock-space")),
+      padding: parseFloat(getComputedStyle(scroll).paddingBottom),
+    };
+  });
+  expect(reserve.token).toBeGreaterThan(0);
+  expect(reserve.layout).toBe(reserve.token);
+  expect(reserve.padding).toBeGreaterThanOrEqual(reserve.token);
+  // Protocolo es pantalla hija: sin dock, con el compositor de Vita en el pie.
+  await dock.getByRole("button", { name: "Inicio", exact: true }).click();
+  await homeExplore(page, (label) => label, "Protocolo");
+  await expect(dock).toHaveCount(0);
   const footer = page.locator(".patient-footer form");
   await expect(footer).toBeVisible();
-  await expect(footer).toHaveAttribute("data-vita-context", "profile");
+  await expect(footer).toHaveAttribute("data-vita-context", "protocol");
   await expect
     .poll(async () => {
       const box = await footer.boundingBox();
@@ -383,7 +412,7 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
     })
     .toBeLessThanOrEqual(548);
   await footer.getByRole("button", { name: "Abrir chat" }).click();
-  const panel = page.locator('[data-vita-panel="profile"]');
+  const panel = page.locator('[data-vita-panel="protocol"]');
   const input = panel.getByRole("textbox");
   await input.fill("Hola Vita");
   // WKWebView conserva el alto del documento y reduce el viewport visual con el teclado.
