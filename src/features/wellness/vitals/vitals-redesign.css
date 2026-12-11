@@ -448,6 +448,8 @@
   .wv-scroll .wv-metric-content > strong { grid-column: 2; grid-row: 2; justify-self: start; }
   .wv-scroll .wv-metric-content > :not(strong, .wv-symbol, .wv-metric-label, .wv-selection) { grid-column: 2; grid-row: 3; }
   .wv-scroll .wv-selection { grid-column: 3; }
+  /* N-17: sin valor, «Sin registros» ocupa la fila 2 (no queda vacía). */
+  .wv-scroll .wv-metric-content > .wv-empty { grid-row: 2; }
 }
 /* Foco visible en los campos del formulario (teclado). */
 .wv-scroll ion-input:focus-within,

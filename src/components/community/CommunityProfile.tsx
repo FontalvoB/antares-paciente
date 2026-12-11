@@ -1,7 +1,7 @@
 import { localizedError } from "../../utils/localizedError";
 import { CommunityVideo } from "./CommunityVideo";
 import { PERLA_MARK_SRC } from "../brand/assets";
-import { sparklesOutline } from "ionicons/icons";
+import { ribbonOutline } from "ionicons/icons";
 import { ProfileTimeline, type TimelineActions } from "./ProfileTimeline";
 import { shareCommunityContent } from "../../utils/community-sharing";
 import { IonActionSheet, IonButton, IonIcon, IonInput, IonTextarea } from '@ionic/react'
@@ -286,7 +286,7 @@ export function CommunityProfile({
       <p className="compf-bio">{me?.bio?.trim() || t('Comparte lo que haces con la comunidad.')}</p>
       <div className="compf-secondary-meta">
         <span className="compf-brand-badge"><img src={PERLA_MARK_SRC} alt="" />Agentic Wellness IA</span>
-        <span className="compf-points-badge" role="img" aria-label={pointsTotal == null ? t('Puntos por confirmar') : `${formatCount(pointsTotal, lang)} ${t('pts')}`}><IonIcon icon={sparklesOutline} aria-hidden="true" /><b aria-hidden="true">{pointsTotal == null ? '—' : formatCount(pointsTotal, lang)}</b><span aria-hidden="true">{t('pts')}</span></span>
+        <span className="compf-points-badge" role="img" aria-label={pointsTotal == null ? t('Puntos por confirmar') : `${formatCount(pointsTotal, lang)} ${t('pts')}`}><IonIcon icon={ribbonOutline} aria-hidden="true" /><b aria-hidden="true">{pointsTotal == null ? '—' : formatCount(pointsTotal, lang)}</b><span aria-hidden="true">{t('pts')}</span></span>
       </div>
       {meLoading && !me ? <div className="compf-skel" /> : <div className="compf-stat-buttons">
         <div><b>{formatCount(posts.length, lang)}</b><span>{t('publicaciones')}</span></div>

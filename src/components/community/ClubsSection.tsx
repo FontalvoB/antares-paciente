@@ -1084,7 +1084,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                 <span
                   style={{ fontSize: 12, color: "var(--ion-color-medium)" }}
                 >
-                  {t(visibilityText(club.visibility))} · {club.memberCount}{" "}
+                  {visibilityText(club.visibility) && `${t(visibilityText(club.visibility))} · `}{club.memberCount}{" "}
                   {t("miembros")}
                 </span>
                 <span
@@ -1333,6 +1333,8 @@ function visibilityText(visibility: Club["visibility"]): string {
       return "Privado";
     case "INVITACION":
       return "Solo invitación";
+    default:
+      return "";
   }
 }
 

@@ -813,6 +813,21 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
+/* N-15: a ≤360 px la etiqueta se queda en 11 px (mínimo del sistema). El
+   ancho sale del padding del segmento y de los botones, no del tamaño. */
 @media (max-width: 360px) {
-  .medications-page.medications-page .medications-tabs ion-segment-button span { font-size: 10.5px; letter-spacing: -0.01em; }
+  /* Columnas por contenido en vez de iguales: «Hoy» cede ancho a
+     «Inventario», que conserva aire dentro del indicador. */
+  .medications-page.medications-page .medications-tabs { display: flex; padding-inline: 2px; }
+  .medications-page.medications-page .medications-tabs ion-segment-button {
+    flex: 1 1 auto;
+    --padding-start: 6px;
+    --padding-end: 6px;
+    margin: 0;
+  }
+  .medications-page.medications-page .medications-tabs ion-segment-button span { font-size: 11px; letter-spacing: 0; }
 }
+/* M-4: «Ver movimientos» en la misma fila que «Añadir reposición» y
+   «Ajustar» (flujo en línea; el registro de movimientos sigue debajo). */
+.medications-page.medications-page .medications-stock-actions { display: inline-flex; vertical-align: middle; margin-inline-end: var(--ui-space-4); }
+.medications-page.medications-page .medications-stock-card .medications-stock-actions + ion-button[fill="clear"] { display: inline-flex; vertical-align: middle; margin-top: 0; margin-bottom: calc(-1 * var(--ui-space-2)); }

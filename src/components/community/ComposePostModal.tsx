@@ -20,10 +20,13 @@ import {
   send,
   shieldCheckmarkOutline,
   statsChartOutline,
-  sparklesOutline,
   trashOutline,
   trophyOutline,
   videocamOutline,
+  bulbOutline,
+  informationCircleOutline,
+  cloudUploadOutline,
+  createOutline,
 } from "ionicons/icons";
 import {
   useEffect,
@@ -467,7 +470,7 @@ export function ComposePostModal({
         {type === "text" && !draft.trim() && (
           <div className="cpm-ideas">
             <div className="cpm-ideas-label">
-              <IonIcon icon={sparklesOutline} style={{ fontSize: 12 }} />{" "}
+              <IonIcon aria-hidden="true" icon={bulbOutline} style={{ fontSize: 12 }} />{" "}
               {t("Inspirírate con un toque")}
             </div>
             <div
@@ -501,7 +504,7 @@ export function ComposePostModal({
         {type === "text" && draft.trim() && (
           <div className="cpm-tipbar">
             <span className="cpm-tipbar-tip">
-              <IonIcon icon={sparklesOutline} style={{ fontSize: 12 }} />{" "}
+              <IonIcon aria-hidden="true" icon={informationCircleOutline} style={{ fontSize: 12 }} />{" "}
               {t("Sé específico y amable: tu comunidad aprecia los detalles.")}
             </span>
             <span className="cpm-tipbar-count">
@@ -559,7 +562,7 @@ export function ComposePostModal({
             </button>
             {uploading && (
               <div className="cpm-media-uploading">
-                <IonIcon icon={sparklesOutline} /> {t("Subiendo adjunto…")}
+                <IonIcon aria-hidden="true" icon={cloudUploadOutline} /> {t("Subiendo adjunto…")}
               </div>
             )}
           </div>
@@ -575,7 +578,7 @@ export function ComposePostModal({
 
         <div className="cpm-foot">
           <span className="composer-hint">
-            <IonIcon icon={sparklesOutline} style={{ fontSize: 13 }} />
+            <IonIcon aria-hidden="true" icon={createOutline} style={{ fontSize: 13 }} />
             {type === "poll"
               ? t("Encuesta para la comunidad")
               : hasContent && media
