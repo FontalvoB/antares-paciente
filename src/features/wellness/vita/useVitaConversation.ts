@@ -60,6 +60,20 @@ export interface VitaSendInput {
   promptKey?: string;
 }
 
+/**
+ * Tipo de fallo del turno, para elegir copy y acción en la interfaz:
+ * `offline` (sin red o petición sin respuesta), `consent` (falta
+ * autorización legal) o `service` (el servicio respondió con error, vacío o
+ * se agotó el tiempo).
+ */
+export type VitaFailureKind = "offline" | "service" | "consent";
+
+export function vitaFailureKind(cause: unknown, online = typeof navigator === "undefined" ? true : navigator.onLine): VitaFailureKind {
+  if (isLegalConsentError(cause)) return "consent";
+  if (!online || (cause instanceof ApiError && cause.errorType === "network")) return "offline";
+  return "service";
+}
+
 function visibleHistory(namespace: string | null, module: VitaModuleId) {
   return loadVitaHistory(namespace, module).filter((message) => !message.redacted);
 }
@@ -70,6 +84,9 @@ function visibleHistory(namespace: string | null, module: VitaModuleId) {
  * turno y `messages` actualiza la misma burbuja con cada fragmento.
  * `error` expone status/code/errorType y `notice` su mensaje de interfaz.
  * `cancel` aborta el turno y retira el fragmento, `clear` borra el historial.
+ * `unsentIds` marca los mensajes del usuario cuyo turno falló (siguen en
+ * pantalla), `failedId` es el último y `retry` lo reenvía con el mismo texto, sin duplicarlo. `failure` clasifica
+ * el último fallo (sin red, servicio o consentimiento).
  * `replyId` es la última respuesta completada con éxito en esta sesión del
  * hook (nunca una del historial restaurado).
  */
@@ -93,6 +110,10 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
   const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState("");
   const [replyId, setReplyId] = useState<string | null>(null);
+  // Mensajes del usuario cuyo turno falló: todos conservan su marca.
+  const [unsentIds, setUnsentIds] = useState<readonly string[]>([]);
+  const failedId = unsentIds.at(-1) ?? null;
+  const [failure, setFailure] = useState<VitaFailureKind | null>(null);
   const request = useRef<{ controller: AbortController; botId: string } | null>(null);
   const messagesRef = useRef(messages);
   const summaryRef = useRef(summary);
@@ -109,6 +130,8 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     setNotice("");
     setError(null);
     setReplyId(null);
+    setUnsentIds([]);
+    setFailure(null);
     setPending(false);
     setThinking(false);
     return () => {
@@ -141,6 +164,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     setThinking(true);
     setNotice("");
     setError(null);
+    setFailure(null);
     const userMessage: VitaLiveMessage = {
       id: crypto.randomUUID(), role: "user", text: value, at: new Date().toISOString(),
       ...(promptKey ? { promptKey } : {}),
@@ -178,12 +202,15 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     } catch (cause) {
       if (!isCurrent()) return false;
       setError(cause instanceof ApiError ? cause : new ApiError({ message: CHAT_UNAVAILABLE_MESSAGE }));
-      if (isLegalConsentError(cause)) {
+      const kind = vitaFailureKind(cause);
+      setFailure(kind);
+      if (kind === "consent") {
         // Sin autorización no hay turno: se retira el mensaje y se explica.
         commit(withoutDraft().filter((message) => message.id !== userMessage.id));
         setNotice(t(legalConsentMessage(cause)));
       } else {
         display(withoutDraft());
+        setUnsentIds((ids) => [...ids, userMessage.id]);
         setNotice(t(CHAT_UNAVAILABLE_MESSAGE));
       }
       return false;
@@ -206,13 +233,34 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     setThinking(false);
   }, [display]);
 
+  /**
+   * Reenvía el mensaje que falló con el mismo texto. Solo aplica a mensajes
+   * sin adjuntos (los adjuntos ya se consumieron) y con texto en memoria.
+   */
+  const retryable = (() => {
+    const failed = failedId ? messages.find((message) => message.id === failedId) : undefined;
+    return Boolean(failed && failed.text && !failed.attachments);
+  })();
+  const retry = useCallback(async () => {
+    const failed = messagesRef.current.find((message) => message.id === failedId);
+    if (!failed || !failed.text || failed.attachments || request.current) return false;
+    setUnsentIds((ids) => ids.filter((id) => id !== failed.id));
+    commit(messagesRef.current.filter((message) => message.id !== failed.id));
+    return send({ text: failed.text, ...(failed.promptKey ? { promptKey: failed.promptKey } : {}) });
+  }, [commit, failedId, send]);
+
   const clear = useCallback(() => {
     cancel();
     clearVitaHistory(namespace, module);
     display([]);
     setNotice("");
     setError(null);
+    setUnsentIds([]);
+    setFailure(null);
   }, [cancel, display, namespace, module]);
 
-  return { messages, thinking, pending, error, notice, replyId, send, cancel, clear, scope, namespace };
+  return {
+    messages, thinking, pending, error, notice, replyId, failedId, unsentIds, failure, retryable,
+    send, retry, cancel, clear, scope, namespace,
+  };
 }

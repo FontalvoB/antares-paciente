@@ -15,7 +15,7 @@ describe("buildVitaLive (AWA-201)", () => {
   it("saluda por la hora y resume el progreso real", () => {
     const live = buildVitaLive({ today: today(), suggestion: null, now: afternoon, name: "Ana", t, format: String, navigate: vi.fn() });
     expect(live.greeting).toBe("Buenas tardes, Ana");
-    expect(live.progress).toBe("Llevas 3 de 5 pasos. Te propongo lo siguiente.");
+    expect(live.progress).toBe("Llevas 3 de 5 pasos de hoy.");
     expect(greetingKey(new Date(2026, 11, 9, 8))).toBe("Buenos días");
     expect(greetingKey(new Date(2026, 11, 9, 21))).toBe("Buenas noches");
   });
