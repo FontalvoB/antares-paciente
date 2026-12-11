@@ -25,6 +25,7 @@ import {
   globeOutline,
   people as peopleIcon,
   peopleOutline,
+  homeOutline,
   personAddOutline,
   personRemoveOutline,
   searchOutline,
@@ -961,7 +962,7 @@ export function CommunityPage() {
                             onClick={() => setFeedScope("forYou")}
                             aria-pressed={feedScope === "forYou"}
                           >
-                            <IonIcon icon={sparklesOutline} /> {t("Para ti")}
+                            <IonIcon icon={homeOutline} /> {t("Para ti")}
                           </button>
                           <button
                             type="button"
@@ -1542,7 +1543,7 @@ export function CommunityPage() {
                           <IonIcon icon={peopleOutline} /> {t("Amigos Agentic Wellness IA")}
                         </div>
                         <div className="com-banner-sub">
-                          <IonIcon icon={sparklesOutline} />{" "}
+                          <IonIcon icon={personAddOutline} />{" "}
                           {t("Encuentra, conecta y sigue")}
                         </div>
                       </div>

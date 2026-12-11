@@ -670,16 +670,10 @@
   border-bottom-right-radius: var(--ui-radius-lg);
 }
 /* Estado del historial con el mismo punto que Mi lista. */
-.medications-page.medications-page .medications-history-treatment .medications-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  --background: transparent; --color: var(--ui-success);
-  color: var(--ui-success);
-}
 .medications-page.medications-page .medications-history-treatment .medications-badge::before {
   content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
 }
 /* Reportar síntoma: icono separado del texto. */
-.medications-page.medications-page .medications-effect-cta::part(native) { gap: var(--ui-space-3); }
 /* Adherencia: barras más bajas y texto con aire. */
 .medications-page.medications-page .medications-weekly-bar-track { height: 40px; }
 .medications-page.medications-page .medications-weekly-bars { margin-top: var(--ui-space-3); }
@@ -690,3 +684,111 @@
   --padding-start: 0;
   margin-inline-start: 0;
 }
+
+/* ---------- Re-auditoría PR 123 ---------- */
+/* M-2: color por estado real (clases medications-badge-${status}), en todo el módulo. */
+.medications-page.medications-page .medications-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  --background: transparent;
+  background: transparent;
+  --color: var(--ui-text-secondary);
+  color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+}
+.medications-page.medications-page .medications-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.medications-page.medications-page :is(.medications-badge-active, .medications-badge-taken) { --color: var(--ui-success); color: var(--ui-success); }
+.medications-page.medications-page .medications-badge-pending { --color: var(--ui-primary); color: var(--ui-primary); }
+.medications-page.medications-page :is(.medications-badge-paused, .medications-badge-overdue) { --color: var(--ui-warning); color: var(--ui-warning); }
+.medications-page.medications-page .medications-badge-omitted { --color: var(--ui-danger); color: var(--ui-danger); }
+.medications-page.medications-page :is(.medications-badge-completed, .medications-badge-cancelled) { --color: var(--ui-text-secondary); color: var(--ui-text-secondary); }
+/* El icono del historial de tomas sigue el color del estado, sin relleno. */
+.medications-page.medications-page .medications-history-icon { background: var(--ui-surface-sunken); }
+
+/* M-3: «Ya lo tomé» deshabilitado conserva la jerarquía (iris atenuado, no gris);
+   «Omitir» deshabilitado pierde peso. */
+.medications-page.medications-page .medications-dose-actions ion-button:not([fill]).button-disabled {
+  --background: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-surface));
+  --color: var(--ui-on-primary);
+}
+.medications-page.medications-page .medications-dose-actions ion-button:not([fill]).button-disabled::part(native) {
+  background: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-surface));
+  color: var(--ui-on-primary);
+}
+.medications-page.medications-page .medications-dose-actions ion-button[fill="outline"].button-disabled::part(native) {
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text-secondary);
+}
+
+/* M-1: separación real entre el tile y el texto de «Reportar síntoma». */
+.medications-page.medications-page .medications-effect-cta .medications-monitoring-icon {
+  margin-inline-end: var(--ui-space-3);
+}
+
+/* M-4: acciones de inventario como enlaces de texto alineados al borde. */
+.medications-page.medications-page .medications-stock-actions { gap: var(--ui-space-4); }
+.medications-page.medications-page .medications-stock-card ion-button[fill="clear"],
+.medications-page.medications-page .medications-stock-actions ion-button[fill="outline"] {
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-width: 0;
+  --background: transparent;
+  --color: var(--ui-primary);
+  font: 600 14px/1.2 var(--ui-font-sans);
+  text-transform: none;
+}
+
+/* M-5: adherencia sin datos colapsa a una línea (sin anillo ni barras vacías). */
+.medications-page.medications-page .medications-weekly-card:not(:has(.is-full, .is-partial)) :is(.medications-weekly-bars, .medications-progress-ring) {
+  display: none;
+}
+
+/* M-6: instrucciones y existencias como texto de la fila, sin caja rellena. */
+.medications-page.medications-page .medications-instructions {
+  padding: 0;
+  background: none;
+  color: var(--ui-text-secondary);
+}
+.medications-page.medications-page .medications-stock-card .medications-stock-balance,
+.medications-page.medications-page .medications-stock-card:not(.is-low-stock) .medications-stock-balance {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.medications-page.medications-page .medications-stock-card.is-low-stock .medications-stock-balance,
+.medications-page.medications-page .medications-stock-card.is-low-stock .medications-stock-balance ion-badge {
+  background: none;
+  color: var(--ui-warning);
+}
+.medications-page.medications-page .medications-stock-balance ion-badge {
+  padding: 0;
+  --background: transparent;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+}
+/* M-4: «Actualizar» de «Mi inventario» duplica el de la barra de la página
+   (misma acción, misma vista); se deja uno. «Ver movimientos» se pega a la
+   fila de acciones. */
+.medications-page.medications-page .medications-inventory > .medications-section-heading > ion-button[fill="clear"] { display: none; }
+.medications-page.medications-page .medications-stock-actions { margin-bottom: 0; }
+.medications-page.medications-page .medications-stock-actions + ion-button { margin-top: 0; min-height: 40px; }
+/* M-8: «Reportar síntoma» como fila de superficie, distinta del tonal de
+   «Añadir medicamento». */
+.medications-page.medications-page .medications-effect-cta {
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+}
+.medications-page.medications-page .medications-effect-cta::part(native) { border: 1px solid var(--ui-border); }
+.medications-page.medications-page .medications-effect-cta .medications-monitoring-icon { background: var(--ui-primary-soft); color: var(--ui-primary); }

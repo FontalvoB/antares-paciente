@@ -10,7 +10,7 @@ import {
   qrCodeOutline,
   radioOutline,
   sendOutline,
-  sparklesOutline,
+  thumbsUpOutline,
 } from "ionicons/icons";
 import type {
   Profile,
@@ -916,7 +916,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
       <div className="com-discover-header com-clubs-header">
         <div className="com-banner-main">
           <div className="com-banner-title"><IonIcon icon={peopleOutline} />{t("Clubes")}</div>
-          <div className="com-banner-sub"><IonIcon icon={sparklesOutline} />{t("Conecta a través de tus intereses")}</div>
+          <div className="com-banner-sub"><IonIcon icon={albumsOutline} />{t("Conecta a través de tus intereses")}</div>
         </div>
         <IonButton
           size="small"
@@ -1045,7 +1045,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                       borderRadius: 99,
                     }}
                   >
-                    <IonIcon icon={sparklesOutline} style={{ fontSize: 12 }} />
+                    <IonIcon icon={thumbsUpOutline} style={{ fontSize: 12 }} />
                     {t("Recomendado para ti")}
                   </span>
                 )}
@@ -1063,7 +1063,10 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                       borderRadius: 99,
                     }}
                   >
-                    {t("Miembro")} · {t(roleText(club.myMembership))}
+                    {/* Sin «Miembro · Miembro»: el rol solo se añade si no es el de miembro. */}
+                    {roleText(club.myMembership) === "Miembro"
+                      ? t("Miembro")
+                      : `${t("Miembro")} · ${t(roleText(club.myMembership))}`}
                   </span>
                 )}
               </div>

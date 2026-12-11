@@ -228,16 +228,11 @@
 }
 
 /* Auditoría: el texto del avatar no toca el orbe a 375. */
-.app-shell .pf-screen.pf-reference .pf-avatar-copy {
-  min-width: 0;
-  padding-inline-end: var(--ui-space-3);
-}
 /* Aire entre añadir contacto, guardar y la lista de preferencias. */
 .app-shell .pf-screen.pf-reference .emergency-contact-add { margin-block: var(--ui-space-3); }
 .app-shell .pf-screen.pf-reference .pf-contact + .pf-account-menu,
 .app-shell .pf-screen.pf-reference .pf-account .pf-account-menu { margin-top: var(--ui-space-5); }
 /* Deshabilitado sin borde discontinuo (no existe en el sistema). */
-.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled::part(native) { border: 0; }
 /* Las acciones finales van centradas como el resto: se anula el flex-start sin efecto. */
 .app-shell .pf-screen.pf-reference :is(.pf-logout, .pf-delete-account)::part(native) { justify-content: center; }
 .app-shell .pf-screen.pf-reference .pf-avatar-copy,
@@ -245,4 +240,65 @@
   flex: 1 1 auto;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* ---------- Re-auditoría PR 123 ---------- */
+/* P-1: el texto del banner no invade el orbe. El tema reserva 114 px a la
+   derecha para orbe + chevron; se mantiene con margen y la descripción
+   envuelve en vez de empujar. */
+.app-shell .pf-screen.pf-reference .pf-avatar-copy {
+  min-width: 0;
+  padding-inline-end: 124px;
+}
+.app-shell .pf-screen.pf-reference .pf-avatar-copy strong { letter-spacing: 0; }
+
+/* P-2: deshabilitado = iris atenuado (misma convención que «Ya lo tomé»),
+   distinto del tonal claro de «Añadir contacto opcional». */
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled {
+  --background: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-surface));
+  --color: var(--ui-on-primary);
+}
+.app-shell .pf-screen.pf-reference ion-button.bt-primary.button-disabled::part(native) {
+  border: 0;
+  background: color-mix(in srgb, var(--ui-primary) 38%, var(--ui-surface));
+  color: var(--ui-on-primary);
+}
+
+/* P-3: «Mi plan» en dos superficies: plan (filas 1-6) y módulos
+   independientes (Comunidad, Control de medicamentos; KAN-135). Solo
+   agrupación visual: mismas filas, mismo orden. */
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row {
+  --background: var(--ui-surface);
+  --padding-start: var(--ui-space-3);
+  --inner-padding-end: var(--ui-space-3);
+  border-inline: 1px solid var(--ui-border);
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row:is(:first-child, :nth-child(7)) {
+  border-top: 1px solid var(--ui-border);
+  border-top-left-radius: var(--ui-radius-lg);
+  border-top-right-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row:is(:nth-child(6), :last-child) {
+  border-bottom: 1px solid var(--ui-border);
+  border-bottom-left-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
+.app-shell .pf-screen.pf-reference .pf-care .pf-menu .pf-menu-row:nth-child(7) { margin-top: var(--ui-space-4); }
+
+/* P-5: «Obligatorio» / «Opcional» como texto, no pastilla. */
+.app-shell .pf-screen.pf-reference ion-badge:is(.emergency-contact-required, .emergency-contact-optional-badge) {
+  padding: 0;
+  --background: transparent;
+  --color: var(--ui-text-secondary);
+  font: 600 12px/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
 }
