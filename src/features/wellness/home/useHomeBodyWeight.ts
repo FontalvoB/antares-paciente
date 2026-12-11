@@ -17,7 +17,8 @@ export function buildHomeBodyWeight(
   const add = (date: string, kg: number | null | undefined, source: WeightPoint["source"]) => {
     if (date && typeof kg === "number" && Number.isFinite(kg) && kg > 0) byDate.set(date, { date, kg, source });
   };
-  for (const point of history?.metrics.find(({ code }) => code.toLowerCase() === "weight")?.points ?? [])
+  const metrics = Array.isArray(history?.metrics) ? history.metrics : [];
+  for (const point of metrics.find(({ code }) => code.toLowerCase() === "weight")?.points ?? [])
     add(point.date, point.value, "clinical");
   for (const [date, input] of Object.entries(local)) add(date, input.weightKg, "close-day");
   if (motor.kind === "ready") {

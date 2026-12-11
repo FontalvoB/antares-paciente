@@ -27,6 +27,12 @@ beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
 describe("useHomeBodyWeight", () => {
+  it("conserva los cierres cuando la respuesta de historial omite las métricas", () => {
+    const result = buildHomeBodyWeight(day(), {} as MetricsHistoryDto, {}, true);
+    expect(result.latest).toEqual({ date: "2026-12-08", kg: 83, source: "close-day" });
+    expect(result.bmi).toBeNull();
+  });
+
   it("une tres fuentes por fecha, prefiere el cierre y compara con la fecha anterior", () => {
     const weight = buildHomeBodyWeight(day(), clinical(174, [
       { date: "2026-12-06", value: 81 }, { date: "2026-12-08", value: 82 }, { date: "2026-12-07", value: 84 },
