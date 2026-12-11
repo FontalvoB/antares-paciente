@@ -1,3 +1,4 @@
+vi.mock("../../../hooks/useMyMetricsHistory", () => ({ useMyMetricsHistory: () => ({ isLoading: false }) }));
 /**
  * AWA-215 + AWA-219: "Para ahora" se fija encogido arriba al hacer scroll, y
  * sección real de Comunidad (publicación relevante, próximos eventos de clubes
@@ -5,7 +6,7 @@
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render as renderComponent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render as renderComponent, screen, within } from "@testing-library/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { WellnessHome } from "../home/WellnessHome";
@@ -20,7 +21,6 @@ const state = vi.hoisted(() => ({
   account: null as string | null,
   highlight: null as HomeCommunityHighlight | null,
   events: null as HomeCommunityEvent[] | null,
-  supplements: null as { dosesToday: number } | null,
 }));
 
 vi.mock("../../../context/AppContext", () => ({
@@ -64,7 +64,6 @@ vi.mock("../home/useHomeCommunityHighlight", () => ({
 vi.mock("../home/useHomeCommunityEvents", () => ({
   useHomeCommunityEvents: (owner: string | null) => owner ? state.events : null,
 }));
-vi.mock("../home/useSupplementsToday", () => ({ useSupplementsToday: () => state.supplements }));
 vi.mock("../../../hooks/useNotifications", () => ({
   useNotifications: () => ({
     notifications: [], unreadCount: 0, isLoading: false, isError: false, error: null,
@@ -128,42 +127,6 @@ function render() {
   });
 }
 /** IntersectionObserver controlado: la prueba decide dónde quedó la fila de "Para ahora". */
-const observers: { callback: IntersectionObserverCallback; targets: Element[]; options?: IntersectionObserverInit }[] = [];
-class FakeIntersectionObserver {
-  private readonly entry: (typeof observers)[number];
-  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-    this.entry = { callback, targets: [], options };
-    observers.push(this.entry);
-  }
-  observe(target: Element) { this.entry.targets.push(target); }
-  unobserve() {}
-  disconnect() { this.entry.targets = []; }
-  takeRecords() { return []; }
-}
-/** Mueve la fila: "arriba" (salió por el borde superior), "visible" o "abajo" (aún bajo el pliegue). */
-function placeRail(where: "above" | "visible" | "below") {
-  const rail = document.querySelector(".hm2-for-today")!;
-  const observer = observers.find((item) => item.targets.includes(rail));
-  expect(observer).toBeTruthy();
-  const rootTop = 72;
-  const bottom = where === "above" ? 20 : where === "visible" ? 300 : 1400;
-  act(() => observer!.callback([{
-    target: rail,
-    isIntersecting: where === "visible",
-    boundingClientRect: { top: bottom - 170, bottom } as DOMRectReadOnly,
-    rootBounds: { top: rootTop } as DOMRectReadOnly,
-  } as IntersectionObserverEntry], {} as IntersectionObserver));
-}
-const strip = () => screen.queryByRole("navigation", { name: "Atajos directos" });
-const stripLabels = () => [...strip()!.querySelectorAll("[data-for-today-compact]")].map((chip) => chip.textContent);
-const forToday = () => within(screen.getByRole("region", { name: "Para ahora" }));
-/** Lo que deja un acceso: la pantalla destino y la pestaña de Nutrición en la URL. */
-function destinationOf(button: Element) {
-  window.history.replaceState(null, "", "/");
-  state.navigate.mockClear();
-  fireEvent.click(button);
-  return { navigate: state.navigate.mock.calls, search: window.location.search };
-}
 const communitySection = () => document.getElementById("hm2-community-title")?.closest("section") ?? null;
 /** Misma fecha (dd/mm/aaaa) y hora local que la tarjeta, sin depender de la zona horaria del runner. */
 const when = (iso: string) => {
@@ -179,80 +142,13 @@ beforeEach(() => {
   state.account = null;
   state.highlight = null;
   state.events = null;
-  state.supplements = null;
   takeCommunityPostHint(null);
   takeCommunityClubEventsHint(null);
-  observers.length = 0;
-  vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
 });
 afterEach(() => {
   cleanup();
   queryClient.clear();
-  vi.unstubAllGlobals();
   window.history.replaceState(null, "", "/");
-});
-
-describe("Para ahora fijo y encogido en Inicio (AWA-215)", () => {
-  it("sin scroll no repite la fila ni muestra los atajos sueltos de emergencia, peso o síntomas", () => {
-    state.account = ACCOUNT;
-    render();
-    expect(strip()).toBeNull();
-    for (const label of ["Contactos de emergencia", "Registrar peso", "Reportar síntoma"])
-      expect(screen.queryByText(label)).toBeNull();
-    // Las tarjetas siguen en su sitio, con Dormir en Próximamente y Ver todo.
-    expect(forToday().getByLabelText("Registrar comida")).toBeTruthy();
-    expect(forToday().getByLabelText("Dormir mejor. Próximamente")).toBeTruthy();
-    expect(forToday().getByText("Ver todo")).toBeTruthy();
-  });
-
-  it("observa el borde superior menos el alto de la tira y no fija mientras la fila está bajo el pliegue", () => {
-    render();
-    placeRail("below");
-    expect(strip()).toBeNull();
-    placeRail("visible");
-    expect(strip()).toBeNull();
-    const rail = document.querySelector(".hm2-for-today")!;
-    expect(observers.find((item) => item.targets.includes(rail))?.options?.rootMargin).toBe("-72px 0px 0px 0px");
-  });
-
-  it("al salir por arriba fija el carrusel de accesos disponibles y al volver lo quita", async () => {
-    render();
-    placeRail("above");
-    // Detalle del carrusel en home-for-today-carousel.test.tsx.
-    expect(stripLabels().slice(0, 2)).toEqual(["Nutrición", "Ejercicio"]);
-    expect(within(strip()!).queryByText("Dormir")).toBeNull();
-    expect(strip()!.querySelector("img")?.closest("[aria-hidden='true']")).toBeTruthy();
-
-    placeRail("visible");
-    await waitFor(() => expect(strip()).toBeNull());
-  });
-
-  it("si la tira se quita con el foco dentro, el foco pasa a la tarjeta equivalente", async () => {
-    render();
-    placeRail("above");
-    const chip = strip()!.querySelector<HTMLElement>("[data-for-today-compact='exercise']")!;
-    chip.tabIndex = 0;
-    chip.focus();
-    expect(document.activeElement).toBe(chip);
-    const card = document.querySelector<HTMLElement>("[data-for-today='exercise']")!;
-    card.tabIndex = 0;
-    placeRail("visible");
-    await waitFor(() => expect(strip()).toBeNull());
-    expect(document.activeElement).toBe(card);
-  });
-
-  it("cada acceso encogido lleva al mismo destino que su tarjeta", () => {
-    render();
-    const pairs = ["nutrition", "exercise"] as const;
-    const expanded = pairs.map((id) => destinationOf(document.querySelector(`[data-for-today="${id}"]`)!));
-    placeRail("above");
-    const compact = pairs.map((id) => destinationOf(strip()!.querySelector(`[data-for-today-compact="${id}"]`)!));
-    expect(compact).toEqual(expanded);
-    expect(expanded).toEqual([
-      { navigate: [["wellness-diet"]], search: "?tab=hoy" },
-      { navigate: [["wellness-exercise"]], search: "" },
-    ]);
-  });
 });
 
 describe("Comunidad real en Inicio (AWA-219)", () => {

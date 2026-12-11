@@ -25,10 +25,9 @@ import {
 } from "../state/wellness-home-store";
 import {
   checkinHistory,
-  checkinKey,
+  closeDayScope,
   checkinOwner,
   loadCheckins,
-  motorCheckinOwner,
   saveCheckin,
   subscribeCheckins,
   syncMotorCheckins,
@@ -49,6 +48,7 @@ import type {
   CloseDayDraft,
   CloseDayField,
 } from "./close-day-form";
+import { takeCloseDayFocus, type CloseDayFocus } from "./close-day-focus";
 import { closeDaySummary } from "./close-day-summary";
 import { closeDayHaptics } from "./close-day-haptics";
 import {
@@ -104,20 +104,12 @@ export function WellnessCloseDay() {
   const remote = motor.kind === "ready" ? motor.day : undefined;
   const account = motorPlanUserId();
   const personId = remote?.personId;
-  const scope =
-    account && personId
-      ? motorCheckinOwner(account, personId)
-      : motor.kind === "legacy"
-        ? owner
-        : undefined;
-  const date = remote?.todayLocalDate ?? legacyDate;
-  const key = checkinKey(date, remote?.today);
+  const { scope, date, key } = closeDayScope(motor, user, legacyDate, account);
   const [records, setRecords] = useState(() => ({
     scope,
     values: scope ? loadCheckins(scope) : {},
   }));
-  const record =
-    scope && records.scope === scope ? records.values[key] : undefined;
+  const record = scope ? (records.scope === scope ? records.values : loadCheckins(scope))[key] : undefined;
   const serverRecorded = remote?.logStatus === "recorded";
   const canSubmit = Boolean(scope);
   const [draft, setDraft] = useState<CloseDayDraft>({
@@ -127,6 +119,8 @@ export function WellnessCloseDay() {
   const [values, setValues] = useState<
     Partial<Record<Measure, { raw: string; prefs: UnitPrefs }>>
   >({});
+  const closeDayFocus = useRef<CloseDayFocus>(null);
+  const symptomHeading = useRef<HTMLLegendElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [saveError, setSaveError] = useState<string>();
@@ -152,6 +146,28 @@ export function WellnessCloseDay() {
     refresh();
     return unsubscribe;
   }, [scope]);
+
+  useEffect(() => {
+    const hint = takeCloseDayFocus();
+    if (hint) closeDayFocus.current = hint;
+  }, []);
+
+  useEffect(() => {
+    if (saved || motor.kind === "ready" && remote?.status.state === "paused") {
+      closeDayFocus.current = null;
+      return;
+    }
+    if (!canSubmit || !closeDayFocus.current) return;
+    const hint = closeDayFocus.current;
+    closeDayFocus.current = null;
+    if (hint === "weight") {
+      setSheetOpen(true);
+    } else {
+      const heading = symptomHeading.current;
+      heading?.scrollIntoView?.({ block: "center" });
+      heading?.focus({ preventScroll: true });
+    }
+  }, [canSubmit, motor.kind, remote?.status.state, saved]);
 
   useEffect(() => {
     if (saved) title.current?.focus();
@@ -448,6 +464,7 @@ export function WellnessCloseDay() {
               />
             </div>
             <SymptomChips
+              headingRef={symptomHeading}
               selection={draft}
               onToggle={(choice) =>
                 setDraft((current) => ({

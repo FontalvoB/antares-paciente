@@ -1,3 +1,4 @@
+vi.mock("../../../hooks/useMyMetricsHistory", () => ({ useMyMetricsHistory: () => ({ isLoading: false }) }));
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -453,7 +454,18 @@ describe("Módulos del nuevo Inicio", () => {
     expect(composer?.compareDocumentPosition(quick)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(quick.compareDocumentPosition(plan)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(quick).getByLabelText("Registrar comida")).toBeTruthy();
-    expect(within(quick).getByLabelText("Sesión de hoy")).toBeTruthy();
+    expect(quick.querySelectorAll(".hm2-quick [data-quick]")).toHaveLength(4);
+  });
+
+  it("deja Explora antes de Comunidad y después del plan", () => {
+    state.motorOwner = "acct-order";
+    state.motor = { kind: "unlinked" };
+    render(<WellnessHome />);
+    const plan = screen.getByRole("region", { name: "Tu plan de bienestar" });
+    const explore = document.getElementById("hm2-explore-title")!;
+    const community = document.getElementById("hm2-community-title")!;
+    expect(plan.compareDocumentPosition(explore)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(explore.compareDocumentPosition(community)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("abre Accesos y navega con sus destinos existentes al cerrarlo", () => {
@@ -469,7 +481,7 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-privacy");
   });
 
-  it("abre la bolsa y separa los pasos pendientes de los ya hechos", () => {
+  it("abre Hoy te queda y separa los pasos pendientes de los ya hechos", () => {
     seedPlan(0);
     saveProtocolHistory({ [localISODate(new Date())]: ["diet"] });
     render(<WellnessHome />);
@@ -482,7 +494,7 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-exercise");
   });
 
-  it("desde Accesos la bolsa sin plan no inventa tareas y deja abrir cuestionarios", () => {
+  it("desde Accesos, Hoy te queda sin plan no inventa tareas y deja abrir cuestionarios", () => {
     state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
     fireEvent.click(screen.getByLabelText("Abrir accesos"));

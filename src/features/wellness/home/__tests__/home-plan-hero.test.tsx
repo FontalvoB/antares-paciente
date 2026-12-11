@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { HomeRemainingTrigger } from "../HomeRemaining";
 import { HomeTodayCard } from "../HomeTodayCard";
 import { verifiedPlanGoal } from "../home-plan-goal";
 import type { HomeToday } from "../home-today";
@@ -33,11 +34,12 @@ function today(overrides: Partial<HomeToday> = {}): HomeToday {
   };
 }
 
-const handlers = { onOpen: vi.fn(), onOpenStep: vi.fn(), onRetry: vi.fn() };
+const handlers = { onOpen: vi.fn(), onOpenStep: vi.fn(), onRetry: vi.fn(), onOpenMetrics: vi.fn() };
 function renderCard(data: HomeToday, props: Partial<{ goal: string | null; motorPlan: boolean; totalDays: number }> = {}) {
   return render(
     <HomeTodayCard today={data} totalDays={props.totalDays ?? 365} goal={props.goal ?? null}
-      motorPlan={props.motorPlan ?? true} stepsUnavailable={false} {...handlers} />,
+      motorPlan={props.motorPlan ?? true} stepsUnavailable={false} {...handlers}
+      trailing={<HomeRemainingTrigger count={3} expanded={false} onOpen={vi.fn()} />} />,
   );
 }
 
@@ -114,8 +116,15 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
     expect(handlers.onOpen).toHaveBeenCalledOnce();
   });
 
-  it("conserva agua y kcal con «—» para lo no registrado", () => {
-    renderCard(today());
+  it("separa Agua y Kcal, conserva «—» para lo no registrado y abre Nutrición", () => {
+    const { container } = renderCard(today());
+    const metrics = screen.getByLabelText("Agua: 1,2 / 2,5 L. Kcal: — / 1.800. Abrir Nutrición de hoy");
+    expect(container.querySelector(".hm2-hero")?.textContent).not.toContain("Agua");
+    expect(container.querySelector(".hm2-hero-chips")?.contains(screen.getByLabelText("Hoy te queda"))).toBe(true);
+    expect(container.querySelector(".hm2-hero")?.nextElementSibling).toBe(metrics);
+    expect(metrics.nextElementSibling?.textContent).toContain("Tu Progreso");
+    fireEvent.click(metrics);
+    expect(handlers.onOpenMetrics).toHaveBeenCalledOnce();
     expect(screen.getByText("1,2 / 2,5 L")).toBeTruthy();
     expect(screen.getByText("— / 1.800")).toBeTruthy();
   });

@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setCloseDayFocus, takeCloseDayFocus } from "../checkin/close-day-focus";
 import { WellnessCloseDay } from "../checkin/WellnessCloseDay";
 import * as checkinStore from "../checkin/checkin-store";
 import { loadCheckins, syncCheckins } from "../checkin/checkin-store";
@@ -304,6 +305,33 @@ describe("WellnessCloseDay", () => {
     fireEvent.click(mareo);
     expect(none.checked).toBe(false);
     expect(mareo.checked).toBe(true);
+  });
+
+  it("consume el acceso de peso y abre directamente la hoja de medidas", () => {
+    setCloseDayFocus("weight");
+    render(<WellnessCloseDay />);
+    expect(screen.getByRole("dialog", { name: "Peso y cintura" })).toBeTruthy();
+    expect(takeCloseDayFocus()).toBeNull();
+  });
+
+  it("consume el acceso de síntomas y enfoca el encabezado del grupo", () => {
+    setCloseDayFocus("symptoms");
+    render(<WellnessCloseDay />);
+    expect(document.activeElement?.textContent).toBe("¿Algo más hoy?");
+    expect(takeCloseDayFocus()).toBeNull();
+  });
+
+  it("consume el acceso de peso sin abrir la hoja cuando el día ya está cerrado", async () => {
+    const view = render(<WellnessCloseDay />);
+    completeRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar y cerrar el día" }));
+    await screen.findByRole("heading", { name: "Día cerrado" });
+    view.unmount();
+    setCloseDayFocus("weight");
+    render(<WellnessCloseDay />);
+    expect(screen.getByRole("heading", { name: "Día cerrado" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(takeCloseDayFocus()).toBeNull();
   });
 
   it("reabre la hoja si una medida opcional es inválida y convierte lb a kg", async () => {

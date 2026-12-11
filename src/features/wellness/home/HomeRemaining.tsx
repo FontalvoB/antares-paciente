@@ -1,13 +1,24 @@
 import {
-  IonAccordion, IonAccordionGroup, IonButton, IonContent, IonIcon, IonItem,
+  IonAccordion, IonAccordionGroup, IonBadge, IonButton, IonContent, IonIcon, IonItem,
   IonLabel, IonList, IonModal, IonSkeletonText,
 } from "@ionic/react";
-import { checkmark, close, ellipseOutline } from "ionicons/icons";
-import bagArt from "../../../assets/explore/bag.webp";
+import { checkboxOutline, checkmark, close, ellipseOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import type { HomeToday } from "./home-today";
 import { remainingHomeActions } from "./home-remaining-actions";
+
+export function HomeRemainingTrigger({ count, expanded, onOpen }: { count: number; expanded: boolean; onOpen: () => void }) {
+  const { t, lang } = useI18n();
+  const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO");
+  return (
+    <IonButton fill="clear" className="hm2-remaining-trigger" onClick={onOpen}
+      aria-label={t("Hoy te queda")} aria-haspopup="dialog" aria-expanded={expanded}>
+      <IonIcon slot="icon-only" icon={checkboxOutline} aria-hidden="true" />
+      {count > 0 && <IonBadge aria-hidden="true">{number.format(count)}</IonBadge>}
+    </IonButton>
+  );
+}
 
 export function HomeRemaining({
   open, today, exerciseMinutes, unlinked, onClose, onDidDismiss, onOpenStep, onNoPlan,
@@ -52,7 +63,7 @@ export function HomeRemaining({
               <h2 id="hm2-remaining-title">{t("Hoy te queda")}</h2>
               {description && <p>{description}</p>}
             </div>
-            <img src={bagArt} width={58} height={58} alt="" className="hm2-remaining-bag" />
+            <span className="hm2-remaining-icon"><IonIcon icon={checkboxOutline} aria-hidden="true" /></span>
             <IonButton fill="clear" className="hm2-remaining-close" onClick={onClose} aria-label={t("Cerrar")}>
               <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
             </IonButton>

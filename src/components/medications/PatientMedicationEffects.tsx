@@ -7,6 +7,7 @@ import {
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
+  IonChip,
   IonIcon,
   IonInput,
   IonSelect,
@@ -63,7 +64,7 @@ export function PatientMedicationEffects({
   const valid = () => sessionUserId(getAccessToken()) === owner;
   if (adding)
     return (
-      <EffectForm
+      <SymptomReportForm
         owner={owner}
         treatments={treatments}
         onCancel={() => setAdding(false)}
@@ -143,16 +144,18 @@ export function PatientMedicationEffects({
     </section>
   );
 }
-function EffectForm({
+export function SymptomReportForm({
   owner,
   treatments,
   onSaved,
   onCancel,
+  presets,
 }: {
   owner: string;
   treatments: MedicationTreatment[];
   onSaved: () => Promise<void>;
-  onCancel: () => void;
+  onCancel?: () => void;
+  presets?: readonly string[];
 }) {
   const { t } = useI18n();
   const [symptom, setSymptom] = useState(""),
@@ -197,12 +200,12 @@ function EffectForm({
   }
   return (
     <section className="medications-editor medications-editor-report">
-      <div className="medications-section-heading">
+      {onCancel && <div className="medications-section-heading">
         <h2>{t("Reportar síntoma")}</h2>
         <IonButton fill="clear" onClick={onCancel} disabled={saving}>
           {t("Cancelar")}
         </IonButton>
-      </div>
+      </div>}
       <form
         className="medications-form"
         onSubmit={(e) => {
@@ -210,6 +213,21 @@ function EffectForm({
           void save();
         }}
       >
+        {presets && presets.length > 0 && (
+          <div className="medications-symptom-presets">
+            {presets.map((preset) => (
+              <IonChip key={preset} role="button" tabIndex={saving ? -1 : 0} disabled={saving}
+                onClick={() => { if (!saving) setSymptom(t(preset)); }}
+                onKeyDown={(event) => {
+                  if (saving || (event.key !== " " && event.key !== "Enter")) return;
+                  event.preventDefault();
+                  setSymptom(t(preset));
+                }}>
+                {t(preset)}
+              </IonChip>
+            ))}
+          </div>
+        )}
         <IonInput
           label={t("Síntoma")}
           labelPlacement="stacked"

@@ -7,20 +7,20 @@
 .hm2-screen .hm2-hero {
   --hm2-hero-ink: var(--aw-deep);
   --hm2-hero-accent: var(--aw-iris-ink);
-  --hm2-hero-chip: color-mix(in srgb, var(--aw-surface) 72%, transparent);
-  --hm2-hero-glow: color-mix(in srgb, var(--aw-iris-glow) 22%, transparent);
-  --hm2-hero-shadow: 0 2px 4px color-mix(in srgb, var(--aw-ink) 4%, transparent),
-    0 16px 32px color-mix(in srgb, var(--aw-iris-ink) 12%, transparent);
+  --hm2-hero-chip: color-mix(in srgb, var(--aw-surface) 70%, transparent);
+  --hm2-hero-glow: color-mix(in srgb, var(--aw-iris-glow) 16%, transparent);
+  --hm2-hero-shadow: 0 1px 2px color-mix(in srgb, var(--aw-ink) 3%, transparent),
+    0 8px 20px color-mix(in srgb, var(--aw-iris-ink) 6%, transparent);
+  margin-top: 16px;
+  padding: 14px 16px 16px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 16%, transparent);
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 14%, transparent), transparent 60%),
+    linear-gradient(170deg, var(--aw-surface) 0%, color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface)) 100%);
+  box-shadow: var(--hm2-hero-shadow);
   position: relative;
   display: block;
-  margin-top: 14px;
-  padding: 16px 16px 18px;
-  border-radius: 28px;
-  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 35%, transparent);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 30%, transparent), transparent 60%),
-    linear-gradient(160deg, var(--aw-surface-2) 0%, var(--aw-iris-soft) 100%);
-  box-shadow: var(--hm2-hero-shadow);
   color: var(--hm2-hero-ink);
 }
 .hm2-screen .hm2-hero .hm2-hero-sr {
@@ -34,45 +34,42 @@
   white-space: nowrap;
 }
 
-/* Chips: el día con bandera y la semana. Dejan sitio a la bolsa de "Hoy te queda". */
+/* Chips: el día con bandera y la semana. Incluyen el acceso a "Hoy te queda". */
 .hm2-hero-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  min-height: 36px;
-  padding-inline-end: 46px;
+  min-height: 32px;
 }
 .hm2-screen ion-badge.hm2-hero-chip {
   display: inline-flex;
   --background: var(--hm2-hero-chip);
   --color: var(--hm2-hero-ink);
-  --padding-start: 12px;
-  --padding-end: 12px;
+  --padding-start: 10px;
+  --padding-end: 10px;
   --padding-top: 5px;
   --padding-bottom: 5px;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 28px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hm2-screen ion-badge.hm2-hero-day { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-iris-glow) 40%, transparent); }
+.hm2-screen ion-badge.hm2-hero-day { box-shadow: none; }
 .hm2-hero-day ion-icon { font-size: 16px; color: var(--aw-iris-violet); }
 .hm2-screen ion-badge.hm2-hero-week { --background: var(--hm2-hero-glow); --color: var(--hm2-hero-accent); }
-/* La bolsa queda dentro de la esquina del hero, a la altura de los chips. */
-.hm2-plan-region:has(.hm2-hero) .hm2-bag-trigger { top: 18px; inset-inline-end: 8px; }
 
 /* Objetivo y anillo de actividades. */
 .hm2-hero-main {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 14px;
 }
 .hm2-hero-goal { flex: 1; min-width: 0; }
 .hm2-hero-eyebrow {
@@ -86,27 +83,26 @@
 .hm2-hero-title {
   margin: 2px 0 0;
   font-family: var(--aw-font-display, inherit);
-  font-size: clamp(22px, 7.2cqw, 30px);
-  line-height: 1.12;
+  font-size: clamp(20px, 6.2cqw, 24px);
+  line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--hm2-hero-ink);
   overflow-wrap: anywhere;
 }
-.hm2-hero-source { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--aw-muted); }
+.hm2-hero-source { margin: 4px 0 0; font-size: 12.5px; line-height: 18px; color: var(--aw-muted); }
 
 .hm2-screen .hm2-hero-ring {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 96px;
-  height: 96px;
+  width: 84px;
+  height: 84px;
   padding: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--aw-surface) 86%, transparent);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--aw-surface) 55%, transparent),
-    0 8px 20px color-mix(in srgb, var(--aw-iris-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
+  box-shadow: none;
 }
 .hm2-hero-ring .ia-ring-center,
 .hm2-hero-ring-unknown {
@@ -115,25 +111,25 @@
   text-align: center;
   color: var(--hm2-hero-ink);
 }
-.hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 6px var(--aw-line), 0 0 0 6px color-mix(in srgb, var(--aw-surface) 55%, transparent); }
+.hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 6px var(--aw-line); }
 .hm2-hero-ring ion-icon { font-size: 18px; color: var(--hm2-hero-accent); }
 .hm2-hero-ring .hm2-plan-step-count {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.1;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--hm2-hero-ink);
 }
 .hm2-hero-ring-caption {
-  max-width: 72px;
-  font-size: 10px;
+  max-width: 64px;
+  font-size: 9.5px;
   line-height: 1.2;
   font-weight: 500;
   color: var(--hm2-hero-accent);
 }
 
 /* Pasos reales del protocolo en círculos blancos (mantiene las clases `hm2-protocol-*`). */
-.hm2-hero .hm2-protocol { margin-top: 16px; gap: 2px; }
+.hm2-hero .hm2-protocol { margin-top: 14px; gap: 2px; }
 .hm2-screen .hm2-hero ion-button.hm2-protocol-step {
   min-height: 72px;
   --color: var(--hm2-hero-ink);
@@ -151,14 +147,13 @@
   text-align: center;
 }
 .hm2-hero .hm2-protocol-dot {
-  inline-size: 46px;
-  block-size: 46px;
-  background: var(--aw-surface);
+  inline-size: 40px;
+  block-size: 40px;
+  background: color-mix(in srgb, var(--aw-surface) 78%, transparent);
   color: var(--hm2-hero-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aw-iris-soft) 80%, transparent),
-    0 4px 10px color-mix(in srgb, var(--aw-iris-ink) 10%, transparent);
+  box-shadow: none;
 }
-.hm2-hero .hm2-protocol-dot ion-icon { font-size: 22px; }
+.hm2-hero .hm2-protocol-dot ion-icon { font-size: 20px; }
 .hm2-hero [data-state="done"] > .hm2-protocol-step .hm2-protocol-dot {
   background: var(--aw-iris);
   color: var(--aw-surface);
@@ -166,35 +161,51 @@
 .hm2-hero [data-state="next"] > .hm2-protocol-step .hm2-protocol-dot {
   background: var(--aw-surface);
   color: var(--aw-iris);
-  box-shadow: 0 0 0 2px var(--aw-iris), 0 0 0 6px var(--hm2-hero-glow);
+  box-shadow: 0 0 0 1.5px var(--aw-iris);
 }
 .hm2-hero [data-state="todo"] > .hm2-protocol-step { --color: var(--aw-muted); }
 .hm2-hero .hm2-protocol-step:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
 
-/* Agua y kcal: tira compacta y discreta, solo si el plan trae metas. */
-.hm2-hero .hm2-hero-metrics {
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--aw-surface) 55%, transparent);
-  gap: 14px;
+.hm2-screen ion-button.hm2-day-metrics {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0 0;
+  --padding-start: 14px;
+  --padding-end: 10px;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  --border-radius: 18px;
+  --background: var(--hm2-card-fill);
+  --background-activated: var(--aw-iris);
+  --background-activated-opacity: 0.06;
+  --box-shadow: 0 0 0 1px color-mix(in srgb, var(--aw-line) 60%, transparent);
+  --color: var(--aw-ink);
+  text-transform: none;
+  letter-spacing: 0;
 }
+.hm2-day-metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: calc(100% - 22px); text-align: start; }
+.hm2-day-metrics .hm2-metric-label { display: inline-flex; align-items: center; gap: 4px; }
+.hm2-day-metrics .hm2-metric-label ion-icon { font-size: 16px; }
+.hm2-metric-water .hm2-metric-label ion-icon { color: var(--hm2-water); }
+.hm2-metric-kcal .hm2-metric-label ion-icon { color: var(--aw-iris); }
+.hm2-day-metrics-chevron { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; font-size: 16px; color: var(--aw-muted); }
 .hm2-hero .hm2-note { color: var(--aw-muted); text-align: center; }
 
 /* CTA centrado con el degradado del plan. */
 .hm2-screen ion-button.hm2-hero-cta {
   display: flex;
   width: min(100%, 280px);
-  height: 52px;
-  margin: 16px auto 0;
+  height: 48px;
+  margin: 14px auto 0;
   --border-radius: 999px;
   --background: var(--aw-action-gradient);
   --background-activated: var(--aw-iris-ink);
   --color: var(--aw-surface);
-  --box-shadow: 0 10px 22px color-mix(in srgb, var(--aw-iris-ink) 28%, transparent);
+  --box-shadow: 0 6px 14px color-mix(in srgb, var(--aw-iris-ink) 18%, transparent);
   --padding-start: 24px;
   --padding-end: 20px;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -235,13 +246,12 @@
 
 /* Estados: cargando y no disponible con la misma silueta. */
 .hm2-hero-skeleton-chip { width: 132px; height: 30px; border-radius: 999px; }
-.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 96px; height: 96px; border-radius: 50%; }
+.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 84px; height: 84px; border-radius: 50%; }
 .hm2-screen .hm2-hero-state {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-inline-end: 64px;
 }
 .hm2-hero-state h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
 .hm2-hero-state p { margin: 4px 0 0; font-size: 14px; color: var(--aw-muted); }
@@ -250,7 +260,6 @@
 @media (max-width: 360px) {
   .hm2-screen .hm2-hero { padding: 14px 12px 16px; }
   .hm2-hero-ring .hm2-plan-step-count { font-size: 20px; }
-  .hm2-hero-ring-caption { font-size: 9.5px; max-width: 68px; }
   .hm2-hero .hm2-protocol-dot { inline-size: 40px; block-size: 40px; }
   .hm2-hero .hm2-protocol-dot ion-icon { font-size: 19px; }
   .hm2-screen .hm2-hero ion-button.hm2-protocol-step { font-size: 11px; }

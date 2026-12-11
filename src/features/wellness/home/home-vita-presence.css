@@ -54,9 +54,9 @@ html[data-vita-minimized-phase="speaking"] .hm2-orb-art:not(:has(> .vita-pearl[d
   transform: translateY(calc(-19px * var(--home-call-index)))
     scale(calc(1 + var(--home-call-index) * .32), calc(1 + var(--home-call-index) * .18));
 }
-.hm2-live-call .hm2-cloud-text {
-  font-size: clamp(18px, 5.2cqw, 21px);
-  line-height: 1.16;
+.hm2-bubble[data-live] .hm2-bubble-text {
+  font-size: 16px;
+  line-height: 1.2;
   font-weight: 700;
   letter-spacing: -.025em;
 }

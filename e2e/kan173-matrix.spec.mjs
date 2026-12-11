@@ -26,7 +26,7 @@ async function homeProfile(page, t) {
 }
 
 async function homeExplore(page, t, label) {
-  await page.getByRole("button", { name: t("Ver todo"), exact: true }).click();
+  await page.locator("[data-quick-all]").click();
   const sheet = page.locator("ion-modal.hm2-explore-sheet");
   await sheet
     .getByRole("button", { name: new RegExp("^" + t(label)) })
@@ -71,7 +71,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await setUp(page, baseURL, scenarios[0]);
   await expect(page.locator(".hm2-screen")).toBeVisible();
 
-  const tile = page.locator(".hm2-tile").first();
+  const tile = page.locator("[data-quick]").first();
   const rail = page.locator(".hm2-rail-card").first();
   const dockOrb = page.locator(".hm2-dock-vita");
   const cloudOrb = page.locator('.hm2-hero-orb .vita-pearl[data-pearl="live"]');
@@ -79,10 +79,10 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await expect(rail).toBeVisible();
   await expect(dockOrb).toBeVisible();
   await expect(cloudOrb.locator("canvas")).toBeVisible();
-  expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(90);
+  expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(88);
   expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
   expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);
-  expect(await cloudOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(120);
+  expect(await cloudOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(96);
 
   await page.screenshot({ path: testInfo.outputPath("home-430.png"), animations: "disabled" });
   await page.setViewportSize({ width: 320, height: 650 });
@@ -90,24 +90,26 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   const actions = page.getByRole("region", { name: "Para ahora" }).getByRole("list");
   const tiles = actions.getByRole("listitem");
   await expect(tiles).toHaveCount(4);
-  await expect(tiles.nth(0)).toContainText("Registrar comida");
-  await expect(tiles.nth(1)).toContainText("Sesión de hoy");
-  await expect(tiles.nth(2)).toContainText("Hidratación");
-  await expect(tiles.nth(3)).toContainText("Dormir mejor");
+  await expect(tiles.nth(0)).toContainText(/Registrar (suplementos|comida)/);
+  await expect(tiles.nth(1)).toContainText("Registrar síntomas");
+  await expect(tiles.nth(2)).toContainText("Contacto de emergencia");
+  await expect(tiles.nth(3)).toContainText("Registrar peso");
   for (const item of await tiles.all()) {
     expect((await item.boundingBox()).height).toBeGreaterThanOrEqual(80);
   }
-  // El carrusel puede desbordar horizontalmente, no la pantalla.
+  // Las cuatro acciones caben en una fila sin scroll horizontal.
   const compact = await actions.evaluate((list) => ({
     width: list.clientWidth,
     content: list.scrollWidth,
+    height: list.offsetHeight,
     page: document.documentElement.scrollWidth,
   }));
   expect(compact.width).toBeLessThanOrEqual(320);
-  expect(compact.content).toBeGreaterThan(compact.width);
+  expect(compact.content).toBeLessThanOrEqual(compact.width);
+  expect(compact.height).toBeLessThanOrEqual(104);
   expect(compact.page).toBeLessThanOrEqual(320);
-  await actions.evaluate((list) => { list.scrollLeft = list.scrollWidth; });
-  await expect(tiles.last()).toBeInViewport({ ratio: 0.98 });
+  await actions.scrollIntoViewIfNeeded();
+  for (const item of await tiles.all()) await expect(item).toBeInViewport({ ratio: 0.98 });
 });
 
 async function activate(page, ui, lang, { checkTerms = false } = {}) {

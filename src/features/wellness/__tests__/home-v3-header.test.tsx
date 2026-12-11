@@ -1,10 +1,11 @@
+vi.mock("../../../hooks/useMyMetricsHistory", () => ({ useMyMetricsHistory: () => ({ isLoading: false }) }));
 /**
  * Inicio v3 (AWA-214/221): Vita como agente de salud con IA, franja de racha,
  * puntos y campana con conteo real, y protocolo visible.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render as renderComponent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as renderComponent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { WellnessHome } from "../home/WellnessHome";
 import { localISODate } from "../state/wellness-home-store";
@@ -33,6 +34,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({
+    screen: "home",
     user: { nombre: "Ana Torres", id: "u1" },
     navigate: state.navigate,
     openVoice: vi.fn(),
@@ -92,6 +94,8 @@ vi.mock("../../../hooks/useNotifications", () => ({
 
 vi.mock("@ionic/react", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  IonButton: ({ children, "aria-label": label, "aria-current": current, onClick }: React.ComponentProps<"button">) =>
+    <button type="button" aria-label={label} aria-current={current} onClick={onClick}>{children}</button>,
   IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   IonRefresher: () => null,
   IonLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
@@ -175,11 +179,16 @@ afterEach(() => {
 });
 
 describe("Vita se identifica como agente de salud con IA", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
   it("lo dice en el hero y en la presentación, en español", () => {
     signIn();
     state.motor = motorDay(3);
     render(<WellnessHome />);
-    expect(screen.getByText("Vita, tu agente de salud con IA")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Abrir Vita, tu agente de salud con IA" })).toBeTruthy();
+    expect(screen.getByText("IA")).toBeTruthy();
+    expect(screen.queryByText(/^Soy Vita/)).toBeNull();
+    act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?")).toBeTruthy();
     // El saludo sigue siendo el titular de nivel 1.
     expect(screen.getByRole("heading", { level: 1, name: /^(Buenos días|Buenas tardes|Buenas noches), Ana$/ })).toBeTruthy();
@@ -190,14 +199,17 @@ describe("Vita se identifica como agente de salud con IA", () => {
     signIn();
     state.motor = motorDay(3);
     render(<WellnessHome />);
-    expect(screen.getByText("Vita, your AI health agent")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open Vita, your AI health agent" })).toBeTruthy();
+    expect(screen.getByText("AI")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("I'm Vita, your AI health agent. How can I help today?")).toBeTruthy();
     expect(document.body.textContent).not.toContain("AI assistant");
   });
 
   it("el hero también lo dice sin sesión", () => {
     render(<WellnessHome />);
-    expect(screen.getByText("Vita, tu agente de salud con IA")).toBeTruthy();
+    expect(screen.getByText("IA")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Abrir Vita, tu agente de salud con IA" })).toBeTruthy();
   });
 });
 

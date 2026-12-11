@@ -172,7 +172,8 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
 
     await openVitaHome(page, origin);
     const es = lang === "es";
-    await expect(page.getByText(es ? "Vita, tu agente de salud con IA" : "Vita, your AI health agent", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: es ? "Abrir Vita, tu agente de salud con IA" : "Open Vita, your AI health agent", exact: true })).toBeVisible();
+    await expect(page.locator(".hm2-ai-tag")).toHaveText(es ? "IA" : "AI");
     if (olderCommunitySchema) {
       await expect.poll(() => highlightReads).toBeGreaterThan(0);
       const communityEntry = page.getByRole("region", { name: "Comunidad", exact: true });
@@ -196,6 +197,36 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         return label.top >= icon.bottom && label.width <= stack.getBoundingClientRect().width + 1;
       })));
     }
+
+    const compass = page.getByRole("navigation", { name: es ? "Brújula" : "Compass" });
+    const compassMore = compass.getByRole("button", { name: es ? "Más accesos" : "More shortcuts" });
+    await expect(compass).toHaveAttribute("data-tone", "next");
+    await expect(compass.getByRole("button", { name: es ? /Siguiente paso · 1 de 5.*Nutrición/ : /Next step · 1 of 5.*Nutrition/ })).toBeVisible();
+    assert.ok(await compass.locator(".hm2-compass-surface").evaluate((el) =>
+      getComputedStyle(el, "::before").backgroundImage.includes("compass-grain") ||
+      getComputedStyle(el, "::before").backgroundImage.includes("data:image/svg")));
+    const homeScroll = page.locator(".hm2-content");
+    await homeScroll.evaluate(async (el) => {
+      const scroll = await el.getScrollElement();
+      scroll.scrollTop = scroll.scrollHeight;
+    });
+    await expect.poll(async () => {
+      const bar = await compass.boundingBox();
+      const content = await homeScroll.boundingBox();
+      return Math.abs(bar.y - content.y - 6);
+    }).toBeLessThan(2);
+    await expect(compassMore).toBeInViewport();
+    if (capture && es) await page.screenshot({ path: join(capture, `brujula-${width}.png`), animations: "disabled" });
+    await compassMore.click();
+    const compassSheet = page.getByRole("dialog", { name: es ? "Accesos de Inicio" : "Home shortcuts" });
+    await expect(compassSheet.getByRole("listitem").getByRole("button")).toHaveCount(7);
+    await expect(compassSheet.getByRole("button", { name: /SOS/ })).toHaveCount(0);
+    if (capture && es) await page.screenshot({ path: join(capture, `brujula-mas-${width}.png`), animations: "disabled" });
+    await compassSheet.getByRole("button", { name: es ? "Protocolo" : "Protocol", exact: true }).click();
+    await expect(compassSheet).toBeHidden();
+    await expect(page.locator('.patient-layout[data-patient-screen="protocol"]')).toBeVisible();
+    await page.getByRole("button", { name: es ? "Inicio" : "Home", exact: true }).click();
+    await expect(compass).toHaveAttribute("data-tone", "next");
 
     const bell = page.getByRole("button", {
       name: es ? "Abrir notificaciones, 2 sin leer" : "Open notifications, 2 unread", exact: true,
@@ -279,7 +310,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         await page.locator("ion-modal.notifications-modal ion-button.nt-close:visible").click({ timeout: 7000 });
         await expect(inbox).toBeHidden();
         await page.getByRole("button", { name: "Home", exact: true }).click();
-        await expect(page.getByText("Vita, your AI health agent", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Open Vita, your AI health agent", exact: true })).toBeVisible();
       }
     }
 

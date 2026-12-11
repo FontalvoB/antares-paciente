@@ -22,6 +22,7 @@ import type { ApiError } from "../utils/apiClient";
 export function useMyMetricsHistory(
   codes: readonly string[],
   days = MY_METRICS_HISTORY_DAYS,
+  enabled = true,
 ) {
   const codesKey = codes.join(",");
   const query = useQuery<MetricsHistoryDto, ApiError>({
@@ -29,6 +30,7 @@ export function useMyMetricsHistory(
     queryFn: () => getMyMetricsHistory(codes, days),
     staleTime: 5 * 60 * 1000,
     retry: false,
+    enabled,
   });
 
   return {

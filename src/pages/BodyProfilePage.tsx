@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { BmiScale } from "../components/body/BmiScale";
 import {
   IonBadge,
   IonButton,
@@ -78,13 +79,6 @@ const BODY_ICONS: Record<string, string> = {
   wrist: pulseOutline,
   body_fat: speedometerOutline,
 };
-
-/** Rango de referencia estándar del IMC para la banda saludable (OMS). */
-const BMI_REF_LO = 18.5;
-const BMI_REF_HI = 24.9;
-/** Ventana visible de la escala del IMC (solo presentación del marcador). */
-const BMI_SCALE_MIN = 15;
-const BMI_SCALE_MAX = 35;
 
 /** Fecha ISO (YYYY-MM-DD) con el locale activo; nunca pasa por t(). */
 function formatIsoDate(iso: string, locale: string): string {
@@ -431,37 +425,7 @@ export function BodyProfilePage() {
                         </strong>
                       </div>
                     </div>
-                    <div className="bp-bmi-scale" aria-hidden="true">
-                      <div className="bp-bmi-track">
-                        <span
-                          className="bp-bmi-healthy"
-                          style={{
-                            left: `${((BMI_REF_LO - BMI_SCALE_MIN) / (BMI_SCALE_MAX - BMI_SCALE_MIN)) * 100}%`,
-                            width: `${((BMI_REF_HI - BMI_REF_LO) / (BMI_SCALE_MAX - BMI_SCALE_MIN)) * 100}%`,
-                          }}
-                        />
-                        <span
-                          className="bp-bmi-pin"
-                          style={{
-                            left: `${Math.min(100, Math.max(0, ((bmi - BMI_SCALE_MIN) / (BMI_SCALE_MAX - BMI_SCALE_MIN)) * 100))}%`,
-                          }}
-                        />
-                      </div>
-                      <div className="bp-bmi-legend">
-                        <span>{BMI_SCALE_MIN}</span>
-                        <span>
-                          {t("Rango de referencia")}{" "}
-                          {BMI_REF_LO.toLocaleString(locale, {
-                            maximumFractionDigits: 1,
-                          })}
-                          –
-                          {BMI_REF_HI.toLocaleString(locale, {
-                            maximumFractionDigits: 1,
-                          })}
-                        </span>
-                        <span>{BMI_SCALE_MAX}</span>
-                      </div>
-                    </div>
+                    <BmiScale bmi={bmi} locale={locale} referenceLabel={t("Rango de referencia")} />
                   </div>
                 )}
               </>

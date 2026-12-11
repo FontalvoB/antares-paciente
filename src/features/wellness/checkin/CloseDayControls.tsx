@@ -299,9 +299,11 @@ export function PainStepper({
 
 /** Síntomas soportados por el contrato + "Ninguno" excluyente. Opcional. */
 export function SymptomChips({
+  headingRef,
   selection,
   onToggle,
 }: {
+  headingRef?: React.Ref<HTMLLegendElement>;
   selection: SymptomSelection;
   onToggle: (choice: SymptomId | "none") => void;
 }) {
@@ -317,7 +319,7 @@ export function SymptomChips({
     ];
   return (
     <fieldset className="wc-field wc-symptoms">
-      <legend className="wc-field-label">
+      <legend className="wc-field-label" ref={headingRef} tabIndex={-1}>
         <span>{t("¿Algo más hoy?")}</span>
       </legend>
       <span className="wc-field-value">{t("Opcional")}</span>
