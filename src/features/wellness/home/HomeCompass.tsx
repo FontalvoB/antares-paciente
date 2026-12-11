@@ -11,8 +11,9 @@ import "./home-compass.css";
 
 const ICON = { rest: compassOutline, next: compassOutline, close: moonOutline, done: checkmark };
 
-export function HomeCompass({ action, moreOpen, onNavigate, onMore }: {
+export function HomeCompass({ action, visible, moreOpen, onNavigate, onMore }: {
   action: ReturnType<typeof homeCompassAction>;
+  visible: boolean;
   moreOpen: boolean;
   onNavigate: (screen: Screen) => void;
   onMore: () => void;
@@ -22,7 +23,8 @@ export function HomeCompass({ action, moreOpen, onNavigate, onMore }: {
   const progress = action.progress;
 
   return (
-    <nav className="hm2-compass" data-tone={action.tone} aria-label={t("Brújula")}>
+    <nav slot="fixed" className="hm2-compass" data-tone={action.tone} aria-label={t("Brújula")}
+      inert={!visible} aria-hidden={!visible || undefined}>
       <div className="hm2-compass-surface">
         <IonButton className="hm2-compass-primary" fill="clear" onClick={() => onNavigate(action.screen)}>
           <span className="hm2-compass-primary-layout">

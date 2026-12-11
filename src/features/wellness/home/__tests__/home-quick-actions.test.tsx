@@ -99,16 +99,16 @@ afterEach(() => {
 describe("Para ahora", () => {
   it("muestra solo cuatro accesos, sin duplicados, con contacto vacío e IMC real", () => {
     const { container } = mount();
-    const tiles = [...quick().querySelectorAll("[data-quick]")];
-    expect(tiles.map((el) => el.getAttribute("data-quick")))
+    const shortcuts = [...quick().querySelectorAll("[data-quick]")];
+    expect(shortcuts.map((el) => el.getAttribute("data-quick")))
       .toEqual(["supplements", "symptoms", "emergency", "weight"]);
-    const arts = tiles.map((tile) => tile.querySelector('.hm2-tile-art[aria-hidden="true"] img[alt=""]'));
+    const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-quick-art[aria-hidden="true"][alt=""]'));
     expect(arts.map((art) => art?.getAttribute("src"))).toEqual([medicationsArt, heartArt, contactArt, weightArt]);
-    const tints = ["aqua", "iris", "peach", "violet"];
-    tiles.forEach((tile, index) => expect(tile.classList.contains(`hm2-tile-${tints[index]}`)).toBe(true));
-    for (const art of arts) expect(art?.closest('[class*="-disc"], [class*="-circle"]')).toBeNull();
-    expect(tiles[2].querySelector('.hm2-tile-meta[data-tone="attention"]')?.textContent).toBe("Sin registrar");
-    expect(within(quick()).getByRole("button", { name: "Contacto de emergencia. Sin registrar" })).toBe(tiles[2]);
+    for (const art of arts) expect(art?.nextElementSibling?.className).toBe("hm2-quick-label");
+    expect(shortcuts[1].querySelector(".hm2-quick-meta")).toBeNull();
+    expect(shortcuts[2].querySelector(".hm2-quick-label")?.textContent).toBe("Contacto de emergencia");
+    expect(shortcuts[2].querySelector('.hm2-quick-meta[data-tone="attention"]')?.textContent).toBe("Sin registrar");
+    expect(within(quick()).getByRole("button", { name: "Contacto de emergencia. Sin registrar" })).toBe(shortcuts[2]);
     expect(within(quick()).getByText("IMC 27,4")).toBeTruthy();
     expect(container.querySelector(".hm2-carousel")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Atajos directos" })).toBeNull();
@@ -119,7 +119,7 @@ describe("Para ahora", () => {
     mount();
     expect(within(quick()).getByText("Registrar producto")).toBeTruthy();
     const action = within(quick()).getByLabelText("Registrar tu producto de control de peso. Sin tomas hoy");
-    expect(action.querySelector(".hm2-tile-art img")?.getAttribute("src")).toBe(medicationsArt);
+    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(medicationsArt);
     fireEvent.click(action);
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
@@ -129,7 +129,7 @@ describe("Para ahora", () => {
     mount();
     expect(quick().querySelectorAll("[data-quick]")).toHaveLength(4);
     const action = within(quick()).getByLabelText("Registrar comida");
-    expect(action.querySelector(".hm2-tile-art img")?.getAttribute("src")).toBe(nutritionArt);
+    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(nutritionArt);
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-diet");
     expect(location.search).toBe("?tab=hoy");
@@ -184,7 +184,7 @@ describe("Para ahora", () => {
     const action = within(quick()).getByLabelText("Registrar suplementos");
     expect(action.hasAttribute("disabled")).toBe(true);
     expect(action.getAttribute("aria-busy")).toBe("true");
-    expect(action.querySelector("ion-skeleton-text.hm2-tile-meta-skeleton")).not.toBeNull();
+    expect(action.querySelector("ion-skeleton-text.hm2-quick-meta-skeleton")).not.toBeNull();
     expect(action.textContent).not.toContain("Sin tomas hoy");
   });
 });

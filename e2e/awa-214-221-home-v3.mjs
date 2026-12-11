@@ -35,15 +35,53 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-async function expectQuickGrid(page, columns) {
+async function expectQuickGrid(page, { textScaled = false } = {}) {
   const grid = page.locator(".hm2-quick");
-  const tiles = grid.locator("[data-quick]");
-  await expect(tiles).toHaveCount(4);
-  for (const tile of await tiles.all()) await expect(tile).toBeVisible();
-  await expect.poll(() => grid.evaluate((el) => ({
-    columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
-    noOverflow: el.scrollWidth === el.clientWidth,
-  }))).toEqual({ columns, noOverflow: true });
+  const shortcuts = grid.locator("[data-quick]");
+  await expect(shortcuts).toHaveCount(4);
+  for (const shortcut of await shortcuts.all()) await expect(shortcut).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  const boxes = await grid.evaluate((list) => [...list.querySelectorAll("[data-quick]")].map((button) => {
+    const { left, top, right, width, height } = button.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    const inner = button.querySelector(".hm2-quick-inner");
+    const label = inner.querySelector(".hm2-quick-label");
+    const meta = inner.querySelector(".hm2-quick-meta");
+    const labelStyle = getComputedStyle(label);
+    const image = inner.querySelector(".hm2-quick-art");
+    const art = image.getBoundingClientRect();
+    const native = button.shadowRoot.querySelector('[part="native"]');
+    const target = native.getBoundingClientRect();
+    const nativeStyle = getComputedStyle(native);
+    return {
+      left, top, right, width, height,
+      labelFits: label.scrollWidth === label.clientWidth && (!meta || meta.scrollWidth === meta.clientWidth),
+      labelLines: Math.round(label.getBoundingClientRect().height / Number.parseFloat(labelStyle.lineHeight)),
+      labelText: label.textContent,
+      labelWidth: label.clientWidth,
+      artAboveLabel: art.bottom <= label.getBoundingClientRect().top,
+      metaBelowLabel: !meta || meta.getBoundingClientRect().top >= label.getBoundingClientRect().bottom,
+      centered: labelStyle.textAlign === "center" && Math.abs(art.x + art.width / 2 - (left + width / 2)) < 1,
+      touchable: target.width >= 44 && target.height >= 44 && target.width >= width - 1 && target.height >= height - 1,
+      fitsRow: list.scrollWidth === list.clientWidth && left >= bounds.left - 1 && right <= bounds.right + 1,
+      transparent: [list, button.parentElement, button, native, inner, image].every((element) => {
+        const style = getComputedStyle(element);
+        return style.backgroundColor === "rgba(0, 0, 0, 0)" && style.backgroundImage === "none";
+      }),
+      borderless: nativeStyle.borderTopWidth === "0px" && nativeStyle.boxShadow === "none",
+    };
+  }));
+  const first = boxes[0];
+  for (const [index, box] of boxes.entries()) {
+    assert.ok(Math.abs(box.top - first.top) < 1, "Los cuatro accesos comparten una sola fila");
+    assert.ok(Math.abs(box.width - first.width) < 1 && Math.abs(box.height - first.height) < 1);
+    assert.ok(box.fitsRow && (index === 0 || box.left >= boxes[index - 1].right));
+    assert.ok(box.labelFits && (textScaled || box.labelLines <= 3),
+      `«${box.labelText}» ocupa ${box.labelLines} líneas en ${box.labelWidth} px a ${page.viewportSize().width} px`);
+    assert.ok(box.artAboveLabel && box.metaBelowLabel && box.centered && box.touchable);
+    assert.ok(box.transparent && box.borderless);
+  }
+  return first;
 }
 
 async function measureHomeRing(page) {
@@ -225,13 +263,13 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         }).toBe(true);
       });
     }
+    const shortcut = await expectQuickGrid(page);
+    t.diagnostic(`Accesos a ${width} px: ${shortcut.width.toFixed(2)} × ${shortcut.height.toFixed(2)} px`);
     if (width === 320 || width === 390) {
-      await expectQuickGrid(page, 2);
       const pill = page.locator("[data-remaining-trigger]");
       await expect(pill).toBeVisible();
       assert.ok(await pill.evaluate((el) => el.offsetHeight >= 44));
       assert.equal(await pill.locator(".hm2-remaining-pill").evaluate((el) => el.offsetHeight), 32);
-      await page.evaluate(() => document.fonts.ready.then(() => {}));
       const ring = await measureHomeRing(page);
       assert.equal(ring.ringWidth, 88);
       assert.ok(ring.inset >= 8 && ring.verticalInset >= 0);
@@ -244,12 +282,21 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         assert.ok(scaled.countFontSize > ring.countFontSize);
         assert.ok(scaled.inset >= 0 && scaled.verticalInset >= 0 && scaled.countWidth <= 74);
         assert.ok(scaled.captionBelow && scaled.captionFits && scaled.captionWidth <= 96);
-        await expectQuickGrid(page, 2);
+        await expectQuickGrid(page, { textScaled: true });
         await scaledText.evaluate((style) => style.remove());
       } else {
-        await page.setViewportSize({ width: 768, height: 870 });
-        await expectQuickGrid(page, 4);
+        for (const quickWidth of [375, 411, 768]) {
+          await page.setViewportSize({ width: quickWidth, height: 870 });
+          await expectQuickGrid(page);
+        }
         await page.setViewportSize({ width, height: 870 });
+        const shortcuts = page.locator(".hm2-quick");
+        await shortcuts.locator('[data-quick="symptoms"]').getByRole("button").press("Tab");
+        const emergency = shortcuts.locator('[data-quick="emergency"]').getByRole("button", {
+          name: "Contacto de emergencia. Sin registrar", exact: true,
+        });
+        await expect(emergency).toBeFocused();
+        await expect(emergency).toHaveCSS("outline-width", "2px");
       }
     }
     const es = lang === "es";
@@ -279,23 +326,64 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       })));
     }
 
+    const homeViewport = page.viewportSize();
+    // Un viewport alto puede mostrar parte del plan incluso al llegar al final.
+    await page.setViewportSize({ width, height: 490 });
+    const compassBar = page.locator(".hm2-compass");
     const compass = page.getByRole("navigation", { name: es ? "Brújula" : "Compass" });
     const compassMore = compass.getByRole("button", { name: es ? "Más accesos" : "More shortcuts" });
+    const homeScroll = page.locator(".hm2-content");
+    const scrollToPlanEdge = (visiblePixels) => homeScroll.evaluate(async (el, pixels) => {
+      const scroll = await el.getScrollElement();
+      const hero = el.querySelector(".hm2-hero");
+      scroll.scrollTop += hero.getBoundingClientRect().bottom - scroll.getBoundingClientRect().top - pixels;
+      return Math.round(hero.getBoundingClientRect().bottom - scroll.getBoundingClientRect().top);
+    }, visiblePixels);
+    const scrollHomeTo = (edge) => homeScroll.evaluate(async (el, position) => {
+      const scroll = await el.getScrollElement();
+      scroll.scrollTop = position === "top" ? 0 : scroll.scrollHeight;
+    }, edge);
+
+    await scrollHomeTo("top");
+    await expect(compassBar).toBeHidden();
+    await expect(compass).toHaveCount(0);
+    await expect(compassBar).toHaveAttribute("inert", "");
+    assert.ok(await scrollToPlanEdge(12) > 0);
+    await expect(compassBar).toBeHidden();
+    assert.ok(await scrollToPlanEdge(-12) < 0, "La tarjeta pasó por completo por encima del scroll");
+    await expect(compassBar).toBeVisible();
     await expect(compass).toHaveAttribute("data-tone", "next");
     await expect(compass.getByRole("button", { name: es ? /Siguiente paso · 1 de 5.*Nutrición/ : /Next step · 1 of 5.*Nutrition/ })).toBeVisible();
+    if (reduced) await expect(compassBar).toHaveCSS("transition-duration", "0s");
     assert.ok(await compass.locator(".hm2-compass-surface").evaluate((el) =>
       getComputedStyle(el, "::before").backgroundImage.includes("compass-grain") ||
       getComputedStyle(el, "::before").backgroundImage.includes("data:image/svg")));
-    const homeScroll = page.locator(".hm2-content");
-    await homeScroll.evaluate(async (el) => {
-      const scroll = await el.getScrollElement();
-      scroll.scrollTop = scroll.scrollHeight;
-    });
+
+    await compassMore.focus();
+    await expect(compassMore).toBeFocused();
+    assert.ok(await scrollToPlanEdge(12) > 0);
+    await expect(compassBar).toHaveAttribute("inert", "");
+    await expect(compass).toHaveCount(0);
+    assert.equal(await compassBar.evaluate((bar) => {
+      const more = bar.querySelector(".hm2-compass-more");
+      more.shadowRoot.querySelector("button").focus();
+      return document.activeElement === more;
+    }), false);
+    await expect(compassBar).toBeHidden();
+
+    await scrollHomeTo("top");
+    await expect(compassBar).toBeHidden();
+    await scrollHomeTo("bottom");
+    await expect(compassBar).toBeVisible();
     await expect.poll(async () => {
       const bar = await compass.boundingBox();
       const content = await homeScroll.boundingBox();
       return Math.abs(bar.y - content.y - 6);
     }).toBeLessThan(2);
+    const barBounds = await compassBar.boundingBox();
+    const sos = await page.getByRole("button", { name: es ? "Abrir SOS de emergencia" : "Open emergency SOS" }).boundingBox();
+    const dock = await page.locator(".app-dock").boundingBox();
+    assert.ok(barBounds.y + barBounds.height < Math.min(sos.y, dock.y));
     await expect(compassMore).toBeInViewport();
     if (capture && es) await page.screenshot({ path: join(capture, `brujula-${width}.png`), animations: "disabled" });
     await compassMore.click();
@@ -309,7 +397,9 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect(compassDialog).toBeHidden();
     await expect(page.locator('.patient-layout[data-patient-screen="protocol"]')).toBeVisible();
     await page.getByRole("button", { name: es ? "Volver a Inicio" : "Back to Home", exact: true }).click({ timeout: 5000 });
-    await expect(compass).toHaveAttribute("data-tone", "next");
+    await expect(compassBar).toBeHidden();
+    await expect(compass).toHaveCount(0);
+    await page.setViewportSize(homeViewport);
 
     const bell = page.getByRole("button", {
       name: es ? "Abrir notificaciones, 2 sin leer" : "Open notifications, 2 unread", exact: true,

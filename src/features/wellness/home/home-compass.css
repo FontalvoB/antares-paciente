@@ -1,9 +1,13 @@
 .hm2-compass {
-  /* El scroll de Ionic ya queda dentro de las zonas seguras de la app. */
-  position: sticky;
+  /* El slot fijo de Ionic comparte el área segura y los márgenes de Inicio. */
   inset-block-start: 6px;
+  inset-inline: var(--hm2-gutter);
+  max-inline-size: calc(600px - 2 * var(--hm2-gutter));
+  margin-inline: auto;
   z-index: 3;
-  margin-block: 16px 12px;
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 180ms ease, translate 180ms ease, visibility 0s;
   --compass-ink: var(--aw-surface);
   --compass-subtitle: color-mix(in srgb, var(--aw-surface) 91%, var(--aw-iris-glow));
   --compass-base: color-mix(in srgb, var(--aw-ink) 79%, var(--aw-iris-violet));
@@ -12,6 +16,16 @@
   --compass-border: color-mix(in srgb, var(--aw-iris-glow) 72%, transparent);
   --compass-chip: color-mix(in srgb, var(--aw-surface) 15%, transparent);
   --compass-grain: .19;
+}
+.hm2-compass[inert] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -6px;
+  transition-delay: 0s, 0s, 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm2-compass, .hm2-compass[inert] { transition: none; }
 }
 .hm2-compass[data-tone="rest"], .hm2-compass[data-tone="done"] {
   --compass-ink: var(--aw-ink);
@@ -118,7 +132,7 @@
 .hm2-compass-more-layout { display: grid; justify-items: center; gap: 3px; font-size: .6875rem; font-weight: 720; }
 .hm2-compass-more-layout ion-icon { font-size: 17px; }
 /* Deja a los objetivos de teclado por debajo de la tarjeta fija. */
-.hm2-content::part(scroll) { scroll-padding-block-start: 82px; }
+.hm2-content:has(> .hm2-compass:not([inert]))::part(scroll) { scroll-padding-block-start: 82px; }
 ion-modal.hm2-sheet.hm2-compass-sheet { --height: min(84%, 530px); }
 /* El SOS flotante del Shell permanece disponible por encima de los modales. */
 .hm2-sheet.hm2-compass-sheet .hm2-remaining-panel {
@@ -160,4 +174,3 @@ ion-modal.hm2-sheet.hm2-compass-sheet { --height: min(84%, 530px); }
 .hm2-compass-group ion-button::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
 .hm2-compass-link { display: flex; align-items: center; text-align: start; gap: 7px; width: 100%; overflow-wrap: anywhere; }
 .hm2-compass-link ion-icon { font-size: 17px; flex: none; color: var(--aw-iris-ink); }
-@media (max-height: 440px) { .hm2-compass { position: relative; inset-block-start: auto; } }
