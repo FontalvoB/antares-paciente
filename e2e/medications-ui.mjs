@@ -221,7 +221,7 @@ for (const scenario of scenarios) {
 
   try {
     await page.goto(origin);
-    const nav = page.getByRole('navigation', { name: english ? 'Main navigation' : 'Navegación principal' });
+    const nav = page.getByRole('navigation', { name: english ? 'Sections' : 'Secciones' });
     const verifyHeader = async () => {
       const header = page.locator('.medications-header');
       for (const width of [320, 390, 768]) {

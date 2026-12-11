@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_BACK_STACK,
+  TAB_SCREENS,
   canGoBackFrom,
+  isTabScreen,
   popScreen,
   pushScreen,
 } from "../back-stack";
@@ -26,6 +28,52 @@ describe("pila de historial de pantallas", () => {
     expect(pushScreen(["home", "prof"], "wellness-privacy", "prof")).toEqual([
       "home",
     ]);
+  });
+
+  it("entre pestañas hermanas la pila se reinicia a la raíz", () => {
+    expect(pushScreen([], "home", "wellness-diet")).toEqual(["home"]);
+    // Inicio → Nutrición → Ejercicio → Perfil: volver lleva a Inicio, no a Ejercicio.
+    let stack = pushScreen([], "home", "wellness-diet");
+    stack = pushScreen(stack, "wellness-diet", "wellness-exercise");
+    stack = pushScreen(stack, "wellness-exercise", "prof");
+    expect(stack).toEqual(["home"]);
+    expect(popScreen(stack)).toEqual({ target: "home", stack: [] });
+  });
+
+  it("una pestaña con historial largo vuelve a la raíz al cambiar de pestaña", () => {
+    expect(
+      pushScreen(["home", "protocol", "wellness-diet"], "wellness-diet", "prof"),
+    ).toEqual(["home"]);
+  });
+
+  it("de pestaña a pantalla hija sigue apilando el origen", () => {
+    expect(pushScreen(["home"], "prof", "wellness-privacy")).toEqual([
+      "home",
+      "prof",
+    ]);
+    // Y desde la hija, de vuelta a su pestaña, desapila.
+    expect(pushScreen(["home", "prof"], "wellness-privacy", "prof")).toEqual([
+      "home",
+    ]);
+  });
+
+  it("de pantalla hija a una pestaña distinta apila como cualquier destino", () => {
+    expect(pushScreen(["home"], "protocol", "wellness-diet")).toEqual([
+      "home",
+      "protocol",
+    ]);
+  });
+
+  it("solo los cuatro destinos de la barra son pestañas", () => {
+    expect([...TAB_SCREENS]).toEqual([
+      "home",
+      "wellness-diet",
+      "wellness-exercise",
+      "prof",
+    ]);
+    expect(isTabScreen("protocol")).toBe(false);
+    expect(isTabScreen("com")).toBe(false);
+    expect(isTabScreen("prof")).toBe(true);
   });
 
   it("navegar a la misma pantalla no cambia la pila", () => {

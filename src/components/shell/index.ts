@@ -1,4 +1,5 @@
 // Primitivos del shell (aw-ux-base). Guía de uso: ./README.md
+export { AppDock } from "./AppDock";
 export { AppHeader } from "./AppHeader";
 export { BackButton } from "./BackButton";
 export { ScreenState } from "./ScreenState";

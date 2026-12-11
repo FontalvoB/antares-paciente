@@ -15,7 +15,7 @@ const token =
 
 const labels = {
   es: {
-    nav: "Navegación principal",
+    nav: "Secciones",
     profile: "Perfil",
     vitals: "Signos vitales",
     history: "Historial",
@@ -30,7 +30,7 @@ const labels = {
     classification: /Tendencia:|Mejorando|Empeorando|Manteniéndose/,
   },
   en: {
-    nav: "Main navigation",
+    nav: "Sections",
     profile: "Profile",
     vitals: "Vital signs",
     history: "History",

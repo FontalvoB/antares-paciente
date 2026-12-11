@@ -52,7 +52,6 @@ import { useHomeVitaIntro } from "./useHomeVitaIntro";
 import { useHomeEntrance } from "./home-motion";
 import { HomeExploreRail } from "./HomeExplore";
 import { ExploreSheet } from "../explore/ExploreSheet";
-import { HomeDock } from "./HomeDock";
 import { HomeForToday, HomeForTodayCompact, type ForTodayHandlers } from "./HomeForToday";
 import { usePinnedAbove } from "./usePinnedAbove";
 import { HomeTodayCard } from "./HomeTodayCard";
@@ -682,7 +681,6 @@ export function WellnessHome({
         onAskVita={() => { openVitaAfterExplore.current = true; setExploreOpen(false); }}
       />
 
-      <HomeDock vitaExpanded={vita.expanded} onVita={askVita} />
     </Screen>
   );
 }

@@ -75,11 +75,10 @@ import {
   useMyNutritionPlan,
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
-import { VitaEntry, useVitaPanel } from "../vita";
+import { VitaEntry } from "../vita";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
-import { HomeDock } from "../home/HomeDock";
 
 export function WellnessDiet() {
   const [today, setToday] = useState(() => new Date());
@@ -125,15 +124,11 @@ function WellnessDietDay({
   today: Date;
   assigned?: UseMyNutritionPlanResult;
 }) {
-  const { user, showToast, openVoice } = useApp();
-  const vita = useVitaPanel();
+  const { user, showToast } = useApp();
   // AWA-209: registro rápido de suplemento desde Nutrición Hoy.
   const medicationAccess = useMedicationCapabilities();
   const queryClient = useQueryClient();
   const [supplementOpen, setSupplementOpen] = useState(false);
-  const askVita = () => {
-    if (!vita.open()) openVoice();
-  };
   const fmt = useNutritionFormat();
   const { t, lang, energy, grams, macros, format } = fmt;
   const online = useOnline();
@@ -668,7 +663,6 @@ function WellnessDietDay({
           }}
         />
       )}
-      <HomeDock current="wellness-diet" vitaExpanded={vita.expanded} onVita={askVita} />
       <VitaEntry
         module="diet"
         composer={false}

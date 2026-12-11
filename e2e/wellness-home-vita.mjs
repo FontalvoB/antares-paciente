@@ -194,7 +194,7 @@ test("cada acceso abre el módulo previsto y la medicina conserva su disponibili
 
   const returnHome = async () => {
     await page.getByRole("button", { name: "Más opciones", exact: true }).click();
-    await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Inicio", exact: true }).click();
+    await page.getByRole("navigation", { name: "Secciones" }).getByRole("button", { name: "Inicio", exact: true }).click();
     await expect(quick).toBeVisible();
   };
 

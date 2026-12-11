@@ -1,0 +1,198 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { AppDock } from "../AppDock";
+import { PatientLayout } from "../../PatientLayout";
+import type { Screen } from "../../../types";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// Vitest no sirve CSS (`?raw` llega vacío): se lee el fichero tal cual.
+const dockCss = readFileSync(
+  resolve(process.cwd(), "src/components/shell/app-dock.css"),
+  "utf8",
+);
+
+const app = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  openVoice: vi.fn(),
+  goBack: vi.fn(),
+  voiceOpen: false,
+  voiceMinimized: false,
+  canGoBack: false,
+  backTarget: "home",
+  afterBackTarget: undefined,
+}));
+const vita = vi.hoisted(() => ({ open: vi.fn(() => true), expanded: false }));
+
+vi.mock("../../../context/AppContext", () => ({ useApp: () => app }));
+vi.mock("../../../features/wellness/vita", () => ({
+  useVitaPanel: () => vita,
+  VitaEntry: () => null,
+}));
+vi.mock("../../PatientMenu", () => ({ PatientMenu: () => null }));
+vi.mock("../../../i18n/I18nContext", () => ({
+  useI18n: () => ({ t: (key: string) => key, lang: "es" }),
+  useT: () => (key: string) => key,
+}));
+
+beforeEach(() => {
+  app.navigate.mockReset();
+  app.openVoice.mockReset();
+  app.voiceOpen = false;
+  app.voiceMinimized = false;
+  vita.open.mockReset().mockReturnValue(true);
+  vita.expanded = false;
+});
+afterEach(cleanup);
+
+describe("AppDock: barra de pestañas del shell", () => {
+  it("es un nav con nombre único y marca el destino activo con aria-current", () => {
+    render(<AppDock current="wellness-diet" />);
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    const current = nav.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].textContent).toContain("Nutrición");
+    expect(nav.getAttribute("role")).toBeNull();
+  });
+
+  it("al cambiar de pestaña remonta los botones afectados y mueve aria-current", () => {
+    const { rerender } = render(<AppDock current="home" />);
+    const before = screen.getByText("Inicio").closest("ion-button");
+    const untouched = screen.getByText("Ejercicio").closest("ion-button");
+    rerender(<AppDock current="prof" />);
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    const current = nav.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].textContent).toContain("Perfil");
+    // IonButton solo hereda aria-* al montar: el que cambia de estado es otro nodo.
+    expect(screen.getByText("Inicio").closest("ion-button")).not.toBe(before);
+    expect(screen.getByText("Ejercicio").closest("ion-button")).toBe(untouched);
+  });
+
+  it("el icono inactivo no lleva el color primario: hereda currentColor del estado", () => {
+    render(<AppDock current="wellness-exercise" />);
+    const nav = screen.getByRole("navigation", { name: "Secciones" });
+    const items = [...nav.querySelectorAll("ion-button.hm2-dock-item")];
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      // Sin <img> con color fijo: SVG en línea pintado con currentColor.
+      expect(item.querySelector("img")).toBeNull();
+      const paint = [...item.querySelectorAll("svg *")].flatMap((node) =>
+        ["fill", "stroke"]
+          .map((attr) => node.getAttribute(attr))
+          .filter((value): value is string => value !== null),
+      );
+      expect(paint.length).toBeGreaterThan(0);
+      expect(paint.every((v) => v === "currentColor" || v === "none")).toBe(true);
+    }
+    const inactive = items.filter((i) => !i.classList.contains("is-current"));
+    expect(inactive.map((i) => i.textContent)).toEqual(["Inicio", "Nutrición", "Perfil"]);
+    // El primario solo se asigna al color del destino activo.
+    const primaryRules = dockCss
+      .split("}")
+      .filter((rule) => /--color:\s*var\(--ui-primary\)/.test(rule));
+    expect(primaryRules).toHaveLength(1);
+    expect(primaryRules[0]).toContain(".is-current");
+  });
+
+  it("el activo tiene una señal que no es color: pastilla tras el icono", () => {
+    expect(dockCss).toMatch(
+      /\.hm2-dock-item\.is-current \.hm2-dock-item-icon \{ background: var\(--ui-primary-soft\); \}/,
+    );
+    expect(dockCss).toMatch(/\.hm2-dock-item\.ion-focused \{[^}]*var\(--ui-focus\)/);
+  });
+
+  it("app-dock.css no lleva colores, duraciones ni z-index literales (contrato de tokens)", () => {
+    const code = dockCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|\d+ms\b/i);
+    expect(code).not.toMatch(/z-index:\s*\d/);
+  });
+
+  it("navega a las otras pestañas y no re-navega a la activa", () => {
+    render(<AppDock current="home" />);
+    fireEvent.click(screen.getByText("Inicio"));
+    expect(app.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Perfil"));
+    expect(app.navigate).toHaveBeenCalledWith("prof");
+    fireEvent.click(screen.getByText("Ejercicio"));
+    expect(app.navigate).toHaveBeenLastCalledWith("wellness-exercise");
+  });
+
+  it("el orbe abre el panel de Vita y refleja su estado en aria-expanded", () => {
+    const { rerender } = render(<AppDock current="home" />);
+    const orb = screen.getByRole("button", {
+      name: "Abrir conversación con Vita",
+    });
+    expect(orb.tagName).toBe("BUTTON");
+    expect(orb.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(orb.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(orb);
+    expect(vita.open).toHaveBeenCalledOnce();
+    expect(app.openVoice).not.toHaveBeenCalled();
+    vita.expanded = true;
+    rerender(<AppDock current="home" />);
+    expect(orb.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("sin panel montado abre la voz directamente", () => {
+    vita.open.mockReturnValue(false);
+    render(<AppDock current="prof" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Abrir conversación con Vita" }),
+    );
+    expect(app.openVoice).toHaveBeenCalledOnce();
+  });
+
+  it("con una llamada minimizada, el orbe la restaura", () => {
+    app.voiceOpen = true;
+    app.voiceMinimized = true;
+    vita.expanded = true;
+    render(<AppDock current="home" />);
+    const orb = screen.getByRole("button", { name: "Restaurar llamada" });
+    expect(orb.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(orb);
+    expect(app.openVoice).toHaveBeenCalledOnce();
+    expect(vita.open).not.toHaveBeenCalled();
+  });
+});
+
+describe("PatientLayout monta el dock una sola vez", () => {
+  const docks = () =>
+    screen.queryAllByRole("navigation", { name: "Secciones" });
+
+  it.each(["home", "wellness-diet", "wellness-exercise", "prof"] as Screen[])(
+    "en la pestaña %s",
+    (tab) => {
+      render(
+        <PatientLayout screen={tab}>
+          <p>página</p>
+        </PatientLayout>,
+      );
+      expect(docks()).toHaveLength(1);
+      // Vive en el pie fijo, no dentro de la página que viaja con el gesto.
+      expect(docks()[0].closest(".patient-footer")).toBeTruthy();
+      expect(docks()[0].querySelector('[aria-current="page"]')).toBeTruthy();
+    },
+  );
+
+  it.each(["protocol", "com", "medications", "wellness-vitals"] as Screen[])(
+    "no en la pantalla hija %s",
+    (child) => {
+      render(
+        <PatientLayout screen={child}>
+          <p>página</p>
+        </PatientLayout>,
+      );
+      expect(docks()).toHaveLength(0);
+    },
+  );
+
+  it("no en un módulo guiado aunque la pantalla de fondo sea una pestaña", () => {
+    render(
+      <PatientLayout screen="home" guidedModule="goal">
+        <p>página</p>
+      </PatientLayout>,
+    );
+    expect(docks()).toHaveLength(0);
+  });
+});

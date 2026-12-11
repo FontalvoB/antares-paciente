@@ -9,6 +9,8 @@ import type { Screen } from "../types";
 import { PatientFooter } from "./patient-footer";
 import { PatientMenu } from "./PatientMenu";
 import { VitaEntry } from "../features/wellness/vita";
+import { AppDock } from "./shell/AppDock";
+import { isTabScreen } from "../navigation/back-stack";
 
 type GuidedModule = "assessments" | "goal";
 
@@ -78,7 +80,11 @@ export function PatientLayout({
   );
 }
 
-/** Marco de una pantalla: barra común, página, pie compartido y Vita del módulo. */
+/**
+ * Marco de una pantalla: barra común, página, pie compartido, dock de
+ * pestañas (solo destinos de la barra, nunca en módulos guiados) y Vita del
+ * módulo.
+ */
 function LayoutFrame({
   children,
   screen,
@@ -97,6 +103,8 @@ function LayoutFrame({
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   const pageHasMenu =
     screen === "home" || screen === "wellness-plan" || screen === "prof";
+  const dockScreen =
+    !guidedModule && screen && isTabScreen(screen) ? screen : null;
   return (
     <PatientFooter.Provider value={footer}>
       <div
@@ -106,6 +114,9 @@ function LayoutFrame({
         inert={peek || undefined}
         aria-hidden={peek || undefined}
       >
+        {/* Primero en el árbol para que su portal quede antes que el de Vita
+            en el pie (mismo orden que cuando lo montaba cada página). */}
+        {dockScreen && <AppDock current={dockScreen} />}
         {/* Lo que viaja con el gesto: barra y página. El pie (compositor de
             Vita) queda fijo, como una barra inferior de iOS. */}
         <div className="patient-screen" ref={ref}>

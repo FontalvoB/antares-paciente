@@ -90,7 +90,7 @@ async function prepare(context, baseURL, {
 
 async function openVitals(page) {
   await page.goto("/");
-  await page.getByRole("navigation", { name: "Navegación principal", exact: true })
+  await page.getByRole("navigation", { name: "Secciones", exact: true })
     .getByRole("button", { name: "Perfil", exact: true }).click();
   await page.getByRole("region", { name: "Mi plan", exact: true })
     .getByText("Signos vitales", { exact: true }).click();
@@ -403,7 +403,7 @@ test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => 
 
 const trendCopy = {
   es: {
-    nav: "Navegación principal", profile: "Perfil", plan: "Mi plan", vitals: "Signos vitales",
+    nav: "Secciones", profile: "Perfil", plan: "Mi plan", vitals: "Signos vitales",
     metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
     watch: "Reloj", revisions: "Cambios del día",
     empty: "Sin registros en este período.",
@@ -413,7 +413,7 @@ const trendCopy = {
     category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
   },
   en: {
-    nav: "Main navigation", profile: "Profile", plan: "My plan", vitals: "Vital signs",
+    nav: "Sections", profile: "Profile", plan: "My plan", vitals: "Vital signs",
     metrics: "Measurements", history: "History", days: n => `${n} days`,
     watch: "Watch", revisions: "Changes that day",
     empty: "No records in this period.",

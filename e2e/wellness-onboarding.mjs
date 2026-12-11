@@ -222,7 +222,7 @@ async function verifyVitals(page, width) {
 }
 
 async function verifyNavigation(page, baseUrl, width) {
-  const nav = page.getByRole("navigation", { name: "Navegación principal" });
+  const nav = page.getByRole("navigation", { name: "Secciones" });
   const tab = (name) => nav.getByRole("button", { name, exact: true });
   const assertDock = async (active) => {
     await expect(nav.locator("ion-button")).toHaveText([
@@ -685,7 +685,7 @@ async function runFlow(page, baseUrl, width) {
   });
   await page.clock.setFixedTime(tomorrow);
   await page
-    .getByRole("navigation", { name: "Navegación principal" })
+    .getByRole("navigation", { name: "Secciones" })
     .getByRole("button", { name: "Ejercicio", exact: true })
     .click();
   await expect(page.getByText(/ejercicio será más suave/i)).toBeVisible();

@@ -7,6 +7,7 @@ import { PatientFooter } from "../../../components/patient-footer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaEntry } from "../vita";
 import { WellnessHome } from "../home/WellnessHome";
+import { AppDock } from "../../../components/shell/AppDock";
 
 vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
@@ -178,6 +179,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** Inicio tal como lo pinta PatientLayout: la página y el dock del shell (AppDock). */
+function HomeWithDock() {
+  return (
+    <>
+      <WellnessHome />
+      <AppDock current="home" />
+    </>
+  );
+}
+
 describe("VitaEntry — orbe en módulos", () => {
   it.each([
     ["exercise", () => <WellnessExercise />],
@@ -194,7 +205,7 @@ describe("VitaEntry — orbe en módulos", () => {
   });
 
   it.each([
-    ["home", () => <WellnessHome />, "adherencePct"],
+    ["home", () => <HomeWithDock />, "adherencePct"],
     ["protocol", () => <WellnessProtocol />, "pendingSteps"],
     ["diet", () => <WellnessDiet />, "mealsTotal"],
   ])("desde %s envía el contexto del módulo sin datos personales", async (module, View, key) => {
@@ -222,7 +233,7 @@ describe("VitaEntry — orbe en módulos", () => {
 describe("VitaEntry — entrada en Inicio", () => {
   it("omite la adherencia cuando no se pudieron confirmar las recompensas de la cuenta", async () => {
     vi.mocked(getProtocolRewards).mockRejectedValueOnce(new Error("Sin conexión"));
-    await act(async () => { render(<WellnessHome />); });
+    await act(async () => { render(<HomeWithDock />); });
     fireEvent.click(homeOrb());
     const panel = within(screen.getByRole("dialog"));
     await act(async () => { fireEvent.click(panel.getByText("¿Qué me conviene priorizar hoy?")); });
@@ -233,9 +244,9 @@ describe("VitaEntry — entrada en Inicio", () => {
   });
 
   it("el orbe de la navegación abre el panel, refleja aria-expanded y no hay orbe flotante", () => {
-    render(<WellnessHome />);
+    render(<HomeWithDock />);
     expect(document.querySelectorAll(".vita-entry-trigger")).toHaveLength(0);
-    const frameOrb = within(screen.getByRole("navigation", { name: "Navegación principal" }))
+    const frameOrb = within(screen.getByRole("navigation", { name: "Secciones" }))
       .getByRole("button", { name: "Abrir conversación con Vita" });
     expect(frameOrb.getAttribute("aria-haspopup")).toBe("dialog");
     expect(frameOrb.getAttribute("aria-expanded")).toBe("false");
@@ -254,7 +265,7 @@ describe("VitaEntry — entrada en Inicio", () => {
       const [footer, setFooter] = useState<HTMLElement | null>(null);
       return (
         <PatientFooter.Provider value={footer}>
-          <WellnessHome />
+          <HomeWithDock />
           <footer ref={setFooter} />
         </PatientFooter.Provider>
       );
