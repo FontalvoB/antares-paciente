@@ -520,7 +520,7 @@ describe("WellnessCloseDay", () => {
       completeRequired();
       submit();
       await screen.findByRole("heading", { name: "Día cerrado" });
-      expect(pearlClaims).toEqual([true]);
+      await waitFor(() => expect(pearlClaims).toEqual([true]));
       const mounts = pearlMounts.count;
 
       await act(async () => {

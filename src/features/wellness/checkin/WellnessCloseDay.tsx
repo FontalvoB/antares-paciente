@@ -151,7 +151,9 @@ export function WellnessCloseDay() {
   const pendingFocus = useRef<CloseDayField | null>(null);
   // AWA-216: Logro solo para el cierre que esta acción acaba de crear, una vez.
   const celebration = useRef<string | null>(null);
-  const saved = Boolean(record) || serverRecorded;
+  // La suscripción puede ver el cierre antes de que termine este guardado.
+  // Mostramos la confirmación una vez que también esté listo su estado visual.
+  const saved = !saving && (Boolean(record) || serverRecorded);
   const attempted = failedAttempts > 0;
 
   useEffect(() => {
