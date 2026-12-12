@@ -146,7 +146,7 @@ function WellnessDietDay({
   const queryClient = useQueryClient();
   const [supplementOpen, setSupplementOpen] = useState(false);
   const fmt = useNutritionFormat();
-  const { t, lang, energy, macros, format } = fmt;
+  const { t, lang, format } = fmt;
   const online = useOnline();
   const reduced = useReducedMotion();
   const todayIso = localISODate(today);
@@ -183,6 +183,8 @@ function WellnessDietDay({
   const [captureOpen, setCaptureOpen] = useState(false);
   const [waterMenu, setWaterMenu] = useState(false);
   const [swapNow, setSwapNow] = useState<MealId | null>(null);
+  // N11: una comida desplegada a la vez.
+  const [openMeal, setOpenMeal] = useState<MealId | null>(null);
   const vitaPanel = useVitaPanel();
   const motorDay = motor.kind === "ready" ? motor.day : undefined;
   const whyLines = (motorDay?.why ?? []).map((line) =>
@@ -406,6 +408,7 @@ function WellnessDietDay({
   }
 
   const focusMeal = (id: MealId) => {
+    setOpenMeal(id);
     const card = document.getElementById(`wl-meal-card-${id}`);
     card?.scrollIntoView?.({
       behavior: reduced ? "auto" : "smooth",
@@ -610,11 +613,6 @@ function WellnessDietDay({
                         })}
                       </strong>
                     </div>
-                    {eaten.length > 0 && (
-                      <p className="wl-diet-meta">
-                        {energy(consumed.kcal)} · {macros(consumed)}
-                      </p>
-                    )}
                     {plan.meals.map((meal) => (
                       <TodayMealCard
                         key={meal.id}
@@ -633,6 +631,12 @@ function WellnessDietDay({
                             : undefined
                         }
                         online={online}
+                        open={openMeal === meal.id}
+                        onToggle={() =>
+                          setOpenMeal((current) =>
+                            current === meal.id ? null : meal.id,
+                          )
+                        }
                         fmt={fmt}
                         onEat={() =>
                           recordMeal(meal.id, meal.option, {

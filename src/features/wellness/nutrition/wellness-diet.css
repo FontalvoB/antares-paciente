@@ -816,29 +816,162 @@
   background: var(--aw-iris-soft);
   color: var(--aw-iris-ink);
 }
+/* ---------- N11 · «Cambiar plato»: tarjetas ricas + CTA fijo ---------- */
+.wl-diet-swap.wl-diet-dialog {
+  max-height: none;
+  overflow: visible;
+  padding-bottom: 12px;
+}
+.wl-diet-swap-content {
+  --background: var(--aw-surface);
+}
+.wl-diet-swap-current {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "tag tag tag" "icons name kcal";
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--ui-radius-md, 16px);
+  background: var(--ui-surface-sunken);
+}
+.wl-diet-swap-tag {
+  grid-area: tag;
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.wl-diet-swap-current .wl-diet-dish-icons { grid-area: icons; }
+.wl-diet-swap-current strong {
+  grid-area: name;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+.wl-diet-swap-current .wl-num {
+  grid-area: kcal;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.wl-diet-dish-icons {
+  display: flex;
+}
+.wl-diet-dish-icons img {
+  inline-size: 1.75rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.wl-diet-dish-icons img + img {
+  margin-inline-start: -6px;
+}
 .wl-diet-alternatives {
   display: grid;
-  gap: 8px;
-  margin: 12px 0;
+  gap: 10px;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
 .wl-diet-alternative {
   display: grid;
-  gap: 4px;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px 14px;
-  border: 1px solid var(--aw-line);
-  border-radius: var(--nd-radius-md);
+  gap: 10px;
+  inline-size: 100%;
+  padding: 14px;
+  border: 2px solid var(--ui-border);
+  border-radius: var(--ui-radius-md, 16px);
   background: var(--aw-surface);
+  box-shadow: none;
   color: var(--aw-ink);
   font: inherit;
   text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 80ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
 }
-.wl-diet-alternative span {
-  color: var(--aw-muted);
+.wl-diet-alternative:active {
+  transform: scale(0.97);
+}
+.wl-diet-alternative:focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
+}
+.wl-diet-alternative.is-selected {
+  border-color: var(--aw-iris);
+  background: color-mix(in srgb, var(--aw-iris-soft) 55%, var(--aw-surface));
+}
+.wl-diet-alternative-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wl-diet-alternative-head strong {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.wl-diet-alternative-check {
+  flex: none;
+  color: var(--aw-line-strong);
+  font-size: 1.5rem;
+}
+.wl-diet-alternative.is-selected .wl-diet-alternative-check {
+  color: var(--aw-iris);
+}
+.wl-diet-alternative-diff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wl-diet-diff-chip {
+  padding: 3px 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wl-diet-diff-chip.is-protein {
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+}
+.wl-diet-foods.is-compact {
+  gap: 4px;
+}
+.wl-diet-foods.is-compact .wl-diet-food {
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+}
+.wl-diet-foods.is-compact .wl-diet-food-icon {
+  inline-size: 2rem;
+}
+.wl-diet-foods.is-compact .wl-diet-food-name {
   font-size: 0.875rem;
+  font-weight: 500;
+}
+.wl-diet-swap-footer {
+  display: grid;
+  gap: 2px;
+  padding: 10px 20px max(10px, env(safe-area-inset-bottom));
+  background: var(--aw-surface);
+  box-shadow: 0 -1px 0 var(--aw-line);
+}
+.wl-diet-swap-footer ion-button:not([fill]) {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary, #fff);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  min-block-size: 48px;
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-diet-alternative { transition: none; }
+  .wl-diet-alternative:active { transform: none; }
 }
 
 /* ---------- Historial ---------- */
@@ -1677,27 +1810,48 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   }
 }
 
-/* ---------- Pase 2 · comidas de hoy en filas compactas (P2 · 01) ---------- */
+/* ---------- N11 · comidas de hoy: filas tocables y despliegue animado ----------
+   Toda fila es una tarjeta (parece tocable), ≥ 56 px, chevron que rota 180°.
+   El despliegue anima altura (grid 0fr → 1fr) y opacidad en 240 ms ease-out;
+   cerrado queda `inert`. Reduce Motion: sin transición. */
 .wl-diet-meal.is-compact {
-  padding: 4px 8px;
-  border: 1px solid transparent;
+  border: 1px solid var(--nd-glass-edge);
   border-radius: 20px;
-  background: transparent;
-}
-.wl-diet-meal.is-compact.is-now,
-.wl-diet-meal.is-compact.is-open {
-  border-color: var(--nd-glass-edge);
   background: var(--nd-glass);
   box-shadow: var(--nd-shadow);
 }
+.wl-diet-meal.is-compact.is-now {
+  border-color: color-mix(in srgb, var(--aw-iris) 35%, transparent);
+}
 .wl-diet-meal-row {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: 6px 12px 6px 8px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--nd-instant, 80ms) var(--nd-ease),
+    background-color 120ms var(--nd-ease);
+}
+.wl-diet-meal-row:active {
+  transform: scale(0.97);
+  background: var(--ui-surface-pressed, var(--aw-iris-soft));
+}
+.wl-diet-meal-row:focus-visible {
+  outline: 3px solid var(--aw-iris);
+  outline-offset: 2px;
 }
 .wl-diet-meal-art {
+  flex: none;
   display: grid;
   place-items: center;
   inline-size: 56px;
@@ -1713,7 +1867,14 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-meal-art.is-logged img {
   opacity: 0.72;
 }
+.wl-diet-meal-text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
 .wl-diet-meal-state {
+  flex: none;
   padding: 2px var(--ui-space-2);
   border-radius: var(--ui-radius-pill);
   background: var(--ui-surface-sunken);
@@ -1725,22 +1886,6 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-meal-state.is-now {
   background: var(--ui-primary-soft);
   color: var(--ui-primary-pressed);
-}
-.wl-diet-meal-toggle {
-  display: grid;
-  gap: 2px;
-  min-block-size: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-}
-.wl-diet-meal-toggle:focus-visible {
-  outline: 3px solid var(--aw-iris);
-  outline-offset: 2px;
-  border-radius: 8px;
 }
 .wl-diet-meal-title {
   color: var(--aw-ink);
@@ -1766,38 +1911,127 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   white-space: nowrap;
 }
 .wl-diet-meal.is-compact .wl-diet-done {
+  flex: none;
   display: grid;
   place-items: center;
   color: var(--nd-success);
   font-size: 1.625rem;
 }
-.wl-diet-scroll.wl-pv ion-button.wl-diet-meal-cta {
-  --padding-start: 14px;
-  --padding-end: 14px;
-  min-height: 32px;
-  margin: 0;
-  font-size: 0.875rem;
-}
 .wl-diet-meal-chevron {
+  flex: none;
   color: var(--aw-muted);
   font-size: 1.125rem;
-  transition: transform var(--nd-base, 240ms) var(--nd-ease);
+  transition: transform 240ms var(--nd-ease);
 }
 .wl-diet-meal.is-open .wl-diet-meal-chevron {
   transform: rotate(180deg);
 }
 .wl-diet-meal-details {
-  padding: 4px 4px 8px 60px;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms ease-out,
+    opacity 200ms ease-out;
 }
-.wl-diet-meal-details[hidden] {
-  display: none;
+.wl-diet-meal.is-open .wl-diet-meal-details {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.wl-diet-meal-details-inner {
+  display: grid;
+  gap: 12px;
+  min-block-size: 0;
+  overflow: hidden;
+  padding-inline: 16px;
+}
+.wl-diet-meal.is-open .wl-diet-meal-details-inner {
+  padding-block: 4px 16px;
+}
+.wl-diet-meal-note {
+  margin: 0;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
 }
 .wl-diet-meals .wl-diet-meal.is-compact + .wl-diet-meal.is-compact {
-  margin-top: 4px;
+  margin-top: 8px;
+}
+
+/* Alimentos con ícono 3D (N11, también en el sheet de cambio). */
+.wl-diet-foods {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-food {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.wl-diet-food-icon {
+  inline-size: 2.5rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.wl-diet-food-name {
+  color: var(--aw-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.wl-diet-food-portion {
+  display: grid;
+  justify-items: end;
+  color: var(--aw-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wl-diet-food-portion small {
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+/* Chips de macros del plato. */
+.wl-diet-macro-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-macro-chips li {
+  padding: 4px 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+  color: var(--aw-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wl-diet-macro-chips li.is-kcal {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+}
+/* «Lo comí» manda; «Foto de comida» acompaña. */
+.wl-diet-meal-details .wl-diet-actions {
+  margin-top: 0;
+}
+.wl-diet-meal-details .wl-diet-actions ion-button.wl-diet-meal-eat {
+  flex: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wl-diet-meal-chevron {
+  .wl-diet-meal-chevron,
+  .wl-diet-meal-details,
+  .wl-diet-meal-row {
     transition: none;
+  }
+  .wl-diet-meal-row:active {
+    transform: none;
   }
 }
 

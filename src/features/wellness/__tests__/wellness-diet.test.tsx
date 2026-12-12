@@ -89,7 +89,7 @@ describe("WellnessDiet", () => {
 
   it("persiste el cambio de plato desde Plan y mantiene la meta calórica", () => {
     const view = render(<WellnessDiet />);
-    const original = breakfast().getByRole("list", { hidden: true }).textContent;
+    const original = breakfast().getAllByRole("list", { hidden: true })[0].textContent;
     const ringGoal = () =>
       screen.getByRole("img", { name: /kcal consumidas/ }).getAttribute("aria-label");
     const goal = ringGoal();
@@ -101,12 +101,14 @@ describe("WellnessDiet", () => {
     const sheet = screen.getByRole("dialog");
     expect(within(sheet).getByText("Alternativas con energía similar (±10 %) y macros parecidos.")).toBeTruthy();
     fireEvent.click(sheet.querySelector(".wl-diet-alternative")!);
+    // N11: elegir la tarjeta y confirmar con el CTA fijo.
+    fireEvent.click(within(sheet).getByText("Cambiar a este plato"));
     expect(readDietDay(today, date).choices.breakfast).toBeDefined();
     planView.unmount();
 
     window.history.replaceState(null, "", "/?tab=hoy");
     render(<WellnessDiet />);
-    const changed = breakfast().getByRole("list", { hidden: true }).textContent;
+    const changed = breakfast().getAllByRole("list", { hidden: true })[0].textContent;
     expect(changed).not.toBe(original);
     expect(ringGoal()).toBe(goal);
   });
@@ -118,11 +120,11 @@ describe("WellnessDiet", () => {
       intake: { calories: 510, proteinG: 20, carbsG: 50, fatG: 25, fiberG: 6 },
     });
     const view = render(<WellnessDiet />);
-    const original = breakfast().getByRole("list", { hidden: true }).textContent;
+    const original = breakfast().getAllByRole("list", { hidden: true })[0].textContent;
     fireEvent.click(breakfast().getByText("Foto de comida"));
     fireEvent.click(screen.getByText("Capturar"));
     await screen.findByText("Confirmar registro");
-    expect(breakfast().getByRole("list", { hidden: true }).textContent).toBe(original);
+    expect(breakfast().getAllByRole("list", { hidden: true })[0].textContent).toBe(original);
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("510");
     expect(readDietDay(today, date).eaten.breakfast).toBeUndefined();
     expect(loadProtocolHistory()).toEqual({});

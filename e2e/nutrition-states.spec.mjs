@@ -68,6 +68,20 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await scrollTo(page, ".wl-diet-meals");
     }
     await shot(page, `${scenario}-dia`);
+    // N11: «Cambiar plato» con tarjetas ricas, selección visible y CTA fijo.
+    const swap = page.locator(".wl-diet-now").getByRole("button", { name: /Cambiar plato/ });
+    if (await swap.isVisible().catch(() => false)) {
+      await swap.scrollIntoViewIfNeeded();
+      await swap.click();
+      const card = page.locator(".wl-diet-alternative").first();
+      await expect(card).toBeVisible();
+      await card.click();
+      await expect(card).toHaveAttribute("aria-checked", "true");
+      await expect(page.getByRole("button", { name: "Cambiar a este plato" })).toBeEnabled();
+      await page.waitForTimeout(400);
+      await shot(page, `${scenario}-cambiar`);
+      await page.getByRole("button", { name: "Mantener el actual" }).click();
+    }
     if (scenario === "parcial") {
       // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
       await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();
@@ -77,6 +91,18 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await expect(page.getByRole("dialog").first()).toBeVisible();
       await shot(page, "parcial-vita");
       await page.keyboard.press("Escape");
+      // N11: la fila se despliega con alimentos (ícono 3D + porción) y solo una a la vez.
+      const dinner = page.locator("#wl-meal-card-dinner .wl-diet-meal-toggle");
+      const breakfast = page.locator("#wl-meal-card-breakfast .wl-diet-meal-toggle");
+      await dinner.scrollIntoViewIfNeeded();
+      await dinner.click();
+      await expect(dinner).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("#wl-meal-card-dinner .wl-diet-food-icon").first()).toBeVisible();
+      await page.waitForTimeout(400);
+      await shot(page, "parcial-comida");
+      await breakfast.click();
+      await expect(dinner).toHaveAttribute("aria-expanded", "false");
+      await expect(breakfast).toHaveAttribute("aria-expanded", "true");
     }
     if (scenario === "foto" || scenario === "foto-fallida") {
       await scrollTo(page, ".wl-diet-header");

@@ -1,14 +1,13 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cameraOutline, checkmarkCircle, chevronDown } from "ionicons/icons";
 import type { DietMacros, DietMeal } from "../diet-plan";
 import type { MealLog } from "../diet-store";
-import { FOODS } from "../meal-catalog";
-import type { FoodId } from "../meal-catalog";
 import { REDUCED, SPRING } from "../nutrition-feedback";
 import type { NutritionFormat } from "../nutrition-format";
 import { MEAL_ART } from "../meal-art";
+import { FoodItems, foodLabel } from "./FoodItems";
 
 interface TodayMealCardProps {
   meal: DietMeal;
@@ -25,6 +24,9 @@ interface TodayMealCardProps {
   /** Nota del motor/cierre del día para la cena (cenar más ligero o antes). */
   note?: string;
   online: boolean;
+  /** Desplegada (N11: una a la vez; el estado vive en la lista). */
+  open: boolean;
+  onToggle: () => void;
   onEat: () => void;
   onPhoto: () => void;
   fmt: NutritionFormat;
@@ -45,8 +47,9 @@ function loggedTime(iso: string | undefined, locale: string): string | null {
 /**
  * Comida de la línea del día (N3): ilustración de la comida, nombre y hora
  * (la del plan o la del registro), plato y kcal, y su estado (registrada,
- * «Ahora» o «Pendiente»). Ingredientes, «Lo comí» y foto se despliegan al
- * tocar la fila; la acción principal vive en la tarjeta «Ahora».
+ * «Ahora» o «Pendiente»). N11: toda la fila es tocable; el despliegue muestra
+ * los alimentos con su ícono 3D y porción, chips de macros, «Lo comí» como
+ * acción y «Foto de comida» como secundaria.
  */
 export function TodayMealCard({
   meal,
@@ -58,22 +61,21 @@ export function TodayMealCard({
   overdue = false,
   note,
   online,
+  open,
+  onToggle,
   onEat,
   onPhoto,
   fmt,
 }: TodayMealCardProps) {
-  const { t, lang, locale, energy, grams, macros } = fmt;
+  const { t, locale, energy, grams, format } = fmt;
   const reduced = useReducedMotion();
   const uid = useId();
-  const [open, setOpen] = useState(false);
   const name = t(meal.label);
   const values: DietMacros = entry?.values ?? meal;
   const confirmedPhoto = entry && "grams" in entry.values ? entry.values : null;
-  const foodName = (id: string, label?: { es: string; en: string }) =>
-    label ? (lang === "en" ? label.en : label.es) : t(FOODS[id as FoodId][0]);
   const summary = meal.ingredients
     .slice(0, 2)
-    .map(({ id, name: label }) => foodName(id, label))
+    .map((item) => foodLabel(item, fmt))
     .join(", ");
   const time = entry ? loggedTime(entry.loggedAt, locale) : plannedTime;
   const detailsId = `${uid}-details`;
@@ -86,7 +88,13 @@ export function TodayMealCard({
       aria-labelledby={titleId}
       tabIndex={-1}
     >
-      <div className="wl-diet-meal-row">
+      <button
+        type="button"
+        className="wl-diet-meal-row wl-diet-meal-toggle"
+        aria-expanded={open}
+        aria-controls={detailsId}
+        onClick={onToggle}
+      >
         <span
           className={`wl-diet-meal-art${entry ? " is-logged" : ""}`}
           aria-hidden="true"
@@ -100,13 +108,7 @@ export function TodayMealCard({
             draggable={false}
           />
         </span>
-        <button
-          type="button"
-          className="wl-diet-meal-toggle"
-          aria-expanded={open}
-          aria-controls={detailsId}
-          onClick={() => setOpen((value) => !value)}
-        >
+        <span className="wl-diet-meal-text">
           <span className="wl-diet-meal-title">
             <span id={titleId}>{name}</span>
             {time && <span className="wl-num"> · {time}</span>}
@@ -118,7 +120,7 @@ export function TodayMealCard({
               {energy(values.kcal)}
             </span>
           </span>
-        </button>
+        </span>
         {entry ? (
           <motion.span
             key={celebrate ? "celebrate" : "static"}
@@ -136,54 +138,70 @@ export function TodayMealCard({
             <IonIcon icon={checkmarkCircle} aria-hidden="true" />
             <span className="wl-sr-only">{t("Registrada")}</span>
           </motion.span>
-        ) : now || overdue ? (
-          <span className={`wl-diet-meal-state${now ? " is-now" : ""}`}>
-            {now ? t("Ahora") : t("Pendiente")}
-          </span>
         ) : (
-          <IonIcon
-            icon={chevronDown}
-            className="wl-diet-meal-chevron"
-            aria-hidden="true"
-          />
+          (now || overdue) && (
+            <span className={`wl-diet-meal-state${now ? " is-now" : ""}`}>
+              {now ? t("Ahora") : t("Pendiente")}
+            </span>
+          )
         )}
-      </div>
-      <div id={detailsId} className="wl-diet-meal-details" hidden={!open}>
-        {note && <p>{note}</p>}
-        {confirmedPhoto ? (
-          <p>
-            {t("Registro confirmado")}
-            {confirmedPhoto.grams !== null && (
-              <> · {grams(confirmedPhoto.grams)}</>
-            )}
-          </p>
-        ) : (
-          <ul className="wl-diet-ingredients">
-            {meal.ingredients.map(({ id, name: label, grams: portion }) => (
-              <li key={id}>
-                <span>{foodName(id, label)}</span>
-                <span className="wl-num">{grams(portion)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="wl-diet-meal-values">
-          <strong>{energy(values.kcal)}</strong> · {macros(values)}
-        </p>
-        <div className="wl-diet-actions">
-          {!entry && (
-            <IonButton fill="outline" onClick={onEat}>
-              {t("Lo comí")}
-            </IonButton>
+        <IonIcon
+          icon={chevronDown}
+          className="wl-diet-meal-chevron"
+          aria-hidden="true"
+        />
+      </button>
+      {/* N11: altura + opacidad animadas (CSS, 240 ms); cerrado queda inerte. */}
+      <div id={detailsId} className="wl-diet-meal-details" inert={!open}>
+        <div className="wl-diet-meal-details-inner">
+          {note && <p className="wl-diet-meal-note">{note}</p>}
+          {confirmedPhoto ? (
+            <p>
+              {t("Registro confirmado")}
+              {confirmedPhoto.grams !== null && (
+                <> · {grams(confirmedPhoto.grams)}</>
+              )}
+            </p>
+          ) : (
+            <FoodItems
+              items={meal.ingredients}
+              fallbackArt={MEAL_ART[meal.id]}
+              fmt={fmt}
+            />
           )}
-          <IonButton
-            fill="clear"
-            disabled={!online && !hasDraft}
-            onClick={onPhoto}
-          >
-            <IonIcon icon={cameraOutline} slot="start" aria-hidden="true" />
-            {hasDraft ? t("Revisar registro") : t("Foto de comida")}
-          </IonButton>
+          <ul className="wl-diet-macro-chips" aria-label={t("Aporte")}>
+            <li className="is-kcal">{energy(values.kcal)}</li>
+            <li>
+              {t("{value} g proteína", {
+                value: format(Math.round(values.proteinG)),
+              })}
+            </li>
+            <li>
+              {t("{value} g carbohidratos", {
+                value: format(Math.round(values.carbsG)),
+              })}
+            </li>
+            <li>
+              {t("{value} g grasas", {
+                value: format(Math.round(values.fatG)),
+              })}
+            </li>
+          </ul>
+          <div className="wl-diet-actions">
+            {!entry && (
+              <IonButton className="wl-diet-meal-eat" onClick={onEat}>
+                {t("Lo comí")}
+              </IonButton>
+            )}
+            <IonButton
+              fill="clear"
+              disabled={!online && !hasDraft}
+              onClick={onPhoto}
+            >
+              <IonIcon icon={cameraOutline} slot="start" aria-hidden="true" />
+              {hasDraft ? t("Revisar registro") : t("Foto de comida")}
+            </IonButton>
+          </div>
         </div>
       </div>
     </section>
