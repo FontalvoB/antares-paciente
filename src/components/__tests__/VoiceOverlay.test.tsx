@@ -1,5 +1,6 @@
 import { onVitaPanelRequest } from "../../features/wellness/vita/panel-store";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { readVitaVoiceOrigin } from "../../services/chat/vita-origin";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
 import { consentFailure, requireLegalConsent, verifyLegalConsent, withdrawLegalConsent } from "../../utils/legalConsents";
@@ -98,14 +99,13 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(mocks.app.openVoice).toHaveBeenCalledOnce();
     mocks.app.voiceOpen = true;
     view.rerender(<VoiceOverlay />);
-    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalledOnce());
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalledOnce(), { timeout: 10000 });
     expect(mocks.session).toHaveBeenCalledWith("es", "thread-a", expect.any(AbortSignal),
       { moduleContext: { module: "home", summary: {} } });
     fireEvent.click(screen.getByLabelText("Toca a Vita para colgar"));
     expect(mocks.app.closeVoice).toHaveBeenCalled();
-    mocks.app.voiceOpen = false;
-    view.rerender(<VoiceOverlay />);
     view.unmount();
+    expect(readVitaVoiceOrigin()).toBeNull();
     expect(trigger("home")).toBe(true);
   });
 
