@@ -4841,6 +4841,7 @@
   "{count} de 4 comidas registradas": "{count} de 4 comidas registradas",
   "Fibra registrada: {fiber}": "Fibra registrada: {fiber}",
   "Agua de hoy": "Agua de hoy",
+  "Sumaste {amount} de agua.": "Sumaste {amount} de agua.",
   "{amount} de {goal} ml": "{amount} de {goal} ml",
   "Progreso de agua": "Progreso de agua",
   "+250 ml": "+250 ml",

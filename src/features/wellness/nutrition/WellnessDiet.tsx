@@ -7,7 +7,7 @@
  */
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useState } from "react";
-import { IonChip } from "@ionic/react";
+import { IonChip, IonToast } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
@@ -35,6 +35,7 @@ import type { DietDish, DietMacros, MealChoices } from "./diet-plan";
 import { parseMealTiming, pickNowMeal } from "./meal-timing";
 import {
   addWaterServing,
+  removeWaterServing,
   deleteDietMeal,
   listDietEntries,
   logDietMeal,
@@ -386,7 +387,13 @@ function WellnessDietDay({
     setSaveError(false);
   }
 
-  const addWater = (ml: number) => update(() => addWaterServing(today, ml));
+  // Cada suma de agua se puede deshacer (un toque de más no queda para siempre).
+  const [waterUndo, setWaterUndo] = useState<{ ml: number; key: number } | null>(null);
+  const addWater = (ml: number) => {
+    const saved = update(() => addWaterServing(today, ml));
+    if (saved) setWaterUndo({ ml, key: Date.now() });
+    return saved;
+  };
   const demo = !motorPlanUserId();
 
   const planFor = (date: Date): DayPlan => {
@@ -794,6 +801,29 @@ function WellnessDietDay({
           onClose={closeCapture}
         />
       )}
+      <IonToast
+        key={waterUndo?.key}
+        isOpen={Boolean(waterUndo)}
+        message={
+          waterUndo
+            ? t("Sumaste {amount} de agua.", { amount: fmt.ml(waterUndo.ml) })
+            : ""
+        }
+        duration={4000}
+        position="top"
+        cssClass="app-toast wellness-reminder-toast"
+        buttons={[
+          {
+            text: t("Deshacer"),
+            role: "cancel",
+            handler: () => {
+              const last = waterUndo;
+              if (last) update(() => removeWaterServing(today, last.ml));
+            },
+          },
+        ]}
+        onDidDismiss={() => setWaterUndo(null)}
+      />
       {medicationAccess.owner && medicationAccess.canManage && (
         <SupplementRegisterSheet
           isOpen={supplementOpen}

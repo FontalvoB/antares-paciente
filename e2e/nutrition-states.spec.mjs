@@ -33,10 +33,10 @@ async function scrollTo(page, selector) {
   await page.waitForTimeout(300);
 }
 
-async function open(page, baseURL, scenario) {
+async function open(page, baseURL, scenario, { supplements = false } = {}) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: IOS_INSETS });
-  await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota", localDate: isoInBogota(0) });
+  await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota", localDate: isoInBogota(0), supplements });
   await installNutritionScenario(page, scenario);
   if (TEXT200) {
     await page.addInitScript(() => {
@@ -271,5 +271,52 @@ if (!ONLY || ONLY.includes("manual")) {
     await page.locator(".hm2-dock, .patient-footer").getByRole("button", { name: "Nutrición" }).first().click();
     await page.locator("#wl-diet-tab-hoy").click();
     await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();
+  });
+}
+
+// N19: agua (sumar, deshacer, otra cantidad) y suplementos del día (tomar) con su efecto y persistencia.
+if (!ONLY || ONLY.includes("agua-suplementos")) {
+  test("nutrición · agua y suplementos", async ({ page, baseURL }) => {
+    await open(page, baseURL, "vacio", { supplements: true });
+    const water = page.locator("#wl-diet-water-title").locator("xpath=ancestor::section[1]");
+    await water.scrollIntoViewIfNeeded();
+    await expect(water).toContainText("0 de");
+    // Un vaso suma 250 ml; el aviso permite deshacerlo.
+    await water.getByRole("button", { name: "Vaso 1: añadir 250 ml" }).click();
+    await expect(water.getByRole("button", { name: "Vaso 1: tomado" })).toBeVisible();
+    const toast = page.locator("ion-toast").filter({ hasText: "Sumaste 250 ml de agua." });
+    await expect(toast).toBeVisible();
+    await shot(page, "agua-deshacer");
+    await toast.locator("button", { hasText: "Deshacer" }).click({ force: true }).catch(async () => {
+      await toast.evaluate((el) => el.shadowRoot?.querySelector("button")?.click());
+    });
+    await expect(water.getByRole("button", { name: "Vaso 1: añadir 250 ml" })).toBeVisible();
+    // Otra cantidad: 500 ml = 2 vasos.
+    await water.getByRole("button", { name: "Otra cantidad" }).click();
+    await page.locator("ion-action-sheet").getByRole("button", { name: "500 ml" }).click();
+    await expect(water.getByRole("button", { name: "Vaso 2: tomado" })).toBeVisible();
+    await expect(water.getByRole("button", { name: "Vaso 3: añadir 250 ml" })).toBeVisible();
+
+    // Suplementos: desde Inicio («Para ahora») se toma la dosis pendiente.
+    await page.locator(".hm2-dock").getByRole("button", { name: "Inicio" }).click();
+    const tile = page.locator('[data-quick="supplements"]');
+    await expect(tile).toContainText("3 tomas hoy");
+    await tile.click();
+    const screen = page.locator('[data-patient-screen="wellness-supplements"]');
+    await expect(screen.getByRole("heading", { name: "Suplementos", exact: true })).toBeVisible();
+    const take = screen.getByRole("button", { name: /^Tomar / }).first();
+    await expect(take).toBeVisible();
+    const name = ((await take.getAttribute("aria-label")) ?? "").replace(/^Tomar /, "");
+    await take.click();
+    await expect(screen.locator(".sp-dose.is-taken").filter({ hasText: name })).toBeVisible();
+    await shot(page, "suplemento-tomado");
+
+    // Persistencia: volver a Nutrición conserva el agua; volver a Suplementos, la toma.
+    await page.locator(".hm2-dock, .patient-footer").getByRole("button", { name: "Nutrición" }).first().click();
+    await page.locator("#wl-diet-tab-hoy").click();
+    await expect(page.getByRole("button", { name: "Vaso 2: tomado" })).toBeVisible();
+    await page.locator(".hm2-dock, .patient-footer").getByRole("button", { name: "Inicio" }).first().click();
+    await page.locator('[data-quick="supplements"]').click();
+    await expect(page.locator('[data-patient-screen="wellness-supplements"] .sp-dose.is-taken').filter({ hasText: name })).toBeVisible();
   });
 }

@@ -237,6 +237,16 @@ describe("Hoy (2.2)", () => {
     expect(Haptics.impact).toHaveBeenCalled();
   });
 
+  it("cada suma de agua se puede deshacer y nunca baja de cero", () => {
+    render(<WellnessDiet />);
+    fireEvent.click(screen.getByLabelText("+250 ml de agua"));
+    expect(readDietDay(today, date).waterMl).toBe(250);
+    const toast = screen.getByRole("status", { name: "toast" });
+    expect(toast.textContent).toContain("Sumaste 250 ml de agua.");
+    fireEvent.click(within(toast).getByText("Deshacer"));
+    expect(readDietDay(today, date).waterMl).toBe(0);
+  });
+
   it("'Otra cantidad' es la alternativa visible a la pulsación larga", () => {
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Otra cantidad"));

@@ -140,6 +140,14 @@ export function addWaterServing(today: Date, ml: number = WATER_SERVING_ML) {
   }));
 }
 
+/** Deshace una suma de agua (nunca baja de 0). */
+export function removeWaterServing(today: Date, ml: number) {
+  updateDay(today, (day) => ({
+    ...day,
+    waterMl: Math.max(0, day.waterMl - Math.round(ml)),
+  }));
+}
+
 export function savePhotoDraft(today: Date, id: MealId, draft?: PhotoDraft) {
   updateDay(today, (day) => ({
     ...day,

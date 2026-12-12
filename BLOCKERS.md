@@ -172,3 +172,9 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 ## 2026-12-12 · integración · Cerrado: iPhone `CoreDeviceError 4016`
 
 - **Resuelto.** El orquestador instaló y abrió en el iPhone el build integrado `27831238` (13:05) con el teléfono desbloqueado. Desde el próximo ciclo, la instalación con `devicectl` se hace apenas termina el build.
+
+## 2026-12-12 · nutrition → ios-shell · Suplementos en Inicio (N19)
+
+- **Contador de Inicio:** `useSupplementsToday` (Inicio, «Para ahora») cuenta las tomas *programadas* («3 tomas hoy»), no las tomadas. Tomar una dosis no cambia el texto. Propuesta: «1 de 3 tomas» o «2 pendientes», como el encabezado de Suplementos («N tomas pendientes hoy»).
+- **Aviso sobre el dock:** el toast «Toma guardada» de Suplementos se dibuja sobre el dock (captura `screenshots/2026-12-12/n19/nutrition-suplemento-tomado-large-light.png`). Nutrición usa `app-toast wellness-reminder-toast` arriba, bajo la cabecera.
+- **Propuesta (estructural, pendiente de aprobación):** en Nutrición, la acción rápida «Suplemento» abre el registro de un suplemento *nuevo*. La tarea frecuente es tomar la dosis de hoy. Propongo que abra «Tu rutina de hoy» (Suplementos) y que el alta quede en su «Agregar».
