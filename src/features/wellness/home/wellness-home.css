@@ -566,3 +566,49 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
 /* El volumen de la orbe vive en PerlaOrb (.perla-volume, aw-ux-base); aquí solo
    se separa la sombra de contacto del saludo. */
 .wh-orb-perla .perla-shadow { inset: 90% 18% -4%; }
+
+@media (prefers-color-scheme: dark) {
+  [data-patient-screen="wellness-plan"] .wh-screen {
+    --wh-ink: var(--ui-text);
+    --wh-muted: var(--ui-text-secondary);
+    --wh-blue: var(--ui-primary);
+    --wh-violet: var(--ui-primary);
+    --wh-pearl: var(--ui-canvas);
+    --wh-track: var(--ui-border);
+  }
+  [data-patient-screen="wellness-plan"] .wh-screen::before { background: none; }
+  [data-patient-screen="wellness-plan"] :is(.wh-bubble, .wh-plan-card, .wh-card),
+  [data-patient-screen="wellness-plan"] .wh-bubble::before,
+  .wh-detail-modal .wh-modal-content .wh-card {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+    box-shadow: none;
+  }
+  [data-patient-screen="wellness-plan"] :is(.wh-plan-top h2, .wh-plan-top > span, .wh-mini-ring, .wh-plan-stages i, .wh-shortcut-badge) {
+    color: var(--ui-primary);
+    border-color: var(--ui-border);
+    background: var(--ui-surface-raised);
+  }
+  [data-patient-screen="wellness-plan"] .wh-plan-stages .is-done i {
+    color: var(--ui-success);
+    background: var(--ui-success-soft);
+  }
+  [data-patient-screen="wellness-plan"] .wh-mini-ring circle + circle { stroke: var(--ui-primary); }
+  [data-patient-screen="wellness-plan"] .wh-plan-stages ion-button { --color: var(--ui-text-secondary); }
+  [data-patient-screen="wellness-plan"] .wh-screen .wh-continue {
+    --background: var(--ui-primary);
+    --color: var(--ui-on-primary);
+    --box-shadow: none;
+  }
+  [data-patient-screen="wellness-plan"] .wh-screen .wh-plan-progress {
+    --background: var(--ui-surface);
+    --color: var(--ui-text);
+  }
+  [data-patient-screen="wellness-plan"] .wh-plan-progress-copy ion-progress-bar {
+    --background: var(--ui-border);
+    --progress-background: var(--ui-primary);
+  }
+  ion-modal.wh-detail-modal { --background: var(--ui-canvas); }
+  .wh-detail-modal .wh-modal-content { color: var(--ui-text); }
+}
