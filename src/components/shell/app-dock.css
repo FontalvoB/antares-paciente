@@ -2,28 +2,40 @@
    muestra el campo de texto en vez de la navegación. */
 .patient-footer:has(> .app-dock) > .vita-home-composer { display: none; }
 
-/* Reserva de scroll bajo el dock. */
+/* El pie es un elemento flex no reducible del marco. Su altura real
+   (incluido el aviso opcional) se descuenta una sola vez del área de scroll.
+   El marco ya respeta la zona segura inferior. */
 .patient-layout:has(> .patient-footer > .app-dock) {
-  --hm2-dock-space: var(--ui-dock-space);
+  --hm2-dock-space: 0px;
 }
-/* Inicio escala contra la referencia de 375 pt de Figma. */
 .patient-layout[data-patient-screen="home"] {
   container-type: inline-size;
   --hm2-unit: clamp(1px, 0.266667cqw, 1.15px);
 }
-.patient-layout[data-patient-screen="home"]:has(> .patient-footer > .app-dock) {
-  --hm2-dock-space: calc(96 * var(--hm2-unit));
-}
-/* El pie con el dock flota sobre el contenido. */
 .patient-layout > .patient-footer:has(> .app-dock) {
-  position: absolute;
-  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
   z-index: var(--ui-z-dock);
-  padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-2);
-  background: var(--ui-dock-scrim);
-  pointer-events: none;
+  padding: var(--ui-space-6) var(--ui-space-4) var(--ui-space-2);
+  background: transparent;
 }
-.patient-layout > .patient-footer:has(> .app-dock) > * { pointer-events: auto; }
+.patient-footer > .app-dock {
+  order: 1;
+  width: 100%;
+}
+.patient-footer:has(> .app-dock) > .vita-nudge {
+  margin-bottom: var(--ui-space-6);
+}
+.kb-open .patient-layout > .patient-footer:has(> .app-dock) { display: none; }
+
+/* El orbe se eleva 22 pt desde la barra. El mismo espacio sirve en todas
+   las rutas, sin recalcular la altura al cambiar de pestaña. */
+.patient-layout .app-dock { --hm2-unit: 1px; }
+.patient-layout:has(> .patient-footer > .app-dock) .screen-scroll:is(.pr-screen, .pf-scroll, .wl-diet-scroll, .wx-scroll) {
+  padding-bottom: var(--ui-space-4);
+  scroll-padding-bottom: var(--ui-space-4);
+}
+
 /* Unidad de escala del Pase 2: `--hm2-unit` (1 pt de Figma). Fuera de Inicio
    no está definida y el fallback `1px` es esa misma unidad, no un valor de
    diseño: por eso los `calc(N * var(--hm2-unit, 1px))` no son literales. */
@@ -36,7 +48,7 @@
   grid-template-columns: minmax(0, 68fr) minmax(0, 70fr) minmax(0, 67fr) minmax(0, 70fr) minmax(0, 68fr);
   align-items: center;
   max-width: var(--ui-dock-max-w);
-  height: calc(64 * var(--hm2-unit, 1px));
+  height: var(--ui-dock-h);
   margin: 0 auto;
   padding: 0;
   border-radius: var(--ui-radius-pill);
@@ -121,14 +133,3 @@
 
 /* Anillo de Tu día: extremos planos como el frame (solo en Inicio). */
 .hm2-today .ia-ring circle { stroke-linecap: butt; }
-
-/* Nutrición reserva el alto de la barra al final del scroll. */
-.patient-layout[data-patient-screen="wellness-diet"] .screen-scroll {
-  padding-bottom: calc(var(--hm2-dock-space) + var(--ui-space-4));
-}
-
-
-/* Perfil reserva el alto del dock al final del scroll. */
-.patient-layout[data-patient-screen="prof"] .pf-scroll {
-  padding-bottom: calc(var(--hm2-dock-space, 0px) + var(--ui-space-4));
-}
