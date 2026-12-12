@@ -112,7 +112,7 @@ function sessionRemaining(session: StoredSession): number {
 
 export function WellnessExercise() {
   const motor = useMotorDay();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   if (motor.kind === "legacy") return <ExerciseScreen key="legacy" />;
   const account = motorPlanUserId();
   if (motor.kind === "ready" && motor.day.status.state !== "paused" && motor.day.exercise && account) {
@@ -120,7 +120,7 @@ export function WellnessExercise() {
     // No reanudar por índice si una actualización cambia la receta del día.
     const fingerprint = JSON.stringify(exercise.items.map(({ id, minutes, strength }) => [id, minutes, strength]));
     return <ExerciseScreen key={JSON.stringify([account, today, todayLocalDate, fingerprint])}
-      server={{ account, day: today, date: todayLocalDate, exercise, fingerprint }} />;
+      server={{ account, day: today, date: todayLocalDate, exercise, fingerprint, reason: motor.day.why?.[0]?.[lang] }} />;
   }
   const loading = motor.kind === "loading";
   const underReview = motor.kind === "ready" && motor.day.unavailableContent?.includes("exercise-catalog") ||
@@ -156,6 +156,7 @@ function ExerciseArt({ className }: { className?: string }) {
 }
 
 interface ServerExercise {
+  reason?: string;
   account: string;
   day: number;
   date: string;
@@ -343,7 +344,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             </IonButton>
           </div>
         </Scroll>
-        <VitaEntry module="exercise" summary={{ sessionActive: false }} />
+        <VitaEntry module="exercise" companion={{ completed: true }} summary={{ sessionActive: false }} />
       </Screen>
     );
   }
@@ -579,6 +580,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       </Scroll>
       <VitaEntry
         module="exercise"
+        companion={{ minutes: totalMinutes, reason: server?.reason }}
         composer={false}
         summary={{
           day: plan.day,

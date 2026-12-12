@@ -73,6 +73,10 @@ import { buildVitaModuleContext } from "./context";
 import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMinimized } from "./dock";
 import { useVitaConversation } from "./useVitaConversation";
+import { CompanionOrb, VITA_PROGRESS } from "../../../components/brand/CompanionOrb";
+import { VitaCompanion } from "./VitaCompanion";
+import { companionMessage, type CompanionData } from "./companion";
+import { cachedMotorDay, motorPlanUserId } from "../calendar/motor-plan-api";
 import { VitaNudge, VitaOrb } from "./VitaOrb";
 import { onVitaPanelRequest, setVitaPanelExpanded } from "./panel-store";
 import { VITA_AGENT_STATE_LABEL, showTimeAt, vitaAgentState } from "./agent-state";
@@ -100,6 +104,7 @@ export interface VitaLive {
 export interface VitaEntryProps {
   /** Estado vacío proactivo; hoy solo lo aporta Inicio. */
   live?: VitaLive;
+  companion?: CompanionData;
   explore?: {
     open: () => void;
     notices: { id: string; text: string; dismiss: () => void }[];
@@ -178,7 +183,19 @@ export function VitaEntry(props: VitaEntryProps) {
   const footer = useContext(PatientFooter);
   if (props.inlineHomeComposer) return <VitaPanel {...props} docked={false} homeComposer />;
   if (footer === undefined) return <VitaPanel {...props} />;
-  return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false} footer />, footer);
+  return footer && <FooterEntry {...props} target={footer} />;
+}
+
+const COMPANION_MODULES = new Set<VitaModuleId>(["diet", "profile", "exercise", "protocol"]);
+
+function FooterEntry({ target, ...props }: VitaEntryProps & { target: HTMLElement }) {
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const hasCompanion = COMPANION_MODULES.has(props.module);
+  return <>
+    {hasCompanion && <div className="vita-companion-slot" ref={setSlot} />}
+    {createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false}
+      footer slot={slot} />, target)}
+  </>;
 }
 
 /**
@@ -202,7 +219,7 @@ function ChatPearl({ expression, reducedMotion, tone }: {
   );
 }
 
-function VitaPanel({ module, summary, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
+function VitaPanel({ module, summary, companion, slot, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; slot?: HTMLElement | null }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
   const app = useApp();
@@ -216,7 +233,8 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
   const conversation = useVitaConversation(module, summary);
   const { reducedMotion } = useMotionPrefs();
   // Mismo estado que el texto `role="status"` de la cabecera y `.is-thinking`.
-  const pearlExpression: VitaPearlExpression = conversation.pending ? "thinking" : "rest";
+  const pearlExpression: VitaPearlExpression = conversation.failure ? "caring"
+    : conversation.pending ? (conversation.thinking ? "thinking" : "speaking") : "rest";
   const namespace = conversation.namespace;
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
@@ -299,13 +317,33 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
     void input.current?.setFocus?.();
   };
 
-  // Aviso proactivo: como máximo una vez por día local y por cuenta. Se marca
-  // al mostrarse para no insistir aunque no se descarte.
-  // En Inicio, Plan y pantallas de ajustes (Perfil, Privacidad, Notificaciones)
-  // el globo sería ruido sobre listas interactivas: allí no se muestra.
-  // Con la barra flotante (sin compositor) el orbe ya es la entrada: el aviso
-  // no se apila bajo la barra ni la empuja (Pase 2).
-  const allowNudge = (docked || footer && homeComposer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
+  const previous = useRef({ scope: conversation.scope, summary, companion });
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = { scope: conversation.scope, summary, companion };
+    if (!slot || before.scope !== conversation.scope || companion?.unavailable || before.companion?.unavailable) return;
+    const increased = (key: string) => {
+      const current = summary?.[key];
+      const last = before.summary?.[key];
+      return typeof current === "number" && typeof last === "number" && current > last;
+    };
+    const step = String(before.summary?.pendingSteps ?? "").split(",").find(id =>
+      id && !String(summary?.pendingSteps ?? "").split(",").includes(id));
+    const progress = companion?.completed && !before.companion?.completed ? "exercise"
+      : companion?.chest && !before.companion?.chest ? "chest"
+      : increased("mealsLogged") || (companion?.water ?? 0) > (before.companion?.water ?? Infinity) ? "diet"
+      : increased("protocolDone") ? step : undefined;
+    if (progress) slot.dispatchEvent(new CustomEvent(VITA_PROGRESS, { bubbles: true, detail: progress }));
+  }, [conversation.scope, summary, companion, slot]);
+
+  // Los módulos con nube propia no compiten con el aviso genérico.
+  const contextual = footer && COMPANION_MODULES.has(module);
+  const allowNudge = !contextual && (docked || footer && homeComposer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
+  const owner = module === "profile" ? motorPlanUserId() : null;
+  const message = slot && namespace && !open && !voiceOpen && !homeText && !minimized
+    ? companionMessage(module, owner ? { ...summary, streakDays: cachedMotorDay(owner)?.streak } : summary ?? {},
+        companion ?? {}, new Date().getHours(), t)
+    : "";
   useEffect(() => {
     if (!allowNudge || !shouldShowVitaNudge(namespace)) return;
     const timer = window.setTimeout(() => {
@@ -490,6 +528,13 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
 
   return (
     <>
+      {slot && namespace && message && createPortal(
+        <VitaCompanion key={conversation.scope} scope={conversation.scope} message={message}
+          onOpen={() => {
+            opener.current = slot.closest(".patient-layout")?.querySelector(".hm2-dock-vita, .vita-home-history") ?? null;
+            if (!text.trim()) setText(t("¿Me explicas este mensaje? «{message}»", { message }));
+            openPanel();
+          }} />, slot)}
       {footer && nudge && !open && <VitaNudge onOpen={openPanel} onDismiss={() => setNudge(false)} />}
       {homeComposer && (
         <form
@@ -517,7 +562,9 @@ function VitaPanel({ module, summary, explore, live, docked = true, homeComposer
           {footer && !homeText.trim() && <IonButton type="button" fill="clear" className="vita-home-tool vita-home-history"
             aria-label={t("Abrir chat")} aria-haspopup="dialog"
             onClick={event => { opener.current = ionButtonFocusTarget(event.currentTarget); openPanel(); }}>
-            <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />
+            {module === "protocol" || companion?.completed
+              ? <CompanionOrb compact paused={open || voiceOpen} />
+              : <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />}
           </IonButton>}
           <IonButton
             type="submit"

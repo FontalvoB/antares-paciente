@@ -800,6 +800,11 @@ function WellnessDietDay({
       )}
       <VitaEntry
         module="diet"
+        companion={{
+          meal: nowMeal ? t(nowMeal.label) : undefined,
+          water: log.waterMl, goal: waterGoal, reason: whyLines[0],
+          unavailable: motor.kind === "loading" || motor.kind === "error",
+        }}
         composer={false}
         summary={{
           day: displayDay ?? undefined,
