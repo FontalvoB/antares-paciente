@@ -83,7 +83,10 @@ vi.mock("@ionic/react", async () => {
   };
 });
 // Animaciones fuera del alcance: evitan AbortError de WAAPI en happy-dom.
-vi.mock("framer-motion", async () => {
+vi.mock("framer-motion", async (importOriginal) => {
+  // El temporizador conserva su MotionValue. Sin animación, RingProgress
+  // actualiza el anillo de forma síncrona mientras se comprueba el SOS.
+  const { useMotionValue } = await importOriginal<typeof import("framer-motion")>();
   const React = await import("react");
   const strip = ({ initial: _i, animate: _a, exit: _e, transition: _t, whileTap: _w, ...rest }: Record<string, unknown>) => rest;
   // Un componente estable por etiqueta: si cambiara en cada render, React remontaría el árbol.
@@ -95,7 +98,11 @@ vi.mock("framer-motion", async () => {
     },
   });
   const Pass = ({ children }: { children?: React.ReactNode }) => React.createElement(React.Fragment, null, children);
-  return { AnimatePresence: Pass, MotionConfig: Pass, motion, useReducedMotion: () => false };
+  const animate = (value: { jump: (next: number) => void }, next: number) => {
+    value.jump(next);
+    return { stop: vi.fn() };
+  };
+  return { AnimatePresence: Pass, MotionConfig: Pass, motion, useMotionValue, animate, useReducedMotion: () => false };
 });
 
 function renderShell() {
