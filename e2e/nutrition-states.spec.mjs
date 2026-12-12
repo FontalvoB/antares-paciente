@@ -77,6 +77,8 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       const photo = page.getByRole("button", { name: /Foto/ }).first();
       if (await photo.isVisible().catch(() => false)) {
         await photo.click();
+        // Chromium no tiene cámara: espera el aviso (o el visor listo) antes de capturar.
+        await page.locator(".nut-cam-error, .nut-cam-idle").first().waitFor({ timeout: 10_000 }).catch(() => {});
         await shot(page, `${scenario}-captura`);
       }
     }

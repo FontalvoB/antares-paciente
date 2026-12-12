@@ -17,7 +17,11 @@ import {
   planDay,
 } from "../state/wellness-home-store";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
-import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
+import {
+  CONTENT_REVIEW_NOTICE,
+  MOTOR_DAY_REFRESH,
+  useMotorDay,
+} from "../calendar/useMotorDay";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
@@ -68,6 +72,7 @@ import { WaterCard } from "./components/WaterCard";
 import { VitaSuggestion } from "./components/VitaSuggestion";
 import { TodayMealCard } from "./components/TodayMealCard";
 import { NowMealCard } from "./components/NowMealCard";
+import { DietStateCard } from "./components/DietStateCard";
 import { PlanEndedNotice } from "./components/PlanEndedNotice";
 import { nutritionPlanEnded } from "./plan-ended";
 import { VitaWhy } from "./components/VitaWhy";
@@ -229,6 +234,14 @@ function WellnessDietDay({
       )
     : null;
   const plan = buildPlan(today, log.choices);
+  // N6: sin menú (error, sin plan del motor, bloqueado) se explica con salida clara.
+  const noMenuState =
+    !plan &&
+    (motor.kind === "error" ||
+      motor.kind === "unlinked" ||
+      motor.kind === "locked")
+      ? motor.kind
+      : null;
   const waterGoal = targets?.waterMl ?? legacyPlan?.waterMl ?? null;
   const macroGoal = targets ?? legacyPlan?.total;
   const fiberGoal = targets?.fiberG ?? legacyPlan?.fiberG;
@@ -444,46 +457,62 @@ function WellnessDietDay({
                     {t("No se pudo guardar el registro. Inténtalo de nuevo.")}
                   </p>
                 )}
-                <TodaySummary
-                  consumed={consumed}
-                  goal={goal}
-                  menuKcal={plan?.total.kcal}
-                  loading={motor.kind === "loading"}
-                  unavailable={
-                    motor.kind === "locked"
-                      ? t(
-                          motor.contentReview
-                            ? CONTENT_REVIEW_NOTICE
-                            : "Plan bloqueado",
-                        )
-                      : t("Día del plan no disponible")
-                  }
-                  fmt={fmt}
-                  // AWA-199: la meta de fibra vive dentro de la tarjeta de resumen.
-                  extra={
-                    fiberGoal !== undefined && (
-                      <p className="wl-diet-meta">
-                        {t("Meta de fibra: {fiber}", {
-                          fiber: grams(fiberGoal),
-                        })}
-                        {measuredFiber.length > 0 && (
-                          <>
-                            {" "}
-                            ·{" "}
-                            {t("Fibra registrada: {fiber}", {
-                              fiber: grams(
-                                measuredFiber.reduce(
-                                  (total, value) => total + value,
-                                  0,
+                {noMenuState ? (
+                  <DietStateCard
+                    state={noMenuState}
+                    detail={
+                      motor.kind === "locked" && motor.contentReview
+                        ? t(CONTENT_REVIEW_NOTICE)
+                        : undefined
+                    }
+                    onRetry={() =>
+                      window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))
+                    }
+                    onAskVita={() => vitaPanel.open()}
+                    fmt={fmt}
+                  />
+                ) : (
+                  <TodaySummary
+                    consumed={consumed}
+                    goal={goal}
+                    menuKcal={plan?.total.kcal}
+                    loading={motor.kind === "loading"}
+                    unavailable={
+                      motor.kind === "locked"
+                        ? t(
+                            motor.contentReview
+                              ? CONTENT_REVIEW_NOTICE
+                              : "Plan bloqueado",
+                          )
+                        : t("Día del plan no disponible")
+                    }
+                    fmt={fmt}
+                    // AWA-199: la meta de fibra vive dentro de la tarjeta de resumen.
+                    extra={
+                      fiberGoal !== undefined && (
+                        <p className="wl-diet-meta">
+                          {t("Meta de fibra: {fiber}", {
+                            fiber: grams(fiberGoal),
+                          })}
+                          {measuredFiber.length > 0 && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              {t("Fibra registrada: {fiber}", {
+                                fiber: grams(
+                                  measuredFiber.reduce(
+                                    (total, value) => total + value,
+                                    0,
+                                  ),
                                 ),
-                              ),
-                            })}
-                          </>
-                        )}
-                      </p>
-                    )
-                  }
-                />
+                              })}
+                            </>
+                          )}
+                        </p>
+                      )
+                    }
+                  />
+                )}
                 {nowMeal && plan && (
                   <NowMealCard
                     meal={nowMeal}
@@ -522,25 +551,27 @@ function WellnessDietDay({
                   onAdd={addWater}
                   fmt={fmt}
                 />
-                <QuickActions
-                  online={online}
-                  photoDisabled={!nextPending}
-                  onPhoto={() =>
-                    nextPending &&
-                    openCapture(
-                      nextPending.id,
-                      log.pending[nextPending.id] ? "review" : "capture",
-                    )
-                  }
-                  onManual={() =>
-                    nextPending && openCapture(nextPending.id, "manual")
-                  }
-                  onWater={() => addWater(250)}
-                  onWaterMenu={() => setWaterMenu(true)}
-                  {...(medicationAccess.canManage
-                    ? { onSupplement: () => setSupplementOpen(true) }
-                    : {})}
-                />
+                {(plan || medicationAccess.canManage) && (
+                  <QuickActions
+                    online={online}
+                    photoDisabled={!nextPending}
+                    onPhoto={() =>
+                      nextPending &&
+                      openCapture(
+                        nextPending.id,
+                        log.pending[nextPending.id] ? "review" : "capture",
+                      )
+                    }
+                    onManual={() =>
+                      nextPending && openCapture(nextPending.id, "manual")
+                    }
+                    onWater={() => addWater(250)}
+                    onWaterMenu={() => setWaterMenu(true)}
+                    {...(medicationAccess.canManage
+                      ? { onSupplement: () => setSupplementOpen(true) }
+                      : {})}
+                  />
+                )}
                 {!nextPending && plan && (
                   <p className="wl-diet-meta" role="status">
                     {t(
