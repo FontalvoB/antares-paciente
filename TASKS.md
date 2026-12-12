@@ -176,6 +176,7 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## V — Vita acompaña
 
+- [x] V · vita · Una misma perla viva en Inicio, dock y Perfil, con toque y pulsación larga para ios-assistant.
 - [x] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
 - [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
 - [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.

@@ -133,6 +133,7 @@ export function HomeVitaCloud({
               <VitaPearl
                 ref={pearl}
                 variant="home"
+                size="hero"
                 expression={expression}
                 reducedMotion={reducedMotion}
                 ambient

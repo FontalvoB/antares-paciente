@@ -407,6 +407,8 @@ En Inicio, la nube muestra primero la sugerencia del día. Si solo hay una invit
 
 ### Presencia del orbe
 
+[frontend] Inicio, el dock y el banner de Perfil comparten la cara y las expresiones de VitaPearl. El botón del dock ofrece `onPress`, `onLongPress` y `state` mediante `AppDock.vitaOrb`. La pulsación larga consume el toque. Al desplazar o cancelar se abandona el gesto. Sin manejadores externos el toque conserva el chat o recupera la llamada. El banner de Perfil sigue abriendo la personalización. Ninguna animación inicia una llamada ni pide permisos.
+
 [frontend] En reposo, Vita respira con una deriva lateral suave. El área táctil queda fija. El foco, los toques y el desplazamiento orientan la mirada sin mover el botón. En Protocolo y Nutrición se reserva un espacio dentro de la tarjeta «Ahora». Ejercicio reutiliza la ilustración de la explicación de la sesión. Al desplazar, el orbe de la tarjeta se retrasa ligeramente y el del dock sigue la dirección del contenido. Solo el del dock celebra. Durante una llamada, la fase de voz tiene prioridad sobre el movimiento ambiental. En segundo plano, fuera del área visible o con Reducir movimiento, se interrumpe el ciclo. La imagen base sigue disponible si las capas de expresión fallan.
 
 ## L — Layout y shell

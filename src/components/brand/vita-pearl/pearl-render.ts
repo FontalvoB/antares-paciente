@@ -198,7 +198,8 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
   function mouthOpening(m: PearlModel, fv: number) {
     if (m.pressed) return 0;
     if (m.state === "speaking") {
-      // Sin lector real (o con reduced motion) la boca queda entreabierta y quieta.
+      // Con estado de habla pero sin lector de audio, articula sin inventar niveles de voz.
+      if (m.ambient && !m.reduced && !m.hasOutput) return 0.4 + 0.25 * Math.sin(m.stateT * 19);
       return m.reduced || !m.hasOutput ? 0.28 : clamp(m.envSpk * 1.2, 0, 1);
     }
     return m.state === "delight" ? 0.18 * fv : 0;

@@ -1,10 +1,8 @@
 import { useContext, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { IonButton } from "@ionic/react";
-import { CompanionOrb } from "../brand/CompanionOrb";
-import ringSrc from "../../assets/home-v2/nav/nav-pearl-ring.webp";
+import { DockVitaOrb, type DockVitaOrbProps } from "../brand/DockVitaOrb";
 import { PatientFooter } from "../patient-footer";
-import { VitaVoiceCadence } from "../brand/VitaVoicePresence";
 import { useApp } from "../../context/AppContext";
 import { useI18n } from "../../i18n/I18nContext";
 import { useVitaPanel } from "../../features/wellness/vita";
@@ -39,7 +37,7 @@ const ITEMS: readonly {
  * icono y etiqueta pasan a iris (`currentColor`) y el icono gana una pastilla
  * de fondo (`--ui-primary-soft`). Sin `role="tablist"`: no hay paneles asociados.
  */
-export function AppDock({ current }: { current: Screen }) {
+export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockVitaOrbProps }) {
   const footer = useContext(PatientFooter);
   const { navigate, voiceOpen, voiceMinimized, openVoice } = useApp();
   const vita = useVitaPanel();
@@ -81,35 +79,14 @@ export function AppDock({ current }: { current: Screen }) {
       aria-label={t("Secciones")}
     >
       {ITEMS.slice(0, 2).map(item)}
-      {/* Botón nativo: IonButton solo copia aria-expanded al montar y quedaría
-          desactualizado con el panel abierto (mismo caso que VitaOrb). */}
-      <button
-        type="button"
-        className="hm2-dock-vita"
-        aria-label={t(
-          activeCall ? "Restaurar llamada" : "Abrir conversación con Vita",
-        )}
-        aria-description={activeCall ? undefined : t("Vita, tu acompañante. Toca para hablar.")}
-        aria-haspopup="dialog"
-        aria-expanded={!activeCall && vita.expanded ? "true" : "false"}
-        onClick={onVita}
-      >
-        <span className="hm2-dock-vita-art" aria-hidden="true">
-          <img
-            className="hm2-dock-ring"
-            src={ringSrc}
-            alt=""
-            width={90}
-            height={90}
-            draggable={false}
-          />
-          <CompanionOrb paused={vita.expanded || (voiceOpen && !voiceMinimized)} />
-        </span>
-        <span className="hm2-dock-call-meter" aria-hidden="true">
-          <VitaVoiceCadence />
-          Vita
-        </span>
-      </button>
+      <DockVitaOrb
+        state={vitaOrb?.state}
+        onPress={vitaOrb?.onPress ?? onVita}
+        onLongPress={vitaOrb?.onLongPress}
+        paused={vita.expanded || (voiceOpen && !voiceMinimized)}
+        activeCall={activeCall}
+        expanded={vita.expanded}
+      />
       {ITEMS.slice(2).map(item)}
     </nav>
   );
