@@ -146,3 +146,11 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [~] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
 - [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
 - [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+
+## L — Layout y shell
+
+- [~] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
+- [ ] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
+- [ ] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
+- [ ] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
+- [ ] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
