@@ -34,7 +34,7 @@
 .patient-page .hm2-inner { overflow-x: clip; }
 .patient-page .hm2-content::part(scroll) { overflow-x: hidden; }
 @media (prefers-reduced-transparency: no-preference) {
-  .patient-layout:has(> .patient-footer > .app-dock) .patient-page :is(.hm2-content, .pr-screen, .pf-scroll, .wl-diet-scroll, .wx-scroll) {
+  .patient-layout:has(> .patient-footer > .app-dock) .patient-page :is(.hm2-content, .pr-screen, .pf-scroll, .wl-diet-scroll, .ex-screen) {
     mask-image: linear-gradient(to bottom, black calc(100% - var(--ui-space-3)), transparent);
   }
 }
