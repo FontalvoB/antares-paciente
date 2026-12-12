@@ -201,3 +201,12 @@ El evento wellness:sos de PanicOverlay inicia una cuenta de cinco segundos que a
 
 ## 2026-12-12 · F1-A3 · ios-builder y vita-agent
 Tras un comprobante válido, Vita invalida programa (incluye home-intake), plan nutricional y consultas del dominio, y solicita la recarga del Motor y Protocolo. WellnessDietDay guarda readDietDay en estado local y no consume los registros de nutritionIntakeLogs que usa Inicio. Para que Hoy e Historial reflejen el mismo dato, ios-builder debe integrar la lectura del día ante el evento window vita:intake-refresh y al volver a entrar. Conservar los borradores y no sumar las cantidades de la propuesta. No edité Nutrición por la división de áreas. El contrato tampoco especifica un comprobante público para la confirmación verbal hecha en servidor. Vita-agent debe exponer la señal de éxito para actualizar también ese caso sin interpretar la transcripción.
+
+## 2026-12-12 · F1-A4 · Verificación en desarrollo
+No hay conexión al gateway de desarrollo. GET /health en localhost y 127.0.0.1, puerto 5080, rechazado (curl 7). En 10.50.30.99:5080 agotó el plazo (curl 28). Las dos variables de la cuenta de prueba no están disponibles en esta sesión. No cargué archivos de entorno ni usé producción. La rama local backend-vita-tools consultada llega a 60334031 (contrato). Para verificar hacen falta dev accesible, el servicio de confirmación habilitado y sesión de prueba en desarrollo.
+
+Evidencia parcial en screenshots/2026-12-12/ con datos sintéticos, viewport grande en Chromium, claro y oscuro. Prefijos vita-f1-chat, vita-f1-voice, vita-f1-u11 y vita-acciones. Se probaron la navegación y el evento de revisión con receptor simulado, sin activar SOS real. Las capturas no prueban la llamada del proveedor ni persistencia en la cuenta.
+
+Integración pendiente en agent-ex-large con dev y después agent-small e iPhone por el integrador. Comprobar la vuelta de voz al chat, aviso completo con teclado y texto grande, interruptor, confirmación inusual, reintento y caducidad. Salir y volver a abrir Hoy, Inicio, Protocolo, Nutrición y Medicación con el mismo titular y comprobar un solo registro. Probar SOS con dobles de servicio y sin llamadas. Comprobar audio y permisos de micrófono en dispositivo.
+
+Verificación local final de F1: npm run build (tsc -b y Vite) correcto con aviso de tamaño, lint sin errores e i18n sin claves faltantes. Vitest de Vita pasó en dos ejecuciones de 85 y 10 casos, con cobertura solapada de la tarjeta. Segundo intento de conexión a desarrollo a las 15:17 con los mismos resultados.
