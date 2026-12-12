@@ -1,0 +1,15 @@
+# Ilustraciones de módulos
+
+Generadas el 2026-12-11 con IA de Figma (modelo gpt-image-2.5-flare) para Agentic Wellness IA, en el estilo
+3D pastel perlado de `src/assets/explore`. Fondo recortado con Vision (macOS), 512 px, WebP con alfa.
+Original editable: archivo de Figma «Agentic Wellness · Ilustraciones de módulos» del equipo del proyecto.
+
+| Archivo | Uso previsto |
+|---|---|
+| `exercise-cardio.webp` | Sesión de cardio suave / caminata (patrón C, K, H) |
+| `exercise-strength.webp` | Fuerza: cuerpo completo, empuje, piernas, tirón (F, P, L, J) |
+| `exercise-mobility.webp` | Movilidad y recuperación (M, R) |
+| `meal-breakfast.webp` | Desayuno (`des`) |
+| `meal-lunch.webp` | Almuerzo (`alm`) |
+| `meal-snack.webp` | Merienda (`mer`) |
+| `meal-dinner.webp` | Cena (`cen`) |
