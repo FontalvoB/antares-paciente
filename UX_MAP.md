@@ -95,6 +95,7 @@ flowchart TD
 
 - Ahora y Tu día comparten la acción del paso. Ejercicio abre la sesión, Dieta abre Nutrición y Medir ahora abre Signos vitales. Las filas hechas permiten consultar el módulo cuando existe.
 - Una fila abierta a la vez. Por qué muestra el motivo y un consejo. El cofre bloqueado informa de los requisitos, el listo permite abrirlo y el abierto permite ir al cierre desde Ahora.
+- Guardar una medición de hoy acredita Vitales una sola vez. Si falla la acreditación, se puede reintentar sin repetir la medición. Al volver, el cofre muestra los puntos confirmados para hoy y la racha usa la misma fuente que Inicio.
 - Bien, Normal y Bajo registran el paso en un toque. Ya lo hice permite confirmar o cancelar en Vitales y en Ejercicio o Dieta sin plan vinculado.
 - Pregúntale a Vita abre el diálogo. Ver aviso y Ocultar aviso controlan el texto legal. Reintentar vuelve a pedir las recompensas.
 - El diario local aporta comidas y agua. La confirmación del paso y los puntos siguen dependiendo del estado del protocolo.

@@ -648,6 +648,13 @@ for (const scenario of scenarios) {
       await ui.back("Volver al inicio");
       // El cierre se abrió desde Inicio: vuelve a él, no a la pantalla del plan.
       await expect(button("Abrir SOS de emergencia")).toBeVisible();
+      await page.reload();
+      await expect(page.getByRole("img", { name: t("Racha {count}", { count: 1 }), exact: true })).toBeVisible();
+      await expect(page.getByRole("img", { name: t("Puntos {count}", { count: 70 }), exact: true })).toBeVisible();
+      await homeExplore(page, t, "Protocolo");
+      await expect(page.locator(".pr-count")).toHaveText(t("{done} de {total} pasos", { done: 5, total: 5 }));
+      await expect(page.locator(".pr-reward")).toHaveText(t("+{points} puntos del cofre", { points: 30 }));
+      expect(fixture.writes.steps.map(({ step }) => step)).toEqual(["exercise", "diet", "vitals", "emotional", "chest"]);
       fixture.nextDay();
       await page.clock.setFixedTime(new Date(Date.parse(midnight) + 60_000));
       await page.reload();

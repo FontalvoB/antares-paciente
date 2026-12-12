@@ -148,9 +148,9 @@ export function WellnessProtocol() {
   const loading = !ready && !unavailable;
   // Sin datos del servidor no se inventa un 0/5: solo el aviso con reintento.
   const blocked = Boolean(account) && !snapshot && unavailable;
-  const chestUnlocked = data.protocolDone >= 4;
   const motor = useMotorDay();
   const remote = motor.kind === "ready" ? motor.day : undefined;
+  const streakDays = remote?.streak ?? data.streakDays;
   const exerciseMinutes = remote?.exercise?.minutes;
   const artFor = (id: ProtocolStepId) =>
     stepArt(id, { exerciseType: remote?.exercise?.type, open: chestDone });
@@ -186,6 +186,7 @@ export function WellnessProtocol() {
         .map((step) => step.id),
     [data],
   );
+  const chestUnlocked = missing.length === 0;
   const vitaPanel = useVitaPanel();
   const vitaText = closed
     ? t("Tu día quedó guardado. Nos vemos mañana.")
@@ -198,7 +199,7 @@ export function WellnessProtocol() {
             lang,
             why: remote?.why,
             deload: remote?.exercise?.deload,
-            streak: data.streakDays,
+            streak: streakDays,
             remaining: missing.length,
           });
   // Día cerrado: ya no hay «paso de ahora», aunque queden pasos sin hacer.
@@ -261,13 +262,13 @@ export function WellnessProtocol() {
         const points = updated.receipt.amount;
         if (id === "chest") {
           haptics.success();
-          setChestXp(points);
         } else {
           haptics.light();
           if (points > 0)
             showToast(t("+{points} puntos", { points: String(points) }), "ok");
         }
       } catch {
+        if (id === "emotional") setMood(null);
         refresh();
         showToast(t("No pudimos guardar el paso. Inténtalo de nuevo."), "warn");
       } finally {
@@ -487,7 +488,7 @@ export function WellnessProtocol() {
                 nextStepId={nextStepId}
                 closed={Boolean(closed)}
                 chestDone={chestDone}
-                chestXp={chestXp}
+                chestXp={account ? (snapshot?.today.steps.chest ?? 0) : chestXp}
                 stepNumber={nextStepId ? stepIndex(nextStepId) : 0}
                 total={total}
                 stepLabel={nextStepId ? label(nextStepId) : ""}
@@ -773,10 +774,10 @@ export function WellnessProtocol() {
                   <dd>
                     {!ready
                       ? t("No disponible")
-                      : data.streakDays > 0
-                        ? data.streakDays === 1
+                      : streakDays > 0
+                        ? streakDays === 1
                           ? t("1 día")
-                          : t("{days} días", { days: String(data.streakDays) })
+                          : t("{days} días", { days: String(streakDays) })
                         : t("Empieza hoy")}
                   </dd>
                 </div>
@@ -858,7 +859,7 @@ export function WellnessProtocol() {
                   ))}
                 </ol>
               )}
-              {ready && data.streakDays === 0 && !closed && (
+              {ready && streakDays === 0 && !closed && (
                 <p className="pr-hero-note">
                   {t("Hoy puede ser el primer día de tu racha.")}
                 </p>
@@ -923,7 +924,7 @@ function FocusCard(props: {
         aria-labelledby="pr-focus-title"
       >
         <img
-          src={stepArt("chest", { open: true })}
+          src={stepArt("chest", { open: props.chestDone })}
           alt=""
           className="pr-focus-art pr-focus-img"
         />
