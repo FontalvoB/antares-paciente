@@ -71,3 +71,9 @@ En Chromium se verificó que el orbe se detiene al ocultarse, se reactiva al vol
 Las cinco pruebas fallidas de `wellness-protocol.test.tsx` se reprodujeron también en una copia de `aa3a4e99` anterior al montaje. Revisar con el responsable de Protocolo el texto del cofre, el CTA principal, las coincidencias múltiples de «Ya lo hice» y «Abrir cofre», y el estado de «Por qué importa». No se cambió el flujo de Protocolo.
 
 Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest agotó el tiempo de arranque de los otros dos archivos en esa ejecución. En ejecuciones independientes pasaron las 6 de los mensajes contextuales y las 3 de CompanionOrb.
+
+## 2026-12-12 · L · Shell · Auditoría con cuenta de prueba
+
+Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
+
+En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Queda para revisión de ios-vita.
