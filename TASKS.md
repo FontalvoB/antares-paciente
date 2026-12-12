@@ -19,7 +19,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 Auditoría 2026-12-11 (capturas en `screenshots/2026-12-11/audit/protocol-*` y `home-*`). Verificación: `npx playwright test -c playwright.iosui.config.mjs` (ver BLOCKERS.md: simulador sin automatización de toques).
 
 - [x] P1 · protocol · CTA sólido sin gradiente ni píldora — `.wp-primary` usa `--ui-primary` sólido y `--ui-radius-sm`; sin `--wm-cta`; altura ≥ 48; large/small, claro — commit f9cf1da8 · capturas screenshots/2026-12-11/protocol-{hoy,parcial}-*-light.png
-- [ ] P1 · protocol · Texto que escala con Dynamic Type — tamaños de `wellness-protocol.css` en `rem` vía `--ui-text-*`; con texto 200 % en small, títulos, filas y CTA crecen sin cortarse ni solaparse
+- [x] P1 · protocol · Texto que escala con Dynamic Type — tamaños de `wellness-protocol.css` en `rem` vía `--ui-text-*`; con texto 200 % en small, títulos, filas y CTA crecen sin cortarse ni solaparse — commit 70761807 · capturas screenshots/2026-12-11/protocol-*-small-light-text200.png
 - [ ] P1 · protocol · Por qué importa cada paso — contenido local `protocol-content.ts` (qué hacer hoy + por qué en 1–2 líneas + un consejo) para los 5 pasos, en es/en; el paso siguiente lo muestra y las filas al desplegarse; sin lenguaje clínico ni promesas
 - [ ] P1 · protocol · Resumen con «qué sigue» — la tarjeta de resumen dice en una frase cuántos pasos faltan y cuál sigue (o «Día completo»), leída por VoiceOver; small sin desbordes
 - [ ] P1 · protocol · Lista estable en orden del plan — el siguiente paso se destaca arriba pero las filas mantienen el orden Ejercicio→Cofre; descripciones de fila en 2 líneas sin «…» en small
@@ -64,4 +64,5 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [ ] P4 · global · FAB SOS por encima de los overlays — hoy queda sobre el scrim de `IonAlert` (ver `screenshots/2026-12-11/audit/protocol-cofre-abierto-small-light.png`); debe quedar debajo del scrim de alertas/modales
 - [ ] P4 · global · `--wm-cta` sin degradado — el token compartido de CTA (`wellness-plan-surface.css`, vitals, home) pasa a `--ui-primary` sólido
 - [ ] P4 · nutrition · Código muerto con emojis — `src/pages/NutritionPage.tsx` no se importa en ningún sitio y usa emojis como íconos: confirmar y retirar
+- [ ] P4 · global · Puente Dynamic Type — el WebView no sigue el tamaño de texto de iOS (no hay `-apple-system-body` ni TextZoom); hacer que `html` herede el tamaño del sistema para que los `rem` escalen en el dispositivo; verificar con texto al 200 % en agent-small
 - [ ] P4 · global · Modo oscuro — hoy no existe (las capturas oscuras son idénticas a las claras); planificar como módulo aparte según DESIGN.md
