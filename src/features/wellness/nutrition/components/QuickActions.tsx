@@ -59,7 +59,7 @@ export function QuickActions({
       >
         <button
           type="button"
-          className="wl-diet-quick-action is-primary wl-press"
+          className="wl-diet-quick-action wl-press"
           disabled={!online || photoDisabled}
           aria-describedby={!online ? "wl-diet-offline" : undefined}
           onClick={() => {

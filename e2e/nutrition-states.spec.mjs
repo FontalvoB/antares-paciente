@@ -82,6 +82,16 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await shot(page, `${scenario}-cambiar`);
       await page.getByRole("button", { name: "Mantener el actual" }).click();
     }
+    if (scenario === "parcial" || scenario === "vacio") {
+      // N12: un vaso vacío suma 250 ml y queda lleno; las fichas rápidas son secundarias.
+      await scrollTo(page, ".wl-diet-water");
+      const before = await page.locator(".wl-diet-glass.is-filled").count();
+      await page.locator(".wl-diet-glass:not(.is-filled)").first().click();
+      await expect(page.locator(".wl-diet-glass.is-filled")).toHaveCount(before + 1);
+      await expect(page.locator(".wl-diet-quick-action.is-primary")).toHaveCount(0);
+      await page.waitForTimeout(350);
+      await shot(page, `${scenario}-agua`);
+    }
     if (scenario === "parcial") {
       // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
       await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();

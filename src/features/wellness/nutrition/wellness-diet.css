@@ -426,6 +426,15 @@
   font-size: 1.25rem;
   color: var(--aw-iris);
 }
+/* N12: las cuatro fichas son secundarias (el primario vive en «Ahora»). */
+.wl-diet-quick-action {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--nd-instant, 80ms) var(--nd-ease);
+}
+.wl-diet-quick-action:not(:disabled):active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .wl-diet-quick-action:not(:disabled):active { transform: none; }
+}
 .wl-diet-quick-action.is-primary {
   border-color: transparent;
   background: var(--aw-iris);
@@ -530,6 +539,25 @@
   cursor: pointer;
 }
 .wl-diet-scroll .wl-diet-glass:disabled { cursor: default; opacity: 1; background: transparent; box-shadow: none; }
+/* N12: respuesta al toque y «pop» del vaso recién llenado. */
+.wl-diet-glass {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--nd-instant, 80ms) var(--nd-ease);
+}
+.wl-diet-glass:not(:disabled):active { transform: scale(0.97); }
+.wl-diet-glass.is-pop { animation: wl-glass-pop 220ms ease-out; }
+@keyframes wl-glass-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.wl-glass-shine {
+  fill: none;
+  stroke: var(--ui-surface);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
 .wl-diet-glass:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 1px; }
 .wl-glass-icon { width: 1.5rem; height: 1.75rem; overflow: visible; }
 .wl-glass-shape {
@@ -548,6 +576,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .wl-glass-fill { transition: transform var(--motion-base, 240ms) ease-out; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .wl-diet-glass, .wl-diet-glass.is-pop { transition: none; animation: none; }
+  .wl-diet-glass:not(:disabled):active { transform: none; }
+}
 .wl-diet-water-foot {
   display: flex;
   flex-wrap: wrap;
@@ -557,6 +589,8 @@
   margin-top: 4px;
 }
 .wl-diet-water-foot .wl-diet-meta { margin: 0; }
+/* N12: al envolver en pantalla chica, el botón queda alineado con el texto. */
+.wl-diet-water-foot ion-button { --padding-start: 0; --padding-end: 0; margin-inline: 0; min-height: 44px; }
 
 /* ---------- Comidas de hoy ---------- */
 .wl-diet-meals {

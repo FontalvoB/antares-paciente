@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { IonActionSheet, IonButton, IonIcon } from "@ionic/react";
 import { waterOutline } from "ionicons/icons";
 import { WATER_AMOUNTS_ML } from "../diet-store";
 import type { NutritionFormat } from "../nutrition-format";
+import { hapticPress, hapticSuccess } from "../nutrition-feedback";
 
 interface WaterCardProps {
   waterMl: number;
@@ -15,7 +17,10 @@ interface WaterCardProps {
 const GLASS_ML = 250;
 const MAX_GLASSES = 12;
 
-/** Vaso dibujado: el relleno sube con `filled` (solo transform). */
+/**
+ * Vaso propio (N12): cristal con brillo y agua con superficie ondulada; el
+ * relleno sube con `filled` (solo transform, 240 ms; Reduce Motion sin animar).
+ */
 function Glass({ filled }: { filled: boolean }) {
   return (
     <svg
@@ -31,8 +36,9 @@ function Glass({ filled }: { filled: boolean }) {
       />
       <path
         className={`wl-glass-fill${filled ? " is-filled" : ""}`}
-        d="M4.6 9h14.8l-1.6 15a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L4.6 9z"
+        d="M4.6 9Q8.3 7.4 12 9t7.4 0l-1.6 15a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L4.6 9z"
       />
+      <path className="wl-glass-shine" d="M6.4 5.5l1.2 14" />
     </svg>
   );
 }
@@ -60,6 +66,16 @@ export function WaterCard({
   const done = goalMl !== null && goalMl > 0 && waterMl >= goalMl;
   // Con la meta cumplida se llenan todos, aunque no sea múltiplo de 250 ml.
   const full = done ? total : Math.min(total, Math.floor(waterMl / GLASS_ML));
+  // Vaso recién llenado: «pop» corto (220 ms) además del llenado.
+  const [popped, setPopped] = useState<number | null>(null);
+  const addGlass = () => {
+    setPopped(full);
+    const reachesGoal =
+      goalMl !== null && goalMl > 0 && !done && waterMl + GLASS_ML >= goalMl;
+    if (reachesGoal) hapticSuccess();
+    else hapticPress();
+    onAdd(GLASS_ML);
+  };
   return (
     <section
       className={`wl-glass wl-diet-water${done ? " is-done" : ""}`}
@@ -85,7 +101,7 @@ export function WaterCard({
             <li key={index}>
               <button
                 type="button"
-                className={`wl-diet-glass${filled ? " is-filled" : ""}`}
+                className={`wl-diet-glass${filled ? " is-filled" : ""}${popped === index && filled ? " is-pop" : ""}`}
                 aria-pressed={filled}
                 aria-label={
                   filled
@@ -93,7 +109,8 @@ export function WaterCard({
                     : t("Vaso {n}: añadir 250 ml", { n: format(index + 1) })
                 }
                 disabled={filled}
-                onClick={() => onAdd(GLASS_ML)}
+                onClick={addGlass}
+                onAnimationEnd={() => setPopped(null)}
               >
                 <Glass filled={filled} />
               </button>
