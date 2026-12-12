@@ -15,11 +15,11 @@ import {
 import { motion } from "framer-motion";
 import { clipboardOutline, closeOutline, grid, mailOutline } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
-import medicationsArt from "../../../assets/explore/medications.webp";
-import nutritionArt from "../../../assets/explore/nutrition.webp";
-import heartArt from "../../../assets/explore/heart.webp";
-import contactArt from "../../../assets/explore/community.webp"; // Provisional: tarjeta de contacto.
-import weightArt from "../../../assets/explore/exercise.webp"; // Provisional: báscula.
+import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
+import mealArt from "../../../assets/quick-access/quick-meal.webp";
+import symptomsArt from "../../../assets/quick-access/quick-symptoms.webp";
+import emergencyArt from "../../../assets/quick-access/quick-emergency.webp";
+import weightArt from "../../../assets/quick-access/quick-weight.webp";
 import { Screen } from "../../../components/Screen";
 import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
 import { useApp } from "../../../context/AppContext";
@@ -315,23 +315,23 @@ export function WellnessHome({
     const symptomsPage = Boolean(canManage && medicationOwner);
     return [
       supplements.status === "off"
-        ? { id: "meal", art: nutritionArt, label: "Registrar comida", onOpen: openNutritionToday }
+        ? { id: "meal", art: mealArt, label: "Comida", ariaLabel: "Registrar comida", onOpen: openNutritionToday }
         : {
-          id: "supplements", art: medicationsArt,
-          label: weightProduct ? "Registrar producto" : "Registrar suplementos",
-          ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : undefined,
+          id: "supplements", art: supplementsArt,
+          label: weightProduct ? "Producto" : "Suplementos",
+          ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : "Registrar suplementos",
           disabled: supplements.status === "loading",
           loading: supplements.status === "loading",
           meta: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
             : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
           onOpen: () => navigate("wellness-supplements"),
         },
-      { id: "symptoms", art: heartArt, label: "Registrar síntomas",
+      { id: "symptoms", art: symptomsArt, label: "Síntomas", ariaLabel: "Registrar síntomas",
         onOpen: () => { if (symptomsPage) navigate("wellness-symptoms"); else openCloseDay("symptoms"); } },
-      { id: "emergency", art: contactArt, label: "Contacto de emergencia",
+      { id: "emergency", art: emergencyArt, label: "Emergencia", ariaLabel: "Contacto de emergencia",
         meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
         onOpen: () => navigate("wellness-emergency") },
-      { id: "weight", art: weightArt, label: "Registrar peso",
+      { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
         meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => navigate("wellness-weight") },

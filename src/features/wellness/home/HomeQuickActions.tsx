@@ -59,7 +59,7 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
               >
                 <span className="hm2-quick-inner">
                   <img className="hm2-quick-art" aria-hidden="true" src={action.art} alt=""
-                    width={48} height={48} decoding="async" draggable={false} />
+                    width={72} height={72} decoding="async" draggable={false} />
                   <span className="hm2-quick-label">{label}</span>
                   {action.loading
                     ? <IonSkeletonText animated={!reducedMotion} className="hm2-quick-meta-skeleton" />

@@ -2,11 +2,11 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import medicationsArt from "../../../../assets/explore/medications.webp";
-import nutritionArt from "../../../../assets/explore/nutrition.webp";
-import heartArt from "../../../../assets/explore/heart.webp";
-import contactArt from "../../../../assets/explore/community.webp";
-import weightArt from "../../../../assets/explore/exercise.webp";
+import supplementsArt from "../../../../assets/quick-access/quick-supplements.webp";
+import mealArt from "../../../../assets/quick-access/quick-meal.webp";
+import symptomsArt from "../../../../assets/quick-access/quick-symptoms.webp";
+import emergencyArt from "../../../../assets/quick-access/quick-emergency.webp";
+import weightArt from "../../../../assets/quick-access/quick-weight.webp";
 import type { MotorDayView } from "../home-today";
 import { takeCloseDayFocus } from "../../checkin/close-day-focus";
 import { WellnessHome } from "../WellnessHome";
@@ -104,10 +104,12 @@ describe("Para ahora", () => {
     expect(shortcuts.map((el) => el.getAttribute("data-quick")))
       .toEqual(["supplements", "symptoms", "emergency", "weight"]);
     const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-quick-art[aria-hidden="true"][alt=""]'));
-    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([medicationsArt, heartArt, contactArt, weightArt]);
+    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([supplementsArt, symptomsArt, emergencyArt, weightArt]);
     for (const art of arts) expect(art?.nextElementSibling?.className).toBe("hm2-quick-label");
     expect(shortcuts[1].querySelector(".hm2-quick-meta")).toBeNull();
-    expect(shortcuts[2].querySelector(".hm2-quick-label")?.textContent).toBe("Contacto de emergencia");
+    // Etiquetas cortas de una palabra; el nombre accesible conserva la acción completa.
+    expect(shortcuts.map((el) => el.querySelector(".hm2-quick-label")?.textContent))
+      .toEqual(["Suplementos", "Síntomas", "Emergencia", "Peso"]);
     expect(shortcuts[2].querySelector('.hm2-quick-meta[data-tone="attention"]')?.textContent).toBe("Sin registrar");
     expect(within(quick()).getByRole("button", { name: "Contacto de emergencia. Sin registrar" })).toBe(shortcuts[2]);
     expect(within(quick()).getByText("IMC 27,4")).toBeTruthy();
@@ -118,9 +120,9 @@ describe("Para ahora", () => {
   it("el objetivo verificado cambia el nombre, pero abre suplementos", () => {
     state.goal = "Bajar de peso";
     mount();
-    expect(within(quick()).getByText("Registrar producto")).toBeTruthy();
+    expect(within(quick()).getByText("Producto")).toBeTruthy();
     const action = within(quick()).getByLabelText("Registrar tu producto de control de peso. Sin tomas hoy");
-    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(medicationsArt);
+    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(supplementsArt);
     expect(action.hasAttribute("aria-haspopup")).toBe(false);
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-supplements");
@@ -132,7 +134,8 @@ describe("Para ahora", () => {
     mount();
     expect(quick().querySelectorAll("[data-quick]")).toHaveLength(4);
     const action = within(quick()).getByLabelText("Registrar comida");
-    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(nutritionArt);
+    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(mealArt);
+    expect(action.querySelector(".hm2-quick-label")?.textContent).toBe("Comida");
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-diet");
     expect(location.search).toBe("?tab=hoy");

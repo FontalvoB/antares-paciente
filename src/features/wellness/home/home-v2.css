@@ -663,21 +663,27 @@
   box-sizing: border-box;
   text-align: center;
 }
+/* Ícono 3D protagonista sobre el fondo de la sección (sin tarjeta). El recorte
+   perdió la sombra: una sombra corta y difusa lo apoya en el piso. */
 .hm2-quick-art {
   display: block;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
   max-width: 100%;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--aw-iris-ink) 10%, transparent));
+  filter:
+    drop-shadow(0 6px 5px color-mix(in srgb, var(--aw-iris-ink) 14%, transparent))
+    drop-shadow(0 1px 1px color-mix(in srgb, var(--aw-iris-ink) 10%, transparent));
 }
 .hm2-quick-label,
 .hm2-quick-meta {
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: anywhere;
+  /* Etiquetas de una palabra: nunca se parten a mitad («suplemento s»). */
+  overflow-wrap: normal;
+  hyphens: none;
 }
 .hm2-quick-label {
   font-size: 0.6875rem;
@@ -694,11 +700,20 @@
 .hm2-quick-meta[data-tone="attention"] { color: var(--hm2-streak-ink); font-weight: 650; }
 .hm2-quick-meta-skeleton { width: min(100%, 64px); height: 12px; margin: 0; border-radius: 6px; }
 
+/* Por debajo del iPhone más chico (vistas web estrechas): la palabra más
+   larga («Suplementos») sigue cabiendo entera en su columna. */
+@media (max-width: 359px) {
+  .hm2-quick { gap: 4px; }
+  .hm2-quick-label { font-size: 0.65rem; letter-spacing: -0.01em; }
+}
 @media (min-width: 375px) {
   .hm2-quick { gap: 8px; }
   .hm2-quick-label { font-size: 0.75rem; }
   .hm2-quick-meta { font-size: 0.6875rem; }
-  .hm2-quick-art { width: 48px; height: 48px; }
+  .hm2-quick-art { width: 64px; height: 64px; }
+}
+@media (min-width: 410px) {
+  .hm2-quick-art { width: 72px; height: 72px; }
 }
 
 .hm2-quick-action::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
