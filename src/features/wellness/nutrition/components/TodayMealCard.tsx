@@ -73,10 +73,12 @@ export function TodayMealCard({
   const name = t(meal.label);
   const values: DietMacros = entry?.values ?? meal;
   const confirmedPhoto = entry && "grams" in entry.values ? entry.values : null;
-  const summary = meal.ingredients
-    .slice(0, 2)
-    .map((item) => foodLabel(item, fmt))
-    .join(", ");
+  const summary = entry
+    ? entry.values.items?.map((food) => food.name).join(", ")
+    : meal.ingredients
+        .slice(0, 2)
+        .map((item) => foodLabel(item, fmt))
+        .join(", ");
   const time = entry ? loggedTime(entry.loggedAt, locale) : plannedTime;
   const detailsId = `${uid}-details`;
   const titleId = `wl-meal-${meal.id}`;
@@ -126,7 +128,7 @@ export function TodayMealCard({
             {summary && <span className="wl-diet-meal-dish">{summary}</span>}
             <span className="wl-num wl-diet-meal-kcal">
               {summary && " · "}
-              {energy(values.kcal)}
+              {entry?.missingEnergy ? t("Registrada") : energy(values.kcal)}
             </span>
           </span>
         </span>
@@ -158,13 +160,24 @@ export function TodayMealCard({
       <div id={detailsId} className="wl-diet-meal-details" inert={!open}>
         <div className="wl-diet-meal-details-inner">
           {note && <p className="wl-diet-meal-note">{note}</p>}
-          {confirmedPhoto ? (
-            <p>
-              {t("Registro confirmado")}
-              {confirmedPhoto.grams !== null && (
-                <> · {grams(confirmedPhoto.grams)}</>
-              )}
-            </p>
+          {entry ? (
+            <>
+              {entry.values.items?.map((food, i) => (
+                <p key={i}>
+                  {food.name} ·{" "}
+                  {food.unit === "unit"
+                    ? t("{count} u.", { count: format(food.amount) })
+                    : grams(food.amount)}
+                </p>
+              ))}
+
+              <p>
+                {t("Registro confirmado")}
+                {confirmedPhoto && confirmedPhoto.grams !== null && (
+                  <> · {grams(confirmedPhoto.grams)}</>
+                )}
+              </p>
+            </>
           ) : (
             <FoodItems
               items={meal.ingredients}
@@ -173,22 +186,28 @@ export function TodayMealCard({
             />
           )}
           <ul className="wl-diet-macro-chips" aria-label={t("Aporte")}>
-            <li className="is-kcal">{energy(values.kcal)}</li>
-            <li>
-              {t("{value} g proteína", {
-                value: format(Math.round(values.proteinG)),
-              })}
-            </li>
-            <li>
-              {t("{value} g carbohidratos", {
-                value: format(Math.round(values.carbsG)),
-              })}
-            </li>
-            <li>
-              {t("{value} g grasas", {
-                value: format(Math.round(values.fatG)),
-              })}
-            </li>
+            {!entry?.missingEnergy && (
+              <li className="is-kcal">{energy(values.kcal)}</li>
+            )}
+            {!entry?.partial && (
+              <>
+                <li>
+                  {t("{value} g proteína", {
+                    value: format(Math.round(values.proteinG)),
+                  })}
+                </li>
+                <li>
+                  {t("{value} g carbohidratos", {
+                    value: format(Math.round(values.carbsG)),
+                  })}
+                </li>
+                <li>
+                  {t("{value} g grasas", {
+                    value: format(Math.round(values.fatG)),
+                  })}
+                </li>
+              </>
+            )}
           </ul>
           <div className="wl-diet-actions">
             {!entry && (

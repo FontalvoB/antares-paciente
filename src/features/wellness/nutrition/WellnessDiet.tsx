@@ -23,6 +23,8 @@ import {
   useMotorDay,
 } from "../calendar/useMotorDay";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
+import { readProgramSnapshot } from "../../../services/program/program-service";
+
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
 import {
@@ -38,6 +40,7 @@ import {
   removeWaterServing,
   deleteDietMeal,
   listDietEntries,
+  syncConfirmedIntake,
   logDietMeal,
   mealsLoggedByDate,
   readDietDay,
@@ -182,6 +185,39 @@ function WellnessDietDay({
   const prefs = serverMenu ?? localPrefs;
   const [log, setLog] = useState(() => readDietDay(today, home.plan.startDate));
   const [saveError, setSaveError] = useState(false);
+  const accountId = motorPlanUserId();
+  // El emisor se carga bajo demanda con la captura de Vita.
+  const VITA_INTAKE_REFRESH = "vita:intake-refresh";
+  useEffect(() => {
+    if (!accountId) return;
+    let request: AbortController | undefined;
+    const refresh = () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const { signal } = controller;
+      void readProgramSnapshot({ expectedUserId: accountId, signal }).then(
+        (snapshot) => {
+          if (signal.aborted || motorPlanUserId() !== accountId) return;
+          try {
+            if (syncConfirmedIntake(accountId, todayIso, snapshot))
+              setLog(readDietDay(today, home.plan.startDate));
+          } catch {
+            setSaveError(true);
+          }
+        },
+        () => {
+          /* Sin red se conserva el diario de la cuenta. */
+        },
+      );
+    };
+    window.addEventListener(VITA_INTAKE_REFRESH, refresh);
+    refresh();
+    return () => {
+      request?.abort();
+      window.removeEventListener(VITA_INTAKE_REFRESH, refresh);
+    };
+  }, [accountId, todayIso, today, home.plan.startDate]);
   const [capture, setCapture] = useState<CaptureState | null>(null);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [waterMenu, setWaterMenu] = useState(false);

@@ -17,6 +17,7 @@ import {
   savePhotoDraft,
   setDietSimplified,
   updateDietMeal,
+  syncConfirmedIntake,
 } from "../nutrition/diet-store";
 import {
   dismissSuggestion,
@@ -123,4 +124,55 @@ describe("aislamiento por propietario", () => {
     sessionStorage.clear();
     expect(readDietDay(today, date).eaten).toEqual({});
   });
+});
+
+it("relee el acumulado confirmado sin duplicarlo ni perder borradores o mezclar cuentas y fechas", () => {
+  signIn("a");
+  const draft = {
+    grams: "",
+    kcal: "",
+    proteinG: "",
+    carbsG: "",
+    fatG: "",
+    fiberG: "",
+    items: [],
+  };
+  savePhotoDraft(today, "breakfast", draft);
+  const snapshot = {
+    todayLocalDate: date,
+    todayTasks: [
+      {
+        taskCode: "nut",
+        content: {
+          nutritionIntakeLogs: [
+            { localDate: date, mealCode: "agua", waterMl: 250 },
+            {
+              localDate: date,
+              mealCode: "des",
+              calories: 320,
+              proteinG: 24,
+              carbsG: 34,
+              fatG: 10,
+            },
+            { localDate: "1999-12-31", mealCode: "cen", calories: 800 },
+          ],
+        },
+      },
+    ],
+  } as Parameters<typeof syncConfirmedIntake>[2];
+  expect(syncConfirmedIntake("a", date, snapshot)).toBe(true);
+  expect(syncConfirmedIntake("a", date, snapshot)).toBe(false);
+  expect(listDietEntries()).toHaveLength(1);
+  expect(readDietDay(today, date)).toMatchObject({
+    waterMl: 250,
+    eaten: { breakfast: { values: { kcal: 320 } } },
+    pending: { breakfast: draft },
+  });
+  addWaterServing(today, 150);
+  syncConfirmedIntake("a", date, snapshot);
+  expect(readDietDay(today, date).waterMl).toBe(400);
+  signIn("b");
+  expect(syncConfirmedIntake("a", date, snapshot)).toBe(false);
+  expect(syncConfirmedIntake("b", "1999-12-31", snapshot)).toBe(false);
+  expect(listDietEntries()).toEqual([]);
 });
