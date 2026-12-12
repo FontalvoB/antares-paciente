@@ -151,6 +151,142 @@
   outline-offset: var(--ui-focus-offset);
 }
 
+/* Secciones ----------------------------------------------------------- */
+.ex-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ex-gutter);
+  padding: 0 var(--ui-space-1) var(--ui-space-2);
+}
+.ex-section-head h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.ex-section-head span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Tu semana ------------------------------------------------------------ */
+.ex-week {
+  margin-bottom: var(--ui-space-6);
+}
+.ex-week-card {
+  margin: 0 var(--ex-gutter);
+  padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.ex-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(2.5rem, 1fr));
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.ex-week-day {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--ui-space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--ui-space-1) 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: var(--ui-text-secondary);
+  font: inherit;
+  transition: background-color var(--motion-base) var(--motion-ease-out);
+}
+.ex-week-day.is-selected {
+  background: var(--ui-primary-soft);
+}
+.ex-week-day:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: calc(var(--ui-focus-offset) * -1);
+}
+.ex-week-letter {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.ex-week-day.is-today .ex-week-letter {
+  color: var(--ui-primary);
+}
+.ex-week-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+  font-size: 1.125rem;
+}
+.ex-week-day.is-today .ex-week-icon {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+.ex-week-day.is-done .ex-week-icon {
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+}
+.ex-week-check {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--ui-success);
+  color: var(--ui-on-primary);
+  font-size: 0.75rem;
+  box-shadow: 0 0 0 2px var(--ui-surface);
+}
+.ex-week-name {
+  max-width: 100%;
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.ex-week-day.is-today .ex-week-name {
+  color: var(--ui-text);
+  font-weight: 700;
+}
+.ex-week-day.is-out {
+  opacity: 0.5;
+}
+.ex-week-detail {
+  margin: var(--ui-space-3) var(--ui-space-2) 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.ex-week-detail strong {
+  display: block;
+  color: var(--ui-text);
+  font-weight: 700;
+}
+
 /* Aviso sin conexión ---------------------------------------------------- */
 .ex-notice {
   display: flex;

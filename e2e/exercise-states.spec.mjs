@@ -81,5 +81,12 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
       return;
     }
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    // Una captura por sección presente, desde su borde superior.
+    for (const [selector, name] of [[".ex-week", "semana"], [".ex-list", "ejercicios"], [".ex-roadmap", "progreso"], [".ex-vita", "vita"]]) {
+      if (await page.locator(selector).count()) {
+        await scrollTo(page, selector);
+        await shot(page, `${scenario}-${name}`);
+      }
+    }
   });
 }

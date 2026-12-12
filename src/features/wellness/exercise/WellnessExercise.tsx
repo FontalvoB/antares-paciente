@@ -24,6 +24,7 @@ import { Screen, Scroll } from "../../../components/Screen";
 import {
   completeProtocolStep,
   getWellnessHomeData,
+  loadProtocolHistory,
   localISODate,
   parseLocalDate,
 } from "../state/wellness-home-store";
@@ -38,6 +39,8 @@ import { useProtocolRewards } from "../protocol/useProtocolRewards";
 import { ExerciseHero, type HeroState } from "./ExerciseHero";
 import { ExerciseSkeleton, ExerciseState, OfflineNotice, type ExerciseUnavailable } from "./ExerciseStates";
 import { patternLetter, sessionKind } from "./exercise-media";
+import { buildExerciseWeek } from "./exercise-week";
+import { ExerciseWeek } from "./ExerciseWeek";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
@@ -439,6 +442,17 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
   const totalMinutes = plan.exercises.reduce((sum, item) => sum + (item.allottedMinutes ?? item.dose.minutes ?? 0), 0);
   const letter = server ? patternLetter(server.exercise.type, server.exercise.name.es) : plan.typeCode;
+  const doneDates = new Set<string>(server
+    ? (rewards.snapshot?.history ?? []).filter((entry) => "exercise" in entry.steps).map((entry) => entry.localDate)
+    : Object.entries(loadProtocolHistory()).filter(([, steps]) => steps.includes("exercise")).map(([iso]) => iso));
+  if (doneToday) doneDates.add(date);
+  const week = buildExerciseWeek({
+    todayIso: date,
+    todayPlanDay: plan.day,
+    todayLetter: letter,
+    goalHint: home.plan.goal,
+    doneDates,
+  });
   const heroState: HeroState = plan.adaptation === "rest" ? "rest"
     : doneToday ? "done"
       : session && currentExercise ? "resume"
@@ -461,6 +475,8 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           restNote={plan.adaptationNote ? t(plan.adaptationNote) : undefined}
           onStart={resumeSession}
         />
+
+        <ExerciseWeek days={week} />
 
         <section className="wx-card" aria-labelledby="wx-checkin">
           <h2 id="wx-checkin">{t("Antes de empezar")}</h2>
