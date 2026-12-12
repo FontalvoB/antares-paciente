@@ -258,7 +258,7 @@ describe("VitaPearl", () => {
     expect(output).not.toHaveBeenCalled();
   });
 
-  it("activar reduced motion a mitad de un asomo deja Inicio sin rostro", () => {
+  it("activar reduced motion a mitad de un asomo conserva la cara quieta en Inicio", () => {
     const canvas = document.createElement("canvas");
     const engine = createPearlEngine({
       canvas, layout: { radius: 0.3, centerY: 0.48 }, fps: 30, expression: "rest", reduced: false,
@@ -270,7 +270,7 @@ describe("VitaPearl", () => {
     expect(engine.model.cur.face).toBeGreaterThan(0.3);
     act(() => engine.update({ reduced: true }));
     expect(engine.model.state).toBe("rest");
-    expect(engine.model.cur.face).toBe(0);
+    expect(engine.model.cur.face).toBe(1);
     expect(cancelAnimationFrame).toHaveBeenCalled();
     flushFrames();
     expect(frames).toHaveLength(0);

@@ -113,14 +113,21 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P2 · nutrition · N15 Tocar todo en Nutrición — inventario de tocables en `UX_MAP.md` §Nutrición «Tocables»; tocar cada uno con AXe en agent-large/agent-small (ideal + vacío/error) y capturar en `screenshots/<fecha>/tap/`; video corto de expandir/llenar agua/sheet; corregir lo que falle la barra; al cerrar, instalar la rama integrada en el iPhone físico — 7681311e · 18 tocables; arreglados calendario gris, vacío sin CTA y «HOY» con plan terminado; tarjeta de Plan → N16; screenshots/2026-12-12/tap (video nutricion-large-540.mov)
 - [x] P2 · nutrition · N16 Plan asignado con la barra de interacción — la tarjeta de comida de Plan (`src/components/nutrition/NutritionPlanTab.tsx`) sigue con lista de texto «ALIMENTOS Y PORCIONES», borde oscuro y sin íconos (visto en N15 con la cuenta real). Los alimentos del plan del equipo llegan como texto libre sin código: resolver ícono por nombre contra el catálogo `FOODS` (respaldo: ilustración de la comida) o pedir `food` por ítem al backend; tarjeta como «Comidas de hoy» (superficie, chevron, chips de macros) — 658adf5d · resuelto por nombre (food-match), sin pedir cambio al backend; screenshots/2026-12-12/n16
 
-### Vita viva (transversal · REASIGNADA 2026-12-12 a ios-vita (Codex): este builder ya no la toca; ver «V — Vita acompaña»)
-- [x] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
-- [x] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
-- [x] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
-- [x] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
-- [x] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
-- [x] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
-- [!] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+### Vita viva (transversal · traspaso a ios-shell · ver «V — Vita acompaña»)
+- [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
+  Conservar la respiración de `CompanionOrb.tsx` y `pearl-model.ts`. Medir un ciclo de 4 s y comprobar que el botón no cambia de posición.
+- [ ] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
+  Validar la mirada de `CompanionOrb.tsx` y `pearl-model.ts` con toque, foco centrado y scroll en ambos sentidos.
+- [ ] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
+  Revisar los montajes de `WellnessProtocol.tsx`, `NowMealCard.tsx` y `ExerciseVita.tsx`. Desplazar en el mini y comprobar que CTA, SOS y texto quedan libres.
+- [ ] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
+  Conservar `VITA_PROGRESS` entre `VitaEntry.tsx` y `CompanionOrb.tsx`. Ejecutar `CompanionOrb.test.tsx` y verificar una celebración por paso o cofre.
+- [ ] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
+  Coordinar con ios-assistant las fases de `call-presence.ts` y `VitaPearl.tsx`. Probar amplitud, boca al hablar y reintento tras error en `VitaEntry.tsx`.
+- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
+  Revisar `companion.ts` y `VitaCompanion.tsx`. Probar un motivo breve, su alternativa sin datos y que descartar no abra el chat.
+- [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+  Pendiente real en `pearl-engine.ts` y `pearl-render.ts`. Repetir en el mini F824BF61-9FF0-4C47-93C1-A3D374E6A0F4 sin carga, midiendo rAF y repintados durante 8 s con ambos lienzos visibles y ocultos. Ver `BLOCKERS.md`.
 
 ## P3 — Ejercicio
 
@@ -176,12 +183,23 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## V — Vita acompaña
 
-- [x] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
-- [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
-- [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
-- [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
-- [x] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
-- [x] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+Traspaso a **ios-shell**. Las casillas se reabren para verificar la integración. La implementación está en `agent/ios-vita` y pasaron 111 pruebas. Quedan pendientes de verificación nativa V7 y el recorrido autenticado.
+
+- [ ] V · vita · Una misma perla viva en Inicio, dock y Perfil, con toque y pulsación larga para ios-assistant.
+  Prioridad del usuario, implementada en `c97a45d3` y optimizada en `99711c9c`. Comparar la masa con cara de `VitaPearl.tsx` en Inicio, dock y `ProfilePage.tsx` y confirmar que no vuelva el disco con anillo.
+  Con ios-assistant verificar `AppDock.vitaOrb` en `AppDock.tsx` y `DockVitaOrb.tsx` con `onPress`, `onLongPress` y `state` (`idle|listening|thinking|speaking`). Ejecutar `AppDock.test.tsx` y comprobar que mantener pulsado no dispare el toque.
+- [ ] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
+  Conservar la regla de `WellnessHome.tsx` y ejecutar `home-v3-header.test.tsx` en ambos idiomas. El paso del día tiene prioridad y «Soy Vita» aparece sin sugerencia concreta.
+- [ ] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+  Pendiente real en `VitaEntry.tsx`. Con sesión de prueba y micrófono, recorrer Inicio, Protocolo, Nutrición, Ejercicio y Perfil en la app nativa. Safari con datos sintéticos ya se verificó. Ver `BLOCKERS.md`.
+- [ ] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
+  Validar `VitaCompanion.tsx` y `dock.ts` al cambiar de cuenta y módulo. Cerrar, volver el mismo día y probar que el borrador no se envíe solo.
+- [ ] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
+  Comprobar `AppDock.tsx` y `CompanionOrb.tsx` al pasar de Inicio a Protocolo. Tocar, desplazar y repetir con Reducir movimiento.
+- [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
+  Verificar `VitaEntry.tsx` y `VitaPearl.tsx` al completar un paso y minimizar una llamada. Ejecutar `VitaPearl.test.tsx` y `vita-entry.test.tsx`.
+- [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+  Conservar las reglas de `companion.ts`. Ejecutar `companion.test.ts` con meta de agua cumplida, comida actual, sesión pendiente y día cerrado.
 
 ## L — Layout y shell
 

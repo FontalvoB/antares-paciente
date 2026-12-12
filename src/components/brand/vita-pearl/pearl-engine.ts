@@ -18,6 +18,7 @@ import { createPearlRenderer, type PearlLayout, type PearlTone } from "./pearl-r
 
 /** Lectores de nivel ya saneados por la llamada. Solo se leen dentro del cuadro. */
 export interface PearlReaders {
+  gaze?: () => { x: number; y: number } | undefined;
   input?: () => number;
   output?: () => number;
 }
@@ -128,6 +129,7 @@ export function createPearlEngine(options: PearlEngineOptions): PearlEngine {
     try {
       const current = readers();
       step(model, dt, {
+        gaze: current.gaze?.(),
         input: model.state === "listening" ? readLevel(current.input) : null,
         output: model.state === "speaking" ? readLevel(current.output) : null,
       });

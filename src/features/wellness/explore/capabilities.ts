@@ -27,7 +27,7 @@ import podcastFeature from "../../../assets/explore/podcast-feature.webp";
 import supplementsArt from "../../../assets/explore/supplements.webp";
 import sleepArt from "../../../assets/explore/sleep.webp";
 import assessmentsArt from "../../../assets/explore/cuestionarios.webp";
-import ringArt from "../../../assets/home-v2/nav/nav-pearl-ring.webp";
+import { statsChart } from "ionicons/icons";
 
 export type CapabilityId =
   | "community"
@@ -145,7 +145,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "year", title: "Tu Progreso", label: "Progreso", description: "Tu año de 365 días.",
-    art: { src: ringArt, kind: "object", tint: tint.iris },
+    art: { icon: statsChart, kind: "icon", tint: tint.iris },
     status: "available", target: { screen: "wellness-year" },
   },
   // SOS: siempre disponible y siempre al final de la rejilla.
