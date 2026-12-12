@@ -199,7 +199,7 @@ body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toas
   width: 100%;
   align-self: center;
 }
-.patient-footer:has(> .patient-dock-sos) > .vita-nudge { grid-column: 1 / -1; }
+.patient-footer:has(> .patient-dock-sos) > :is(.vita-nudge, .vita-companion) { grid-column: 1 / -1; }
 .patient-footer ion-button.patient-dock-sos {
   order: 2;
   margin: 0;
