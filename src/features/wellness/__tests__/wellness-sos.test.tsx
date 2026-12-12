@@ -131,7 +131,7 @@ afterEach(() => {
 describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
   it("el SOS de la barra abre la cuenta regresiva sin cerrar la sesión", async () => {
     renderShell();
-    fireEvent.click(screen.getByText("Empezar sesión"));
+    fireEvent.click(screen.getByText("Empezar sesión guiada"));
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
 
     const navSos = document.querySelector(".bnav .ni-center");

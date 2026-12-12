@@ -1,0 +1,253 @@
+/* =====================================================================
+   Ejercicio · rediseño 2026-12 (UX_MAP.md §Ejercicio).
+   Responde en 3 segundos «qué sesión me toca y cómo la empiezo»: héroe
+   con el tipo de sesión y una sola acción, la semana, los 4 ejercicios
+   con su demo y, abajo, desbloqueos y fases. Solo tokens --ui-* /
+   --motion-* y rem.
+   ===================================================================== */
+
+.ex-screen.ex-screen {
+  --ex-gutter: var(--ui-space-4);
+  --ex-c: var(--ui-step-exercise);
+  background: var(--ui-canvas);
+  padding-bottom: calc(var(--ui-dock-space) + var(--ui-space-6) + env(safe-area-inset-bottom));
+}
+
+/* Héroe de la sesión ---------------------------------------------------- */
+.ex-hero {
+  margin: var(--ui-space-2) var(--ex-gutter) var(--ui-space-5);
+  padding: var(--ui-space-5) var(--ui-space-4) var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--ex-c) 7%, var(--ui-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ex-c) 30%, transparent);
+  animation: ex-enter var(--motion-enter) var(--motion-ease-out);
+}
+.ex-hero.is-done {
+  --ex-c: var(--ui-success);
+}
+.ex-hero.is-rest {
+  --ex-c: var(--ui-warning);
+}
+.ex-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+}
+.ex-hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+.ex-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ex-hero.is-done .ex-eyebrow {
+  color: var(--ui-success);
+}
+.ex-eyebrow ion-icon {
+  font-size: 1.125rem;
+}
+.ex-hero-title {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.ex-hero-summary {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-text);
+  font-family: var(--ui-font-numeric);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ex-hero-phase {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ex-hero-art {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  max-width: 112px;
+  max-height: 112px;
+  margin: calc(var(--ui-space-2) * -1) calc(var(--ui-space-2) * -1) 0 0;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--ex-c) 22%, transparent));
+}
+.ex-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin: var(--ui-space-3) 0 0;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ex-hero-note {
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-text);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-hero > .ex-primary {
+  margin-top: var(--ui-space-4);
+}
+
+/* Botones: CTA sólido con radio del sistema (DESIGN.md). Doble clase para
+   ganar a los estilos heredados de `.wx-scroll` mientras convivan. */
+.ex-screen ion-button.ex-primary.ex-primary {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --background-focused: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  min-height: 52px;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ex-screen ion-button.ex-secondary.ex-secondary {
+  --border-radius: var(--ui-radius-sm);
+  --border-color: var(--ui-border-strong);
+  --border-width: 1px;
+  --background: var(--ui-surface);
+  --color: var(--ui-primary);
+  min-height: 48px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+}
+.ex-screen ion-button.ex-link.ex-link {
+  --color: var(--ui-primary);
+  --padding-start: var(--ui-space-2);
+  --padding-end: var(--ui-space-2);
+  min-height: 44px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:is(ion-button.ex-primary, ion-button.ex-secondary, ion-button.ex-link)::part(native):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+
+/* Aviso sin conexión ---------------------------------------------------- */
+.ex-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-2) var(--ex-gutter) 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ex-notice ion-icon {
+  flex: none;
+  margin-top: 0.125rem;
+  font-size: 1.125rem;
+}
+
+/* Estados sin sesión: carga, error, sin plan ---------------------------- */
+.ex-skeleton {
+  display: grid;
+  gap: var(--ui-space-4);
+  margin: var(--ui-space-2) var(--ex-gutter);
+}
+.ex-skel {
+  border-radius: var(--ui-radius-lg);
+  background: linear-gradient(90deg, var(--ui-surface-sunken), var(--ui-surface), var(--ui-surface-sunken));
+  background-size: 200% 100%;
+}
+.ex-skel-hero {
+  height: 15rem;
+  border-radius: var(--ui-radius-xl);
+}
+.ex-skel-week {
+  height: 5.5rem;
+}
+.ex-skel-card {
+  height: 6.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ex-skel {
+    animation: ui-shimmer 1.4s var(--motion-ease-standard) infinite;
+  }
+}
+.ex-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-6) var(--ex-gutter) 0;
+  padding: var(--ui-space-6) var(--ui-space-5) var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  text-align: center;
+}
+.ex-state-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: 1.75rem;
+}
+.ex-state-title {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-text);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ex-state-text {
+  margin: 0 0 var(--ui-space-3);
+  color: var(--ui-text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-state ion-button.ex-primary {
+  width: 100%;
+}
+
+/* Movimiento: solo opacidad y desplazamiento corto; Reduce Motion lo deja en fundido. */
+@keyframes ex-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ex-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-hero {
+    animation: ex-fade 0.15s linear;
+  }
+}

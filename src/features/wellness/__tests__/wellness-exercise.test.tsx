@@ -16,7 +16,7 @@ vi.mock("../../../components/Screen", () => ({
 }));
 
 const sessionKey = "wellness.exercise.session.v1";
-const restMessage = "Hoy toca descanso. Mañana volvemos.";
+const restMessage = "Hoy descansas";
 
 function renderExercise() {
   return render(
@@ -53,7 +53,7 @@ describe("WellnessExercise", () => {
     for (const card of cards) {
       expect(within(card as HTMLElement).getByRole("heading", { level: 2 })).toBeTruthy();
     }
-    expect(screen.getByText("Empezar sesión")).toBeTruthy();
+    expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
   });
 
   it("muestra un aviso de descanso al indicar dolor 7", () => {
@@ -63,7 +63,7 @@ describe("WellnessExercise", () => {
 
     expect(screen.getByRole("status").textContent).toContain("Descansa dos días");
     expect(screen.getByText(restMessage)).toBeTruthy();
-    expect(screen.queryByText("Empezar sesión")).toBeNull();
+    expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });
 
   it("muestra un aviso de descanso al indicar mareo", () => {
@@ -73,12 +73,12 @@ describe("WellnessExercise", () => {
 
     expect(screen.getByRole("status").textContent).toContain("Hoy no hagas ejercicio");
     expect(screen.getByText(restMessage)).toBeTruthy();
-    expect(screen.queryByText("Empezar sesión")).toBeNull();
+    expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });
 
   it("inicia el cronómetro, avanza y registra el ejercicio al terminar", () => {
     renderExercise();
-    fireEvent.click(screen.getByText("Empezar sesión"));
+    fireEvent.click(screen.getByText("Empezar sesión guiada"));
     expect(screen.getByRole("timer").textContent).toMatch(/\d+:\d{2}/);
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
 
@@ -107,6 +107,8 @@ describe("WellnessExercise", () => {
       running: true,
     }));
     renderExercise();
+    // La sesión guardada no se abre sola: el héroe ofrece retomarla.
+    fireEvent.click(screen.getByText("Retomar · ejercicio 2 de 4"));
     expect(screen.getByText("Ejercicio 2 de 4")).toBeTruthy();
     expect(within(screen.getByRole("timer")).getByText("0:02")).toBeTruthy();
     expect(screen.getByText("En pausa")).toBeTruthy();

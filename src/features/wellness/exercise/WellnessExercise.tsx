@@ -6,7 +6,6 @@ import {
   IonIcon,
   IonProgressBar,
   IonRange,
-  IonSpinner,
   IonToggle,
 } from "@ionic/react";
 import {
@@ -33,12 +32,17 @@ import {
   type ExerciseCheckin,
   type PlannedExercise,
 } from "./exercise-plan";
-import { MOTOR_PLAN_STATE, motorPlanUserId, type MotorExerciseSession } from "../calendar/motor-plan-api";
-import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
+import { motorPlanUserId, type MotorExerciseSession } from "../calendar/motor-plan-api";
+import { useMotorDay } from "../calendar/useMotorDay";
+import { useProtocolRewards } from "../protocol/useProtocolRewards";
+import { ExerciseHero, type HeroState } from "./ExerciseHero";
+import { ExerciseSkeleton, ExerciseState, OfflineNotice, type ExerciseUnavailable } from "./ExerciseStates";
+import { patternLetter, sessionKind } from "./exercise-media";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
 import "./wellness-exercise.css";
+import "./exercise-screen.css";
 import { VitaEntry, useVitaPanel } from "../vita";
 import exerciseArt from "../../../assets/explore/exercise.webp";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
@@ -112,35 +116,33 @@ function sessionRemaining(session: StoredSession): number {
 
 export function WellnessExercise() {
   const motor = useMotorDay();
-  const { t } = useI18n();
+  const vita = useVitaPanel();
+  const { openVoice } = useApp();
   if (motor.kind === "legacy") return <ExerciseScreen key="legacy" />;
   const account = motorPlanUserId();
-  if (motor.kind === "ready" && motor.day.status.state !== "paused" && motor.day.exercise && account) {
-    const { today, todayLocalDate, exercise } = motor.day;
+  if (motor.kind === "ready" && motor.day.status.state !== "paused" && motor.day.exercise && account &&
+    !motor.day.unavailableContent?.includes("exercise-catalog")) {
+    const { today, todayLocalDate, exercise, why } = motor.day;
     // No reanudar por índice si una actualización cambia la receta del día.
     const fingerprint = JSON.stringify(exercise.items.map(({ id, minutes, strength }) => [id, minutes, strength]));
     return <ExerciseScreen key={JSON.stringify([account, today, todayLocalDate, fingerprint])}
-      server={{ account, day: today, date: todayLocalDate, exercise, fingerprint }} />;
+      server={{ account, day: today, date: todayLocalDate, exercise, fingerprint, why, stale: Boolean(motor.stale) }} />;
   }
-  const loading = motor.kind === "loading";
-  const underReview = motor.kind === "ready" && motor.day.unavailableContent?.includes("exercise-catalog") ||
-    motor.kind === "locked" && motor.contentReview;
-  const message = loading ? "Consultando el plan…"
-    : underReview ? CONTENT_REVIEW_NOTICE
-    : motor.kind === "locked" ? MOTOR_PLAN_STATE.locked
-    : motor.kind === "ready" && motor.day.status.state === "paused" ? MOTOR_PLAN_STATE.paused
-    : "Día del plan no disponible";
+  const kind: ExerciseUnavailable | "loading" =
+    motor.kind === "loading" ? "loading"
+      : motor.kind === "error" ? "error"
+        : motor.kind === "unlinked" ? "unlinked"
+          : motor.kind === "locked" ? (motor.contentReview ? "review" : "locked")
+            : motor.kind !== "ready" ? "empty"
+            : motor.day.unavailableContent?.includes("exercise-catalog") ? "review"
+              : motor.day.status.state === "paused" ? "paused"
+                : "empty";
   return (
     <Screen>
-      <Scroll className="wx-scroll">
-        <header className="wx-hero wx-hero-top">
-          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-          <h1>{t("Ejercicio")}</h1>
-        </header>
-        <div className="wx-card" role="status">
-          {loading && <IonSpinner aria-hidden="true" />}
-          <p className="wx-body">{t(message)}</p>
-        </div>
+      <Scroll className="ex-screen">
+        {kind === "loading" ? <ExerciseSkeleton /> : (
+          <ExerciseState kind={kind} onAsk={() => { if (!vita.open()) openVoice(); }} />
+        )}
       </Scroll>
       <VitaEntry module="exercise" composer={false} summary={{ sessionActive: false,
         ...(motor.kind === "ready" ? { day: motor.day.today } : {}) }} />
@@ -161,11 +163,12 @@ interface ServerExercise {
   date: string;
   exercise: MotorExerciseSession;
   fingerprint: string;
+  why?: { es: string; en: string }[];
+  stale: boolean;
 }
 
 function ExerciseScreen({ server }: { server?: ServerExercise }) {
-  const { user, navigate, showToast, openVoice } = useApp();
-  const vita = useVitaPanel();
+  const { user, navigate, showToast } = useApp();
   const { t, lang } = useI18n();
   const number = new Intl.NumberFormat(lang);
   const today = new Date();
@@ -213,6 +216,12 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     session ? sessionRemaining(session) : 0,
   );
   const [finished, setFinished] = useState(false);
+  // La sesión guardada no se abre sola: el héroe ofrece retomarla.
+  const [active, setActive] = useState(false);
+  const rewards = useProtocolRewards();
+  const doneToday = Boolean(server && rewards.snapshot?.today.localDate === date &&
+    rewards.snapshot.today.steps && "exercise" in rewards.snapshot.today.steps) ||
+    read<{ date?: string } | null>(PENDING_KEY, null)?.date === date;
 
   const updateCheckin = (patch: Partial<ExerciseCheckin>) => {
     setCheckin((prev) => {
@@ -256,6 +265,12 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     setSession(initial);
     setRemaining(initial.remaining);
     write(sessionKey, initial);
+    setActive(true);
+  };
+
+  const resumeSession = () => {
+    if (session) setActive(true);
+    else startSession();
   };
 
   const togglePause = () => {
@@ -317,9 +332,16 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     }
   };
 
+  // Al salir, la sesión queda en pausa y guardada para retomarla.
   const closeSession = () => {
-    write(sessionKey, session);
-    setSession(null);
+    if (session) {
+      const left = sessionRemaining(session);
+      const next = { ...session, paused: true, endAt: null, remaining: left };
+      setSession(next);
+      setRemaining(left);
+      write(sessionKey, next);
+    }
+    setActive(false);
   };
 
   if (finished) {
@@ -348,7 +370,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     );
   }
 
-  if (session && currentExercise) {
+  if (active && session && currentExercise) {
     return (
       <Screen>
         <Scroll className="wx-scroll">
@@ -416,45 +438,29 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   }
 
   const totalMinutes = plan.exercises.reduce((sum, item) => sum + (item.allottedMinutes ?? item.dose.minutes ?? 0), 0);
-  const startRow = plan.exercises.length > 0 && (
-    <div className="wx-start">
-      <IonButton expand="block" onClick={startSession}>
-        {t("Empezar sesión")}
-      </IonButton>
-      <button type="button" className="wx-with-vita" onClick={() => { if (!vita.open()) openVoice(); }}>
-        <span className="wx-with-vita-orb" aria-hidden="true" />
-        {t("Con Vita")}
-      </button>
-    </div>
-  );
+  const letter = server ? patternLetter(server.exercise.type, server.exercise.name.es) : plan.typeCode;
+  const heroState: HeroState = plan.adaptation === "rest" ? "rest"
+    : doneToday ? "done"
+      : session && currentExercise ? "resume"
+        : "pending";
 
   return (
     <Screen>
-      <Scroll className="wx-scroll wx-scroll-p2">
-        <header className="wx-hero wx-hero-p2">
-          {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-          <p className="wx-hero-kicker">
-            {t("Semana {week}", { week: number.format(plan.week) })} · {plan.phaseName[lang]}
-          </p>
-          <div className="wx-hero-card">
-            <ExerciseArt className="wx-hero-art" />
-            <span className="wx-hero-chip">{t("{minutes} min", { minutes: number.format(plan.minutes) })}</span>
-            <p className="wx-eyebrow">{t("Sesión de hoy")}</p>
-            <h1>{plan.typeName[lang]}</h1>
-            <p className="wx-meta">
-              {t("Día {day} · {minutes} min · Fase {phase}", {
-                day: number.format(plan.day),
-                minutes: number.format(plan.minutes),
-                phase: plan.phaseName[lang],
-              })}
-            </p>
-            {plan.deload && (
-              <p className="wx-deload">
-                {t("Semana de descarga: bajamos la carga.")}
-              </p>
-            )}
-          </div>
-        </header>
+      <Scroll className="wx-scroll wx-scroll-p2 ex-screen">
+        {server?.stale && <OfflineNotice />}
+        <ExerciseHero
+          state={heroState}
+          kind={sessionKind(letter)}
+          name={plan.typeName[lang]}
+          minutes={totalMinutes || plan.minutes}
+          count={plan.exercises.length || (server?.exercise.items.length ?? 0)}
+          phase={plan.phaseName[lang]}
+          week={plan.week}
+          deload={plan.deload}
+          resumeIndex={session?.index}
+          restNote={plan.adaptationNote ? t(plan.adaptationNote) : undefined}
+          onStart={resumeSession}
+        />
 
         <section className="wx-card" aria-labelledby="wx-checkin">
           <h2 id="wx-checkin">{t("Antes de empezar")}</h2>
@@ -501,9 +507,9 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
         {!server && effects.messages.filter((message) => EXERCISE_MESSAGES.has(message)).map((message) => (
           <p className="wx-note" key={message}>{t(message)}</p>
         ))}
-        {plan.adaptationNote && (
+        {plan.adaptationNote && plan.adaptation !== "rest" && (
           <p
-            className={`wx-note${plan.adaptation === "rest" ? " wx-note-stop" : ""}`}
+            className="wx-note"
             role="status"
           >
             <IonIcon icon={informationCircleOutline} aria-hidden="true" />
@@ -511,13 +517,8 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           </p>
         )}
 
-        {plan.exercises.length === 0 ? (
-          <p className="wx-card wx-body">
-            {t("Hoy toca descanso. Mañana volvemos.")}
-          </p>
-        ) : (
+        {plan.exercises.length === 0 ? null : (
           <>
-            {startRow}
             <div className="wx-program-head">
               <h2>{t("Tu programa")}</h2>
               <span>{t(plan.exercises.length === 1 ? "1 ejercicio · {minutes} min" : "{count} ejercicios · {minutes} min", {
