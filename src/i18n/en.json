@@ -6449,5 +6449,7 @@
   "Ver sesión guiada": "View guided session",
   "Mi año": "My year",
   "Nuevo suplemento": "New supplement",
-  "No se abrió el aviso. Usa el botón SOS de la app.": "The alert could not be opened. Use the SOS button in the app."
+  "No se abrió el aviso. Usa el botón SOS de la app.": "The alert could not be opened. Use the SOS button in the app.",
+  "No pude verificar esta sesión. Vuelve a intentarlo o pide la rutina de hoy a Vita.": "I couldn’t verify this session. Try again or ask Vita for today’s workout.",
+  "La sesión cambió. Revisa el plan de hoy antes de empezar.": "The session changed. Review today’s plan before starting."
 }

@@ -521,6 +521,13 @@ Al volver al chat, el aviso completo queda visible y la preferencia de escucha s
 ### F1-A2 · Acciones sugeridas
 Desde chat o voz, tocar una acción abre la pantalla autorizada y deja libre la vista. Ejercicio vuelve a consultar al Motor y conserva la decisión de empezar. SOS va primero y solicita la confirmación sin cuenta regresiva. Si el shell no la admite, se indica el acceso manual. Solo la decisión explícita de activar envía el aviso.
 
+### Ronda 2 · Marco y hojas del paciente (modo A)
+- [frontend] La ruta conserva el desplazamiento bajo las barras. Al final de la lista, la última acción se puede llevar por encima del Navbar. El teclado libera el espacio inferior.
+- [frontend] El gesto de arrastre guarda el borde y la altura relativa de Vita en el dispositivo. Un toque abre voz y una pulsación larga abre chat.
+- [frontend] Accesos, Explorar, Notificaciones y el sobre de Bandeja conservan la ruta de origen. Cerrar con X, fondo o deslizamiento devuelve el foco al origen. La selección de otro destino se ejecuta tras el cierre.
+- [backend] Avisos y mensajes conservan sus estados de carga, vacío y error. Cerrar la hoja no marca avisos como leídos.
 ## Perfil · ronda 2 · 12 de diciembre de 2026
 
 Modo A. Contrato y flujos en [Perfil y contactos de emergencia](UX_MAP/PERFIL.md). Se mantienen las rutas, los permisos y la API del perfil.
+### F1-A2 · Ver sesión guiada desde Vita
+La app revalida la referencia en el contexto de Ejercicio de la cuenta. Si no está publicada, se puede reintentar o pedir la sesión actual. Al entrar, Ejercicio comprueba fecha, día y receta del Motor antes de mostrar la guía en pausa. Una sesión terminada, una indicación de descanso o una receta distinta impiden el inicio automático.
