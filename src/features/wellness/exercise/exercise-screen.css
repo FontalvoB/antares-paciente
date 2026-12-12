@@ -744,6 +744,142 @@
   }
 }
 
+/* Tu camino: fases y desbloqueos ---------------------------------------- */
+.ex-roadmap {
+  margin-bottom: var(--ui-space-6);
+}
+.ex-roadmap-card {
+  margin: 0 var(--ex-gutter);
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.ex-phases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-phase {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.ex-phase-track {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface-sunken);
+}
+.ex-phase-fill {
+  display: block;
+  width: calc(var(--fill) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-success);
+}
+.ex-phase.is-current .ex-phase-fill {
+  background: var(--ui-primary);
+}
+.ex-phase-name {
+  margin-top: var(--ui-space-1);
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.ex-phase.is-current .ex-phase-name {
+  color: var(--ui-text);
+  font-weight: 700;
+}
+.ex-phase-weeks {
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.ex-unlocks-title {
+  margin: var(--ui-space-5) 0 var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.ex-unlocks {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-unlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.ex-unlock-art {
+  position: relative;
+  flex: none;
+}
+.ex-unlock-demo {
+  width: 3.5rem;
+  height: 3.5rem;
+  max-width: 64px;
+  max-height: 64px;
+  border-radius: var(--ui-radius-sm);
+}
+.ex-unlock-demo img {
+  opacity: 0.55;
+  filter: saturate(0.3);
+}
+.ex-unlock-demo .ex-demo-b {
+  display: none;
+}
+.ex-unlock-lock {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--ui-text);
+  color: var(--ui-surface);
+  font-size: 0.75rem;
+  box-shadow: 0 0 0 2px var(--ui-surface);
+}
+.ex-unlock-copy {
+  display: grid;
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.ex-unlock-copy strong {
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ex-unlock-copy span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.ex-unlock-week {
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Aviso sin conexión ---------------------------------------------------- */
 .ex-notice {
   display: flex;

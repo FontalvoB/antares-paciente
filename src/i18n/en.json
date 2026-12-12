@@ -6318,5 +6318,11 @@
   "Revisar foto": "Review photo",
   "Foto con IA": "AI photo",
   "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.": "Offline: AI photo comes back when you reconnect. «I ate it» still saves.",
-  "Ahora: {meal}": "Now: {meal}"
+  "Ahora: {meal}": "Now: {meal}",
+  "Fase {phase}, semana {week} de {total}.": "{phase} phase, week {week} of {total}.",
+  "La siguiente fase, {phase}, empieza en la semana {week}.": "The next phase, {phase}, starts in week {week}.",
+  "Tu camino": "Your path",
+  "sem. {from}–{to}": "wk {from}–{to}",
+  "Se desbloquea la próxima semana": "Unlocks next week",
+  "Se desbloquea en {weeks} semanas": "Unlocks in {weeks} weeks"
 }

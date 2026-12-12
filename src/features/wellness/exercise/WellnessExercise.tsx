@@ -26,6 +26,7 @@ import { buildExerciseWeek } from "./exercise-week";
 import { ExerciseWeek } from "./ExerciseWeek";
 import { ExerciseList } from "./ExerciseList";
 import { ExerciseCheck } from "./ExerciseCheck";
+import { ExerciseRoadmap } from "./ExerciseRoadmap";
 import { exerciseCheckinKey, hasExerciseConcern } from "./exercise-checkin";
 import { GuidedSession, SessionDone, type SaveState } from "./GuidedSession";
 import { haptics } from "../../../services/haptics";
@@ -444,21 +445,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           />
         )}
 
-        {plan.nextUnlocks.length > 0 && (
-          <section className="wx-card" aria-labelledby="wx-unlocks">
-            <h2 id="wx-unlocks">{t("Próximos desbloqueos")}</h2>
-            <ul className="wx-unlocks">
-              {plan.nextUnlocks.map((unlock) => (
-                <li key={unlock.id}>
-                  <span>{unlock.name[lang]}</span>
-                  <span>
-                    {t("Semana {week}", { week: String(unlock.week) })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <ExerciseRoadmap week={plan.week} phaseLevel={plan.phaseIndex} unlocks={plan.nextUnlocks} />
 
         <WellnessGuidance kind="exercise" className="wx-guidance" />
         <p className="wx-legal">
