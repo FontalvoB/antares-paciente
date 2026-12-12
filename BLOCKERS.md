@@ -220,3 +220,14 @@ Corregida la dirección de desarrollo. El build normal apunta a https://erp.agen
 - F1-A4. La llamada llegó a escucha y respuesta. Al volver se mostró la transcripción. Capturas del simulador en screenshots/2026-12-12/ con prefijos vita-agua, vita-ejercicio, vita-guia, vita-medicamentos, vita-sos, vita-voz y vita-foco. Pendientes para el integrador agent-small e iPhone, permisos y entrada de audio física, y confirmación real tras habilitar las acciones. Usar dobles para comprobar el envío de SOS.
 
 Actualización de F1-A4 tras la corrección de U11 (7077d313). En agent-ex-large oscuro se comprobó el texto de escucha, el contraste al hablar y la vuelta a Inicio al colgar. Evidencia en vita-voz-escucha-despues-large-dark.png y vita-voz-despues-large-dark.png. El acceso rápido del orbe pidió permiso de reconocimiento de voz de Apple. Se dejó sin responder porque la autorización recibida cubre el aviso de IA de la cuenta de prueba. La transcripción se vio en la pasada anterior. Queda repetir el historial tras reiniciar con el último build y completar ambos modos cuando F1-S3 entregue propuestas, referencias y acciones. Las pruebas locales cubren el eco del saludo en español e inglés, la conservación de controles y el rechazo de fechas imposibles.
+
+## 2026-12-12 · Traspaso de Nutrición: ios-builder → ios-protocol
+
+No quedan cambios de Nutrición sin commitear en `agent/ios-ui` (último commit de Nutrición: `108fced8`). Pendiente para ios-protocol:
+- **F1-A3** (TASKS P1, REVIEW 23454ad8): Nutrición no escucha `vita:intake-refresh`. Lo que Vita confirma aparece en Inicio pero no en Hoy ni en Historial.
+- **REVIEW MEDIA (1ab05177)**: después de un registro manual, la fila de Hoy muestra los platos del plan («Pechuga de pollo, Arroz · 130 kcal») aunque solo se registró arroz. Debe mostrar solo lo confirmado.
+- **REVIEW BAJA**: `.wl-diet-search-result` está duplicado en `wellness-diet.css`; pasar a tokens `--ui-*`.
+- **N20** «Tocar todo otra vez (pasada 3)»: falta la captura en pantalla chica.
+- El aviso de privacidad de IA sigue solo en claro en modo oscuro (ver la nota de dark mode de `108fced8`).
+- «Tomar foto» con cámara real: falta probarla en el iPhone.
+- Los e2e de Nutrición están en `e2e/nutrition-states.mjs` (fixtures `e2e/fixtures/kan173.mjs` con `localDate`). Todos pasan en large-light.
