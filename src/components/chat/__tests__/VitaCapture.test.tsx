@@ -5,6 +5,7 @@ import { ApiError } from "../../../utils/apiClient";
 import { VitaActions } from "../VitaActions";
 
 const mock = vi.hoisted(() => ({ api: vi.fn(), owner: "a", edit: vi.fn() }));
+vi.mock("../../../context/AppContext", () => ({ useApp: () => ({ navigate: vi.fn() }) }));
 vi.mock("../../../utils/apiClient", async original => ({ ...await original<object>(), apiFetch: mock.api }));
 vi.mock("../../../utils/sessionIdentity", () => ({ sessionUserId: () => mock.owner }));
 vi.mock("../../../utils/legalConsents", () => ({ requireLegalConsent: vi.fn(), assertLegalConsentOwner: vi.fn() }));

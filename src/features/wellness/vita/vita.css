@@ -1235,3 +1235,9 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
     --color: var(--ui-text);
   }
 }
+
+.vita-action-controls ion-button.vita-sos-review {
+  --color: var(--ui-danger);
+  --border-color: var(--ui-danger);
+  min-height: 44px;
+}

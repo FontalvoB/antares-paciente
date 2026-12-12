@@ -38,7 +38,8 @@ import type { VoicePhase } from "./VoiceOrb";
 import { useMotionPrefs } from "../hooks/useMotionPrefs";
 import { useVitaVoiceEnergy } from "../hooks/useVitaVoiceEnergy";
 import { useApp } from "../context/AppContext";
-import { isSosUtterance, requestSos } from "../features/wellness/sos/sos-store";
+import { useVitaSos } from "./chat/useVitaSos";
+import { isSosUtterance } from "../features/wellness/sos/sos-store";
 import { useI18n, useT } from "../i18n/I18nContext";
 import { useSpeechAssistant } from "../hooks/useSpeechAssistant";
 import {
@@ -304,7 +305,7 @@ function VoiceShell({
             </div>
             {actions?.length ? (
               <div className="vc-actions">
-                <VitaActions actions={actions} channel="voice" />
+                <VitaActions actions={actions} onNavigate={minimizeVoice} channel="voice" />
               </div>
             ) : null}
             <form className="vc-controls" onSubmit={submitText}>
@@ -499,6 +500,7 @@ export function VoiceOverlay() {
   const [thinking, setThinking] = useState(false);
   const [userLine, setUserLine] = useState("");
   /** Turnos de voz que ya abrieron el SOS (las revisiones no lo repiten). */
+  const reviewSos = useVitaSos();
   const sosVoiceTurns = useRef(new Set<string>());
   const [actions, setActions] = useState<VitaAction[]>([]);
   const [botLine, setBotLine] = useState("");
@@ -513,7 +515,7 @@ export function VoiceOverlay() {
     lang,
     onFinalTranscript: (text) => {
       // KAN-137: el SOS por voz no depende de la IA ni bloquea el turno.
-      if (isSosUtterance(text)) requestSos("voice");
+      if (isSosUtterance(text)) reviewSos();
       if (assistantBusyRef.current || !speechActive.current) return;
       assistantBusyRef.current = true;
       assistant.setProcessing();
@@ -685,7 +687,7 @@ export function VoiceOverlay() {
       // KAN-137: "SOS" o ayuda urgente por voz abre el SOS sin cortar la sesión.
       if (!sosVoiceTurns.current.has(message.id) && isSosUtterance(message.text)) {
         sosVoiceTurns.current.add(message.id);
-        requestSos("voice");
+        reviewSos();
       }
     }
     else {

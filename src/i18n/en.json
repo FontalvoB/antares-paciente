@@ -6443,5 +6443,10 @@
   "Fecha": "Date",
   "Paso": "Step",
   "Duración (min)": "Duration (min)",
-  "Vita te orienta sobre hábitos. No diagnostica ni cambia tratamientos.": "Vita offers guidance on habits. It does not diagnose or change treatments."
+  "Vita te orienta sobre hábitos. No diagnostica ni cambia tratamientos.": "Vita offers guidance on habits. It does not diagnose or change treatments.",
+  "Revisa el aviso y confirma si quieres enviarlo.": "Review the alert and confirm if you want to send it.",
+  "Ver sesión guiada": "View guided session",
+  "Mi año": "My year",
+  "Nuevo suplemento": "New supplement",
+  "No se abrió el aviso. Usa el botón SOS de la app.": "The alert could not be opened. Use the SOS button in the app."
 }
