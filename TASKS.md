@@ -14,7 +14,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 
 ## P0 — Revisión (las añade el revisor)
 - [ ] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
-- [ ] P0 · exercise · El orbe de Vita rompe cuatro pruebas de SOS en la sesión (REVIEW 839a5d0d) — las cinco pruebas de wellness-sos.test.tsx pasan en la rama integrada, incluidas las de teclado, modal, voz y sesión activa.
+- [x] P0 · exercise · El orbe de Vita rompe cuatro pruebas de SOS en la sesión (REVIEW 839a5d0d) — las cinco pruebas de wellness-sos.test.tsx pasan en la rama integrada, incluidas las de teclado, modal, voz y sesión activa. — f73f5c11 · el mock de framer-motion no exportaba useSpring; 5/5 en la rama integrada
 - [x] P0 · nutrition · El progreso de grasas apenas se distingue de la pista (REVIEW d64285b3) — verificar al menos 3:1 entre --ui-macro-fat y la pista real en una barra parcialmente llena. — df73b50e · #8d5bc9, 3,7:1 contra la pista
 - [x] P0 · nutrition · Contraste insuficiente en las diferencias de proteína de Cambiar plato (REVIEW e0821dc4) — las etiquetas de más y menos proteína alcanzan 4,5:1 en tarjetas seleccionadas y sin seleccionar. — df73b50e · --ui-success-ink, 6:1
 - [x] P0 · nutrition · La fila Pendiente deja sin espacio el nombre de la comida al 200 % (REVIEW e0821dc4) — en 320 y 375 px al 200 % se leen nombre, hora y kcal sin solapamiento ni palabras apiladas letra por letra. — b5ecc3f6 · estado en la línea del título, tope de íconos, container query; e2e 320/375 al 200 % · screenshots/2026-12-12/p0
