@@ -1596,6 +1596,80 @@ Corrección de la revisión de b06f1145. El contenedor de Inicio sí existía en
 
 - Sin hallazgos.
 
+## f7ba19ed style(home): distinguir las secciones con encabezados e iconos uniformes — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 3533b57d feat(profile): pliega los contactos de emergencia y abre el que requiere corrección — revisado 2026-12-12 17:08
+
+- [MEDIA] agent/ios-protocol · src/components/EmergencyContactSection.tsx:80,172 — quitar el segundo contacto desmonta el botón que conserva el foco. Al abrir por validación solo se desplaza la vista → devolver el foco al control para añadir el contacto y enfocar el primer campo inválido al desplegarlo. Probar teclado y VoiceOver.
+
+## 7077d313 fix(vita): mantener legible la llamada y conservar respuestas y acciones ante ecos — revisado 2026-12-12 17:08
+
+- [MEDIA] agent/ios-exercise · src/utils/voiceTranscript.ts:40 — las siete esperas de vita-voz-historial-antes-large-dark.png todavía producen tres entradas. Entre «Estoy aquí cuando tengas una pregunta» y «Seguiré aquí esperando tu pregunta», la variante «Estoy aquí cuando necesites hablar conmigo» rompe la agrupación → incluir esa frase exacta en isWaitingPrompt y probar la secuencia conservando respuestas útiles y acciones.
+
+## da7fc26d docs(profile): registra las pruebas del plan y los contactos — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 41f019e5 fix(profile): asegura contraste de campos, identidad y acciones deshabilitadas — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 1a6c3364 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 12e6ab92 fix(vita): conservar el borde elegido junto a encabezados de Inicio en pantallas estrechas — revisado 2026-12-12 17:08
+
+- [ALTA] agent/ios-shell · src/components/brand/orb-position.ts:99 y src/components/shell/app-dock.css:156 — con el orbe anclado a la izquierda junto al encabezado y «Ver todo», el ajuste lo reduce a 44 px y clip-path: circle(48%) recorta el botón. En la reproducción a 375 × 812, caja en (16, 320), elementFromPoint alcanza el botón en solo 42 de los 44 píxeles de la fila central → limitar el recorte al arte y comprobar el área táctil completa y el foco sin invadir el enlace vecino.
+
+## 4cc3db34 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 051836a9 docs(vita): registrar verificación de U11 y cobertura pendiente de F1-A4 — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 2b7af77a docs(tasks): P0 de shell desde REVIEW c498ff0a — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 1f2a25dd fix(vita): evitar gráficos de progreso al acomodar la perla — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 4feb6a5d Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## adc84e7c Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 92af1a4c Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 3e7dd731 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 7b4a79b0 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## 833982d4 docs(agents): Nutrición pasa a ios-protocol; ios-builder queda solo con integración — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+## e4ad93c1 docs(blockers): traspaso de Nutrición a ios-protocol con lo pendiente — revisado 2026-12-12 17:08
+
+- Sin hallazgos.
+
+Verificación de la ronda hasta e4ad93c1. Comparé las capturas de Inicio, Perfil y Vita con las referencias del usuario y DESIGN.md. Las pruebas puntuales de geometría y transcripción se ejecutaron de forma aislada. Vitest agotó los límites de 210 y 350 s. La auditoría de rendimiento y sus P0 se detallan en PERF-2026-12-12.md.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1970,3 +2044,21 @@ c498ff0a [reviewed]
 61fa19e2 [reviewed]
 d5312dbb [reviewed]
 f3e61153 [reviewed]
+f7ba19ed [reviewed]
+3533b57d [reviewed]
+7077d313 [reviewed]
+da7fc26d [reviewed]
+41f019e5 [reviewed]
+1a6c3364 [reviewed]
+12e6ab92 [reviewed]
+4cc3db34 [reviewed]
+051836a9 [reviewed]
+2b7af77a [reviewed]
+1f2a25dd [reviewed]
+4feb6a5d [reviewed]
+adc84e7c [reviewed]
+92af1a4c [reviewed]
+3e7dd731 [reviewed]
+7b4a79b0 [reviewed]
+833982d4 [reviewed]
+e4ad93c1 [reviewed]
