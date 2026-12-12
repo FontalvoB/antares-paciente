@@ -10,7 +10,7 @@ import { requestSos } from "../sos/sos-store";
 /**
  * KAN-137: el SOS es un acceso global. Se monta como en el Shell (capa en
  * <body>) junto a una sesión de ejercicio real y se comprueba que se ve, que
- * abre la cuenta regresiva y que ningún modal lo tapa.
+ * abre la cuenta regresiva y que respeta los modales.
  */
 
 const store = vi.hoisted(() => {
@@ -157,17 +157,17 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
   });
 
-  it("un modal abierto no tapa el SOS: aparece el acceso flotante en la capa global", async () => {
+  it("el teclado solo muestra el respaldo al cerrar el modal", async () => {
     renderShell();
     const modal = document.createElement("ion-modal");
     document.body.appendChild(modal);
+    document.documentElement.classList.add("kb-open");
     await nextFrame();
-    await waitFor(() => expect(document.querySelector(".sos-layer .sos-quick-access")).toBeTruthy());
-
+    expect(document.querySelector(".sos-quick-access")).toBeNull();
+    modal.remove();
+    await waitFor(() => expect(document.querySelector(".sos-quick-access")).toBeTruthy());
     fireEvent.click(document.querySelector(".sos-quick-access")!);
     expect(await screen.findByRole("alert")).toBeTruthy();
-    // El modal abierto ya no atrapa el foco mientras el SOS está en pantalla.
-    expect(modal.classList.contains("ion-disable-focus-trap")).toBe(true);
     expect(document.querySelector(".sos-quick-access")).toBeNull();
   });
 

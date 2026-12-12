@@ -15,6 +15,7 @@ import App from "./App.tsx";
 import "./theme/wellness-modules.css";
 import "./theme/patient-layout.css";
 import "./theme/ui-base.css";
+import "./theme/dynamic-type.css";
 
 applyTabletLayoutClass();
 
