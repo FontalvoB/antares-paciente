@@ -127,8 +127,8 @@
   --wm-done: linear-gradient(130deg, #cfb8f0, #a08df3);
   --wm-track: #dce0ff;
   --wm-progress: linear-gradient(90deg, #ebcbd5, #aca6dd);
-  --wm-cta: linear-gradient(105deg, #7a55bd, #4f63c4);
-  --wm-cta-ink: #fff;
+  --wm-cta: var(--ui-primary);
+  --wm-cta-ink: var(--ui-on-primary);
   --wm-shadow: var(--ui-shadow-card);
   --wm-radius-lg: 22px;
   --wm-radius: 18px;
