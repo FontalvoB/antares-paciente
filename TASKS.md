@@ -192,8 +192,8 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
   Con ios-assistant verificar `AppDock.vitaOrb` en `AppDock.tsx` y `DockVitaOrb.tsx` con `onPress`, `onLongPress` y `state` (`idle|listening|thinking|speaking`). Ejecutar `AppDock.test.tsx` y comprobar que mantener pulsado no dispare el toque.
 - [x] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
   Conservar la regla de `WellnessHome.tsx` y ejecutar `home-v3-header.test.tsx` en ambos idiomas. El paso del día tiene prioridad y «Soy Vita» aparece sin sugerencia concreta.
-- [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
-  Pendiente real en `VitaEntry.tsx`. Con sesión de prueba y micrófono, recorrer Inicio, Protocolo, Nutrición, Ejercicio y Perfil en la app nativa. Safari con datos sintéticos ya se verificó. Ver `BLOCKERS.md`.
+- [x] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+  En agent-shell-large con sesión de prueba se verificaron Inicio, Protocolo, Nutrición, Ejercicio y Perfil, el aviso de información, el borrador al cerrar y reabrir y el regreso desde el panel. El recorrido sin datos se cubrió con respuestas sintéticas. El integrador comprueba agent-small y la voz real en iPhone.
 - [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
   Validar `VitaCompanion.tsx` y `dock.ts` al cambiar de cuenta y módulo. Cerrar, volver el mismo día y probar que el borrador no se envíe solo.
 - [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
