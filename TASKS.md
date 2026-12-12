@@ -87,7 +87,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P2 · nutrition · N4 Vita «Por qué este plan» — 2–3 líneas desde `why` y la fase + «Pregúntale a Vita» con contexto — 1b0a123e · `screenshots/2026-12-11/n4/`
 - [x] P2 · nutrition · N5 Plan de 30 días terminado — si hoy > `endDate` de `/me/nutrition-plan`: «Plan de 30 días terminado · tu equipo prepara el siguiente», sin botón de renovar (manual en el ERP); «Hoy» sigue con el menú del motor (`includeMenu`) — cfa50507 · `screenshots/2026-12-11/n5/`
 - [x] P2 · nutrition · N6 Estados, tokens y texto — skeleton, error con reintento, vacío con CTA; `wellness-diet.css` del rediseño sin hex/degradados y en `rem` — a9b279e0 · `screenshots/2026-12-11/n6/` (rem: tipografía nueva en rem y espaciado con tokens `--ui-space-*`; el resto heredado de `wellness-diet.css` sigue en px. Quedan sin token los `mask` funcionales y los íconos de comida de Plan, que van en N7)
-- [ ] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual
+- [x] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual — ed884710 · `screenshots/2026-12-11/n7/`
 - [ ] P2 · nutrition · N8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real (plan vencido 2026-12-04), iPhone físico si está
 
 ### Vita viva (transversal, después de Nutrición por reparto del 2026-12-11 · `docs/agents/modules-north-star.md` §Vita viva)
