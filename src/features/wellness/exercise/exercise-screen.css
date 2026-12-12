@@ -418,6 +418,22 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
   font-weight: 700;
 }
 
+.ex-week-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-2);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.ex-week-status.is-done {
+  color: var(--ui-success);
+}
+.ex-week-status ion-icon {
+  flex: none;
+  font-size: 1.25rem;
+}
+
 /* Los 4 ejercicios ----------------------------------------------------- */
 .ex-exercises {
   margin-bottom: var(--ui-space-6);

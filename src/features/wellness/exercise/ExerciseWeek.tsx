@@ -3,7 +3,11 @@ import { IonIcon } from "@ionic/react";
 import {
   barbellOutline,
   bodyOutline,
+  calendarClearOutline,
+  calendarNumberOutline,
   checkmark,
+  checkmarkCircleOutline,
+  todayOutline,
   fitnessOutline,
   flashOutline,
   footstepsOutline,
@@ -51,7 +55,7 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
   const detail = (() => {
     if (!day) return null;
     const name = weekdayName(day.iso, lang, "long");
-    if (!day.planDay) return { title: name, text: t("Fuera de tu plan de 365 días.") };
+    if (!day.planDay) return { title: name, status: t("Fuera de tu plan de 365 días."), icon: calendarClearOutline };
     const type = day.letter ? DAY_NAMES[day.letter]?.[lang === "en" ? 1 : 0] : undefined;
     const slots = day.letter ? [...new Set(DAY_TYPES[day.letter] ?? [])].map((slot) => t(SLOT[slot] ?? slot)) : [];
     const focus = slots.length
@@ -63,7 +67,9 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
           : t("Día {day} de tu plan.", { day: String(day.planDay) });
     return {
       title: type ? `${name} · ${type}` : name,
-      text: focus ? `${t("Trabajas {focus}.", { focus })} ${status}` : status,
+      focus: focus ? t("Trabajas {focus}.", { focus }) : undefined,
+      status,
+      icon: day.done ? checkmarkCircleOutline : day.today ? todayOutline : day.past ? leafOutline : calendarNumberOutline,
     };
   })();
 
@@ -91,7 +97,7 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
                 >
                   <span className="ex-week-letter" aria-hidden="true">{weekdayName(item.iso, lang, "narrow")}</span>
                   <span className="ex-week-icon" aria-hidden="true">
-                    {item.letter && <IonIcon icon={ICON[item.letter] ?? barbellOutline} />}
+                    <IonIcon icon={item.letter ? ICON[item.letter] ?? barbellOutline : calendarClearOutline} />
                     {item.done && <span className="ex-week-check"><IonIcon icon={checkmark} /></span>}
                   </span>
                   <span className="ex-week-name" aria-hidden="true" lang={lang}>{short}</span>
@@ -102,7 +108,14 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
         </ul>
         {detail && (
           <p id="ex-week-detail" className="ex-week-detail" aria-live="polite">
-            <span key={selected}><strong>{detail.title}</strong> {detail.text}</span>
+            <span key={selected}>
+              <strong>{detail.title}</strong>
+              {detail.focus}
+              <span className={day?.done ? "ex-week-status is-done" : "ex-week-status"}>
+                <IonIcon icon={detail.icon} aria-hidden="true" />
+                {detail.status}
+              </span>
+            </span>
           </p>
         )}
       </div>
