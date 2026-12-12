@@ -387,15 +387,17 @@ export function WellnessHome({
   // La entrada sigue el orden de lectura: acciones, plan, generación y Explora.
   const card = (order: number) => entrance.card(order);
 
-  const generationCard: ReactNode = artifacts && (isRunning || syncingPaidPlan || finishedHere || failed.length > 0) && (
+  // HomeTodayCard ya ofrece reintentar si falla la lectura del día.
+  const showPlanSync = syncingPaidPlan && today.status !== "unavailable";
+  const generationCard: ReactNode = artifacts && (isRunning || showPlanSync || finishedHere || failed.length > 0) && (
     <motion.section className="wh-card hm2-generation" aria-label={t("Preparación del plan")}
-      data-phase={failed.length ? "failed" : syncingPaidPlan ? "syncing" : finishedHere ? "ready" : "running"} {...card(3)}>
+      data-phase={failed.length ? "failed" : showPlanSync ? "syncing" : finishedHere ? "ready" : "running"} {...card(3)}>
       {finishedHere && (
         <div className="wh-card-head">
           <h2><CompletionCheck animate /> {t("Tu plan y tu bandeja están listos")}</h2>
         </div>
       )}
-      {syncingPaidPlan && (
+      {showPlanSync && (
         <div className="wh-card-head">
           <div role="status"><h2>{t("Consultando tu plan…")}</h2></div>
           <IonButton fill="clear" size="small" onClick={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}>

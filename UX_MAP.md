@@ -491,3 +491,16 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 - Voz. Abrir, silenciar, minimizar, restaurar y colgar. La detección opcional en primer plano se suspende durante dictado.
 - El micrófono de Inicio también abre el dictado al mantenerlo pulsado. La pulsación corta mantiene la llamada.
 - La foto viaja por el canal de adjuntos. Si el turno falla se ofrece elegir de nuevo o describir el archivo. El borrador conserva el texto al volver a adjuntar.
+
+### Inicio y Perfil · recorrido autenticado en agent-shell-large
+
+- Con el día 41 del plan, Inicio abre Accesos, Bandeja, Notificaciones, Suplementos, Síntomas, Emergencia, Peso, los pendientes y Protocolo. Abrir Emergencia se limita a navegar. No se inicia una llamada.
+- Perfil permite volver a Inicio, abrir el avatar, las ocho vistas de «Mi plan», las preferencias de avisos, WhatsApp, privacidad y autorizaciones. Cambiar a inglés conserva el idioma al volver a Inicio. Desactivar la vibración persiste al reiniciar la app. Se restauraron español y vibración.
+- Si la lectura del día falla durante la sincronización, Inicio ofrece solo «Reintentar». La generación sigue pendiente hasta confirmar el plan. La app conserva sus reintentos automáticos. Los 503 se inyectan en una copia temporal del paquete del simulador solo para lecturas del plan y notificaciones. Las demás respuestas proceden del servicio de prueba.
+- Evidencia local en `screenshots/2026-12-12/tap/shell-ios-qa-*`. Las capturas visits, quick y prefs contienen los destinos activados en el WebView. Las de off, off-reload y on comprueban la preferencia. En estas pruebas AXe opera el acceso y el WebView activa los controles por selector. Se ocultaron los campos de acceso y datos identificativos de la ficha.
+
+### Vita · recorrido autenticado del orbe
+
+En agent-shell-large, el orbe del dock abrió el panel correspondiente a Inicio, Protocolo, Nutrición, Ejercicio y Perfil. Para cada módulo se comprobó el identificador del panel, se desplegó y plegó la nota de información y se editó un borrador de prueba. Al cerrar y reabrir el panel se recuperó el mismo texto. Se retiró el borrador sin enviar nada y se comprobó el regreso al módulo. En Perfil se abrió Fotos y al cancelar se recuperó el chat sin adjuntos.
+
+La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` recoge las cinco comprobaciones por módulo. En esta versión el panel del chat y el selector de adjuntos de Ionic permanecen claros en modo oscuro. Corresponde a ios-protocol según el reparto actualizado. Ver las capturas locales vita-attach, vita-photos y vita-cancel. El integrador verifica voz real en el iPhone y el diseño en agent-small.

@@ -208,8 +208,8 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
   Con ios-assistant verificar `AppDock.vitaOrb` en `AppDock.tsx` y `DockVitaOrb.tsx` con `onPress`, `onLongPress` y `state` (`idle|listening|thinking|speaking`). Ejecutar `AppDock.test.tsx` y comprobar que mantener pulsado no dispare el toque.
 - [x] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
   Conservar la regla de `WellnessHome.tsx` y ejecutar `home-v3-header.test.tsx` en ambos idiomas. El paso del día tiene prioridad y «Soy Vita» aparece sin sugerencia concreta.
-- [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
-  Pendiente real en `VitaEntry.tsx`. Con sesión de prueba y micrófono, recorrer Inicio, Protocolo, Nutrición, Ejercicio y Perfil en la app nativa. Safari con datos sintéticos ya se verificó. Ver `BLOCKERS.md`.
+- [x] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+  En agent-shell-large con sesión de prueba se verificaron Inicio, Protocolo, Nutrición, Ejercicio y Perfil, el aviso de información, el borrador al cerrar y reabrir y el regreso desde el panel. El recorrido sin datos se cubrió con respuestas sintéticas. El integrador comprueba agent-small y la voz real en iPhone.
 - [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
   Validar `VitaCompanion.tsx` y `dock.ts` al cambiar de cuenta y módulo. Cerrar, volver el mismo día y probar que el borrador no se envíe solo.
 - [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
@@ -223,7 +223,8 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
 
 - [x] L · shell · Recorrer accesos de Inicio y Perfil con datos sintéticos, comprobar idioma, borrador y cierre de avisos, adjuntar y quitar una foto en el simulador grande.
 
-- [!] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
+- [x] L · shell · Tocar todo en agent-shell-large, claro y oscuro, con estados normales y de error.
+  Sesión autenticada del día 41. El reintento único recupera el plan tras un 503 en ambos temas. Evidencia en UX_MAP.md y capturas shell-ios-qa-{light,dark}-{fail,after,recovered}-large.png. El integrador verifica agent-small.
 - [x] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
 - [x] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [x] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.

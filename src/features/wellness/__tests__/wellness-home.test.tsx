@@ -422,6 +422,12 @@ describe("WellnessHome (KAN-142)", () => {
       view.rerender(<WellnessHome paidGeneration={ready} />);
       expect(refresh).toHaveBeenCalledOnce();
       expect(screen.getByText("Consultando tu plan…")).toBeTruthy();
+      state.motor = { kind: "error" };
+      view.rerender(<WellnessHome paidGeneration={ready} />);
+      expect(screen.getByText("Día del plan no disponible")).toBeTruthy();
+      expect(screen.getByText("Reintentar")).toBeTruthy();
+      expect(screen.queryByText("Consultando tu plan…")).toBeNull();
+      expect(screen.queryByText("Tu plan y tu bandeja están listos")).toBeNull();
       act(() => vi.advanceTimersByTime(2500));
       expect(refresh).toHaveBeenCalledTimes(2);
       state.motor = {
