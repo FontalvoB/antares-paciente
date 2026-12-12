@@ -496,12 +496,12 @@ export function WellnessHome({
             </div>
             <HomeVitaCloud
               headRef={headRef}
-              suggestion={suggestion}
+              suggestion={dismissed.size ? null : suggestion}
               loading={today.status === "loading"}
               expanded={vita.expanded}
               onOpen={askVita}
               onDismiss={suggestion && suggestion.id !== "ask" ? () => dismiss(suggestion.id) : undefined}
-              intro={showVoiceIntro ? { text: introText, startVoice: startHomeVoice } : undefined}
+              intro={showVoiceIntro && !dismissed.size && (!suggestion || suggestion.id === "ask") ? { text: introText, startVoice: startHomeVoice } : undefined}
               activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}

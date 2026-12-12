@@ -1121,3 +1121,70 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
     display: none;
   }
 }
+
+/* Nube dentro del pie flexible que reserva el shell. */
+.patient-footer > .vita-companion {
+  flex: none;
+  width: min(100%, var(--ui-dock-max-w));
+  margin-bottom: var(--ui-space-6);
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-inline: auto;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-float);
+}
+body:has(.sos-quick-access) .patient-footer > .vita-companion {
+  width: min(calc(100% - 64px), var(--ui-dock-max-w));
+  margin-left: max(0px, calc((100% - var(--ui-dock-max-w)) / 2));
+}
+.patient-footer:has(.app-dock) .vita-companion::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: var(--ui-space-2) solid transparent;
+  border-top-color: var(--ui-surface);
+}
+.vita-companion ion-button {
+  --color: var(--ui-text-secondary);
+  --background-activated: var(--ui-primary-soft);
+  --border-radius: var(--ui-radius-md);
+  --padding-start: var(--ui-space-2);
+  --padding-end: var(--ui-space-2);
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  height: auto;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: transform var(--motion-micro) var(--motion-ease-out);
+}
+.vita-companion ion-button.vita-companion-message {
+  flex: 1;
+  --padding-start: var(--ui-space-4);
+  --padding-top: var(--ui-space-2);
+  --padding-bottom: var(--ui-space-2);
+  --color: var(--ui-text);
+  font: 500 1rem/1.3 var(--ui-font-sans);
+  text-align: start;
+  white-space: normal;
+}
+.vita-companion-message span {
+  flex: 1;
+  line-height: 1.35;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.vita-companion-message strong {
+  display: block;
+  font-size: .8125rem;
+  margin-bottom: var(--ui-space-1);
+}
+.vita-companion-message :is(strong, ion-icon) { color: var(--ui-primary); }
+.vita-companion ion-button.ion-focused { outline: var(--ui-focus-width) solid var(--ui-focus); }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-companion ion-button:active { transform: scale(.97); }
+}

@@ -345,3 +345,58 @@ Pasos: 2 toques para registrar la comida de ahora (abrir Nutrición → «Lo com
 | **Estados de dominio** | Ninguna comida · a medias · todas registradas («Día de comidas completo») · agua completa · plan de 30 días terminado. |
 | **Sale hacia** | Plan, Historial, Vita, Protocolo (vuelve con el paso hecho). |
 | **Pasos desde el inicio** | 2. |
+
+## Vita acompaña
+
+Modo A. [backend] El plan del día aporta jornada, racha, motivos localizados y sesión. Las recompensas indican pasos pendientes y cierre. [frontend] Nutrición resuelve la comida actual y el agua registrada. Solo el paciente de la cuenta activa puede consultar su día.
+
+### Flujo y contrato
+
+El paciente quiere entender su siguiente paso sin interrumpir lo que hace. [frontend] Antes, el dock mostraba una imagen fija y el aviso genérico se omitía en las pestañas. El nuevo aviso reserva espacio junto al orbe. Se muestra una vez por módulo y día local. Solo se guarda la fecha con la clave opaca de la cuenta. Sin cuenta, durante una llamada o una sesión guiada se conserva la entrada habitual. Con datos parciales se omiten las cifras desconocidas. Si falla la carga sigue disponible el chat con reintento.
+
+```mermaid
+flowchart LR
+  A[Entrar al módulo] --> B{Datos disponibles}
+  B -->|Sí| C[Aviso del día]
+  B -->|No| D[Orbe o compositor]
+  C -->|Cerrar| D
+  C -->|Un toque| E[Chat con borrador editable]
+  D -->|Un toque| E
+  E -->|Enviar| F{Respuesta}
+  F -->|Error| G[Reintentar]
+  G --> F
+  E -->|Cerrar| A
+```
+
+### Tocables
+
+- Inicio, Nutrición, Ejercicio y Perfil comparten el orbe del dock. Abre el chat o restaura la llamada minimizada.
+- Protocolo comparte el orbe del dock y conserva su acceso contextual «Pregúntale a Vita».
+- En los cinco módulos, tocar el mensaje abre el chat del módulo sin enviar. La cruz lo descarta. El panel permite editar, enviar, detener, reintentar, adjuntar, hablar, consultar sugerencias, confirmar borrado o cerrar y volver.
+
+## L — Layout y shell
+
+### 1–2. Dominio y trabajo (modo B)
+[frontend] La persona con acceso al plan cambia de sección sin perder la posibilidad de volver. `PatientLayout` recibe la pantalla y el módulo guiado opcional. La pila determina el destino de volver. El gesto de borde muestra una copia inerte. La llamada puede estar minimizada.
+
+### 3. Flujo y tocables
+
+```mermaid
+flowchart TD
+  A[Inicio] -->|Continuar mi plan| B[Protocolo]
+  B -->|Atrás o gesto| A
+  B -->|Dock, un toque| C[Inicio, Nutrición, Ejercicio o Perfil]
+  C -->|Orbe| D{Llamada minimizada}
+  D -->|Sí| E[Restaurar voz]
+  D -->|No| F[Panel contextual o voz si no hay panel]
+  C -->|Campana| G[Notificaciones]
+  C -->|Más| H[Menú de secciones]
+  H -->|Protocolo de hoy| B
+  C -->|SOS| I[Confirmación y cancelar]
+```
+
+[frontend] Tocables adicionales del marco. Inicio ofrece Accesos, Bandeja y campana. Más incluye los cuatro destinos, SOS, Plan, Protocolo, Cerrar el día, Comunidad, Medicamentos, Notificaciones, cuestionarios e idioma. Perfil permite abrir los ajustes. Las hojas se cierran para volver a la pantalla de origen.
+
+### 4–7. Diagnóstico y contrato
+[frontend] El compositor sustituía al dock en las pantallas hijas. El pie absoluto podía cubrir acciones y la cabecera cambiaba de fondo en el borde seguro.
+[propuesto] Un único pie para las pantallas del paciente, sin marcar una pestaña ajena en detalles. Los módulos guiados mantienen su pie propio. Las hojas y el teclado tienen prioridad sobre la navegación. El contenido, incluso vacío, cargando, parcial o con error, conserva las salidas del marco. Las acciones de reintento pertenecen a cada módulo. SOS debe estar disponible sin solaparse con la página. Sin cambios de permisos, rutas ni API.

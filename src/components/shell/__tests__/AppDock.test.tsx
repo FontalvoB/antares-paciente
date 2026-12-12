@@ -176,14 +176,19 @@ describe("PatientLayout monta el dock una sola vez", () => {
   );
 
   it.each(["protocol", "com", "medications", "wellness-vitals"] as Screen[])(
-    "no en la pantalla hija %s",
+    "en %s conserva las cuatro salidas sin marcar una pestaña incorrecta",
     (child) => {
       render(
         <PatientLayout screen={child}>
           <p>página</p>
         </PatientLayout>,
       );
-      expect(docks()).toHaveLength(0);
+      expect(docks()).toHaveLength(1);
+      expect(docks()[0].querySelector('[aria-current="page"]')).toBeNull();
+      fireEvent.click(screen.getByText("Inicio"));
+      expect(app.navigate).toHaveBeenCalledWith("home");
+      fireEvent.click(screen.getByRole("button", { name: "Abrir conversación con Vita" }));
+      expect(vita.open).toHaveBeenCalledOnce();
     },
   );
 
