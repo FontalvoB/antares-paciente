@@ -15,7 +15,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 ## P0 — Revisión (las añade el revisor)
 - [x] P0 · exercise · U11 · Con la app en español, si el SDK saluda primero en inglés se conserva ese saludo y se oculta el español. La llamada en VoiceOverlay.tsx:695 también prioriza el primer saludo. (REVIEW d20f94f6) — Preferir el idioma activo en llamada e historial. Probar ambos órdenes en español e inglés, con una pregunta entre saludos, y conservar cada turno útil sin fragmentos ni duplicados.
 - [x] P1 · exercise · F1-A1 · Una propuesta record_water con resumen «Agua» y solo observedAt pasa parseCapture y habilita Confirmar sin mostrar la cantidad. (REVIEW 6a40b9ee) — Validar los datos esenciales de cada operación antes de confirmar. En chat y voz, sin amountMl solo se puede corregir o cancelar y no se envía la confirmación. Probar también una cantidad válida.
-- [ ] P1 · exercise · F1-A2 · Ver sesión guiada descarta guided_workout.ref y solo navega a la portada de Ejercicio. (REVIEW 197fb9d3) — Resolver la referencia de la sesión solicitada desde chat y voz. Probar dos referencias distintas y una no disponible, con recuperación explícita y sin abrir otra rutina.
+- [x] P1 · exercise · F1-A2 · Ver sesión guiada descarta guided_workout.ref y solo navega a la portada de Ejercicio. (REVIEW 197fb9d3) — Resolver la referencia de la sesión solicitada desde chat y voz. Probar dos referencias distintas y una no disponible, con recuperación explícita y sin abrir otra rutina.
 - [ ] P0 · nutrition · En la vista previa de una foto apenas se leen «Revisa tu foto» y «Volver a tomar foto» (REVIEW b9ef40ec) — título y acción alcanzan 4,5:1 sobre sus fondos reales en claro y oscuro, en ambos tamaños. Verificar con una foto de galería y comprobar que se puede repetir o descartar.
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [x] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
@@ -284,7 +284,7 @@ prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo c
 (`set -a; . ~/.config/agentic-ios/credentials.env; set +a`, nunca imprimirla). NO push.
 
 - [x] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
-- [ ] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
+- [~] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
 - [ ] P3b · vita · F1-A3 Lo que Vita registra aparece al instante en Hoy, Inicio, Protocolo, Nutrición y Medicación (refrescar datos tras confirmar), sin duplicados.
 - [ ] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
 

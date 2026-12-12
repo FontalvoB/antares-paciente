@@ -517,3 +517,6 @@ Al volver al chat, el aviso completo queda visible y la preferencia de escucha s
 
 ### F1-A2 · Acciones sugeridas
 Desde chat o voz, tocar una acción abre la pantalla autorizada y deja libre la vista. Ejercicio vuelve a consultar al Motor y conserva la decisión de empezar. SOS va primero y solicita la confirmación sin cuenta regresiva. Si el shell no la admite, se indica el acceso manual. Solo la decisión explícita de activar envía el aviso.
+
+### F1-A2 · Ver sesión guiada desde Vita
+La app revalida la referencia en el contexto de Ejercicio de la cuenta. Si no está publicada, se puede reintentar o pedir la sesión actual. Al entrar, Ejercicio comprueba fecha, día y receta del Motor antes de mostrar la guía en pausa. Una sesión terminada, una indicación de descanso o una receta distinta impiden el inicio automático.

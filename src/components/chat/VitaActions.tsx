@@ -11,6 +11,7 @@ import { toLocalISODate } from "../../utils/dates";
 import { normalizeVitaActions, vitaDestinations, vitaScreens } from "../../utils/vitaActions";
 import type { VitaResourceAction, VitaAction } from "../../utils/vitaActions";
 import { useVitaSos } from "./useVitaSos";
+import { VitaWorkout } from "./VitaWorkout";
 import { VitaCapture } from "./VitaCapture";
 import { confirmVitaCompletion, prepareVitaCompletion, readVitaContext } from "../../services/chat/vita-service";
 import type { VitaTaskProposal } from "../../services/chat/vita-service";
@@ -28,10 +29,13 @@ export function VitaActions({ actions, onEdit, onNavigate, channel = "chat" }: {
     if (action.type === "capture_proposal") {
       return <VitaCapture key={action.proposalId} action={action} channel={channel} onEdit={onEdit} />;
     }
+    if (action.type === "guided_workout") {
+      return <VitaWorkout key={action.ref} reference={action.ref} channel={channel} onNavigate={onNavigate} />;
+    }
     if (!("localDate" in action)) {
       const sos = action.type === "open_sos";
       const target = action.type === "navigate" ? action.destination : "wellness-exercise";
-      const label = sos ? "Abrir SOS de emergencia" : action.type === "guided_workout" ? "Ver sesión guiada" : vitaScreens[target];
+      const label = sos ? "Abrir SOS de emergencia" : vitaScreens[target];
       return <div className="vita-action-controls" key={action.type + target}>
         {sos && <p>{t("Revisa el aviso y confirma si quieres enviarlo.")}</p>}
         <IonButton fill="outline" className={sos ? "vita-sos-review" : undefined} onClick={() => {

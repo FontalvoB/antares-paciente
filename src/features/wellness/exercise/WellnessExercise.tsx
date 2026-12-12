@@ -1,5 +1,6 @@
+import { currentVitaWorkout, setVitaWorkout, subscribeVitaWorkout, workoutFingerprint } from "../../../services/chat/vita-workout";
 import { WellnessGuidance } from "../WellnessGuidance";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -121,7 +122,7 @@ export function WellnessExercise() {
     !motor.day.unavailableContent?.includes("exercise-catalog")) {
     const { today, todayLocalDate, exercise, why } = motor.day;
     // No reanudar por índice si una actualización cambia la receta del día.
-    const fingerprint = JSON.stringify(exercise.items.map(({ id, minutes, strength }) => [id, minutes, strength]));
+    const fingerprint = workoutFingerprint(exercise);
     return <ExerciseScreen key={JSON.stringify([account, today, todayLocalDate, fingerprint])}
       server={{ account, day: today, date: todayLocalDate, exercise, fingerprint, why, stale: Boolean(motor.stale) }} />;
   }
@@ -158,7 +159,7 @@ interface ServerExercise {
 }
 
 function ExerciseScreen({ server }: { server?: ServerExercise }) {
-  const { user, navigate, openVoice } = useApp();
+  const { user, navigate, openVoice, showToast } = useApp();
   const vita = useVitaPanel();
   const { t, lang } = useI18n();
   const today = new Date();
@@ -273,7 +274,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     return () => window.clearInterval(timer);
   }, [session]);
 
-  const startSession = (first = 0) => {
+  const startSession = useCallback((first = 0, paused = false) => {
     if (!plan.exercises[first]) return;
     const duration = durationFor(plan.exercises[first]);
     const initial: StoredSession = {
@@ -284,20 +285,40 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       index: 0,
       duration,
       remaining: duration,
-      endAt: Date.now() + duration * 1000,
-      paused: false,
+      endAt: paused ? null : Date.now() + duration * 1000,
+      paused,
       running: true,
     };
     setSession(initial);
     setRemaining(initial.remaining);
     write(sessionKey, initial);
     setActive(true);
-  };
+  }, [date, plan.exercises, server?.day, server?.fingerprint, sessionKey]);
 
   const resumeSession = () => {
     if (session && currentExercise) setActive(true);
     else startSession();
   };
+
+  const requested = useSyncExternalStore(subscribeVitaWorkout, currentVitaWorkout);
+  useEffect(() => {
+    if (!requested || requested !== currentVitaWorkout()) return;
+    if (!server || server.account !== requested.owner || server.date !== requested.date ||
+        server.day !== requested.day || server.fingerprint !== requested.fingerprint || server.stale) {
+      setVitaWorkout(null);
+      showToast(t("La sesión cambió. Revisa el plan de hoy antes de empezar."), "warn");
+      return;
+    }
+    if (!sameDay && !rewards.unavailable) return;
+    setVitaWorkout(null);
+    if (active || finished || stepSaved || pending || plan.adaptation === "rest") return;
+    if (!sameDay || !plan.exercises.length) {
+      showToast(t("No pude verificar esta sesión. Vuelve a intentarlo o pide la rutina de hoy a Vita."), "warn");
+      return;
+    }
+    if (session && currentExercise) setActive(true);
+    else startSession(0, true);
+  }, [requested, server, showToast, t, sameDay, rewards.unavailable, active, finished, stepSaved, pending, plan, session, currentExercise, startSession]);
 
   const togglePause = () => {
     if (!session) return;

@@ -21,3 +21,9 @@ it("solo acepta destinos simples cerrados y conserva los permisos de recursos v1
     { type: "guided_workout" }, { type: "open_sos", motivo: "" }]))
     .toEqual([go("protocol"), go("wellness-exercise"), go("wellness-vitals")]);
 });
+
+it("acepta resourceId nulo del DTO de navegación simple sin degradar un recurso versionado", () => {
+  const action = { type: "navigate", destination: "medications" };
+  expect(normalizeVitaActions([{ ...action, resourceId: null }])).toEqual([action]);
+  expect(normalizeVitaActions([{ ...action, resourceId: null, resourceVersion: "" }])).toEqual([]);
+});
