@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "framer-motion";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -147,6 +147,30 @@ describe("VitaEntry — Perla Viva del panel", () => {
     await act(async () => complete({ reply: "Listo.", threadId: "thread" }));
     expect(dialog.getByText("Listo.")).toBeTruthy();
     expect(header()!.dataset.expression).toBe("rest");
+  });
+
+  it.each([false, true])("sigue la respuesta salvo que el usuario suba a leer (subió %s)", async movedUp => {
+    let complete!: (value: Awaited<ReturnType<typeof sendChatMessage>>) => void;
+    vi.mocked(sendChatMessage).mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+    const dialog = openPanel();
+    const log = dialog.getByRole("log");
+    let height = 900;
+    let top = 0;
+    Object.defineProperties(log, {
+      clientHeight: { value: 400 },
+      scrollHeight: { get: () => height },
+      scrollTop: { get: () => top, set: (value: number) => { top = Math.min(value, height - 400); } },
+    });
+    const input = dialog.getByLabelText("Escribe un mensaje…");
+    fireEvent.change(input, { target: { value: "Hola" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(top).toBe(500));
+    height = 1100;
+    if (movedUp) log.scrollTop = 200;
+    fireEvent.scroll(log);
+    await act(async () => complete({ reply: "Listo.", threadId: "thread" }));
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    expect(top).toBe(movedUp ? 200 : 700);
   });
 
   it("respeta la preferencia de movimiento reducido", () => {

@@ -57,7 +57,7 @@ En la ejecución de seis archivos de pruebas pasaron 46 de 47 casos, incluidos t
 ## 2026-12-12 · V · Vita · Prueba de todos los controles en iOS
 
 - Resueltos los bloqueos iniciales de Git y CoreSimulator. En el simulador de Vita se recorrieron con AXe Inicio, Nutrición, Ejercicio, Perfil y Protocolo en Safari con datos sintéticos. Capturas locales en `screenshots/2026-12-12/vita-ios-*`.
-- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. La medición del iPhone 13 mini se detalla en V7.
+- **Resuelto el acceso**. En agent-shell-large se verificó el panel autenticado en los cinco módulos, con la misma cuenta al relanzar la app. El integrador conserva la verificación de agent-small y de voz real en iPhone.
 - La primera ejecución general de Vitest se interrumpió tras varios fallos de PanicOverlay. El registro mostró un TypeError en imOk al leer catch y varias pruebas superaron los cinco segundos. En la repetición aislada, con un trabajador y tiempo máximo de 60 segundos, pasaron las 56 pruebas de PanicOverlay. También pasaron las 43 de Vita, AppDock y VoiceOrb. La suite general quedó incompleta.
 
 ## 2026-12-12 · Vita V7 · Rendimiento en iPhone 13 mini
@@ -77,7 +77,7 @@ Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest a
 
 ## 2026-12-12 · L · Shell · Auditoría con cuenta de prueba
 
-Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
+**Resuelto en agent-shell-large.** La sesión de prueba se restauró al relanzar. Se recorrieron Inicio y Perfil en claro y oscuro con datos del día 41 y errores 503 locales. Se mantuvieron las pruebas interceptadas de SOS sin efectuar llamadas reales. El integrador comprueba agent-small y los hápticos en el iPhone.
 
 En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Resuelto tras integrar ios-ui. En la repetición pasaron las 59 pruebas seleccionadas, incluidas las de VitaEntry.
 
@@ -148,7 +148,8 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 - **V5, celebración durante llamada y recorrido completo en cinco módulos**. Las pruebas de estados y gestos y los recorridos sintéticos no validan una llamada real minimizada, amplitud y recuperación de voz. Faltan una sesión de prueba habilitada, micrófono y un dispositivo con cámara para captura física. Las variables de sesión de prueba no estaban disponibles. Coordinar con vita-agent la comprobación de voz y adjuntos. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Tras el fallo se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local en `shell-ios-galeria-intento-large.png`.
 ## 2026-12-12 · VA · Vita de punta a punta
 - Servicios preparados en agent/vita-tools tras integrar origin/dev. Backend 09d9efb8 compiló con 13 advertencias y 0 errores. Pasaron 3581 pruebas unitarias y se omitieron 105. Ai-service d792b266 pasó 4441 pruebas y omitió 120. pytest devolvió 0, pero un hilo de AnyIO quedó esperando al salir y se terminó el proceso de prueba. Despliegue a cargo del orquestador.
-- Falta una sesión de desarrollo. El build normal de agent-assist-large mostró el login y no estaban disponibles AGENT_TEST_EMAIL ni AGENT_TEST_PASSWORD. Tras desplegar, contrastar respuestas con el plan Motor 365 de la misma cuenta y fecha. Comprobar análisis real de una imagen de prueba, historial tras reiniciar, navegación, sugerencias, respuestas largas, reintentos y llamada. Sin escrituras de prueba en producción. Las acciones sin contrato de confirmación están en docs/vita-tools-catalogo.md de ai-service como propuestas.
+- Acceso resuelto. El login del simulador grande contra dev persistió al cerrar y relanzar la app. Según indicó el orquestador, esperar su aviso «BACKEND DESPLEGADO» para contrastar las respuestas con el Motor 365. Las acciones sin contrato de confirmación siguen como propuestas en docs/vita-tools-catalogo.md de ai-service.
+- Foto real en dev con imagen de prueba. Desde Inicio se abrió el panel, se canceló Fotos, se volvió a elegir la manzana de la galería con acceso limitado y se aceptó el aviso local de IA para la cuenta de prueba. El chat mostró el adjunto, la revisión y la descripción correcta del color y las rayas. El texto libre y la respuesta no reaparecen tras matar el proceso. Es la política de privacidad de history.ts. El contrato HistoryMessage no identifica el módulo al que pertenece cada turno escrito. No se copió el texto al almacenamiento local ni se mezclaron historiales de módulos.
 - Verificación local en agent-assist-large con una copia temporal que responde con datos sintéticos. Se importó una manzana con simctl addmedia y se eligió en la galería con acceso limitado. Se comprobó adjuntar, aceptar el aviso, enviar, ver análisis y respuesta simulados, ampliar el aviso, cerrar y recuperar el hilo al reabrir el panel, cancelar el borrado y entrar en Explorar. La pulsación larga del orbe abrió el dictado. Tras denegar reconocimiento se pudo continuar por escrito. El botón de texto de la llamada fallida volvía a Inicio. Con la corrección abrió el chat con teclado. Capturas locales en screenshots/2026-12-12/tap/vita-*-large.png y vita-{voz-chat,chat}-*-large-light.png en la carpeta de la fecha.
 - Navegador con datos sintéticos. Se verificaron adjunto, respuesta, reapertura y error de red. Las capturas vita-{answer,dictate}-*-small-light.png son componentes aislados a 390 px. El integrador verifica agent-small. En iPhone físico quedan cámara, micrófono, síntesis, llamada, interrupciones y escucha prolongada de Hey Vita según docs/vita-voz.md.
 - App. Pasaron 74 pruebas dirigidas y 19 del dock. Al añadir la regresión de llamada se repitió VoiceOverlay con 37 aprobadas. Lint con advertencias, sin traducciones faltantes. Build web y compilación iOS en simulador verificados.
@@ -162,6 +163,8 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 
 ## 2026-12-12 · nutrition → ios-shell · Las hojas de Nutrición no reciben los tokens oscuros
 
+- **Resuelto en parte (12/12):** ios-protocol aplicó el modo oscuro a las hojas de Nutrición en `1ce98893`. El contraste de la vista previa de la foto (REVIEW de `b9ef40ec`, ALTA) lo corrigió Nutrición con un token propio de la escena (`--wl-on-scene`), verificado en claro y en oscuro. Falta el aviso «Privacidad de IA», que sigue solo en claro.
+
 - **Qué pasa:** en modo oscuro, los tokens de `variables.css` (`@media (prefers-color-scheme: dark)`, `acb9bbe5`) solo se aplican dentro de `.patient-layout[data-patient-screen="wellness-diet"]`. Las hojas `ion-modal.wl-diet-modal` se montan fuera de ese contenedor, en `ion-app`, y quedan con los tokens claros:
   - «Revisar registro» y «Registro manual» se ven blancas sobre la pantalla oscura.
   - En «Foto de comida», la vista previa mezcla fondo oscuro con el título «Revisa tu foto» en azul marino (casi invisible) y el botón «Volver a tomar foto» queda con texto blanco sobre blanco.
@@ -172,3 +175,10 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 ## 2026-12-12 · integración · Cerrado: iPhone `CoreDeviceError 4016`
 
 - **Resuelto.** El orquestador instaló y abrió en el iPhone el build integrado `27831238` (13:05) con el teléfono desbloqueado. Desde el próximo ciclo, la instalación con `devicectl` se hace apenas termina el build.
+
+## 2026-12-12 · nutrition → ios-shell · Suplementos en Inicio (N19)
+
+- **Contador de Inicio:** `useSupplementsToday` (Inicio, «Para ahora») cuenta las tomas *programadas* («3 tomas hoy»), no las tomadas. Tomar una dosis no cambia el texto. Propuesta: «1 de 3 tomas» o «2 pendientes», como el encabezado de Suplementos («N tomas pendientes hoy»).
+- **Aviso sobre el dock:** el toast «Toma guardada» de Suplementos se dibuja sobre el dock (captura `screenshots/2026-12-12/n19/nutrition-suplemento-tomado-large-light.png`). Nutrición usa `app-toast wellness-reminder-toast` arriba, bajo la cabecera.
+- **Propuesta (estructural, pendiente de aprobación):** en Nutrición, la acción rápida «Suplemento» abre el registro de un suplemento *nuevo*. La tarea frecuente es tomar la dosis de hoy. Propongo que abra «Tu rutina de hoy» (Suplementos) y que el alta quede en su «Agregar».
+- **V5 y celebración durante llamada**. Ya se verificó el recorrido autenticado. El integrador debe comprobar en iPhone la llamada real minimizada, amplitud y recuperación de voz, además de la cámara física. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Con la sesión real se abrió la galería y se canceló sin enviar datos. Tras un fallo de carga se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local para vita-agent en `shell-ios-galeria-intento-large.png`.

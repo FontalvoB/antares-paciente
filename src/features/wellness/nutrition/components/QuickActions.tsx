@@ -8,8 +8,8 @@ const LONG_PRESS_MS = 500;
 
 interface QuickActionsProps {
   online: boolean;
-  /** Sin comida pendiente la foto no tiene destino. */
-  photoDisabled: boolean;
+  /** Sin comida pendiente, Foto y Manual no tienen destino (se corrige en Historial). */
+  noPendingMeal: boolean;
   onPhoto: () => void;
   onManual: () => void;
   onWater: () => void;
@@ -25,7 +25,7 @@ interface QuickActionsProps {
  */
 export function QuickActions({
   online,
-  photoDisabled,
+  noPendingMeal,
   onPhoto,
   onManual,
   onWater,
@@ -60,7 +60,7 @@ export function QuickActions({
         <button
           type="button"
           className="wl-diet-quick-action wl-press"
-          disabled={!online || photoDisabled}
+          disabled={!online || noPendingMeal}
           aria-describedby={!online ? "wl-diet-offline" : undefined}
           onClick={() => {
             hapticPress();
@@ -73,6 +73,7 @@ export function QuickActions({
         <button
           type="button"
           className="wl-diet-quick-action wl-press"
+          disabled={noPendingMeal}
           onClick={() => {
             hapticPress();
             onManual();

@@ -23,6 +23,7 @@ export async function installFixture(context, baseURL, lang, { activation = fals
   let localDate = initialDate ?? "2026-11-29";
   let steps = {};
   let closed = false;
+  const workspace = supplements ? supplementWorkspace() : null;
   let journey = null;
   const legalDocs = ["account-terms", "account-privacy"].map((scope, index) => ({
     scope,
@@ -152,10 +153,20 @@ export async function installFixture(context, baseURL, lang, { activation = fals
       if (path === "/api/v1/me/capabilities") {
         return reply({ modules: { medications: { enabled: true, canView: true, canManage: supplements } } });
       }
+      const doseEvent = path.match(/^\/api\/v1\/me\/medications\/doses\/([^/]+)\/events$/);
+      if (doseEvent && request.method() === "POST" && workspace) {
+        // Tomar u omitir una toma: queda en memoria y se ve en la próxima lectura.
+        const body = request.postDataJSON();
+        const doseId = decodeURIComponent(doseEvent[1]);
+        workspace.doses = workspace.doses.map((dose) => dose.id === doseId
+          ? { ...dose, status: body.status, occurredAt: body.status === "taken" ? body.occurredAt : null, revision: dose.revision + 1 }
+          : dose);
+        return reply(workspace.doses.find((dose) => dose.id === doseId));
+      }
       if (path === "/api/v1/me/medications") {
         return reply({
           patient: { id, name: "Ana QA", mrn: "QA" }, access: { enabled: true, revision: 1 },
-          ...(supplements ? supplementWorkspace() : { treatments: [], doses: [], history: [] }),
+          ...(workspace ?? { treatments: [], doses: [], history: [] }),
           summary: { activeTreatments: 0, scheduledDoses: 0, takenDoses: 0, pendingDoses: 0 },
         });
       }

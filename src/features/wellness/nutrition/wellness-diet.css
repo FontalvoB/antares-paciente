@@ -1502,6 +1502,29 @@
   --color: var(--aw-surface);
   --border-radius: 999px;
 }
+/* Vista previa de la foto (REVIEW b9ef40ec): la escena de la cámara es oscura
+   en ambos temas; título y acciones secundarias van en texto claro sobre fondo
+   transparente (antes: blanco sobre #f4f6f9, 1,08:1). Token propio de la
+   escena: --aw-surface se vuelve oscuro en modo oscuro. */
+.wl-diet-modal.is-dark {
+  --wl-on-scene: #ffffff;
+  --wl-on-scene-muted: rgba(255, 255, 255, 0.82);
+  --wl-on-scene-line: rgba(255, 255, 255, 0.6);
+}
+.wl-diet-modal.is-dark .food-photo-heading h3 {
+  color: var(--wl-on-scene);
+}
+.wl-diet-modal.is-dark .food-photo-heading p {
+  color: var(--wl-on-scene-muted);
+}
+.wl-diet-modal.is-dark .food-photo-actions .food-photo-secondary ion-button {
+  --background: transparent;
+  --color: var(--wl-on-scene);
+  --border-color: var(--wl-on-scene-line);
+}
+.wl-diet-modal.is-dark .food-photo-actions ion-button.food-photo-cancel {
+  --color: var(--wl-on-scene-muted);
+}
 .wl-diet-capture-offline {
   display: grid;
   gap: 12px;

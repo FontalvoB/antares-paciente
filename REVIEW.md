@@ -13,5 +13,1544 @@ Severidad: ALTA (regresión, crash, accesibilidad que bloquea, contraste < 4.5:1
 MEDIA (token hardcodeado, estado faltante, rendimiento) · BAJA (estilo, nit).
 Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
+## 2fd11b29 fix(agents): fall back to pane input when waking the reviewer — revisado 2026-12-11 21:48
+
+- [MEDIA] scripts/agents-watch.sh:72 — El respaldo envía un segundo Enter dos segundos después del primero. Si el panel cambia de estado, puede aceptar una opción distinta y el watcher avanza aunque el revisor siga detenido → enviar una sola confirmación y comprobar que el agente recibió la solicitud antes de actualizar last_review_head.
+
+## d08c3457 docs(tasks): auditoría inicial — revisado 2026-12-11 21:48
+
+- [MEDIA] e2e/ios-ui-shots.spec.mjs:156 — NutritionTabs usa historial y el recorrido busca history. El continue omite siempre la captura de Historial y el test pasa → usar historial y esperar el panel seleccionado antes de capturarlo.
+- [MEDIA] e2e/ios-ui-shots.spec.mjs:121 — La captura cofre-listo ocurre después del bucle que pulsa también el cofre y puede mostrar la alerta de cofre abierto. Si el botón desaparece antes, el spec guarda igualmente dia-completo → verificar cada estado y capturar el cofre habilitado antes de pulsarlo.
+
+## f9cf1da8 style(protocol): CTA sólido con radio del sistema — revisado 2026-12-11 21:48
+
+- Sin hallazgos.
+
+## bb0c1483 docs(tasks): CTA sólido del protocolo hecho — revisado 2026-12-11 21:48
+
+- Sin hallazgos.
+
+## 70761807 style(protocol): tamaños de texto en rem — revisado 2026-12-11 21:48
+
+- [MEDIA] src/features/wellness/protocol/wellness-protocol.css:480 — Al duplicar el tamaño raíz, la cifra del anillo pasa de 22 a solo 28 px y su etiqueta de 13 a 16 px → escalar también el anillo o situar la etiqueta fuera cuando falte espacio.
+
+## 8c52c7e5 docs(tasks): texto en rem del protocolo hecho; tarea de puente Dynamic Type — revisado 2026-12-11 21:48
+
+- [MEDIA] TASKS.md:22 — La tarea de Dynamic Type figura completada aunque los tamaños usan rem literales y la captura fuerza el tamaño raíz en Chromium. El propio backlog deja pendiente que el WebView responda al ajuste de iOS → registrar como verificada la conversión a rem y mantener pendientes los tokens y la prueba al 200 % en agent-small.
+
+## f9349beb fix(agents): detect an idle reviewer that herdr still reports as working — revisado 2026-12-11 21:48
+
+- [MEDIA] scripts/agents-watch.sh:66 — Un fallo al leer el panel produce el mismo resultado que una lectura sin «esc to interrupt». El watcher puede enviar entrada a un revisor que sigue trabajando → conservar el estado working ante errores y exigir una señal positiva de espera antes de enviar el mensaje.
+
+## 43cf49c4 feat(protocol): explica por qué importa cada paso — revisado 2026-12-11 21:59
+
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:348 — Después de marcar un paso, la condición !step.done oculta su explicación y consejo incluso al desplegar la fila. La persona pierde la posibilidad de volver a consultarlos → mostrar StepWhy también en el detalle desplegado del paso hecho y verificar esa transición.
+
+## 0ed94591 docs(tasks): por qué importa cada paso hecho — revisado 2026-12-11 21:59
+
+- [BAJA] TASKS.md:23 — La tarea se marca completa para las filas desplegadas, pero la implementación excluye los pasos hechos → verificar una fila completada y mantener pendiente ese caso hasta corregirlo.
+
+## 83718121 test(protocol): capturas de Historial y del cofre listo fiables — revisado 2026-12-11 21:59
+
+- [MEDIA] e2e/ios-ui-shots.spec.mjs:116 — Mientras falten pasos, el botón se llama «Cofre bloqueado». isEnabled() espera a que aparezca «Abrir mi cofre» antes de que el bucle pueda completar el paso que lo desbloquea. Cada vuelta consume el timeout de acción de 8 s → avanzar mientras haya un paso ordinario visible y reservar toBeEnabled() para la comprobación final.
+
+## 29f2244a docs(agents): redesign brief and simulator touch automation via AXe — revisado 2026-12-11 21:59
+
+- [BAJA] docs/agents/redesign-brief.md:24 — La ruta de AXe fija un identificador de caché de npx propio de una instalación. En otra máquina o tras reinstalar puede dejar de existir → localizar el binario en el paquete instalado y verificar que sea ejecutable antes de usarlo.
+
+## 1faa0163 docs(protocol): mapa UX y plan de rediseño — revisado 2026-12-11 21:59
+
+- [MEDIA] TASKS.md:49 — R5 sustituye la tarea de háptica, pero pierde su criterio de prueba unitaria. Las capturas del simulador tampoco verifican qué llamada háptica se emite → incluir en R5 la prueba que distingue paso ordinario, apertura del cofre y cierre.
+
+## 991778dd feat(protocol): identidad visual por paso — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## e87941c7 feat(protocol): rediseño de la pantalla del protocolo diario — revisado 2026-12-11 22:20
+
+- [ALTA] src/features/wellness/protocol/WellnessProtocol.tsx:361 — Si el check-in del Motor ya está registrado y quedan pasos pendientes, la cabecera dice «Día cerrado», pero FocusCard recibe el siguiente paso. Muestra una acción deshabilitada y oculta «Ver cierre del día», que antes seguía accesible → priorizar closed en la tarjeta y la lista y probar un día cerrado con 3/5 y Motor vinculado.
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:904 — La semana se calcula con el lunes del dispositivo, mientras hoy se identifica con la fecha del servidor. Si el teléfono ya está en lunes y el programa sigue en domingo, desaparece hoy y se muestra la semana siguiente → derivar el lunes de todayIso y probar el cambio de semana entre zonas.
+- [MEDIA] src/features/wellness/protocol/protocol-screen.css:80 — Al 200 %, los topes de 36 y 16 px impiden duplicar la cifra y la etiqueta del anillo → adaptar el tamaño del anillo o mover el texto al exterior para que ambos escalen.
+
+## 9c8e7772 test(protocol): escenarios de estado y capturas del rediseño — revisado 2026-12-11 22:20
+
+- [MEDIA] e2e/protocol-states.spec.mjs:66 — El escenario de error captura la pantalla y termina incluso si la app muestra 0/5 o un skeleton → esperar el mensaje y Reintentar, y comprobar que el anillo queda oculto.
+- [MEDIA] e2e/fixtures/protocol-states.mjs:92 — Cada POST de cierre suma otros 20 puntos, incluso cuando el día ya estaba cerrado. El fixture también admite abrir el cofre antes de los cuatro pasos → reproducir las reglas del contrato y comprobar el saldo al repetir un cierre.
+
+## af1ee565 docs(tasks): rediseño del protocolo R1–R5 hecho — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## 8c0dd4af style(protocol): retira las reglas del protocolo antiguo — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## 1220a4f6 docs(agents): product north star for protocol, nutrition and exercise — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## d2b9ce78 docs(agents): point prompts to the north star — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## 7b3ca0be feat(home): la entrada al protocolo nombra el paso de ahora — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## 458e945f docs(tasks): P1–P3 reescritas según el norte de producto — revisado 2026-12-11 22:20
+
+- [MEDIA] TASKS.md:51 — R7 da por transferido a P4 el solape del SOS con «Actividades completadas», pero la tarea P4 solo comprueba alertas y modales. La captura citada es large → conservar una comprobación abierta de Inicio en small con el botón visible y accionable.
+
+## 59e8a727 fix(protocol): el progreso cuenta los pasos para abrir el cofre — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## 6969bf29 docs(tasks): S1 hecha — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## ca4c8cfb feat(assets): module illustrations for exercise sessions and meals — revisado 2026-12-11 22:20
+
+- Sin hallazgos.
+
+## ac9ae023 feat(protocol): el verbo de cada paso lleva a su acción — revisado 2026-12-11 22:30
+
+- [ALTA] src/features/wellness/protocol/WellnessProtocol.tsx:84 — Una cuenta con recompensas y sin plan Motor vinculado pierde la vía para completar Dieta. Se elimina la confirmación manual y WellnessDiet solo envía el paso al servidor con motor.kind === "ready". La persona queda sin acceso al cofre → conservar una confirmación secundaria cuando el módulo carezca de vía de registro y probar una cuenta unlinked con recompensas.
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:793 — «Registrar comida» abre la portada de Nutrición y «Empezar sesión» abre la portada de Ejercicio. El test solo comprueba el identificador de pantalla → abrir la acción anunciada tras los consentimientos aplicables o usar un verbo que describa el destino actual.
+
+## b188e1f6 docs(tasks): S2 hecha; pedido de ilustraciones de emocional y cofre — revisado 2026-12-11 22:30
+
+- [BAJA] TASKS.md:60 — S2 queda cerrada pese a que su nota reconoce que la navegación termina en la portada. Las tareas N2/E1 describen tarjetas de esas portadas → dejar abierta la verificación del recorrido desde Protocolo hasta la acción.
+
+## 2ae590f2 docs(agents): living Vita orb direction — revisado 2026-12-11 22:30
+
+- Sin hallazgos.
+
+## f5a97932 feat(protocol): cada paso hecho muestra su resultado real — revisado 2026-12-11 22:30
+
+- [MEDIA] src/features/wellness/protocol/protocol-results.ts:31 — El resultado atribuye a la persona todos los ejercicios y minutos prescritos aunque haya completado una sesión reducida o haya marcado el paso manualmente antes del cambio → usar el registro de ejecución y mostrar «Hecho» cuando solo se conozca el plan.
+- [MEDIA] src/features/wellness/protocol/protocol-results.ts:70 — Se elige la fecha del dispositivo y se descarta la fecha devuelta por fetchVitals. Si el programa y el dispositivo están en días distintos, la fila del protocolo puede mostrar las mediciones o comidas de otro día → usar la fecha del día de recompensas como clave y probar el cruce de medianoche.
+
+## 56465dfb docs(tasks): S3 hecha; tareas de Vita viva antes de Nutrición — revisado 2026-12-11 22:30
+
+- Sin hallazgos.
+
+## 54b0d1f0 feat(assets): emotional and chest step illustrations — revisado 2026-12-11 22:30
+
+- Sin hallazgos.
+
+## 323d6a5b docs(agents): verified backend data sources for nutrition, check-in and exercise — revisado 2026-12-11 22:30
+
+- [BAJA] docs/agents/modules-north-star.md:156 — La fecha de vencimiento permite afirmar que terminó el plan, pero no que el equipo ya prepara el siguiente; la renovación es manual → indicar que terminó y ofrecer el contacto disponible hasta contar con un estado de renovación.
+
+## 2fea5da9 feat(protocol): ilustración 3D por paso — revisado 2026-12-11 22:30
+
+- [MEDIA] src/features/wellness/protocol/step-art.ts:17 — La selección solo reconoce palabras como strength o mobility. Para los códigos F/P/L/J y M/R documentados en CREDITS.md devuelve cardio → mapear explícitamente los códigos del Motor además de los nombres y comprobar al menos F, M y C.
+
+## 1c5070f9 docs(tasks): S4 hecha; datos verificados del backend en N/E — revisado 2026-12-11 22:30
+
+- [MEDIA] TASKS.md:114 — E5 prescribe guardar dolor o mareo previos a la sesión con el PUT de cierre diario. Ese registro también alimenta logStatus y requiere datos de cierre como sueño y energía → mantener el chequeo previo independiente del envío del cierre y verificar que responderlo deja el día abierto.
+
+## ca7cd7e7 feat(protocol): adherencia de 7 días y nivel en «Tu constancia» — revisado 2026-12-11 22:41
+
+- [MEDIA] src/features/wellness/home/useWellnessOverview.ts:28 — Si llega un snapshot cuya fecha o historial no permite calcular la adherencia, se sustituye por la adherencia local. Para cuentas remotas ese historial se inicializa vacío, por lo que la pantalla muestra 0 % como dato real → conservar el resultado indefinido y ocultar la barra o indicar «No disponible».
+
+## 9104c85d docs(tasks): S5 hecha; P0 del revisor — revisado 2026-12-11 22:41
+
+- Sin hallazgos.
+
+## 09a925c2 fix(protocol): día cerrado a medias y cuentas sin plan del Motor — revisado 2026-12-11 22:41
+
+- [ALTA] src/features/wellness/protocol/WellnessProtocol.tsx:179 — La confirmación manual de Dieta y Ejercicio se ofrece también cuando el Motor responde 409 (plan bloqueado), falla o sigue cargando. Si las recompensas ya cargaron, la persona puede confirmar el paso y solicitar puntos en esos estados → habilitar esta excepción solo para unlinked y probar 404, 409, error y carga con recompensas disponibles.
+
+## 89477d8e docs(tasks): P0 del revisor resueltos — revisado 2026-12-11 22:41
+
+- Sin hallazgos.
+
+## 7dd6996b feat(protocol): Vita explica el porqué del día y aviso legal en una línea — revisado 2026-12-11 22:41
+
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:177 — La línea de Vita recibe racha y motivo pero desconoce si el día está cerrado. Sin motivo ni descarga y con racha menor de tres invita a empezar otro paso aunque ya se cerró el día → usar el estado de cierre para ofrecer un resumen o suprimir esa invitación.
+- [BAJA] e2e/protocol-states.spec.mjs:97 — Los escenarios parcial y racha escriben la captura «vita» en la misma ruta. Al correr ambos queda una sola imagen por dispositivo y apariencia → incluir el escenario en ambos nombres.
+
+## 4bcb4f19 docs(tasks): S6 hecha — revisado 2026-12-11 22:41
+
+- Sin hallazgos.
+
+## fed94012 feat(assets): 3D two-frame demos for the 26 Motor 365 exercises — revisado 2026-12-11 23:02
+
+- Sin hallazgos.
+
+## 58df9d15 feat(protocol): estados del plan (bloqueado, pausa, mantenimiento, sin conexión) — revisado 2026-12-11 23:02
+
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:1253 — Con un día en caché, un HTTP 500 también produce stale aunque el teléfono tenga internet. Además, este aviso desplaza al de plan pausado si coinciden ambos estados → indicar que se muestra el último plan disponible, reservar «Sin conexión» para una desconexión confirmada y conservar el estado de pausa.
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:1250 — El aviso atribuye cualquier 409 a una revisión del equipo. useMotorDay solo identifica ese motivo con content_review_unavailable → usar un mensaje neutro para el bloqueo genérico y mencionar revisión únicamente cuando el código lo confirme.
+
+## b0a1c5d5 docs(tasks): S7 hecha — revisado 2026-12-11 23:02
+
+- Sin hallazgos.
+
+## 88349d0e fix(protocol): «Ya lo hice» en Dieta y Ejercicio solo sin plan vinculado — revisado 2026-12-11 23:02
+
+- [MEDIA] e2e/protocol-states.spec.mjs:112 — La corrección limita la excepción a unlinked, pero la prueba negativa solo comprueba el botón de la tarjeta de Dieta con un 409. Los escenarios error y lento existentes afectan a recompensas, no al Motor → probar fallo y carga del Motor con recompensas disponibles, comprobar también las filas y verificar que no se envía el paso.
+
+## 860e8e17 docs(tasks): P0 de confirmación manual resuelto — revisado 2026-12-11 23:02
+
+- Sin hallazgos.
+
+## ad665efd fix(agents): parameterize the watcher for several builders — revisado 2026-12-11 23:02
+
+- [MEDIA] scripts/agents-watch.sh:135 — WATCH_TASK_FILTER elige la tarea que el watcher contabiliza, pero el mensaje enviado solo pide continuar con la siguiente tarea del backlog. Con dos módulos abiertos el builder puede tomar el de otro mientras se agotan los reintentos del suyo → incluir la tarea filtrada en el mensaje y comprobarlo con dos filtros distintos.
+- [MEDIA] scripts/agents-watch.sh:15 — Dos watchers con el mismo WATCH_ROOT y builders distintos comparten PID, contadores, tarea congelada y último commit revisado. Uno puede agotar los reintentos del otro o sobrescribir su progreso → aislar el estado por builder y rama, conservando la ruta actual para la configuración por defecto.
+- [BAJA] scripts/agents-watch.sh:127 — Las comillas simples dejan el literal $BUILDER_AGENT en BLOCKERS.md; el comando de diagnóstico depende entonces de una variable interna del watcher → insertar el nombre mediante un argumento %s de printf.
+
+## c8b63928 feat(assets): realistic 3D icons for Home quick actions — revisado 2026-12-11 23:02
+
+- Sin hallazgos.
+
+## 2f66012c fix(protocol): «Tu constancia» legible con texto al 200 % — revisado 2026-12-11 23:23
+
+- [BAJA] src/features/wellness/protocol/WellnessProtocol.tsx:678 — El espacio fijo antes de % también se muestra en inglés («50 %»). El CSS ya mantiene junta la cifra → formatear la fracción con Intl.NumberFormat y el idioma activo.
+
+## 4ed5a53b docs(tasks): S8 hecha, Protocolo completo; Nutrición antes que Vita viva; P3 a ios-exercise — revisado 2026-12-11 23:23
+
+- [MEDIA] TASKS.md:68 — S8 exige agent-small con la cuenta y texto al 200 %, pero la evidencia citada para ese tamaño corresponde a fixtures de Chromium. Eso deja sin comprobar cómo escala el WebView de iOS → mantener pendiente esa parte hasta verificarla en el simulador pequeño con el ajuste del sistema.
+
+## 08ca636f feat(home): íconos 3D y etiquetas de una palabra en «Para ahora» — revisado 2026-12-11 23:23
+
+- [MEDIA] src/features/wellness/home/home-v2.css:685 — A 375 px se mantienen cuatro columnas y se impide partir «Suplementos». Al 200 % esa palabra supera el ancho de su botón y puede quedar recortada → permitir que la cuadrícula pase a dos columnas según el espacio que necesita el texto; comprobar «Suplementos» y «Supplements» al 200 %.
+
+## 35d4ee14 docs(tasks): pedido de «Para ahora» hecho — revisado 2026-12-11 23:23
+
+- Sin hallazgos.
+
+## 2139a284 docs(nutrition): mapa UX y escenarios de Nutrición — revisado 2026-12-11 23:23
+
+- [MEDIA] e2e/nutrition-states.spec.mjs:68 — Los casos de foto pueden pasar sin pulsar el botón y, cuando lo pulsan, no proporcionan una imagen ni esperan la petición de análisis. Así pueden guardar la misma pantalla tanto para analizando como para fallo → suministrar una foto de prueba y esperar el indicador de análisis o el error de la respuesta 502 antes de capturar.
+- [MEDIA] e2e/fixtures/nutrition-states.mjs:178 — El fixture devuelve gramos y macros directamente en foods[], pero scanFoods lee portion.estimatedGrams, nutritionStatus y nutrition. El plato simulado pierde su porción y sus valores en el borrador → devolver un FoodAnalysisResult compatible y comprobar los 350 g y las kcal al editar.
+
+## d6839322 docs(tasks): N0 hecha — revisado 2026-12-11 23:23
+
+- Sin hallazgos.
+
+## 7390806b feat(nutrition): agua como vasos tocables en el resumen del día — revisado 2026-12-11 23:56
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:448 — Un toque actualiza waterMl en localStorage, pero el recorrido de addWaterServing no envía ni encola el log «agua». En otra instalación se pierde ese registro → reutilizar el servicio de hidratación para cuentas conectadas y verificar que un toque produce un único log también al reconectar.
+- [MEDIA] src/features/wellness/nutrition/components/WaterCard.tsx:62 — Con una meta superior a 3000 ml, al llegar a doce vasos todos quedan deshabilitados aunque el pie todavía invite a tocar otro. Sin meta sucede tras ocho vasos → mantener disponible la acción de sumar 250 ml mientras se muestre esa instrucción.
+- [BAJA] src/features/wellness/nutrition/components/WaterCard.tsx:54 — Un vaso de 250 ml se presenta como 0,3 L por el redondeo a un decimal → mostrar mililitros o conservar la precisión de la cantidad registrada.
+
+## 3274de34 docs(tasks): N1 hecha — revisado 2026-12-11 23:56
+
+- [MEDIA] TASKS.md:84 — N1 figura completa con log «agua», pero la prueba solo comprueba el contador local y el estado visual → mantener pendiente el registro remoto hasta comprobar el envío o encolado del evento.
+
+## a4fbc7a2 feat(nutrition): tarjeta «Ahora» con la comida que toca — revisado 2026-12-11 23:56
+
+- [MEDIA] src/features/wellness/nutrition/components/NowMealCard.tsx:77 — «Revisar foto» queda deshabilitado sin conexión aunque exista un borrador local. openCapture ya distingue la revisión de la captura nueva → habilitar la revisión del borrador sin red, como hace la fila de esa misma comida.
+
+## e8074b21 docs(tasks): N2 hecha — revisado 2026-12-11 23:56
+
+- Sin hallazgos.
+
+## 1b8b9232 feat(nutrition): línea del día con ilustración, hora y estado por comida — revisado 2026-12-11 23:56
+
+- [MEDIA] src/features/wellness/nutrition/components/TodayMealCard.tsx:115 — Para una comida registrada mediante foto, la fila combina los ingredientes del plato planificado con las kcal del registro real. Así atribuye al usuario alimentos que pudo no consumir → usar el nombre del registro confirmado si existe o mostrar solo la hora, las kcal y el estado.
+- [MEDIA] src/features/wellness/__tests__/wellness-diet.test.tsx:80 — La prueba pulsa con fireEvent el botón dentro de los detalles, que ahora empiezan cerrados. Puede pasar incluso si la fila no se puede desplegar → abrir la fila con su botón accesible y pulsar «Lo comí» cuando esté visible.
+
+## 664beeab docs(tasks): N3 hecha — revisado 2026-12-11 23:56
+
+- Sin hallazgos.
+
+## 1b0a123e feat(nutrition): Vita explica por qué este plan — revisado 2026-12-11 23:56
+
+- Sin hallazgos.
+
+## 51233f9f docs(tasks): N4 hecha — revisado 2026-12-11 23:56
+
+- Sin hallazgos.
+
+## cfa50507 feat(nutrition): plan de 30 días terminado sin presentarse como vigente — revisado 2026-12-11 23:56
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:163 — El vencimiento se evalúa con la fecha del dispositivo. Si allí ya pasó medianoche pero aún es endDate en la zona del programa, se anuncia el fin un día antes → comparar con todayLocalDate del plan cuando esté disponible y cubrir ese cruce horario.
+- [MEDIA] src/features/wellness/nutrition/components/PlanEndedNotice.tsx:22 — El aviso asegura que hay menú diario incluso si el Motor no tiene plan o no se pudo cargar. El vencimiento tampoco acredita que el equipo esté preparando la renovación → condicionar el mensaje al menú disponible y al estado confirmado de la renovación.
+
+## 7ae153e9 docs(tasks): N5 hecha — revisado 2026-12-11 23:56
+
+- Sin hallazgos.
+
+## a9b279e0 feat(nutrition): estados sin menú con salida y CTA sólidas con tokens — revisado 2026-12-12 00:26
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:238 — El Motor puede responder correctamente sin mealPlan o con una franja sin opciones. buildPlan devuelve null, pero noMenuState excluye ready: la pantalla deja vacía la lista de comidas sin ofrecer ayuda para recuperar el menú → añadir un estado de menú no disponible que conserve las metas recibidas y probar ambos casos.
+- [MEDIA] src/features/wellness/nutrition/components/DietStateCard.tsx:33 — Un 409 genérico muestra «Tu equipo está revisando tu plan» aunque solo el código content_review_unavailable acredita esa causa → reservar el mensaje de revisión para ese código y usar «Plan bloqueado» en los demás casos.
+- [BAJA] e2e/nutrition-states.spec.mjs:81 — La espera de la cámara descarta cualquier timeout y guarda la captura aunque no se haya mostrado ni el visor ni el aviso → hacer que la prueba falle si ninguno de los dos estados aparece.
+
+## f235350b docs(tasks): N6 hecha — revisado 2026-12-12 00:26
+
+- Sin hallazgos.
+
+## 9ef71bc6 feat(assets): vitals step illustration and a walking demo with visible stride — revisado 2026-12-12 00:26
+
+- Sin hallazgos.
+
+## ed884710 style(nutrition): Plan con la ilustración de cada comida y ciclo en tono claro — revisado 2026-12-12 00:26
+
+- [BAJA] src/features/wellness/nutrition/wellness-diet.css:1561 — La sombra de la ilustración de Plan duplica el color y los desplazamientos escritos en la regla de Hoy. Ambas vistas deben mantener el mismo tratamiento → compartir un token de sombra para las ilustraciones de comida.
+
+## 822ac4bd docs(tasks): N7 hecha — revisado 2026-12-12 00:26
+
+- Sin hallazgos.
+
+## cbfb317e style(protocol): paso Vitales con su ilustración 3D — revisado 2026-12-12 00:26
+
+- Sin hallazgos.
+
+## e5c9e7a3 docs(tasks): pase 2 de Nutrición N9–N14 antes de Vita viva — revisado 2026-12-12 00:26
+
+- [MEDIA] TASKS.md:98 — N13 pide trasladar el aviso de contenido pendiente a «Por qué este plan», pero esa sección solo se monta si hay menú. Si la revisión deja el catálogo de alimentos sin menú, se perdería precisamente ese aviso → exigir que permanezca visible en la tarjeta de estado cuando falte el menú y probar ese caso.
+
+## 836df749 feat(assets): elliptical, incline walk and bike demos with a fixed frame — revisado 2026-12-12 00:40
+
+- [MEDIA] src/assets/exercises/CREDITS.md:20 — En los dos cuadros de la elíptica el pie delantero permanece delante y el trasero detrás, con las piernas casi idénticas. El fundido apenas muestra la zancada → rehacer ellip-b.webp con los pedales y brazos en la fase opuesta y conservar el encuadre de la máquina.
+
+## 005849a1 feat(protocol): barra hacia el siguiente nivel en «Tu constancia» — revisado 2026-12-12 00:40
+
+- [MEDIA] e2e/fixtures/protocol-states.mjs:84 — En «descarga» el saldo de 2100 supera el umbral simulado de 2000 y el nivel sigue en 2. La vista oculta la barra aunque queda otro nivel → derivar nivel y próximo umbral de la misma tabla y verificar que «descarga» muestra el progreso.
+- [BAJA] src/features/wellness/protocol/WellnessProtocol.tsx:747 — Cuando falta un punto se lee «Faltan 1 puntos» y «1 points» → añadir la variante singular en es/en y probar el saldo de 4999 sobre 5000.
+- [BAJA] src/features/wellness/protocol/protocol-rewards-api.ts:22 — El commit visual también amplía el tipo de respuesta de la API y el hook de Inicio, aunque conserva las solicitudes existentes → separar la exposición del campo opcional en un commit previo para poder revisar y revertir la presentación por separado.
+
+## 727524f9 feat(assets): 3D food icons for every engine catalog code — revisado 2026-12-12 00:40
+
+- Sin hallazgos.
+
+## f7fa62bc fix(nutrition): N8 sin «Comidas de hoy» vacío y filas legibles a texto 200 % — revisado 2026-12-12 00:47
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:599 — Si falla la carga del menú después de registrar comidas, el condicional también oculta el recuento, las kcal y los macros que siguen disponibles en log.eaten. Los escenarios de error y sin plan solo prueban registros vacíos → mostrar el resumen cuando haya registros locales, condicionar solo las filas al menú y probar un error con dos comidas guardadas.
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:1719 — El límite de dos líneas incluye las kcal. En la captura N8 de «parcial» al 200 % el desayuno termina en «Huevo…» y solo se ven las kcal al desplegarlo → limitar únicamente el nombre del plato y permitir que la cifra ocupe su propia línea. Verificar su visibilidad en pantalla pequeña al 200 %.
+
+## 5c72a38c docs(tasks): N8 hecha — revisado 2026-12-12 00:47
+
+- [BAJA] TASKS.md:91 — N8 da por verificadas las filas al 200 %, pero nutrition-completo-dia-texto200-small-light-text200.png aún muestra «Ar…», «Pe…» y horas truncadas, a diferencia de la captura de «parcial» → regenerar las capturas de los 11 escenarios con la misma revisión final y actualizar la nota según el resultado.
+
+## f01038a4 docs(agents): interaction bar and tap-everything verification — revisado 2026-12-12 01:09
+
+- [BAJA] docs/agents/interaction-bar.md:17 — La ruta de captura es idéntica para el estado ideal y el de error o vacío del mismo control. La segunda captura sobrescribe la primera → incluir el estado en el nombre del archivo.
+- [MEDIA] docs/agents/interaction-bar.md:25 — La guía permite usar solo el fondo para indicar una pulsación, pero el token --ui-surface-pressed no está definido en src. Al seguir esa opción se pierde la respuesta visual prevista → indicar un token existente como --ui-surface-sunken para filas blancas y --ui-primary-pressed para botones primarios.
+
+## 80ddaab5 docs(exercise): mapa UX de Ejercicio y escenarios Playwright — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 5b25d30f feat(exercise): héroe de la sesión con una sola acción y estados del plan — revisado 2026-12-12 01:45
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:224 — La tarjeta toma como hecha cualquier sesión con fecha de hoy en wellness.exercise.pending.v1. Al cambiar de cuenta, B pierde el botón de inicio si A ya terminó → leer solo marcas de la cuenta y fecha activas e ignorar las antiguas sin propietario.
+
+## 17808e49 docs(tasks): E0 y E1 de Ejercicio hechas — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 73001652 feat(exercise): tu semana de lunes a domingo con el patrón del plan — revisado 2026-12-12 01:45
+
+- [ALTA] src/features/wellness/exercise/exercise-screen.css:276 — Los días fuera del plan siguen siendo botones. Al aplicar opacidad 0,5 a #5d5a7a sobre blanco, las iniciales quedan en 2,22:1 → mantener el texto opaco y atenuar solo el icono o el fondo.
+- [MEDIA] src/features/wellness/exercise/exercise-week.ts:27 — Cuando varios patrones coinciden se elige el primero si la pista local no coincide. Por ejemplo, masa y def empiezan por P pero sus días 4 son R y H. Tu semana presenta una de esas opciones como confirmada → mostrar solo los días comunes a los patrones compatibles o identificar la estimación y probar el caso ambiguo.
+
+## 546506b8 docs(tasks): E2 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## f588e77e merge agent/ios-ui en agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## db60e0d2 feat(exercise): los 4 ejercicios con demo del movimiento y técnica desplegable — revisado 2026-12-12 01:45
+
+- [BAJA] src/features/wellness/exercise/ExerciseList.tsx:27 — Si falla el segundo WebP la animación sigue fundiendo hacia un cuadro roto → usar la misma alternativa que al fallar el primero. Corregido en 748843fd.
+
+## 87666afb docs(tasks): E3 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## c16e4e0f docs(blockers): pedido de demos con movimiento para walk, ellip, hill y bike — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 8d5fd9fd feat(exercise): sesión guiada con demo, cronómetro grande y celebración al terminar — revisado 2026-12-12 01:45
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:206 — El reintento usa la fecha de una marca global y envía el paso a la cuenta activa. Tras cerrar A y abrir B el mismo día se puede registrar en B una sesión de A → verificar propietario y fecha antes de enviar y eliminar solo la marca confirmada.
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:348 — El cierre muestra todos los ejercicios y minutos previstos aunque se salten. La prueba e2e/exercise-states.spec.mjs:114 salta tres, termina el cuarto de inmediato y exige puntos → distinguir omisión y finalización, persistir tiempo activo y recuento y cambiar la prueba para cubrir sesión parcial y omisión total.
+- [MEDIA] src/features/wellness/exercise/WellnessExercise.tsx:205 — Al finalizar con recompensas cargadas, finishSession escribe la marca y llama a submitStep. El siguiente render activa también el efecto antes de recibir la respuesta. Un envío puede mostrar error aunque el otro guarde el paso → coordinar ambos caminos con una única solicitud en curso por cuenta y día y probar una respuesta demorada.
+
+## 9536da48 docs(tasks): E4 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 6e3c9c98 feat(exercise): «¿Algo te molesta hoy?» como chip opcional que ajusta la sesión — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/checkin/WellnessCloseDay.tsx:171 — El cambio de Ejercicio también incorpora dolor y síntomas al borrador que se envía en el cierre. El efecto se ejecuta una vez por montaje y el indicador no distingue cuenta ni fecha → separar la integración con Cierre y comprobar con pruebas del formulario que cada cuenta y día reciben solo sus datos y se respetan las ediciones.
+
+## bef54aae docs(tasks): E5 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 95c0de22 merge agent/ios-ui en agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 4dd2632d feat(exercise): tu camino con las 4 fases del año y los próximos desbloqueos — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/exercise/ExerciseRoadmap.tsx:41 — El rol img sustituye la lista de fases por un nombre que solo describe la actual y la siguiente. VoiceOver pierde los intervalos de las cuatro fases visibles → conservar la lista semántica, indicar la fase actual con aria-current y ocultar únicamente las barras decorativas.
+
+## 9603d916 docs(tasks): E6 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 6acd4304 feat(exercise): línea de Vita con el porqué del día y CSS solo con tokens — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/exercise/exercise-vita.ts:26 — Se devuelve el primer motivo del Motor antes de consultar el ajuste local. Con un motivo de sueño y una pausa por molestia, Vita omite la razón por la que no aparece Empezar → dar prioridad al descanso o ajuste vigente y probar un día con ambas explicaciones.
+
+## d562db3b docs(tasks): E7 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 81ec8b3e merge agent/ios-ui en agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 6eb1b6ef fix(exercise): separación entre la fase y el CTA del héroe — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 11d67062 merge agent/ios-ui en agent/ios-exercise (demos nuevas de walk, ellip, hill y bike) — revisado 2026-12-12 01:45
+
+- [BAJA] BLOCKERS.md:51 — Se cierra el pedido de movimiento de la elíptica aunque los dos cuadros de 836df749 conservan prácticamente la misma posición de las piernas → dejar pendiente la zancada de ellip hasta verificar el cambio de pedales durante el fundido.
+
+## 048c7473 fix(exercise): botones y fases legibles con texto al 200 % — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 3d0f7571 docs(tasks): E8 de Ejercicio hecha; P3 completo — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## aadb3efc Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 26fc546d docs(exercise): inventariar interacciones y escenarios de la rutina — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 83249330 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## bd83765b docs(protocol): inventariar los controles y recorridos de Tu día — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 748843fd fix(exercise): fundir ambas poses transparentes en un marco fijo — revisado 2026-12-12 01:45
+
+- [BAJA] src/features/wellness/exercise/exercise-screen.css:546 — El fundido vuelve a fijar duración y curva en 2s ease-in-out pese a que la guía centraliza el movimiento → definir un token para el ciclo de demostración y reutilizar la curva del sistema.
+
+## 3add12ee feat(exercise): abrir técnica y empezar la rutina desde cada tarjeta — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 5de94d27 feat(exercise): animar cuenta atrás y celebrar el cierre con respuesta háptica — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## be157ceb style(exercise): responder a pulsaciones y cambios de día — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 1715add8 feat(protocol): desplegar los pasos con registros diarios y motivos breves — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/protocol/protocol-content.ts:23 — El consejo pide elegir una sesión corta, pero Ejercicio solo permite iniciar o retomar la rutina y elegir el movimiento inicial. Cambiar el inicio conserva la vuelta completa → usar un consejo que corresponda a una acción disponible, como pausar y retomar.
+
+## bbf8ac2c feat(protocol): mostrar el avance del cofre y celebrar cada paso confirmado — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## d97b98a7 feat(nutrition): N9 héroe del día — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:235 — El héroe nuevo usa separaciones de 14px y 12px 20px y colores heredados --aw-muted y --aw-ink → usar la escala --ui-space-* y los tokens --ui-text-secondary y --ui-text.
+- [BAJA] src/features/wellness/nutrition/components/TodaySummary.tsx:168 — Cuando falta la medición de fibra se muestra la meta pero se dibuja la misma barra vacía que para 0 g medidos → ocultar la barra cuando measured sea undefined y conservarla para un cero real.
+
+## dda66960 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## be07dbad Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 9e4704f9 docs(vita): registrar el flujo y los controles de acompañamiento — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 933d8d4d docs(shell): registrar recorrido y contrato de navegación del paciente — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 5165a0d2 feat(vita): animar el orbe del dock con mirada y presencia de voz — revisado 2026-12-12 02:05
+
+- [BAJA] src/components/shell/AppDock.tsx:96 — La nueva descripción accesible del orbe se introduce sin su traducción inglesa. La clave llega en 7d8ddf83 → incluir ambas traducciones en el mismo commit que el atributo para que cada revisión sea utilizable en ES y EN.
+
+## 7d8ddf83 feat(vita): acompañar cada módulo con un aviso contextual y un borrador editable — revisado 2026-12-12 02:05
+
+- [MEDIA] src/features/wellness/vita/VitaCompanion.tsx:22 — El temporizador marca el aviso como visto aunque el módulo solo esté montado en la vista previa inerte de volver. Mantener el gesto más de 650 ms y cancelarlo consume el aviso del destino sin visitarlo → omitir el acompañante cuando ScreenPeekContext esté activo y probar que cancelar el gesto conserva el aviso.
+
+## 08b9ea51 Merge branch 'agent/ios-shell' into agent/ios-vita — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## edc49f8d fix(shell): conservar el dock y la entrada a Vita en pantallas secundarias — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 772a94d0 fix(shell): reservar el pie y el espacio del orbe fuera del scroll — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 100d1639 Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## da83b81d feat(vita): orientar los ojos hacia el foco y el desplazamiento — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 7800d894 fix(vita): alinear recordatorios con la sesión y el paso pendiente — revisado 2026-12-12 02:05
+
+- [MEDIA] src/features/wellness/vita/companion.ts:43 — La alternativa que toma el primer paso pendiente vuelve a sugerir Ejercicio con el plan pausado. Protocolo omite los minutos en pausa, pero pendingSteps sigue incluyendo exercise y ready solo comprueba recompensas → pasar el estado del plan al selector y verificar que en pausa no propone iniciar la sesión.
+
+## 63cb8018 fix(vita): montar una sola nube en el pie compartido y aislar borradores — revisado 2026-12-12 02:05
+
+- [MEDIA] src/features/wellness/vita/VitaEntry.tsx:336 — Perfil lee y deserializa la caché del Motor en cada render, incluso al escribir en el chat cuando el aviso está oculto → diferir la lectura hasta que el aviso sea elegible y reutilizar los datos por cuenta y día hasta que cambie la caché.
+
+## bc593a6f fix(shell): ubicar el SOS de respaldo junto al dock sin cubrir acciones — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 9b058c77 fix(shell): extender el lienzo hasta los bordes y armonizar la cabecera — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 226ca981 Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:05
+
+- [ALTA] src/theme/patient-layout.css:202 — Al unir el SOS y la nube en el pie, solo .vita-nudge ocupa ambas columnas. Con .vita-companion visible, la barra entra en la columna automática y SOS salta a otra fila. En una reproducción aislada en Chromium a 375 px la nube quedó en 28 px y el pie creció de 96 a 258 px → extender grid-column: 1 / -1 a .vita-companion y probar Perfil con la cabecera fuera de vista.
+
+## 56ad8db6 Merge branch 'agent/ios-vita' into agent/ios-ui — revisado 2026-12-12 02:05
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:475 — La resolución del conflicto perdió las props companion de 226ca981 en la rutina y en el cierre de la línea 369. Sin minutos, motivo ni completed, companionMessage devuelve una cadena vacía y Ejercicio tampoco emite la celebración → restituir los datos del plan adaptado y el cierre, omitir la sesión activa y probar el flujo integrado con VitaEntry.
+- [MEDIA] src/components/shell/app-dock.css:34 — Tras fusionar el rediseño, la regla que evita reservar dos veces el pie sigue apuntando a .wx-scroll. Ejercicio usa .ex-screen y aún suma 96 px de dock y el área segura a la reserva del marco → usar el selector vigente y comprobar el final de la rutina y de la sesión en pantalla pequeña.
+
+## a36e842d docs(tasks): P0 de Ejercicio del revisor — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 8bd8d512 fix(shell): ajustar la reserva del pie al aviso contextual de Vita — revisado 2026-12-12 02:28
+
+- [MEDIA] src/components/shell/app-dock.css:37 — Con una altura de hasta 500 px el CSS oculta el aviso, pero VitaCompanion sigue marcándolo como visto al cabo de 650 ms. Entrar en horizontal y salir del módulo consume el aviso diario sin mostrarlo → condicionar el temporizador y la marca a la visibilidad efectiva del pie y probar la vuelta en vertical.
+
+## 4c904bba Merge branch 'agent/ios-ui' into agent/ios-shell — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## e37e2417 fix(vita): mantener la nube en su propia fila junto al acceso SOS — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 87743770 fix(shell): aplicar la reserva común a la nueva vista de ejercicio — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## bdfb71e0 Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 8aa3fc50 Merge branch 'agent/ios-ui' into agent/ios-vita — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 227e5454 fix(vita): respetar los estados de descanso y sesión terminada del motor — revisado 2026-12-12 02:28
+
+- [MEDIA] src/features/wellness/exercise/WellnessExercise.tsx:479 — En descanso se pasa restNote como motivo y se omiten los minutos. Los textos en español de mareo y dolor alto superan los 82 caracteres que admite companionMessage, por lo que ambos casos devuelven un aviso vacío → pasar un resumen breve localizado del descanso y probar ambos casos sin sugerir que se inicie la sesión.
+
+## 4a71df43 fix(vita): dejar el borrador visible antes de abrir el teclado — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 5f270897 fix(shell): alinear el aviso con Vita y conservar los controles a 320 puntos — revisado 2026-12-12 02:28
+
+- [MEDIA] src/theme/patient-layout.css:223 — La reserva de la columna central termina en 359 px. Con SOS, en una prueba aislada del CSS en Chromium a 375 px, el botón de Vita abarca de 119 a 181 px dentro de la barra y Ejercicio empieza en 176 px. A 360 px se solapan 8 px → reservar al menos el ancho del botón central siempre que haya SOS y comprobar los límites a 320, 360 y 375 px.
+
+## c0669cbd Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 83571be1 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 0c937e5c docs(tasks): P0 del revisor (shell y fusión de Ejercicio) — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## a3148715 docs(tasks): P0 avisos de Vita en Ejercicio resuelto por la integración — revisado 2026-12-12 02:28
+
+- [BAJA] TASKS.md:17 — El cierre de P0 documenta la recuperación de las propiedades y la comprobación de tipos, pero no aporta evidencia del recorrido con avisos habilitados que exige la tarea → registrar una prueba de rutina, sesión activa y cierre que distinga la celebración del aviso diario.
+
+## efc1987d docs(tasks): N9 hecha, barra de interacción en N11–N13, N15 «tocar todo» y Vita viva reasignada — revisado 2026-12-12 02:28
+
+- [BAJA] TASKS.md:106 — N13 sigue indicando que el aviso de revisión se traslade a «Por qué este plan», sección ausente cuando falta el menú. La tarjeta de estado ya cubre ese caso → explicitar que debe conservar el aviso sin menú y verificar las dos variantes al mover el texto.
+
+## 73a117a2 fix(exercise): conservar el aviso y evitar el doble envío al terminar — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 1fb0d4db fix(exercise): mantener visible el aviso del chequeo junto al SOS — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## aec5457d Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 54adefb6 fix(protocol): adaptar Vita al progreso y dar respuesta táctil a los controles — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 7d5c943a Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 3a836e88 docs(exercise): registrar verificaciones y fallo previo del catálogo — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 3769a717 docs(vita): registrar verificación táctil y pruebas de dispositivo pendientes — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 473a8a9b Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 9067eff2 docs(protocol): registrar la prueba de controles y los estados verificados — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## dfd90179 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 9c0e5b88 fix(exercise): aislar el cierre y su reintento por cuenta y fecha — revisado 2026-12-12 02:58
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:237 — En modo local, doneToday queda siempre en falso porque exige server. Después de completar la sesión y volver, la semana muestra el registro local pero la cabecera vuelve a ofrecer Empezar → consultar el historial local de la fecha cuando no hay servidor y conservar la separación por cuenta para el Motor.
+- [MEDIA] src/features/wellness/exercise/WellnessExercise.tsx:234 — Si también falla el reintento automático, el error se descarta y la marca pendiente mantiene la cabecera en Hecha sin explicar por qué Protocolo aún no acredita el paso → distinguir sesión local de paso sincronizado, mostrar el fallo y ofrecer reintento manual sin exigir otra sesión.
+
+## 3cbc9cd9 docs(vita): registrar el resultado del reintento aislado de SOS — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 053186a8 test(shell): comprobar SOS durante la sesión con el anillo de progreso — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 4666900e docs(shell): registrar comprobaciones de navegación y áreas seguras — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 676c6af2 Merge branch 'agent/ios-ui' into agent/ios-shell — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 07419dde Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## ccacc314 fix(exercise): preservar contraste en días fuera del plan — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## be3b6e48 Merge branch 'agent/ios-ui' into agent/ios-vita — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## aa3a4e99 Merge branch 'agent/ios-shell' into agent/ios-vita — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 2a18b71a fix(exercise): contar tiempo activo y dejar pendiente una rutina omitida — revisado 2026-12-12 02:58
+
+- [MEDIA] src/features/wellness/exercise/GuidedSession.tsx:119 — El último ejercicio aún en curso anuncia «Terminar sesión», igual que cuando el reloj llegó a cero. En el primer caso se omite el movimiento y puede quedar toda la rutina pendiente → distinguir «Omitir y terminar» de «Terminar sesión» en ambos idiomas y probar los dos estados del cronómetro.
+- [BAJA] src/features/wellness/exercise/WellnessExercise.tsx:330 — La nueva contabilización admite sesiones v1 previas sin completed ni activeSeconds. Al retomarlas en el último movimiento, el resumen trata los anteriores como omitidos aunque no se conozca su estado → señalar el progreso anterior como desconocido y cubrir una sesión guardada antes de la actualización sin atribuirle movimientos no confirmados.
+
+## 1c494cb1 test(exercise): cubrir reintentos entre cuentas y progreso al retomar — revisado 2026-12-12 02:58
+
+- [BAJA] src/features/wellness/exercise/__tests__/exercise-accounts.test.tsx:70 — La prueba cubre dos cuentas en una sola fecha. Un cambio que quitara la fecha de la clave de reintento seguiría pasando → añadir el día siguiente con la misma cuenta y verificar que no hay POST del día anterior ni se oculta Empezar.
+
+## 97fa923c fix(exercise): alinear el detalle abierto por encima del dock — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 9f49468c feat(vita): añade deriva lateral al respirar y da prioridad a la voz — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 887292ed fix(vita): dirige la mirada al centro del control enfocado — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 839a5d0d feat(vita): acompaña la acción actual con un resorte dentro de la tarjeta — revisado 2026-12-12 02:58
+
+- [ALTA] src/features/wellness/exercise/ExerciseVita.tsx:11 — Montar CompanionOrb introduce useSpring y el doble de framer-motion de wellness-sos.test.tsx no lo exporta. En 053186a8 pasan los cinco casos de SOS y en 045eb28c cuatro fallan antes de probar el acceso de emergencia → conservar useSpring del módulo original o simular solo la ilustración en la suite de SOS, manteniendo las aserciones de interacción.
+- [BAJA] src/components/brand/CompanionOrb.tsx:15 — Cada orbe de tarjeta se suscribe a la presencia de llamada aunque inmediatamente descarte el valor por ser inline. El mismo commit acopla el componente a tres módulos → pasar la presencia desde el dock y separar la integración de cada módulo para poder verificar sus pruebas de forma independiente.
+
+## 4808fa9d Merge branch 'agent/ios-ui' into agent/ios-vita — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## cc33e300 test(vita): comprueba una celebración por paso y por cofre — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 5d01ac77 test(vita): verifica fases de voz y amplitud en el dock — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## ad13553d test(vita): verifica avisos con datos del plan y apertura sin enviar — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 025b0e44 Merge branch 'agent/ios-ui' into agent/ios-vita — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 9bd14b33 docs(exercise): cerrar hallazgos de aislamiento, tiempo activo y contraste — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 8f41e2f2 test(vita): comprueba la pausa y documenta la medición pendiente en el mini — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## d1a2c81d Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 5af74972 fix(exercise): evitar que Vita celebre una rutina omitida — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 1a1794bf docs(exercise): cerrar la verificación de interacciones y registrar evidencias — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 2ab0fbd3 docs(shell): registrar verificación en ambos simuladores y límites de QA — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## d64285b3 feat(nutrition): N10 íconos 3D de macros en el héroe — revisado 2026-12-12 02:58
+
+- [ALTA] src/theme/variables.css:379 — La barra de grasas usa #9d8ff0 sobre la pista #e6e4f1. El contraste calculado es 2,20:1, por debajo del mínimo de 3:1 para distinguir el progreso → oscurecer el token --ui-macro-fat y documentar el contraste contra --nd-track.
+
+## e0821dc4 feat(nutrition): N11 comidas desplegables y «Cambiar plato» con tarjetas ricas — revisado 2026-12-12 02:58
+
+- [ALTA] src/features/wellness/nutrition/wellness-diet.css:941 — Las etiquetas «más proteína» y «menos proteína» usan #2e7d6b sobre #e6f4ef. El contraste de 4,35:1 queda por debajo de 4,5:1 para texto de 0,8125 rem → usar un token de texto más oscuro sobre ese fondo y comprobar ambas variantes.
+- [ALTA] src/features/wellness/nutrition/wellness-diet.css:1826 — La fila mantiene ilustración, estado sin salto y chevron en una sola línea. En una reproducción aislada del CSS en Chromium al 200 % con «Pendiente», el texto recibió solo 46 px a 375 px y 0 px a 320 px → pasar el estado a otra fila y permitir que título, hora y energía usen el ancho libre con texto grande.
+- [MEDIA] src/features/wellness/nutrition/components/SwapSheet.tsx:123 — El radiogroup carece de nombre accesible y cada radio es un botón independiente sin navegación con flechas. Con teclado externo se recorren todas las opciones con Tab → usar IonRadioGroup con nombre y radios o implementar foco único y navegación con flechas, y probar con teclado y VoiceOver.
+- [MEDIA] src/features/wellness/nutrition/food-portion.ts:33 — El peso se redondea a múltiplos de 5 g y las kcal usan los gramos originales. Por ejemplo, 3 g de aceite se muestran como 5 g junto a las 27 kcal de 3 g → conservar los gramos reales para cantidades pequeñas y mostrar el peso exacto si la equivalencia por unidades es aproximada.
+- [BAJA] src/features/wellness/nutrition/wellness-diet.css:877 — Las nuevas tarjetas de alternativas repiten espaciados en px, colores --aw-* y tiempos literales de 80 y 150 ms → reutilizar los tokens --ui-space-*, --ui-* y --motion-* de la pantalla.
+
+## e6ecc08d docs(tasks): N10 y N11 hechas — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## e9108a11 feat(nutrition): N12 agua premium y fichas rápidas sin primario — revisado 2026-12-12 02:58
+
+- [MEDIA] src/features/wellness/nutrition/components/WaterCard.tsx:75 — La vibración de meta cumplida se dispara antes de que onAdd confirme el guardado. Un fallo de almacenamiento produce primero éxito y luego el error de update → propagar el resultado de addWater y activar la vibración y el efecto del vaso únicamente tras guardar.
+
+## 18a79477 docs(tasks): N12 hecha — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## a75a9b0c Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 09b81ea9 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 6934bbf3 Merge branch 'agent/ios-vita' into agent/ios-ui — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## cda5f4ec Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 02:58
+
+- [BAJA] BLOCKERS.md:79 — La fusión vuelve a dejar pendiente el caso del saludo genérico que ad13553d ya sustituyó por el aviso contextual. La suite vita-entry.test.tsx pasa en la rama integrada → marcar ese caso como resuelto y conservar por separado las verificaciones nativas pendientes.
+
+## 179b05c1 fix(nutrition): N13 aviso de revisión dentro de Vita y aviso legal en una línea — revisado 2026-12-12 02:58
+
+- [MEDIA] e2e/nutrition-states.spec.mjs:100 — La prueba solo comprueba que el pie del estado parcial no diga «pendiente de revisión». Pasaría aunque desapareciera por completo la nota de catálogo en revisión → añadir escenarios con food-catalog en unavailableContent con menú y sin menú y exigir exactamente una nota visible en VitaWhy.
+
+## 47ff860f docs(tasks): N13 hecha — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 733b0bcf style(nutrition): N14 pestañas sin separador y «Historial» entero con texto grande — revisado 2026-12-12 02:58
+
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:274 — El límite de 20 px deja las etiquetas de 14 px en el 143 % cuando el usuario pide el 200 %. La prueba de que cabe Historial no cubre el tamaño solicitado → mantener 0,875 rem sin el tope para llegar a 28 px al 200 % y adaptar el alto o la disposición de las pestañas para conservar las etiquetas completas.
+
+## 045eb28c docs(tasks): N14 hecha — revisado 2026-12-12 02:58
+
+- Sin hallazgos.
+
+## 7681311e fix(nutrition): N15 «tocar todo» en Nutrición — revisado 2026-12-12 03:27
+
+- [MEDIA] src/components/nutrition/NutritionPlanTab.tsx:320 — La tira ya omite HOY en planes terminados, pero al elegir otra fecha aparece «Volver al menú de hoy» para regresar al último menú histórico → usar «Volver al último menú» con traducción cuando ended sea verdadero y probar la selección y el retorno.
+- [BAJA] UX_MAP.md:360 — El inventario marca «Lo comí» y los vasos como probados con AXe, aunque el informe del commit excluye esas escrituras en la cuenta real → distinguir la inspección visual de la activación comprobada con datos de prueba.
+
+## d404d5d7 docs(tasks): N15 hecha, N16 abierta — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## af3cef8c docs(blockers): iPhone físico bloqueado para instalar la rama integrada — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## 658adf5d feat(nutrition): N16 plan asignado con íconos de alimentos y la barra de interacción — revisado 2026-12-12 03:27
+
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:2349 — Cada acordeón de comida combina borde, sombra y radio fijo de 22 px, combinación prohibida por DESIGN.md → conservar la superficie con un radio del sistema, retirar la sombra y reservar el borde para el estado expandido.
+- [MEDIA] src/features/wellness/nutrition/food-match.ts:24 — La regla de res asigna el ícono de carne bovina a «Lomo de cerdo» y «Carne de cerdo» → comprobar la especie antes de los términos genéricos y usar el ícono neutro para cortes ambiguos o sin recurso propio. Añadir ambos casos a las pruebas.
+- [BAJA] e2e/nutrition-states.spec.mjs:146 — El selector también coincide con el span genérico, por lo que la prueba pasa aunque fallen todas las imágenes → exigir una imagen cargada con naturalWidth positivo para huevo y comprobar el respaldo genérico para gelatina.
+
+## 9bd627c5 docs(tasks): N16 hecha — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## df73b50e fix(nutrition): contraste de grasas y de «más/menos proteína» (P0 REVIEW d64285b3, e0821dc4) — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## b5ecc3f6 fix(nutrition): la fila de comida conserva el nombre al 200 % en 320–375 pt (P0 REVIEW e0821dc4) — revisado 2026-12-12 03:27
+
+- [MEDIA] e2e/nutrition-states.spec.mjs:72 — El umbral de 90 px solo comprueba el título. Las capturas de parcial al 200 % en 320 y 375 px muestran nombre y hora, pero el límite de dos líneas aún oculta las kcal del desayuno → limitar solo el plato, dejar la energía en una línea independiente y comprobar que su rectángulo queda dentro del área visible.
+
+## a97bb8c4 docs(tasks): P0 de Nutrición resueltos (contraste y fila al 200 %) — revisado 2026-12-12 03:27
+
+- [BAJA] TASKS.md:20 — Se cierra el P0 con las kcal como criterio de lectura pese al recorte visible en p0/nutrition-parcial-dia-texto200-small-light-text200.png → mantener pendiente ese criterio hasta verificar la cifra en ambas anchuras.
+
+## d57df86d chore(nutrition): retirar NutritionPage sin uso (P4) — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## b804292c docs(tasks): P4 NutritionPage retirada — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## 6be28dba docs(blockers): reintento de instalación en el iPhone (timeout) — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## f73f5c11 test(integration): el mock de framer-motion de SOS exporta useSpring (P0 REVIEW 839a5d0d) — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## ab8d6b6a docs(tasks): P0 de SOS en la rama integrada resuelto — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## c4cf9888 docs(blockers): estado de la suite integrada y prueba de identidad de Vita — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## ab94bd46 docs(blockers): ítems abiertos fuera del área de Nutrición e integración — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## Revisión cruzada del 12/12/2026
+
+Corte de la app desde ab94bd46. Integración y Asistente en 4c98c53a, Ejercicio en 3204e4ee, Protocolo en 1f5757f8 y Shell en 35b84bd4. Se cuentan una vez los ancestros compartidos, incluido el traspaso del orbe a Shell. En cada servicio se comparó agent/vita-tools con origin/dev. Revisión estática de cambios y 184 PNG posteriores al informe anterior, incluidas siete capturas de tap/. Sin ejecutar la app ni las suites.
+
+### 8721528a docs(blockers): iPhone instalado y asignaciones del orquestador
+
+Sin hallazgos nuevos.
+
+### 53890dcd test(shell): verificar la nube, el dock y SOS al desplazar Perfil
+
+La prueba cubre el desplazamiento de Perfil. En shell-perfil-200-despues-small-light.png el dock y SOS permanecen visibles.
+
+### f04f853e fix(protocol): respetar la clave española en la etiqueta de nivel
+
+Sin hallazgos nuevos.
+
+### 8fb4ec39 test(protocol): distinguir la acción actual de los paneles inertes
+
+Sin hallazgos nuevos.
+
+### 973dfa18 test(vita): distingue la presentación del siguiente paso en Inicio
+
+Sin hallazgos nuevos.
+
+### af192528 fix(exercise): reconocer la rutina local completada al volver el mismo día
+
+La rama local vuelve a consultar doneDates por fecha. El test desmonta, vuelve a abrir y cambia de día. Resuelve 9c0e5b88 en Ejercicio. La integración aún debe incorporar este commit.
+
+### 88a18c0b fix(shell): mantener el acceso SOS bajo las alertas y hojas de Ionic
+
+- [MEDIA] agent/ios-shell · SosQuickAccess.tsx — Con teclado y una hoja Ionic, el respaldo se oculta incluso si la hoja carece de acceso propio. La prueba solo recupera el botón al cerrar. Esto deja sin cubrir el requisito de SOS visible en hojas completas → incorporar el acceso dentro de las hojas completas que lo necesiten y probar con teclado y foco atrapado, conservando las alertas por encima del pie.
+
+### 0dd71692 style(shell): usar el primario sólido en el CTA compartido y el plan de Inicio
+
+Sin hallazgos nuevos.
+
+### 8f344033 docs(shell): planificar la migración de apariencia y tipografía
+
+Sin hallazgos nuevos.
+
+### b06dd309 Merge branch 'agent/ios-vita' into agent/ios-shell
+
+Sin hallazgos nuevos.
+
+### 8860b2e7 fix(shell): adaptar Inicio al tamaño de texto que iOS aplica a Ionic
+
+En tap/shell-ios-texto200-dark-despues-small.png los cuatro accesos aparecen en una columna y se leen completos.
+
+### acb9bbe5 feat(shell): aplicar tokens oscuros a Inicio, Protocolo, Nutrición y Ejercicio
+
+- [ALTA] agent/ios-shell · src/theme/variables.css, Perfil — La barra recibe los tokens oscuros en todas las rutas, aunque Perfil conserva el lienzo claro. En vita-unified-profile-despues-small-dark.png, «Inicio» usa #b9b6ff sobre #f5f4fa (1,71:1) → aplicar el tema a la barra junto con el fondo que la sostiene o darle una superficie opaca propia. Verificar texto ≥ 4,5:1 y flecha ≥ 3:1.
+- [MEDIA] agent/ios-shell · Protocolo en pantalla pequeña — En shell-sistema-protocolo-despues-small-dark.png el desvanecido sobre la nube de Vita corta el borde inferior de «Empezar sesión». La nube repite el paso ya destacado → omitir esa sugerencia redundante o compactarla y comprobar que el botón completo se ve y se pulsa sin desplazar.
+
+### f5e23296 docs(shell): cerrar la verificación de VitaEntry y conservar el bloqueo de V7
+
+Sin hallazgos nuevos.
+
+### c97a45d3 feat(vita): comparte la perla viva de Inicio con Perfil y el orbe táctil del dock
+
+- [MEDIA] agent/ios-shell · DockVitaOrb y Perfil — Las imágenes vita-unified muestran el orbe en reposo. El test inyecta onLongPress, pero falta evidencia en simulador de toque, pulsación larga, arrastre cancelado y restauración de llamada → grabar estos gestos con el consumidor real, incluida la denegación del micrófono, y comprobar que cada gesto dispara una sola acción.
+
+### 66d72fcd Merge branch 'agent/ios-shell' into agent/ios-vita
+
+Sin hallazgos nuevos.
+
+### 99711c9c perf(vita): reutiliza cálculos del contorno y acota el dibujo de los reflejos
+
+El render reutiliza los ángulos y acota los reflejos. Las capturas estáticas no permiten certificar 60 fps. V7 ya figura en BLOCKERS.
+
+### cf4b31fb docs(vita): traspaso a ios-shell
+
+Sin hallazgos nuevos.
+
+### 4c98c53a docs(agents): team split by file ownership and shared review rules
+
+Sin hallazgos nuevos.
+
+### 3204e4ee Merge branch 'agent/ios-ui' into agent/ios-exercise
+
+Sin hallazgos nuevos.
+
+### 1f5757f8 Merge branch 'agent/ios-ui' into agent/ios-protocol
+
+Sin hallazgos nuevos.
+
+### 164b7d3c Merge branch 'agent/ios-ui' into agent/ios-shell
+
+Sin hallazgos nuevos.
+
+### 35b84bd4 Merge branch 'agent/ios-vita' into agent/ios-shell
+
+Sin hallazgos nuevos.
+
+### 2a73319 ai-service · Contrato de menú de Motor 365
+
+- [BAJA] agent/vita-tools (ai-service) · tests/test_vita_contract.py — El caso de progreso coloca rewards en la raíz de data, mientras GetVitaContextQuery lo devuelve en data.motor365.rewards. El doble tampoco reproduce la sesión como objeto → usar ejemplos serializados por el backend y comprobar las rutas anidadas en la salida de la herramienta.
+
+### a523afba backend · Jornada autorizada y recompensas
+
+- [ALTA] agent/vita-tools (backend) · GetPatientAiContextQuery.cs:46–49 — Con VitaMotorReader registrado, plan siempre queda nulo. Si VitaDayAsync devuelve null porque falta Person, el resumen pierde la prescripción vigente que VitaExtendedRead sí recupera. Esto contradice docs/vita-motor365.md → distinguir la ausencia confirmada de persona del fallo o denegación que ReadAsync convierte en null. Consultar la prescripción solo ante ausencia confirmada y probar los cuatro casos sin relajar autorización.
+
+### Flujos de integración en screenshots/2026-12-12/qa
+
+- [MEDIA] agent/ios-ui · Nutrición, Plan e Historial — 07-plan y 08-historial a 320 y 390 muestran pestañas y fondo vacío. 06-foto-revision sí permite distinguir confianza, cantidades y confirmación → esperar contenido visible o un estado vacío con acción antes de capturar cada pestaña y comprobar el registro al reabrir.
+- [MEDIA] agent/ios-ui · Recorrido de alta y cierre — Desde 17-vitales hasta 26-nav-inicio se ven barras y avisos sin el contenido central en ambas anchuras. No se puede verificar la apertura del cofre ni la persistencia tras recuperar la conexión → sincronizar las capturas con el encabezado y los datos de destino, fallar la prueba si faltan y comparar puntos y pasos antes y después de reentrar.
+
+Las imágenes vacías indican un problema de evidencia. No permiten concluir que la vista permanezca vacía en el dispositivo.
+
+## Alcance de la pasada hasta b7ac2a3a
+
+Revisión de diffs, capturas y resultados del builder. Los cinco archivos JavaScript modificados pasan node --check. No se ejecutaron Playwright, el build ni el simulador en esta pasada.
+
+## a55f1e71 fix(nutrition): el pie de «Revisar registro» no deja ver los campos a 320 pt — revisado 2026-12-12 12:30
+
+- [BAJA] src/features/wellness/nutrition/wellness-diet.css:1366 — El corte del degradado duplica los 12 px del relleno y sigue usando el alias legado. Si cambia solo el relleno, puede volver a verse el formulario bajo «Repetir foto» → compartir var(--ui-space-3) entre ambos y usar var(--ui-surface).
+
+## 8039080c test(e2e): los scripts de QA manual recorren la app actual — revisado 2026-12-12 12:30
+
+- [MEDIA] e2e/wellness-diet.mjs:45 — «Cambiar plato» se omite en ambos anchos. La avena del fixture cambia los carbohidratos de 52 a 70 g, por encima de los 13 g permitidos por swapAlternatives. Además, el selector de la línea 47 excluye la opción al marcarla, así que nunca podrá verificar aria-checked=true en ella → preparar una alternativa válida, localizarla por nombre estable, exigir el botón, aplicar el cambio y comprobar el plato al regresar.
+- [MEDIA] e2e/wellness-onboarding.mjs:228 — El destino de Ejercicio acepta cualquier primer h1, incluido el de Nutrición si el toque no navega → exigir la pantalla de Ejercicio activa y la sesión hecha antes de guardar 24-nav-ejercicio.
+- [MEDIA] e2e/wellness-onboarding.mjs:123 — La respuesta inmediata y homeMs dejan sin comprobar el estado de preparación y la llegada de mensajes con fecha que cubría la versión anterior → añadir un caso de generación pendiente con respuesta controlada, esperar su resolución y abrir la bandeja desde Inicio para verificar los mensajes.
+- [MEDIA] e2e/wellness-sos.mjs:76 — El recorrido comprueba los resultados de auditoría y el número de avisos, pero dejó de exigir la pantalla de cancelación y la cantidad de contactos. Una llamada atribuida a otra pantalla también pasa → comparar los pares resultado/pantalla para Ejercicio y Nutrición y verificar los contactos del aviso con un perfil sintético completo.
+
+## 2ada8227 docs(qa): handoffs con el recorrido y los pasos de QA actuales — revisado 2026-12-12 12:30
+
+- [BAJA] docs/kan/HANDOFF-PRODUCCION-DIOMEDES.md:154 — El recorrido dirige a la cabecera para encontrar SOS en Inicio. En 14-inicio-320.png y 14-inicio-390.png aparece junto al dock → corregir también la línea 8 y distinguir Inicio de la sesión guiada.
+
+## 7003bba8 docs(tasks): P4 scripts de QA hecha; hallazgos para exercise y shell — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 3f975b30 docs(tasks): Nutrición pasada 3 (N17–N20) según team.md — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 3cc046c1 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## fa1a12d9 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 26896a98 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 12:30
+
+- [MEDIA] e2e/wellness-sos.mjs:92 — La resolución del conflicto cierra la hoja con el método interno dismiss(). Si la X queda tapada, el script aún puede pasar aunque el usuario no consiga volver al SOS de cabecera. Las capturas disponibles en qa/sos/03-modal de 320 y 390 muestran el acceso flotante anterior → pulsar el botón de cierre visible, verificar que la cabecera recibe el toque y regenerar ambas evidencias con la rama integrada.
+
+## 48919b1a docs(agents): machine hygiene rule with cleanup script — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 454f8c6a docs(qa): el SOS queda bajo las hojas de Ionic (regla de ios-shell) — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## b7ac2a3a docs(agents): cleanup only at the end of each task, own processes only — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## Alcance de la pasada hasta 27831238
+
+Se revisaron los cambios de cada commit y las resoluciones de integración. Se comprobaron la sintaxis de los 28 archivos TypeScript modificados y de la matriz de Playwright, la lectura de ambos JSON y el registro de voz en aislamiento. Se inspeccionaron capturas del equipo. En shell-contraste0-despues-{small,large}-dark.png, Inicio en Perfil alcanza 5,49:1 (#5052d4 sobre #f5f4fa), lo que resuelve el contraste señalado en acb9bbe5. No se ejecutaron el build, las suites completas ni el dictado en dispositivo.
+
+## 379af0b5 fix(protocol): acreditar Vitales al guardar y reintentar sin duplicar mediciones — revisado 2026-12-12 13:03
+
+- [MEDIA] e2e/wellness-onboarding.mjs:180 — Tras guardar el peso, creditVitals acredita el tercer paso y «Ahora» pasa a Emocional. El recorrido manual todavía espera «Ya lo hice», por lo que se detiene antes del cofre en la ruta de éxito → esperar la acreditación como en kan173-matrix.spec.mjs:550–557 y comprobar 3/5 al regresar. Actualizar también el paso 7 del handoff.
+- [MEDIA] src/features/wellness/vitals/WellnessVitals.tsx:176 — Si falla solo la acreditación, el primer cambio de campo o de métrica borra el reintento mediante editCapture y clearFeedback. La medición ya quedó registrada → separar el paso pendiente del estado del formulario, conservarlo por cuenta y día y probar que se puede reintentar tras cambiar de métrica sin reenviar la medición.
+
+## 47cef80e fix(protocol): conservar los puntos del cofre y mostrar la misma racha que Inicio — revisado 2026-12-12 13:03
+
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:491 — Con cuenta, el cofre ya recupera sus puntos. En modo local, chestXp vuelve a cero al remontar aunque el historial conserve el cofre abierto. La condición de la línea 939 oculta el importe → reconstruir el crédito local de la fecha a partir del historial y la regla de puntos local. Probar cierre y reapertura sin sumar dos veces.
+
+## 9e974ee9 style(exercise): separar el estado semanal del foco de cada sesión — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## d982c785 style(exercise): distinguir el descanso de los ajustes del chequeo — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## e2d945d6 fix(exercise): distinguir el guardado local del envío al Motor — revisado 2026-12-12 13:03
+
+- [BAJA] src/features/wellness/exercise/GuidedSession.tsx:172 — «Guardado» deja al icono del teléfono, oculto para VoiceOver, como única indicación del destino local → usar «Guardado en este dispositivo» en ambos idiomas sin prometer sincronización.
+
+## ed767ee0 feat(vita): dictar y escuchar sobre la pantalla actual y recuperar la escucha local — revisado 2026-12-12 13:03
+
+- [MEDIA] src/features/wellness/vita/quick-store.ts:17 — El último panel registrado sustituye al anterior. Si se monta un segundo panel para la vista previa de volver y se cancela el gesto, su limpieza borra el receptor. En la prueba aislada, registrar A, registrar B, desmontar B y llamar a requestQuickVoice devolvió false sin invocar A → excluir los paneles bajo ScreenPeekContext del registro y probar la cancelación con el panel original aún montado.
+- [MEDIA] src/features/wellness/vita/QuickVoice.tsx:89 — «Enviar» queda disponible durante la escucha y el texto reconocido se pinta en un párrafo sin edición. Si el dictado cambia una cifra, la única corrección es cerrar y empezar de nuevo → ofrecer un campo editable al detener la escucha y enviar únicamente el texto revisado. Cubrir el cambio de una cifra antes del envío.
+- [BAJA] src/features/wellness/vita/vita.css:1194 — El diálogo y el indicador de escucha introducen --wh, --tx y --pur en estilos nuevos. Estos alias no siguen necesariamente el tema del módulo al montar el modal fuera de la página → usar los tokens de superficie, texto y acción --ui-* y comprobar el contraste en el portal de Ionic.
+
+## 05889056 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 690ac3b3 feat(vita): ilustrar las listas del catálogo y conservar la posición de lectura — revisado 2026-12-12 13:03
+
+- [MEDIA] src/utils/vitaActions.ts:28 — La acción «Progreso» abre wellness-vitals, dedicada a mediciones. Cuando la respuesta trata de racha, puntos o cofre, la pantalla de destino carece de esos datos → dirigir el progreso del programa a Protocolo y reservar «Signos vitales» para mediciones. Añadir una prueba de navegación desde una respuesta sobre recompensas.
+
+## a72883f4 fix(vita): indicar análisis y permitir volver a adjuntar tras un error — revisado 2026-12-12 13:03
+
+- [BAJA] src/features/wellness/vita/VitaEntry.tsx:501 — Cada actualización de texto o token crea e invierte una copia de todo el historial visible para buscar el último mensaje del usuario → usar findLast o recorrer desde el final sin copiar el arreglo.
+
+## 072c8a74 feat(shell): exponer los estados y gestos del orbe de Vita desde PatientLayout — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## e7481c4d fix(vita): distinguir enlaces del Motor de tareas de ejercicio anteriores — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 2a4bac81 Merge branch 'agent/ios-shell' into agent/ios-assistant — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 2962b8ed docs(vita): registrar evidencias y pruebas pendientes en dispositivo — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 1f486571 docs(shell): registrar el recorrido de Vita, Inicio y Perfil y las pruebas pendientes — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 7b94772b fix(exercise): respetar el descanso en la semana y el mensaje de Vita — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## eee236c7 fix(shell): mantener legible el enlace Inicio en la cabecera de Perfil — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## df28eebd docs(blockers): ciclo de integración con exercise, protocol, shell y vita — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 5304f584 docs(blockers): iPhone sin instalar en este ciclo (4016) — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 0513a807 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## b6c632c7 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## f00e3b83 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 27831238 Merge branch 'agent/ios-assistant' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## Revisión de las cuatro ramas después de 27831238
+
+Ejercicio llegó a 4a6bbc94 y Asistente a 89496a26, incluido el informe de integración b2e3f6fc. Protocolo (47cef80e) y Shell (eee236c7) ya estaban cubiertos. Pasaron 56 pruebas de VoiceOverlay y AppDock en una copia temporal de 89496a26. Se revisaron 19 capturas nuevas de Vita. La secuencia vita-voz-chat confirma el teclado desde Inicio. El caso sin panel se comprobó en aislamiento, sin ejecutar el simulador ni el build completo.
+
+## 4a6bbc94 docs(exercise): registrar segunda pasada de interacción y persistencia en iOS — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## b2e3f6fc docs(blockers): ciclo de integración con assistant; suite completa en verde — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## d5355df5 fix(vita): abrir el chat al elegir texto si falla la llamada — revisado 2026-12-12 13:32
+
+- [MEDIA] agent/ios-assistant · src/components/VoiceOverlay.tsx:857 — «Usar chat de texto» cierra la llamada e ignora el false de requestVitaPanel(). En Peso e IMC, el orbe abre voz precisamente porque HomeActionPage no monta VitaEntry (App.tsx:226). Al ejecutar switchToChat sin receptor solo se llamó a closeVoice. Con el receptor que instala la prueba sí se abrió el chat → si falta receptor, abrir un panel de texto disponible y transferir el foco al compositor. Probar ambos estados de disponibilidad de voz desde Peso e IMC y conservar el caso de Inicio. P1 en TASKS.md de Vita.
+
+## ccb6b610 style(vita): usar el tamaño de icono del sistema en los controles del chat — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## 89496a26 docs(vita): registrar pruebas de servicios y recorridos en el simulador grande — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## Alcance de la pasada hasta 51e2cad9
+
+Cinco de los nueve commits ya estaban revisados en origen. Pasaron las 17 pruebas de CameraCapture y nutrition-experience en una copia temporal de la integración y la verificación de sintaxis de los dos archivos E2E. Se inspeccionaron diez capturas N17 y N18 del builder. No se ejecutaron el build completo, Playwright ni el simulador.
+
+## b9ef40ec feat(nutrition): N17 foto de comida con íconos por alimento y galería clara — revisado 2026-12-12 13:43
+
+- [ALTA] src/features/wellness/nutrition/wellness-diet.css:1500 — En n17/08-elegida.png, «Volver a tomar foto» alcanza 1,08:1 (#fff sobre #f4f6f9) y «Revisa tu foto» 1,28:1 (#142855 sobre #120f33). BLOCKERS ya advierte del tema del portal, pero CaptureFlow.tsx:209 activa is-dark por fase incluso en tema claro. El botón hereda un fondo claro y la regla local le asigna texto blanco → definir pares de texto y fondo para la vista previa y sus acciones, con contraste mínimo 4,5:1 en ambos temas.
+- [MEDIA] e2e/nutrition-states.spec.mjs:182 — Los tres escenarios de cancelación parten de un desayuno registrado. La prueba también acepta cero comidas, de modo que perder el desayuno pasaría inadvertido → comprobar que se mantienen el desayuno y el contador 1 de 4 después de cancelar.
+
+## 1ab05177 feat(nutrition): N18 registro manual de la comida de «Ahora» con íconos — revisado 2026-12-12 13:43
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:572 — Al completar las cuatro comidas, quickMeal queda indefinida. «Manual» sigue habilitado y emite háptica sin abrir nada (QuickActions.tsx:73–79) → deshabilitarlo cuando no quede comida pendiente y ofrecer Historial para corregir. Mantenerlo disponible sin red si quedan comidas.
+- [MEDIA] e2e/nutrition-states.spec.mjs:249 — La prueba manual valida el contador aunque el resumen muestre un plato distinto. En n18/nutrition-manual-alimento-large-light.png se añade solo arroz cocido y en nutrition-manual-hoy-large-light.png aparece «Pechuga de pollo, Arroz · 130 kcal». TodayMealCard.tsx:76 obtiene el nombre del plan → verificar la fila tras guardar y reabrir. Mostrar solo datos confirmados y omitir los ingredientes propuestos si el registro no conserva nombres.
+- [BAJA] src/features/wellness/nutrition/wellness-diet.css:1614 — El nuevo bloque repite el selector anterior y añade 10 px y --aw-iris-soft para el icono genérico → consolidar las reglas y usar los tokens de espaciado y superficie --ui-* también en el icono de captura.
+
+## 60779c8c Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 13:43
+
+- Sin hallazgos.
+
+## 51e2cad9 Merge branch 'agent/ios-assistant' into agent/ios-ui — revisado 2026-12-12 13:43
+
+- Sin hallazgos.
+
+## Alcance de la pasada hasta 772ee516
+
+Revisión de 20 commits pendientes, incluidas las resoluciones de las integraciones. Pasaron 98 pruebas de Vitest en VoiceOverlay, vita-panel-pearl, wellness-home y nutrition-experience. Hubo conexiones rechazadas a localhost:3000 durante la ejecución. Sin build nativo ni ejecución de Playwright o simulador en esta pasada.
+
+Seguimiento del P0 b9ef40ec, ya abierto en TASKS.md del builder. En 1ce98893 las reglas para el título y la acción de repetir foto quedan dentro de prefers-color-scheme: dark (wellness-diet.css, línea 2496). La captura también usa .is-dark con el sistema en claro. Queda pendiente verificar el contraste en claro antes de cerrar la tarea original.
+
+## 07a97d15 docs(qa): registra la primera revisión de los tres módulos — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 05f6024d docs(qa): contrasta la cámara de Nutrición y la sesión en simulador grande — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## d0914615 docs(qa): actualiza Nutrición y Ejercicio tras N8, E8 y la vista previa de N9 — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## dabe8f11 fix(vita): abrir un chat temporal cuando la llamada no tiene panel local — revisado 2026-12-12 14:05
+
+- [MEDIA] src/features/wellness/vita/VitaEntry.tsx:218 — Al pasar de voz a texto desde Peso e IMC o Síntomas, el panel temporal usa «home». Carga el historial de Inicio, envía ese contexto y permite borrar esa conversación desde otra pantalla (useVitaConversation.ts, líneas 106, 182 y 254) → pasar el módulo de origen o aislar la sesión temporal cuando no haya módulo. Probar con historial previo en Inicio y comprobar que sigue intacto al borrar el chat temporal.
+
+## f25711a6 docs(dark): registrar alcance de la auditoría de apariencia — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 600e8314 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 49ef3b65 docs(dark): priorizar defectos por ruta y registrar las capturas iniciales — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## c9556ed3 fix(vita): seguir la respuesta al redimensionar el chat y respetar la lectura — revisado 2026-12-12 14:05
+
+- [BAJA] src/features/wellness/vita/VitaEntry.tsx:417 — El efecto depende de lastText y desconecta y vuelve a crear el ResizeObserver en cada cambio de longitud durante la respuesta. Además programa otro desplazamiento por frame → mantener el observador mientras el panel esté abierto, actualizar el elemento observado cuando cambie el último mensaje y agrupar los desplazamientos en un solo frame.
+
+## 825b1915 fix(dark): adaptar Vitales, su historial y selectores a la apariencia de iOS — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 4ec8cc52 fix(shell): mostrar un único reintento al fallar el plan en Inicio — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 5d514dae fix(dark): mantener la paleta al cerrar el día y registrar peso y cintura — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 0351de7d test(vita): documentar el recorrido autenticado del orbe en cinco módulos — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 1ce98893 fix(dark): dar contraste al menú, registro y revisión de fotos de Nutrición — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 08c6dc76 fix(dark): unificar los estados de suplementos y su formulario — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 7f87feb9 feat(nutrition): N19 deshacer el agua y prueba de agua y suplementos — revisado 2026-12-12 14:05
+
+- [MEDIA] e2e/nutrition-states.spec.mjs:290 — La prueba fuerza el clic en «Deshacer» y, si falla, invoca click() directamente en el primer botón del shadow root. Puede pasar aunque otra capa impida tocar la acción → localizar el botón por nombre accesible y hacer un toque normal sin fallback. Comprobar que vuelve a cero en ambos tamaños.
+
+## b4fc172d Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 55767dfb Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 16f9a076 Merge branch 'agent/ios-assistant' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 6897f1ff Merge branch 'agent/ios-qa' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 772ee516 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
+2fd11b29 [reviewed]
+d08c3457 [reviewed]
+f9cf1da8 [reviewed]
+bb0c1483 [reviewed]
+70761807 [reviewed]
+8c52c7e5 [reviewed]
+f9349beb [reviewed]
+43cf49c4 [reviewed]
+0ed94591 [reviewed]
+83718121 [reviewed]
+29f2244a [reviewed]
+1faa0163 [reviewed]
+991778dd [reviewed]
+e87941c7 [reviewed]
+9c8e7772 [reviewed]
+af1ee565 [reviewed]
+8c0dd4af [reviewed]
+1220a4f6 [reviewed]
+d2b9ce78 [reviewed]
+7b3ca0be [reviewed]
+458e945f [reviewed]
+59e8a727 [reviewed]
+6969bf29 [reviewed]
+ca4c8cfb [reviewed]
+ac9ae023 [reviewed]
+b188e1f6 [reviewed]
+2ae590f2 [reviewed]
+f5a97932 [reviewed]
+56465dfb [reviewed]
+54b0d1f0 [reviewed]
+323d6a5b [reviewed]
+2fea5da9 [reviewed]
+1c5070f9 [reviewed]
+ca7cd7e7 [reviewed]
+9104c85d [reviewed]
+09a925c2 [reviewed]
+89477d8e [reviewed]
+7dd6996b [reviewed]
+4bcb4f19 [reviewed]
+fed94012 [reviewed]
+58df9d15 [reviewed]
+b0a1c5d5 [reviewed]
+88349d0e [reviewed]
+860e8e17 [reviewed]
+ad665efd [reviewed]
+c8b63928 [reviewed]
+2f66012c [reviewed]
+4ed5a53b [reviewed]
+08ca636f [reviewed]
+35d4ee14 [reviewed]
+2139a284 [reviewed]
+d6839322 [reviewed]
+7390806b [reviewed]
+3274de34 [reviewed]
+a4fbc7a2 [reviewed]
+e8074b21 [reviewed]
+1b8b9232 [reviewed]
+664beeab [reviewed]
+1b0a123e [reviewed]
+51233f9f [reviewed]
+cfa50507 [reviewed]
+7ae153e9 [reviewed]
+a9b279e0 [reviewed]
+f235350b [reviewed]
+9ef71bc6 [reviewed]
+ed884710 [reviewed]
+822ac4bd [reviewed]
+cbfb317e [reviewed]
+e5c9e7a3 [reviewed]
+836df749 [reviewed]
+005849a1 [reviewed]
+727524f9 [reviewed]
+f7fa62bc [reviewed]
+5c72a38c [reviewed]
+f01038a4 [reviewed]
+80ddaab5 [reviewed]
+5b25d30f [reviewed]
+17808e49 [reviewed]
+73001652 [reviewed]
+546506b8 [reviewed]
+f588e77e [reviewed]
+db60e0d2 [reviewed]
+87666afb [reviewed]
+c16e4e0f [reviewed]
+8d5fd9fd [reviewed]
+9536da48 [reviewed]
+6e3c9c98 [reviewed]
+bef54aae [reviewed]
+95c0de22 [reviewed]
+4dd2632d [reviewed]
+9603d916 [reviewed]
+6acd4304 [reviewed]
+d562db3b [reviewed]
+81ec8b3e [reviewed]
+6eb1b6ef [reviewed]
+11d67062 [reviewed]
+048c7473 [reviewed]
+3d0f7571 [reviewed]
+aadb3efc [reviewed]
+26fc546d [reviewed]
+83249330 [reviewed]
+bd83765b [reviewed]
+748843fd [reviewed]
+3add12ee [reviewed]
+5de94d27 [reviewed]
+be157ceb [reviewed]
+1715add8 [reviewed]
+bbf8ac2c [reviewed]
+d97b98a7 [reviewed]
+dda66960 [reviewed]
+be07dbad [reviewed]
+9e4704f9 [reviewed]
+933d8d4d [reviewed]
+5165a0d2 [reviewed]
+7d8ddf83 [reviewed]
+08b9ea51 [reviewed]
+edc49f8d [reviewed]
+772a94d0 [reviewed]
+100d1639 [reviewed]
+da83b81d [reviewed]
+7800d894 [reviewed]
+63cb8018 [reviewed]
+bc593a6f [reviewed]
+9b058c77 [reviewed]
+226ca981 [reviewed]
+56ad8db6 [reviewed]
+a36e842d [reviewed]
+8bd8d512 [reviewed]
+4c904bba [reviewed]
+e37e2417 [reviewed]
+87743770 [reviewed]
+bdfb71e0 [reviewed]
+8aa3fc50 [reviewed]
+227e5454 [reviewed]
+4a71df43 [reviewed]
+5f270897 [reviewed]
+c0669cbd [reviewed]
+83571be1 [reviewed]
+0c937e5c [reviewed]
+a3148715 [reviewed]
+efc1987d [reviewed]
+73a117a2 [reviewed]
+1fb0d4db [reviewed]
+aec5457d [reviewed]
+54adefb6 [reviewed]
+7d5c943a [reviewed]
+3a836e88 [reviewed]
+3769a717 [reviewed]
+473a8a9b [reviewed]
+9067eff2 [reviewed]
+dfd90179 [reviewed]
+9c0e5b88 [reviewed]
+3cbc9cd9 [reviewed]
+053186a8 [reviewed]
+4666900e [reviewed]
+676c6af2 [reviewed]
+07419dde [reviewed]
+ccacc314 [reviewed]
+be3b6e48 [reviewed]
+aa3a4e99 [reviewed]
+2a18b71a [reviewed]
+1c494cb1 [reviewed]
+97fa923c [reviewed]
+9f49468c [reviewed]
+887292ed [reviewed]
+839a5d0d [reviewed]
+4808fa9d [reviewed]
+cc33e300 [reviewed]
+5d01ac77 [reviewed]
+ad13553d [reviewed]
+025b0e44 [reviewed]
+9bd14b33 [reviewed]
+8f41e2f2 [reviewed]
+d1a2c81d [reviewed]
+5af74972 [reviewed]
+1a1794bf [reviewed]
+2ab0fbd3 [reviewed]
+d64285b3 [reviewed]
+e0821dc4 [reviewed]
+e6ecc08d [reviewed]
+e9108a11 [reviewed]
+18a79477 [reviewed]
+a75a9b0c [reviewed]
+09b81ea9 [reviewed]
+6934bbf3 [reviewed]
+cda5f4ec [reviewed]
+179b05c1 [reviewed]
+47ff860f [reviewed]
+733b0bcf [reviewed]
+045eb28c [reviewed]
+7681311e [reviewed]
+d404d5d7 [reviewed]
+af3cef8c [reviewed]
+658adf5d [reviewed]
+9bd627c5 [reviewed]
+df73b50e [reviewed]
+b5ecc3f6 [reviewed]
+a97bb8c4 [reviewed]
+d57df86d [reviewed]
+b804292c [reviewed]
+6be28dba [reviewed]
+f73f5c11 [reviewed]
+ab8d6b6a [reviewed]
+c4cf9888 [reviewed]
+ab94bd46 [reviewed]
+
+8721528a [reviewed]
+53890dcd [reviewed]
+f04f853e [reviewed]
+8fb4ec39 [reviewed]
+973dfa18 [reviewed]
+af192528 [reviewed]
+88a18c0b [reviewed]
+0dd71692 [reviewed]
+8f344033 [reviewed]
+b06dd309 [reviewed]
+8860b2e7 [reviewed]
+acb9bbe5 [reviewed]
+f5e23296 [reviewed]
+c97a45d3 [reviewed]
+66d72fcd [reviewed]
+99711c9c [reviewed]
+cf4b31fb [reviewed]
+4c98c53a [reviewed]
+3204e4ee [reviewed]
+1f5757f8 [reviewed]
+164b7d3c [reviewed]
+35b84bd4 [reviewed]
+2a73319 [reviewed]
+a523afba [reviewed]
+
+a55f1e71 [reviewed]
+8039080c [reviewed]
+2ada8227 [reviewed]
+7003bba8 [reviewed]
+3f975b30 [reviewed]
+3cc046c1 [reviewed]
+fa1a12d9 [reviewed]
+26896a98 [reviewed]
+48919b1a [reviewed]
+454f8c6a [reviewed]
+b7ac2a3a [reviewed]
+
+379af0b5 [reviewed]
+47cef80e [reviewed]
+9e974ee9 [reviewed]
+d982c785 [reviewed]
+e2d945d6 [reviewed]
+ed767ee0 [reviewed]
+05889056 [reviewed]
+690ac3b3 [reviewed]
+a72883f4 [reviewed]
+072c8a74 [reviewed]
+e7481c4d [reviewed]
+2a4bac81 [reviewed]
+2962b8ed [reviewed]
+1f486571 [reviewed]
+7b94772b [reviewed]
+eee236c7 [reviewed]
+df28eebd [reviewed]
+5304f584 [reviewed]
+0513a807 [reviewed]
+b6c632c7 [reviewed]
+f00e3b83 [reviewed]
+27831238 [reviewed]
+
+4a6bbc94 [reviewed]
+b2e3f6fc [reviewed]
+d5355df5 [reviewed]
+ccb6b610 [reviewed]
+89496a26 [reviewed]
+
+b9ef40ec [reviewed]
+1ab05177 [reviewed]
+60779c8c [reviewed]
+51e2cad9 [reviewed]
+07a97d15 [reviewed]
+05f6024d [reviewed]
+d0914615 [reviewed]
+dabe8f11 [reviewed]
+f25711a6 [reviewed]
+600e8314 [reviewed]
+49ef3b65 [reviewed]
+c9556ed3 [reviewed]
+825b1915 [reviewed]
+4ec8cc52 [reviewed]
+5d514dae [reviewed]
+0351de7d [reviewed]
+1ce98893 [reviewed]
+08c6dc76 [reviewed]
+7f87feb9 [reviewed]
+b4fc172d [reviewed]
+55767dfb [reviewed]
+16f9a076 [reviewed]
+6897f1ff [reviewed]
+772ee516 [reviewed]
