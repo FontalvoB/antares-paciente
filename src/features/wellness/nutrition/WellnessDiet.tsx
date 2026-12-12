@@ -246,6 +246,12 @@ function WellnessDietDay({
         mealTimes,
       )
     : undefined;
+  const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+  // Pendiente: pasó más de una hora desde la hora del plan.
+  const isOverdue = (time: string) => {
+    const [h, m] = time.split(":").map(Number);
+    return nowMinutes > h * 60 + m + 60;
+  };
   const dishName = (dish: DietDish) =>
     dish.ingredients
       .map(({ id, name }) =>
@@ -568,7 +574,9 @@ function WellnessDietDay({
                       entry={log.eaten[meal.id]}
                       hasDraft={Boolean(log.pending[meal.id])}
                       celebrate={celebrated === meal.id}
-                      next={nextPending?.id === meal.id}
+                      now={nowMeal?.id === meal.id}
+                      plannedTime={mealTimes[meal.id]}
+                      overdue={isOverdue(mealTimes[meal.id])}
                       note={
                         meal.id === "dinner" &&
                         (lighterDinner || localEffects?.nutrition.earlierDinner)

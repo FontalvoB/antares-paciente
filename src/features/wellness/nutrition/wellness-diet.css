@@ -1624,7 +1624,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   border-radius: 20px;
   background: transparent;
 }
-.wl-diet-meal.is-compact.is-next,
+.wl-diet-meal.is-compact.is-now,
 .wl-diet-meal.is-compact.is-open {
   border-color: var(--nd-glass-edge);
   background: var(--nd-glass);
@@ -1632,7 +1632,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 }
 .wl-diet-meal-row {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   min-height: 56px;
@@ -1640,29 +1640,31 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-meal-art {
   display: grid;
   place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  overflow: hidden;
-  border-radius: 14px;
+  inline-size: 56px;
+  block-size: 56px;
 }
-.wl-diet-meal-art.is-logged {
-  background: linear-gradient(140deg, #fff3e2, #ffe6ec);
-}
-.wl-diet-meal-art.is-logged img {
-  inline-size: 44px;
-  block-size: 44px;
+.wl-diet-meal-art img {
+  inline-size: 56px;
+  block-size: 56px;
   object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgb(18 16 41 / 12%));
 }
-.wl-diet-meal-art.is-pending {
-  padding: 0;
-  border: 1.5px dashed color-mix(in srgb, var(--aw-iris) 45%, transparent);
-  background: color-mix(in srgb, var(--aw-iris-soft) 55%, transparent);
-  color: var(--aw-iris);
-  font-size: 1.25rem;
-  touch-action: manipulation;
+/* Registrada: la ilustración pasa a segundo plano y manda el check. */
+.wl-diet-meal-art.is-logged img {
+  opacity: 0.72;
 }
-.wl-diet-meal-art.is-pending:disabled {
-  opacity: 0.55;
+.wl-diet-meal-state {
+  padding: 2px var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wl-diet-meal-state.is-now {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
 }
 .wl-diet-meal-toggle {
   display: grid;
@@ -1690,12 +1692,21 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   white-space: nowrap;
 }
 .wl-diet-meal-sub {
-  overflow: hidden;
+  display: flex;
+  min-width: 0;
   color: var(--aw-muted);
   font-size: 0.875rem;
   line-height: 1.3;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.wl-diet-meal-dish {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wl-diet-meal-kcal {
+  flex: none;
+  white-space: pre;
 }
 .wl-diet-meal.is-compact .wl-diet-done {
   display: grid;
