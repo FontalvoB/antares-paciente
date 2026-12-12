@@ -1424,6 +1424,84 @@ En 23454ad8 pasaron 35 pruebas de Vitest en cinco suites de Vita. Con entradas s
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 3faeed00
+
+Seis commits pendientes. Revisé las integraciones y contrasté U4 con la captura 01 del iPhone y las capturas de ios-shell en ambos temas. El avatar ya queda anclado y se ve el final de la lista. En este corte Explorar no incluye xp-sos. Siguen pendientes la pulsación larga sin panel local, el receptor de vita:sos-review y el orden de los saludos de voz, ya asignados en la revisión anterior. Sin build ni ejecución propia en dispositivo.
+
+## a2e3e11e fix(profile): anclar el avatar y dar contraste a la lista completa — revisado 2026-12-12 15:32
+
+- [ALTA] src/theme/variables.css:496 — U4 incorpora Perfil al tema oscuro y cambia el fondo activo de «Vibración al tocar» sin adaptar el indicador blanco. En shell-ios-qa-u4b-dark-large.png se mide #fff sobre #b9b6ff (1,88:1), por debajo del mínimo de 3:1 para controles. En claro el fondo es #5052d4 → aplicar --handle-background-checked: var(--ui-on-primary) a .pf-reference .haptics-switch ion-toggle. Verificar ambos estados en iOS nativo y ambas apariencias.
+- [MEDIA] src/theme/wellness-modules.css:83 — La tarjeta de identidad de Perfil conserva el degradado morado, borde, sombra y radio grande en ambos temas. También queda sparklesOutline en «Privacidad de IA» (ProfilePage.tsx:494). Son elementos previos visibles en U4 → usar una superficie sólida con una sola separación y un icono de privacidad. Verificar con nombre largo y texto al 200 %.
+
+## a20537ba docs(tasks): F1-A3 asignada a Nutrición; P0 de la vista previa hecho — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## 270cfa46 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## 7a510114 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## ad3b3b54 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## 3faeed00 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## Alcance de la pasada hasta 4f72462e
+
+Cinco commits pendientes. Contrasté las referencias 01, 07 y 08 del iPhone con las capturas de ios-shell de Accesos e Inicio en claro y oscuro y de Perfil en oscuro. El cierre queda junto al título de la hoja y «Hoy te queda» usa una ilustración. El candado corrige el icono de Privacidad de IA. La tarea a2e3e11e de contraste del interruptor sigue abierta. No ejecuté build ni pruebas interactivas en esta ronda.
+
+## fd2dd8bb fix(home): separar el cierre de Accesos y unificar sus ilustraciones — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## e6eb7ea7 fix(profile): identificar Privacidad de IA con un candado — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## e1531c74 style(home): compactar el resumen del plan y acercar los pasos al título — revisado 2026-12-12 15:50
+
+- [BAJA] src/features/wellness/home/home-plan-hero.css:121 — El nuevo diámetro de 72 px se repite en el anillo, el esqueleto (línea 289) y HomeTodayCard.tsx:191. Al cambiarlo por separado pueden desalinearse el gráfico y la reserva de espacio durante la carga → definir el diámetro una sola vez y compartirlo entre el gráfico, el estado sin datos y el esqueleto mediante una variable CSS.
+
+## 870591cc docs(tasks): P0 de shell desde REVIEW a2e3e11e — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## 4f72462e Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## Alcance de la pasada hasta 14751288
+
+Cinco commits pendientes. Referencias del iPhone 06 y 09–10, DESIGN.md y capturas previas de Explorar y Vita. La integración 715bff69 conserva el cierre independiente, elimina el SOS de la hoja y mantiene el filtro del mosaico de SOS de Inicio. La captura previa u10-final no representa esa resolución. Comprobaciones directas con entradas sintéticas sobre voiceTranscript.ts y vita-capture.ts. El saludo localizado sustituye al extranjero en el caso simple y record_water bloquea la fecha sin cantidad y admite 250 ml. Sin build, suite completa ni captura propia del integrado.
+
+## 9aee5918 fix(explore): unifica las novedades y separa los controles de la lista — revisado 2026-12-12 16:01
+
+- Sin hallazgos.
+
+## d18f0e7f fix(vita): priorizar el idioma activo en la llamada y su historial — revisado 2026-12-12 16:01
+
+- [ALTA] src/utils/voiceTranscript.ts:51 — U11 pierde contenido del historial. En un hilo y sesión sin providerResponseId, «Hola, soy Vita.» seguido de «Hola, soy Vita. Empecemos por tu plan.» sustituye el saludo por el texto ampliado en la línea 66. Después de una pregunta, otro «Hola, soy Vita.» sobrescribe ese mismo índice. Reproduje que desaparece «Empecemos por tu plan.» → sustituir solo un saludo completo reconocido y conservar el turno útil cuando la posición ya contiene una respuesta. Cubrir ambos idiomas y respuestas sin identificador.
+- [MEDIA] src/components/VoiceOverlay.tsx:699 — Aunque la llamada descarta un saludo repetido, ejecuta setActions con las acciones del eco. Si llega sin acciones tras una propuesta, borra los controles de confirmación mientras se mantiene el texto anterior → actualizar texto y acciones juntos solo al aceptar el turno. Probar una propuesta seguida de un saludo descartado y luego una respuesta nueva.
+
+## 5e21de41 fix(vita): impedir confirmaciones sin datos esenciales en voz y chat — revisado 2026-12-12 16:01
+
+- [MEDIA] src/services/chat/vita-capture.ts:57 — La validación de localDate acepta días inexistentes. Reproduje que hasCaptureDetails devuelve true para close_day tanto con 2026-02-29 como con 2026-02-31 porque Date.parse normaliza las fechas → validar los componentes del calendario y bloquear la confirmación de fechas imposibles en tarjeta y servicio. Cubrir también el 29 de febrero de un año bisiesto.
+
+## 715bff69 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 16:01
+
+- Sin hallazgos.
+
+## 14751288 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 16:01
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1760,3 +1838,19 @@ d20f94f6 [reviewed]
 9b0df61c [reviewed]
 23454ad8 [reviewed]
 c2ca6c45 [reviewed]
+a2e3e11e [reviewed]
+a20537ba [reviewed]
+270cfa46 [reviewed]
+7a510114 [reviewed]
+ad3b3b54 [reviewed]
+3faeed00 [reviewed]
+fd2dd8bb [reviewed]
+e6eb7ea7 [reviewed]
+e1531c74 [reviewed]
+870591cc [reviewed]
+4f72462e [reviewed]
+9aee5918 [reviewed]
+d18f0e7f [reviewed]
+5e21de41 [reviewed]
+715bff69 [reviewed]
+14751288 [reviewed]
