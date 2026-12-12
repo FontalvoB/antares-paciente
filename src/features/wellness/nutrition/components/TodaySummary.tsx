@@ -1,6 +1,7 @@
 import { IonSkeletonText } from "@ionic/react";
 import type { DietMacros } from "../diet-plan";
 import type { NutritionFormat } from "../nutrition-format";
+import { foodArt, MACRO_FOOD } from "../food-art";
 
 const RING_RADIUS = 44;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
@@ -127,6 +128,7 @@ export function TodaySummary({
         <div className="wl-diet-macros">
           {MACROS.map(({ key, label, tone }) => (
             <div key={key} className={`wl-diet-macro is-${tone}`}>
+              <MacroIcon code={MACRO_FOOD[key]} />
               <div className="wl-diet-macro-row">
                 <span>{t(label)}</span>
                 <span className="wl-num">
@@ -149,6 +151,7 @@ export function TodaySummary({
             // La fibra solo se mide en fotos y registros manuales: sin medición
             // se muestra la meta, no un 0 engañoso.
             <div className="wl-diet-macro is-fiber">
+              <MacroIcon code={MACRO_FOOD.fiberG} />
               <div className="wl-diet-macro-row">
                 <span>{t("Fibra")}</span>
                 <span className="wl-num">
@@ -178,5 +181,15 @@ export function TodaySummary({
         </p>
       )}
     </section>
+  );
+}
+
+/** N10: ícono 3D del alimento que representa el macro (decorativo). */
+function MacroIcon({ code }: { code: string }) {
+  const src = foodArt(code);
+  return src ? (
+    <img className="wl-diet-macro-icon" src={src} alt="" aria-hidden="true" />
+  ) : (
+    <span className="wl-diet-macro-icon" aria-hidden="true" />
   );
 }
