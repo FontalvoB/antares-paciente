@@ -8,14 +8,14 @@ archivos (dock, theme, SOS, Inicio) va en un solo agente.
 | Agente | Modelo | Rama | Área (archivos que le pertenecen) |
 |---|---|---|---|
 | ios-builder | Claude | agent/ios-ui | Nutrición (incluida la foto de comida y su análisis con IA, registro manual, agua, suplementos) e integración: une las ramas cada 30 min, corre tsc/lint/test e instala en el iPhone |
-| ios-exercise | Codex 6.3-Astra | agent/ios-exercise | Ejercicio (`src/features/wellness/exercise/`) |
+| ios-exercise | Codex 6.3-Astra | agent/ios-exercise | Ejercicio (`src/features/wellness/exercise/`) y, desde la Fase 1 de Vita (12/12), la parte de Vita en la app: `src/components/chat/`, `src/services/chat/`, `src/utils/vitaActions.ts` y `VoiceOverlay` |
 | ios-protocol | Codex 6.3-Astra | agent/ios-protocol | Protocolo y «Tu día» con sus 5 pasos (vitales, emocional, cofre) |
 | ios-shell | Codex 6.3-Astra | agent/ios-shell | Shell global: header, dock, safe areas, SOS, tokens/tema, modo oscuro, Dynamic Type, Inicio, Perfil, y el orbe de Vita (aspecto, animación, nubecita acompañante) en toda la app |
-| vita-agent | Codex 6.3-Astra | agent/ios-assistant + agent/vita-tools (ai-service y backend) | Vita de punta a punta: herramientas del agente en el backend, chat, llamada, hablar desde el orbe, «hey Vita», fotos en el chat |
+| vita-agent | Codex 6.3-Astra | agent/vita-tools (ai-service y backend) | Vita en el servidor (Fase 1 aprobada, 12/12): herramientas del agente, ai-service y backend. Ya no toca la app; `agent/ios-assistant` queda sin trabajo nuevo |
 | ios-reviewer | Codex 6.3-Astra | agent/ios-review | Revisión de código Y de experiencia de todas las ramas |
 
 Contratos entre áreas: el orbe (ios-shell) expone `onPress`, `onLongPress` y un estado
-`idle|listening|thinking|speaking`; vita-agent los usa y no cambia su aspecto. Un módulo que necesite algo del
+`idle|listening|thinking|speaking`; ios-exercise (Vita en la app) los usa y no cambia su aspecto. Un módulo que necesite algo del
 shell lo pide en el BLOCKERS.md de su worktree; no edita archivos de otra área.
 
 ## Reglas para todos
