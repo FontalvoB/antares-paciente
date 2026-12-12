@@ -58,12 +58,21 @@ Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo�
 
 - [x] P1 · protocol · S1 Copy de progreso — «Te falta 1 paso para abrir tu cofre» cuenta los pasos 1–4 y el cofre aparte; cofre bloqueado dice qué falta («Te faltan Emocional y Vitales») — 59e8a727 · `screenshots/2026-12-11/s1/protocol-parcial-despues-small-light.png`
 - [x] P1 · protocol · S2 Verbos que hacen la acción — cada paso pendiente navega a su acción: «Empezar sesión · N min» (Ejercicio), «Registrar comida» (Nutrición), «Medir ahora» (Vitales), caras (Emocional), «Abrir cofre»; «Ya lo hice» solo como secundaria con confirmación donde hoy el paso solo se marca a mano — ac9ae023 · `screenshots/2026-12-11/s2/` (navegar lleva al módulo: `navigate` no admite intención; la tarjeta «Ahora» de cada módulo (N2/E1) hace de acción directa)
-- [ ] P1 · protocol · S3 Resultado real del paso hecho — «16 min · 4 ejercicios», «3 de 4 comidas», «7.420 pasos» desde los datos que ya cargan (plan del Motor, logs de nutrición, vitales); «Hecho» solo si no hay dato
+- [x] P1 · protocol · S3 Resultado real del paso hecho — «16 min · 4 ejercicios», «3 de 4 comidas», «7.420 pasos» desde los datos que ya cargan (plan del Motor, logs de nutrición, vitales); «Hecho» solo si no hay dato — f5a97932 · `screenshots/2026-12-11/s3/` (Emocional sigue en «Hecho»: el ánimo no se guarda, decisión pendiente en UX_MAP)
 - [ ] P1 · protocol · S4 Imagen por paso — ilustraciones 3D pastel de `src/assets/modules/` (o `explore` mientras no estén) en la tarjeta «Ahora» y en la línea del día, sustituyen los SVG planos
 - [ ] P1 · protocol · S5 Cabecera completa — nivel con barra al siguiente (`nextLevelAt`, si la API no lo trae: anotar gap) y adherencia de la semana como indicador central; semana con tono amable
 - [ ] P1 · protocol · S6 Vita en contexto — una línea de Vita con el porqué del día (`plan.why[]`, fase, descarga, racha) y «Pregúntale a Vita» que abre el compositor con el contexto del protocolo; aviso legal en una línea con «Ver aviso»
 - [ ] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos
 - [ ] P1 · protocol · S8 Verificación — agent-large y agent-small con la cuenta (día 40), texto 200 %, iPhone físico si está disponible; capturas antes/después
+
+### Vita viva (transversal, antes de Nutrición · `docs/agents/modules-north-star.md` §Vita viva)
+- [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
+- [ ] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
+- [ ] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
+- [ ] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
+- [ ] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
+- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
+- [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
 
 ## P2 — Nutrición
 
