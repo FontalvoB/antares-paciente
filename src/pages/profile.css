@@ -63,3 +63,46 @@
   .pf-plan-tile img { transition: transform 160ms ease-out; }
   .pf-plan-tile:active img { transform: scale(.94); }
 }
+
+.pf-emergency-note {
+  color: var(--ui-text-secondary);
+  font-size: .875rem;
+  line-height: 1.45;
+  margin: 0 0 var(--ui-space-3);
+}
+.pf-emergency ion-accordion-group { display: grid; gap: var(--ui-space-2); }
+.pf-emergency ion-accordion {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+}
+.pf-emergency ion-item[slot="header"] {
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+  --min-height: 72px;
+  --padding-start: var(--ui-space-4);
+}
+.pf-emergency ion-item[slot="header"] ion-icon {
+  color: var(--ui-primary);
+  font-size: 1.375rem;
+}
+.pf-emergency ion-item[slot="header"] ion-icon[slot="start"] { margin-inline-end: var(--ui-space-3); }
+.pf-emergency ion-item ion-label h3 { font-size: 1rem; font-weight: 650; color: var(--ui-text); }
+.pf-emergency ion-item ion-label p { color: var(--ui-text-secondary); font-size: .875rem; overflow-wrap: anywhere; }
+.pf-emergency [slot="content"] { padding: var(--ui-space-2) var(--ui-space-4); }
+.pf-emergency .emergency-contact-error {
+  padding: var(--ui-space-3);
+  margin: 0 0 var(--ui-space-4);
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+  border-radius: var(--ui-radius-sm);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.pf-emergency ion-button.emergency-contact-remove {
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  --color: var(--ui-danger);
+}
+.pf-emergency > ion-button { margin-top: var(--ui-space-3); }

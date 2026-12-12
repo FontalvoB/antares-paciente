@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { IonButton } from "@ionic/react";
+import { IonAccordion, IonAccordionGroup, IonButton, IonIcon, IonItem, IonLabel } from "@ionic/react";
+import { peopleOutline, personOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
+import { EmergencyContactFields } from "./EmergencyContactFields";
 import { useApp } from "../context/AppContext";
 import { useI18n } from "../i18n/I18nContext";
 import { localizedError } from "../utils/localizedError";
 import {
   contactFromProfile,
   emergencyContactsError,
+  emptyEmergencyContact,
   trimEmergencyContact,
 } from "../utils/emergencyContacts";
 import { updateMyPatientProfile } from "../utils/patientProfileApi";
@@ -20,7 +23,8 @@ import { EmergencyContactsForm } from "./EmergencyContactsForm";
  * Reglas del backend espejadas antes de enviar: nombre exige teléfono; un
  * correo solo (sin nombre ni teléfono) no persiste el contacto.
  */
-export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved }: {
+export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved, collapsible = false }: {
+  collapsible?: boolean;
   /** Prefijo de ids de los campos; único por pantalla. */
   prefix?: string;
   /** Id del título, para que una hoja lo use como su nombre accesible. */
@@ -33,6 +37,8 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved 
   const { t } = i18n;
   const [primary, setPrimary] = useState(() => contactFromProfile(user, 1));
   const [secondary, setSecondary] = useState(() => contactFromProfile(user, 2));
+  const [expanded, setExpanded] = useState<string>();
+  const [invalidSlot, setInvalidSlot] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [contactError, setContactError] = useState<string | null>(null);
   useEffect(() => {
@@ -63,9 +69,16 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved 
     JSON.stringify(secondary) !== JSON.stringify(contactFromProfile(user, 2));
   const save = async () => {
     if (saving) return;
-    const error = emergencyContactsError(primary, secondary);
+    const primaryError = collapsible ? emergencyContactsError(primary, emptyEmergencyContact()) : null;
+    const error = primaryError ?? emergencyContactsError(primary, secondary);
     if (error) {
       setContactError(error);
+      if (collapsible) {
+        const slot = primaryError ? "primary" : "secondary";
+        setInvalidSlot(slot);
+        setExpanded(slot);
+        requestAnimationFrame(() => document.getElementById(`${prefix}-${slot}-error`)?.scrollIntoView?.({ block: "center" }));
+      }
       return;
     }
     setContactError(null);
@@ -100,6 +113,79 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved 
       setSaving(false);
     }
   };
+  const saveButton = (
+    <IonButton
+      expand="block"
+      className="bt bt-primary"
+      disabled={saving || !dirty}
+      onClick={() => void save()}
+    >
+      {saving ? t("Guardando…") : t("Guardar contacto de emergencia")}
+    </IonButton>
+  );
+  if (collapsible) {
+    const slots = [
+      { id: "primary", label: "Contacto principal", hint: "Tu primera persona de apoyo", contact: primary, set: setPrimary, icon: personOutline },
+      { id: "secondary", label: "Contacto opcional", hint: "Añadir contacto opcional", contact: secondary, set: setSecondary, icon: peopleOutline },
+    ];
+    return (
+      <section className="pf-emergency" aria-labelledby={headingId ?? `${prefix}-title`}>
+        <h2 className="pf-subheading" id={headingId ?? `${prefix}-title`}>
+          <IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />
+          {t("Contacto de emergencia")}
+        </h2>
+        <p className="pf-emergency-note">
+          {t("Si activas SOS, avisaremos a tus contactos registrados por llamada y SMS. También por correo si lo registras.")}
+        </p>
+        <IonAccordionGroup
+          value={expanded}
+          onIonChange={event => {
+            if (event.target === event.currentTarget) setExpanded(event.detail.value);
+          }}
+        >
+          {slots.map(({ id, label, hint, contact, set, icon }) => {
+            const first = id === "primary";
+            const filled = Object.values(contact).some(value => value.trim());
+            const error = invalidSlot === id && contactError;
+            return (
+              <IonAccordion key={id} value={id} disabled={saving}>
+                <IonItem slot="header" lines="none">
+                  <IonIcon icon={icon} slot="start" aria-hidden="true" />
+                  <IonLabel className="ion-text-wrap">
+                    <h3>{t(label)}</h3>
+                    <p>{contact.name.trim() || t(hint)}</p>
+                  </IonLabel>
+                </IonItem>
+                <div slot="content">
+                  {error && <p role="alert" id={`${prefix}-${id}-error`} className="emergency-contact-error">{t(error)}</p>}
+                  <EmergencyContactFields
+                    prefix={first ? prefix : `${prefix}2`}
+                    value={contact}
+                    onChange={value => { setContactError(null); set(value); }}
+                    disabled={saving}
+                    required={first || filled}
+                    countryLabel={first ? "País del contacto principal" : "País del contacto opcional"}
+                  />
+                  {!first && filled && (
+                    <IonButton fill="clear" className="emergency-contact-remove" disabled={saving}
+                      onClick={() => {
+                        setSecondary(emptyEmergencyContact());
+                        setContactError(null);
+                        setExpanded(undefined);
+                      }}>
+                      <IonIcon slot="start" icon={trashOutline} aria-hidden="true" />
+                      {t("Quitar contacto opcional")}
+                    </IonButton>
+                  )}
+                </div>
+              </IonAccordion>
+            );
+          })}
+        </IonAccordionGroup>
+        {saveButton}
+      </section>
+    );
+  }
   return (
     <div className="pf-contact" style={{ marginTop: 18 }}>
       <h3 id={headingId}>{t("Contacto de emergencia")}</h3>
@@ -122,14 +208,7 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved 
           {t(contactError)}
         </p>
       )}
-      <IonButton
-        expand="block"
-        className="bt bt-primary"
-        disabled={saving || !dirty}
-        onClick={() => void save()}
-      >
-        {saving ? t("Guardando…") : t("Guardar contacto de emergencia")}
-      </IonButton>
+      {saveButton}
     </div>
   );
 }

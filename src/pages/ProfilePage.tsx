@@ -393,7 +393,7 @@ export function ProfilePage() {
                 aria-labelledby="pf-account-title"
               >
                 <ContactSection />
-                <EmergencyContactSection />
+                <EmergencyContactSection collapsible />
                 <div className="pf-section-title">
                   <IonIcon icon={optionsOutline} aria-hidden="true" />
                   <h2 id="pf-account-title">{t("Cuenta y preferencias")}</h2>
