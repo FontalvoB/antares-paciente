@@ -141,3 +141,17 @@
   font-weight: 650;
   text-transform: none;
 }
+
+@media (prefers-color-scheme: dark) {
+  .app-shell:has(.patient-stage):has(.patient-layout:not(.patient-peek):is(
+    [data-patient-screen="wellness-weight"], [data-patient-screen="wellness-symptoms"], [data-patient-screen="wellness-emergency"]
+  )),
+  .patient-stage > .patient-layout[data-patient-screen="wellness-emergency"],
+  .patient-stage > .patient-layout[data-patient-screen="wellness-emergency"] > .patient-screen {
+    background: var(--ui-night-canvas);
+  }
+  .hm2-page ion-button.hm2-page-primary {
+    --color: var(--ui-on-primary);
+    --box-shadow: none;
+  }
+}
