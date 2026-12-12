@@ -520,3 +520,7 @@ La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` 
 Al volver al chat, el aviso completo queda visible y la preferencia de escucha se desplaza con el historial. La conversación muestra una bienvenida por hilo, las preguntas y las respuestas sin duplicar fragmentos de apertura. El filtro solo afecta a la presentación.
 ### F1-A2 · Acciones sugeridas
 Desde chat o voz, tocar una acción abre la pantalla autorizada y deja libre la vista. Ejercicio vuelve a consultar al Motor y conserva la decisión de empezar. SOS va primero y solicita la confirmación sin cuenta regresiva. Si el shell no la admite, se indica el acceso manual. Solo la decisión explícita de activar envía el aviso.
+
+## Perfil · ronda 2 · 12 de diciembre de 2026
+
+Modo A. Contrato y flujos en [Perfil y contactos de emergencia](UX_MAP/PERFIL.md). Se mantienen las rutas, los permisos y la API del perfil.
