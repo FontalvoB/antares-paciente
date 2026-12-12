@@ -170,8 +170,8 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## L — Layout y shell
 
-- [~] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
-- [~] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
-- [~] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
-- [~] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
-- [~] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
+- [!] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
+- [x] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
+- [x] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
+- [x] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
+- [x] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.

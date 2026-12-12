@@ -55,3 +55,9 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 - Resueltos los bloqueos iniciales de Git y CoreSimulator. En el simulador de Vita se recorrieron con AXe Inicio, Nutrición, Ejercicio, Perfil y Protocolo en Safari con datos sintéticos. Capturas locales en `screenshots/2026-12-12/vita-ios-*`.
 - La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. El iPhone 13 mini asignado estaba en uso por Ejercicio. Falta medir cuadros en ese dispositivo cuando quede libre.
 - La primera ejecución general de Vitest se interrumpió tras varios fallos de PanicOverlay. El registro mostró un TypeError en imOk al leer catch y varias pruebas superaron los cinco segundos. En la repetición aislada, con un trabajador y tiempo máximo de 60 segundos, pasaron las 56 pruebas de PanicOverlay. También pasaron las 43 de Vita, AppDock y VoiceOrb. La suite general quedó incompleta.
+
+## 2026-12-12 · L · Shell · Auditoría con cuenta de prueba
+
+Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
+
+En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Queda para revisión de ios-vita.

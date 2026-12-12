@@ -416,3 +416,11 @@ Verificación web con Playwright y datos locales de `kan173`. Capturas locales e
 | Nutrición con respuesta 503, texto al 200 % y orientación horizontal | El reintento queda en la región desplazable. El pie conserva su ancho y deja libre la región de lectura. |
 | 375 × 812 y 440 × 956, insets inferiores de 34 pt | Sin aviso de Vita, el contenido termina en 682 y 826 pt. El orbe empieza en 684 y 828 pt. Con aviso, el contenido cede la altura real del mensaje. |
 | Perfil a 320 y 1024 pt | La fila de navegación cabe junto a SOS a 320 pt. En tableta el dock se centra y el acceso de cabecera sigue visible. |
+
+#### Comprobación nativa con AXe
+
+En el iPhone 18 Pro Max y en un iPhone 13 mini dedicado se probó una copia temporal de la aplicación con datos locales de `kan173`. En Inicio, al desplazar la página, quedan visibles los cinco pasos y «Continuar mi plan». Desde Nutrición se abrió el menú y se entró en Protocolo diario. El dock permanece y el orbe abre Vita con el contexto de Protocolo. También se recorrieron Notificaciones, Perfil, preferencias y la rutina de Ejercicio tras el consentimiento simulado.
+
+Capturas en `screenshots/2026-12-12/tap/shell-ios-*.png`. Se comprobaron ambas apariencias del sistema en los dos simuladores. La matriz completa por pantalla y apariencia se ejecutó en web. En el mini, al entrar en Protocolo con el aviso de Vita visible, hace falta desplazar la página para ver entero el primer botón. El aviso y el dock quedan fuera del área desplazable.
+
+Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ubicación de SOS no llegó a iniciar su proceso en esa ejecución y pasó por separado. Los límites de la verificación con cuenta de prueba y el caso adicional de Vita figuran en `BLOCKERS.md`.
