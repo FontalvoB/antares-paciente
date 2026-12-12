@@ -37,7 +37,7 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 ## 2026-12-11 · P1 protocol S4 · pedido de asset (no bloquea)
 - **Qué falta**: `src/assets/modules/step-vitals.webp` con fondo transparente (misma familia 3D pastel), p. ej. un reloj con pulso o un corazón con línea de ritmo.
 - **Mientras tanto**: se usa `explore/vitals.webp` (foto con fondo) recortada en círculo.
-- **Estado**: ABIERTO (pedido al orquestador).
+- **Estado**: RESUELTO (2026-12-12, asset en 9ef71bc6; el paso Vitales lo usa y se retiró el recorte en círculo).
 
 ## 2026-12-11 · P1 protocol S5 · gap de API (no bloquea)
 - **Qué falta**: `GET /api/v1/people/me/protocol-rewards` no trae `nextLevelAt` (solo `level` y `levelName`). El `xp.nextLevelAt` de `/program/me/snapshot` es de otro sistema de puntos y no cuadra con `balance`.

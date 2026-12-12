@@ -28,7 +28,7 @@ import { MOTOR_PLAN_STATE } from "../calendar/motor-plan-api";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
 import { stepResults, useTodayLogs } from "./protocol-results";
-import { isPhotoArt, stepArt } from "./step-art";
+import { stepArt } from "./step-art";
 import {
   checkinKey,
   checkinOwner,
@@ -530,11 +530,7 @@ export function WellnessProtocol() {
                     >
                       {art && !locked ? (
                         <>
-                          <img
-                            src={art}
-                            alt=""
-                            data-photo={isPhotoArt(art) || undefined}
-                          />
+                          <img src={art} alt="" />
                           {step.done && (
                             <span className="pr-step-badge">
                               <IonIcon icon={checkmark} />
@@ -892,7 +888,6 @@ function FocusCard(props: {
           src={props.art ?? stepArt(id)}
           alt=""
           className="pr-focus-art pr-focus-img"
-          data-photo={isPhotoArt(props.art ?? stepArt(id)) || undefined}
         />
       </div>
 
