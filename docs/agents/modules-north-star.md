@@ -115,3 +115,37 @@ Estados:
 - Simulador real con sesión iniciada (ver CLAUDE.md, AXe) para el estado real de hoy.
 - Una pasada en el iPhone físico por módulo terminado.
 - Captura antes y después en `screenshots/<fecha>/` y un commit por paso del rediseño.
+
+## Vita viva: el orbe que acompaña (pedido del usuario, 2026-12-11)
+Vita vive dentro de cada módulo; no es una pantalla aparte. El chat es una hoja que se abre desde el orbe, con el contexto del módulo. El usuario quiere que el orbe **parezca vivo, se mueva mucho y siga a la persona**. Se construye sobre lo que ya existe: `PerlaOrb` (ojos open/half/closed/gaze, parpadeo, flotación) en `src/components/brand/PerlaOrb.tsx`, `VitaOrb` y `VitaEntry` en `src/features/wellness/vita/`, `VoiceOrb` y `AppDock`.
+
+Comportamientos (Framer Motion con springs y `transform`/`opacity`; nada que provoque layout):
+1. **Respira**: escala 1→1.04 en un ciclo de unos 4 s, con un desplazamiento lento del brillo iridiscente (hue o gradiente rotando) y flotación con algo de deriva, no un rebote mecánico.
+2. **Mira**:
+   - Los ojos (`eyes-gaze` con desplazamiento x/y de la pupila) siguen el último toque de la persona y el elemento enfocado.
+   - Cuando se hace scroll, mira hacia donde va el contenido.
+3. **Sigue**:
+   - Con un resorte que se queda un poco atrás, se acomoda cerca de la tarjeta «Ahora» de cada pantalla y en el dock entre módulos.
+   - Al hacer scroll se queda un instante atrás y se reacomoda, como si nadara.
+   - Nunca tapa el CTA, el SOS ni el texto.
+4. **Reacciona**:
+   - Tocarlo: se aplasta y rebota (squash and stretch).
+   - Paso completado: salta, cierra los ojos de alegría y suelta algunas partículas del color del paso.
+   - Cofre abierto: celebra.
+   - Racha en riesgo por la noche: se acerca y dice una frase.
+   - Inactividad: parpadea o mira a un lado.
+5. **Estados de IA**:
+   - Escuchando: se deforma con la amplitud del micrófono, sobre la base de `VoiceOrb`.
+   - Pensando: brillo girando y ojos entrecerrados.
+   - Hablando: pulso al ritmo del texto o la voz.
+   - Error: se encoge un poco y ofrece reintentar.
+6. **Habla en contexto**: burbujas cortas y oportunas (máximo una cada tanto por pantalla y descartables), con el porqué del plan (`why[]`) o el siguiente paso. Nunca un modal.
+7. **Accesibilidad y rendimiento**:
+   - Con Reduce Motion: solo crossfade de expresiones, sin seguir ni rebotar.
+   - Pausa total en segundo plano o cuando el orbe no se ve.
+   - 60 fps en iPhone 13 mini; mídelo con el Web Inspector o la consola.
+   - Etiqueta accesible «Vita, tu acompañante. Toca para hablar».
+
+Excepción a «animaciones > 400 ms» de DESIGN.md: el ciclo ambiental de Vita (respirar y flotar) es un loop decorativo, no una transición de UI. Sus transiciones de estado siguen ≤ 400 ms. Anota la excepción en DESIGN.md.
+
+Orden: termina el módulo en curso y luego haz «Vita viva» como tarea transversal (un commit por comportamiento), antes de Nutrición.
