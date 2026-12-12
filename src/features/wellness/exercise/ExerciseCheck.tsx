@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IonButton, IonIcon, IonModal, IonRange, IonToggle } from "@ionic/react";
-import { chatbubbleEllipsesOutline, createOutline } from "ionicons/icons";
+import { chatbubbleEllipsesOutline, createOutline, optionsOutline, pauseCircleOutline, informationCircleOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { ExerciseCheckin } from "./exercise-plan";
 import { hasExerciseConcern } from "./exercise-checkin";
@@ -32,6 +32,7 @@ export function ExerciseCheck(props: {
   check: ExerciseCheckin;
   /** Qué cambia hoy con estas respuestas (ya traducido). */
   effect: string;
+  resting: boolean;
   onChange: (patch: Partial<ExerciseCheckin>) => void;
 }) {
   const { t } = useI18n();
@@ -110,7 +111,13 @@ export function ExerciseCheck(props: {
             {t("Siento mareo")}
           </IonToggle>
 
-          <p className="ex-check-effect" role="status" aria-live="polite">{props.effect}</p>
+          <p className={props.resting ? "ex-check-effect is-rest" : "ex-check-effect"} role="status">
+            <IonIcon
+              icon={props.resting ? pauseCircleOutline : answered ? optionsOutline : informationCircleOutline}
+              aria-hidden="true"
+            />
+            <span key={props.effect}>{props.effect}</span>
+          </p>
 
           <IonButton expand="block" className="ex-primary" onClick={() => setOpen(false)}>
             {t("Listo")}
