@@ -317,6 +317,6 @@ prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo c
 - [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
 
 - [x] P0 · vita · U11 · Evitar que iOS amplíe el chat y recorte los mensajes al enfocar el campo de Inicio. Verificado en agent-ex-large.
-- [~] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
+- [x] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
 - [x] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
 - [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)

@@ -4,7 +4,7 @@ import { VoiceTextPanel } from "../features/wellness/vita/VitaEntry";
 import { requestVitaPanel } from "../features/wellness/vita/panel-store";
 import { setVitaCallLabel } from "../features/wellness/vita/call-label";
 import { setVitaCallPresence } from "../features/wellness/vita/call-presence";
-import { voiceGreeting } from "../utils/voiceTranscript";
+import { isVoicePlaceholder, voiceGreeting } from "../utils/voiceTranscript";
 import { voiceMessage } from "../utils/voiceMessages";
 import type {
   VoiceMessagePayload,
@@ -102,6 +102,7 @@ interface ActiveVoiceSession {
   controller: AbortController;
   messages: Map<string, ChatMessage>;
   greeted?: "es" | "en";
+  answered?: boolean;
 }
 
 /** Props de la cápsula visual compartida por ambos motores. */
@@ -300,7 +301,7 @@ function VoiceShell({
                 </span>
               </div>
               <div className="vc-transcript" aria-live="polite">
-                {transcriptLine || t("Estoy aquí para acompañarte.")}
+                {isVoicePlaceholder(transcriptLine) ? t("Estoy aquí para acompañarte.") : transcriptLine}
               </div>
             </div>
             {actions?.length ? (
@@ -692,10 +693,11 @@ export function VoiceOverlay() {
     }
     else {
       const greeting = voiceGreeting(message);
-      if (!greeting || (greeting === lang && sdkSession!.greeted !== lang)) {
-        setBotLine(message.text);
-        if (greeting) sdkSession!.greeted = greeting;
-      }
+      if (isVoicePlaceholder(message.text) ||
+          (greeting && (greeting !== lang || sdkSession!.greeted === lang || sdkSession!.answered))) return;
+      if (greeting) sdkSession!.greeted = greeting;
+      else sdkSession!.answered = true;
+      setBotLine(message.text);
       setActions(normalizeVitaActions("actions" in payload ? payload.actions : undefined));
     }
   };
