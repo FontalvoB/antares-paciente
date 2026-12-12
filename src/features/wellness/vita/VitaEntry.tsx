@@ -196,7 +196,7 @@ const COMPANION_MODULES = new Set<VitaModuleId>(["diet", "profile", "exercise", 
  * decorativa. Sigue el estado real del chat y, sin lienzo, pinta la Perla
  * estática en lugar del orbe con rostro anterior.
  */
-function ChatPearl({ expression, reducedMotion, tone }: {
+const ChatPearl = memo(function ChatPearl({ expression, reducedMotion, tone }: {
   expression: VitaPearlExpression;
   reducedMotion: boolean;
   tone: "light" | "dark";
@@ -210,7 +210,7 @@ function ChatPearl({ expression, reducedMotion, tone }: {
       fallback={<img className="vita-chat-pearl" src={pearlSrc} alt="" width={318} height={360} draggable={false} />}
     />
   );
-}
+});
 
 /** Pantallas sin compositor propio conservan la conversación al salir de voz. */
 export function VoiceTextPanel({ onDismiss }: { onDismiss: () => void }) {

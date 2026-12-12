@@ -109,6 +109,17 @@ describe("VitaEntry — Perla Viva del panel", () => {
   });
   afterEach(cleanup);
 
+  it("PERF aísla ambas perlas del borrador de nueve caracteres", () => {
+    const dialog = openPanel();
+    const input = dialog.getByLabelText("Escribe un mensaje…") as HTMLTextAreaElement;
+    expect(header()).toBeTruthy();
+    expect(welcome()).toBeTruthy();
+    state.props = [];
+    for (const key of "Hola Vita") fireEvent.change(input, { target: { value: input.value + key } });
+    expect(input.value).toBe("Hola Vita");
+    expect(state.props).toHaveLength(0);
+  });
+
   it("pinta la Perla nueva en la cabecera y en la bienvenida, sin el orbe con rostro", () => {
     const dialog = openPanel();
     expect(dialog.getByText("Buenas tardes")).toBeTruthy();
