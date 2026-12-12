@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { easeEnter, seconds } from "../../../design/motion";
 import { IonButton, IonBadge, IonIcon } from "@ionic/react";
@@ -33,12 +33,18 @@ export function ExerciseDemo({ id, fallback, className }: { id: string; fallback
 
 export function ExerciseDisclosure({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
   const reduced = useReducedMotion();
+  const panel = useRef<HTMLDivElement>(null);
   return (
-    <div id={id} inert={!open}>
+    <div ref={panel} id={id} inert={!open}>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
             className="ex-disclosure"
+            onAnimationComplete={() => {
+              // Espera también al cierre de la tarjeta anterior antes de alinear el detalle.
+              if (!panel.current || panel.current.inert) return;
+              panel.current.parentElement?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
+            }}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
