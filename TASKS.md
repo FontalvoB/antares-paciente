@@ -84,8 +84,8 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P2 · nutrition · N1 Resumen del día — anillo de kcal contra la meta, 3 barras de macros con color, agua como vasos tocables (+250 ml con log «agua») — 7390806b · `screenshots/2026-12-11/n1/`
 - [x] P2 · nutrition · N2 Tarjeta «Ahora» — comida que toca por `mealTiming` con imagen, plato, kcal y proteína; CTA «Lo comí» (log con macros del plan); secundarias «Foto con IA» y «Cambiar plato» — a4fbc7a2 · `screenshots/2026-12-11/n2/` («Cambiar plato» solo aparece si hay alternativa equivalente: en el fixture la cena no la tiene)
 - [x] P2 · nutrition · N3 Línea del día — 4 comidas con hora, imagen, estado y lo registrado; ingredientes plegados — 1b8b9232 · `screenshots/2026-12-11/n3/`
-- [ ] P2 · nutrition · N4 Vita «Por qué este plan» — 2–3 líneas desde `why` y la fase + «Pregúntale a Vita» con contexto
-- [ ] P2 · nutrition · N5 Plan de 30 días terminado — si hoy > `endDate` de `/me/nutrition-plan`: «Plan de 30 días terminado · tu equipo prepara el siguiente», sin botón de renovar (manual en el ERP); «Hoy» sigue con el menú del motor (`includeMenu`)
+- [x] P2 · nutrition · N4 Vita «Por qué este plan» — 2–3 líneas desde `why` y la fase + «Pregúntale a Vita» con contexto — 1b0a123e · `screenshots/2026-12-11/n4/`
+- [x] P2 · nutrition · N5 Plan de 30 días terminado — si hoy > `endDate` de `/me/nutrition-plan`: «Plan de 30 días terminado · tu equipo prepara el siguiente», sin botón de renovar (manual en el ERP); «Hoy» sigue con el menú del motor (`includeMenu`) — cfa50507 · `screenshots/2026-12-11/n5/`
 - [ ] P2 · nutrition · N6 Estados, tokens y texto — skeleton, error con reintento, vacío con CTA; `wellness-diet.css` del rediseño sin hex/degradados y en `rem`
 - [ ] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual
 - [ ] P2 · nutrition · N8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real (plan vencido 2026-12-04), iPhone físico si está

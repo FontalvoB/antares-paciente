@@ -68,6 +68,9 @@ import { WaterCard } from "./components/WaterCard";
 import { VitaSuggestion } from "./components/VitaSuggestion";
 import { TodayMealCard } from "./components/TodayMealCard";
 import { NowMealCard } from "./components/NowMealCard";
+import { PlanEndedNotice } from "./components/PlanEndedNotice";
+import { nutritionPlanEnded } from "./plan-ended";
+import { VitaWhy } from "./components/VitaWhy";
 import { SwapSheet } from "./components/SwapSheet";
 import { CaptureFlow } from "./components/CaptureFlow";
 import type { CapturePhase } from "./components/CaptureFlow";
@@ -83,7 +86,7 @@ import {
   useMyNutritionPlan,
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
-import { VitaEntry } from "../vita";
+import { VitaEntry, useVitaPanel } from "../vita";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
@@ -157,8 +160,12 @@ function WellnessDietDay({
   const showAssignedPlan = Boolean(
     assigned && (assigned.plan || assigned.isLoading || assigned.error),
   );
+  // N5: tras endDate el backend deja currentDay fijo; se muestra el día del motor.
+  const planEnded = nutritionPlanEnded(assigned?.plan, localISODate(today));
   const heroDay =
-    tab === "plan" && assigned?.plan ? assigned.plan.currentDay : displayDay;
+    tab === "plan" && assigned?.plan && !planEnded
+      ? assigned.plan.currentDay
+      : displayDay;
   const legacy = motor.kind === "legacy";
   const serverMenu = motor.kind === "ready" ? motor.day.mealPlan : undefined;
   const lighterDinner =
@@ -171,6 +178,12 @@ function WellnessDietDay({
   const [captureOpen, setCaptureOpen] = useState(false);
   const [waterMenu, setWaterMenu] = useState(false);
   const [swapNow, setSwapNow] = useState<MealId | null>(null);
+  const vitaPanel = useVitaPanel();
+  const motorDay = motor.kind === "ready" ? motor.day : undefined;
+  const whyLines = (motorDay?.why ?? []).map((line) =>
+    lang === "en" ? line.en : line.es,
+  );
+  const phaseName = motorDay?.exercise?.phase.name;
   const [celebrated, setCelebrated] = useState<MealId | null>(null);
   const [dismissed, setDismissed] = useState(() =>
     isSuggestionDismissed(todayIso),
@@ -410,6 +423,7 @@ function WellnessDietDay({
             animate={{ opacity: 1, y: 0 }}
             transition={transition}
           >
+            {planEnded && tab !== "historial" && <PlanEndedNotice fmt={fmt} />}
             {tab === "hoy" && (
               <>
                 {motor.kind === "ready" &&
@@ -597,6 +611,22 @@ function WellnessDietDay({
                     />
                   ))}
                 </section>
+                {plan && (
+                  <VitaWhy
+                    reasons={whyLines}
+                    phase={
+                      phaseName
+                        ? lang === "en"
+                          ? phaseName.en
+                          : phaseName.es
+                        : undefined
+                    }
+                    goal={goal}
+                    expanded={vitaPanel.expanded}
+                    onAsk={() => vitaPanel.open()}
+                    fmt={fmt}
+                  />
+                )}
               </>
             )}
 
@@ -604,6 +634,7 @@ function WellnessDietDay({
               (showAssignedPlan && assigned ? (
                 <NutritionPlanTab
                   plan={assigned.plan}
+                  ended={planEnded}
                   isLoading={assigned.isLoading}
                   error={assigned.error}
                   onRetry={() => void assigned.refetch()}

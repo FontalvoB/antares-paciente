@@ -39,6 +39,8 @@ export interface NutritionPlanTabProps {
   onRegisterMeal?: (meal: Exclude<MealCode, 'agua'>) => void;
   onPhotoMeal?: (meal: Exclude<MealCode, 'agua'>) => void;
   canRegister?: boolean;
+  /** El plan de 30 días ya terminó (hoy > endDate): no se presenta como vigente. */
+  ended?: boolean;
 }
 
 /** Meta fija por código de comida del plan (clave t() + icono Ionic). */
@@ -100,6 +102,7 @@ export function NutritionPlanTab({
   onRegisterMeal,
   onPhotoMeal,
   canRegister = false,
+  ended = false,
 }: NutritionPlanTabProps) {
   const { t, lang } = useI18n();
   const reducedMotion = useReducedMotion();
@@ -284,18 +287,18 @@ export function NutritionPlanTab({
   }
 
   if (plan) {
-    const menuTitle = chosenDay == null ? t('Tu menú de hoy') : t('Menú del día {day}', { day: String(shownDay?.dayNumber ?? chosenDay) });
+    const menuTitle = chosenDay == null ? (ended ? t('Último menú del plan') : t('Tu menú de hoy')) : t('Menú del día {day}', { day: String(shownDay?.dayNumber ?? chosenDay) });
     return (
       <div data-testid="nutrition-plan" data-state={compact && !detailsOpen ? "summary" : "detail"} className="ntr-plan-view nutrition-plan-redesign premium-plan">
         {compact && detailsOpen && <IonButton data-testid="nutrition-plan-summary" fill="clear" onClick={() => setDetailsOpen(false)}>{t('Volver al resumen del plan')}</IonButton>}
-        {compact && !detailsOpen && <header className="nutrition-cycle-summary"><h2>{t('Tu plan de este ciclo')}</h2>{currentDay != null && <span className="nutrition-cycle-badge">{cycleNumber != null ? t('Ciclo {cycle} · día {day}', {cycle:String(cycleNumber),day:String(currentDay)}) : t('Día {day}', {day:String(currentDay)})}</span>}{plan.name && <p>{plan.name}</p>}</header>}
+        {compact && !detailsOpen && <header className="nutrition-cycle-summary"><h2>{t('Tu plan de este ciclo')}</h2>{currentDay != null && !ended && <span className="nutrition-cycle-badge">{cycleNumber != null ? t('Ciclo {cycle} · día {day}', {cycle:String(cycleNumber),day:String(currentDay)}) : t('Día {day}', {day:String(currentDay)})}</span>}{plan.name && <p>{plan.name}</p>}</header>}
         <header className="nutrition-plan-intro" hidden={compact && !detailsOpen}>
           <h2>{t('Tu plan nutricional')}</h2>
           {plan.name && <p className="nutrition-plan-name">{plan.name}</p>}
           {plan.description && <p className="nutrition-plan-description">{plan.description}</p>}
           {currentDay != null && duration != null && <div className="nutrition-plan-cycle">
-            <div><span>{t('Tu ciclo nutricional')}</span><strong>{t('Día {day} de {total}', { day: String(currentDay), total: String(duration) })}</strong></div>
-            <IonProgressBar value={Math.min(1, Math.max(0, currentDay / duration))} aria-label={t('Día {day} de {total}', { day: String(currentDay), total: String(duration) })} />
+            <div><span>{t('Tu ciclo nutricional')}</span><strong>{ended ? t('Terminado') : t('Día {day} de {total}', { day: String(currentDay), total: String(duration) })}</strong></div>
+            <IonProgressBar value={ended ? 1 : Math.min(1, Math.max(0, currentDay / duration))} aria-label={t('Día {day} de {total}', { day: String(currentDay), total: String(duration) })} />
             {startDate && endDate && <p><IonIcon icon={calendarOutline} aria-hidden="true" />{formatLocalizedDateRange(startDate, endDate, locale)}</p>}
           </div>}
         </header>
