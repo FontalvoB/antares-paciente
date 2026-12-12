@@ -135,3 +135,10 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
   - La marca de la cabecera es texto oscuro sobre morado, con el logo sobre un cuadro blanco.
   - Dice «Contacto principal · Añade un contacto en tu perfil» aunque el perfil sintético tiene `emergencyPhone`; falta `emergencyName`. Revisar si basta con el teléfono.
 - **Pendiente para el integrador (pantalla chica):** los scripts ya corren a 320 px en Chromium. En el simulador falta revisar en agent-small el pie de «Revisar registro» de Nutrición con los botones en dos filas (`a55f1e71`).
+
+## 2026-12-12 · integración · Ciclo con exercise, protocol, shell y el traspaso de vita (26896a98)
+
+- Ramas integradas: exercise, protocol, shell y vita. La última integración de vita llegó a través de shell e incluye `cf4b31fb`, el traspaso a ios-shell.
+- Conflicto en `e2e/wellness-sos.mjs`. Se conserva el script actual y se adapta a la regla de `88a18c0b` (ios-shell): con una hoja abierta, el SOS queda debajo y se usa el de la cabecera.
+- Comprobaciones: tsc limpio, lint sin errores, i18n sin faltantes. Vitest pasa 2937 de 2938. Las 8 fallas conocidas ya pasan (catalog, wellness-protocol y home-v3-header).
+- La única falla fue `VirtualRoomPage.connected.test.tsx` («attaches early tracks…»). Sola pasa 5/5 y ningún commit integrado la toca. Es intermitente con la Mac cargada (load ~300) y no es una regresión.
