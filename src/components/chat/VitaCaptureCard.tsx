@@ -14,6 +14,7 @@ export interface CapturePreview {
   fields: { label: string; value: string }[];
   expiresAt: string;
   unusual: boolean;
+  incomplete?: boolean;
 }
 
 export type CaptureDecision = "confirm" | "confirmUnusual" | "cancel" | "edit" | "undo";
@@ -86,7 +87,7 @@ function CaptureCard({ proposal, decide }: Props) {
     }
   };
 
-  const incomplete = !proposal.summary.trim() || proposal.fields.length === 0 ||
+  const incomplete = proposal.incomplete || !proposal.summary.trim() || proposal.fields.length === 0 ||
     proposal.fields.some(field => !field.label.trim() || !field.value.trim());
   const status = busy ? "pending" : result?.status === "expired" || (!result && expired) ? "expired"
     : failed ? "error" : result?.status ?? (incomplete ? "incomplete" : warning ? "unusual" : "ready");

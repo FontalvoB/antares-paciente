@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useI18n } from "../../i18n/I18nContext";
 import { getAccessToken } from "../../utils/authApi";
 import { sessionUserId } from "../../utils/sessionIdentity";
-import { confirmCapture, type CaptureAction } from "../../services/chat/vita-capture";
+import { confirmCapture, hasCaptureDetails, type CaptureAction } from "../../services/chat/vita-capture";
 import { VitaCaptureCard } from "./VitaCaptureCard";
 
 const labels: Record<string, string> = {
@@ -36,6 +36,7 @@ export function VitaCapture({ action, channel, onEdit }: {
     <VitaCaptureCard
       proposal={{
         id: action.proposalId,
+        incomplete: !hasCaptureDetails(action),
         summary: action.resumen,
         fields: Object.entries(action.campos).map(([key, value]) => ({
           label: t(labels[key]), value: displayValue(key, value, lang),

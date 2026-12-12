@@ -95,3 +95,21 @@ it.each([403, 404, 422])("no ofrece reintentar ante %i", async status => {
   await waitFor(() => expect(screen.getByText(/No se puede guardar|propuesta venció/)).toBeTruthy());
   expect(screen.queryByText("Reintentar")).toBeNull();
 });
+
+it.each(["chat", "voice"] as const)("sin mililitros en %s solo permite corregir o cancelar", async channel => {
+  const p = { ...proposal(), campos: { observedAt: "2026-12-12T12:00:00Z" } };
+  render(<VitaActions channel={channel} actions={[p]} onEdit={mock.edit} />);
+  expect(screen.getByText("Faltan datos para guardar")).toBeTruthy();
+  expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual(["Editar", "Cancelar"]);
+  await act(async () => tap("Editar"));
+  expect(mock.edit).toHaveBeenCalledOnce();
+  expect(mock.api).not.toHaveBeenCalled();
+});
+
+it.each(["chat", "voice"] as const)("con mililitros en %s muestra la cantidad y permite confirmar", async channel => {
+  render(<VitaActions channel={channel} actions={[proposal()]} />);
+  expect(screen.getByText("250")).toBeTruthy();
+  tap("Confirmar");
+  await screen.findByText("Registro guardado");
+  expect(mock.api).toHaveBeenCalledOnce();
+});

@@ -47,6 +47,29 @@ export function parseCapture(raw: Record<string, unknown>): CaptureAction | null
   return { type: "capture_proposal", proposalId, kind: operation, resumen, campos: data, expiresAt, requiresAdditionalConfirmation };
 }
 
+/** Un resumen o una marca de tiempo por sí solos no identifican el registro.
+ * Conservar la tarjeta para corregirla, sin habilitar la escritura. */
+export function hasCaptureDetails({ kind, campos: data }: CaptureAction): boolean {
+  const text = (key: string) => typeof data[key] === "string" && Boolean(data[key].trim());
+  const numeric = (key: string) => typeof data[key] === "number" && Number.isFinite(data[key]);
+  const positive = (key: string) => numeric(key) && Number(data[key]) > 0;
+  const instant = (key: string) => text(key) && Number.isFinite(Date.parse(String(data[key])));
+  const day = () => instant("localDate") && /^\d{4}-\d{2}-\d{2}$/.test(String(data.localDate));
+  switch (kind) {
+    case "record_water": return positive("amountMl");
+    case "record_measurement": return text("metricCode") && numeric("value") && text("unitCode");
+    case "record_medication_dose": return instant("scheduledAt") && text("status");
+    case "record_prn_dose": return instant("observedAt") && text("status");
+    case "snooze_dose": return instant("scheduledAt") && positive("snoozeMinutes");
+    case "record_meal": return text("mealCode");
+    case "record_checkin": return numeric("moodScore") && day();
+    case "close_day": return day();
+    case "complete_protocol_step": return text("step") && day();
+    case "record_symptom": return text("symptom");
+    case "complete_exercise": return day() && positive("day") && positive("minutes");
+  }
+}
+
 interface CaptureReceipt {
   receiptId: string;
   entityId: string;
@@ -56,7 +79,7 @@ interface CaptureReceipt {
 export async function confirmCapture(action: CaptureAction, unusual: boolean,
   context: VitaRequestContext, channel: "voice" | "chat") {
   const { owner, signal, language } = context;
-  if (!owner || (action.requiresAdditionalConfirmation && !unusual)) return "blocked";
+  if (!owner || !hasCaptureDetails(action) || (action.requiresAdditionalConfirmation && !unusual)) return "blocked";
   try {
     assertLegalConsentOwner(owner);
     await requireLegalConsent(channel, language, signal);
