@@ -1,3 +1,4 @@
+import { useHoldDictation } from "./useHoldDictation";
 import { VitaAnswer } from "./VitaAnswer";
 import { requestQuickVoice } from "./quick-store";
 import { useLongPress } from "../explore/useLongPress";
@@ -622,6 +623,11 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
     if (!open || lastRole === "user" || !total) setPage(null);
   }, [open, lastRole, total]);
 
+  const dictation = useHoldDictation(conversation.scope, lang,
+    open && !busy && !voiceOpen && !draft.files.length,
+    words => { void conversation.send({ text: words }); },
+    () => app.showToast(t("No pude escucharte. Puedes escribir en el chat."), "warn"),
+  );
   const holdMic = useLongPress(() => {
     if (!voiceOpen && !busy) requestQuickVoice();
   });
@@ -1037,6 +1043,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               fill="clear"
               className="vita-panel-tool"
               aria-label={t("Hablar con Vita")}
+              title={t("Mantén pulsado para dictar. Suelta para enviar.")}
+              {...dictation.handlers}
               onClick={openModuleVoice}
             >
               <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
@@ -1049,7 +1057,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               className="vita-panel-input"
               aria-label={t("Escribe un mensaje…")}
               placeholder={t("Escribe un mensaje…")}
-              value={text}
+              value={dictation.preview === null ? text : dictation.preview || t("Te escucho…")}
               onIonInput={(event) => setText(event.detail.value ?? "")}
               onKeyDown={onComposerKey}
             />

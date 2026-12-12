@@ -224,3 +224,7 @@ Actualización de F1-A4 tras la corrección de U11 (7077d313). En agent-ex-large
 ## 2026-12-12 · U14 y U15 · Presupuesto de 50 ms en iOS
 
 Probé ambos builds en agent-ex-large con el Inspector Web de Safari. En U14 aparecieron el turno y el indicador en 37 ms con 50 elementos montados. U15 conectó, habló y colgó sin un segundo toque de inicio. La Mac compartida tuvo picos de carga de 998. Los intervalos entre cuadros continúan superando 50 ms y el WebKit del simulador no expone longtask a PerformanceObserver. No se puede certificar la ausencia de tareas largas con estos datos. Repetir con la Mac libre o con el iPhone del integrador en la línea de tiempo de Safari, incluyendo el teclado. Resultados y método en docs/agents/evidence/u14-2026-12-12.md y u15-2026-12-12.md. El build web pasó. El primer tsc -b agotó 28 minutos y requiere repetición.
+
+## 2026-12-12 · U17 · Primer audio y prueba física
+
+Dos llamadas de prueba desde Ejercicio pasaron al estado de habla a los 2579 y 1952 ms. El objetivo es menos de 1500 ms hasta el primer sonido en iPhone. Hace falta repetir con el gesto R12 integrado, micrófono autorizado y audio real para medir el primer sonido, comprobar el saludo contextual, interrumpir a Vita y probar el envío al soltar. Ver docs/agents/evidence/u17-2026-12-12.md.

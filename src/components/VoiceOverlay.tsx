@@ -68,7 +68,8 @@ import {
   toolRequestAppointment,
   toolRescheduleAppointment,
 } from "../utils/voiceApi";
-import { clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVitaVoiceTurn } from "../services/chat/vita-origin";
+import { buildVitaModuleContext, VITA_MODULES } from "../features/wellness/vita/context";
+import { setVitaVoiceOrigin, clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVitaVoiceTurn } from "../services/chat/vita-origin";
 import "./vita-voice-presence.css";
 
 /**
@@ -120,6 +121,7 @@ interface VoiceShellProps {
   onHangUp: () => void;
   onSendText?: (text: string) => void;
   elevenPresence?: boolean;
+  compact?: boolean;
 }
 
 /** Cápsula visual única: pantalla de llamada inmersiva (estilo llamada de
@@ -151,15 +153,12 @@ function VoiceShell({
   onToggleMute,
   onHangUp,
   onSendText,
+  compact = false,
   elevenPresence = false,
 }: VoiceShellProps) {
   const t = useT();
   const { voiceOpen, voiceMinimized, minimizeVoice, openVoice, closeVoice } =
     useApp();
-  // KAN-167: el origen de módulo de Vita dura lo que dura la sesión de voz.
-  useEffect(() => {
-    if (!voiceOpen) clearVitaVoiceOrigin();
-  }, [voiceOpen]);
   const dismissingToMinimize = useRef(false);
   const [modalClosing, setModalClosing] = useState(false);
   const [text, setText] = useState("");
@@ -240,14 +239,16 @@ function VoiceShell({
     <>
       <IonModal
         isOpen={voiceOpen && !voiceMinimized}
-        className="voice-modal"
+        className={compact ? "voice-modal vc-hands-free" : "voice-modal"}
+        {...(compact ? { breakpoints: [0, 1], initialBreakpoint: 1, handle: true } : {})}
         onDidDismiss={() => {
           setModalClosing(false);
           if (dismissingToMinimize.current) {
             dismissingToMinimize.current = false;
             return;
           }
-          closeVoice();
+          if (compact && voiceOpen) onHangUp();
+          else closeVoice();
         }}
       >
         <div ref={scene} className={`overlay overlay-voice${elevenPresence ? " vc-vita-scene" : ""}`}
@@ -272,7 +273,9 @@ function VoiceShell({
               </span>
             </div>
             <div className="vc-center">
-              <div className={orbClass} aria-hidden="true">
+              <div className={orbClass} aria-hidden={compact ? undefined : true}>
+                {compact && <IonButton fill="clear" className="vc-touch-end"
+                  aria-label={t("Toca a Vita para colgar")} onClick={onHangUp} />}
                 {elevenPresence ? <VitaVoiceBubble
                   phase={phase}
                   muted={muted}
@@ -412,6 +415,8 @@ function VoiceShell({
 export function VoiceOverlay() {
   const {
     screen,
+    openVoice,
+    voiceMinimized,
     voiceOpen,
     closeVoice,
     showToast,
@@ -424,6 +429,44 @@ export function VoiceOverlay() {
     threadId,
   } = useApp();
   const { t, lang } = useI18n();
+  // R12. El gesto lo gestiona el shell. La credencial, el audio y el cierre
+  // pertenecen a la misma sesión que la llamada iniciada desde el chat.
+  const [compact, setCompact] = useState(false);
+  const opening = useRef(false);
+  const receive = useRef<(event: Event) => void>(() => {});
+  receive.current = event => {
+    if (event.defaultPrevented || !event.cancelable) return;
+    const request = (event as CustomEvent).detail;
+    if (request?.mode !== "voice" || request.autoStart !== true) return;
+    const source = VITA_MODULES.find(module => module === request.context?.source);
+    if (!source || typeof request.context.screen !== "string" || request.context.screen !== screen) return;
+    event.preventDefault();
+    if (opening.current) return;
+    if (voiceOpen) {
+      if (voiceMinimized) openVoice();
+      else if (compact) closeVoice();
+      return;
+    }
+    opening.current = true;
+    setVitaVoiceOrigin(buildVitaModuleContext(source));
+    setCompact(true);
+    openVoice();
+  };
+  useLayoutEffect(() => {
+    const listener = (event: Event) => receive.current(event);
+    window.addEventListener("vita:open", listener);
+    return () => window.removeEventListener("vita:open", listener);
+  }, []);
+  useEffect(() => {
+    if (!voiceOpen) {
+      opening.current = false;
+      setCompact(false);
+      clearVitaVoiceOrigin();
+      return;
+    }
+    const id = window.setTimeout(() => { opening.current = false; }, 330);
+    return () => window.clearTimeout(id);
+  }, [voiceOpen]);
   const micLevel = useMemo(() => createVoiceMicLevel(), []);
   useEffect(() => {
     if (!voiceOpen) return;
@@ -963,7 +1006,12 @@ export function VoiceOverlay() {
 
   return (
     <>
-      {mode === "idle" ? (
+      {mode === "idle" && compact && voiceOpen ? (
+        <div className="vc-preparing" role="status">
+          <span>{t("Vita usará el micrófono para escucharte.")}</span>
+          <IonButton fill="clear" onClick={hangUp}>{t("Cancelar")}</IonButton>
+        </div>
+      ) : mode === "idle" ? (
         <IonModal isOpen={voiceOpen} className="voice-modal">
           <div className="overlay overlay-voice vc-checking" role="status">
             <PerlaOrb size="lg" expressive state="connecting" />
@@ -1029,6 +1077,7 @@ export function VoiceOverlay() {
           onError={onError}
         >
           <ElevenVoiceBody
+            compact={compact}
             onStopReady={(stop) => {
               sdkStop.current = stop;
             }}
@@ -1134,6 +1183,7 @@ export function VoiceOverlay() {
 // ── Cuerpo de la sesión ElevenLabs (consume useConversation del provider) ──
 
 interface ElevenVoiceBodyProps {
+  compact: boolean;
   onStopReady: (stop: (() => Promise<void>) | null) => void;
   threadId: string;
   signal?: AbortSignal;
@@ -1152,6 +1202,7 @@ interface ElevenVoiceBodyProps {
 }
 
 function ElevenVoiceBody({
+  compact,
   onStopReady,
   threadId,
   signal,
@@ -1298,6 +1349,7 @@ function ElevenVoiceBody({
       actions={actions}
       active={active}
       elevenPresence
+      compact={compact}
       // Nivel del agente compuesto: RMS del SDK + energía espectral real
       // (getOutputByteFrequencyData) con ganancia perceptual — el orbe
       // acompana la cadencia de la voz aunque la amplitud bruta sea baja.
@@ -1306,7 +1358,7 @@ function ElevenVoiceBody({
       getInputVolume={readInput}
       phase={phase}
       statusLabel={label}
-      transcriptLine={eleven.isSpeaking ? botLine : userLine}
+      transcriptLine={eleven.isSpeaking ? botLine : userLine || (compact ? botLine : "")}
       muted={eleven.isMuted}
       onToggleMute={() => eleven.setMuted(!eleven.isMuted)}
       onHangUp={onHangUp}
