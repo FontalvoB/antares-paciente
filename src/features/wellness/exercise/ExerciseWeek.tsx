@@ -7,11 +7,12 @@ import {
   calendarNumberOutline,
   checkmark,
   checkmarkCircleOutline,
-  todayOutline,
   fitnessOutline,
   flashOutline,
   footstepsOutline,
   leafOutline,
+  pauseCircleOutline,
+  todayOutline,
   walkOutline,
 } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -46,7 +47,7 @@ function weekdayName(iso: string, lang: string, style: "long" | "narrow") {
  * Tu semana: L–D con el ícono y el nombre corto del tipo de día, hoy
  * resaltado y los días hechos con check. Tocar un día explica qué toca.
  */
-export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
+export function ExerciseWeek({ days, resting }: { days: ExerciseWeekDay[]; resting: boolean }) {
   const { t, lang } = useI18n();
   const [selected, setSelected] = useState(() => days.find((day) => day.today)?.iso ?? days[0]?.iso);
   const day = days.find((item) => item.iso === selected);
@@ -56,6 +57,9 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
     if (!day) return null;
     const name = weekdayName(day.iso, lang, "long");
     if (!day.planDay) return { title: name, status: t("Fuera de tu plan de 365 días."), icon: calendarClearOutline };
+    if (day.today && resting && !day.done) {
+      return { title: name, status: t("Descanso de ejercicio"), icon: pauseCircleOutline };
+    }
     const type = day.letter ? DAY_NAMES[day.letter]?.[lang === "en" ? 1 : 0] : undefined;
     const slots = day.letter ? [...new Set(DAY_TYPES[day.letter] ?? [])].map((slot) => t(SLOT[slot] ?? slot)) : [];
     const focus = slots.length
@@ -82,7 +86,9 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
       <div className="ex-week-card">
         <ul className="ex-week-days">
           {days.map((item) => {
-            const short = item.letter ? t(SHORT[item.letter] ?? item.letter) : "";
+            const restToday = item.today && resting && !item.done;
+            const short = restToday ? t("Descanso") : item.letter ? t(SHORT[item.letter] ?? item.letter) : "";
+            const icon = restToday ? pauseCircleOutline : item.letter ? ICON[item.letter] ?? barbellOutline : calendarClearOutline;
             const state = item.done ? t("hecha") : item.today ? t("hoy") : "";
             const label = [weekdayName(item.iso, lang, "long"), short, state].filter(Boolean).join(", ");
             return (
@@ -97,7 +103,7 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
                 >
                   <span className="ex-week-letter" aria-hidden="true">{weekdayName(item.iso, lang, "narrow")}</span>
                   <span className="ex-week-icon" aria-hidden="true">
-                    <IonIcon icon={item.letter ? ICON[item.letter] ?? barbellOutline : calendarClearOutline} />
+                    <IonIcon icon={icon} />
                     {item.done && <span className="ex-week-check"><IonIcon icon={checkmark} /></span>}
                   </span>
                   <span className="ex-week-name" aria-hidden="true" lang={lang}>{short}</span>

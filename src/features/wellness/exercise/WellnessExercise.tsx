@@ -495,15 +495,15 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
         </ExerciseHero>
 
         <ExerciseVita
-          text={exerciseVitaReason({
-            t, lang, why: server?.why, adjust: adjustNote ?? restNote, deload: plan.deload,
+          text={heroState === "rest" ? undefined : exerciseVitaReason({
+            t, lang, why: server?.why, adjust: adjustNote, deload: plan.deload,
             mobilityDay: letter === "M" || letter === "R", phaseLevel: plan.phaseIndex,
           })}
           expanded={vita.expanded}
           onAsk={() => { if (!vita.open()) openVoice(); }}
         />
 
-        <ExerciseWeek days={week} />
+        <ExerciseWeek days={week} resting={heroState === "rest"} />
 
         {plan.exercises.length > 0 && (
           <ExerciseList
