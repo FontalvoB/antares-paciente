@@ -275,6 +275,20 @@ describe("NotificationsModal — agrupación y acciones", () => {
     expect(navigateMock).toHaveBeenCalledWith("wellness-diet");
   });
 
+  it("conserva avisos antiguos sin elevarlos ni mostrar estrellas del servidor", () => {
+    hookState.notifications = [
+      notif({ id: "old", type: "health_test_reminder", priority: "urgent", title: "Evaluación", sentAt: "2026-09-24T12:00:00Z" }),
+      notif({ id: "award", type: "level_up", title: "⭐ Nivel nuevo", message: "🌟 Cambiaste de nivel", sentAt: "2026-09-15T12:00:00Z" }),
+    ];
+    render(<NotificationsModal isOpen onClose={() => {}} />);
+    expect(screen.queryByText("Requieren tu acción")).toBeNull();
+    const previous = screen.getByRole("region", { name: "Anteriores" });
+    expect(previous.textContent).toContain("Evaluación");
+    expect(previous.textContent).toContain("Nivel nuevo");
+    expect(previous.textContent).not.toMatch(/[⭐🌟]/u);
+    expect(themeForNotification("health_test_reminder").icon).not.toEqual(themeForNotification("level_up").icon);
+  });
+
   it("pone primero «Requieren tu acción» sin repetir el aviso en su grupo de fecha", () => {
     hookState.notifications = [
       notif({ id: "info", type: "promo_xyz", title: "Novedad", sentAt: new Date().toISOString() }),
