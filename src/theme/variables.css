@@ -492,10 +492,8 @@ ion-app {
 /* El contenido y los overlays de Ionic heredan la misma paleta del sistema. */
 @media (prefers-color-scheme: dark) {
   :is(.patient-toolbar, .patient-footer, ion-popover.patient-menu,
-      .patient-layout[data-patient-screen="wellness-vitals"],
-      .patient-layout[data-patient-screen="wellness-supplements-new"],
-      .patient-layout[data-patient-screen="wellness-supplements"],
-      .patient-layout[data-patient-screen="wellness-checkin"],
+      .app-shell:not(:has(.patient-layout)),
+      .patient-layout:not([data-patient-screen="prof"]),
       ion-modal.wc-sheet,
       ion-modal.wl-diet-modal,
       ion-modal.wl-diet-sheet,
@@ -504,10 +502,9 @@ ion-app {
       ion-modal.ex-check-sheet,
       ion-modal.vita-panel-modal,
       ion-modal.voice-modal,
+      ion-modal.wh-detail-modal, ion-modal.medications-capture-modal,
       body.vita-panel-open ion-app > :is(ion-action-sheet, ion-alert),
-      ion-alert.select-alert, ion-popover.select-popover,
-      .patient-layout:is([data-patient-screen="home"], [data-patient-screen="protocol"],
-        [data-patient-screen="wellness-diet"], [data-patient-screen="wellness-exercise"])) {
+      ion-alert.select-alert, ion-popover.select-popover) {
     color-scheme: dark;
     /* Texto principal y secundario > 7:1 en las tres superficies.
        Primario sobre superficie y texto sobre acción > 7:1. */
@@ -600,20 +597,17 @@ ion-app {
   }
 
   /* Los alias se calculan en la página para no afectar al marco de navegación. */
-  .patient-layout[data-patient-screen="wellness-checkin"] .patient-page,
   ion-modal.wc-sheet,
-  .patient-layout[data-patient-screen="wellness-diet"] .patient-page,
   ion-modal.wl-diet-modal,
   ion-modal.wl-diet-sheet,
   ion-modal.ai-disclosure-modal,
-  .patient-layout[data-patient-screen="wellness-supplements"] .patient-page,
-  .patient-layout[data-patient-screen="wellness-supplements-new"] .patient-page,
   ion-modal.sp-register,
-  .patient-layout[data-patient-screen="wellness-exercise"] .patient-page,
   ion-modal.ex-check-sheet,
   ion-modal.vita-panel-modal,
   ion-modal.voice-modal,
-  .patient-layout[data-patient-screen="wellness-vitals"] .patient-page {
+  ion-modal.wh-detail-modal, ion-modal.medications-capture-modal,
+  .app-shell:not(:has(.patient-layout)),
+  .patient-layout:not([data-patient-screen="home"], [data-patient-screen="prof"], [data-patient-screen="protocol"]) .patient-page {
     --ui-accent-gradient: var(--ui-primary);
     --wellness-bg-start: var(--ui-canvas);
     --wellness-bg-end: var(--ui-canvas);
@@ -670,10 +664,8 @@ ion-app {
     --ion-item-background: var(--ui-surface);
     --ion-placeholder-color: var(--ui-text-secondary);
   }
-  .app-shell:has(.patient-layout[data-patient-screen="wellness-checkin"]:not(.patient-peek)),
-  .app-shell:has(.patient-layout[data-patient-screen="wellness-supplements"]:not(.patient-peek)),
-  .app-shell:has(.patient-layout[data-patient-screen="wellness-supplements-new"]:not(.patient-peek)),
-  .app-shell:has(.patient-layout[data-patient-screen="wellness-vitals"]:not(.patient-peek)) {
+  .app-shell:not(:has(.patient-layout)),
+  .app-shell:has(.patient-layout:not(.patient-peek, [data-patient-screen="home"], [data-patient-screen="prof"])) {
     background-color: var(--ui-night-canvas);
   }
   :is(ion-alert.select-alert, ion-popover.select-popover) {
