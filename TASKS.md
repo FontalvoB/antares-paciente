@@ -80,7 +80,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P2 · nutrition · Estados completos — absorbida por el rediseño (N1–N8)
 
 ### Rediseño de Nutrición (`docs/agents/modules-north-star.md` §Nutrición)
-- [ ] P2 · nutrition · N0 Mapa UX — sección Nutrición en `UX_MAP.md` (entidades, estados, plan vencido) y fixture `nutrition-states.mjs`: sin comidas, a medias, todas, agua completa, plan vencido, sin plan, foto analizando/fallida, error, carga, sin conexión
+- [x] P2 · nutrition · N0 Mapa UX — sección Nutrición en `UX_MAP.md` (entidades, estados, plan vencido) y fixture `nutrition-states.mjs`: sin comidas, a medias, todas, agua completa, plan vencido, sin plan, foto analizando/fallida, error, carga, sin conexión — 2139a284 · `screenshots/2026-12-11/n0/` (foto analizando/fallida: la cámara no existe en Chromium; se verifican con las pruebas de CaptureFlow y en el simulador)
 - [ ] P2 · nutrition · N1 Resumen del día — anillo de kcal contra la meta, 3 barras de macros con color, agua como vasos tocables (+250 ml con log «agua»)
 - [ ] P2 · nutrition · N2 Tarjeta «Ahora» — comida que toca por `mealTiming` con imagen, plato, kcal y proteína; CTA «Lo comí» (log con macros del plan); secundarias «Foto con IA» y «Cambiar plato»
 - [ ] P2 · nutrition · N3 Línea del día — 4 comidas con hora, imagen, estado y lo registrado; ingredientes plegados
