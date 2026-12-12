@@ -493,6 +493,8 @@ ion-app {
 @media (prefers-color-scheme: dark) {
   :is(.patient-toolbar, .patient-footer, ion-popover.patient-menu,
       .patient-layout[data-patient-screen="wellness-vitals"],
+      .patient-layout[data-patient-screen="wellness-checkin"],
+      ion-modal.wc-sheet,
       ion-alert.select-alert, ion-popover.select-popover,
       .patient-layout:is([data-patient-screen="home"], [data-patient-screen="protocol"],
         [data-patient-screen="wellness-diet"], [data-patient-screen="wellness-exercise"])) {
@@ -588,6 +590,8 @@ ion-app {
   }
 
   /* Los alias se calculan en la página para no afectar al marco de navegación. */
+  .patient-layout[data-patient-screen="wellness-checkin"] .patient-page,
+  ion-modal.wc-sheet,
   .patient-layout[data-patient-screen="wellness-vitals"] .patient-page {
     --ui-accent-gradient: var(--ui-primary);
     --wellness-bg-start: var(--ui-canvas);
@@ -632,6 +636,7 @@ ion-app {
     --ion-item-background: var(--ui-surface);
     --ion-placeholder-color: var(--ui-text-secondary);
   }
+  .app-shell:has(.patient-layout[data-patient-screen="wellness-checkin"]:not(.patient-peek)),
   .app-shell:has(.patient-layout[data-patient-screen="wellness-vitals"]:not(.patient-peek)) {
     background-color: var(--ui-night-canvas);
   }
