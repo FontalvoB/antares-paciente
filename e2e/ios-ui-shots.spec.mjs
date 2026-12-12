@@ -150,3 +150,24 @@ test("exercise", async ({ page }) => {
   await shot(page, "exercise", "hoy-completo", { full: true });
   await home(page);
 });
+
+test("shell · la nube deja una fila compartida para el dock y SOS", async ({ page }) => {
+  await page.locator(".app-dock").getByText("Perfil", { exact: true }).tap();
+  const footer = page.locator(".patient-footer");
+  await expect(footer.locator(".vita-companion")).toBeVisible();
+  for (const percent of [100, 200]) {
+    await page.evaluate(size => document.documentElement.style.setProperty("font-size", size + "%", "important"), percent);
+    await page.locator(".pf-scroll").evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(footer.locator(".patient-dock-sos")).toBeVisible();
+    await shot(page, "shell", "perfil-" + percent);
+    const [cloud, dock, sos] = await Promise.all(
+      [".vita-companion", ".app-dock", ".patient-dock-sos"].map(selector => footer.locator(selector).boundingBox()),
+    );
+    expect(cloud.y + cloud.height).toBeLessThanOrEqual(dock.y);
+    expect(cloud.width).toBeGreaterThanOrEqual(sos.x + sos.width - dock.x - 1);
+    expect(dock.x + dock.width).toBeLessThanOrEqual(sos.x);
+    expect(sos.y + sos.height / 2).toBeCloseTo(dock.y + dock.height / 2, 0);
+    expect(sos.x + sos.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(dock.y + dock.height).toBeLessThanOrEqual(page.viewportSize().height - IOS_INSETS.bottom);
+  }
+});

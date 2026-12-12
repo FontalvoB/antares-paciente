@@ -24,7 +24,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 - [x] P0 · exercise · El flujo de Saltar concede el paso sin completar ejercicios (REVIEW 8d5fd9fd) — si se omiten todos no se envía el paso ni se otorgan puntos y el resumen parcial refleja solo ejercicios realizados y tiempo activo tras retomar.
 - [x] P0 · exercise · El reintento de sesión usa una marca sin propietario (QA) — separar por cuenta y fecha, ignorar marcas previas sin dueño y verificar con dos cuentas el mismo día que B nunca muestra ni envía el paso de A.
 - [x] P0 · exercise · El cierre acredita ejercicios saltados y minutos planificados (QA) — contar ejercicios realizados y tiempo activo incluso tras retomar, comprobar omisión parcial y total y mantener pendiente el paso si se omitieron todos.
-- [ ] P0 · shell · La nube de Vita desplaza el dock y el SOS al hacer scroll en Perfil (REVIEW 226ca981) — con el SOS de cabecera fuera de vista, la nube ocupa ambas columnas y el dock y SOS comparten la fila inferior sin solaparse en small y large al 100 % y 200 %.
+- [x] P0 · shell · La nube de Vita desplaza el dock y el SOS al hacer scroll en Perfil (REVIEW 226ca981) — con el SOS de cabecera fuera de vista, la nube ocupa ambas columnas y el dock y SOS comparten la fila inferior sin solaparse en small y large al 100 % y 200 %.
 - [x] P0 · exercise · La fusión eliminó los avisos de Vita en Ejercicio (REVIEW 56ad8db6) — probar con avisos habilitados la rutina con duración o motivo real, la sesión activa sin aviso y el cierre con celebración y mensaje si aún corresponde ese día. — 83571be1: la fusión de ios-shell repuso `companion` en los dos VitaEntry de Ejercicio (rutina: minutos/motivo/hecho/desactualizado; cierre: completed); `vita/` idéntico a agent/ios-vita; tsc OK.
 - [x] P0 · protocol · La confirmación manual permite registrar Dieta y Ejercicio con el Motor bloqueado, en error o cargando (REVIEW 09a925c2) — solo unlinked habilita esta excepción; verificar que 409, error y carga no ofrecen confirmar ni envían el paso. — 88349d0e
 - [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
@@ -147,7 +147,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## P4 — Resto / global
 
-- [ ] P4 · global · FAB SOS por encima de los overlays — hoy queda sobre el scrim de `IonAlert` (ver `screenshots/2026-12-11/audit/protocol-cofre-abierto-small-light.png`); debe quedar debajo del scrim de alertas/modales
+- [~] P4 · global · FAB SOS por encima de los overlays — hoy queda sobre el scrim de `IonAlert` (ver `screenshots/2026-12-11/audit/protocol-cofre-abierto-small-light.png`); debe quedar debajo del scrim de alertas/modales
 - [ ] P4 · global · `--wm-cta` sin degradado — el token compartido de CTA (`wellness-plan-surface.css`, vitals, home) pasa a `--ui-primary` sólido
 - [x] P4 · nutrition · Código muerto con emojis — `src/pages/NutritionPage.tsx` no se importa en ningún sitio y usa emojis como íconos: confirmar y retirar — d57df86d · sin importaciones; utilitarios extraídos conservan sus pruebas
 - [ ] P4 · global · Puente Dynamic Type — el WebView no sigue el tamaño de texto de iOS (no hay `-apple-system-body` ni TextZoom); hacer que `html` herede el tamaño del sistema para que los `rem` escalen en el dispositivo; verificar con texto al 200 % en agent-small
