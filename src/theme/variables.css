@@ -495,6 +495,9 @@ ion-app {
       .patient-layout[data-patient-screen="wellness-vitals"],
       .patient-layout[data-patient-screen="wellness-checkin"],
       ion-modal.wc-sheet,
+      ion-modal.wl-diet-modal,
+      ion-modal.wl-diet-sheet,
+      ion-modal.ai-disclosure-modal,
       ion-alert.select-alert, ion-popover.select-popover,
       .patient-layout:is([data-patient-screen="home"], [data-patient-screen="protocol"],
         [data-patient-screen="wellness-diet"], [data-patient-screen="wellness-exercise"])) {
@@ -592,6 +595,10 @@ ion-app {
   /* Los alias se calculan en la página para no afectar al marco de navegación. */
   .patient-layout[data-patient-screen="wellness-checkin"] .patient-page,
   ion-modal.wc-sheet,
+  .patient-layout[data-patient-screen="wellness-diet"] .patient-page,
+  ion-modal.wl-diet-modal,
+  ion-modal.wl-diet-sheet,
+  ion-modal.ai-disclosure-modal,
   .patient-layout[data-patient-screen="wellness-vitals"] .patient-page {
     --ui-accent-gradient: var(--ui-primary);
     --wellness-bg-start: var(--ui-canvas);
@@ -627,6 +634,19 @@ ion-app {
     --wm-progress: var(--ui-primary);
     --wm-done: var(--ui-success-soft);
     --wm-shadow: none;
+    --navy: var(--ui-text);
+    --brand-navy: var(--ui-text);
+    --brand-navy-deep: var(--ui-text);
+    --brand-blue-mid: var(--ui-primary);
+    --brand-green: var(--ui-success);
+    --brand-green-soft: var(--ui-success);
+    --blue: var(--ui-primary);
+    --blue-l: var(--ui-primary-soft);
+    --ice-d: var(--ui-text-secondary);
+    --ice-l: var(--ui-surface-sunken);
+    --grad-brand-v: var(--ui-primary);
+    --nut-input-bg: var(--ui-surface-sunken);
+    --nut-input-label: var(--ui-text-secondary);
     --wh: var(--ui-surface);
     --teal: var(--ui-success);
     --teal-d: var(--ui-success);

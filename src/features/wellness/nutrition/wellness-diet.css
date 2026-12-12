@@ -2492,3 +2492,65 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
     display: none;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .wl-diet-body .premium-days ion-button.is-selected :is(strong, small),
+  .wl-diet-body .premium-days ion-button.is-selected::part(native) {
+    color: var(--ui-on-primary);
+  }
+  .wl-diet-body .premium-plan :is(h4, .nutrition-plan-kcal, strong) {
+    color: var(--ui-text);
+  }
+  .wl-diet-body .premium-plan .nutrition-plan-meals :is(p, small) {
+    color: var(--ui-text-secondary);
+  }
+  ion-modal:is(.wl-diet-modal, .wl-diet-sheet) {
+    --background: var(--ui-surface);
+    --nd-glass: var(--ui-surface);
+    --nd-glass-edge: var(--ui-border);
+    --nd-shadow: none;
+  }
+  .wl-diet-modal.is-dark .wl-diet-dialog,
+  .wl-diet-modal.is-dark .wl-diet-dialog :is(h2, p) {
+    color: var(--ui-text);
+  }
+  .wl-diet-modal.is-dark :is(.wl-diet-close, ion-button[fill="outline"]) {
+    --background: var(--ui-surface-raised);
+    --color: var(--ui-text);
+    --border-color: var(--ui-border-strong);
+  }
+  .wl-diet-modal .food-photo-actions ion-button.food-photo-primary {
+    --color: var(--ui-on-primary);
+  }
+  .wl-diet-modal .food-photo-actions .food-photo-secondary ion-button {
+    --color: var(--ui-text);
+    --background: var(--ui-surface-raised);
+  }
+  .wl-diet-modal .food-photo-actions ion-button.food-photo-cancel {
+    --color: var(--ui-text-secondary);
+  }
+  .wl-diet-modal .food-photo-heading h3 { color: var(--ui-text); }
+  .wl-diet-modal .food-photo-caption {
+    color: var(--ui-text);
+    background: var(--ui-surface-media);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .wl-diet-modal .nut-cam {
+    --wh: var(--ui-text);
+    --bd: var(--ui-text-secondary);
+    --cosmos: var(--ui-canvas);
+    --cosmos-2: var(--ui-surface);
+  }
+  .wl-diet-modal .nut-cam-controls ion-button.nut-cam-main {
+    --color: var(--ui-on-primary);
+    --background-activated: var(--ui-primary-pressed);
+  }
+  ion-modal.wl-diet-modal .wl-diet-fields ion-input .input-bottom .helper-text,
+  .wl-diet-body .premium-plan .nutrition-plan-menu-head p,
+  .wl-diet-body .premium-plan .nutrition-cycle-summary p,
+  .wl-diet-body .premium-plan .nutrition-plan-intro p {
+    color: var(--ui-text-secondary);
+  }
+}
