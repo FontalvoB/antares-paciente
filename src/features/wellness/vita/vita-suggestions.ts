@@ -21,7 +21,7 @@ export interface VitaSuggestion {
 /** Hora local a partir de la que se sugiere cerrar el día. */
 export const CLOSE_DAY_HOUR = 19;
 
-const NEXT_STEP_TEXT: Record<ProtocolStepId, string> = {
+export const NEXT_STEP_TEXT: Record<ProtocolStepId, string> = {
   exercise: "Tu siguiente paso de hoy es tu sesión de ejercicio.",
   diet: "Tu siguiente paso de hoy es registrar tus comidas.",
   vitals: "Tu siguiente paso de hoy es medir tus signos vitales.",

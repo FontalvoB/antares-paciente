@@ -1,13 +1,14 @@
 import { useContext, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { IonButton } from "@ionic/react";
-import pearlSrc from "../../assets/home-v2/nav/nav-pearl.webp";
+import { CompanionOrb } from "../brand/CompanionOrb";
 import ringSrc from "../../assets/home-v2/nav/nav-pearl-ring.webp";
 import { PatientFooter } from "../patient-footer";
 import { VitaVoiceCadence } from "../brand/VitaVoicePresence";
 import { useApp } from "../../context/AppContext";
 import { useI18n } from "../../i18n/I18nContext";
 import { useVitaPanel } from "../../features/wellness/vita";
+import type { Screen } from "../../types";
 import type { TabScreen } from "../../navigation/back-stack";
 import {
   DockExerciseIcon,
@@ -29,21 +30,16 @@ const ITEMS: readonly {
 ];
 
 /**
- * Barra inferior de pestañas (Fase 2 · paso 1). La monta `PatientLayout` una
- * sola vez para Inicio, Nutrición, Ejercicio y Perfil: las páginas ya no la
- * montan. Cuatro destinos hermanos y, al centro, el orbe de Vita, que es una
+ * PatientLayout mantiene la barra al navegar. En los detalles ningún destino
+ * se marca como actual. El orbe central de Vita es una
  * acción (abre el panel o recupera la llamada), no una pestaña.
  *
  * Accesibilidad: `nav` con nombre único («Secciones») y `aria-current="page"`
  * en el destino activo. El activo no depende solo del color (WCAG 1.4.1):
  * icono y etiqueta pasan a iris (`currentColor`) y el icono gana una pastilla
  * de fondo (`--ui-primary-soft`). Sin `role="tablist"`: no hay paneles asociados.
- *
- * Convive con el compositor de Vita del pie: si una pantalla raíz muestra el
- * compositor (sesión guiada de Ejercicio), el dock se oculta por CSS
- * (`app-dock.css`) y vuelve al cerrar esa sesión.
  */
-export function AppDock({ current }: { current: TabScreen }) {
+export function AppDock({ current }: { current: Screen }) {
   const footer = useContext(PatientFooter);
   const { navigate, voiceOpen, voiceMinimized, openVoice } = useApp();
   const vita = useVitaPanel();
@@ -93,6 +89,7 @@ export function AppDock({ current }: { current: TabScreen }) {
         aria-label={t(
           activeCall ? "Restaurar llamada" : "Abrir conversación con Vita",
         )}
+        aria-description={activeCall ? undefined : t("Vita, tu acompañante. Toca para hablar.")}
         aria-haspopup="dialog"
         aria-expanded={!activeCall && vita.expanded ? "true" : "false"}
         onClick={onVita}
@@ -106,14 +103,7 @@ export function AppDock({ current }: { current: TabScreen }) {
             height={90}
             draggable={false}
           />
-          <img
-            className="hm2-dock-pearl"
-            src={pearlSrc}
-            alt=""
-            width={120}
-            height={120}
-            draggable={false}
-          />
+          <CompanionOrb paused={vita.expanded || (voiceOpen && !voiceMinimized)} />
         </span>
         <span className="hm2-dock-call-meter" aria-hidden="true">
           <VitaVoiceCadence />

@@ -155,3 +155,19 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
 - [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
 - [~] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.
+
+## V — Vita acompaña
+
+- [~] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+- [~] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
+- [~] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
+- [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
+- [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+
+## L — Layout y shell
+
+- [~] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
+- [~] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
+- [~] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
+- [~] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
+- [~] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.

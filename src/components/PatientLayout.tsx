@@ -10,7 +10,6 @@ import { PatientFooter } from "./patient-footer";
 import { PatientMenu } from "./PatientMenu";
 import { VitaEntry } from "../features/wellness/vita";
 import { AppDock } from "./shell/AppDock";
-import { isTabScreen } from "../navigation/back-stack";
 
 type GuidedModule = "assessments" | "goal";
 
@@ -81,9 +80,8 @@ export function PatientLayout({
 }
 
 /**
- * Marco de una pantalla: barra común, página, pie compartido, dock de
- * pestañas (solo destinos de la barra, nunca en módulos guiados) y Vita del
- * módulo.
+ * La navegación permanece en el pie, también en los detalles. Los módulos
+ * guiados conservan el compositor de Vita y su propia salida.
  */
 function LayoutFrame({
   children,
@@ -103,8 +101,7 @@ function LayoutFrame({
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   const pageHasMenu =
     screen === "home" || screen === "wellness-plan" || screen === "prof";
-  const dockScreen =
-    !guidedModule && screen && isTabScreen(screen) ? screen : null;
+  const dockScreen = guidedModule ? undefined : screen;
   return (
     <PatientFooter.Provider value={footer}>
       <div
