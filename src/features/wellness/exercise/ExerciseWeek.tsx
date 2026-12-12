@@ -102,7 +102,7 @@ export function ExerciseWeek({ days }: { days: ExerciseWeekDay[] }) {
         </ul>
         {detail && (
           <p id="ex-week-detail" className="ex-week-detail" aria-live="polite">
-            <strong>{detail.title}</strong> {detail.text}
+            <span key={selected}><strong>{detail.title}</strong> {detail.text}</span>
           </p>
         )}
       </div>

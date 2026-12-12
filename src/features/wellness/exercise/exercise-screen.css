@@ -311,7 +311,7 @@
 }
 .ex-week-days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(2.5rem, 1fr));
+  grid-template-columns: repeat(7, minmax(max(44px, 2.5rem), 1fr));
   gap: var(--ui-space-1);
   margin: 0;
   padding: 0;
@@ -1093,7 +1093,20 @@
   }
 }
 
+.ex-week-detail > span {
+  display: block;
+}
+:is(.ex-screen, .ex-check-sheet) :is(ion-button, button, .ex-item) {
+  transition: transform var(--motion-micro) var(--motion-ease-out),
+    background-color var(--motion-micro) var(--motion-ease-out);
+}
 @media (prefers-reduced-motion: no-preference) {
+  :is(.ex-screen, .ex-check-sheet) ion-button:active,
+  .ex-screen :is(.ex-check-chip, .ex-week-day, .ex-session-tech button):active,
+  .ex-item:has(.ex-tech-toggle:active) {
+    transform: scale(0.97);
+  }
+  .ex-week-detail > span,
   .ex-session-next,
   .ex-done-summary {
     animation: ex-enter var(--motion-enter) var(--motion-ease-out);
