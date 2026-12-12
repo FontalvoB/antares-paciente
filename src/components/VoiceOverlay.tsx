@@ -1,3 +1,4 @@
+import { VoiceTextPanel } from "../features/wellness/vita/VitaEntry";
 import { requestVitaPanel } from "../features/wellness/vita/panel-store";
 import { setVitaCallLabel } from "../features/wellness/vita/call-label";
 import { setVitaCallPresence } from "../features/wellness/vita/call-presence";
@@ -397,6 +398,7 @@ function VoiceShell({
 
 export function VoiceOverlay() {
   const {
+    screen,
     voiceOpen,
     closeVoice,
     showToast,
@@ -852,9 +854,12 @@ export function VoiceOverlay() {
     }
   }, [threadId, invalidateSession, closeVoice]);
 
+  const [showTextPanel, setShowTextPanel] = useState(false);
+  useEffect(() => { setShowTextPanel(false); }, [screen, threadId]);
+  useEffect(() => { if (voiceOpen) setShowTextPanel(false); }, [voiceOpen]);
   const switchToChat = () => {
     closeVoice();
-    requestVitaPanel();
+    if (!requestVitaPanel()) setShowTextPanel(true);
   };
   const hangUp = () => {
     invalidateSession();
@@ -896,6 +901,9 @@ export function VoiceOverlay() {
     () => registerVoiceStop?.(() => stopForHistory.current()),
     [registerVoiceStop],
   );
+  if (!voiceOpen && showTextPanel) {
+    return <VoiceTextPanel onDismiss={() => setShowTextPanel(false)} />;
+  }
   if (assistant.supported === false && mode === "webspeech") {
     // Fallback D4: WebView sin Web Speech API y ElevenLabs no disponible.
     return (

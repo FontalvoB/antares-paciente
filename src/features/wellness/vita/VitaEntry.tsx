@@ -213,7 +213,12 @@ function ChatPearl({ expression, reducedMotion, tone }: {
   );
 }
 
-function VitaPanel({ module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
+/** Pantallas sin compositor propio conservan la conversación al salir de voz. */
+export function VoiceTextPanel({ onDismiss }: { onDismiss: () => void }) {
+  return <VitaPanel module="home" docked={false} onExitVoiceChat={onDismiss} />;
+}
+
+function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; onExitVoiceChat?: () => void }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
   const app = useApp();
@@ -232,7 +237,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
   const namespace = conversation.namespace;
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(onExitVoiceChat));
   // AWA-202: el aviso legal se muestra en una línea y se despliega a petición.
   const [noteOpen, setNoteOpen] = useState(false);
   // «Ahora no» oculta la propuesta mientras el panel siga abierto.
@@ -639,6 +644,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
         onDidDismiss={() => {
           setOpen(false);
           setSheetOpen(false);
+          onExitVoiceChat?.();
           homePanelAction.current = null;
           if (openExploreAfterDismiss.current) {
             openExploreAfterDismiss.current = false;
