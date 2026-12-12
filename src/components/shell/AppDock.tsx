@@ -1,4 +1,4 @@
-import { useContext, type ComponentType } from "react";
+import { useCallback, useContext, useLayoutEffect, useRef, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { IonButton } from "@ionic/react";
 import { DockVitaOrb, type DockVitaOrbProps } from "../brand/DockVitaOrb";
@@ -47,6 +47,12 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
     if (activeCall) openVoice();
     else if (!vita.onPress()) openVoice();
   };
+  const handlers = useRef({ press: vitaOrb?.onPress ?? onVita, hold: vitaOrb?.onLongPress ?? (voiceOpen ? openVoice : vita.open) });
+  useLayoutEffect(() => {
+    handlers.current = { press: vitaOrb?.onPress ?? onVita, hold: vitaOrb?.onLongPress ?? (voiceOpen ? openVoice : vita.open) };
+  });
+  const press = useCallback(() => handlers.current.press(), []);
+  const hold = useCallback(() => handlers.current.hold(), []);
   const item = ({ screen, label, Icon }: (typeof ITEMS)[number]) => {
     const active = screen === current;
     return (
@@ -85,8 +91,8 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
       <div className="vita-landing">
         <DockVitaOrb
           state={vitaOrb?.state}
-          onPress={vitaOrb?.onPress ?? onVita}
-          onLongPress={vitaOrb?.onLongPress ?? vita.open}
+          onPress={press}
+          onLongPress={hold}
           paused={vita.expanded || (voiceOpen && !voiceMinimized)}
           activeCall={activeCall}
           expanded={vita.expanded}

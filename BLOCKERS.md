@@ -222,3 +222,7 @@ Verificación local final de F1: npm run build (tsc -b y Vite) correcto con avis
 ## 2026-12-12 · shell R9 · rendimiento de las pestañas
 
 Safari Web Inspector en agent-shell-large con cuenta de prueba y la Mac compartida bajo carga. Captura de las series en docs/agents/vita-timeline.svg. El arrastre pasó de 29,2 a 58,0 fps y de 5 a 0 eventos de nivel superior de más de 50 ms. En las cuatro pestañas pasamos de 21,5 a 27,4 fps, con 18 eventos de más de 50 ms frente a 29 antes. El máximo subió a 569,64 ms en RenderingFrame. El intervalo entre cuadros incluye esperas del simulador y no identifica por sí solo la causa. Queda medir las vistas completas con la Mac libre o en el iPhone del integrador antes de certificar 60 fps. Sin datos de la cuenta en la traza.
+
+## 2026-12-12 · shell R11 · comprobación física
+
+El portal fijo conserva el mismo botón, con 0 pt de variación en las 450 muestras del simulador grande. En Nutrición la variación anterior era de 590 pt. Ver docs/agents/vita-scroll.svg. La pestaña Ejercicio mostró el consentimiento pendiente y no se modificó. devicectl detecta el iPhone de Pipe, pero en este worktree solo hay Debug-iphonesimulator. Falta repetir el scroll en las cuatro vistas con la compilación firmada del integrador. No se modificó la firma ni se instaló una versión distinta en el teléfono.

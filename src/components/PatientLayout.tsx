@@ -123,7 +123,7 @@ function LayoutFrame({
       >
         {/* Primero en el árbol para que su portal quede antes que el de Vita
             en el pie (mismo orden que cuando lo montaba cada página). */}
-        {dockScreen && <AppDock current={dockScreen} vitaOrb={vitaOrb} />}
+        {!peek && dockScreen && <AppDock current={dockScreen} vitaOrb={vitaOrb} />}
         {/* Lo que viaja con el gesto: barra y página. El pie (compositor de
             Vita) queda fijo, como una barra inferior de iOS. */}
         <div className="patient-screen" ref={ref}>

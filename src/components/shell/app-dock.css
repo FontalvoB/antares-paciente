@@ -134,6 +134,20 @@
   z-index: var(--ui-z-dock);
   pointer-events: none;
 }
+/* El portal del pie permanece fuera del área desplazable. Su hueco no
+   depende del globo, del contenido de la pestaña ni del gesto de volver. */
+.patient-footer:has(> .app-dock)::before {
+  content: "";
+  flex: 0 0 var(--ui-orb-target);
+}
+.patient-footer > .app-dock + .vita-landing {
+  position: fixed;
+  inset-inline: max(var(--app-safe-left), var(--ui-space-4)) max(var(--app-safe-right), var(--ui-space-4));
+  bottom: calc(var(--app-safe-bottom) + var(--ui-space-2) + var(--ui-dock-h));
+  width: auto;
+  max-width: var(--ui-dock-max-w);
+  transform: translate3d(0, 0, 0);
+}
 .guided-actions { display: flex; justify-content: center; }
 .guided-actions:empty { display: none; }
 .guided-actions ion-button { pointer-events: auto; }

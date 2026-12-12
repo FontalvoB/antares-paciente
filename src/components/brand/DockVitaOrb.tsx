@@ -1,6 +1,6 @@
 import { IonToast } from "@ionic/react";
 import { light } from "../../services/haptics";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { placeOrb, snapOrb } from "./orb-position";
 import { useI18n } from "../../i18n/I18nContext";
 import { CompanionOrb, type VitaOrbState } from "./CompanionOrb";
@@ -16,7 +16,7 @@ export interface DockVitaOrbProps {
 const HOLD_MS = 500;
 const SLOP = 10;
 
-export function DockVitaOrb({
+export const DockVitaOrb = memo(function DockVitaOrb({
   onPress, onLongPress, state, paused, expanded, activeCall,
 }: DockVitaOrbProps & { paused: boolean; expanded: boolean; activeCall: boolean }) {
   const { t } = useI18n();
@@ -54,36 +54,18 @@ export function DockVitaOrb({
     pearl.current?.release(!cancelled);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = button.current;
-    const page = node?.closest(".patient-layout")?.querySelector(".patient-screen");
-    if (!node || !page) return;
-    // Un solo cálculo después del desplazamiento, incluso dentro de IonContent.
-    let timer = 0;
-    const settle = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (!origin.current && node.isConnected) placeOrb(node);
-      }, 110);
-    };
-    const content = page.querySelector("ion-content")?.shadowRoot;
-    content?.addEventListener("scroll", settle, true);
-    settle();
-    const changes = new MutationObserver(settle);
-    if (page) changes.observe(page, { childList: true, subtree: true, characterData: true });
-    page?.addEventListener("scroll", settle, true);
-    page?.addEventListener("ionScrollStart", settle);
-    window.addEventListener("resize", settle);
+    if (!node) return;
+    // El portal no viaja con la página. Solo recalcular al girar o soltar.
+    const place = () => placeOrb(node);
     const cancel = () => finish(true);
+    place();
+    window.addEventListener("resize", place);
     document.addEventListener("visibilitychange", cancel);
     window.addEventListener("blur", cancel);
     return () => {
-      changes.disconnect();
-      content?.removeEventListener("scroll", settle, true);
-      window.clearTimeout(timer);
-      page?.removeEventListener("scroll", settle, true);
-      page?.removeEventListener("ionScrollStart", settle);
-      window.removeEventListener("resize", settle);
+      window.removeEventListener("resize", place);
       document.removeEventListener("visibilitychange", cancel);
       window.removeEventListener("blur", cancel);
     };
@@ -172,4 +154,4 @@ export function DockVitaOrb({
       onDidDismiss={() => setHint(false)} />}
     </>
   );
-}
+});
