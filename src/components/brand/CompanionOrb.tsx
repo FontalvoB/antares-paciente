@@ -103,13 +103,16 @@ export function CompanionOrb({ paused = false }: { paused?: boolean }) {
   }, [active, x, y]);
 
   const phase = call?.muted || call?.phase === "unavailable" ? "muted" : call?.phase ?? "idle";
+  const breathing = active && phase === "idle";
   return (
     <motion.span ref={root} className="vita-companion-orb" aria-hidden="true"
       data-active={active || undefined}
       data-celebrate={celebration} style={{ x, y }}>
       <motion.span className="vita-breath"
-        animate={active ? { scale: [1, 1.04, 1], y: [0, -2, 0] } : { scale: 1, y: 0 }}
-        transition={active ? { duration: 4, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}>
+        animate={breathing
+          ? { scale: [1, 1.04, 1], x: [0, 1.25, 0, -1.25, 0], y: [0, -2, 0] }
+          : { scale: 1, x: 0, y: 0 }}
+        transition={breathing ? { duration: 4, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}>
         <PerlaOrb size="sm" calm expressive state={phase} paused={!active}
           level={phase === "listening" || phase === "speaking" ? readVitaCallLevel : undefined} />
       </motion.span>

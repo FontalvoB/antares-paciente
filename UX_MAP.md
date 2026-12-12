@@ -374,6 +374,10 @@ flowchart LR
 - Protocolo comparte el orbe del dock y conserva su acceso contextual «Pregúntale a Vita».
 - En los cinco módulos, tocar el mensaje abre el chat del módulo sin enviar. La cruz lo descarta. El panel permite editar, enviar, detener, reintentar, adjuntar, hablar, consultar sugerencias, confirmar borrado o cerrar y volver.
 
+### Presencia del orbe
+
+[frontend] En reposo, Vita respira con una deriva lateral suave. El área táctil queda fija. El foco, los toques y el desplazamiento orientan la mirada sin mover el botón. Durante una llamada, la fase de voz tiene prioridad sobre el movimiento ambiental. En segundo plano, fuera del área visible o con Reducir movimiento, se interrumpe el ciclo. La imagen base sigue disponible si las capas de expresión fallan.
+
 ## L — Layout y shell
 
 ### 1–2. Dominio y trabajo (modo B)
