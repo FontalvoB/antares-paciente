@@ -660,3 +660,29 @@ ion-button.wp-back {
   + ion-button.wp-secondary:last-child {
   grid-column: 1 / -1;
 }
+
+/* CTA del protocolo (DESIGN.md · PROHIBIDO gradientes y píldoras en CTA):
+   sólido con --ui-primary y radio del sistema. La especificidad supera la
+   regla compartida de wellness-plan-surface.css sin tocar otros módulos. */
+.wp-protocol-scroll
+  ion-button.wp-primary:not([fill]):not(.wp-back):not(.wl-diet-back):not(
+    .wv-back
+  ) {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --background-focused: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  min-height: 48px;
+}
+.wp-protocol-scroll
+  ion-button.wp-primary[fill="outline"]:not(.wp-back):not(.wl-diet-back):not(
+    .wv-metric
+  ) {
+  --border-radius: var(--ui-radius-sm);
+  --border-color: var(--ui-border-strong);
+  --background: var(--ui-surface);
+  --color: var(--ui-primary);
+  min-height: 48px;
+}
