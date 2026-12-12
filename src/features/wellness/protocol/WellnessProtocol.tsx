@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { IonAlert, IonButton, IonIcon } from "@ionic/react";
 import {
   barbellOutline,
+  bulbOutline,
   checkmarkCircle,
   chevronForward,
   flameOutline,
@@ -19,6 +20,7 @@ import { Screen, Scroll } from "../../../components/Screen";
 import { useMotorDay } from "../calendar/useMotorDay";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
+import { PROTOCOL_STEP_CONTENT } from "./protocol-content";
 import {
   checkinKey,
   checkinOwner,
@@ -343,6 +345,7 @@ export function WellnessProtocol() {
                     {!isNext && !step.done && !locked && (
                       <p className="wp-row-desc">{t(meta.description)}</p>
                     )}
+                    {!isNext && !step.done && <StepWhy id={step.id} />}
 
                     {isChest && locked && (
                       <p className="wp-note wp-note-warn" role="status">
@@ -448,6 +451,8 @@ export function WellnessProtocol() {
                         </p>
                       )}
                     </div>
+                    {/* El CTA va primero; el porqué acompaña debajo sin empujarlo. */}
+                    {isNext && <StepWhy id={step.id} />}
                   </div>
                 </li>
               );
@@ -513,6 +518,25 @@ export function WellnessProtocol() {
         }}
       />
     </Screen>
+  );
+}
+
+/**
+ * Por qué importa el paso y un consejo práctico (contenido estático local).
+ * Un bloque sobrio bajo la descripción: el detalle explica, no decora.
+ */
+function StepWhy({ id }: { id: ProtocolStepId }) {
+  const { t } = useI18n();
+  const content = PROTOCOL_STEP_CONTENT[id];
+  return (
+    <div className="wp-why">
+      <p className="wp-why-title">{t("Por qué importa")}</p>
+      <p className="wp-why-text">{t(content.why)}</p>
+      <p className="wp-why-tip">
+        <IonIcon icon={bulbOutline} aria-hidden="true" />
+        <span>{t(content.tip)}</span>
+      </p>
+    </div>
   );
 }
 
