@@ -1,0 +1,128 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { I18nProvider } from "../../../../i18n/I18nContext";
+import { WellnessExercise } from "../WellnessExercise";
+
+const data = vi.hoisted(() => ({
+  account: "A", date: "2026-12-12", submit: vi.fn(), saved: false,
+}));
+
+vi.mock("../../../../context/AppContext", () => ({
+  useApp: () => ({ user: null, navigate: vi.fn(), showToast: vi.fn() }),
+}));
+vi.mock("../../../../components/Screen", () => ({
+  Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("../../WellnessGuidance", () => ({ WellnessGuidance: () => null }));
+vi.mock("../../vita", () => ({ VitaEntry: () => null, useVitaPanel: () => ({}) }));
+vi.mock("../../calendar/motor-plan-api", async (original) => ({
+  ...(await original<typeof import("../../calendar/motor-plan-api")>()),
+  motorPlanUserId: () => data.account,
+}));
+vi.mock("../../protocol/protocol-rewards-api", async (original) => ({
+  ...(await original<typeof import("../../protocol/protocol-rewards-api")>()),
+  submitProtocolStep: data.submit,
+}));
+vi.mock("../../protocol/useProtocolRewards", () => ({
+  useProtocolRewards: () => ({
+    snapshot: { today: { localDate: data.date, steps: data.saved ? { exercise: 10 } : {} }, history: [] },
+  }),
+}));
+vi.mock("../../calendar/useMotorDay", () => {
+  const text = { es: "Caminata", en: "Walk" };
+  const guide = { n: text.es, s: ["a", "b", "c"], m: "", b: "", e: "", h: "" };
+  const item = { id: "walk", minutes: 3, lowImpact: true, description: text, guide: { es: guide, en: guide } };
+  return { useMotorDay: () => ({
+    kind: "ready",
+    day: {
+      today: 40, todayLocalDate: data.date, status: { state: "active" },
+      exercise: {
+        type: "C", name: text, minutes: 6, week: 6, phase: { name: text, level: 0 },
+        items: [item, item], nextUnlocks: [],
+      },
+    },
+  }) };
+});
+
+function open(account: string) {
+  data.account = account;
+  return render(<I18nProvider><WellnessExercise /></I18nProvider>);
+}
+const tap = (label: string) => fireEvent.click(screen.getByText(label));
+const advance = (seconds: number) => act(() => {
+  vi.setSystemTime(Date.now() + seconds * 1000 - 500);
+  vi.advanceTimersByTime(500);
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  data.submit.mockReset().mockResolvedValue({});
+  data.saved = false;
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+it("ignora la marca sin dueño y solo reintenta una vez para la cuenta que falló", async () => {
+  localStorage.setItem("wellness.exercise.pending.v1", JSON.stringify({ date: data.date }));
+  data.submit.mockRejectedValueOnce(new Error("offline"));
+  const a = open("A");
+  tap("Empezar sesión guiada");
+  advance(180);
+  tap("Siguiente ejercicio");
+  await act(async () => { tap("Terminar sesión"); });
+  expect(data.submit).toHaveBeenCalledExactlyOnceWith("A", data.date, "exercise");
+  expect(screen.getByText("Reintentar")).toBeTruthy();
+  a.unmount();
+  const b = open("B");
+  tap("Empezar sesión guiada");
+  expect(screen.getByRole("timer")).toBeTruthy();
+  b.unmount();
+  expect(data.submit).toHaveBeenCalledTimes(1);
+  await act(async () => { open("A"); });
+  expect(data.submit.mock.calls).toEqual([["A", data.date, "exercise"], ["A", data.date, "exercise"]]);
+  cleanup();
+  data.saved = true;
+  open("A");
+  expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
+  cleanup();
+  data.saved = false;
+  open("B");
+  expect(screen.getByText("Retomar · ejercicio 1 de 2")).toBeTruthy();
+  expect(data.submit).toHaveBeenCalledTimes(2);
+});
+
+it("no acredita una rutina omitida y permite volver a empezar", () => {
+  open("A");
+  tap("Empezar sesión guiada");
+  tap("Saltar");
+  tap("Terminar sesión");
+  expect(screen.getByText("0 de 2")).toBeTruthy();
+  expect(screen.getByText("Pendiente")).toBeTruthy();
+  expect(data.submit).not.toHaveBeenCalled();
+  tap("Intentar de nuevo");
+  expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
+});
+
+it("al retomar solo suma tiempo activo y movimientos terminados", async () => {
+  const view = open("A");
+  tap("Empezar sesión guiada");
+  advance(185);
+  tap("Siguiente ejercicio");
+  advance(12);
+  fireEvent.click(view.container.querySelector(".ex-session-exit")!);
+  view.unmount();
+  advance(600);
+  open("A");
+  tap("Retomar · ejercicio 2 de 2");
+  tap("Continuar");
+  advance(4);
+  await act(async () => { tap("Terminar sesión"); });
+  expect(screen.getByText("1 de 2")).toBeTruthy();
+  expect(screen.getByText("3:16")).toBeTruthy();
+  expect(data.submit).toHaveBeenCalledExactlyOnceWith("A", data.date, "exercise");
+});
