@@ -73,6 +73,7 @@ afterEach(() => {
 
 it("ignora la marca sin dueño y solo reintenta una vez para la cuenta que falló", async () => {
   localStorage.setItem("wellness.exercise.pending.v1", JSON.stringify({ date: data.date }));
+  localStorage.setItem("wellness.protocol.v1", JSON.stringify({ [data.date]: ["exercise"] }));
   data.submit.mockRejectedValueOnce(new Error("offline"));
   const a = open("A");
   tap("Empezar sesión guiada");
