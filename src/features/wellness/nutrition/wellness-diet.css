@@ -1477,8 +1477,29 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-body .premium-plan .nutrition-plan-menu {
   margin-top: 20px;
 }
+/* N7: el ciclo del plan con el mismo lenguaje que «Tu constancia» de Protocolo. */
+.wl-diet-body .nutrition-plan-cycle {
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius-md);
+}
+.wl-diet-body .nutrition-plan-cycle span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.wl-diet-body .nutrition-plan-cycle strong {
+  color: var(--ui-text);
+  font-size: 1rem;
+}
+.wl-diet-body .nutrition-plan-cycle ion-progress-bar {
+  height: 0.375rem;
+  border-radius: var(--ui-radius-pill);
+  --background: color-mix(in srgb, var(--ui-step-diet) 15%, transparent);
+  --progress-background: var(--ui-step-diet);
+}
 .wl-diet-body .nutrition-plan-cycle p {
-  color: var(--wh);
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
 }
 .wl-diet-body .premium-days ion-button.is-selected::part(native) {
   color: var(--wh);
@@ -1531,20 +1552,29 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   display: grid;
   gap: 10px;
 }
+/* N7: cada comida con su ilustración, igual que la línea del día de «Hoy». */
 .wl-diet-body .premium-plan .nutrition-plan-meal-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: url("../../../assets/home-v2/food.webp") center / 46px no-repeat,
-    linear-gradient(140deg, #fff3e2, #ffe6ec);
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0;
+  background: url("../../../assets/home-v2/food.webp") center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgb(18 16 41 / 12%));
   font-size: 0;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="des"] {
+  background-image: url("../../../assets/modules/meal-breakfast.webp");
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="alm"] {
+  background-image: url("../../../assets/modules/meal-lunch.webp");
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="mer"] {
+  background-image: url("../../../assets/modules/meal-snack.webp");
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="cen"] {
+  background-image: url("../../../assets/modules/meal-dinner.webp");
 }
 .wl-diet-body .premium-plan .nutrition-plan-meal-icon ion-icon {
   display: none;
-}
-.wl-diet-body .premium-plan .accordion-expanded .nutrition-plan-meal-icon {
-  background: url("../../../assets/home-v2/food.webp") center / 46px no-repeat,
-    linear-gradient(140deg, #ecebfb, #e4f1fb);
 }
 .wl-diet-body .premium-plan .nutrition-plan-meal-head p {
   font-size: 0.8125rem;

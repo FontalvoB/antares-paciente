@@ -82,6 +82,19 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
         await shot(page, `${scenario}-captura`);
       }
     }
+    if (scenario === "parcial" && process.env.IOSUI_TABS) {
+      // N7: pestañas secundarias con el mismo lenguaje visual.
+      await scrollTo(page, ".wl-diet-header");
+      await page.locator("#wl-diet-tab-plan").click();
+      await page.waitForTimeout(600);
+      await shot(page, "parcial-plan");
+      await scrollTo(page, ".nutrition-plan-meals, .wl-diet-plan-meals");
+      await shot(page, "parcial-plan-comidas");
+      await scrollTo(page, ".wl-diet-header");
+      await page.locator("#wl-diet-tab-historial").click();
+      await page.waitForTimeout(600);
+      await shot(page, "parcial-historial");
+    }
     if (scenario === "vencido") {
       await scrollTo(page, ".wl-diet-header");
       // N5: plan vencido sin botón de renovar; el encabezado no dice «Día 30».
