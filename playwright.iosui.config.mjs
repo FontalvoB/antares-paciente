@@ -5,7 +5,9 @@ import { defineConfig } from "playwright/test";
 // y agent-small (iPhone 13 mini, 375×812). Claro y oscuro.
 //   IOSUI_SHOTS=screenshots/2026-12-11/audit IOSUI_STEPS=home,protocol \
 //   npx playwright test -c playwright.iosui.config.mjs
-const localUrl = "http://127.0.0.1:41763";
+// IOSUI_PORT separa el servidor de cada builder (worktrees en paralelo).
+const port = process.env.IOSUI_PORT ?? "41763";
+const localUrl = `http://127.0.0.1:${port}`;
 const iphone = (width, height, colorScheme) => ({
   browserName: "chromium",
   viewport: { width, height },
@@ -29,7 +31,7 @@ export default defineConfig({
     { name: "small-dark", use: iphone(375, 812, "dark") },
   ],
   webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 41763 --strictPort",
+    command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: localUrl,
     reuseExistingServer: true,
     env: {

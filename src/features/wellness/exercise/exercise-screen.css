@@ -880,6 +880,34 @@
   white-space: nowrap;
 }
 
+/* Vita: el porqué del día ---------------------------------------------- */
+.ex-vita {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ui-space-5) var(--ui-space-6);
+}
+.ex-vita-pearl {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  object-fit: cover;
+  transform: scale(1.6);
+}
+.ex-vita-copy {
+  min-width: 0;
+}
+.ex-vita-text {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-screen ion-button.ex-vita-ask {
+  --padding-start: 0;
+}
+
 /* Aviso sin conexión ---------------------------------------------------- */
 .ex-notice {
   display: flex;
@@ -907,8 +935,7 @@
 }
 .ex-skel {
   border-radius: var(--ui-radius-lg);
-  background: linear-gradient(90deg, var(--ui-surface-sunken), var(--ui-surface), var(--ui-surface-sunken));
-  background-size: 200% 100%;
+  background: var(--ui-surface-sunken);
 }
 .ex-skel-hero {
   height: 15rem;
@@ -922,7 +949,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .ex-skel {
-    animation: ui-shimmer 1.4s var(--motion-ease-standard) infinite;
+    animation: ex-pulse 1.4s var(--motion-ease-standard) infinite alternate;
   }
 }
 .ex-state {
@@ -968,6 +995,11 @@
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+@keyframes ex-pulse {
+  to {
+    opacity: 0.55;
   }
 }
 @keyframes ex-fade {

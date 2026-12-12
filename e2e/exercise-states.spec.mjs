@@ -88,6 +88,15 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
         await shot(page, `${scenario}-${name}`);
       }
     }
+    // Vita explica el porqué: why[] del Motor, la descarga o la fase.
+    const vitaText = { pendiente: "dormiste 5,2 horas", descarga: "descarga", recuperacion: "movilidad", fuerza: "Adaptación" }[scenario];
+    if (vitaText) await expect(page.locator(".ex-vita-text")).toContainText(vitaText);
+    if (scenario === "descarga") {
+      await page.locator(".ex-vita").getByRole("button", { name: "Pregúntale a Vita" }).click();
+      await expect(page.getByRole("dialog").first()).toBeVisible();
+      await shot(page, "vita-abierta");
+      await page.keyboard.press("Escape");
+    }
     if (scenario === "fuerza") {
       await scrollTo(page, ".ex-items");
       const toggle = page.locator(".ex-item").first().getByRole("button", { name: "Cómo se hace" });

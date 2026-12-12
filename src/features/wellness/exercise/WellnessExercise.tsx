@@ -1,4 +1,3 @@
-import "../components/wellness-motion.css";
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../../../context/AppContext";
@@ -27,13 +26,14 @@ import { ExerciseWeek } from "./ExerciseWeek";
 import { ExerciseList } from "./ExerciseList";
 import { ExerciseCheck } from "./ExerciseCheck";
 import { ExerciseRoadmap } from "./ExerciseRoadmap";
+import { ExerciseVita } from "./ExerciseVita";
+import { exerciseVitaReason } from "./exercise-vita";
 import { exerciseCheckinKey, hasExerciseConcern } from "./exercise-checkin";
 import { GuidedSession, SessionDone, type SaveState } from "./GuidedSession";
 import { haptics } from "../../../services/haptics";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
-import "./wellness-exercise.css";
 import "./exercise-screen.css";
 import { VitaEntry, useVitaPanel } from "../vita";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
@@ -145,7 +145,8 @@ interface ServerExercise {
 }
 
 function ExerciseScreen({ server }: { server?: ServerExercise }) {
-  const { user, navigate } = useApp();
+  const { user, navigate, openVoice } = useApp();
+  const vita = useVitaPanel();
   const { t, lang } = useI18n();
   const today = new Date();
   const date = server?.date ?? localISODate(today);
@@ -414,7 +415,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
   return (
     <Screen>
-      <Scroll className="wx-scroll wx-scroll-p2 ex-screen">
+      <Scroll className="ex-screen">
         {server?.stale && <OfflineNotice />}
         <ExerciseHero
           state={heroState}
@@ -435,6 +436,15 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           )}
         </ExerciseHero>
 
+        <ExerciseVita
+          text={exerciseVitaReason({
+            t, lang, why: server?.why, adjust: adjustNote ?? restNote, deload: plan.deload,
+            mobilityDay: letter === "M" || letter === "R", phaseLevel: plan.phaseIndex,
+          })}
+          expanded={vita.expanded}
+          onAsk={() => { if (!vita.open()) openVoice(); }}
+        />
+
         <ExerciseWeek days={week} />
 
         {plan.exercises.length > 0 && (
@@ -447,10 +457,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
         <ExerciseRoadmap week={plan.week} phaseLevel={plan.phaseIndex} unlocks={plan.nextUnlocks} />
 
-        <WellnessGuidance kind="exercise" className="wx-guidance" />
-        <p className="wx-legal">
-          {t("Contenido orientativo de bienestar. Complementa las indicaciones de tu profesional de la salud.")}
-        </p>
+        <WellnessGuidance kind="exercise" className="ex-guidance" />
       </Scroll>
       <VitaEntry
         module="exercise"

@@ -6324,5 +6324,10 @@
   "Tu camino": "Your path",
   "sem. {from}–{to}": "wk {from}–{to}",
   "Se desbloquea la próxima semana": "Unlocks next week",
-  "Se desbloquea en {weeks} semanas": "Unlocks in {weeks} weeks"
+  "Se desbloquea en {weeks} semanas": "Unlocks in {weeks} weeks",
+  "Estás en Adaptación: tu cuerpo se acostumbra a moverse cada día. La constancia pesa más que la intensidad.": "You're in Adaptation: your body is getting used to moving every day. Consistency matters more than intensity.",
+  "Estás en Construcción: sumamos fuerza poco a poco, semana a semana.": "You're in Build: we add strength little by little, week by week.",
+  "Estás en Intensificación: las sesiones piden un poco más, y el descanso también cuenta.": "You're in Intensify: sessions ask a bit more, and rest counts too.",
+  "Estás en Consolidación: afianzas lo que lograste para que se quede contigo.": "You're in Consolidate: you lock in what you achieved so it stays with you.",
+  "Hoy toca un día suave de movilidad: también suma a tu progreso.": "Today is an easy mobility day: it adds to your progress too."
 }
