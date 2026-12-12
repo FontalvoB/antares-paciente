@@ -230,3 +230,7 @@ El portal fijo conserva el mismo botón, con 0 pt de variación en las 450 muest
 ## 2026-12-12 · shell R13 · validación en el teléfono
 
 Capturas lado a lado en docs/agents/vita-plan-ios.png desde el WebView de agent-shell-large con la cuenta de prueba y la apariencia de iOS. Las dos capturas en claro con y sin el bloque oscuro tienen idénticos píxeles RGBA (1212 × 1572). Se preservaron los datos de la cuenta y la disposición de Inicio. Falta repetir en el iPhone con la versión firmada del integrador por el mismo límite de R11.
+
+## 2026-12-12 · shell U4 · falta el tamaño pequeño nativo
+
+Muestreo de los píxeles del indicador y del carril en las capturas de agent-shell-large. Oscuro activo de 1,88 a 9,41 y apagado 9,10. Claro activo 6,00 y apagado 6,54. Restaurado al valor original y comprobado tras relanzar. Falta la misma medición en agent-small, reservado al integrador. La web no incluye este interruptor nativo.
