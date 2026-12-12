@@ -428,6 +428,7 @@
   box-shadow: var(--ui-shadow-card);
 }
 .ex-item-main {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -448,21 +449,44 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ui-space-1) var(--ui-space-3);
+  gap: var(--ui-space-1);
   margin: var(--ui-space-1) 0 0;
   color: var(--ui-text-secondary);
   font-size: 0.9375rem;
 }
-.ex-item-amount {
-  color: var(--ui-text);
-  font-family: var(--ui-font-numeric);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.ex-item-rest {
+.ex-item-dose ion-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--ui-space-1);
+  --background: var(--ui-surface-sunken);
+  --color: var(--ui-text);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+.ex-item-dose ion-icon {
+  flex: none;
+  color: var(--ui-primary);
+}
+.ex-item .ex-tech-toggle::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ui-space-3));
+  cursor: pointer;
+}
+.ex-disclosure {
+  overflow: hidden;
+}
+.ex-item .ex-primary {
+  --ex-primary-mt: var(--ui-space-3);
+}
+.ex-detail-demo {
+  width: min(100%, 17rem, 31vh);
+  margin: var(--ui-space-2) auto 0;
 }
 .ex-tech-toggle {
   display: inline-flex;
@@ -484,7 +508,7 @@
   border-radius: var(--ui-radius-sm);
 }
 .ex-tech-toggle ion-icon {
-  transition: transform var(--motion-base) var(--motion-ease-out);
+  transition: transform var(--motion-enter) var(--motion-ease-out);
 }
 .ex-tech-toggle ion-icon.is-open {
   transform: rotate(180deg);
@@ -498,17 +522,45 @@
   line-height: 1.45;
 }
 .ex-tech ol {
-  margin: 0 0 var(--ui-space-2);
-  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
-.ex-tech li + li {
-  margin-top: var(--ui-space-1);
+.ex-tech li,
+.ex-variants strong {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  font-size: 1rem;
+  color: var(--ui-text);
+}
+.ex-tech ion-icon {
+  flex: none;
+  font-size: 1.375rem;
+  color: var(--ui-primary);
 }
 .ex-tech p {
-  margin: var(--ui-space-1) 0 0;
+  margin: var(--ui-space-3) 0 0;
 }
 .ex-tech strong {
   color: var(--ui-text);
+}
+.ex-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-3);
+}
+.ex-variants > div {
+  padding: var(--ui-space-3);
+  background: var(--ui-primary-soft);
+  border-radius: var(--ui-radius-md);
+}
+.ex-variants strong {
+  margin-bottom: var(--ui-space-1);
+  flex-wrap: wrap;
 }
 
 /* Demo de 2 cuadros: fundido a → b en bucle; con Reduce Motion, solo a. */

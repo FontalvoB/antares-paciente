@@ -57,6 +57,7 @@ interface StoredSession {
   date: string;
   day?: number;
   fingerprint?: string;
+  startIndex?: number;
   index: number;
   remaining: number;
   endAt: number | null;
@@ -218,7 +219,13 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     });
   };
 
-  const currentExercise = session ? plan.exercises[session.index] : undefined;
+  // El índice de progreso siempre cuenta desde cero, incluso al empezar
+  // desde la última tarjeta. Retomar conserva la vuelta completa al plan.
+  const startIndex = session?.startIndex ?? 0;
+  const sequence = startIndex
+    ? [...plan.exercises.slice(startIndex), ...plan.exercises.slice(0, startIndex)]
+    : plan.exercises;
+  const currentExercise = session ? sequence[session.index] : undefined;
 
   // Cronómetro basado en `endAt`: sobrevive a bloquear la pantalla y a
   // reabrir la app, porque no depende de un contador en memoria.
@@ -236,13 +243,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     return () => window.clearInterval(timer);
   }, [session]);
 
-  const startSession = () => {
-    if (plan.exercises.length === 0) return;
-    const duration = durationFor(plan.exercises[0]);
+  const startSession = (first = 0) => {
+    if (!plan.exercises[first]) return;
+    const duration = durationFor(plan.exercises[first]);
     const initial: StoredSession = {
       date,
       day: server?.day,
       fingerprint: server?.fingerprint,
+      startIndex: first,
       index: 0,
       remaining: duration,
       endAt: Date.now() + duration * 1000,
@@ -256,7 +264,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   };
 
   const resumeSession = () => {
-    if (session) setActive(true);
+    if (session && currentExercise) setActive(true);
     else startSession();
   };
 
@@ -286,7 +294,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       finishSession();
       return;
     }
-    const duration = durationFor(plan.exercises[nextIndex]);
+    const duration = durationFor(sequence[nextIndex]);
     const next = {
       ...session,
       index: nextIndex,
@@ -363,9 +371,9 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   if (active && session && currentExercise) {
     return (
       <Screen>
-        <Scroll className="ex-screen">
+        <Scroll key={session.index} className="ex-screen">
           <GuidedSession
-            exercises={plan.exercises}
+            exercises={sequence}
             index={session.index}
             remaining={remaining}
             duration={durationFor(currentExercise)}
@@ -449,6 +457,8 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
         {plan.exercises.length > 0 && (
           <ExerciseList
+            onStart={heroState === "pending" ? startSession : heroState === "resume" ? resumeSession : undefined}
+            resumeIndex={heroState === "resume" ? session?.index : undefined}
             exercises={plan.exercises}
             minutes={totalMinutes || plan.minutes}
             fallback={sessionKind(letter)}
