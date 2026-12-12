@@ -21,10 +21,8 @@ import {
   writeNutritionTab,
 } from "../nutrition/nutrition-tab";
 import {
-  dismissSuggestion,
-  isSuggestionDismissed,
   pickSuggestion,
-} from "../nutrition/nutrition-suggestion";
+} from "../nutrition/diet-message";
 import {
   defaultItem,
   draftFromItems,
@@ -200,14 +198,11 @@ describe("sugerencia de Vita", () => {
     });
     expect(JSON.stringify(suggestion)).not.toMatch(/creatina|suplement/i);
   });
-  it("propone agua por la tarde si va por debajo de la mitad y respeta el descarte del día", () => {
+  it("propone agua por la tarde si va por debajo de la mitad", () => {
     expect(pickSuggestion({ ...base, now: new Date(2026, 11, 9, 16) })).toEqual(
       { kind: "water", remainingMl: 2000 },
     );
     expect(pickSuggestion(base)).toBeNull();
-    dismissSuggestion("2026-12-09");
-    expect(isSuggestionDismissed("2026-12-09")).toBe(true);
-    expect(isSuggestionDismissed("2026-12-10")).toBe(false);
   });
 });
 

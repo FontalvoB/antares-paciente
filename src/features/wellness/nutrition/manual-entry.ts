@@ -4,7 +4,7 @@
  * totales y validación por campo del formulario de valores.
  */
 import type { DietMacros } from "./diet-plan";
-import type { PhotoDraft, PhotoEstimate } from "./diet-store";
+import type { FoodDraft, PhotoDraft, PhotoEstimate } from "./diet-store";
 import { FOODS } from "./meal-catalog";
 import type { FoodId } from "./meal-catalog";
 
@@ -95,10 +95,32 @@ export function itemsTotals(
 
 const round1 = (value: number) => String(Math.round(value * 10) / 10);
 
+export function catalogDraft(
+  item: ManualItem,
+  lang: "es" | "en" = "es",
+): FoodDraft {
+  const { grams, kcal, proteinG, carbsG, fatG } = itemsTotals([item]);
+  return {
+    code: item.food,
+    name: FOODS[item.food][lang === "en" ? 1 : 0],
+    unit: item.unit,
+    amount: item.amount,
+    values: {
+      grams: round1(grams),
+      kcal: round1(kcal),
+      proteinG: round1(proteinG),
+      carbsG: round1(carbsG),
+      fatG: round1(fatG),
+      fiberG: "",
+    },
+  };
+}
+
 /** Convierte los totales de los alimentos en el borrador editable (fibra vacía: opcional). */
 export function draftFromItems(items: readonly ManualItem[]): PhotoDraft {
   const totals = itemsTotals(items);
   return {
+    items: items.map((item) => catalogDraft(item)),
     grams: items.length ? round1(totals.grams) : "",
     kcal: items.length ? round1(totals.kcal) : "",
     proteinG: items.length ? round1(totals.proteinG) : "",

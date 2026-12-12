@@ -21,7 +21,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   useQueryClient: () => ({ invalidateQueries: () => Promise.resolve() }),
 }));
 vi.mock("../../../context/AppContext", () => ({
-  useApp: () => ({ user: { nombre: "Ana" }, navigate: vi.fn() }),
+  useApp: () => ({ user: { nombre: "Ana" }, showToast: vi.fn(), navigate: vi.fn() }),
 }));
 const locale = vi.hoisted(() => ({ lang: "es" }));
 vi.mock("../../../i18n/I18nContext", () => ({
@@ -132,6 +132,10 @@ describe("WellnessDiet", () => {
 
     render(<WellnessDiet />);
     fireEvent.click(breakfast().getByText("Revisar registro"));
+    fireEvent.click(screen.getByText("Confirmar registro"));
+    expect(readDietDay(today,date).eaten.breakfast).toBeUndefined();
+    fireEvent(screen.getByLabelText("Nombre del alimento"), new CustomEvent("ionInput", {detail:{value:"Tostadas"}}));
+    fireEvent(document.querySelector('ion-input[label="Porción (g)"]')!, new CustomEvent("ionInput", {detail:{value:"150"}}));
     const input = document.querySelector('ion-input[label="Energía (kcal)"]');
     expect(input).toBeTruthy();
     fireEvent(input!, new CustomEvent("ionInput", { detail: { value: "525" } }));

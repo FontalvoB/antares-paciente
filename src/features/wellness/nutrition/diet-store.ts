@@ -5,6 +5,7 @@ import {
   parseLocalDate,
   toggleProtocolStep,
 } from "../state/wellness-home-store";
+import type { ProgramSnapshotDto } from "../../../services/program/types";
 import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 import { WATER_SERVING_ML } from "./diet-plan";
@@ -24,7 +25,9 @@ export const LEGACY_DIET_KEY = "wellness.diet.v1";
  */
 export function dietStorageKey(token: string | null = getAccessToken()) {
   const owner = sessionUserId(token);
-  return owner ? `${LEGACY_DIET_KEY}:${encodeURIComponent(owner)}` : LEGACY_DIET_KEY;
+  return owner
+    ? `${LEGACY_DIET_KEY}:${encodeURIComponent(owner)}`
+    : LEGACY_DIET_KEY;
 }
 
 /** Cantidades de agua ofrecidas al mantener pulsado (+250 es la acción directa). */
@@ -37,10 +40,29 @@ export interface PhotoEstimate extends DietMacros {
   fiberG: number | null;
 }
 
-export type PhotoDraft = Record<keyof PhotoEstimate, string>;
+export type MacroDraft = Record<keyof PhotoEstimate, string>;
+export interface FoodDraft {
+  name: string;
+  code?: string;
+  unit: "unit" | "g";
+  amount: number;
+  values: MacroDraft;
+}
+
+export interface LoggedFood extends Omit<FoodDraft, "values"> {
+  /** El Motor puede aportar gramos sin desglosar los nutrientes por ingrediente. */
+  values: PhotoEstimate | null;
+}
+export type PhotoDraft = MacroDraft & { items?: FoodDraft[] };
+export type MealValues = (DietMacros | PhotoEstimate) & {
+  items?: LoggedFood[];
+};
 
 export interface MealLog {
-  values: DietMacros | PhotoEstimate;
+  confirmed?: boolean;
+  partial?: boolean;
+  missingEnergy?: boolean;
+  values: MealValues;
   /** Momento del registro (ISO). Ausente en registros previos al refresh. */
   loggedAt?: string;
 }
@@ -49,6 +71,7 @@ interface DietDayLog {
   eaten: Partial<Record<MealId, MealLog>>;
   choices: MealChoices;
   waterMl: number;
+  confirmedWaterMl?: number;
   pending: Partial<Record<MealId, PhotoDraft>>;
 }
 
@@ -71,12 +94,20 @@ const EMPTY_DAY: DietDayLog = {
   pending: {},
 };
 
-function readDiet(): DietHistory {
+function readDiet(strict = false): DietHistory {
   try {
     const raw = localStorage.getItem(dietStorageKey());
     const stored = raw && (JSON.parse(raw) as DietHistory | null);
-    if (stored && stored.days) return stored;
-  } catch {
+    if (
+      stored &&
+      stored.days &&
+      typeof stored.days === "object" &&
+      !Array.isArray(stored.days)
+    )
+      return stored;
+    if (raw !== null && strict) throw new Error("Invalid diet history");
+  } catch (error) {
+    if (strict) throw error;
     // Un historial ausente o ilegible se inicia vacío.
   }
   return { simplified: false, days: {} };
@@ -109,7 +140,7 @@ export function readDietDay(today: Date, startDate: string) {
 }
 
 function updateDate(date: string, update: (day: DietDayLog) => DietDayLog) {
-  const history = readDiet();
+  const history = readDiet(true);
   history.days[date] = update(history.days[date] ?? EMPTY_DAY);
   localStorage.setItem(dietStorageKey(), JSON.stringify(history));
 }
@@ -119,7 +150,10 @@ function updateDay(today: Date, update: (day: DietDayLog) => DietDayLog) {
 }
 
 export function setDietSimplified(simplified: boolean) {
-  localStorage.setItem(dietStorageKey(), JSON.stringify({ ...readDiet(), simplified }));
+  localStorage.setItem(
+    dietStorageKey(),
+    JSON.stringify({ ...readDiet(true), simplified }),
+  );
 }
 
 export function saveDishChoice(today: Date, id: MealId, option: number) {
@@ -178,14 +212,16 @@ export function logDietMeal(
  * Registros confirmados de todos los días, del más reciente al más antiguo
  * (fecha desc y, dentro del día, orden inverso de comidas).
  */
-export function listDietEntries(): DietEntry[] {
-  const { days } = readDiet();
+export function listDietEntries(strict = false): DietEntry[] {
+  const { days } = readDiet(strict);
   return Object.keys(days)
     .sort((a, b) => b.localeCompare(a))
     .flatMap((date) => {
       const day = days[date];
       return [...MEAL_IDS].reverse().flatMap((id) => {
         const log = day.eaten?.[id];
+        if (strict && log && !Number.isFinite(log.values?.kcal))
+          throw new Error("Invalid meal");
         return log ? [{ ...log, date, id, option: day.choices?.[id] }] : [];
       });
     });
@@ -258,4 +294,81 @@ export function updateDietMeal(
     if (!current) throw new Error(`No existe registro de ${id} en ${date}`);
     return { ...day, eaten: { ...day.eaten, [id]: { ...current, values } } };
   });
+}
+
+const mealIds = {
+  des: "breakfast",
+  alm: "lunch",
+  mer: "snack",
+  cen: "dinner",
+} as const;
+
+/** El snapshot es acumulado. Un aviso repetido nunca suma la propuesta.
+ * Los registros locales, elecciones y borradores se conservan durante la lectura. */
+export function syncConfirmedIntake(
+  account: string,
+  date: string,
+  snapshot: Pick<ProgramSnapshotDto, "todayTasks" | "todayLocalDate">,
+) {
+  if (
+    !account ||
+    sessionUserId(getAccessToken()) !== account ||
+    snapshot.todayLocalDate !== date
+  )
+    return false;
+  const rows = snapshot.todayTasks.find((task) => task.taskCode === "nut")
+    ?.content?.nutritionIntakeLogs;
+  if (
+    !Array.isArray(rows) ||
+    (rows.length && !rows.some((row) => row.localDate === date))
+  )
+    return false;
+  const history = readDiet(true);
+  const day = history.days[date] ?? EMPTY_DAY;
+  const next = { ...day, eaten: { ...day.eaten } };
+  for (const id of MEAL_IDS)
+    if (next.eaten[id]?.confirmed) delete next.eaten[id];
+  let water = 0;
+  for (const row of rows) {
+    if (row.localDate !== date) continue;
+    if (row.mealCode === "agua") {
+      if (
+        typeof row.waterMl !== "number" ||
+        !Number.isFinite(row.waterMl) ||
+        row.waterMl < 0
+      )
+        return false;
+      water = row.waterMl;
+      continue;
+    }
+    const id = mealIds[row.mealCode];
+    if (!id || (next.eaten[id] && !next.eaten[id]?.confirmed)) continue;
+    const { calories, proteinG, carbsG, fatG, fiberG } = row;
+    if (
+      [calories, proteinG, carbsG, fatG, fiberG].some(
+        (n) => n != null && (!Number.isFinite(n) || n < 0),
+      )
+    )
+      continue;
+    next.eaten[id] = {
+      confirmed: true,
+      loggedAt: row.createdAt,
+      missingEnergy: calories == null,
+      partial: [proteinG, carbsG, fatG].some((n) => n == null),
+      values: {
+        kcal: calories ?? 0,
+        proteinG: proteinG ?? 0,
+        carbsG: carbsG ?? 0,
+        fatG: fatG ?? 0,
+        fiberG: fiberG ?? null,
+        grams: null,
+      },
+    };
+  }
+  next.waterMl = Math.max(0, day.waterMl - (day.confirmedWaterMl ?? 0)) + water;
+  if (water) next.confirmedWaterMl = water;
+  else delete next.confirmedWaterMl;
+  if (JSON.stringify(day) === JSON.stringify(next)) return false;
+  updateDate(date, () => next);
+  return true;
 }
