@@ -1292,6 +1292,62 @@ Revisión de ocho commits, incluidas dos integraciones. Contraste calculado sobr
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 491eba1e
+
+Revisión de 13 commits frente a DESIGN.md y las referencias del iPhone del 12/12. Comparé capturas existentes del simulador grande en ambas apariencias para chat, contacto, medicación, peso, calendario y síntomas. En 46d48f85 el historial oscuro de Vita pasa de blanco sobre lavanda a #17162e sobre #b9b6ff, con contraste superior a 9:1. El claro conserva el texto blanco sobre azul. Las capturas 09 y 10 también muestran problemas de voz que este cambio de color no aborda. Sin regresiones nuevas de U1–U13 identificadas. No ejecuté build ni pruebas interactivas en esta ronda.
+
+## a75e4400 fix(dark): unifica el fondo y el estado vacío de Peso e IMC — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 88bc834a fix(dark): da contraste al formulario de contacto de emergencia — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 81ce6335 fix(dark): mejora el aviso y el contador de síntomas — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 039bac00 fix(dark): adapta los pasos del cuestionario de objetivos — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## cf26fe5e fix(dark): adapta el registro y los reportes de medicación — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## df8e408b fix(dark): ajusta acceso, casillas y navegación de evaluaciones — revisado 2026-12-12 14:38
+
+- [MEDIA] src/theme/wellness-modules.css:346 — Corrección parcial del hallazgo de 7bea0d3d. El botón recibe --color, pero al enviar el formulario global.css:34613 fija blanco en ::part(native) y global.css:36251 cambia el fondo a lavanda. «Ingresando…» sigue en 1,88:1 → aplicar color: var(--ui-on-primary) directamente a la parte nativa durante el envío y comprobar el estado ocupado con una respuesta demorada.
+
+## 9348f542 fix(dark): mejora los indicadores del año, avisos y cambio de objetivo — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## afe21204 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 77da01aa fix(dark): distingue los días disponibles en el calendario de comidas — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## ce193978 docs(agents): Vita Fase 1 — vita-agent al servidor, ios-exercise toma Vita en la app — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 46d48f85 fix(dark): asegura contraste en el historial de mensajes de Vita — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 57acb972 docs(blockers): ciclo de integración para TestFlight en verde — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 491eba1e Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1598,3 +1654,16 @@ eb36547c [reviewed]
 108fced8 [reviewed]
 bdd2da3f [reviewed]
 25d317ea [reviewed]
+a75e4400 [reviewed]
+88bc834a [reviewed]
+81ce6335 [reviewed]
+039bac00 [reviewed]
+cf26fe5e [reviewed]
+df8e408b [reviewed]
+9348f542 [reviewed]
+afe21204 [reviewed]
+77da01aa [reviewed]
+ce193978 [reviewed]
+46d48f85 [reviewed]
+57acb972 [reviewed]
+491eba1e [reviewed]
