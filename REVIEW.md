@@ -334,6 +334,154 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 - [BAJA] docs/agents/interaction-bar.md:17 — La ruta de captura es idéntica para el estado ideal y el de error o vacío del mismo control. La segunda captura sobrescribe la primera → incluir el estado en el nombre del archivo.
 - [MEDIA] docs/agents/interaction-bar.md:25 — La guía permite usar solo el fondo para indicar una pulsación, pero el token --ui-surface-pressed no está definido en src. Al seguir esa opción se pierde la respuesta visual prevista → indicar un token existente como --ui-surface-sunken para filas blancas y --ui-primary-pressed para botones primarios.
 
+## 80ddaab5 docs(exercise): mapa UX de Ejercicio y escenarios Playwright — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 5b25d30f feat(exercise): héroe de la sesión con una sola acción y estados del plan — revisado 2026-12-12 01:45
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:224 — La tarjeta toma como hecha cualquier sesión con fecha de hoy en wellness.exercise.pending.v1. Al cambiar de cuenta, B pierde el botón de inicio si A ya terminó → leer solo marcas de la cuenta y fecha activas e ignorar las antiguas sin propietario.
+
+## 17808e49 docs(tasks): E0 y E1 de Ejercicio hechas — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 73001652 feat(exercise): tu semana de lunes a domingo con el patrón del plan — revisado 2026-12-12 01:45
+
+- [ALTA] src/features/wellness/exercise/exercise-screen.css:276 — Los días fuera del plan siguen siendo botones. Al aplicar opacidad 0,5 a #5d5a7a sobre blanco, las iniciales quedan en 2,22:1 → mantener el texto opaco y atenuar solo el icono o el fondo.
+- [MEDIA] src/features/wellness/exercise/exercise-week.ts:27 — Cuando varios patrones coinciden se elige el primero si la pista local no coincide. Por ejemplo, masa y def empiezan por P pero sus días 4 son R y H. Tu semana presenta una de esas opciones como confirmada → mostrar solo los días comunes a los patrones compatibles o identificar la estimación y probar el caso ambiguo.
+
+## 546506b8 docs(tasks): E2 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## f588e77e merge agent/ios-ui en agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## db60e0d2 feat(exercise): los 4 ejercicios con demo del movimiento y técnica desplegable — revisado 2026-12-12 01:45
+
+- [BAJA] src/features/wellness/exercise/ExerciseList.tsx:27 — Si falla el segundo WebP la animación sigue fundiendo hacia un cuadro roto → usar la misma alternativa que al fallar el primero. Corregido en 748843fd.
+
+## 87666afb docs(tasks): E3 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## c16e4e0f docs(blockers): pedido de demos con movimiento para walk, ellip, hill y bike — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 8d5fd9fd feat(exercise): sesión guiada con demo, cronómetro grande y celebración al terminar — revisado 2026-12-12 01:45
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:206 — El reintento usa la fecha de una marca global y envía el paso a la cuenta activa. Tras cerrar A y abrir B el mismo día se puede registrar en B una sesión de A → verificar propietario y fecha antes de enviar y eliminar solo la marca confirmada.
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:348 — El cierre muestra todos los ejercicios y minutos previstos aunque se salten. La prueba e2e/exercise-states.spec.mjs:114 salta tres, termina el cuarto de inmediato y exige puntos → distinguir omisión y finalización, persistir tiempo activo y recuento y cambiar la prueba para cubrir sesión parcial y omisión total.
+- [MEDIA] src/features/wellness/exercise/WellnessExercise.tsx:205 — Al finalizar con recompensas cargadas, finishSession escribe la marca y llama a submitStep. El siguiente render activa también el efecto antes de recibir la respuesta. Un envío puede mostrar error aunque el otro guarde el paso → coordinar ambos caminos con una única solicitud en curso por cuenta y día y probar una respuesta demorada.
+
+## 9536da48 docs(tasks): E4 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 6e3c9c98 feat(exercise): «¿Algo te molesta hoy?» como chip opcional que ajusta la sesión — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/checkin/WellnessCloseDay.tsx:171 — El cambio de Ejercicio también incorpora dolor y síntomas al borrador que se envía en el cierre. El efecto se ejecuta una vez por montaje y el indicador no distingue cuenta ni fecha → separar la integración con Cierre y comprobar con pruebas del formulario que cada cuenta y día reciben solo sus datos y se respetan las ediciones.
+
+## bef54aae docs(tasks): E5 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 95c0de22 merge agent/ios-ui en agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 4dd2632d feat(exercise): tu camino con las 4 fases del año y los próximos desbloqueos — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/exercise/ExerciseRoadmap.tsx:41 — El rol img sustituye la lista de fases por un nombre que solo describe la actual y la siguiente. VoiceOver pierde los intervalos de las cuatro fases visibles → conservar la lista semántica, indicar la fase actual con aria-current y ocultar únicamente las barras decorativas.
+
+## 9603d916 docs(tasks): E6 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 6acd4304 feat(exercise): línea de Vita con el porqué del día y CSS solo con tokens — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/exercise/exercise-vita.ts:26 — Se devuelve el primer motivo del Motor antes de consultar el ajuste local. Con un motivo de sueño y una pausa por molestia, Vita omite la razón por la que no aparece Empezar → dar prioridad al descanso o ajuste vigente y probar un día con ambas explicaciones.
+
+## d562db3b docs(tasks): E7 de Ejercicio hecha — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 81ec8b3e merge agent/ios-ui en agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 6eb1b6ef fix(exercise): separación entre la fase y el CTA del héroe — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 11d67062 merge agent/ios-ui en agent/ios-exercise (demos nuevas de walk, ellip, hill y bike) — revisado 2026-12-12 01:45
+
+- [BAJA] BLOCKERS.md:51 — Se cierra el pedido de movimiento de la elíptica aunque los dos cuadros de 836df749 conservan prácticamente la misma posición de las piernas → dejar pendiente la zancada de ellip hasta verificar el cambio de pedales durante el fundido.
+
+## 048c7473 fix(exercise): botones y fases legibles con texto al 200 % — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 3d0f7571 docs(tasks): E8 de Ejercicio hecha; P3 completo — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## aadb3efc Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 26fc546d docs(exercise): inventariar interacciones y escenarios de la rutina — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 83249330 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## bd83765b docs(protocol): inventariar los controles y recorridos de Tu día — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 748843fd fix(exercise): fundir ambas poses transparentes en un marco fijo — revisado 2026-12-12 01:45
+
+- [BAJA] src/features/wellness/exercise/exercise-screen.css:546 — El fundido vuelve a fijar duración y curva en 2s ease-in-out pese a que la guía centraliza el movimiento → definir un token para el ciclo de demostración y reutilizar la curva del sistema.
+
+## 3add12ee feat(exercise): abrir técnica y empezar la rutina desde cada tarjeta — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 5de94d27 feat(exercise): animar cuenta atrás y celebrar el cierre con respuesta háptica — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## be157ceb style(exercise): responder a pulsaciones y cambios de día — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## 1715add8 feat(protocol): desplegar los pasos con registros diarios y motivos breves — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/protocol/protocol-content.ts:23 — El consejo pide elegir una sesión corta, pero Ejercicio solo permite iniciar o retomar la rutina y elegir el movimiento inicial. Cambiar el inicio conserva la vuelta completa → usar un consejo que corresponda a una acción disponible, como pausar y retomar.
+
+## bbf8ac2c feat(protocol): mostrar el avance del cofre y celebrar cada paso confirmado — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## d97b98a7 feat(nutrition): N9 héroe del día — revisado 2026-12-12 01:45
+
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:235 — El héroe nuevo usa separaciones de 14px y 12px 20px y colores heredados --aw-muted y --aw-ink → usar la escala --ui-space-* y los tokens --ui-text-secondary y --ui-text.
+- [BAJA] src/features/wellness/nutrition/components/TodaySummary.tsx:168 — Cuando falta la medición de fibra se muestra la meta pero se dibuja la misma barra vacía que para 0 g medidos → ocultar la barra cuando measured sea undefined y conservarla para un cero real.
+
+## dda66960 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
+## be07dbad Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 01:45
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -411,3 +559,39 @@ e5c9e7a3 [reviewed]
 f7fa62bc [reviewed]
 5c72a38c [reviewed]
 f01038a4 [reviewed]
+80ddaab5 [reviewed]
+5b25d30f [reviewed]
+17808e49 [reviewed]
+73001652 [reviewed]
+546506b8 [reviewed]
+f588e77e [reviewed]
+db60e0d2 [reviewed]
+87666afb [reviewed]
+c16e4e0f [reviewed]
+8d5fd9fd [reviewed]
+9536da48 [reviewed]
+6e3c9c98 [reviewed]
+bef54aae [reviewed]
+95c0de22 [reviewed]
+4dd2632d [reviewed]
+9603d916 [reviewed]
+6acd4304 [reviewed]
+d562db3b [reviewed]
+81ec8b3e [reviewed]
+6eb1b6ef [reviewed]
+11d67062 [reviewed]
+048c7473 [reviewed]
+3d0f7571 [reviewed]
+aadb3efc [reviewed]
+26fc546d [reviewed]
+83249330 [reviewed]
+bd83765b [reviewed]
+748843fd [reviewed]
+3add12ee [reviewed]
+5de94d27 [reviewed]
+be157ceb [reviewed]
+1715add8 [reviewed]
+bbf8ac2c [reviewed]
+d97b98a7 [reviewed]
+dda66960 [reviewed]
+be07dbad [reviewed]
