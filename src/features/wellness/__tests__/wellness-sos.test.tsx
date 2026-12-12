@@ -86,7 +86,8 @@ vi.mock("@ionic/react", async () => {
 vi.mock("framer-motion", async (importOriginal) => {
   // El temporizador conserva su MotionValue. Sin animación, RingProgress
   // actualiza el anillo de forma síncrona mientras se comprueba el SOS.
-  const { useMotionValue } = await importOriginal<typeof import("framer-motion")>();
+  // useSpring: el orbe de Vita (CompanionOrb) sigue a la tarjeta con un resorte.
+  const { useMotionValue, useSpring } = await importOriginal<typeof import("framer-motion")>();
   const React = await import("react");
   const strip = ({ initial: _i, animate: _a, exit: _e, transition: _t, whileTap: _w, ...rest }: Record<string, unknown>) => rest;
   // Un componente estable por etiqueta: si cambiara en cada render, React remontaría el árbol.
@@ -102,7 +103,7 @@ vi.mock("framer-motion", async (importOriginal) => {
     value.jump(next);
     return { stop: vi.fn() };
   };
-  return { AnimatePresence: Pass, MotionConfig: Pass, motion, useMotionValue, animate, useReducedMotion: () => false };
+  return { AnimatePresence: Pass, MotionConfig: Pass, motion, useMotionValue, useSpring, animate, useReducedMotion: () => false };
 });
 
 function renderShell() {
