@@ -547,6 +547,62 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - Sin hallazgos.
 
+## 8bd8d512 fix(shell): ajustar la reserva del pie al aviso contextual de Vita — revisado 2026-12-12 02:28
+
+- [MEDIA] src/components/shell/app-dock.css:37 — Con una altura de hasta 500 px el CSS oculta el aviso, pero VitaCompanion sigue marcándolo como visto al cabo de 650 ms. Entrar en horizontal y salir del módulo consume el aviso diario sin mostrarlo → condicionar el temporizador y la marca a la visibilidad efectiva del pie y probar la vuelta en vertical.
+
+## 4c904bba Merge branch 'agent/ios-ui' into agent/ios-shell — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## e37e2417 fix(vita): mantener la nube en su propia fila junto al acceso SOS — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 87743770 fix(shell): aplicar la reserva común a la nueva vista de ejercicio — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## bdfb71e0 Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 8aa3fc50 Merge branch 'agent/ios-ui' into agent/ios-vita — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 227e5454 fix(vita): respetar los estados de descanso y sesión terminada del motor — revisado 2026-12-12 02:28
+
+- [MEDIA] src/features/wellness/exercise/WellnessExercise.tsx:479 — En descanso se pasa restNote como motivo y se omiten los minutos. Los textos en español de mareo y dolor alto superan los 82 caracteres que admite companionMessage, por lo que ambos casos devuelven un aviso vacío → pasar un resumen breve localizado del descanso y probar ambos casos sin sugerir que se inicie la sesión.
+
+## 4a71df43 fix(vita): dejar el borrador visible antes de abrir el teclado — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 5f270897 fix(shell): alinear el aviso con Vita y conservar los controles a 320 puntos — revisado 2026-12-12 02:28
+
+- [MEDIA] src/theme/patient-layout.css:223 — La reserva de la columna central termina en 359 px. Con SOS, en una prueba aislada del CSS en Chromium a 375 px, el botón de Vita abarca de 119 a 181 px dentro de la barra y Ejercicio empieza en 176 px. A 360 px se solapan 8 px → reservar al menos el ancho del botón central siempre que haya SOS y comprobar los límites a 320, 360 y 375 px.
+
+## c0669cbd Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 83571be1 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## 0c937e5c docs(tasks): P0 del revisor (shell y fusión de Ejercicio) — revisado 2026-12-12 02:28
+
+- Sin hallazgos.
+
+## a3148715 docs(tasks): P0 avisos de Vita en Ejercicio resuelto por la integración — revisado 2026-12-12 02:28
+
+- [BAJA] TASKS.md:17 — El cierre de P0 documenta la recuperación de las propiedades y la comprobación de tipos, pero no aporta evidencia del recorrido con avisos habilitados que exige la tarea → registrar una prueba de rutina, sesión activa y cierre que distinga la celebración del aviso diario.
+
+## efc1987d docs(tasks): N9 hecha, barra de interacción en N11–N13, N15 «tocar todo» y Vita viva reasignada — revisado 2026-12-12 02:28
+
+- [BAJA] TASKS.md:106 — N13 sigue indicando que el aviso de revisión se traslade a «Por qué este plan», sección ausente cuando falta el menú. La tarjeta de estado ya cubre ese caso → explicitar que debe conservar el aviso sin menú y verificar las dos variantes al mover el texto.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -676,3 +732,17 @@ bc593a6f [reviewed]
 226ca981 [reviewed]
 56ad8db6 [reviewed]
 a36e842d [reviewed]
+8bd8d512 [reviewed]
+4c904bba [reviewed]
+e37e2417 [reviewed]
+87743770 [reviewed]
+bdfb71e0 [reviewed]
+8aa3fc50 [reviewed]
+227e5454 [reviewed]
+4a71df43 [reviewed]
+5f270897 [reviewed]
+c0669cbd [reviewed]
+83571be1 [reviewed]
+0c937e5c [reviewed]
+a3148715 [reviewed]
+efc1987d [reviewed]
