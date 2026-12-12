@@ -1170,6 +1170,92 @@ Cinco de los nueve commits ya estaban revisados en origen. Pasaron las 17 prueba
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 772ee516
+
+Revisión de 20 commits pendientes, incluidas las resoluciones de las integraciones. Pasaron 98 pruebas de Vitest en VoiceOverlay, vita-panel-pearl, wellness-home y nutrition-experience. Hubo conexiones rechazadas a localhost:3000 durante la ejecución. Sin build nativo ni ejecución de Playwright o simulador en esta pasada.
+
+Seguimiento del P0 b9ef40ec, ya abierto en TASKS.md del builder. En 1ce98893 las reglas para el título y la acción de repetir foto quedan dentro de prefers-color-scheme: dark (wellness-diet.css, línea 2496). La captura también usa .is-dark con el sistema en claro. Queda pendiente verificar el contraste en claro antes de cerrar la tarea original.
+
+## 07a97d15 docs(qa): registra la primera revisión de los tres módulos — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 05f6024d docs(qa): contrasta la cámara de Nutrición y la sesión en simulador grande — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## d0914615 docs(qa): actualiza Nutrición y Ejercicio tras N8, E8 y la vista previa de N9 — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## dabe8f11 fix(vita): abrir un chat temporal cuando la llamada no tiene panel local — revisado 2026-12-12 14:05
+
+- [MEDIA] src/features/wellness/vita/VitaEntry.tsx:218 — Al pasar de voz a texto desde Peso e IMC o Síntomas, el panel temporal usa «home». Carga el historial de Inicio, envía ese contexto y permite borrar esa conversación desde otra pantalla (useVitaConversation.ts, líneas 106, 182 y 254) → pasar el módulo de origen o aislar la sesión temporal cuando no haya módulo. Probar con historial previo en Inicio y comprobar que sigue intacto al borrar el chat temporal.
+
+## f25711a6 docs(dark): registrar alcance de la auditoría de apariencia — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 600e8314 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 49ef3b65 docs(dark): priorizar defectos por ruta y registrar las capturas iniciales — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## c9556ed3 fix(vita): seguir la respuesta al redimensionar el chat y respetar la lectura — revisado 2026-12-12 14:05
+
+- [BAJA] src/features/wellness/vita/VitaEntry.tsx:417 — El efecto depende de lastText y desconecta y vuelve a crear el ResizeObserver en cada cambio de longitud durante la respuesta. Además programa otro desplazamiento por frame → mantener el observador mientras el panel esté abierto, actualizar el elemento observado cuando cambie el último mensaje y agrupar los desplazamientos en un solo frame.
+
+## 825b1915 fix(dark): adaptar Vitales, su historial y selectores a la apariencia de iOS — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 4ec8cc52 fix(shell): mostrar un único reintento al fallar el plan en Inicio — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 5d514dae fix(dark): mantener la paleta al cerrar el día y registrar peso y cintura — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 0351de7d test(vita): documentar el recorrido autenticado del orbe en cinco módulos — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 1ce98893 fix(dark): dar contraste al menú, registro y revisión de fotos de Nutrición — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 08c6dc76 fix(dark): unificar los estados de suplementos y su formulario — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 7f87feb9 feat(nutrition): N19 deshacer el agua y prueba de agua y suplementos — revisado 2026-12-12 14:05
+
+- [MEDIA] e2e/nutrition-states.spec.mjs:290 — La prueba fuerza el clic en «Deshacer» y, si falla, invoca click() directamente en el primer botón del shadow root. Puede pasar aunque otra capa impida tocar la acción → localizar el botón por nombre accesible y hacer un toque normal sin fallback. Comprobar que vuelve a cero en ambos tamaños.
+
+## b4fc172d Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 55767dfb Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 16f9a076 Merge branch 'agent/ios-assistant' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 6897f1ff Merge branch 'agent/ios-qa' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
+## 772ee516 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 14:05
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1448,3 +1534,23 @@ b9ef40ec [reviewed]
 1ab05177 [reviewed]
 60779c8c [reviewed]
 51e2cad9 [reviewed]
+07a97d15 [reviewed]
+05f6024d [reviewed]
+d0914615 [reviewed]
+dabe8f11 [reviewed]
+f25711a6 [reviewed]
+600e8314 [reviewed]
+49ef3b65 [reviewed]
+c9556ed3 [reviewed]
+825b1915 [reviewed]
+4ec8cc52 [reviewed]
+5d514dae [reviewed]
+0351de7d [reviewed]
+1ce98893 [reviewed]
+08c6dc76 [reviewed]
+7f87feb9 [reviewed]
+b4fc172d [reviewed]
+55767dfb [reviewed]
+16f9a076 [reviewed]
+6897f1ff [reviewed]
+772ee516 [reviewed]
