@@ -90,10 +90,14 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   const actions = page.getByRole("region", { name: "Para ahora" }).getByRole("list");
   const tiles = actions.getByRole("listitem");
   await expect(tiles).toHaveCount(4);
-  await expect(tiles.nth(0)).toContainText(/Registrar (suplementos|comida)/);
-  await expect(tiles.nth(1)).toContainText("Registrar síntomas");
-  await expect(tiles.nth(2)).toContainText("Contacto de emergencia");
-  await expect(tiles.nth(3)).toContainText("Registrar peso");
+  await expect(tiles.nth(0)).toContainText(/Suplementos|Producto|Comida/);
+  await expect(tiles.nth(1)).toContainText("Síntomas");
+  await expect(tiles.nth(2)).toContainText("Emergencia");
+  await expect(tiles.nth(3)).toContainText("Peso");
+  // Etiquetas de una palabra: ninguna se parte ni se sale de su columna.
+  for (const label of await actions.locator(".hm2-quick-label").all()) {
+    expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getClientRects().length === 1)).toBe(true);
+  }
   for (const item of await tiles.all()) {
     const target = await item.getByRole("button").boundingBox();
     expect(target.width).toBeGreaterThanOrEqual(44);
