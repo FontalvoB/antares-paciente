@@ -162,3 +162,30 @@ body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toas
   .app-stage { padding: 0; }
   .app-stage .app-shell { width: 100%; height: 100dvh; max-height: 100%; border: 0; border-radius: 0; }
 }
+
+/* Inicio no tiene SOS en su barra. En Plan y Perfil la barra puede salir
+   del área visible. El respaldo ocupa una columna propia junto al dock. */
+.patient-layout > .patient-footer:has(> .app-dock):has(> .patient-dock-sos) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--ui-space-2);
+  padding-inline: var(--ui-space-2);
+  max-width: calc(var(--ui-dock-max-w) + var(--ui-dock-h) + var(--ui-space-6));
+  width: 100%;
+  align-self: center;
+}
+.patient-footer:has(> .patient-dock-sos) > .vita-nudge { grid-column: 1 / -1; }
+.patient-footer ion-button.patient-dock-sos {
+  order: 2;
+  margin: 0;
+  width: var(--ui-dock-item-h);
+  height: var(--ui-dock-item-h);
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: var(--ui-radius-md);
+  --background: var(--ui-sos);
+  --color: var(--ui-on-sos);
+  --box-shadow: none;
+}
+.patient-dock-sos .sos-quick-access-content { font: var(--ui-text-label); }
