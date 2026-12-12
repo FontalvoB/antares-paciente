@@ -191,6 +191,9 @@ El pendiente de estilo de «Privacidad de IA» indicado en la entrada de Nutrici
 - **Propuesta (estructural, pendiente de aprobación):** en Nutrición, la acción rápida «Suplemento» abre el registro de un suplemento *nuevo*. La tarea frecuente es tomar la dosis de hoy. Propongo que abra «Tu rutina de hoy» (Suplementos) y que el alta quede en su «Agregar».
 - **V5 y celebración durante llamada**. Ya se verificó el recorrido autenticado. El integrador debe comprobar en iPhone la llamada real minimizada, amplitud y recuperación de voz, además de la cámara física. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Con la sesión real se abrió la galería y se canceló sin enviar datos. Tras un fallo de carga se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local para vita-agent en `shell-ios-galeria-intento-large.png`.
 
+## 2026-12-12 · F1-A2 · ios-shell · SOS desde Vita
+El evento wellness:sos de PanicOverlay inicia una cuenta de cinco segundos que abre el teléfono. Vita solicita solo revisión mediante el evento cancelable de window vita:sos-review (sin datos). Hasta tener receptor, avisa que se use el botón manual. Se necesita que ios-shell escuche este evento y, si está disponible, haga preventDefault(), abra la confirmación de SOS sin temporizador y espere el toque «Sí, activar mi SOS». Una prueba local con temporizadores simulados verificó diez segundos sin llamada, activación ni avisos. Retiré el cambio experimental del shell por el reparto de equipo. Verificar también cancelar, volver y reabrir SOS manual.
+
 ## 2026-12-12 · integración · Ciclo para TestFlight (25d317ea)
 
 - **Integradas:** todas las ramas `agent/ios-*`: exercise, protocol, shell, assistant, vita (sin pendientes), qa y review. Conflictos solo en BLOCKERS y UX_MAP, resueltos por unión.
@@ -203,3 +206,15 @@ El pendiente de estilo de «Privacidad de IA» indicado en la entrada de Nutrici
 - Después solo entró `ce193978` (`docs/agents/team.md`, reparto de Vita Fase 1) y este registro, ambos sin código.
 - **No entran:** 10 commits nuevos de ios-protocol que llegaron después de la verificación. Van al siguiente ciclo, con sus propias comprobaciones.
 - Sin push: el merge a dev y el push los hace el orquestador.
+
+## 2026-12-12 · F1-A3 · ios-builder y vita-agent
+Tras un comprobante válido, Vita invalida programa (incluye home-intake), plan nutricional y consultas del dominio, y solicita la recarga del Motor y Protocolo. WellnessDietDay guarda readDietDay en estado local y no consume los registros de nutritionIntakeLogs que usa Inicio. Para que Hoy e Historial reflejen el mismo dato, ios-builder debe integrar la lectura del día ante el evento window vita:intake-refresh y al volver a entrar. Conservar los borradores y no sumar las cantidades de la propuesta. No edité Nutrición por la división de áreas. El contrato tampoco especifica un comprobante público para la confirmación verbal hecha en servidor. Vita-agent debe exponer la señal de éxito para actualizar también ese caso sin interpretar la transcripción.
+
+## 2026-12-12 · F1-A4 · Verificación en desarrollo
+No hay conexión al gateway de desarrollo. GET /health en localhost y 127.0.0.1, puerto 5080, rechazado (curl 7). En 10.50.30.99:5080 agotó el plazo (curl 28). Las dos variables de la cuenta de prueba no están disponibles en esta sesión. No cargué archivos de entorno ni usé producción. La rama local backend-vita-tools consultada llega a 60334031 (contrato). Para verificar hacen falta dev accesible, el servicio de confirmación habilitado y sesión de prueba en desarrollo.
+
+Evidencia parcial en screenshots/2026-12-12/ con datos sintéticos, viewport grande en Chromium, claro y oscuro. Prefijos vita-f1-chat, vita-f1-voice, vita-f1-u11 y vita-acciones. Se probaron la navegación y el evento de revisión con receptor simulado, sin activar SOS real. Las capturas no prueban la llamada del proveedor ni persistencia en la cuenta.
+
+Integración pendiente en agent-ex-large con dev y después agent-small e iPhone por el integrador. Comprobar la vuelta de voz al chat, aviso completo con teclado y texto grande, interruptor, confirmación inusual, reintento y caducidad. Salir y volver a abrir Hoy, Inicio, Protocolo, Nutrición y Medicación con el mismo titular y comprobar un solo registro. Probar SOS con dobles de servicio y sin llamadas. Comprobar audio y permisos de micrófono en dispositivo.
+
+Verificación local final de F1: npm run build (tsc -b y Vite) correcto con aviso de tamaño, lint sin errores e i18n sin claves faltantes. Vitest de Vita pasó en dos ejecuciones de 85 y 10 casos, con cobertura solapada de la tarjeta. Segundo intento de conexión a desarrollo a las 15:17 con los mismos resultados.

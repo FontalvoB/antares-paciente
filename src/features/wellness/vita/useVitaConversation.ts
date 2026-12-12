@@ -22,7 +22,8 @@ import { isLegalConsentError, legalConsentMessage } from "../../../utils/legalCo
 import { sessionUserId } from "../../../utils/sessionIdentity";
 import type { VitaAction } from "../../../utils/vitaActions";
 import { normalizeVitaActions } from "../../../utils/vitaActions";
-import { isSosUtterance, requestSos } from "../sos/sos-store";
+import { useVitaSos } from "../../../components/chat/useVitaSos";
+import { isSosUtterance } from "../sos/sos-store";
 import { buildVitaModuleContext } from "./context";
 import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { clearVitaHistory, loadVitaHistory, purgeVitaHistory, saveVitaHistory, vitaNamespace } from "./history";
@@ -91,6 +92,7 @@ function visibleHistory(namespace: string | null, module: VitaModuleId) {
  * hook (nunca una del historial restaurado).
  */
 export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSummary) {
+  const reviewSos = useVitaSos();
   const { user } = useApp();
   const { t, lang } = useI18n();
   const accountId = vitaAccountId(user);
@@ -154,7 +156,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     const value = text.trim();
     if (!value || request.current) return false;
     // KAN-137: una petición de ayuda urgente abre el SOS sin esperar a la IA.
-    if (isSosUtterance(value)) requestSos("chat");
+    if (isSosUtterance(value)) reviewSos();
     const controller = new AbortController();
     const sourceScope = scopeRef.current;
     const botMessage: VitaLiveMessage = { id: crypto.randomUUID(), role: "bot", text: "", at: new Date().toISOString() };
@@ -221,7 +223,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
         setThinking(false);
       }
     }
-  }, [commit, display, lang, module, t]);
+  }, [commit, display, lang, module, t, reviewSos]);
 
   const cancel = useCallback(() => {
     const turn = request.current;

@@ -295,3 +295,15 @@ borde+sombra+radio grande). Claro y oscuro, tocar todo con la cuenta real, captu
 - [x] P1b · ux · U8 SOS en marcha — sigue el modo del sistema, logo del orbe sin fondo blanco (asset transparente), cabecera legible, sin 👋, aprovechar el espacio con la info útil (contacto, ubicación) (captura 04)
 - [x] P1b · ux · U9 Tu Plan de Bienestar / Programa — orbe perlado correcto (no el viejo deformado), fila de íconos con estado, imágenes no cortadas (captura 05)
 - [ ] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
+## Fase 1 · Vita que actúa — APP (aprobada por el usuario 2026-12-12; dueño: ios-exercise)
+Durante la Fase 1 eres dueño de la parte de Vita en la app: `src/components/chat/`, `src/services/chat/`,
+`src/utils/vitaActions.ts`, VoiceOverlay y tarjetas de Vita (vita-agent pasa al servidor; el orbe sigue
+siendo de ios-shell). Contrato: `docs/vita-actions-v2.md` (lo escribe vita-agent en F1-S0; hasta entonces
+prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo con la cuenta real
+(`set -a; . ~/.config/agentic-ios/credentials.env; set +a`, nunca imprimirla). NO push.
+- [x] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
+- [!] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
+- [!] P3b · vita · F1-A3 Lo que Vita registra aparece al instante en Hoy, Inicio, Protocolo, Nutrición y Medicación (refrescar datos tras confirmar), sin duplicados.
+- [!] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
+## Revisión del usuario 2026-12-12 — CHAT DE VITA (dueño: ios-exercise). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
+- [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
