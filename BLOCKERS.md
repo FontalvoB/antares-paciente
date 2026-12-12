@@ -49,3 +49,9 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 - **Qué falta**: segundo cuadro con movimiento visible para `walk`, `ellip` y `hill` (hoy `-a` y `-b` son casi iguales: el fundido no muestra nada). `bike-b` está encuadrado más arriba/a la derecha que `bike-a`: el fundido «salta»; regenerarlo con el mismo encuadre y la pierna en la otra fase del pedaleo.
 - **Mientras tanto**: se muestran tal cual (la tarjeta y la sesión guiada funcionan; solo se pierde la sensación de movimiento). `rdl-b`, `drow`, `step-b` y `press-b` se ven aceptables.
 - **Estado**: RESUELTO (2026-12-12): el orquestador renovó en `agent/ios-ui` los cuadros de `walk` (paso corto → zancada, misma vista lateral) y de `ellip`, `hill` y `bike` con encuadre fijo; integrados en `agent/ios-exercise`. `bike` se mueve poco, pero ya no salta.
+
+## 2026-12-12 · V · Vita · Prueba de todos los controles en iOS
+
+- Resueltos los bloqueos iniciales de Git y CoreSimulator. En el simulador de Vita se recorrieron con AXe Inicio, Nutrición, Ejercicio, Perfil y Protocolo en Safari con datos sintéticos. Capturas locales en `screenshots/2026-12-12/vita-ios-*`.
+- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. El iPhone 13 mini asignado estaba en uso por Ejercicio. Falta medir cuadros en ese dispositivo cuando quede libre.
+- La primera ejecución general de Vitest se interrumpió tras varios fallos de PanicOverlay. El registro mostró un TypeError en imOk al leer catch y varias pruebas superaron los cinco segundos. Se verificó por separado la selección de Vita, AppDock y VoiceOrb.

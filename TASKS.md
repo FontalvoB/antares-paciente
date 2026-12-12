@@ -143,11 +143,11 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## V — Vita acompaña
 
-- [~] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
-- [~] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
-- [~] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
-- [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
-- [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+- [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+- [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
+- [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
+- [x] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
+- [x] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
 
 ## L — Layout y shell
 
