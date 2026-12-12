@@ -595,53 +595,57 @@ function WellnessDietDay({
                   />
                 )}
 
-                <section
-                  className="wl-diet-meals"
-                  aria-labelledby="wl-diet-meals-title"
-                >
-                  <div className="wl-diet-meals-head">
-                    <h2 id="wl-diet-meals-title">{t("Comidas de hoy")}</h2>
-                    <strong role="status" className="wl-num">
-                      {t("{count} de 4 comidas registradas", {
-                        count: format(eaten.length),
-                      })}
-                    </strong>
-                  </div>
-                  {eaten.length > 0 && (
-                    <p className="wl-diet-meta">
-                      {energy(consumed.kcal)} · {macros(consumed)}
-                    </p>
-                  )}
-                  {plan?.meals.map((meal) => (
-                    <TodayMealCard
-                      key={meal.id}
-                      meal={meal}
-                      entry={log.eaten[meal.id]}
-                      hasDraft={Boolean(log.pending[meal.id])}
-                      celebrate={celebrated === meal.id}
-                      now={nowMeal?.id === meal.id}
-                      plannedTime={mealTimes[meal.id]}
-                      overdue={isOverdue(mealTimes[meal.id])}
-                      note={
-                        meal.id === "dinner" &&
-                        (lighterDinner || localEffects?.nutrition.earlierDinner)
-                          ? t(EFFECT_COPY.dinner)
-                          : undefined
-                      }
-                      online={online}
-                      fmt={fmt}
-                      onEat={() =>
-                        recordMeal(meal.id, meal.option, {
-                          kcal: meal.kcal,
-                          proteinG: meal.proteinG,
-                          carbsG: meal.carbsG,
-                          fatG: meal.fatG,
-                        })
-                      }
-                      onPhoto={() => openCapture(meal.id)}
-                    />
-                  ))}
-                </section>
+                {/* N8: sin menú no hay comidas que listar; el estado lo explica arriba. */}
+                {plan && (
+                  <section
+                    className="wl-diet-meals"
+                    aria-labelledby="wl-diet-meals-title"
+                  >
+                    <div className="wl-diet-meals-head">
+                      <h2 id="wl-diet-meals-title">{t("Comidas de hoy")}</h2>
+                      <strong role="status" className="wl-num">
+                        {t("{count} de 4 comidas registradas", {
+                          count: format(eaten.length),
+                        })}
+                      </strong>
+                    </div>
+                    {eaten.length > 0 && (
+                      <p className="wl-diet-meta">
+                        {energy(consumed.kcal)} · {macros(consumed)}
+                      </p>
+                    )}
+                    {plan.meals.map((meal) => (
+                      <TodayMealCard
+                        key={meal.id}
+                        meal={meal}
+                        entry={log.eaten[meal.id]}
+                        hasDraft={Boolean(log.pending[meal.id])}
+                        celebrate={celebrated === meal.id}
+                        now={nowMeal?.id === meal.id}
+                        plannedTime={mealTimes[meal.id]}
+                        overdue={isOverdue(mealTimes[meal.id])}
+                        note={
+                          meal.id === "dinner" &&
+                          (lighterDinner ||
+                            localEffects?.nutrition.earlierDinner)
+                            ? t(EFFECT_COPY.dinner)
+                            : undefined
+                        }
+                        online={online}
+                        fmt={fmt}
+                        onEat={() =>
+                          recordMeal(meal.id, meal.option, {
+                            kcal: meal.kcal,
+                            proteinG: meal.proteinG,
+                            carbsG: meal.carbsG,
+                            fatG: meal.fatG,
+                          })
+                        }
+                        onPhoto={() => openCapture(meal.id)}
+                      />
+                    ))}
+                  </section>
+                )}
                 {plan && (
                   <VitaWhy
                     reasons={whyLines}

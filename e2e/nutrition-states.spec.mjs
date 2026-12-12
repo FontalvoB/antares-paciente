@@ -60,7 +60,13 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await page.evaluate(() => window.dispatchEvent(new Event("offline")));
     }
     await shot(page, scenario);
-    await scrollTo(page, ".wl-diet-meals");
+    if (scenario === "sin-plan" || scenario === "error") {
+      // N8: sin menú, la tarjeta de estado explica y no queda «Comidas de hoy» vacío.
+      await expect(page.locator(".wl-diet-state")).toBeVisible();
+      await expect(page.locator(".wl-diet-meals")).toHaveCount(0);
+    } else {
+      await scrollTo(page, ".wl-diet-meals");
+    }
     await shot(page, `${scenario}-dia`);
     if (scenario === "parcial") {
       // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
