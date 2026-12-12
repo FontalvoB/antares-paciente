@@ -78,8 +78,16 @@ const STEP_META: Record<
   },
 };
 
-/** Pasos que hoy solo se cumplen a mano: «Ya lo hice» como secundaria. */
-const MANUAL_STEPS: ReadonlySet<ProtocolStepId> = new Set(["vitals"]);
+/**
+ * Pregunta de «Ya lo hice» para los pasos que hoy no se completan solos:
+ * Vitales siempre; Ejercicio y Dieta cuando la cuenta suma recompensas pero
+ * no tiene el plan del Motor vinculado (sus módulos solo guardan en local).
+ */
+const MANUAL_QUESTION: Partial<Record<ProtocolStepId, string>> = {
+  exercise: "¿Ya hiciste tu sesión de ejercicio hoy? Se cuenta como hecho.",
+  diet: "¿Ya seguiste tu plan de comidas hoy? Se cuenta como hecho.",
+  vitals: "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.",
+};
 
 /** El verbo dice lo que pasa al tocar (docs/agents/modules-north-star.md). */
 function stepVerb(
@@ -162,9 +170,16 @@ export function WellnessProtocol() {
         .map((step) => step.id),
     [data],
   );
-  const nextStepId =
-    data.protocol.find((step) => step.id !== "chest" && !step.done)?.id ??
-    (chestUnlocked && !chestDone ? "chest" : null);
+  // Día cerrado: ya no hay «paso de ahora», aunque queden pasos sin hacer.
+  const nextStepId = closed
+    ? null
+    : (data.protocol.find((step) => step.id !== "chest" && !step.done)?.id ??
+      (chestUnlocked && !chestDone ? "chest" : null));
+  const manualSteps = new Set<ProtocolStepId>(
+    account && motor.kind !== "ready"
+      ? ["vitals", "exercise", "diet"]
+      : ["vitals"],
+  );
   const total = data.protocol.length;
   const label = (id: ProtocolStepId) =>
     t(data.protocol.find((step) => step.id === id)?.label ?? id);
@@ -430,6 +445,7 @@ export function WellnessProtocol() {
                 busy={busy}
                 minutes={exerciseMinutes}
                 art={nextStepId ? artFor(nextStepId) : undefined}
+                manual={Boolean(nextStepId && manualSteps.has(nextStepId))}
               />
             )}
           </>
@@ -582,8 +598,9 @@ export function WellnessProtocol() {
                               />
                             </IonButton>
                           )}
-                          {!step.done && MANUAL_STEPS.has(step.id) && (
+                          {!step.done && manualSteps.has(step.id) && (
                             <ManualDone
+                              question={t(MANUAL_QUESTION[step.id] ?? "")}
                               disabled={actionsDisabled}
                               onConfirm={() => void complete(step.id)}
                             />
@@ -772,6 +789,7 @@ function FocusCard(props: {
   busy: boolean;
   minutes?: number;
   art?: string;
+  manual: boolean;
 }) {
   const { t } = useI18n();
   const { nextStepId: id } = props;
@@ -881,8 +899,9 @@ function FocusCard(props: {
         </IonButton>
       )}
 
-      {MANUAL_STEPS.has(id) && (
+      {props.manual && (
         <ManualDone
+          question={t(MANUAL_QUESTION[id] ?? "")}
           disabled={props.disabled}
           onConfirm={() => props.onComplete(id)}
         />
@@ -911,9 +930,11 @@ function FocusCard(props: {
 
 /** «Ya lo hice» con confirmación en línea: nunca es la acción principal. */
 function ManualDone({
+  question,
   disabled,
   onConfirm,
 }: {
+  question: string;
   disabled: boolean;
   onConfirm: () => void;
 }) {
@@ -932,7 +953,7 @@ function ManualDone({
     );
   return (
     <div className="pr-confirm" role="group" aria-label={t("Ya lo hice")}>
-      <p>{t("¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.")}</p>
+      <p>{question}</p>
       <div className="pr-confirm-actions">
         <IonButton
           fill="outline"

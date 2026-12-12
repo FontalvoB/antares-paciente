@@ -52,6 +52,10 @@ const SCENARIOS = {
   completo: { today: 40, steps: ALL, closed: false, streak: 0, balance: 1105, history: [] },
   cerrado: { today: 40, steps: ALL, closed: true, streak: 1, balance: 1125, history: [] },
   error: { fail: true },
+  // P0 del revisor: Motor con check-in registrado y 3/5 (día cerrado a medias).
+  "cerrado-parcial": { today: 40, steps: ["exercise", "diet", "vitals"], closed: false, logRecorded: true, streak: 0, balance: 1045, history: [] },
+  // P0 del revisor: recompensas activas pero sin plan del Motor (404).
+  "sin-motor": { today: 1, steps: ["exercise"], closed: false, unlinked: true, streak: 0, balance: 10, history: [] },
   lento: { today: 40, steps: ["exercise"], closed: false, streak: 0, balance: 1015, history: [], delayMs: 6000 },
 };
 
@@ -128,6 +132,10 @@ export async function installProtocolScenario(page, scenario) {
     });
   });
 
+  if (state.unlinked) {
+    await page.route("**/api/v1/people/me/plan**", (route) => route.fulfill({ status: 404, json: {} }));
+    return;
+  }
   await page.route("**/api/v1/people/me/plan", (route) =>
     route.fulfill({
       json: {
@@ -138,7 +146,7 @@ export async function installProtocolScenario(page, scenario) {
         status: { state: "active" },
         real: true,
         streak: state.streak,
-        logStatus: state.closed ? "recorded" : "open",
+        logStatus: state.closed || state.logRecorded ? "recorded" : "open",
         engine_ver: "qa",
         params_version: 1,
         sync: { personId: "22222222-2222-4222-8222-222222222222", logs: [], events: [] },

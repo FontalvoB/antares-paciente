@@ -84,6 +84,17 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await scrollTo(page, ".pr-header");
       await shot(page, "parcial-tras-emocional");
     }
+    if (scenario === "cerrado-parcial") {
+      await expect(page.locator(".pr-focus ion-button.pr-primary-btn")).toHaveText(/Ver cierre del día/);
+      await expect(page.locator(".pr-step.is-next")).toHaveCount(0);
+    }
+    if (scenario === "sin-motor") {
+      await scrollTo(page, ".pr-focus");
+      await page.locator(".pr-focus").getByRole("button", { name: "Ya lo hice" }).click();
+      await shot(page, "sin-motor-confirmar");
+      await page.locator(".pr-focus").getByRole("button", { name: "Sí, ya lo hice" }).click();
+      await expect(page.getByText("2 de 5 pasos")).toBeVisible();
+    }
     if (scenario === "cofre") {
       await page.getByRole("button", { name: "Abrir cofre" }).click();
       await expect(page.getByText("+30 puntos del cofre")).toBeVisible();
