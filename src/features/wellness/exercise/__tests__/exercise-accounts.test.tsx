@@ -16,7 +16,11 @@ vi.mock("../../../../components/Screen", () => ({
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../WellnessGuidance", () => ({ WellnessGuidance: () => null }));
-vi.mock("../../vita", () => ({ VitaEntry: () => null, useVitaPanel: () => ({}) }));
+vi.mock("../../vita", () => ({
+  VitaEntry: ({ companion }: { companion?: { completed?: boolean } }) =>
+    companion?.completed ? <div data-testid="celebration" /> : null,
+  useVitaPanel: () => ({}),
+}));
 vi.mock("../../calendar/motor-plan-api", async (original) => ({
   ...(await original<typeof import("../../calendar/motor-plan-api")>()),
   motorPlanUserId: () => data.account,
@@ -104,6 +108,7 @@ it("no acredita una rutina omitida y permite volver a empezar", () => {
   expect(screen.getByText("0 de 2")).toBeTruthy();
   expect(screen.getByText("Pendiente")).toBeTruthy();
   expect(data.submit).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("celebration")).toBeNull();
   tap("Intentar de nuevo");
   expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
 });
@@ -124,5 +129,6 @@ it("al retomar solo suma tiempo activo y movimientos terminados", async () => {
   await act(async () => { tap("Terminar sesión"); });
   expect(screen.getByText("1 de 2")).toBeTruthy();
   expect(screen.getByText("3:16")).toBeTruthy();
+  expect(screen.getByTestId("celebration")).toBeTruthy();
   expect(data.submit).toHaveBeenCalledExactlyOnceWith("A", data.date, "exercise");
 });

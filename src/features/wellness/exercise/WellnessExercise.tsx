@@ -406,7 +406,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             onHome={() => navigate("home")}
           />
         </Scroll>
-        <VitaEntry module="exercise" companion={{ completed: true }} composer={false} summary={{ sessionActive: false }} />
+        <VitaEntry module="exercise" companion={{ completed: finished.count > 0 }} composer={false} summary={{ sessionActive: false }} />
       </Screen>
     );
   }
