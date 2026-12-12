@@ -2,8 +2,6 @@ import { IonIcon } from "@ionic/react";
 import {
   add,
   createOutline,
-  moonOutline,
-  sunnyOutline,
 } from "ionicons/icons";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useI18n } from "../../i18n/I18nContext";
@@ -15,8 +13,7 @@ export type FabAction =
   | "chat"
   | "amigos"
   | "redes"
-  | "clubes"
-  | "darkmode";
+  | "clubes";
 
 /** Ítems del menú: el primero en DOM se asienta más cerca del botón (el
  *  contenedor usa column-reverse, así el orden visual es Publish → Redes). */
@@ -31,23 +28,12 @@ export function CommunityFab({
   hidden = false,
   scrollRef,
   onPick,
-  dark = false,
 }: {
   hidden?: boolean;
   scrollRef: RefObject<HTMLDivElement | null>;
   onPick: (a: FabAction) => void;
-  dark?: boolean;
 }) {
   const { t } = useI18n();
-  const items = [
-    ...ITEMS,
-    {
-      id: "darkmode" as FabAction,
-      label: dark ? "Modo claro" : "Modo oscuro",
-      icon: dark ? sunnyOutline : moonOutline,
-      tone: "teal",
-    },
-  ];
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const visible = open || closing;
@@ -110,13 +96,13 @@ export function CommunityFab({
       )}
       {visible && (
         <div className="comfab-items">
-          {items.map((it, i) => (
+          {ITEMS.map((it, i) => (
             <button
               key={it.id}
               type="button"
               className={`comfab-item ${closing ? "is-closing" : ""}`}
               style={{
-                animationDelay: `${(closing ? items.length - 1 - i : i) * 40}ms`,
+                animationDelay: `${(closing ? ITEMS.length - 1 - i : i) * 40}ms`,
               }}
               onClick={() => pick(it.id)}
             >

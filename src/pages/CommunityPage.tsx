@@ -4,7 +4,8 @@ import { PERLA_MARK_SRC } from "../components/brand/assets";
 import communityArtwork from "../assets/quick-access/community.png";
 import "../components/community/community-plan.css";
 import { newestFirst } from '../utils/community-feed';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSystemDarkMode } from "../hooks/useMotionPrefs";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   IonAlert,
   IonButton,
@@ -734,14 +735,10 @@ export function CommunityPage() {
     setViewingId(profileId);
   };
 
-  const [comDark, setComDark] = useState(() => {
-    try { return localStorage.getItem("copp:community:dark") === "true"; }
-    catch { return false; }
-  });
-  useEffect(() => {
+  const comDark = useSystemDarkMode();
+  useLayoutEffect(() => {
     // Ionic overlays are portaled outside Screen; scope the theme to the page lifetime.
     document.body.classList.toggle("community-dark", comDark);
-    try { localStorage.setItem("copp:community:dark", String(comDark)); } catch { /* private storage */ }
     return () => document.body.classList.remove("community-dark");
   }, [comDark]);
   const showPublishedPost = () => {
@@ -749,17 +746,10 @@ export function CommunityPage() {
     setNewPostsCount(0);
     requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" }));
   };
-  const [themeAnim, setThemeAnim] = useState(false);
 
   const handleFab = (a: FabAction) => {
     if (a === "publish") {
       setComposeOpen(true);
-      return;
-    }
-    if (a === "darkmode") {
-      setComDark((d) => !d);
-      setThemeAnim(true);
-      window.setTimeout(() => setThemeAnim(false), 520);
       return;
     }
     if (a === "amigos") setAmigosTab("sugerencias");
@@ -789,7 +779,7 @@ export function CommunityPage() {
           <Scroll
             ref={scrollRef}
             noNav
-            className={`com-scroll${themeAnim ? " com-theme-anim" : ""}`}
+            className="com-scroll"
           >
             {blockedUsersOpen ? (
               <>
@@ -1969,7 +1959,6 @@ export function CommunityPage() {
             scrollRef={scrollRef}
             hidden={false}
             onPick={handleFab}
-            dark={comDark}
           />
 
           <MediaLightbox
