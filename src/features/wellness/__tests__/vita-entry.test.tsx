@@ -388,6 +388,7 @@ describe("VitaEntry — panel", () => {
     act(() => emit("Hola, "));
     expect(screen.getByText("Hola,", { exact: true })).toBeTruthy();
     act(() => emit("soy Vita"));
+    await act(async () => { await new Promise(resolve => requestAnimationFrame(resolve)); });
     expect(screen.getByText("Hola, soy Vita")).toBeTruthy();
     await act(async () => complete({ reply: "Hola, soy Vita.", threadId: "thread" }));
     expect(screen.getByText("Hola, soy Vita.")).toBeTruthy();

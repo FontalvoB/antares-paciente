@@ -1241,3 +1241,8 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 form.vita-home-composer.vita-home-composer-inline ion-input.vita-home-input {
   font-size: max(1rem, 16px);
 }
+
+.vita-panel-tool[title] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
