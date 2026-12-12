@@ -49,3 +49,7 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 - **Qué falta**: segundo cuadro con movimiento visible para `walk`, `ellip` y `hill` (hoy `-a` y `-b` son casi iguales: el fundido no muestra nada). `bike-b` está encuadrado más arriba/a la derecha que `bike-a`: el fundido «salta»; regenerarlo con el mismo encuadre y la pierna en la otra fase del pedaleo.
 - **Mientras tanto**: se muestran tal cual (la tarjeta y la sesión guiada funcionan; solo se pierde la sensación de movimiento). `rdl-b`, `drow`, `step-b` y `press-b` se ven aceptables.
 - **Estado**: RESUELTO (2026-12-12): el orquestador renovó en `agent/ios-ui` los cuadros de `walk` (paso corto → zancada, misma vista lateral) y de `ellip`, `hill` y `bike` con encuadre fijo; integrados en `agent/ios-exercise`. `bike` se mueve poco, pero ya no salta.
+
+## 2026-12-12 · P3b · exercise · Verificación transversal
+
+En la ejecución de seis archivos de pruebas pasaron 46 de 47 casos, incluidos todos los de Ejercicio. Falló la identidad en español de `src/i18n/__tests__/catalog.test.ts:62`. La clave `{level} · {name}` de Protocolo ya contenía un espacio no separable en su valor en `aadb3efc`. El responsable de Protocolo debe revisar el catálogo compartido. El escáner de traducciones no encontró claves ausentes.

@@ -144,7 +144,9 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 ## P3b — Ejercicio: interacción
 
 - [~] P3b · exercise · Tocar todo en la rutina, chequeo, semana, sesión, cierre y estados alternativos.
-- [~] P3b · exercise · Contener los dos cuadros y corregir el fundido de la demo.
-- [~] P3b · exercise · Abrir el detalle desde toda la tarjeta y empezar con el movimiento elegido.
-- [~] P3b · exercise · Animar el cronómetro, el progreso, la técnica y el cierre de sesión.
-- [~] P3b · exercise · Dar respuesta al toque y a la selección de día.
+- [x] P3b · exercise · Contener los dos cuadros y corregir el fundido de la demo.
+- [x] P3b · exercise · Abrir el detalle desde toda la tarjeta y empezar con el movimiento elegido.
+- [x] P3b · exercise · Animar el cronómetro, el progreso, la técnica y el cierre de sesión.
+- [x] P3b · exercise · Dar respuesta al toque y a la selección de día.
+- [x] P3b · exercise · Mantener el aviso de bienestar al avanzar y evitar el reintento simultáneo al cerrar.
+- [x] P3b · exercise · Evitar que SOS tape la explicación del chequeo y ajustar la semana en pantallas pequeñas.
