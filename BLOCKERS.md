@@ -228,3 +228,18 @@ Probé ambos builds en agent-ex-large con el Inspector Web de Safari. En U14 apa
 ## 2026-12-12 · U17 · Primer audio y prueba física
 
 Dos llamadas de prueba desde Ejercicio pasaron al estado de habla a los 2579 y 1952 ms. El objetivo es menos de 1500 ms hasta el primer sonido en iPhone. Hace falta repetir con el gesto R12 integrado, micrófono autorizado y audio real para medir el primer sonido, comprobar el saludo contextual, interrumpir a Vita y probar el envío al soltar. Ver docs/agents/evidence/u17-2026-12-12.md.
+
+## 2026-12-12 · Traspaso de Nutrición: ios-builder → ios-protocol
+
+No quedan cambios de Nutrición sin commitear en `agent/ios-ui` (último commit de Nutrición: `108fced8`). Pendiente para ios-protocol:
+- **F1-A3** (TASKS P1, REVIEW 23454ad8): Nutrición no escucha `vita:intake-refresh`. Lo que Vita confirma aparece en Inicio pero no en Hoy ni en Historial.
+- **REVIEW MEDIA (1ab05177)**: después de un registro manual, la fila de Hoy muestra los platos del plan («Pechuga de pollo, Arroz · 130 kcal») aunque solo se registró arroz. Debe mostrar solo lo confirmado.
+- **REVIEW BAJA**: `.wl-diet-search-result` está duplicado en `wellness-diet.css`; pasar a tokens `--ui-*`.
+- **N20** «Tocar todo otra vez (pasada 3)»: falta la captura en pantalla chica.
+- El aviso de privacidad de IA sigue solo en claro en modo oscuro (ver la nota de dark mode de `108fced8`).
+- «Tomar foto» con cámara real: falta probarla en el iPhone.
+- Los e2e de Nutrición están en `e2e/nutrition-states.mjs` (fixtures `e2e/fixtures/kan173.mjs` con `localDate`). Todos pasan en large-light.
+## 2026-12-12 17:06 · P0 · review · Rendimiento iOS
+- Intenté iniciar SafariDriver con perfilado automático en agent-review-perf, iOS 27. No encontró host compatible. Reintenté por UDID y MobileSafari agotó 75 s al abrir. El simulador está apagado.
+- Falta una sesión de Safari inspeccionable y el identificador de la compilación instalada para cotejar el iPhone con el paquete local. No cambié permisos de automatización.
+- PERF-2026-12-12.md contiene las pruebas web y la comparación de artefactos. Repetir en Web Inspector al disponer de la sesión y comparar tras los cambios de los dueños.

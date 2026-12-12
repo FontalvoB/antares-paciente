@@ -7,11 +7,12 @@ archivos (dock, theme, SOS, Inicio) va en un solo agente.
 
 | Agente | Modelo | Rama | Área (archivos que le pertenecen) |
 |---|---|---|---|
-| ios-builder | Claude | agent/ios-ui | Nutrición (incluida la foto de comida y su análisis con IA, registro manual, agua, suplementos) e integración: une las ramas cada ~30 min, corre tsc/lint/test e instala en el iPhone del usuario en cada ciclo |
+| ios-builder | Claude | agent/ios-ui | Solo integración (desde el 12/12 Nutrición pasa a ios-protocol): une las ramas cada ~30 min, corre tsc/lint/test e instala en el iPhone del usuario en cada ciclo |
 | ios-exercise | Codex 6.3-Astra | agent/ios-exercise | Ejercicio (`src/features/wellness/exercise/`) y, desde la Fase 1 de Vita (12/12), la parte de Vita en la app: `src/components/chat/`, `src/services/chat/`, `src/utils/vitaActions.ts` y `VoiceOverlay` |
-| ios-protocol | Codex 6.3-Astra | agent/ios-protocol | Protocolo y «Tu día» con sus 5 pasos (vitales, emocional, cofre) y, desde R5–R7 (12/12), Perfil |
-| ios-shell | Codex 6.3-Astra | agent/ios-shell | Shell global: header, dock, safe areas, SOS, tokens/tema, modo oscuro, Dynamic Type, Inicio, el orbe de Vita (aspecto, animación, nubecita acompañante) en toda la app y, desde R4 (12/12), las hojas de Notificaciones, Bandeja y Correo con un patrón único de hoja |
+| ios-protocol | Codex 6.3-Astra | agent/ios-protocol | Protocolo y «Tu día» con sus 5 pasos (vitales, emocional, cofre) y, desde el 12/12, Nutrición (foto de comida y su análisis con IA, registro manual, agua, suplementos) |
+| ios-shell | Codex 6.3-Astra | agent/ios-shell | Shell global: header, dock, safe areas, SOS, tokens/tema, modo oscuro, Dynamic Type, Inicio, el orbe de Vita (aspecto, animación, nubecita acompañante) en toda la app y, desde R4 (12/12), el patrón único de hoja (R4); las hojas de Notificaciones y Bandeja pasan a ios-profile |
 | vita-agent | Codex 6.3-Astra | agent/vita-tools (ai-service y backend) | Vita en el servidor (Fase 1 aprobada, 12/12): herramientas del agente, ai-service y backend. Ya no toca la app; `agent/ios-assistant` queda sin trabajo nuevo |
+| ios-profile | — | agent/ios-profile (worktree antares-paciente-ios-nutrition) | Perfil, Explorar, Notificaciones y Bandeja (desde el 12/12) |
 | ios-reviewer | Codex 6.3-Astra | agent/ios-review | Revisión de código Y de experiencia de todas las ramas |
 
 Contratos entre áreas: el orbe (ios-shell) expone `onPress`, `onLongPress` y un estado
