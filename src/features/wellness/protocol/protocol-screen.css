@@ -716,21 +716,6 @@ button.pr-step-row {
   gap: var(--ui-space-1);
   grid-template-columns: minmax(0, 1fr);
 }
-.pr-note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ui-space-2);
-  margin: 0 0 var(--ui-space-2);
-  color: var(--ui-text);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.pr-note ion-icon {
-  flex: none;
-  margin-top: 2px;
-  color: var(--ui-warning);
-}
-
 .pr-legal {
   margin: var(--ui-space-5) var(--pr-gutter) 0;
   color: var(--ui-text-secondary);
@@ -900,7 +885,7 @@ button.pr-step-row {
   min-height: 0;
   overflow: hidden;
 }
-.pr-why p, .pr-session, .pr-meal-count, .pr-water {
+.pr-why p, .pr-session, .pr-meal-count, .pr-water, .pr-lock {
   display: flex;
   gap: var(--ui-space-2);
   align-items: center;
@@ -913,7 +898,7 @@ button.pr-step-row {
   color: var(--focus-c);
   font-size: 1.25rem;
 }
-.pr-meals, .pr-session {
+.pr-meals, .pr-session, .pr-lock {
   margin: 0 0 var(--ui-space-3);
   background: color-mix(in srgb, var(--focus-c) 6%, var(--ui-surface));
   padding: var(--ui-space-3);
@@ -938,11 +923,32 @@ button.pr-step-row {
   grid-template-columns: repeat(4, 1fr);
   gap: var(--ui-space-1);
 }
-.pr-segments span {
+.pr-segments span, .pr-lock ion-progress-bar {
   height: 0.375rem;
   background: color-mix(in srgb, var(--focus-c) 16%, transparent);
   border-radius: var(--ui-radius-sm);
 }
 .pr-segments .is-filled {
   background: var(--focus-c);
+}
+.pr-lock img {
+  width: 4rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+  overflow: hidden;
+}
+.pr-lock > div {
+  flex: 1;
+}
+.pr-lock ion-progress-bar {
+  --progress-background: var(--focus-c);
+  margin-top: var(--ui-space-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pr-step-ico.is-new .pr-step-badge, .pr-reward, .pr-focus.is-chest img {
+    animation: pr-pop var(--motion-enter) var(--motion-ease-out);
+  }
+  .pr-ring-value, .pr-count {
+    animation: pr-enter var(--motion-enter) var(--motion-ease-out);
+  }
 }

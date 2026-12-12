@@ -430,7 +430,7 @@ export function WellnessProtocol() {
                     label={t("Progreso del protocolo")}
                     valueText={doneText}
                   >
-                    <strong className="pr-ring-value">
+                    <strong key={data.protocolDone} className="pr-ring-value">
                       {data.protocolDone}
                       <span>/{total}</span>
                     </strong>
@@ -488,7 +488,6 @@ export function WellnessProtocol() {
                 summary={nextStepId && summary(nextStepId)}
                 onMood={(value) => {
                   setMood(value);
-                  haptics.selection();
                   void complete("emotional");
                 }}
                 onComplete={(id) => void complete(id)}
@@ -519,7 +518,9 @@ export function WellnessProtocol() {
           <section className="pr-day" aria-labelledby="pr-day-title">
             <div className="pr-section-head">
               <h2 id="pr-day-title">{t("Tu día")}</h2>
-              <span>{doneText}</span>
+              <span key={doneText} className="pr-count">
+                {doneText}
+              </span>
             </div>
             <ol className="pr-steps">
               {data.protocol.map((step) => {
@@ -626,13 +627,18 @@ export function WellnessProtocol() {
                         }
                       >
                         {locked ? (
-                          <p className="pr-note">
-                            <IonIcon
-                              icon={lockClosedOutline}
-                              aria-hidden="true"
-                            />
-                            {t("Se abre cuando completes los 4 pasos del día.")}
-                          </p>
+                          <div className="pr-lock">
+                            <img src={art} alt="" />
+                            <div>
+                              {t("{n} de 4 pasos para abrir el cofre", {
+                                n: String(4 - missing.length),
+                              })}
+                              <IonProgressBar
+                                aria-hidden="true"
+                                value={(4 - missing.length) / 4}
+                              />
+                            </div>
+                          </div>
                         ) : (
                           <>
                             {!closed &&
@@ -681,7 +687,6 @@ export function WellnessProtocol() {
                               idPrefix="pr-row"
                               onPick={(value) => {
                                 setMood(value);
-                                haptics.selection();
                                 void complete("emotional");
                               }}
                             />
@@ -969,7 +974,7 @@ function FocusCard(props: {
           </h2>
           <p className="pr-focus-text">
             {isChest
-              ? t("Completaste los 4 pasos. Ábrelo y suma tus puntos del día.")
+              ? t("¡Cuatro pasos listos! Recoge tus puntos.")
               : t(meta.description)}
           </p>
         </div>
