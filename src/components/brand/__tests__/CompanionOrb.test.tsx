@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { publishVitaCallLevel, setVitaCallPresence } from "../../../features/wellness/vita/call-presence";
 import { CompanionOrb, VITA_PROGRESS } from "../CompanionOrb";
 
 beforeEach(() => {
@@ -33,5 +34,26 @@ it("celebra una sola vez en el dock, incluso con la tarjeta Ahora a la vista", (
     act(() => { vi.advanceTimersByTime(400); });
     expect(container.querySelector("[data-celebrate]")).toBeNull();
     expect(container.querySelectorAll(".vita-companion-orb i")).toHaveLength(0);
+  }
+});
+
+it("refleja la fase y la amplitud de la llamada solo en el dock", () => {
+  const { container } = render(
+    <div className="patient-layout"><CompanionOrb inline /><CompanionOrb /></div>,
+  );
+  const orb = container.querySelector<HTMLElement>(".vita-companion-orb:not([data-inline]) .perla-orb")!;
+  try {
+    for (const phase of ["listening", "thinking", "speaking", "unavailable"] as const) {
+      act(() => { setVitaCallPresence({ phase, muted: false }); });
+      expect(orb.classList.contains("is-" + (phase === "unavailable" ? "muted" : phase))).toBe(true);
+      expect(container.querySelector("[data-inline] .is-idle")).toBeTruthy();
+      publishVitaCallLevel(0.6);
+      act(() => { vi.advanceTimersByTime(64); });
+      const level = Number(orb.style.getPropertyValue("--perla-level"));
+      expect(level > 0).toBe(phase === "listening" || phase === "speaking");
+    }
+  } finally {
+    publishVitaCallLevel(0);
+    act(() => { setVitaCallPresence(null); });
   }
 });

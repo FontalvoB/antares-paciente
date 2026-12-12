@@ -109,8 +109,8 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
 - [x] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
 - [x] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
-- [~] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
-- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
+- [x] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
+- [~] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
 - [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
 
 ## P3 — Ejercicio
