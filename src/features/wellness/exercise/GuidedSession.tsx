@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { IonButton, IonIcon, IonProgressBar } from "@ionic/react";
+import { IonButton, IonIcon } from "@ionic/react";
 import {
   arrowForward,
   checkmark,
@@ -13,8 +13,12 @@ import {
 import { useI18n } from "../../../i18n/I18nContext";
 import type { PlannedExercise } from "./exercise-plan";
 import { doseText, restText } from "./exercise-dose";
-import { ExerciseDemo, TechniqueSummary } from "./ExerciseList";
+import { RingProgress } from "../../../components/RingProgress";
+import { seconds } from "../../../design/motion";
+import { ExerciseDemo, ExerciseDisclosure, TechniqueSummary } from "./ExerciseList";
 import type { SessionKind } from "./exercise-media";
+
+const ringTransition = { duration: seconds("base") };
 
 function clock(seconds: number): string {
   const safe = Math.max(0, Math.round(seconds));
@@ -69,19 +73,23 @@ export function GuidedSession(props: {
       </div>
 
       <div className="ex-session-stage" key={index}>
-        <ExerciseDemo id={current.id} fallback={props.fallback} className="ex-session-demo" />
+        <RingProgress
+          size={240}
+          stroke={6}
+          value={ended ? 1 : props.remaining / Math.max(1, props.duration)}
+          trackColor="var(--ui-border)"
+          color={ended ? "var(--ui-success)" : props.paused ? "var(--ui-text-secondary)" : "var(--ui-primary)"}
+          transition={ringTransition}
+        >
+          <ExerciseDemo id={current.id} fallback={props.fallback} className="ex-session-demo" />
+        </RingProgress>
         <h1 className="ex-session-name">{current.name[lang]}</h1>
         {dose && <p className="ex-session-dose">{dose}</p>}
       </div>
 
       <div className={`ex-countdown${props.paused ? " is-paused" : ""}${ended ? " is-ended" : ""}`}>
-        <strong role="timer" aria-label={t("Tiempo restante")}>{clock(props.remaining)}</strong>
+        <strong role="timer" aria-label={t("Tiempo restante")}><b key={props.remaining}>{clock(props.remaining)}</b></strong>
         <span aria-live="polite">{status}</span>
-        <IonProgressBar
-          className="ex-countdown-bar"
-          value={Math.min(1, Math.max(0, 1 - props.remaining / Math.max(1, props.duration)))}
-          aria-hidden="true"
-        />
       </div>
 
       <p className="ex-session-next">
@@ -124,9 +132,9 @@ export function GuidedSession(props: {
           {t("Cómo se hace")}
           <IonIcon icon={chevronDown} className={techOpen ? "is-open" : undefined} aria-hidden="true" />
         </button>
-        <div id={techId} hidden={!techOpen}>
-          {techOpen && <TechniqueSummary exercise={current} />}
-        </div>
+        <ExerciseDisclosure id={techId} open={techOpen}>
+          <TechniqueSummary exercise={current} />
+        </ExerciseDisclosure>
       </div>
     </div>
   );

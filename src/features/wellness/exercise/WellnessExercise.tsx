@@ -238,7 +238,10 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     const timer = window.setInterval(() => {
       const left = sessionRemaining(session);
       setRemaining(left);
-      if (left === 0) window.clearInterval(timer);
+      if (left === 0) {
+        window.clearInterval(timer);
+        if (document.visibilityState === "visible") haptics.light();
+      }
     }, 500);
     return () => window.clearInterval(timer);
   }, [session]);
