@@ -159,8 +159,10 @@ Pasos internos (por si hay que hacerlos a mano):
 
 Simuladores dedicados (no uses los de otras sesiones): **`agent-large`** (iPhone 18 Pro Max) y
 **`agent-small`** (iPhone 13 mini, la pantalla más chica de iOS 27; no hay SE). `ios-run.sh` los crea si faltan.
-XcodeBuildMCP (`.mcp.json`) sirve para lo mismo y además para tocar/leer la UI:
-`snapshot_ui` → `tap`/`type_text` → `screenshot`.
+XcodeBuildMCP (`.mcp.json`) sirve para compilar y lanzar. Para tocar la UI usa el AXe que trae incluido
+(`~/.npm/_npx/*/node_modules/xcodebuildmcp/bundled/axe`): el WebView no expone accesibilidad, así que se toca por
+coordenadas en puntos (`axe tap -x X -y Y --udid UDID`, `axe swipe`). El teclado del simulador es español: para texto usa
+`xcrun simctl pbcopy` + `axe key-combo --modifiers 227 --key 25` (⌘V).
 
 **Cuenta de prueba**: el email y la contraseña llegan en las variables `AGENT_TEST_EMAIL` y
 `AGENT_TEST_PASSWORD` (las exporta `scripts/agents-up.sh`). Nunca las escribas en archivos,

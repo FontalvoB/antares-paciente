@@ -1,1 +1,3 @@
 TASKS.md todavía tiene ítems abiertos. Continúa con el siguiente. Si alguno está bloqueado, escribe el bloqueo concreto en BLOCKERS.md y pasa al siguiente.
+
+Rumbo vigente: rediseño real módulo por módulo según docs/agents/redesign-brief.md (flow-to-ux → UX_MAP.md → rediseño con íconos e ilustraciones → todos los estados).

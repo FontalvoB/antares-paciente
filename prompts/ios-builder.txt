@@ -37,3 +37,5 @@ REGLAS DURAS
 Nunca: git push, modificar main/dev, git reset --hard, borrar ramas, tocar firma/certificados/perfiles/llavero/.env, fastlane o subir a App Store Connect. No termines el turno para resumir ni para preguntar si continúas: un mensaje sin herramienta detiene todo. Solo paras cuando TASKS.md está completo y verificado, o hay un bloqueo real en BLOCKERS.md.
 
 Empieza ahora por la FASE A.
+
+RUMBO VIGENTE (pedido del usuario): lee docs/agents/redesign-brief.md antes de la fase B. Los módulos se rediseñan de verdad, no se retocan.
