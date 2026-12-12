@@ -33,11 +33,20 @@
 /* Los halos decorativos de Inicio se recortan antes de ampliar el scroll. */
 .patient-page .hm2-inner { overflow-x: clip; }
 .patient-page .hm2-content::part(scroll) { overflow-x: hidden; }
-@media (prefers-reduced-transparency: no-preference) {
-  .patient-layout:has(> .patient-footer > .app-dock) .patient-page :is(.hm2-content, .pr-screen, .pf-scroll, .wl-diet-scroll, .ex-screen) {
-    mask-image: linear-gradient(to bottom, black calc(100% - var(--ui-space-3)), transparent);
-  }
+/* El pie ocupa su propia fila. Dentro del scroll solo se reserva el margen
+   de lectura. La zona segura del sistema ya está fuera de la página. */
+.patient-page .screen-scroll:not(ion-content)::after {
+  content: "";
+  display: block;
+  flex: none;
+  block-size: var(--ui-space-4);
+  pointer-events: none;
 }
+.patient-page .screen-scroll,
+.patient-page ion-content::part(scroll) {
+  scroll-padding-block-end: var(--ui-space-4);
+}
+.patient-page ion-content { --padding-bottom: var(--ui-space-4); }
 .app-safe-viewport:has(.patient-layout) { padding-bottom: var(--app-safe-bottom); }
 .kb-open .app-safe-viewport:has(.patient-layout) { padding-bottom: 0; }
 .patient-page { --nav-h: 0px; overflow: hidden; overflow: clip; }
@@ -47,7 +56,7 @@
   min-inline-size: 0;
   gap: var(--ui-space-2);
   padding: var(--ui-space-1) max(var(--ui-space-4), calc((100% - 680px) / 2));
-  background: color-mix(in srgb, var(--ui-canvas) 85%, transparent);
+  background: var(--ui-canvas);
   -webkit-backdrop-filter: blur(var(--ui-glass-blur));
   backdrop-filter: blur(var(--ui-glass-blur));
 }
@@ -60,14 +69,11 @@
   margin: 0; min-width: var(--ui-target); height: var(--ui-target); min-height: var(--ui-target);
   --padding-start: var(--ui-space-2); --padding-end: var(--ui-space-2); --border-radius: 50%;
   --color: var(--ui-text); --background: var(--ui-surface);
+  --border-color: var(--ui-border); --border-style: solid; --border-width: 1px;
+  --background-activated: var(--ui-primary-soft); --background-activated-opacity: 1;
   --box-shadow: none; font-size: 16px;
 }
-.patient-toolbar-actions ion-button.patient-sos {
-  /* AWA-199: pill (no círculo) para no competir con los iconos redondos. */
-  --color: var(--ui-sos); --background: var(--ui-surface); --border-radius: var(--ui-radius-pill);
-  --padding-start: var(--ui-space-3); --padding-end: var(--ui-space-3); min-width: var(--ui-dock-item-h);
-  font-size: .75rem; letter-spacing: .045em; font-weight: 750;
-}
+
 .patient-footer {
   position: relative;
   flex: none;
@@ -106,12 +112,9 @@ ion-popover.patient-menu {
 .patient-menu nav ion-icon { flex: none; color: var(--wm-violet); font-size: 18px; }
 .patient-menu-row { display: flex; align-items: center; gap: 9px; width: 100%; text-align: start; }
 .patient-menu-icon { display: grid; flex: none; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 9px; background: var(--wm-icon-bg); }
-.patient-menu-sos .patient-menu-icon { background: #f5e5ed; }
 .patient-shortcuts ion-button { --background: var(--wm-surface-solid); --border-color: var(--wm-line); --border-style: solid; --border-width: 1px; font-weight: 650; }
 .patient-menu ion-button[aria-current="page"] { --background: var(--wm-pill-bg); --color: var(--wm-violet); }
 .patient-menu-list { display: grid; margin-block: 10px 6px; padding-block: 6px; border-block: 1px solid var(--wm-line); }
-.patient-shortcuts .patient-menu-sos { grid-column: 1 / -1; --color: #813451; --background: #fbf0f4; --border-color: #eccdd9; }
-.patient-menu .patient-menu-sos ion-icon { color: #813451; }
 @media (prefers-reduced-motion: no-preference) {
   .patient-menu nav { animation: patient-menu-reveal .16s ease-out; }
   @keyframes patient-menu-reveal { from { opacity: .4; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -198,14 +201,7 @@ body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toas
     [data-patient-screen="wellness-exercise"]):not(.patient-peek)) {
     background: var(--ui-night-canvas);
   }
-  .patient-toolbar-actions ion-button.patient-sos { --color: var(--ui-danger); }
-  .patient-shortcuts .patient-menu-sos {
-    --color: var(--ui-danger);
-    --background: var(--ui-danger-soft);
-    --border-color: var(--ui-danger-soft);
-  }
-  .patient-menu-sos .patient-menu-icon { background: transparent; }
-  .patient-menu .patient-menu-sos ion-icon { color: var(--ui-danger); }
+
   .app-shell .screen.hm2-screen {
     --hm2-card-fill: var(--ui-surface);
     --hm2-card-border: var(--ui-border);

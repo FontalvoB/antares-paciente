@@ -491,7 +491,7 @@ ion-app {
 :root { --ui-night-canvas: #12121e; }
 /* El contenido y los overlays de Ionic heredan la misma paleta del sistema. */
 @media (prefers-color-scheme: dark) {
-  :is(.patient-toolbar, .patient-footer, ion-popover.patient-menu,
+  :is(.patient-footer, ion-popover.patient-menu,
       .app-shell:not(:has(.patient-layout)),
       .patient-layout:not([data-patient-screen="prof"]),
       ion-modal.wc-sheet,

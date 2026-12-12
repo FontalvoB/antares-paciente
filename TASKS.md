@@ -281,7 +281,7 @@ arrastrable con imán a los bordes, nunca tapa CTA/texto/Navbar; toque = hablar,
 Reduce Motion = crossfade). Claro y oscuro, agent-large con la cuenta real, tocar todo, capturas antes/después.
 
 - [x] L · shell · U1 Navbar con SOS al centro y orbe flotante vivo en todas las vistas (incluye quitar los otros SOS y que la píldora «Escuchando «Hey Vita»» deje de tapar la cabecera: pasa a ser un estado del orbe flotante)
-- [ ] L · shell · U2 Cabecera y espaciado global — botones de cabecera correctos en claro (no círculos oscuros), contenido nunca cortado bajo el Navbar (padding inferior seguro en todas las rutas)
+- [x] L · shell · U2 Cabecera y espaciado global — botones de cabecera correctos en claro (no círculos oscuros), contenido nunca cortado bajo el Navbar (padding inferior seguro en todas las rutas)
 - [ ] L · shell · U3 Inicio organizado — mismas secciones y mismo orden, pero con separación clara entre secciones (títulos, ritmo vertical, agrupación), íconos de un solo estilo y alineados; «Para ahora» y la tarjeta del plan legibles en claro y oscuro
 - [ ] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
 - [ ] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
