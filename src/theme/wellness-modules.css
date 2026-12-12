@@ -360,3 +360,21 @@ body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current 
     background: var(--ui-surface-raised);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .wy-screen .wy-metrics > div { background: var(--ui-surface-sunken); }
+  .wy-screen .wy-card [data-status="partial"] { color: var(--ui-warning); }
+  .wn-card ion-toggle {
+    --track-background: var(--ui-border-strong);
+    --handle-background: var(--ui-surface);
+    --handle-background-checked: var(--ui-on-primary);
+  }
+  .wn-card .wn-reminder-icon {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary);
+  }
+  [data-patient-screen="wellness-goal"] .patient-page ion-button:not([fill], [color]) {
+    --background: var(--ui-primary);
+    --color: var(--ui-on-primary);
+  }
+}
