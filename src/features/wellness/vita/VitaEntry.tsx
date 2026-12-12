@@ -610,7 +610,8 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
             // Ionic devuelve el foco a este botón al cerrar el selector.
             if (attachmentButton.current) ionButtonFocusTarget(attachmentButton.current).focus();
             setSheetOpen(true);
-          } else if (!action && explore?.notices.length) {
+          } else if (!action && (text.trim() || explore?.notices.length)) {
+            // Permite revisar el borrador sin que el teclado de iOS cubra el panel.
             document.getElementById(titleId)?.focus();
           } else if (!action) {
             void input.current?.setFocus();
