@@ -83,7 +83,7 @@ start_agent() { # nombre kind pane args...
   for i in $(seq 1 36); do
     screen=$(herdr pane read "$pane" --source visible --lines 40 2>/dev/null || true)
     if echo "$screen" | grep -q "Update available"; then herdr pane send-keys "$pane" esc >/dev/null; sleep 3; continue; fi
-    if [[ "$(pane_agent_status "$pane")" =~ ^(idle|done)$ ]] && ! echo "$screen" | grep -qiE "trust this folder|Trust and continue"; then
+    if [[ "$(pane_agent_status "$pane")" =~ ^(idle|done|working)$ ]] && ! echo "$screen" | grep -qiE "trust this folder|Trust and continue"; then
       herdr agent rename "$pane" "$name" >/dev/null 2>&1 || true
       log "$name listo"; return 0
     fi
@@ -93,7 +93,9 @@ start_agent() { # nombre kind pane args...
   log "$name sigue sin estar listo"; return 2
 }
 
-start_agent ios-builder claude "$P_BUILDER" || true
+# Modo auto (decisión del usuario 2026-12-11): un clasificador aprueba lo seguro; las reglas deny de
+# .claude/settings.json siguen activas. Sin esto el builder se detiene en cada comando compuesto.
+start_agent ios-builder claude "$P_BUILDER" --permission-mode "${BUILDER_PERMISSION_MODE:-auto}" || true
 start_agent ios-reviewer codex "$P_REVIEWER" \
   -m "$CODEX_MODEL" -s workspace-write -a never --add-dir "$BUILDER" --add-dir "$COMMON_GIT" || true
 

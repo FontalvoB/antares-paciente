@@ -62,7 +62,7 @@ tick() {
   if (( n >= REVIEW_EVERY )); then
     rstatus=$(agent_status ios-reviewer)
     if [[ "$rstatus" =~ ^(idle|done)$ ]]; then
-      if herdr agent prompt ios-reviewer "Hay $n commits nuevos en $BRANCH. Revisa los que no estén marcados [reviewed] siguiendo prompts/ios-reviewer.txt." >/dev/null 2>&1; then
+      if herdr agent prompt ios-reviewer "Hay $n commits nuevos en $BRANCH. Revisa los que no estén marcados [reviewed] siguiendo prompts/ios-reviewer.txt (TASKS.md del builder: $ROOT/TASKS.md)." >/dev/null 2>&1; then
         state_set last_review_head "$head"; log "revisor despertado ($n commits nuevos hasta ${head:0:8})"
       else log "no se pudo despertar al revisor"; fi
     else
