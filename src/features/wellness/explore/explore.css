@@ -5,7 +5,6 @@
   --xp-card-border: var(--ui-border);
   --xp-shadow: none;
   --xp-iris: var(--ui-primary);
-  --xp-sos: var(--ui-sos);
   --width: 100%;
   --height: 100%;
   --border-radius: 0;
@@ -20,7 +19,7 @@
   padding: 0 var(--xp-gutter) calc(var(--ion-safe-area-bottom, 0px) + 32px);
 }
 
-/* ---- Cabecera: cerrar (02 · Accesos) y SOS (291, 50 · 64 × 44) ---- */
+/* ---- Cierre de Explorar ---- */
 .xp-toolbar {
   flex: none;
   width: 100%;
@@ -46,25 +45,6 @@
   --box-shadow: 0 2px 6px rgba(28, 26, 58, 0.1);
 }
 .xp-modal .xp-close ion-icon { font-size: 22px; }
-.xp-modal .xp-sos {
-  height: 44px;
-  min-height: 44px;
-  width: 64px;
-  margin: 0;
-  --background: var(--xp-sos);
-  --background-activated: #a3162e;
-  --background-hover: var(--ui-sos);
-  --color: var(--ui-on-sos);
-  --border-radius: 22px;
-  --padding-start: 0;
-  --padding-end: 0;
-  --box-shadow: 0 2px 6px rgba(28, 26, 58, 0.1);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.xp-modal .xp-sos ion-icon { font-size: 18px; margin: 0 3px 0 0; }
-
 /* ---- Título (y 106) y subtítulo (y 148) ---- */
 .xp-header { padding-top: 12px; }
 .xp-header h1 {
@@ -224,7 +204,6 @@
 @media (min-width: 360px) and (max-width: 399px) {
   .xp-tile-label { font-size: 11px; }
 }
-.xp-modal .xp-tile.is-sos .xp-tile-label { color: var(--xp-sos); }
 .xp-modal .xp-tile:focus-visible { outline: 3px solid var(--xp-iris); outline-offset: 2px; }
 
 /* Arte: círculo de color con el objeto 3D (contain) o la foto (cover). */

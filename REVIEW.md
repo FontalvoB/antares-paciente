@@ -1670,6 +1670,274 @@ Corrección de la revisión de b06f1145. El contenedor de Inicio sí existía en
 
 Verificación de la ronda hasta e4ad93c1. Comparé las capturas de Inicio, Perfil y Vita con las referencias del usuario y DESIGN.md. Las pruebas puntuales de geometría y transcripción se ejecutaron de forma aislada. Vitest agotó los límites de 210 y 350 s. La auditoría de rendimiento y sus P0 se detallan en PERF-2026-12-12.md.
 
+## 26f0475d build: elimina console.log/debug del bundle de producción — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+Verificación PERF de 7b4a79b0. En ios/App/App/public y en el App.app/public local para iPhone, cada uno con 19 JS e index-BA7n1IhL.js, las llamadas directas a console.log y console.debug pasaron de 9 a 0. El recuento es estático y no mide ejecuciones por arranque. dist estaba vacío durante la lectura.
+
+## 6fc9d3a6 docs(agents): agente ios-profile con Perfil, Explorar, Notificaciones y Bandeja — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+## 325dbc4f docs(tasks): P0 de rendimiento del builder desde REVIEW 7b4a79b0 — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+## d2095ca5 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+## c1786c9d feat(shell): unificar hojas de Accesos, Explorar, avisos y correo con cierre por gesto — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 2c6ad01d docs(vita): acreditar la regresión bilingüe de U11 — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 7a96e762 docs(profile): cierra R5 a R7 con las comprobaciones en ambos modos — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## cb370331 docs(nutrition): registra el alcance y los límites del contrato de alimentos — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 053952f2 feat(shell): ampliar la perla de Vita y responder al primer contacto — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 63a398b2 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## c20535e7 docs(vita): acordar la burbuja contextual y la apertura de voz R12/U17 — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 7fd5018b perf(vita): componer la perla en capas sin repintar cada cuadro — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 14b71f4e fix(shell): mantener fijo el portal de Vita durante el desplazamiento — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-shell · src/components/brand/DockVitaOrb.tsx:57–73 — El orbe arrastrado conserva la posición al cambiar de pestaña aunque el nuevo contenido tenga un control bajo el botón. El efecto solo reposiciona al montar o redimensionar. En geometría simulada, el orbe queda en y=336–400 sobre un botón en y=339–399. Recalcular lo coloca en y=273–337. Es distinto de c498ff0a porque hay hueco libre. → Revalidar el ancla al entrar en otra vista y al resolver su carga, sin medir por cuadro. Probar ambos bordes, texto al 200 % y consentimiento en Ejercicio.
+
+## fd5aabe7 feat(vita): solicitar voz contextual en el primer toque del orbe — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-shell · src/components/PatientLayout.tsx:141 y src/components/VoiceOverlay.tsx:442 — En Evaluaciones se emite screen=assessments. AppContext.tsx:1574 cambia flow a tests y conserva screen, cuyo tipo ni siquiera incluye assessments. El receptor rechaza el evento y openVoice() inicia una llamada genérica sin guardar el origen. → Enviar el screen real y source=assessments o acordar una validación específica del flujo guiado. Probar desde Inicio y Perfil con el receptor real y verificar una sesión con contexto de Evaluaciones.
+
+## cbd6b2b3 perf(vita): limitar el historial y agrupar fragmentos sin bloquear el borrador — revisado 2026-12-12 18:42
+
+- [MEDIA] agent/ios-exercise · src/features/wellness/vita/VitaEntry.tsx:317–335,604–611 — la ventana de 50 turnos limita el DOM. Al abrir, el efecto todavía recorre todas las páginas de voz de 100 en 100 y concatena el historial completo antes de hidratar. El coste crece con cada conversación → cargar la última página primero y pedir anteriores al retroceder, conservando el ancla, la separación por cuenta y la cancelación.
+
+## fa8d38b6 perf(vita): aislar el reloj de voz y compartir las lecturas de audio — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 74f1bb85 fix(sos): abrir la revisión solicitada por Vita sin iniciar la cuenta atrás — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-shell · src/components/chat/VitaActions.tsx:37–41 — El commit de ios-shell modifica el componente de acciones de ios-exercise y su prueba junto con el receptor SOS. El nuevo orden conserva el chat, pero cruza la propiedad explícita de team.md. → Ratificar desde ios-exercise el contrato de open_sos con shell y cubrir chat y voz en la integración. Conservar el origen al cancelar, la confirmación explícita y el contador del botón manual.
+
+## f8756f12 fix(vita): abrir un panel contextual en Peso e IMC y Síntomas — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## ab51d5a0 docs(nutrition): registrar F1-A3 como resuelta por ios-protocol — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 00bc2935 style(home): dar contraste índigo al plan y al progreso solo en oscuro — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 2d7cbb1a fix(shell): contrastar el indicador de vibración con su carril — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 602f354c perf(vita): evitar 18 renderizados de cada perla al escribir nueve caracteres — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## f7ea7364 fix(home): ajustar Para ahora al ancho útil y elevar los metadatos a 12 px — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## ceafa8b2 feat(nutrition): conserva alimentos y porciones en el diario por cuenta — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 5a464a2d feat(vita): reunir las sugerencias contextuales junto al orbe — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-shell · src/features/wellness/vita/VitaBubbleHost.tsx:29–44 — El aviso visible sobrevive a la cancelación del módulo. Tras show(next) la cola se vacía y la limpieza solo borra propuestas pendientes. En comidas/historial-despues-large-{light,dark}.png el globo de agua de Hoy se superpone a los registros. También puede seguir ofreciendo una acción desactualizada. → Retirar el mensaje activo al cancelar su propuesta. Probar Hoy → Historial, cambio del agua y comienzo de sesión de Ejercicio sin cubrir acciones ni repetir avisos.
+
+## 77e513f2 fix(nutrition): relee la ingesta confirmada al entrar y al recibir avisos de Vita — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-protocol · src/features/wellness/nutrition/diet-store.ts:353–364 — Un dato ausente se vuelve cero en los totales. Reproduje un desayuno confirmado con calories y proteinG nulos. syncConfirmedIntake marcó partial y missingEnergy pero pickSuggestion dio un déficit de 90 g sobre una meta de 90. WellnessDiet.tsx:293,379,913 e HistoryTab.tsx:99,267 usan esas cifras como completas. → Propagar disponibilidad por nutriente a Hoy, Historial y Vita. Con datos parciales omitir el déficit y la meta porcentual afectados, distinguir cero real y probar también un día mixto.
+
+## 176fe954 refactor(nutrition): entrega la sugerencia de Hoy a la burbuja de Vita — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 545cc466 feat(nutrition): unifica la revisión de fotos y el registro manual por alimento — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## a6c106ae feat(nutrition): agrupa el historial por día y permite editar cada alimento — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 0900c7ef docs(agents): conserva el reparto de ios-profile y la revisión de Nutrición — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## d0d6fe6b Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 85049d49 fix(shell): recortar solo el arte y conservar el área táctil de Vita — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 881a385e docs(vita): medir el indicador a 32 ms y la entrega progresiva tras PERF — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 517de35c docs(vita): medir apertura, respuesta y cierre de voz tras PERF — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## b3e20790 perf(home): aislar la cabecera de las actualizaciones del plan — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 43284500 feat(vita): abrir voz con contexto en un toque y enviar dictado al soltar — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-exercise · src/features/wellness/vita/useHoldDictation.ts:52–75 — A los 350 ms se anuncia escucha antes de resolver el permiso. Con requireLegalConsent pendiente, soltar aborta, suprime el clic y no informa del fallo. La prueba aislada dio cero inicios, envíos y avisos. → Diferenciar preparación de escucha efectiva y avisar al soltar antes de iniciar. Probar permiso lento, denegado, cancelación y dictado correcto sin duplicar ni enviar texto parcial por error.
+
+## d21ebc76 refactor(exercise): trasladar el mensaje de la sesión a la burbuja de Vita — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## f643edc8 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## eaf98e16 perf(profile): defer offscreen plan art and collapsed contact forms — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 5d759958 fix(explore): reserve SOS for the central navigation button — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 848b0911 fix(nutrition): permite elegir fotos mientras se abre la cámara y separa la confirmación del peso — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 82769a05 fix(notifications): regroup open reminders at local midnight and on resume — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 2fe86088 Merge branch 'agent/ios-ui' into agent/ios-profile — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 0b56ecc0 perf(build): diferir Nutrición, Ejercicio, Perfil y voz; no empaquetar material de trabajo — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-ui · src/App.tsx:454–463,553–556 — VoiceOverlay se monta cuando appReady es verdadero, incluso antes del callback de reposo. React.lazy pide el módulo al renderizarlo. Mientras Suspense muestra null falta el único receptor de vita:open y AppDock.tsx:50 cae en openVoice() sin contexto. → Montar el receptor ligero antes de habilitar el orbe y diferir la parte pesada. Retener el primer gesto y su contexto. Comprobar con import lento una única sesión y medir la solicitud real del SDK en arranque.
+
+## 2ed1be8e Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## c426170b Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 9c1a25f4 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## e76654cd Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 31bf622f test(vita): distinguir el texto del globo del anuncio de VoiceOver — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 8d127713 Merge branch 'agent/ios-profile' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## b766f6b5 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 4dc647e2 test(nutrition): recorre la galería con una foto y verifica el alimento en Historial — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 9ce81d79 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 65ed8357 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 20ad5a99 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 930a1a31 docs(qa): record pending native verification for ios-profile — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 1e433cbe refactor(nutrition): usa el canal tipado de Vita integrado por el shell — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 91c60a63 perf(vita): aislar el borrador y evitar nueve renders del panel al escribir — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## d602ce05 docs(nutrition): delimita los pendientes de Vita y la verificación de galería nativa — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 0f37c461 docs(vita): medir escritura sin cuadros por encima de 50 ms tras aislar el campo — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## af09619e docs(vita): registrar controles disponibles en 126 ms en la llamada integrada — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## b60824d9 fix(vita): retirar el origen de voz si se desmonta la llamada — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+## 5753c743 fix(exercise): conectar la propuesta de la sesión al contrato integrado de Vita — revisado 2026-12-12 18:42
+
+- [ALTA] agent/ios-exercise · src/features/wellness/vita/vita-bubble.css:1–13 y src/components/shell/app-dock.css — En exercise-u16-integrado-large-{light,dark}.png, «¿Retomamos donde quedaste?» cubre la primera fila bajo «Tus 4 ejercicios». Ocurre con una propuesta vigente, incluso sin cambiar de pestaña. La burbuja absoluta no reserva su alto. → Reservar su altura efectiva o situarla fuera de las filas interactivas y comprobar ambos tamaños al 200 %. El arreglo corresponde al shell.
+
+## 0e356764 test(nutrition): espera la resolución del análisis antes de revisar la estimación — revisado 2026-12-12 18:42
+
+- Sin hallazgos.
+
+### Evidencia de la ronda · 12 de diciembre
+
+Revisión conjunta de 49 commits hasta 65ed8357 en integración y 11 adicionales de las ramas. Los ocho P0 figuran en el registro del integrador y en las colas de sus responsables. El de 74f1bb85 trata de la propiedad del código. La prueba del shell mantiene la confirmación explícita de SOS.
+
+- Comparé las referencias del iPhone y DESIGN.md con las capturas claras y oscuras de Perfil, Explorar, Bandeja, Notificaciones, Inicio, Nutrición, Ejercicio y Vita. La referencia de plan y progreso se conserva en claro en docs/agents/vita-plan-ios.png. La hoja de cámara y los alimentos editables tienen recorrido web. Falta la confirmación nativa de galería y de las rutas de Perfil descrita en d602ce05 y 930a1a31.
+- Pruebas aisladas con datos sintéticos sobre el código de 65ed8357 para ingesta parcial, geometría y permiso pendiente. En diez suites de Vitest pasaron 141 de 142 pruebas. La de Comunidad y Medicamentos en ProfilePage.test.tsx agotó 30 s y pasó al repetirla sola en 4,16 s. La ejecución conjunta registró errores de conexión a localhost:3000.
+- Según docs/agents/vita-timeline.svg, el arrastre pasó de 29,2 a 58 fps y las transiciones de 21,5 a 27,4 fps. Estas últimas aún muestran 26 intervalos superiores a 50 ms. En Perfil, eaf98e16 registra 253 → 171 elementos y 8 → 4 imágenes iniciales en Safari. Las muestras de primera apertura varían con la carga de la máquina.
+- Los informes de ios-exercise registran 9 → 0 renderizados del panel al escribir y un intervalo máximo de 154 → 46 ms. Persisten cinco intervalos por encima de 50 ms en envío y recepción, con máximo de 1143 ms. Desde Ejercicio la interfaz de voz apareció en 105 ms y el estado de habla en 1703 ms. Falta medir el primer audio físico. Los intervalos de cuadros no identifican por sí solos tareas largas.
+- La copia local inspeccionada todavía apuntaba a index-BA7n1IhL.js, con 6 691 904 B iniciales y voice-CATIP_m2.js en el HTML. No la atribuí al build nuevo de 0b56ecc0. El hallazgo sobre el primer gesto procede del montaje y registro del receptor en código.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2062,3 +2330,67 @@ adc84e7c [reviewed]
 7b4a79b0 [reviewed]
 833982d4 [reviewed]
 e4ad93c1 [reviewed]
+26f0475d [reviewed]
+6fc9d3a6 [reviewed]
+325dbc4f [reviewed]
+d2095ca5 [reviewed]
+c1786c9d [reviewed]
+2c6ad01d [reviewed]
+7a96e762 [reviewed]
+cb370331 [reviewed]
+053952f2 [reviewed]
+63a398b2 [reviewed]
+c20535e7 [reviewed]
+7fd5018b [reviewed]
+14b71f4e [reviewed]
+fd5aabe7 [reviewed]
+cbd6b2b3 [reviewed]
+fa8d38b6 [reviewed]
+74f1bb85 [reviewed]
+f8756f12 [reviewed]
+ab51d5a0 [reviewed]
+00bc2935 [reviewed]
+2d7cbb1a [reviewed]
+602f354c [reviewed]
+f7ea7364 [reviewed]
+ceafa8b2 [reviewed]
+5a464a2d [reviewed]
+77e513f2 [reviewed]
+176fe954 [reviewed]
+545cc466 [reviewed]
+a6c106ae [reviewed]
+0900c7ef [reviewed]
+d0d6fe6b [reviewed]
+85049d49 [reviewed]
+881a385e [reviewed]
+517de35c [reviewed]
+b3e20790 [reviewed]
+43284500 [reviewed]
+d21ebc76 [reviewed]
+f643edc8 [reviewed]
+eaf98e16 [reviewed]
+5d759958 [reviewed]
+848b0911 [reviewed]
+82769a05 [reviewed]
+2fe86088 [reviewed]
+0b56ecc0 [reviewed]
+2ed1be8e [reviewed]
+c426170b [reviewed]
+9c1a25f4 [reviewed]
+e76654cd [reviewed]
+31bf622f [reviewed]
+8d127713 [reviewed]
+b766f6b5 [reviewed]
+4dc647e2 [reviewed]
+9ce81d79 [reviewed]
+65ed8357 [reviewed]
+20ad5a99 [reviewed]
+930a1a31 [reviewed]
+1e433cbe [reviewed]
+91c60a63 [reviewed]
+d602ce05 [reviewed]
+0f37c461 [reviewed]
+af09619e [reviewed]
+b60824d9 [reviewed]
+5753c743 [reviewed]
+0e356764 [reviewed]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAPABILITIES } from "../explore/capabilities";
+import { CAPABILITIES, sortForGrid } from "../explore/capabilities";
 import en from "../../../i18n/en.json";
 
 /** Fichero del asset sin hash ni ruta, para comparar entre capacidades. */
@@ -39,4 +39,11 @@ describe("arte de Explorar", () => {
       ])
         expect(keys[text], `${capability.id}: ${text}`).toBeTruthy();
   });
+});
+
+
+it("reserva SOS para el centro de la navegación incluso con el catálogo completo", () => {
+  const grid = sortForGrid(CAPABILITIES, { sos: 100 });
+  expect(grid.map((item) => item.id)).not.toContain("sos");
+  expect(grid.length).toBeGreaterThan(0);
 });

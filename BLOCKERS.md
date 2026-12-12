@@ -256,8 +256,26 @@ Capturas lado a lado en docs/agents/vita-plan-ios.png desde el WebView de agent-
 ## 2026-12-12 · shell U4 · falta el tamaño pequeño nativo
 Muestreo de los píxeles del indicador y del carril en las capturas de agent-shell-large. Oscuro activo de 1,88 a 9,41 y apagado 9,10. Claro activo 6,00 y apagado 6,54. Restaurado al valor original y comprobado tras relanzar. Falta la misma medición en agent-small, reservado al integrador. La web no incluye este interruptor nativo.
 
+## 2026-12-12 18:5x · Ciclo de integración 08cdef02 (ios-builder)
+
+- Integradas shell (14), protocol (11), exercise (10), profile (4) y review. Conflictos de código:
+  - `WellnessHome.tsx`: se conservan las importaciones de las dos ramas.
+  - `VitaActions.test.tsx`: el SOS ya no sale de la pantalla (shell) y la sesión guiada consulta el contexto (exercise). Se esperan 2 salidas y 1 llamada; 17/17 en verde.
+  - `NotificationsModal.tsx`: `PatientSheet` (shell) junto con `useEffect`/`useState` (profile).
+  - La unión de es/en.json dejó 16 claves duplicadas con el mismo valor; se quitaron en 08cdef02.
+- tsc 0, lint 0, i18n Missing 0. Suite completa en curso.
+- Build de dispositivo OK. **Instalación en el iPhone fallida: CoreDeviceError 4016 (teléfono bloqueado).** Hay que reinstalar con el teléfono desbloqueado. El App.app está en `ios/DerivedData-agent/Build/Products/Debug-iphoneos/App.app` (08cdef02).
+- El arranque anterior (26f0475d) se instaló, pero no abrió: CoreDeviceError 10002, probablemente por el bloqueo.
+## 2026-12-12 · Nutrición N-R1 y N-R4 · Cierre de la pasada de ios-protocol
+- N-R1. El diario del dispositivo guarda alimentos, porciones y nutrientes por cuenta en el registro manual, el catálogo y la foto. La lectura de Vita se actualiza desde el registro confirmado de la fecha. El contrato de ingesta revisado en backend-vita-tools sigue sin aceptar ni devolver alimentos. Para mostrar nombres de Vita se necesita el campo de ítems descrito en «Alimentos por registro remoto». El historial indica cuándo falta el detalle. Se avisó al orquestador. La API permanece intacta.
+- N-R4. Se compiló, instaló y abrió la app en agent-pro-large, 836C22B4-7BED-4E4E-AC0B-40A350FB9C92. Se importaron daily-breakfast.jpg y ejercicio.jpg con simctl addmedia. AXe no logró pasar de Inicio a Nutrición. Fallaron tap, tap --tap-style physical y touch --down --up con «Timed out creating the simulator remote automation session». También se obtuvo «No translation object returned for simulator». Tras apagar y volver a arrancar solo este simulador, el fallo continuó. Hace falta repetir el recorrido nativo con la automatización disponible o en un iPhone de prueba. No se envió una imagen de la cuenta a la IA ni se alteraron permisos o consentimientos.
+- Evidencia local en screenshots/2026-12-12/comidas/. Las capturas de la captura, vista previa, escaneo, resultado, corrección, confirmación, reapertura, falta de red y foto sin comida proceden del navegador. Las fotos son archivos reales y el análisis es un doble de prueba, por lo que los alimentos de la respuesta no identifican el contenido de la foto. El integrador conserva la verificación de pantalla pequeña.
 Actualización U17 con R12 integrado. Al activar el orbe de Ejercicio desde el Inspector, el panel tardó 105 ms y el primer estado de habla 1703 ms. Cierre correcto. Queda la verificación física indicada arriba.
-
 ## 2026-12-12 · ios-shell U1/R2 · Posición del globo al integrar U16
-
 En agent-ex-large, Ejercicio con una sesión a medias muestra una única propuesta «¿Retomamos donde quedaste?» y ninguna sección duplicada. El globo del shell se superpone a parte de la primera fila bajo «Tus 4 ejercicios». Revisar la reserva de espacio en ios-shell U1/R2. Capturas locales screenshots/2026-12-12/exercise-u16-integrado-large-{light,dark}.png. Pendiente el tamaño pequeño para el integrador.
+## 2026-12-12 · PF · Verificación nativa de PERF, U10 y U6
+- Se implementaron los tres cambios en agent/ios-profile. Pasaron 55 pruebas específicas, lint, i18n y las ejecuciones independientes de TypeScript y Vite. La repetición final de npm run build se interrumpió después de 20 minutos en TypeScript.
+- Se probó con datos sintéticos en Chromium y Safari del simulador asignado. Las capturas claras y oscuras están en screenshots/2026-12-12/pf-*. Los recorridos se automatizaron desde el DOM. El cruce de medianoche con lista estable se verificó con reloj simulado. La prueba visual por sí sola puede reagrupar por una recarga de datos.
+- cap sync ios terminó. Con dos trabajos simultáneos Xcode seguía en CreateBuildDescription al cabo de 20 minutos. Interrumpí el proceso, que devolvió 75 y BUILD INTERRUPTED. No se generó una app instalable. No se verificó la interacción física con AXe en Capacitor.
+- Se necesita una ventana con menor carga de la Mac para completar la compilación y repetir los recorridos nativos en 43E3A111-FBD9-4B39-A353-CEF1ABBC5B28. No hay evidencia suficiente para asegurar que hayan desaparecido las tareas largas.
+- Estado: ABIERTO

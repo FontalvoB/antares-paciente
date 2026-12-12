@@ -3,6 +3,7 @@
  * Se deriva solo de los datos del día y ofrece acciones nutricionales soportadas
  * (ver la comida pendiente o sumar agua). Nunca suplementos, dosis ni diagnósticos.
  */
+import type { NutritionFormat } from "./nutrition-format";
 import type { DietMacros } from "./diet-plan";
 import type { MealId } from "./meal-catalog";
 const PROTEIN_GAP_G = 15;
@@ -54,9 +55,6 @@ export function pickSuggestion(input: SuggestionInput): DietSuggestion | null {
   return null;
 }
 
-// La burbuja la publica ios-shell. En builds anteriores el módulo no expone ese canal.
-import * as vita from "../vita";
-import type { NutritionFormat } from "./nutrition-format";
 export function dietMessage(
   suggestion: DietSuggestion | null,
   fmt: NutritionFormat,
@@ -77,12 +75,4 @@ export function dietMessage(
     : t("Llevas menos de la mitad del agua de hoy. Te faltan {amount}.", {
         amount: ml(suggestion.remainingMl),
       });
-}
-export function offerDietMessage(id: string, text: string) {
-  const { vitaBubble } = vita as typeof vita & {
-    vitaBubble?: {
-      say(message: { id: string; source: "diet"; text: string }): () => void;
-    };
-  };
-  return vitaBubble?.say({ id, source: "diet", text });
 }
