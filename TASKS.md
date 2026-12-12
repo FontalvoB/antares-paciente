@@ -16,6 +16,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [x] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
   Playwright a 375 y 440 px, al entrar y al volver desde Inicio. Texto y flecha pasaron de 1,71:1 a 5,49:1 en oscuro y conservaron 5,49:1 en claro. Capturas locales shell-contraste*. Verificación nativa pequeña delegada al integrador.
+- [x] P0 · vita · El resumen de Vita pierde la prescripción vigente de usuarios sin persona Motor (REVIEW a523afba) — con lector registrado y ausencia confirmada, get_patient_data y get_my_nutrition_plan muestran el mismo menú vigente. Probar también que bloqueo, denegación y fallo no habilitan el plan anterior. — 0712a500, pruebas de contexto aprobadas.
 - [x] P0 · exercise · El orbe de Vita rompe cuatro pruebas de SOS en la sesión (REVIEW 839a5d0d) — las cinco pruebas de wellness-sos.test.tsx pasan en la rama integrada, incluidas las de teclado, modal, voz y sesión activa. — f73f5c11 · el mock de framer-motion no exportaba useSpring; 5/5 en la rama integrada
 - [x] P0 · nutrition · El progreso de grasas apenas se distingue de la pista (REVIEW d64285b3) — verificar al menos 3:1 entre --ui-macro-fat y la pista real en una barra parcialmente llena. — df73b50e · #8d5bc9, 3,7:1 contra la pista
 - [x] P0 · nutrition · Contraste insuficiente en las diferencias de proteína de Cambiar plato (REVIEW e0821dc4) — las etiquetas de más y menos proteína alcanzan 4,5:1 en tarjetas seleccionadas y sin seleccionar. — df73b50e · --ui-success-ink, 6:1
@@ -230,3 +231,10 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
 - [x] P1c · protocol · Comprobar Emocional, cofre, cierre, Inicio y persistencia de puntos y racha.
 
 Verificación con datos simulados el 12 de diciembre. Ejercicio y Dieta ya estaban hechos. El registro de 72 lpm, Emocional y el cofre llevaron el día de 2/5 a 5/5 y de 20 a 70 puntos. Tras cerrar el día y recargar en navegador, Inicio y Protocolo mostraron una racha de un día. La API conserva la finalización de Emocional y sus puntos, sin almacenar la cara elegida. Capturas locales en `screenshots/2026-12-12/tap/protocol-{qa,recorrido}-*`. Queda para el integrador la comprobación y captura en `agent-small`.
+## VA — Vita de punta a punta
+- [!] VA · vita-agent · Diagnóstico, contexto Motor 365, catálogo y pruebas
+- [!] VA · vita-agent · Tocar todo en chat y llamada
+- [!] VA · vita-agent · Voz sobre la pantalla actual
+- [!] VA · vita-agent · Recuperar escucha y documentar Hey Vita
+- [!] VA · vita-agent · Presentación y navegación de respuestas
+- [!] VA · vita-agent · Adjuntar foto desde galería, analizar, responder y verificar historial

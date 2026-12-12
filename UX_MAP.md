@@ -483,3 +483,11 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 - En Nutrición se editó el borrador de Vita. Cerrar y reabrir conservó el texto sin enviarlo. Descartar el aviso y recargar mantuvo el aviso oculto. También se probaron fallos 503 de plan, avisos y avatar.
 - En agent-shell-large se abrió el avatar desde Perfil y el panel desde el dock. Fotos con acceso limitado permitió rechazar el consentimiento, volver a seleccionar la imagen de prueba, ver el error de carga simulado y, con respuesta satisfactoria simulada, quitar la imagen antes de enviar. Capturas locales en `screenshots/2026-12-12/tap/` con prefijo `shell-ios-` y nombres perla-inicio, perla-perfil, galeria-rechazo, galeria-intento, foto5 y foto6.
 - Pasaron 308 pruebas en 30 archivos, incluidas las de recomendación bilingüe, recordatorios, reacciones, gestos y estados del orbe. La verificación de voz en vivo y del rendimiento nativo sigue abierta.
+## VA — Vita de punta a punta
+### Tocables
+- Orbe del dock. Tocar abre el panel o restaura la llamada. Mantener pulsado permite dictar sobre la pantalla actual.
+- Dictado. Permiso local → escucha con texto parcial → enviar o cancelar → espera → respuesta hablada y escrita → cerrar o continuar en el chat. Sin permiso se conserva el acceso escrito. Suspender durante SOS y llamadas.
+- Chat. Sugerencias, historial, adjuntos, enviar, detener, reintentar, acciones, borrar con confirmación y cerrar.
+- Voz. Abrir, silenciar, minimizar, restaurar y colgar. La detección opcional en primer plano se suspende durante dictado.
+- El micrófono de Inicio también abre el dictado al mantenerlo pulsado. La pulsación corta mantiene la llamada.
+- La foto viaja por el canal de adjuntos. Si el turno falla se ofrece elegir de nuevo o describir el archivo. El borrador conserva el texto al volver a adjuntar.
