@@ -1,8 +1,6 @@
 import "../components/wellness-motion.css";
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useMemo, useState } from "react";
-import { IonIcon, IonRange, IonToggle } from "@ionic/react";
-import { informationCircleOutline } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -27,6 +25,8 @@ import { patternLetter, sessionKind } from "./exercise-media";
 import { buildExerciseWeek } from "./exercise-week";
 import { ExerciseWeek } from "./ExerciseWeek";
 import { ExerciseList } from "./ExerciseList";
+import { ExerciseCheck } from "./ExerciseCheck";
+import { exerciseCheckinKey, hasExerciseConcern } from "./exercise-checkin";
 import { GuidedSession, SessionDone, type SaveState } from "./GuidedSession";
 import { haptics } from "../../../services/haptics";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
@@ -44,7 +44,6 @@ const EXERCISE_MESSAGES = new Set<string>([
   EFFECT_COPY.progressOne, EFFECT_COPY.progressTwo, EFFECT_COPY.brokenStreak,
 ]);
 
-const CHECKIN_KEY = "wellness.exercise.checkin.v1";
 const SESSION_KEY = "wellness.exercise.session.v1";
 const PENDING_KEY = "wellness.exercise.pending.v1";
 
@@ -149,7 +148,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   const { t, lang } = useI18n();
   const today = new Date();
   const date = server?.date ?? localISODate(today);
-  const checkinKey = server ? CHECKIN_KEY + "." + server.account : CHECKIN_KEY;
+  const checkinKey = exerciseCheckinKey(server?.account);
   const sessionKey = server ? SESSION_KEY + "." + server.account : SESSION_KEY;
   const owner = checkinOwner(user);
   const home = getWellnessHomeData(user?.nombre ?? "", today);
@@ -392,6 +391,21 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     goalHint: home.plan.goal,
     doneDates,
   });
+  const lowImpactNote = "Hoy solo movimientos de bajo impacto. Si el dolor aumenta, detente.";
+  // Con dolor 4–6 y algún ejercicio de impacto en la receta del servidor no
+  // se inicia un subconjunto: se explica por qué hoy toca descansar.
+  const restNote = plan.adaptation !== "rest" ? undefined
+    : plan.adaptationNote === lowImpactNote
+      ? t("Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.")
+      : plan.adaptationNote ? t(plan.adaptationNote) : undefined;
+  const legacyNote = !server ? effects.messages.find((message) => EXERCISE_MESSAGES.has(message)) : undefined;
+  const adjustNote = plan.adaptation === "gentle" || plan.adaptation === "low-impact"
+    ? t(plan.adaptationNote || lowImpactNote)
+    : legacyNote ? t(legacyNote) : undefined;
+  const checkEffect = restNote ?? (plan.adaptation === "gentle" ? t(plan.adaptationNote)
+    : plan.adaptation === "low-impact" ? t("Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.")
+      : hasExerciseConcern(checkin) ? t("Tu sesión de hoy sigue igual.")
+        : t("Si nada te molesta, tu sesión sigue igual."));
   const heroState: HeroState = plan.adaptation === "rest" ? "rest"
     : doneToday ? "done"
       : session && currentExercise ? "resume"
@@ -411,9 +425,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           week={plan.week}
           deload={plan.deload}
           resumeIndex={session?.index}
-          restNote={plan.adaptationNote ? t(plan.adaptationNote) : undefined}
+          restNote={restNote}
+          adjustNote={adjustNote}
           onStart={resumeSession}
-        />
+        >
+          {heroState !== "done" && (
+            <ExerciseCheck check={checkin} effect={checkEffect} onChange={updateCheckin} />
+          )}
+        </ExerciseHero>
 
         <ExerciseWeek days={week} />
 
@@ -423,61 +442,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             minutes={totalMinutes || plan.minutes}
             fallback={sessionKind(letter)}
           />
-        )}
-
-        <section className="wx-card" aria-labelledby="wx-checkin">
-          <h2 id="wx-checkin">{t("Antes de empezar")}</h2>
-          <p className="wx-body">
-            {t("Ajustamos la sesión según cómo te sientes hoy.")}
-          </p>
-          <IonRange
-            labelPlacement="stacked"
-            min={0}
-            max={10}
-            step={1}
-            value={checkin.pain}
-            onIonChange={(event) => {
-              const value = event.detail.value;
-              updateCheckin({
-                pain: typeof value === "number" ? value : value.lower,
-              });
-            }}
-          >
-            <span slot="label" className="wx-range-label">
-              {t("Dolor de 0 a 10")}: <strong aria-hidden="true">{checkin.pain}</strong>
-            </span>
-          </IonRange>
-          <div className="wx-toggles">
-            <IonToggle
-              checked={checkin.fatigue}
-              onIonChange={(event) =>
-                updateCheckin({ fatigue: event.detail.checked })
-              }
-            >
-              {t("Fatiga")}
-            </IonToggle>
-            <IonToggle
-              checked={checkin.dizziness}
-              onIonChange={(event) =>
-                updateCheckin({ dizziness: event.detail.checked })
-              }
-            >
-              {t("Mareo")}
-            </IonToggle>
-          </div>
-        </section>
-
-        {!server && effects.messages.filter((message) => EXERCISE_MESSAGES.has(message)).map((message) => (
-          <p className="wx-note" key={message}>{t(message)}</p>
-        ))}
-        {plan.adaptationNote && plan.adaptation !== "rest" && (
-          <p
-            className="wx-note"
-            role="status"
-          >
-            <IonIcon icon={informationCircleOutline} aria-hidden="true" />
-            {t(plan.adaptationNote)}
-          </p>
         )}
 
         {plan.nextUnlocks.length > 0 && (

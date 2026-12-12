@@ -10,6 +10,12 @@ vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ user: null, navigate: vi.fn(), showToast: vi.fn() }),
 }));
 
+vi.mock("@ionic/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ionic/react")>()),
+  IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
+    isOpen ? <div role="dialog">{children}</div> : null,
+}));
+
 vi.mock("../../../components/Screen", () => ({
   Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -59,20 +65,20 @@ describe("WellnessExercise", () => {
 
   it("muestra un aviso de descanso al indicar dolor 7", () => {
     renderExercise();
-    const label = screen.getByText("Dolor de 0 a 10:");
-    changeIonicControl(label.closest("ion-range")!, { value: 7 });
+    fireEvent.click(screen.getByText("¿Algo te molesta hoy?"));
+    fireEvent(document.querySelector(".ex-check ion-range")!, new CustomEvent("ionInput", { detail: { value: 7 }, bubbles: true }));
 
-    expect(screen.getByRole("status").textContent).toContain("Descansa dos días");
+    expect(document.querySelector(".ex-hero-note")?.textContent).toContain("Descansa dos días");
     expect(screen.getByText(restMessage)).toBeTruthy();
     expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });
 
   it("muestra un aviso de descanso al indicar mareo", () => {
     renderExercise();
-    const toggle = screen.getByText("Mareo");
-    changeIonicControl(toggle, { checked: true });
+    fireEvent.click(screen.getByText("¿Algo te molesta hoy?"));
+    changeIonicControl(screen.getByText("Siento mareo"), { checked: true });
 
-    expect(screen.getByRole("status").textContent).toContain("Hoy no hagas ejercicio");
+    expect(document.querySelector(".ex-hero-note")?.textContent).toContain("Hoy no hagas ejercicio");
     expect(screen.getByText(restMessage)).toBeTruthy();
     expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });

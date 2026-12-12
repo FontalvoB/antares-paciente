@@ -79,7 +79,7 @@ vi.mock("@ionic/react", async () => {
     IonActionSheet: () => null, IonBadge: element("span"), IonButton: element("button"), IonCard: element("article"),
     IonCardContent: element("div"), IonIcon: element("span"), IonItem: element("div"), IonLabel: element("div"),
     IonList: element("div"), IonNote: element("aside"), IonSegment: element("div"), IonSegmentButton: element("button"),
-    IonProgressBar: element("progress"), IonRange: element("div"), IonToggle: element("div"),
+    IonProgressBar: element("progress"), IonRange: element("div"), IonToggle: element("div"), IonModal: () => null,
   };
 });
 // Animaciones fuera del alcance: evitan AbortError de WAAPI en happy-dom.

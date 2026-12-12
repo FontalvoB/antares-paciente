@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
-import { checkmark, leafOutline, play, playForward } from "ionicons/icons";
+import { checkmark, informationCircleOutline, leafOutline, play, playForward } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import { TOTAL_WEEKS } from "./exercise-plan";
 import { sessionArt, type SessionKind } from "./exercise-media";
@@ -25,6 +25,8 @@ export function ExerciseHero(props: {
   resumeIndex?: number;
   /** Por qué hoy no hay sesión (mareo, dolor). */
   restNote?: string;
+  /** Por qué la sesión de hoy es más suave (fatiga, molestia, sueño). */
+  adjustNote?: string;
   onStart: () => void;
   /** Debajo del CTA: chip opcional «¿Algo te molesta hoy?». */
   children?: ReactNode;
@@ -74,6 +76,12 @@ export function ExerciseHero(props: {
         <p className="ex-badge">
           <IonIcon icon={leafOutline} aria-hidden="true" />
           {t("Semana de descarga")}
+        </p>
+      )}
+      {state !== "rest" && state !== "done" && props.adjustNote && (
+        <p className="ex-hero-adjust" role="status">
+          <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+          <span>{props.adjustNote}</span>
         </p>
       )}
       {state === "rest" && props.restNote && (

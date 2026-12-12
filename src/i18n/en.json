@@ -6290,5 +6290,21 @@
   "Paso Ejercicio completado · +{points} puntos": "Exercise step done · +{points} points",
   "Paso Ejercicio completado": "Exercise step done",
   "No pudimos guardar el paso. Tu sesión quedó en el teléfono.": "We couldn't save the step. Your session is stored on your phone.",
-  "¡Sesión hecha!": "Session done!"
+  "¡Sesión hecha!": "Session done!",
+  "sin dolor": "no pain",
+  "leve": "mild",
+  "fuerte": "strong",
+  "Dolor {pain} de 10": "Pain {pain} of 10",
+  "poca energía": "low energy",
+  "mareo": "dizziness",
+  "¿Algo te molesta hoy?": "Anything bothering you today?",
+  "Es opcional. Ajustamos tu sesión de hoy y lo sumamos a tu cierre del día.": "It's optional. We adjust today's session and add it to your end-of-day check-in.",
+  "Dolor o molestia": "Pain or discomfort",
+  "{pain} de 10 · {word}": "{pain} of 10 · {word}",
+  "Tengo poca energía": "I have low energy",
+  "Siento mareo": "I feel dizzy",
+  "Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.": "Today's session has impact exercises. With this discomfort, rest or walk gently, and stop if the pain grows.",
+  "Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.": "Your session is already low impact. Stop if the discomfort grows.",
+  "Tu sesión de hoy sigue igual.": "Today's session stays the same.",
+  "Si nada te molesta, tu sesión sigue igual.": "If nothing bothers you, your session stays the same."
 }

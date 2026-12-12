@@ -6290,5 +6290,21 @@
   "Paso Ejercicio completado · +{points} puntos": "Paso Ejercicio completado · +{points} puntos",
   "Paso Ejercicio completado": "Paso Ejercicio completado",
   "No pudimos guardar el paso. Tu sesión quedó en el teléfono.": "No pudimos guardar el paso. Tu sesión quedó en el teléfono.",
-  "¡Sesión hecha!": "¡Sesión hecha!"
+  "¡Sesión hecha!": "¡Sesión hecha!",
+  "sin dolor": "sin dolor",
+  "leve": "leve",
+  "fuerte": "fuerte",
+  "Dolor {pain} de 10": "Dolor {pain} de 10",
+  "poca energía": "poca energía",
+  "mareo": "mareo",
+  "¿Algo te molesta hoy?": "¿Algo te molesta hoy?",
+  "Es opcional. Ajustamos tu sesión de hoy y lo sumamos a tu cierre del día.": "Es opcional. Ajustamos tu sesión de hoy y lo sumamos a tu cierre del día.",
+  "Dolor o molestia": "Dolor o molestia",
+  "{pain} de 10 · {word}": "{pain} de 10 · {word}",
+  "Tengo poca energía": "Tengo poca energía",
+  "Siento mareo": "Siento mareo",
+  "Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.": "Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.",
+  "Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.": "Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.",
+  "Tu sesión de hoy sigue igual.": "Tu sesión de hoy sigue igual.",
+  "Si nada te molesta, tu sesión sigue igual.": "Si nada te molesta, tu sesión sigue igual."
 }

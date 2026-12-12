@@ -121,6 +121,28 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
       return;
     }
+    if (scenario === "recuperacion") {
+      // «¿Algo te molesta hoy?»: opcional, ajusta al momento y lo explica.
+      await scrollTo(page, ".ex-hero");
+      await page.getByRole("button", { name: "¿Algo te molesta hoy?" }).click();
+      const sheet = page.locator("ion-modal.ex-check-sheet");
+      await expect(sheet.getByRole("heading", { name: "¿Algo te molesta hoy?" })).toBeVisible();
+      await expect(sheet.locator(".ex-check-effect")).toHaveText("Si nada te molesta, tu sesión sigue igual.");
+      await sheet.locator("ion-toggle").first().click();
+      await expect(sheet.locator(".ex-check-effect")).toContainText("Bajamos un poco la carga");
+      await page.waitForTimeout(400);
+      await shot(page, "chequeo");
+      await sheet.locator("ion-range").locator(".range-knob-handle").focus();
+      for (let step = 0; step < 8; step++) await page.keyboard.press("ArrowRight");
+      await expect(sheet.locator(".ex-check-label strong")).toHaveText("8 de 10 · fuerte");
+      await expect(sheet.locator(".ex-check-effect")).toContainText("Descansa dos días");
+      await shot(page, "chequeo-dolor");
+      await sheet.getByRole("button", { name: "Listo" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Hoy descansas" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Empezar sesión guiada" })).toHaveCount(0);
+      await expect(page.locator(".ex-check-chip")).toContainText("Dolor 8 de 10 · poca energía");
+      await shot(page, "chequeo-pausa");
+    }
     if (scenario === "en-curso") {
       await page.getByRole("button", { name: "Retomar · ejercicio 2 de 4" }).click();
       await expect(page.getByText("Ejercicio 2 de 4")).toBeVisible();
