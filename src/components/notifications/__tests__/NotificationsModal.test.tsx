@@ -8,7 +8,7 @@
  * loading/error/empty. Los helpers puros se prueban sin DOM.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { act, render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 import { useEffect, type ReactNode } from "react";
 
@@ -274,6 +274,33 @@ describe("NotificationsModal — agrupación y acciones", () => {
     expect(hookState.markAsRead).toHaveBeenCalledWith("n-week");
     expect(navigateMock).toHaveBeenCalledWith("wellness-diet");
   });
+
+  it.each(["medianoche", "visibilitychange", "focus", "pageshow"])(
+    "reagrupa la misma lista abierta de 23:59 a 00:01 (%s)",
+    (trigger) => {
+      vi.useRealTimers();
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 9, 15, 23, 59));
+      hookState.notifications = [
+        notif({ id: "med", type: "medication_reminder", title: "Recordatorio" }),
+      ];
+      render(<NotificationsModal isOpen onClose={() => {}} />);
+      expect(screen.getByRole("region", { name: "Requieren tu acción" }).textContent).toContain("Recordatorio");
+
+      act(() => {
+        if (trigger === "medianoche") vi.advanceTimersByTime(120_000);
+        else {
+          vi.setSystemTime(new Date(2026, 9, 16, 0, 1));
+          (trigger === "visibilitychange" ? document : window).dispatchEvent(new Event(trigger));
+        }
+      });
+
+      expect(screen.queryByText("Requieren tu acción")).toBeNull();
+      expect(screen.getByRole("region", { name: "Esta semana" }).textContent).toContain("Recordatorio");
+      expect(screen.getAllByText("Recordatorio")).toHaveLength(1);
+      expect(hookState.refresh).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("conserva avisos antiguos sin elevarlos ni mostrar estrellas del servidor", () => {
     hookState.notifications = [

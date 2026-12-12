@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./notifications-modal.css";
 import {
   IonBadge,
@@ -125,10 +125,33 @@ export function NotificationsModal({
     refresh,
   } = useNotifications();
 
+  // El WebView puede suspender el temporizador mientras la app está en segundo plano.
+  const [dayStart, setDayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
+  useEffect(() => {
+    if (!isOpen) return;
+    let timer: number;
+    const syncDay = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      const midnight = new Date(now).setHours(24, 0, 0, 0);
+      setDayStart(new Date(now).setHours(0, 0, 0, 0));
+      timer = window.setTimeout(syncDay, midnight - now.getTime());
+    };
+    syncDay();
+    document.addEventListener("visibilitychange", syncDay);
+    window.addEventListener("focus", syncDay);
+    window.addEventListener("pageshow", syncDay);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", syncDay);
+      window.removeEventListener("focus", syncDay);
+      window.removeEventListener("pageshow", syncDay);
+    };
+  }, [isOpen]);
+
   const groups = useMemo(() => {
     if (!isOpen) return [];
     const now = new Date();
-    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const weekStart = new Date(dayStart);
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
     const buckets: Record<string, InAppNotification[]> = { [ACTION_GROUP]: [], Hoy: [], "Esta semana": [], Anteriores: [] };
@@ -143,7 +166,7 @@ export function NotificationsModal({
       buckets[key].push(item);
     }
     return Object.entries(buckets).filter(([, items]) => items.length > 0);
-  }, [notifications, isOpen]);
+  }, [notifications, isOpen, dayStart]);
 
   // Con cache previa, un refetch fallido conserva la lista (patrón
   // useMetricsHistory): loading/error a pantalla completa solo sin datos.
