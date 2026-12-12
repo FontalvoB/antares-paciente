@@ -132,7 +132,11 @@ ion-popover.patient-menu {
 .kb-open .app-safe-viewport .auth-scroll { padding-block-start: 16px; }
 .app-safe-viewport .onb-head { margin-block-start: 10px; padding-block-start: 10px; }
 .app-safe-viewport .screen-scroll.wellness-privacy-scroll { padding-block-start: 16px; }
+/* La barra es transparente en Perfil. El enlace usa el primario de la
+   página que pinta el fondo, incluso cuando la barra cambia de tema. */
+.pf-heading { --pf-back-color: var(--ui-primary); }
 .pf-heading .patient-toolbar { padding: 0; background: transparent; }
+.pf-heading .patient-toolbar > ion-button.ui-back { --color: var(--pf-back-color); }
 .app-safe-viewport .pf-reference .pf-layout { padding-block-start: 12px; }
 /* Cabecera común (aw-ux-base): Inicio, Plan y Perfil pintan la barra dentro de
    su página; se recoloca para coincidir al píxel con la del marco (4 px arriba,
