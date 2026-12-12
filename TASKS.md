@@ -219,3 +219,10 @@ Traspaso a **ios-shell**. Las casillas se reabren para verificar la integración
 - [x] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [x] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
 - [x] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
+
+## P1c — Protocolo y Tu día
+
+- [x] P1c · protocol · Registrar vitales, acreditar el paso una sola vez y recuperar fallos parciales.
+- [x] P1c · protocol · Comprobar Emocional, cofre, cierre, Inicio y persistencia de puntos y racha.
+
+Verificación con datos simulados el 12 de diciembre. Ejercicio y Dieta ya estaban hechos. El registro de 72 lpm, Emocional y el cofre llevaron el día de 2/5 a 5/5 y de 20 a 70 puntos. Tras cerrar el día y recargar en navegador, Inicio y Protocolo mostraron una racha de un día. La API conserva la finalización de Emocional y sus puntos, sin almacenar la cara elegida. Capturas locales en `screenshots/2026-12-12/tap/protocol-{qa,recorrido}-*`. Queda para el integrador la comprobación y captura en `agent-small`.
