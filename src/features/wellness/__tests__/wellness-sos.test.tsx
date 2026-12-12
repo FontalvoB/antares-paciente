@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../../../i18n/I18nContext";
 import { WellnessExercise } from "../exercise/WellnessExercise";
+import { VitaActions } from "../../../components/chat/VitaActions";
 import { PanicOverlay } from "../../../components/PanicOverlay";
 import { SosLayer } from "../../../components/SosLayer";
 import { SosQuickAccess } from "../../../components/SosQuickAccess";
@@ -37,7 +38,7 @@ const store = vi.hoisted(() => {
 const actions = vi.hoisted(() => ({ navigate: vi.fn(), showToast: vi.fn(), activateSos: vi.fn() }));
 
 // KAN-167: el orbe de Vita tiene sus propias pruebas (vita-entry.test.tsx).
-vi.mock("../vita", () => ({ VitaEntry: () => null, useVitaPanel: () => ({ open: () => false, expanded: false }) }));
+vi.mock("../vita", () => ({ VitaEntry: () => null, vitaBubble: { say: () => () => {} }, useVitaPanel: () => ({ open: () => false, expanded: false }) }));
 vi.mock("../../../context/AppContext", async () => {
   const React = await import("react");
   return {
@@ -170,7 +171,10 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
     expect(document.querySelectorAll(".bnav .ni-center")).toHaveLength(1);
   });
 
-  it.each(["Cancelar activación", "No, volver"])("Vita espera confirmación y conserva el origen con %s", async label => {
+  it.each([
+    ["chat", "Cancelar activación"],
+    ["voice", "No, volver"],
+  ] as const)("Vita %s espera confirmación y conserva el origen con %s", async (channel, label) => {
     vi.useFakeTimers();
     dialMock.mockClear();
     vi.mocked(activateSosAlert).mockClear();
@@ -178,9 +182,18 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
     document.body.appendChild(origin);
     try {
       renderShell();
-      const review = new Event("vita:sos-review", { cancelable: true });
-      act(() => { window.dispatchEvent(review); });
-      expect(review.defaultPrevented).toBe(true);
+      const leave = vi.fn();
+      const source = render(
+        <I18nProvider>
+          <VitaActions channel={channel} onNavigate={leave} actions={[{ type: "open_sos", motivo: "Ayuda" }]} />
+        </I18nProvider>,
+        { container: origin },
+      );
+      expect(store.get().panicOpen).toBe(false);
+      const button = source.getByText("Abrir SOS de emergencia");
+      fireEvent.click(button);
+      expect(store.get().panicEntry).toBe("protocol");
+      expect(leave).not.toHaveBeenCalled();
       expect(screen.getByLabelText("Sí, activar mi SOS")).toBeTruthy();
       expect(origin.classList.contains("ion-disable-focus-trap")).toBe(true);
       await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
@@ -189,6 +202,8 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
       fireEvent.click(screen.getByLabelText(label));
       expect(store.get().panicOpen).toBe(false);
       expect(origin.isConnected).toBe(true);
+      expect(button.isConnected).toBe(true);
+      expect(leave).not.toHaveBeenCalled();
       expect(origin.classList.contains("ion-disable-focus-trap")).toBe(false);
       expect(dialMock).not.toHaveBeenCalled();
       expect(activateSosAlert).not.toHaveBeenCalled();
