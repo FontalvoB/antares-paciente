@@ -145,6 +145,21 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [ ] P4 · global · Scripts de QA manuales desactualizados — `e2e/wellness-onboarding.mjs` (ya buscaba «Tu día de bienestar», que no existe) y `e2e/wellness-diet.mjs` usan el protocolo antiguo (`.wp-card`, «Abrir mi cofre», diálogo del cofre); no corren en ninguna suite. Actualizar o retirar
 - [ ] P4 · global · Modo oscuro — hoy no existe (las capturas oscuras son idénticas a las claras); planificar como módulo aparte según DESIGN.md
 
+## P3b — Ejercicio: interacción
+
+- [~] P3b · exercise · Tocar todo en la rutina, chequeo, semana, sesión, cierre y estados alternativos.
+- [~] P3b · exercise · Contener los dos cuadros y corregir el fundido de la demo.
+- [~] P3b · exercise · Abrir el detalle desde toda la tarjeta y empezar con el movimiento elegido.
+- [~] P3b · exercise · Animar el cronómetro, el progreso, la técnica y el cierre de sesión.
+- [~] P3b · exercise · Dar respuesta al toque y a la selección de día.
+
+## P1b — Protocolo: interacción
+
+- [~] P1b · protocol · Tocar todo y documentar estados y destinos.
+- [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
+- [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
+- [~] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.
+
 ## V — Vita acompaña
 
 - [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
@@ -160,18 +175,3 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [~] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [~] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
 - [~] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
-
-## P3b — Ejercicio: interacción
-
-- [~] P3b · exercise · Tocar todo en la rutina, chequeo, semana, sesión, cierre y estados alternativos.
-- [~] P3b · exercise · Contener los dos cuadros y corregir el fundido de la demo.
-- [~] P3b · exercise · Abrir el detalle desde toda la tarjeta y empezar con el movimiento elegido.
-- [~] P3b · exercise · Animar el cronómetro, el progreso, la técnica y el cierre de sesión.
-- [~] P3b · exercise · Dar respuesta al toque y a la selección de día.
-
-## P1b — Protocolo: interacción
-
-- [~] P1b · protocol · Tocar todo y documentar estados y destinos.
-- [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
-- [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
-- [~] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.

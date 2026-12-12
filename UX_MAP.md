@@ -400,3 +400,19 @@ flowchart TD
 ### 4–7. Diagnóstico y contrato
 [frontend] El compositor sustituía al dock en las pantallas hijas. El pie absoluto podía cubrir acciones y la cabecera cambiaba de fondo en el borde seguro.
 [propuesto] Un único pie para las pantallas del paciente, sin marcar una pestaña ajena en detalles. Los módulos guiados mantienen su pie propio. Las hojas y el teclado tienen prioridad sobre la navegación. El contenido, incluso vacío, cargando, parcial o con error, conserva las salidas del marco. Las acciones de reintento pertenecen a cada módulo. SOS debe estar disponible sin solaparse con la página. Sin cambios de permisos, rutas ni API.
+
+### QA del shell · 12/12/2026
+
+[frontend] El dock mide 64 pt y ocupa su propio espacio debajo de la página. El área segura inferior se descuenta una vez en el marco. La cabecera mantiene SOS. Cuando ese acceso sale de la vista, el pie reserva una columna independiente. Si una hoja o el teclado cubre la navegación, se conserva el acceso de emergencia de la capa global.
+
+Verificación web con Playwright y datos locales de `kan173`. Capturas locales en `screenshots/2026-12-12/shell-*.png` y `screenshots/2026-12-12/tap/shell-*.png`. La preferencia oscura comprueba la legibilidad con la apariencia del sistema. La aplicación conserva su tema claro.
+
+| Recorrido | Resultado |
+|---|---|
+| Inicio → plan → Protocolo → orbe → cerrar → final de la lista | Los cinco pasos y «Continuar mi plan» quedan al alcance. El orbe abre el panel de Protocolo. El último aviso queda por encima del pie. |
+| Más → Plan, Protocolo, Cerrar el día, Comunidad, Medicamentos y Notificaciones | Dock disponible en los destinos. El menú se cierra antes de navegar. |
+| Nutrición → Ejercicio → consentimiento simulado → sesión del día → Perfil → Privacidad y datos | El acceso al dock no depende de la presencia del compositor. Al desplazar Perfil, el SOS aparece junto al dock. |
+| Inicio → SOS y Privacidad → SOS | Prueba con solicitudes interceptadas. Sin llamadas reales a los contactos. |
+| Nutrición con respuesta 503, texto al 200 % y orientación horizontal | El reintento queda en la región desplazable. El pie conserva su ancho y deja libre la región de lectura. |
+| 375 × 812 y 440 × 956, insets inferiores de 34 pt | Sin aviso de Vita, el contenido termina en 682 y 826 pt. El orbe empieza en 684 y 828 pt. Con aviso, el contenido cede la altura real del mensaje. |
+| Perfil a 320 y 1024 pt | La fila de navegación cabe junto a SOS a 320 pt. En tableta el dock se centra y el acceso de cabecera sigue visible. |
