@@ -62,7 +62,14 @@ tick() {
   if (( n >= REVIEW_EVERY )); then
     rstatus=$(agent_status ios-reviewer)
     if [[ "$rstatus" =~ ^(idle|done)$ ]]; then
-      if herdr agent prompt ios-reviewer "Hay $n commits nuevos en $BRANCH. Revisa los que no estén marcados [reviewed] siguiendo prompts/ios-reviewer.txt (TASKS.md del builder: $ROOT/TASKS.md)." >/dev/null 2>&1; then
+      local msg="Hay $n commits nuevos en $BRANCH. Revisa los que no estén marcados [reviewed] siguiendo prompts/ios-reviewer.txt (TASKS.md del builder: $ROOT/TASKS.md)."
+      local rpane
+      rpane=$(herdr agent get ios-reviewer 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['agent']['pane_id'])" 2>/dev/null)
+      # Respaldo: herdr a veces deja a Codex en "arranque pendiente" tras el aviso de actualización y
+      # rechaza `agent prompt`; entonces se escribe directo en el panel.
+      if herdr agent prompt ios-reviewer "$msg" >/dev/null 2>&1 || { [[ -n "$rpane" ]] \
+          && herdr pane send-text "$rpane" "$msg" >/dev/null 2>&1 && herdr pane send-keys "$rpane" enter >/dev/null 2>&1 \
+          && sleep 2 && herdr pane send-keys "$rpane" enter >/dev/null 2>&1; }; then
         state_set last_review_head "$head"; log "revisor despertado ($n commits nuevos hasta ${head:0:8})"
       else log "no se pudo despertar al revisor"; fi
     else
