@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { PatientFooter } from "../../../components/patient-footer";
+import { useContext, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { IonButton } from "@ionic/react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
@@ -10,6 +11,7 @@ import { light } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
 import { readVitaCallLevel, useVitaCallPresence } from "../vita/call-presence";
+import { vitaBubble } from "../vita/vita-bubble";
 import { HomeVitaBubble } from "./HomeVitaBubble";
 import { BUBBLE_TIMING, useVitaBubbleSchedule } from "./useVitaBubbleSchedule";
 
@@ -81,7 +83,12 @@ export function HomeVitaCloud({
     visibleMs: content?.kind === "intro" ? BUBBLE_TIMING.introVisibleMs : BUBBLE_TIMING.visibleMs,
     onExpire: () => setIntroFinished(true),
   });
+  const floating = Boolean(useContext(PatientFooter)) && !persistent;
   const visibleText = bubble.visible ? content?.text : undefined;
+  useEffect(() => {
+    if (!floating || !visibleText || !key) return;
+    return vitaBubble.say({ id: key, source: "home", text: visibleText });
+  }, [floating, key, visibleText]);
   const wasVisible = useRef<string | null>(null);
   const announcedCall = useRef(false);
   useEffect(() => {
@@ -160,13 +167,13 @@ export function HomeVitaCloud({
       </div>
       <div className="hm2-bubble-space">
         <AnimatePresence>
-          {bubble.visible && content && (
+          {!floating && bubble.visible && content && (
             <HomeVitaBubble key={content.key} text={content.text} action={content.action} live={persistent}
               expanded={expanded} onOpen={content.open} onDismiss={persistent ? undefined : dismissBubble} onHold={bubble.hold} />
           )}
         </AnimatePresence>
       </div>
-      <span className="wl-sr-only" aria-live="polite">{announcement}</span>
+      <span className="wl-sr-only" aria-live="polite">{!floating && announcement}</span>
     </>
   );
 }

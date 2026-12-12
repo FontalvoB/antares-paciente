@@ -6,6 +6,7 @@ import { SosQuickAccess } from "../SosQuickAccess";
 import { PatientFooter } from "../patient-footer";
 import { useApp } from "../../context/AppContext";
 import { useI18n } from "../../i18n/I18nContext";
+import { VitaBubbleHost } from "../../features/wellness/vita/VitaBubbleHost";
 import { openVita, vitaSource } from "../../features/wellness/vita/open-vita";
 import { useVitaPanel } from "../../features/wellness/vita";
 import type { Screen } from "../../types";
@@ -98,6 +99,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
           activeCall={activeCall}
           expanded={vita.expanded}
         />
+        <VitaBubbleHost key={current} source={vitaSource(current)} blocked={voiceOpen || vita.expanded} />
       </div>
     </>
   );
