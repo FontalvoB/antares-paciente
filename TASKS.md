@@ -13,6 +13,8 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · shell · La nube de Vita desplaza el dock y el SOS al hacer scroll en Perfil (REVIEW 226ca981) — con el SOS de cabecera fuera de vista, la nube ocupa ambas columnas y el dock y SOS comparten la fila inferior sin solaparse en small y large al 100 % y 200 %.
+- [ ] P0 · exercise · La fusión eliminó los avisos de Vita en Ejercicio (REVIEW 56ad8db6) — probar con avisos habilitados la rutina con duración o motivo real, la sesión activa sin aviso y el cierre con celebración y mensaje si aún corresponde ese día.
 - [ ] P0 · exercise · La sesión de A oculta el inicio de B en el mismo teléfono (REVIEW 5b25d30f) — con A completada y B pendiente el mismo día, B ve Empezar y puede iniciar incluso si existe una marca antigua.
 - [ ] P0 · exercise · Contraste insuficiente en los días fuera del plan (REVIEW 73001652) — verificar al menos 4,5:1 en las letras de la primera y la última semana, también al seleccionar un día fuera del plan.
 - [ ] P0 · exercise · El reintento automático puede enviar a B el ejercicio de A (REVIEW 8d5fd9fd) — simular un fallo en A, abrir B y comprobar cero POST de reintento en B y un único reintento al volver a A.
