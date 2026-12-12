@@ -77,7 +77,7 @@ Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest a
 
 ## 2026-12-12 · L · Shell · Auditoría con cuenta de prueba
 
-Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
+**Resuelto en agent-shell-large.** La sesión de prueba se restauró al relanzar. Se recorrieron Inicio y Perfil en claro y oscuro con datos del día 41 y errores 503 locales. Se mantuvieron las pruebas interceptadas de SOS sin efectuar llamadas reales. El integrador comprueba agent-small y los hápticos en el iPhone.
 
 En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Resuelto tras integrar ios-ui. En la repetición pasaron las 59 pruebas seleccionadas, incluidas las de VitaEntry.
 

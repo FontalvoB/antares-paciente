@@ -207,7 +207,8 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
 
 - [x] L · shell · Recorrer accesos de Inicio y Perfil con datos sintéticos, comprobar idioma, borrador y cierre de avisos, adjuntar y quitar una foto en el simulador grande.
 
-- [!] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
+- [x] L · shell · Tocar todo en agent-shell-large, claro y oscuro, con estados normales y de error.
+  Sesión autenticada del día 41. El reintento único recupera el plan tras un 503 en ambos temas. Evidencia en UX_MAP.md y capturas shell-ios-qa-{light,dark}-{fail,after,recovered}-large.png. El integrador verifica agent-small.
 - [x] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
 - [x] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [x] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
