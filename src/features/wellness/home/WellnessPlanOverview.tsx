@@ -10,7 +10,6 @@ import {
   leafOutline,
   medkitOutline,
   moonOutline,
-  notificationsOutline,
   peopleOutline,
   restaurantOutline,
   trophyOutline,
@@ -21,7 +20,6 @@ import type { WellnessHomeData } from "../state/wellness-home-store";
 import nutritionPhoto from "../../../assets/home/shortcut-nutrition.webp";
 import medicationsPhoto from "../../../assets/home/shortcut-medications.webp";
 import communityPhoto from "../../../assets/modules/comunidad.webp";
-import sosPhoto from "../../../assets/quick-access/shortcut-sos.webp";
 import { GOAL_LABEL } from "./useWellnessOverview";
 
 /**
@@ -203,7 +201,7 @@ export function WellnessProgress({
 }
 
 export function WellnessModules() {
-  const { navigate, openPanic } = useApp();
+  const { navigate } = useApp();
   const { t } = useI18n();
   const modules = [
     {
@@ -230,14 +228,6 @@ export function WellnessModules() {
       image: communityPhoto,
       action: () => navigate("com"),
     },
-    {
-      id: "sos",
-      title: "SOS",
-      copy: "Ayuda y orientación inmediata.",
-      icon: notificationsOutline,
-      image: sosPhoto,
-      action: openPanic,
-    },
   ] as const;
 
   return (
@@ -250,7 +240,6 @@ export function WellnessModules() {
             key={module.id}
             aria-label={t(module.title)}
             aria-description={t(module.copy)}
-            data-sos-access={module.id === "sos" ? true : undefined}
             onClick={module.action}
           >
             <span className="wh-shortcut-content">

@@ -8,17 +8,45 @@ import { sessionUserId } from "../../utils/sessionIdentity";
 import { ApiError } from "../../utils/apiClient";
 import { queryClient } from "../../utils/queryClient";
 import { toLocalISODate } from "../../utils/dates";
-import { normalizeVitaActions, vitaDestinations } from "../../utils/vitaActions";
-import type { VitaAction } from "../../utils/vitaActions";
+import { normalizeVitaActions, vitaDestinations, vitaScreens } from "../../utils/vitaActions";
+import type { VitaResourceAction, VitaAction } from "../../utils/vitaActions";
+import { useVitaSos } from "./useVitaSos";
+import { VitaCapture } from "./VitaCapture";
 import { confirmVitaCompletion, prepareVitaCompletion, readVitaContext } from "../../services/chat/vita-service";
 import type { VitaTaskProposal } from "../../services/chat/vita-service";
 
-export function VitaActions({ actions }: { actions: VitaAction[] }) {
-  return normalizeVitaActions(actions).filter(action => action.localDate === toLocalISODate()).map(action =>
-    <VitaActionControls key={`${action.destination}:${action.resourceId ?? ""}:${action.resourceVersion}`} action={action} />);
+export function VitaActions({ actions, onEdit, onNavigate, channel = "chat" }: {
+  actions: VitaAction[];
+  onNavigate?: () => void;
+  onEdit?: () => void;
+  channel?: "chat" | "voice";
+}) {
+  const { t } = useI18n();
+  const { navigate } = useApp();
+  const reviewSos = useVitaSos();
+  return normalizeVitaActions(actions).map(action => {
+    if (action.type === "capture_proposal") {
+      return <VitaCapture key={action.proposalId} action={action} channel={channel} onEdit={onEdit} />;
+    }
+    if (!("localDate" in action)) {
+      const sos = action.type === "open_sos";
+      const target = action.type === "navigate" ? action.destination : "wellness-exercise";
+      const label = sos ? "Abrir SOS de emergencia" : action.type === "guided_workout" ? "Ver sesión guiada" : vitaScreens[target];
+      return <div className="vita-action-controls" key={action.type + target}>
+        {sos && <p>{t("Revisa el aviso y confirma si quieres enviarlo.")}</p>}
+        <IonButton fill="outline" className={sos ? "vita-sos-review" : undefined} onClick={() => {
+          onNavigate?.();
+          if (sos) reviewSos();
+          else navigate(target);
+        }}>{t(label)}</IonButton>
+      </div>;
+    }
+    if (action.localDate !== toLocalISODate()) return null;
+    return <VitaActionControls onNavigate={onNavigate} key={`${action.destination}:${action.resourceId ?? ""}:${action.resourceVersion}`} action={action} />;
+  });
 }
 
-function VitaActionControls({ action }: { action: VitaAction }) {
+function VitaActionControls({ action, onNavigate }: { action: VitaResourceAction; onNavigate?: () => void }) {
   const { navigate, openTests, showToast } = useApp();
   const { t, lang } = useI18n();
   const destination = vitaDestinations[action.destination];
@@ -61,7 +89,7 @@ function VitaActionControls({ action }: { action: VitaAction }) {
     const result = await readVitaContext(action, context());
     if (!current()) return false;
     if (result.status !== "ok" || result.resourceVersion !== action.resourceVersion || result.localDate !== action.localDate
-      || !normalizeVitaActions(result.actions).some(currentAction => currentAction.destination === action.destination && currentAction.resourceId === action.resourceId)) throw new Error("VITA_STALE");
+      || !normalizeVitaActions(result.actions).some(currentAction => currentAction.type === "navigate" && "localDate" in currentAction && currentAction.destination === action.destination && currentAction.resourceId === action.resourceId)) throw new Error("VITA_STALE");
     return true;
   };
   const open = () => {
@@ -71,6 +99,7 @@ function VitaActionControls({ action }: { action: VitaAction }) {
     }
     void run(async () => {
       if (!await validate()) return;
+      onNavigate?.();
       if (destination.screen) navigate(destination.screen); else openTests();
     });
   };

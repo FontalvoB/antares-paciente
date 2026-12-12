@@ -1,0 +1,79 @@
+.vita-capture {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  width: 100%;
+  padding: var(--ui-space-3);
+  margin-top: var(--ui-space-2);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: 500 1rem/1.4 var(--ui-font-sans);
+}
+.vita-capture-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: 0.9375rem;
+}
+.vita-capture-title :is(ion-icon, ion-spinner) {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--ui-primary);
+}
+.vita-capture[data-state="saved"] { background: var(--ui-success-soft); }
+.vita-capture[data-state="saved"] ion-icon { color: var(--ui-success); }
+.vita-capture[data-state="error"] { background: var(--ui-danger-soft); }
+.vita-capture[data-state="error"] .vita-capture-title ion-icon { color: var(--ui-danger); }
+.vita-capture-summary { font-size: 1.125rem; font-weight: 700; }
+.vita-capture dl { margin: 0; }
+.vita-capture dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  flex-wrap: wrap;
+  padding-block: var(--ui-space-1);
+}
+.vita-capture dt { color: var(--ui-text-secondary); }
+.vita-capture dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vita-capture-options { display: flex; flex-wrap: wrap; }
+.vita-capture-options ion-button { flex: 1 1 auto; }
+.vita-capture ion-button {
+  --border-radius: var(--ui-radius-control);
+  min-height: 44px;
+  margin: 0;
+  white-space: normal;
+  text-transform: none;
+}
+.vita-capture ion-button.button-solid {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+}
+.vita-capture ion-button.button-clear { --color: var(--ui-primary); }
+.vita-capture ion-button:focus-within { outline: 2px solid var(--ui-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-capture { animation: vita-capture-enter var(--motion-enter) var(--motion-ease-out); }
+  .vita-capture ion-button { transition: transform var(--motion-micro) var(--motion-ease-out); }
+  .vita-capture ion-button:active { transform: scale(.97); }
+}
+@keyframes vita-capture-enter {
+  from { opacity: 0; transform: translateY(var(--ui-space-2)); }
+}
+.vc-shell:has(.vc-actions) .vc-center {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  align-content: start;
+}
+.vc-actions {
+  flex: 0 1 auto;
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ui-text);
+}
+.vc-actions .vita-capture { background: var(--ui-surface); }

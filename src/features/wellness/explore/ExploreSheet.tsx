@@ -18,7 +18,6 @@ import {
   close,
   languageOutline,
   mailOutline,
-  medkit,
   notificationsOutline,
   chatbubbleOutline,
   searchOutline,
@@ -169,7 +168,6 @@ export function ExploreSheet({
   notify,
   onOpen,
   onToggleNotify,
-  onPanic,
   onAskVita,
 }: {
   items: readonly Capability[];
@@ -183,7 +181,6 @@ export function ExploreSheet({
   notify: readonly CapabilityId[];
   onOpen: (capability: Capability) => void;
   onToggleNotify: (id: CapabilityId) => void;
-  onPanic: () => void;
   onAskVita: () => void;
 }) {
   const { t } = useI18n();
@@ -251,13 +248,10 @@ export function ExploreSheet({
       enterAnimation={reducedMotion ? fadeIn : undefined}
       leaveAnimation={reducedMotion ? fadeOut : undefined}
     >
+      {/* Controles fuera de la lista (9aee5918); el único SOS es el central del shell (7c38da4b). */}
       <div className="xp-toolbar">
         <IonButton className="xp-close" onClick={onDismiss} aria-label={t("Cerrar")}>
           <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-        </IonButton>
-        <IonButton className="xp-sos" data-sos-access onClick={onPanic} aria-label={t("Abrir SOS de emergencia")}>
-          <IonIcon slot="start" icon={medkit} aria-hidden="true" />
-          SOS
         </IonButton>
       </div>
       <IonContent className="xp-content">

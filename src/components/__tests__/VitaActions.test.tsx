@@ -45,6 +45,27 @@ describe("acciones Vita y confirmación de actividad", () => {
   });
   afterEach(cleanup);
 
+  it("prioriza SOS y abre el Motor sin ejecutar la referencia ni registrar actividad", () => {
+    const leave = vi.fn();
+    const sos = vi.fn();
+    window.addEventListener("vita:sos-review", sos, { once: true });
+    render(<VitaActions onNavigate={leave} actions={[
+      { type: "guided_workout", ref: "https://external.invalid" },
+      { type: "open_sos", motivo: "Ayuda" },
+      { type: "navigate", destination: "medications" },
+    ]} />);
+    expect(sos).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByRole("button")[0]);
+    expect(sos).toHaveBeenCalledOnce();
+    expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining("botón SOS"), "warn");
+    fireEvent.click(screen.getByText("Ver sesión guiada"));
+    expect(mocks.navigate).toHaveBeenCalledWith("wellness-exercise");
+    fireEvent.click(screen.getByText("Medicamentos"));
+    expect(mocks.navigate).toHaveBeenCalledWith("medications");
+    expect(leave).toHaveBeenCalledTimes(3);
+    expect(mocks.api).not.toHaveBeenCalled();
+  });
+
   it.each([['podcast', 'Podcast'], ['exercise', 'Ejercicios']] as const)('bloquea la navegación y el registro de %s', async (destination, label) => {
     const policy = await vi.importActual<typeof import('../../data/program')>('../../data/program');
     vi.mocked(isComingSoonTask).mockImplementation(policy.isComingSoonTask);

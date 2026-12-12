@@ -10,23 +10,55 @@ function isPlaceholder(text: string): boolean {
   return /^[\s.…·]*$/u.test(text);
 }
 
-/**
- * AWA-202: un mensaje de voz = una burbuja. El SDK de voz puede entregar los
- * estados intermedios de una misma respuesta con `event_id` distintos (sin
- * `response_id`), y el historial remoto puede repetir el mismo texto. Esta
- * función, pura, colapsa la transcripción para pintarla:
- * - descarta marcadores vacíos o de solo «…»;
- * - si un mensaje es prefijo del siguiente del mismo rol (streaming parcial),
- *   se queda solo el más completo;
- * - descarta repeticiones exactas consecutivas del mismo rol.
- * No reordena ni modifica los mensajes que conserva.
- */
-export function collapseVoiceTranscript(messages: readonly ChatMessage[]): ChatMessage[] {
+// Solo fórmulas de bienvenida completas del proveedor. Una respuesta que
+// empieza igual y añade información debe conservarse íntegra.
+const greetings = [
+  "hola, soy vita.",
+  "hola, soy vita. ¿en qué te puedo ayudar hoy?",
+  "hola, soy vita. ¿en qué puedo ayudarte hoy?",
+  "hola, soy vita. ¿en qué te ayudo hoy?",
+  "hey, i'm vita. what can i help you with today?",
+  "hi, i'm vita. how can i help you today?",
+];
+
+export function voiceGreeting(message: ChatMessage) {
+  if (message.role !== "bot") return null;
+  const text = normalize(message.text).replaceAll("’", "'");
+  if (!text) return null;
+  if (/(?:…|\.{3})\s*$/u.test(message.text) || message.status === "partial" ||
+      message.delivery === "interrupted" || message.status === "interrupted") {
+    if (greetings.some(line => line.startsWith(text))) return "fragment";
+  }
+  if (!greetings.includes(text)) return null;
+  return text.startsWith("hola") ? "es" : "en";
+}
+
+/** El historial puede reinsertar el saludo del SDK tras el primer turno,
+ * incluso en otro idioma. Filtrar solo la presentación, nunca el historial. */
+export function collapseVoiceTranscript(messages: readonly ChatMessage[], language: "es" | "en" = "es"): ChatMessage[] {
   const out: ChatMessage[] = [];
+  const greeted = new Map<string, number>();
   for (const message of messages) {
     if (isPlaceholder(message.text)) continue;
+    const greeting = voiceGreeting(message);
+    const thread = message.threadId ?? "";
+    if (greeting === "fragment") continue;
+    if (greeting) {
+      const slot = greeted.get(thread);
+      if (slot !== undefined) {
+        // Mantener el saludo antes de la pregunta aunque el SDK entregue
+        // la versión localizada después de la primera intervención.
+        if (greeting === language && voiceGreeting(out[slot]) !== language) out[slot] = message;
+        continue;
+      }
+      greeted.set(thread, out.length);
+      out.push(message);
+      continue;
+    }
     const previous = out[out.length - 1];
-    if (previous && previous.role === message.role) {
+    if (previous && previous.role === message.role && previous.threadId === message.threadId &&
+        previous.voiceSessionId === message.voiceSessionId &&
+        !(previous.providerResponseId && message.providerResponseId && previous.providerResponseId !== message.providerResponseId)) {
       const before = normalize(previous.text);
       const current = normalize(message.text);
       if (current === before) continue;

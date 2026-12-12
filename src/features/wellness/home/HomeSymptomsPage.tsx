@@ -7,14 +7,14 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { HomeActionPage } from "./HomeActionPage";
 import { HomeSymptomsReport, SymptomsSosRow } from "./HomeSymptomsReport";
 
-function HomeSymptomsBody({ owner, onDone, onPanic }: {
-  owner: string; onDone: () => void; onPanic: () => void;
+function HomeSymptomsBody({ owner, onDone }: {
+  owner: string; onDone: () => void;
 }) {
   const cache = useQueryClient();
   const medications = useDailyMedications();
   const treatments = medications.data?.treatments.filter(({ status }) => status === "active") ?? [];
   return (
-    <HomeSymptomsReport owner={owner} treatments={treatments} onClose={onDone} onPanic={onPanic}
+    <HomeSymptomsReport owner={owner} treatments={treatments} onClose={onDone}
       onSaved={() => cache.invalidateQueries({ queryKey: ["medications", "effects", owner] })} />
   );
 }
@@ -26,7 +26,7 @@ function HomeSymptomsBody({ owner, onDone, onPanic }: {
  */
 export function HomeSymptomsPage() {
   const { t } = useI18n();
-  const { goBack, openPanic } = useApp();
+  const { goBack } = useApp();
   const { canManage, owner, isLoading } = useMedicationCapabilities();
   const reportOwner = canManage ? owner : null;
   return (
@@ -34,11 +34,11 @@ export function HomeSymptomsPage() {
       {isLoading ? (
         <ScreenState kind="loading" rows={3} />
       ) : reportOwner ? (
-        <HomeSymptomsBody key={reportOwner} owner={reportOwner} onDone={goBack} onPanic={openPanic} />
+        <HomeSymptomsBody key={reportOwner} owner={reportOwner} onDone={goBack} />
       ) : (
         <div className="hs-form">
           <p className="hs-intro">{t("Tu equipo de salud verá este reporte.")}</p>
-          <SymptomsSosRow onPanic={openPanic} />
+          <SymptomsSosRow />
         </div>
       )}
     </HomeActionPage>

@@ -39,14 +39,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  column-gap: 8px;
+  column-gap: var(--ui-space-1);
   min-height: 32px;
 }
+.hm2-hero-chips .hm2-remaining-pill { padding-inline: var(--ui-space-1); gap: var(--ui-space-1); }
 .hm2-hero-chip-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: var(--ui-space-1);
   min-width: 0;
   padding-top: 2px;
 }
@@ -56,12 +57,12 @@
   display: inline-flex;
   --background: var(--hm2-hero-chip);
   --color: var(--hm2-hero-ink);
-  --padding-start: 10px;
-  --padding-end: 10px;
+  --padding-start: var(--ui-space-1);
+  --padding-end: var(--ui-space-1);
   --padding-top: 5px;
   --padding-bottom: 5px;
   align-items: center;
-  gap: 6px;
+  gap: var(--ui-space-1);
   min-height: 28px;
   max-width: 100%;
   border-radius: 999px;
@@ -79,11 +80,11 @@
 /* Objetivo y anillo de actividades. */
 .hm2-hero-main {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
+  align-items: flex-end;
+  gap: var(--ui-space-3);
+  margin-top: var(--ui-space-2);
 }
-.hm2-hero-goal { flex: 1; min-width: 0; }
+.hm2-hero-goal { flex: 1; min-width: 0; padding-bottom: var(--ui-space-4); }
 .hm2-hero-eyebrow {
   display: block;
   font-size: 13px;
@@ -117,8 +118,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 88px;
-  height: 88px;
+  width: 72px;
+  height: 72px;
   padding: 0;
   border-radius: 50%;
   background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
@@ -134,7 +135,7 @@
 .hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 6px var(--aw-line); }
 .hm2-hero-ring ion-icon { font-size: 16px; color: var(--hm2-hero-accent); }
 .hm2-hero-ring .hm2-plan-step-count {
-  font-size: 1.375rem;
+  font-size: 1.125rem;
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -155,7 +156,7 @@
 }
 
 /* Pasos reales del protocolo en círculos blancos (mantiene las clases `hm2-protocol-*`). */
-.hm2-hero .hm2-protocol { margin-top: 14px; gap: 2px; }
+.hm2-hero .hm2-protocol { margin-top: var(--ui-space-2); gap: 2px; }
 .hm2-screen .hm2-hero ion-button.hm2-protocol-step {
   min-height: 72px;
   --color: var(--hm2-hero-ink);
@@ -285,7 +286,7 @@
 
 /* Estados: cargando y no disponible con la misma silueta. */
 .hm2-hero-skeleton-chip { width: 132px; max-width: 100%; height: 30px; border-radius: 999px; }
-.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 88px; height: 88px; margin: 0; border-radius: 50%; }
+.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 72px; height: 72px; margin: 0; border-radius: 50%; }
 .hm2-hero-skeleton-caption { width: 72px; height: 10px; margin: 0; border-radius: 5px; }
 .hm2-screen .hm2-hero-state {
   display: flex;

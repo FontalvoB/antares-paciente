@@ -2,6 +2,7 @@ import { useContext, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { IonButton } from "@ionic/react";
 import { DockVitaOrb, type DockVitaOrbProps } from "../brand/DockVitaOrb";
+import { SosQuickAccess } from "../SosQuickAccess";
 import { PatientFooter } from "../patient-footer";
 import { useApp } from "../../context/AppContext";
 import { useI18n } from "../../i18n/I18nContext";
@@ -29,8 +30,7 @@ const ITEMS: readonly {
 
 /**
  * PatientLayout mantiene la barra al navegar. En los detalles ningún destino
- * se marca como actual. El orbe central de Vita es una
- * acción (abre el panel o recupera la llamada), no una pestaña.
+ * se marca como actual. SOS ocupa el centro y Vita flota fuera de la navegación.
  *
  * Accesibilidad: `nav` con nombre único («Secciones») y `aria-current="page"`
  * en el destino activo. El activo no depende solo del color (WCAG 1.4.1):
@@ -45,8 +45,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
   const activeCall = voiceOpen && voiceMinimized;
   const onVita = () => {
     if (activeCall) openVoice();
-    // Sin panel montado que escuche, se abre la voz directamente.
-    else if (!vita.open()) openVoice();
+    else if (!vita.onPress()) openVoice();
   };
   const item = ({ screen, label, Icon }: (typeof ITEMS)[number]) => {
     const active = screen === current;
@@ -73,22 +72,27 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
     );
   };
   const dock = (
-    <nav
-      className="hm2-dock app-dock"
-      data-app-dock
-      aria-label={t("Secciones")}
-    >
-      {ITEMS.slice(0, 2).map(item)}
-      <DockVitaOrb
-        state={vitaOrb?.state}
-        onPress={vitaOrb?.onPress ?? onVita}
-        onLongPress={vitaOrb?.onLongPress}
-        paused={vita.expanded || (voiceOpen && !voiceMinimized)}
-        activeCall={activeCall}
-        expanded={vita.expanded}
-      />
-      {ITEMS.slice(2).map(item)}
-    </nav>
+    <>
+      <nav
+        className="hm2-dock app-dock"
+        data-app-dock
+        aria-label={t("Secciones")}
+      >
+        {ITEMS.slice(0, 2).map(item)}
+        <SosQuickAccess />
+        {ITEMS.slice(2).map(item)}
+      </nav>
+      <div className="vita-landing">
+        <DockVitaOrb
+          state={vitaOrb?.state}
+          onPress={vitaOrb?.onPress ?? onVita}
+          onLongPress={vitaOrb?.onLongPress ?? vita.open}
+          paused={vita.expanded || (voiceOpen && !voiceMinimized)}
+          activeCall={activeCall}
+          expanded={vita.expanded}
+        />
+      </div>
+    </>
   );
   // Dentro del marco del paciente vive en el pie fijo; fuera (pruebas), en línea.
   if (footer === undefined) return dock;

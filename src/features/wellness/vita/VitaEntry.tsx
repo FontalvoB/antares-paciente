@@ -54,7 +54,6 @@ import {
   stop as stopIcon,
   trashOutline,
   appsOutline,
-  chevronDown,
 } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import { VitaPearl, type VitaPearlExpression } from "../../../components/brand/vita-pearl/VitaPearl";
@@ -223,12 +222,12 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const callLabel = useVitaCallLabel();
   const app = useApp();
   const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
+  const { t, lang } = useI18n();
   // AWA-202: la transcripción de voz se colapsa (parciales y «…» fuera) antes de pintarla.
   const voiceMessages = collapseVoiceTranscript((app.chat ?? []).filter(message =>
-    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())));
+    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())), lang);
   const appRef = useRef(app);
   appRef.current = app;
-  const { t, lang } = useI18n();
   const conversation = useVitaConversation(module, summary);
   const { reducedMotion } = useMotionPrefs();
   // Mismo estado que el texto `role="status"` de la cabecera y `.is-thinking`.
@@ -238,8 +237,6 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
   const [open, setOpen] = useState(Boolean(onExitVoiceChat));
-  // AWA-202: el aviso legal se muestra en una línea y se despliega a petición.
-  const [noteOpen, setNoteOpen] = useState(false);
   // «Ahora no» oculta la propuesta mientras el panel siga abierto.
   const [proposalHidden, setProposalHidden] = useState(false);
   const runLive = (action: VitaLiveAction) => {
@@ -726,7 +723,6 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
             </IonButton>
           </header>
 
-          <div className="vita-wake-row"><VitaWakeSetting /></div>
           <div ref={history} className="vita-panel-history">
             {explore && explore.notices.length > 0 && (
               <div className="vita-panel-explore" role="status">
@@ -738,19 +734,9 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
                 ))}
               </div>
             )}
-            <p ref={note} className={`vita-panel-note${noteOpen ? " is-open" : ""}`} role="note">
+            <p ref={note} className="vita-panel-note" role="note">
               <IonIcon icon={informationCircle} aria-hidden="true" />
-              <span id={`${titleId}-note`}>{t("Vita te orienta sobre hábitos y te ayuda a seguir tu plan publicado. No diagnostica ni cambia tratamientos.")}</span>
-              <button
-                type="button"
-                className="vita-panel-note-toggle"
-                aria-expanded={noteOpen}
-                aria-controls={`${titleId}-note`}
-                aria-label={noteOpen ? t("Ver menos") : t("Ver más")}
-                onClick={() => setNoteOpen((value) => !value)}
-              >
-                <IonIcon icon={chevronDown} aria-hidden="true" />
-              </button>
+              <span>{t("Vita te orienta sobre hábitos. No diagnostica ni cambia tratamientos.")}</span>
             </p>
 
             <div ref={logRef} onScroll={({ currentTarget: log }) => {
@@ -761,6 +747,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               else if (top < previousTop.current) followReply.current = false;
               previousTop.current = top;
             }} className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
+              <div className="vita-wake-row"><VitaWakeSetting /></div>
               {!voiceMessages.length && !visibleMessages.length && (
                 <div className={`vita-panel-empty${live ? " is-live" : ""}`}>
                   {live && (
@@ -842,7 +829,10 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
                       {isUser
                         ? (message.text || message.promptKey) && <p>{message.text || t(message.promptKey!)}</p>
                         : message.text && <VitaAnswer streaming={streaming} text={chatTextForDisplay(message.text)} />}
-                      {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
+                      {message.actions?.length ? <VitaActions actions={message.actions} onNavigate={() => setOpen(false)} onEdit={() => {
+                        if (!text.trim()) setText(t("Quiero corregir el registro de Vita.") + " ");
+                        void input.current?.setFocus();
+                      }} /> : null}
                     </div>
                     {failed ? (
                       <span className="vita-msg-meta vita-msg-unsent">

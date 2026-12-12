@@ -13,3 +13,11 @@ describe("contrato BACK v1 de acciones Vita", () => {
     expect(normalizeVitaActions(null)).toEqual([]);
   });
 });
+
+it("solo acepta destinos simples cerrados y conserva los permisos de recursos v1", () => {
+  const go = (destination: string) => ({ type: "navigate", destination });
+  expect(normalizeVitaActions([go("program"), go("protocol"), go("exercise"), go("progress"),
+    go("assessments"), go("podcast"), go("__proto__"), go("https://external.invalid"),
+    { type: "guided_workout" }, { type: "open_sos", motivo: "" }]))
+    .toEqual([go("protocol"), go("wellness-exercise"), go("wellness-vitals")]);
+});

@@ -52,6 +52,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({
+    flow: "app",
     user: { nombre: "Ana Torres", id: "u1" },
     navigate: state.navigate,
     openVoice: state.openVoice,
@@ -281,16 +282,16 @@ describe("WellnessHome (KAN-142)", () => {
     openInbox();
     fireEvent.click(screen.getByText("Continuar cuestionarios"));
     expect(state.openTests).toHaveBeenCalled();
-    // El orbe abre la conversación. El micrófono del compositor abre la voz.
-    const orb = screen.getByLabelText("Abrir conversación con Vita");
+    // El atajo de teclado equivale a mantener pulsado.
+    const orb = document.querySelector(".hm2-dock-vita")!;
     expect(orb.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(orb);
+    fireEvent.keyDown(orb, { key: "Enter", shiftKey: true });
     expect(state.openVoice).not.toHaveBeenCalled();
     const panel = document.querySelector<HTMLElement>(
       '[data-vita-panel="home"]',
     )!;
     expect(panel).not.toBeNull();
-    expect(screen.getByLabelText("Abrir conversación con Vita").getAttribute("aria-expanded")).toBe("true");
+    expect(document.querySelector(".hm2-dock-vita")!.getAttribute("aria-expanded")).toBe("true");
     expect(document.querySelectorAll(".vita-entry-trigger")).toHaveLength(0);
     fireEvent.click(within(panel).getByLabelText("Hablar con Vita"));
     expect(state.openVoice).toHaveBeenCalled();
@@ -615,14 +616,14 @@ describe("Módulos del nuevo Inicio", () => {
     expect(trigger?.getAttribute("aria-haspopup")).toBe("dialog");
   });
 
-  it("abre Nutrición desde Inicio y conserva SOS en Accesos; Comunidad es un módulo real en Explora (AWA-219)", () => {
+  it("abre Nutrición desde Inicio y mantiene un único SOS en la barra; Comunidad es un módulo real en Explora (AWA-219)", () => {
     seedPlan(0);
     render(<HomeWithDock />);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Secciones" })).getByText("Nutrición"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-diet");
     fireEvent.click(screen.getByLabelText("Abrir accesos"));
-    fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Abrir SOS de emergencia"));
-    expect(state.openPanic).toHaveBeenCalledOnce();
+    expect(within(screen.getByRole("dialog")).queryByLabelText("Abrir SOS de emergencia")).toBeNull();
+    expect(screen.getAllByLabelText("Abrir SOS de emergencia")).toHaveLength(1);
     // AWA-219: Comunidad ya no se anuncia como Próximamente en Inicio; abre la Comunidad real.
     const rail = within(screen.getByRole("list", { name: "Módulos para explorar" }));
     const community = rail.getByRole("heading", { name: "Comunidad" }).closest("article")!;

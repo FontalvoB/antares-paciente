@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../../../i18n/I18nContext";
 import { WellnessExercise } from "../exercise/WellnessExercise";
@@ -113,7 +113,6 @@ function renderShell() {
         <WellnessExercise />
       </div>
       <SosLayer>
-        <SosQuickAccess />
         <PanicOverlay />
       </SosLayer>
     </I18nProvider>,
@@ -157,25 +156,16 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
   });
 
-  it("el teclado solo muestra el respaldo al cerrar el modal", async () => {
+  it("no duplica SOS al abrir el teclado y cerrar un modal", async () => {
     renderShell();
     const modal = document.createElement("ion-modal");
     document.body.appendChild(modal);
     document.documentElement.classList.add("kb-open");
     await nextFrame();
-    expect(document.querySelector(".sos-quick-access")).toBeNull();
     modal.remove();
-    await waitFor(() => expect(document.querySelector(".sos-quick-access")).toBeTruthy());
-    fireEvent.click(document.querySelector(".sos-quick-access")!);
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(document.querySelector(".sos-quick-access")).toBeNull();
-  });
-
-  it("con el teclado abierto también se muestra el acceso flotante", async () => {
-    renderShell();
-    document.documentElement.classList.add("kb-open");
     await nextFrame();
-    await waitFor(() => expect(document.querySelector(".sos-quick-access")).toBeTruthy());
+    expect(document.querySelector(".sos-quick-access")).toBeNull();
+    expect(document.querySelectorAll(".bnav .ni-center")).toHaveLength(1);
   });
 
   it("voz/IA: el evento wellness:sos abre el SOS", async () => {

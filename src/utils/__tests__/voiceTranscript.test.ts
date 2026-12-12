@@ -43,3 +43,35 @@ describe("collapseVoiceTranscript (AWA-202)", () => {
     expect(out.map((m) => m.text)).toEqual(["Respuesta completa.", "Gracias", "De nada"]);
   });
 });
+
+describe("U11 · historial de la llamada", () => {
+  it("conserva la pregunta entre el saludo inicial y sus ecos parcial y en inglés", () => {
+    const first = msg("bot", "Hola, soy Vita. ¿En qué te puedo ayudar hoy?");
+    const question = msg("user", "Hola, Vita. ¿Por dónde empiezo?");
+    const reply = msg("bot", "Hola, soy Vita. Empecemos por tu plan.");
+    expect(collapseVoiceTranscript([
+      first, question, msg("bot", "Hola, soy Vita. ¿En qué..."),
+      msg("bot", "Hey, I'm Vita. What can I help you with today?"), reply,
+    ])).toEqual([first, question, reply]);
+  });
+
+  it("no publica un fragmento huérfano ni descarta palabras del paciente", () => {
+    const user = msg("user", "Hola, soy Vita. ¿En qué…");
+    expect(collapseVoiceTranscript([user, msg("bot", user.text)])).toEqual([user]);
+  });
+
+  it("separa respuestas con identificadores distintos aunque coincida el inicio", () => {
+    const turns = ["Sí", "Sí, ya está."].map((text, i) => ({ ...msg("bot", text), providerResponseId: String(i) }));
+    expect(collapseVoiceTranscript(turns)).toEqual(turns);
+  });
+});
+
+it.each([["es", "en"], ["es", "es"], ["en", "es"], ["en", "en"]] as const)(
+  "historial %s, saludo inicial %s y pregunta entre saludos", (lang, first) => {
+    const hello = { es: msg("bot", "Hola, soy Vita."), en: msg("bot", "Hey, I'm Vita. What can I help you with today?") };
+    const question = msg("user", "¿Mi plan?");
+    const reply = msg("bot", "Hola, soy Vita. Empecemos por hoy.");
+    expect(collapseVoiceTranscript([hello[first], question, hello[first === "es" ? "en" : "es"], reply], lang))
+      .toEqual([hello[lang], question, reply]);
+  },
+);
