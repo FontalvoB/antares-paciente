@@ -38,4 +38,18 @@ describe("Vita acompaña", () => {
     expect(companionMessage("protocol", { ...summary, closedToday: true }, data, 17, t)).toContain("cerraste");
     expect(companionMessage("protocol", summary, { unavailable: true }, 17, t)).toBe("");
   });
+
+  it("usa la racha del perfil y no repite el motivo tras terminar la sesión", () => {
+    expect(companionMessage("profile", { streakDays: 8, day: 40 }, {}, 9, t)).toContain("8 días");
+    const data = { completed: true, reason: "Hoy toca una caminata." };
+    expect(companionMessage("exercise", {}, data, 10, t)).toContain("Sesión terminada");
+    expect(companionMessage("exercise", {}, { reason: "x".repeat(83), minutes: 12 }, 10, t)).toContain("12 min");
+  });
+
+  it("distingue la recompensa disponible de la que ya se abrió", () => {
+    const summary = { chestUnlocked: true, streakDays: 4 };
+    expect(companionMessage("protocol", summary, {}, 21, t)).toContain("abre el cofre");
+    expect(companionMessage("protocol", summary, { chest: true }, 21, t)).toContain("Abriste el cofre");
+    expect(companionMessage("protocol", { streakDays: 4 }, {}, 22, t)).toContain("4 días");
+  });
 });
