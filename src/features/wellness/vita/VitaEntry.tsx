@@ -1,3 +1,4 @@
+import { VitaAnswer } from "./VitaAnswer";
 import { requestQuickVoice } from "./quick-store";
 import { useLongPress } from "../explore/useLongPress";
 import { QuickVoice } from "./QuickVoice";
@@ -393,13 +394,18 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
   // El registro es el contenedor con scroll (no `.vita-panel-history`). Se
   // desplaza tras pintar para incluir la tarjeta de error y su botón.
   const logRef = useRef<HTMLDivElement>(null);
+  const followReply = useRef(true);
+  const lastRole = conversation.messages.at(-1)?.role;
   const lastText = conversation.messages.at(-1)?.text.length ?? 0;
   useEffect(() => {
     const log = logRef.current;
+    if (!open) followReply.current = true;
     if (!open || !log || !(conversation.messages.length || voiceMessages.length)) return;
+    if (lastRole === "user") followReply.current = true;
+    if (!followReply.current) return;
     const frame = requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
     return () => cancelAnimationFrame(frame);
-  }, [open, conversation.messages.length, conversation.pending, conversation.failure, lastText, voiceMessages.length]);
+  }, [open, conversation.messages.length, conversation.pending, conversation.failure, lastRole, lastText, voiceMessages.length]);
 
   const openPanel = () => {
     setNudge(false);
@@ -727,7 +733,9 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
               </button>
             </p>
 
-            <div ref={logRef} className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
+            <div ref={logRef} onScroll={({ currentTarget: log }) => {
+              followReply.current = log.scrollHeight - log.clientHeight - log.scrollTop < 48;
+            }} className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
               {!voiceMessages.length && !visibleMessages.length && (
                 <div className={`vita-panel-empty${live ? " is-live" : ""}`}>
                   {live && (
@@ -808,7 +816,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
                       ) : null}
                       {isUser
                         ? (message.text || message.promptKey) && <p>{message.text || t(message.promptKey!)}</p>
-                        : message.text && <ChatRichText text={chatTextForDisplay(message.text)} />}
+                        : message.text && <VitaAnswer streaming={streaming} text={chatTextForDisplay(message.text)} />}
                       {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
                     </div>
                     {failed ? (

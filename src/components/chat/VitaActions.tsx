@@ -89,7 +89,7 @@ function VitaActionControls({ action }: { action: VitaAction }) {
     try { await readVitaContext(action, context(), false); }
     catch { if (current()) setMessage("Actividad registrada. No pudimos actualizar el programa; vuelve a abrirlo."); }
   });
-  const canRecord = !comingSoon && (action.destination === "podcast" || action.destination === "exercise") && !recorded;
+  const canRecord = !comingSoon && (action.destination === "podcast" || (action.destination === "exercise" && Boolean(action.resourceId))) && !recorded;
   // Transparencia (§8): la acción se rotula como sugerencia, el registro avisa
   // de que pedirá confirmación y el resultado queda como hecho o como aviso.
   return <div className={`vita-action-controls${recorded ? " is-done" : ""}`} data-state={busy ? "checking" : recorded ? "done" : invalid ? "invalid" : "idle"}>
