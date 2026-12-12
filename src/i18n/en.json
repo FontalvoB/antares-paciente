@@ -6216,5 +6216,7 @@
   "{n} medidas hoy": "{n} measurements today",
   "{result} · +{points} puntos": "{result} · +{points} points",
   "{min} min · 1 ejercicio": "{min} min · 1 exercise",
-  "Cofre abierto": "Chest opened"
+  "Cofre abierto": "Chest opened",
+  "Adherencia de los últimos 7 días": "Adherence over the last 7 days",
+  "{level} · {name}": "{level} · {name}"
 }

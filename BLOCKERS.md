@@ -38,3 +38,9 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 - **Qué falta**: `src/assets/modules/step-vitals.webp` con fondo transparente (misma familia 3D pastel), p. ej. un reloj con pulso o un corazón con línea de ritmo.
 - **Mientras tanto**: se usa `explore/vitals.webp` (foto con fondo) recortada en círculo.
 - **Estado**: ABIERTO (pedido al orquestador).
+
+## 2026-12-11 · P1 protocol S5 · gap de API (no bloquea)
+- **Qué falta**: `GET /api/v1/people/me/protocol-rewards` no trae `nextLevelAt` (solo `level` y `levelName`). El `xp.nextLevelAt` de `/program/me/snapshot` es de otro sistema de puntos y no cuadra con `balance`.
+- **Mientras tanto**: «Tu constancia» muestra nivel («2 · Brote») sin barra hacia el siguiente; la adherencia de 7 días es la cifra central.
+- **Qué se necesita**: que el backend agregue `nextLevelAt` (puntos del siguiente nivel) a `protocol-rewards`; la barra se añade sin más cambios de diseño.
+- **Estado**: ABIERTO (decisión de backend).

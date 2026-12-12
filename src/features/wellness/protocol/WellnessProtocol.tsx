@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import { IonButton, IonIcon } from "@ionic/react";
+import { IonButton, IonIcon, IonProgressBar } from "@ionic/react";
 import {
   arrowForward,
   barbellOutline,
@@ -12,6 +12,7 @@ import {
   heartOutline,
   lockClosedOutline,
   restaurantOutline,
+  ribbonOutline,
   starOutline,
 } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
@@ -629,6 +630,19 @@ export function WellnessProtocol() {
               <h2 id="pr-streak-title">{t("Tu constancia")}</h2>
             </div>
             <div className="pr-streak-card">
+              {ready && typeof data.adherencePct === "number" && (
+                <div className="pr-adherence">
+                  <div className="pr-adherence-head">
+                    <span>{t("Adherencia de los últimos 7 días")}</span>
+                    <strong>{data.adherencePct} %</strong>
+                  </div>
+                  <IonProgressBar
+                    className="pr-adherence-bar"
+                    value={Math.min(1, data.adherencePct / 100)}
+                    aria-label={t("Adherencia de los últimos 7 días")}
+                  />
+                </div>
+              )}
               <dl className="pr-stats">
                 <div className="pr-stat">
                   <dt>
@@ -664,6 +678,26 @@ export function WellnessProtocol() {
                           lang.startsWith("es") ? "es-CO" : lang,
                         )
                       : t("No disponible")}
+                  </dd>
+                </div>
+                <div className="pr-stat">
+                  <dt>
+                    <IonIcon
+                      icon={ribbonOutline}
+                      aria-hidden="true"
+                      className="pr-stat-ico is-level"
+                    />
+                    {t("Nivel")}
+                  </dt>
+                  <dd>
+                    {!ready
+                      ? t("No disponible")
+                      : "levelName" in data && data.levelName
+                        ? t("{level} · {name}", {
+                            level: String(data.level),
+                            name: data.levelName,
+                          })
+                        : String(data.level)}
                   </dd>
                 </div>
               </dl>

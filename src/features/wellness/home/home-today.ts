@@ -81,7 +81,7 @@ function rewardSteps(day: ProtocolRewards["today"]) {
   return PROTOCOL_STEPS.map(step => step.id).filter(id => day.steps[id] !== undefined);
 }
 
-function weeklyRewardAdherence(snapshot: ProtocolRewards) {
+export function weeklyRewardAdherence(snapshot: ProtocolRewards) {
   const date = parseLocalDate(snapshot.today.localDate);
   if (!date || !Array.isArray(snapshot.history)) return undefined;
   const history: WellnessProtocolHistory = {};

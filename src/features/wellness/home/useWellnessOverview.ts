@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getWellnessHomeData, subscribeProtocolHistory } from "../state/wellness-home-store";
 import { useProtocolRewards } from "../protocol/useProtocolRewards";
+import { weeklyRewardAdherence } from "./home-today";
 
 export const GOAL_LABEL = { bajar: "Bajar de peso", masa: "Subir masa muscular", def: "Definir" } as const;
 
@@ -23,5 +24,7 @@ export function useWellnessOverview(name: string) {
     points: snapshot?.balance ?? 0,
     streakDays: snapshot?.streak ?? 0,
     level: snapshot?.level ?? 1,
+    levelName: snapshot?.levelName,
+    adherencePct: snapshot ? weeklyRewardAdherence(snapshot) ?? local.adherencePct : local.adherencePct,
   };
 }

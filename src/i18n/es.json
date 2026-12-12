@@ -6216,5 +6216,7 @@
   "{n} medidas hoy": "{n} medidas hoy",
   "{result} · +{points} puntos": "{result} · +{points} puntos",
   "{min} min · 1 ejercicio": "{min} min · 1 ejercicio",
-  "Cofre abierto": "Cofre abierto"
+  "Cofre abierto": "Cofre abierto",
+  "Adherencia de los últimos 7 días": "Adherencia de los últimos 7 días",
+  "{level} · {name}": "{level} · {name}"
 }
