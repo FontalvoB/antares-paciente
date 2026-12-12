@@ -104,7 +104,7 @@
   line-height: 1.45;
 }
 .ex-hero > .ex-primary {
-  margin-top: var(--ui-space-4);
+  --ex-primary-mt: var(--ui-space-4);
 }
 .ex-hero-adjust {
   display: flex;
@@ -229,7 +229,8 @@
   --border-radius: var(--ui-radius-sm);
   --box-shadow: none;
   min-height: 52px;
-  margin: 0;
+  /* El margen de contexto llega por variable: esta regla es más específica. */
+  margin: var(--ex-primary-mt, 0) 0 0;
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -699,7 +700,7 @@
   width: 100%;
 }
 .ex-done > ion-button.ex-primary {
-  margin-top: var(--ui-space-3);
+  --ex-primary-mt: var(--ui-space-3);
 }
 .ex-done-badge {
   display: grid;
