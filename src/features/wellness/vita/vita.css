@@ -1260,7 +1260,10 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
     box-shadow: none;
   }
 
-  .vita-msg-user .vita-bubble { color: var(--ui-on-primary); }
+  .vita-panel-modal .vita-panel .vita-msg-user .vita-bubble,
+  .vita-panel-modal .vita-panel ion-button.vita-panel-send:not(.button-disabled) {
+    color: var(--ui-on-primary);
+  }
   .vita-live-card-actions ion-button.vita-live-primary,
   .vita-panel ion-button.vita-panel-send,
   .vita-msg-user .vita-file-chip,
