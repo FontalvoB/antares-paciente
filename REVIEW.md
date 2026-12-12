@@ -1424,6 +1424,35 @@ En 23454ad8 pasaron 35 pruebas de Vitest en cinco suites de Vita. Con entradas s
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 3faeed00
+
+Seis commits pendientes. Revisé las integraciones y contrasté U4 con la captura 01 del iPhone y las capturas de ios-shell en ambos temas. El avatar ya queda anclado y se ve el final de la lista. En este corte Explorar no incluye xp-sos. Siguen pendientes la pulsación larga sin panel local, el receptor de vita:sos-review y el orden de los saludos de voz, ya asignados en la revisión anterior. Sin build ni ejecución propia en dispositivo.
+
+## a2e3e11e fix(profile): anclar el avatar y dar contraste a la lista completa — revisado 2026-12-12 15:32
+
+- [ALTA] src/theme/variables.css:496 — U4 incorpora Perfil al tema oscuro y cambia el fondo activo de «Vibración al tocar» sin adaptar el indicador blanco. En shell-ios-qa-u4b-dark-large.png se mide #fff sobre #b9b6ff (1,88:1), por debajo del mínimo de 3:1 para controles. En claro el fondo es #5052d4 → aplicar --handle-background-checked: var(--ui-on-primary) a .pf-reference .haptics-switch ion-toggle. Verificar ambos estados en iOS nativo y ambas apariencias.
+- [MEDIA] src/theme/wellness-modules.css:83 — La tarjeta de identidad de Perfil conserva el degradado morado, borde, sombra y radio grande en ambos temas. También queda sparklesOutline en «Privacidad de IA» (ProfilePage.tsx:494). Son elementos previos visibles en U4 → usar una superficie sólida con una sola separación y un icono de privacidad. Verificar con nombre largo y texto al 200 %.
+
+## a20537ba docs(tasks): F1-A3 asignada a Nutrición; P0 de la vista previa hecho — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## 270cfa46 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## 7a510114 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## ad3b3b54 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
+## 3faeed00 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 15:32
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1760,3 +1789,9 @@ d20f94f6 [reviewed]
 9b0df61c [reviewed]
 23454ad8 [reviewed]
 c2ca6c45 [reviewed]
+a2e3e11e [reviewed]
+a20537ba [reviewed]
+270cfa46 [reviewed]
+7a510114 [reviewed]
+ad3b3b54 [reviewed]
+3faeed00 [reviewed]
