@@ -128,3 +128,10 @@ GoogleService-Info.plist
 
 # Impeccable: la config se versiona; la caché del hook es local (rutas y sesiones).
 .impeccable/hook.cache.json
+
+# --- Agentes autónomos iOS (scripts/agents-*.sh) ---
+# Estado del watcher (contadores, pids, log). `.agents/` NO se ignora entera: guarda las skills.
+.agents/runtime/
+# Capturas: ya cubiertas por `**/screenshots/` (arriba) → quedan locales.
+ios/DerivedData-agent/
+SETUP_LOG.md

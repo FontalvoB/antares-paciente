@@ -134,3 +134,61 @@ La recuperación usa un enlace al correo. El código por identificación solo se
 ## Docs
 
 - `docs/auditoria.md` — auditoría completa + catálogo de componentes Ionic (leer antes de migrar algo).
+
+---
+
+## iOS: compilar, correr y probar (verificado 2026-12-11)
+
+Stack: Ionic 8 + React 19 + Vite + **Capacitor 8 con Swift Package Manager** (sin Pods).
+Proyecto `ios/App/App.xcodeproj`, scheme `App`, bundle id **`ai.agenticwellness.app`**,
+Team `XZSSM34MU6` (firma automática; no tocar).
+
+```bash
+scripts/ios-run.sh                         # web build + cap sync + xcodebuild + lanzar en agent-large
+scripts/ios-run.sh --sim small             # iPhone 13 mini (pantalla chica)
+scripts/ios-run.sh --skip-web              # solo recompilar nativo
+scripts/ios-run.sh --appearance dark --shot screenshots/$(date +%F)/x-dark.png
+```
+
+Pasos internos (por si hay que hacerlos a mano):
+1. `yarn install --frozen-lockfile` (igual que el CI).
+2. `npm run sync` = `tsc -b && vite build` + `npx cap sync` + `npm run protect:ios-spm`.
+   El bundle production apunta a **`https://erp.agenticwellness.ai`** (`.env.production`, versionado, solo `VITE_*` públicas).
+3. `xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,id=<UDID>' -derivedDataPath ios/DerivedData-agent build`
+4. `xcrun simctl install <UDID> ios/DerivedData-agent/Build/Products/Debug-iphonesimulator/App.app && xcrun simctl launch <UDID> ai.agenticwellness.app`
+
+Simuladores dedicados (no uses los de otras sesiones): **`agent-large`** (iPhone 18 Pro Max) y
+**`agent-small`** (iPhone 13 mini, la pantalla más chica de iOS 27; no hay SE). `ios-run.sh` los crea si faltan.
+XcodeBuildMCP (`.mcp.json`) sirve para lo mismo y además para tocar/leer la UI:
+`snapshot_ui` → `tap`/`type_text` → `screenshot`.
+
+**Cuenta de prueba**: el email y la contraseña llegan en las variables `AGENT_TEST_EMAIL` y
+`AGENT_TEST_PASSWORD` (las exporta `scripts/agents-up.sh`). Nunca las escribas en archivos,
+commits ni capturas versionadas. La sesión queda guardada en el simulador después del primer login.
+
+Verificación web rápida (antes de ir al simulador): `npm run lint && npx tsc -b && npm test && npm run i18n:check`.
+
+`npx cap sync` reescribe `android/app/src/main/res/values/strings.xml`: no lo commitees (`ios-run.sh` lo restaura).
+
+iPhone físico: `xcrun devicectl list devices` → `iPhone de Pipe` (`00008120-000419A02ED1A01E`).
+Instalar: compilar con `-destination 'platform=iOS,id=<UDID>'` (Debug-iphoneos) y luego
+`xcrun devicectl device install app --device <UDID> <App.app>` + `xcrun devicectl device process launch --device <UDID> ai.agenticwellness.app`.
+Si falla por firma: **para** y escríbelo en BLOCKERS.md (no toques firma).
+
+## Modo autónomo
+
+- **`TASKS.md` es la fuente de verdad.** Trabajas el primer ítem abierto (`- [ ]`) de arriba hacia abajo.
+- **Un mensaje sin llamada a herramienta termina el turno y detiene el trabajo.** Por eso no termines el
+  turno para resumir, para ofrecer continuar ni para listar decisiones que no bloquean nada. Las notas de
+  estado van junto con la siguiente llamada a herramienta.
+- Solo te detienes si (a) `TASKS.md` está completo **y verificado**, o (b) hay un **bloqueo real**, que se
+  escribe en `BLOCKERS.md` (fecha, tarea, qué intentaste, qué necesitas de un humano). Si una tarea se
+  bloquea, la marcas `- [!]`, la anotas y sigues con la siguiente.
+- **Prohibido**: `git push` (a cualquier rama; merge/push a `dev` dispara TestFlight), modificar `main` o `dev`,
+  tocar firma, certificados, perfiles, llavero o secretos (`.env*`), subir a App Store Connect (`fastlane`,
+  `altool`), borrar ramas, `git reset --hard`.
+- **Todo cambio visual** se verifica con captura **antes y después** en `screenshots/<YYYY-MM-DD>/`
+  (`<modulo>-<pantalla>-<antes|despues>-<large|small>-<light|dark>.png`).
+- **Commits pequeños y convencionales** (`fix(protocol): …`, `feat(nutrition): …`, `style(exercise): …`),
+  uno por tarea. Un módulo a la vez: no acoples cambios de varios módulos en un mismo commit.
+- Diseño: `DESIGN.md` manda. Revisión cruzada: `REVIEW.md` (la escribe el revisor; tú solo resuelves).
