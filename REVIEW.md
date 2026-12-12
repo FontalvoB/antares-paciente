@@ -1502,6 +1502,14 @@ Cinco commits pendientes. Referencias del iPhone 06 y 09–10, DESIGN.md y captu
 
 - Sin hallazgos.
 
+## 2a9f346e Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 16:11
+
+- Sin hallazgos.
+
+## 21769ed8 docs(agents): Perfil pasa a ios-protocol; hojas de Notificaciones, Bandeja y Correo a ios-shell — revisado 2026-12-12 16:11
+
+- [MEDIA] docs/agents/team.md:12 — El traspaso de Perfil a ios-protocol y de Notificaciones a ios-shell deja dos tareas abiertas con el dueño anterior en TASKS.md del builder. El P0 del interruptor de Perfil (a2e3e11e, línea 17) sigue asignado a shell y el P1 del cambio de día en Notificaciones (f4c37513, línea 24) a protocol → reasignar las entradas existentes al responsable de cada vista y conservar sus referencias y criterios. Si la lógica de vigencia permanece en protocol, explicitar esa excepción.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1854,3 +1862,5 @@ d18f0e7f [reviewed]
 5e21de41 [reviewed]
 715bff69 [reviewed]
 14751288 [reviewed]
+2a9f346e [reviewed]
+21769ed8 [reviewed]
