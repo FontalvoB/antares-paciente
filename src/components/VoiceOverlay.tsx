@@ -1,3 +1,4 @@
+import { requestVitaPanel } from "../features/wellness/vita/panel-store";
 import { setVitaCallLabel } from "../features/wellness/vita/call-label";
 import { setVitaCallPresence } from "../features/wellness/vita/call-presence";
 import { voiceMessage } from "../utils/voiceMessages";
@@ -851,6 +852,10 @@ export function VoiceOverlay() {
     }
   }, [threadId, invalidateSession, closeVoice]);
 
+  const switchToChat = () => {
+    closeVoice();
+    requestVitaPanel();
+  };
   const hangUp = () => {
     invalidateSession();
     speechActive.current = false;
@@ -914,7 +919,7 @@ export function VoiceOverlay() {
           <IonButton
             expand="block"
             className="bt vc-use-chat"
-            onClick={closeVoice}
+            onClick={switchToChat}
           >
             {t("Usar chat de texto")}
           </IonButton>
@@ -968,7 +973,7 @@ export function VoiceOverlay() {
                 {t("Revisar y usar voz del dispositivo")}
               </IonButton>
             )}
-            <IonButton expand="block" className="bt bt-ghost" onClick={hangUp}>
+            <IonButton expand="block" className="bt bt-ghost" onClick={switchToChat}>
               {t("Usar chat de texto")}
             </IonButton>
           </div>

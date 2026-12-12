@@ -33,7 +33,8 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 // framer-motion mockeado: las animaciones WAAPI en happy-dom generan
 // AbortError/Unhandled Rejection que marcan el run como fallido aunque los
 // tests pasen (mismo criterio que PanicOverlay.test.tsx).
-vi.mock("framer-motion", async () => {
+vi.mock("framer-motion", async (importOriginal) => {
+  const { useSpring } = await importOriginal<typeof import("framer-motion")>();
   const React = await import("react");
   const strip = (props: Record<string, unknown>) => {
     const {
@@ -63,6 +64,7 @@ vi.mock("framer-motion", async () => {
     MotionConfig: ({ children }: { children?: React.ReactNode }) =>
       React.createElement(React.Fragment, null, children),
     motion: motionProxy,
+    useSpring,
     useReducedMotion: () => false,
   };
 });
@@ -257,7 +259,7 @@ describe("ProfilePage v5.1", () => {
 
     const banner = container.querySelector(".pf-avatar-feature");
     expect(banner).toBeTruthy();
-    expect(banner?.querySelector(".perla-orb.pf-avatar-orb")).toBeTruthy();
+    expect(banner?.querySelector('.pf-avatar-orb [data-orb-size="profile"]')).toBeTruthy();
     expect(banner?.querySelector('img[src*="vita-coach"]')).toBeNull();
     expect(container.querySelector(".mascot")).toBeNull();
   });

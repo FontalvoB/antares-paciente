@@ -89,7 +89,13 @@ Formato de error propuesto: `{"code":"IDEMPOTENCY_CONFLICT","retryable":false,"i
 ## Cómo probar
 
 1. Ejecutar `npx vitest run src/features/wellness src/pages/__tests__/OnboardingPage.test.tsx`. Se cubren doble envío, restauración del estado persistido, error de arranque con entrada inmediata a Inicio y reintento parcial.
-2. Levantar Vite en `5181`. Configurar `COP_E2E_APP_URL=http://127.0.0.1:5181` y `COP_E2E_OUTPUT` con la ruta a `.ai/operations/2026-11-24-kan136-142-gen`. Ejecutar `node e2e/wellness-onboarding.mjs`. El flujo comprueba Inicio a 390 px y 320 px, transición automática en hasta tres segundos y cuatro mensajes fechados.
+2. Levantar Vite en `5181` con `VITE_WELLNESS_VITALS_API_ENABLED=false`, `VITE_WELLNESS_CONSENT_GATE=on` y `VITE_PAID_WELCOME_LINK_ORIGIN=http://127.0.0.1:5181` (las mismas variables de `playwright.kan161.config.mjs`). Configurar `COP_E2E_APP_URL=http://127.0.0.1:5181` y `COP_E2E_OUTPUT` con la carpeta de evidencia. Ejecutar `node e2e/wellness-onboarding.mjs` (actualizado el 12/12/2026). A 390 y 320 px recorre la app actual con la API sintética de `e2e/fixtures/kan173.mjs`:
+   1. «Activa tu cuenta» con el correo de la membresía pagada y «Crea tu cuenta» con el código.
+   2. Términos y privacidad de la cuenta en una pantalla.
+   3. El objetivo en pantallas de una pregunta, hasta «Revisa tus elecciones».
+   4. «Generar mi plan» lleva directo a Inicio («Para ahora»).
+   5. Primer día completo del «Protocolo diario», con cofre y cierre sin conexión que se sincroniza al volver la red.
+   - Guarda una captura por paso y `wellness-onboarding-results.json` con `homeMs` (de «Generar mi plan» a Inicio). El fixture devuelve la generación lista al instante, así que la tarjeta «Preparación del plan» no llega a verse. Para revisarla, usar un fixture con la generación en curso. La bandeja se abre desde el sobre de la cabecera de Inicio.
 3. En integración, enviar dos POST concurrentes con la misma clave y comprobar un ID, una fila de outbox y un efecto del consumidor al repetir la entrega. Simular un fallo de nutrición y dos reintentos concurrentes. Confirmar que solo nutrición se vuelve a ejecutar y que la bandeja conserva los mensajes sin duplicarlos. Verificar conflicto, validación y caída temporal con `409`, `422` y `503`.
 4. Con una membresía de prueba pagada, abrir el enlace de bienvenida en un dispositivo con la app instalada y otro con navegador. Comprobar canje, caducidad y reanudación en el siguiente paso pendiente.
 

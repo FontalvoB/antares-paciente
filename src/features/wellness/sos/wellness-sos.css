@@ -1,6 +1,6 @@
 /* KAN-137 — SOS como acceso rápido global.
    Los overlays Ionic (modal, popover, alert, action sheet) usan z-index 20000+.
-   El SOS queda siempre por encima: nada puede taparlo. */
+   La cuenta regresiva activa queda siempre por encima. */
 :root {
   --sos-layer: 100000;
 }

@@ -2,6 +2,14 @@
 
 **Corte final del carril móvil:** 24/11/2026, hora de Bogotá (UTC−05:00). **Base revisada:** `origin/dev` en `e472af7`, incluida la primera versión de este handoff ([PR #38](https://github.com/FontalvoB/antares-paciente/pull/38)). La generación en segundo plano ya está mergeada en `62889ff` ([PR #37](https://github.com/FontalvoB/antares-paciente/pull/37)). El recorrido móvil usa un generador local y queda listo para cierre móvil en Jira cuando el run TestFlight de ese SHA esté verde. Diomedes debe publicar e integrar el contrato real en KAN-130.
 
+> **Actualización 12/12/2026.** Este documento conserva el corte del 24/11 (inventario, contratos y gates). Desde entonces cambió el recorrido visible:
+> - La entrada es por correo y contraseña. Una cuenta nueva se activa con el correo de la compra y el código, y acepta términos y privacidad en una pantalla.
+> - El objetivo va en pantallas de una pregunta.
+> - Inicio («Para ahora») tiene una barra con Inicio, Nutrición, Vita, Ejercicio y Perfil, y el SOS en la cabecera.
+> - El «Protocolo diario» se abre desde «Ver todo». Nutrición tiene «Hoy», «Plan» e «Historial», con Food AI.
+>
+> Los pasos y textos de QA vigentes están en «QA manual con Playwright» dentro de «Verificación reproducible». Donde las tablas mencionan identificación y código o «Tu día de bienestar», describen el corte anterior.
+
 | Merge | Commit en `dev` | PR |
 | --- | --- | --- |
 | KAN-136 onboarding | `d696242` | #28 |
@@ -118,24 +126,58 @@ npx oxlint src
 npx vitest run src/features/wellness
 ```
 
-Para QA, apuntar Playwright a una instancia de prueba ya disponible del SHA validado. Desde el checkout principal, la evidencia del workspace vive en `../.ai/operations/`. Desde este worktree, en `../../../.ai/operations/`. Ejemplo para este worktree con una URL de prueba aprovisionada aparte:
+### QA manual con Playwright (actualizado 12/12/2026)
+
+Los tres scripts recorren la app **actual** en Chromium con tamaño de iPhone (390 y 320 px), `es-CO` y zona `America/Bogota`. Usan la API sintética de `e2e/fixtures/` (`kan173.mjs` y `nutrition-states.mjs`): no tocan cuentas ni datos reales y no llaman al backend de SOS. La base común está en `e2e/fixtures/manual-qa.mjs`. Cada script deja una captura por paso y `<script>-results.json` en `COP_E2E_OUTPUT`. Si algo falla, deja también `failure-<ancho>.png` y sale con código 1. `COP_E2E_WIDTH=320` corre un solo ancho.
+
+Vite debe arrancar con las mismas variables que `playwright.kan161.config.mjs`. En un equipo cargado, la primera carga puede tardar unos 2 minutos mientras Vite compila. Los scripts esperan hasta 3 minutos.
 
 ```powershell
-$env:COP_E2E_APP_URL = 'https://<entorno-de-qa>'
+$env:VITE_WELLNESS_VITALS_API_ENABLED = 'false'
+$env:VITE_WELLNESS_CONSENT_GATE = 'on'
+$env:VITE_PAID_WELCOME_LINK_ORIGIN = 'http://127.0.0.1:5181'
+npx vite --host 127.0.0.1 --port 5181 --strictPort   # en otra terminal
+
+$env:COP_E2E_APP_URL = 'http://127.0.0.1:5181'
 $env:COP_E2E_OUTPUT = Join-Path (Resolve-Path '../../../.ai/operations') 'wellness-qa'
-New-Item -ItemType Directory -Force -Path $env:COP_E2E_OUTPUT | Out-Null
 node e2e/wellness-onboarding.mjs
-$env:COP_E2E_SHOTS = Join-Path $env:COP_E2E_OUTPUT 'sos'
+node e2e/wellness-diet.mjs
 node e2e/wellness-sos.mjs
-node e2e/wellness-diet.mjs | Tee-Object -FilePath (Join-Path $env:COP_E2E_OUTPUT 'dieta-results.txt')
 ```
 
-- **Caso válido sintético.** Alta `ana.qa@example.invalid` con contraseña de prueba, contactos sintéticos, 35 años, 165 cm, 74 kg, objetivo bajar, PAR-Q/NQS completos con «No» y aceptación vigente. Cuenta mock existente `demo@wellness.test` / `Demo1234!`, solo para probar la rama de correo existente. El script de onboarding usa su propia cuenta sintética por ancho, API simulada y comprueba 320/390 px.
-- **Onboarding, generación y Home.** `e2e/wellness-onboarding.mjs` comprueba la transición inmediata a Home, tarjeta de generación, retiro automático en hasta 3 s y cuatro mensajes fechados. `.ai/operations/2026-11-24-kan136-142-gen/kan136-results.json` registra `generationMs` de **1683 ms (390 px)** y **1676 ms (320 px)**. El JSON de navegación en la misma carpeta registra 1722/1739 ms. Son tiempos del mock. Para integración, guardar correlación del job y recuento de artefactos tras replay.
-- **Protocolo, ejercicio, cierre y navegación.** El E2E verifica sesión guiada, cofre, guardado del cierre offline, sincronización al reconectar y navegación del Perfil. Consultar `.ai/operations/2026-11-24-kan146/kan146-results.json` y las capturas `20-cierre-formulario-*`, `21-cierre-pendiente-*`, `22-cierre-sincronizado-*` y `20-nav-*` a `25-nav-*`. En backend, repetir con cuenta real, fecha local, reconexión, doble cierre y otro dispositivo.
-- **SOS global.** `e2e/wellness-sos.mjs` cubre 320 y 390 px según PR #35. Ejecutarlo contra QA con marcador interceptado y sin avisos reales. Pruebas `wellness-sos.test.tsx` y `sos-store.test.ts` cubren overlay y auditoría.
+- **Alta, objetivo, Inicio y primer día** (`e2e/wellness-onboarding.mjs`):
+  1. Entrada.
+  2. «Activa tu cuenta»: el correo de la membresía pagada (`qa@example.invalid` en el fixture). Con otro correo aparece «No encontramos una membresía pagada activa con este correo».
+  3. «Crea tu cuenta»: nombre, apellido, código `K7MP-4X9T` y contraseña sintética.
+  4. Términos y privacidad de la cuenta en una sola pantalla. «Aceptar y continuar» queda deshabilitado hasta marcar ambos.
+  5. Objetivo, con una pregunta o un grupo corto por pantalla: «Tu objetivo», «Tus datos», «Contactos de emergencia» (valida «El contacto principal requiere nombre y teléfono.»), «Actividad y ritmo», «Preferencias de alimentación», «Seguridad del ejercicio» (7 preguntas), «Seguridad de la nutrición» (6), «Términos y aviso de bienestar» y «Revisa tus elecciones».
+  6. «Generar mi plan» lleva directo a Inicio: «Para ahora», barra con Inicio, Nutrición, Vita, Ejercicio y Perfil, y SOS en la cabecera.
+  7. «Ver todo → Protocolo» abre «Protocolo diario» en «0 de 5 pasos», con el cofre bloqueado. Desde la tarjeta «Ahora» se completan, en orden, «Empezar sesión» (datos sensibles → «Empezar sesión guiada» → cuenta atrás → «¡Sesión hecha!»), «Registrar comida» («Lo comí»), «Medir ahora» (peso 72 kg), «Ya lo hice» con «Sí, ya lo hice», el ánimo «Bien» y «Abrir cofre», hasta llegar a «5 de 5 pasos».
+  8. «Cerrar el día»: un envío vacío muestra «Revisa los valores marcados antes de cerrar el día.» y lleva el foco al sueño. Sin red se ve «Día cerrado» y «Guardado en este dispositivo. Se sincronizará al volver la conexión.», sin enviar nada. Al volver la red aparece «Cierre sincronizado.».
+  9. Recorrido por la barra inferior.
+  - El resultado guarda `homeMs`, el tiempo entre «Generar mi plan» e Inicio con el mock.
+- **Nutrición** (`e2e/wellness-diet.mjs`, escenario «vacio» del día 40 a las 07:30):
+  1. Hoy en «0 de 4 comidas registradas». La tarjeta «Ahora» muestra el desayuno, «Lo comí» y «Foto con IA». «Cambiar plato» solo aparece si el menú trae alternativas.
+  2. Un vaso de agua suma 250 ml. «Lo comí» deja el día en 1 de 4.
+  3. Las filas de comida se despliegan con el ícono y la porción de cada alimento, y solo queda abierta una a la vez.
+  4. «Foto» abre la galería y «Usar foto y analizar». El primer uso pide el aviso de privacidad de IA con permiso explícito. Le sigue «Revisar registro», con confianza y porciones editables. Solo «Confirmar registro» registra la comida: 2 de 4.
+  5. En «Plan», la comida del equipo lleva ícono por alimento. En «Historial» aparece el registro de 610 kcal.
+  6. Al volver desde Inicio, Nutrición recuerda la pestaña y el día conserva comidas y agua.
+- **SOS global** (`e2e/wellness-sos.mjs`):
+  1. Durante la sesión guiada de Ejercicio, el SOS de la cabecera queda visible y sin tapar.
+  2. El diálogo «Asistencia de emergencia SOS» muestra «Llamaremos a emergencias en…». «Cancelar SOS» deja la auditoría en `cancelled`, sin avisos.
+  3. Con la hoja de foto de Nutrición abierta, el acceso SOS queda debajo de la hoja y no se superpone (regla de ios-shell, `88a18c0b`). Al cerrarla, el SOS de la cabecera sigue disponible.
+  4. Desde ese SOS y sin cancelar, a los 5 s la auditoría registra `called_911` (pantalla `wellness-diet`), se guarda un aviso local y queda el panel SOS («Mi equipo»).
+  - El fixture comprueba que no hubo escrituras en `/api/v1/sos/*`. El script pausa el reloj de la página mientras revisa la cuenta regresiva, para que un equipo lento no agote los 5 s.
+
+Los scripts complementan las suites automatizadas, sin reemplazarlas. `npm run test:e2e:vitals` corre `playwright.kan161.config.mjs`. Las capturas por estado de cada módulo salen de `playwright.iosui.config.mjs` (`protocol-states`, `nutrition-states`, `exercise-states`).
+
+- **Caso válido sintético.** El fixture usa a «Ana QA» con contraseña de prueba, el contacto sintético «Luis QA», 34 años, 165 cm y 72 kg, objetivo bajar de peso, PAR-Q y NQS completos con «No» y aceptación vigente. Nunca usar credenciales reales en estos scripts.
+- **Evidencia histórica (corte 24/11/2026).** Las carpetas `.ai/operations/2026-11-24-kan136-142-gen/` registran `generationMs` de **1683 ms (390 px)** y **1676 ms (320 px)** con el onboarding de entonces: identificación y código, y «Tu día de bienestar». Esas pantallas ya no existen; la bandeja ahora se abre desde el sobre de la cabecera de Inicio. La evidencia vigente es la de los scripts de arriba.
+- **Protocolo, ejercicio, cierre y navegación.** `e2e/wellness-onboarding.mjs` deja las capturas `15-protocolo-*` a `19-cofre-abierto-*`, `20-cierre-formulario-*`, `21-cierre-pendiente-*`, `22-cierre-sincronizado-*` y `23-nav-*` a `26-nav-*`. La evidencia del 24/11 sigue en `.ai/operations/2026-11-24-kan146/`, pero muestra la navegación anterior. En backend, repetir con cuenta real, fecha local, reconexión, doble cierre y otro dispositivo.
+- **SOS global en integración.** Repetir `e2e/wellness-sos.mjs` contra QA con el marcador interceptado y sin avisos reales. Las pruebas `wellness-sos.test.tsx` (5/5 en la rama integrada desde el 12/12) y `sos-store.test.ts` cubren el overlay y la auditoría.
 - **Cambio de objetivo.** En Perfil, partir de un plan con varios días y actividad registrada, elegir otra meta, volver a contestar compuerta/términos, verificar diferencia y versión incrementada, día N y registros previos. Repetir con fallo en el candidato y verificar que el vigente sigue consultable. Hoy hay pruebas de componente/store; falta E2E dedicado.
-- **Dieta.** El script usa auth y Food AI simulados, cubre 320/390 px, alternativa, borrador editable de foto, registro de comida, agua y cofre. En integración repetir con sesión real, cámara, permiso denegado, error de Food AI, entrada manual y persistencia tras reinstalar o entrar desde otro dispositivo.
+- **Nutrición en integración.** El script usa sesión y Food AI simulados. Los estados de foto analizando, foto fallida, plan vencido, sin plan, error, carga y sin conexión están en `nutrition-states.spec.mjs` (`IOSUI_SCENARIOS=foto,foto-fallida,vencido,…`). En integración, repetir con sesión real, cámara, permiso denegado, error de Food AI, entrada manual y persistencia tras reinstalar o entrar desde otro dispositivo.
 - **Evidencia histórica consultada.** `.ai/operations/2026-11-24-kan136/` contiene capturas del wizard y de la llegada al Home anterior. `2026-11-24-kan142/` contiene las capturas del nuevo Home y baterías. `2026-11-24-kan143/` y `2026-11-24-kan139/` contienen capturas hasta protocolo/cofre/Home 5/5. Cada carpeta tiene `kan136-results.json` con ambos anchos en `passed` y registros de consola `401 (Unauthorized)` de la corrida sintética. PR #32 documenta las pruebas de cambio de objetivo. PR #33 registra los dos PASS del E2E de dieta. No se encontró carpeta individual de evidencia para KAN-144 ni KAN-145 en las operaciones de ese día.
 - **Evidencia de producción por adjuntar.** Guardar en `.ai/operations/<fecha>-wellness-produccion/` el SHA de app y revisión ECS, timestamps, logs de gates, resultados HTTP depurados, capturas de cada estado, clips de dispositivo y enlaces a GitHub/TestFlight. Registrar modelo, OS, idioma, zona y caso. Adjuntar la evidencia al issue correspondiente. Esta auditoría usó evidencia E2E histórica y ejecutó los gates locales sin iniciar servidores.
 

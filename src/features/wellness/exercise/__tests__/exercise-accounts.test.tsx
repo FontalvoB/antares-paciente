@@ -41,6 +41,7 @@ vi.mock("../../calendar/useMotorDay", () => {
   return { useMotorDay: () => ({
     kind: "ready",
     day: {
+      why: [{ es: "Sesión suave", en: "Light session" }],
       today: 40, todayLocalDate: data.date, status: { state: "active" },
       exercise: {
         type: "C", name: text, minutes: 6, week: 6, phase: { name: text, level: 0 },
@@ -73,6 +74,7 @@ afterEach(() => {
 
 it("ignora la marca sin dueño y solo reintenta una vez para la cuenta que falló", async () => {
   localStorage.setItem("wellness.exercise.pending.v1", JSON.stringify({ date: data.date }));
+  localStorage.setItem("wellness.protocol.v1", JSON.stringify({ [data.date]: ["exercise"] }));
   data.submit.mockRejectedValueOnce(new Error("offline"));
   const a = open("A");
   tap("Empezar sesión guiada");
@@ -131,4 +133,20 @@ it("al retomar solo suma tiempo activo y movimientos terminados", async () => {
   expect(screen.getByText("3:16")).toBeTruthy();
   expect(screen.getByTestId("celebration")).toBeTruthy();
   expect(data.submit).toHaveBeenCalledExactlyOnceWith("A", data.date, "exercise");
+});
+
+it("al volver con mareo conserva el descanso y la entrada a Vita sin sugerir la sesión original", () => {
+  localStorage.setItem("wellness.exercise.checkin.v1.A", JSON.stringify({
+    day: 40, date: data.date, pain: 0, fatigue: false, dizziness: true,
+  }));
+  const view = open("A");
+  expect(screen.getByText("Hoy descansas")).toBeTruthy();
+  expect(screen.getByText("Descanso de ejercicio")).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Descanso, hoy/ })).toBeTruthy();
+  expect(screen.getByText("Pregúntale a Vita")).toBeTruthy();
+  expect(screen.queryByText("Sesión suave")).toBeNull();
+  expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
+  view.unmount();
+  open("B");
+  expect(screen.getByText("Sesión suave")).toBeTruthy();
 });

@@ -37,7 +37,7 @@ import {
 import { NotificationsModal } from "../components/notifications/NotificationsModal";
 import { PatientMenu } from "../components/PatientMenu";
 import { BRAND_NAME } from "../utils/brand";
-import { PerlaOrb } from "../components/brand/PerlaOrb";
+import { CompanionOrb } from "../components/brand/CompanionOrb";
 import { AvatarPage } from "./AvatarPage";
 import { Screen, Scroll } from "../components/Screen";
 import { useApp } from "../context/AppContext";
@@ -297,7 +297,7 @@ export function ProfilePage() {
                   </span>
                   {/* Agentic Wellness: el banner muestra la orbe perla-iris
                       (la presencia de Vita); sin retratos de personas. */}
-                  <PerlaOrb size="md" expressive className="pf-avatar-orb" />
+                  <span className="pf-avatar-orb"><CompanionOrb size="profile" /></span>
                   <span className="pf-avatar-next">
                     <IonIcon icon={chevronForward} aria-hidden="true" />
                   </span>

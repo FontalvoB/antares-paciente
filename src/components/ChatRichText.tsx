@@ -68,7 +68,7 @@ function TypingDots() {
   );
 }
 
-export function ChatRichText({ text }: { text: string }) {
+export function ChatRichText({ text, illustration }: { text: string; illustration?: (line: string) => string | undefined }) {
   if (!text) return <TypingDots />;
   const lines = text.split("\n");
   const blocks: ReactNode[] = [];
@@ -99,8 +99,16 @@ export function ChatRichText({ text }: { text: string }) {
         list = [];
         ordered = isOrdered;
       }
+      const item = ul?.[1] ?? ol?.[1] ?? "";
+      const src = ul && illustration?.(item);
+      const content = inline(item, `x${k}`);
       list.push(
-        <li key={`li-${k++}`}>{inline(ul?.[1] ?? ol?.[1] ?? "", `x${k}`)}</li>,
+        <li key={`li-${k++}`}>{src ? (
+          <span className="vita-item-row">
+            <img src={src} alt="" width="48" height="48" loading="lazy" />
+            <span>{content}</span>
+          </span>
+        ) : content}</li>,
       );
     } else {
       flushList();

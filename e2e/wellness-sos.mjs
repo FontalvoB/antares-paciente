@@ -1,23 +1,20 @@
 /**
- * KAN-137 · SOS global. Chromium con sesión sintética; ejecutar con Vite en 127.0.0.1:5178.
- * Comprueba a 390 y 320 px: SOS en la barra durante la sesión de ejercicio, acceso flotante
- * por encima de un modal Ionic, cuenta regresiva accesible, cancelar sin aviso y llamada a los 5 s.
+ * QA manual · SOS global (KAN-137) en la app actual. Chromium con la API
+ * sintética de e2e/fixtures (kan173 + nutrition-states), a 390 y 320 px.
+ *
+ * 1. Sesión guiada de Ejercicio: el SOS de la cabecera sigue visible y sin tapar.
+ * 2. Un toque abre la cuenta regresiva accesible; cancelar no avisa a nadie.
+ * 3. Con una hoja de Nutrición abierta, el acceso SOS queda debajo (no se superpone);
+ *    al cerrarla, el SOS de la cabecera abre la cuenta regresiva.
+ * 4. Sin cancelar, a los 5 s se llama a emergencias y se registra un aviso local.
+ * El SOS local no llama al backend de SOS. Ver la base en e2e/fixtures/manual-qa.mjs.
  */
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { chromium, expect } from "playwright/test";
+import { installFixture } from "./fixtures/kan173.mjs";
+import { installNutritionScenario } from "./fixtures/nutrition-states.mjs";
+import { dismissVita, dock, expect, origin, runWidths } from "./fixtures/manual-qa.mjs";
 
-const origin = process.env.COP_E2E_APP_URL ?? "http://127.0.0.1:5178";
-const shots = process.env.COP_E2E_SHOTS ?? join(tmpdir(), "kan137-sos");
-mkdirSync(shots, { recursive: true });
-const id = "11111111-1111-4111-8111-111111111111";
-const token = "x." + Buffer.from(JSON.stringify({
-  sub: id, exp: Math.floor(Date.now() / 1000) + 86400,
-})).toString("base64url") + ".x";
-
-/** El elemento visible en el centro del localizador es él mismo (o un descendiente): nada lo tapa. */
+/** El centro del elemento recibe el toque: nada lo tapa. */
 async function assertOnTop(page, locator, label) {
   const box = await locator.boundingBox();
   assert.ok(box, `${label}: sin caja`);
@@ -32,107 +29,85 @@ async function assertOnTop(page, locator, label) {
   assert.equal(onTop, true, `${label}: tapado por ${onTop}`);
 }
 
-const audit = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("wellness.sos.audit.v1") ?? "[]"));
-const notices = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("wellness.sos.notices.v1") ?? "[]"));
+const read = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? "[]"), key);
+const audit = (page) => read(page, "wellness.sos.audit.v1");
+const notices = (page) => read(page, "wellness.sos.notices.v1");
 
-const browser = await chromium.launch();
-try {
-  for (const width of [390, 320]) {
-    const context = await browser.newContext({ viewport: { width, height: 820 } });
-    const page = await context.newPage();
-    page.setDefaultTimeout(8000);
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.addInitScript((patientId) => {
-      const now = new Date();
-      const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-      localStorage.setItem("antares_lang", "es");
-      localStorage.setItem("wellness.plan.v1", JSON.stringify({
-        name: "Paciente QA", goal: "bajar", startDate: date, createdAt: now.toISOString(),
-        totalDays: 365, kcal: 1660, proteinG: 115, carbsG: 201, fatG: 44, waterMl: 2500,
-        weightKg: 80, vegetarian: false, dairyFree: false,
-      }));
-      localStorage.setItem("copp.ai-disclosure." + patientId, JSON.stringify({ version: "2026-11-21-health", acceptedAt: now.toISOString() }));
-    }, id);
-    await page.route("**/api/**", (route) => {
-      const url = new URL(route.request().url());
-      const reply = (json) => route.fulfill({ json });
-      if (url.pathname === "/api/auth/refresh") return reply({ accessToken: token, expiresIn: 86400 });
-      if (url.pathname === "/api/auth/me") return reply({ id, firstName: "Paciente", lastName: "QA", roles: ["Patient"], permissions: [] });
-      if (url.pathname === "/api/v1/me/patient-profile") {
-        return reply({
-          patientId: id, firstName: "Paciente", lastName: "QA", documentNumber: "QA", phone: "+12025550101",
-          emergencyName: "Contacto QA", emergencyRelationship: "Familiar", emergencyPhone: "+12025550102",
-        });
-      }
-      if (url.pathname === "/api/v1/me/context") return reply({ patient: { id, organizationId: id }, clinics: [] });
-      if (url.pathname.startsWith("/api/v1/sos")) throw new Error(`El SOS local no debe llamar al backend: ${url.pathname}`);
-      return route.fulfill({ status: 404, json: {} });
-    });
+await runWidths("wellness-sos", async ({ page, context, shot }) => {
+  const fixture = await installFixture(context, origin, "es", { timeZoneId: "America/Bogota" });
+  await installNutritionScenario(page, "vacio");
+  // Reloj controlable que avanza solo: se pausa para revisar la cuenta regresiva
+  // sin que los 5 s se agoten en un equipo lento.
+  await page.clock.install();
+  // pauseAt exige un instante futuro: con margen amplio no falla aunque el equipo
+  // tarde en responder (antes de abrir el SOS no hay cuenta regresiva que adelantar).
+  const pause = () => page.evaluate(() => Date.now()).then((now) => page.clock.pauseAt(now + 30_000));
+  await page.goto(origin);
+  await expect(dock(page)).toBeVisible({ timeout: 60_000 });
 
-    await page.goto(origin);
-    // 1) Sesión de ejercicio: el SOS fijo de la barra sigue visible y sin tapar.
-    await page.locator(".wh-quick").getByRole("button", { name: "Ejercicio", exact: true }).click();
+  // 1) Sesión guiada: el SOS de la cabecera sigue visible y nada lo tapa.
+  await dock(page).getByRole("button", { name: "Ejercicio", exact: true }).click();
+  const gate = page.getByRole("heading", { name: "Datos sensibles" });
+  await expect(gate.or(page.getByRole("button", { name: "Empezar sesión guiada" }))).toBeVisible();
+  if (await gate.isVisible()) {
     await page.getByRole("checkbox", { name: /Acepto el uso de mis datos sensibles/ }).click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
-    await page.getByRole("button", { name: "Empezar sesión" }).click();
-    await expect(page.getByText("Ejercicio 1 de 4")).toBeVisible();
-    const navSos = page.locator(".bnav .ni-center");
-    await expect(navSos).toHaveAttribute("aria-label", "Abrir SOS de emergencia");
-    await assertOnTop(page, navSos, "SOS de la barra en la sesión");
-    await expect(page.locator(".sos-quick-access")).toHaveCount(0);
-    await page.screenshot({ path: join(shots, `sos-session-${width}.png`) });
-
-    // 2) Un toque abre la cuenta regresiva por encima de la sesión. Cancelar no avisa.
-    await navSos.click();
-    const alert = page.locator(".sos-countdown [role='alert']");
-    await expect(alert).toContainText("Llamaremos a emergencias en");
-    await expect(alert).toHaveAttribute("aria-live", "assertive");
-    const cancel = page.getByRole("button", { name: "Cancelar SOS" }).last();
-    await assertOnTop(page, cancel, "Cancelar en la cuenta regresiva");
-    await assertOnTop(page, page.locator(".sos-countdown .sos-act-911"), "Llamar a emergencias");
-    await page.waitForTimeout(500); // fin del fundido de entrada
-    await page.screenshot({ path: join(shots, `sos-countdown-${width}.png`) });
-    await cancel.click();
-    await expect(page.locator(".overlay-panic")).toHaveCount(0);
-    await expect(page.getByText("Ejercicio 1 de 4")).toBeVisible();
-    assert.deepEqual((await audit(page)).map((entry) => entry.result), ["cancelled"]);
-    assert.equal((await audit(page))[0].screen, "wellness-exercise");
-    assert.deepEqual(await notices(page), []);
-
-    // 3) Modal abierto (salir de la sesión → protocolo → dieta → foto): el acceso flotante queda encima.
-    await page.getByRole("button", { name: "Salir de la sesión" }).click();
-    await page.locator(".wh-quick").getByRole("button", { name: "Nutrición", exact: true }).click().catch(async () => {
-      await page.getByRole("button", { name: "Inicio" }).click();
-      await page.locator(".wh-quick").getByRole("button", { name: "Nutrición", exact: true }).click();
-    });
-    await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
-    await page.getByRole("region", { name: "Desayuno" }).getByRole("button", { name: "Foto de comida" }).click();
-    await expect(page.locator("ion-modal.wl-diet-modal")).toBeVisible();
-    const quick = page.locator(".sos-layer .sos-quick-access");
-    await expect(quick).toBeVisible();
-    await assertOnTop(page, quick, "SOS flotante sobre el modal");
-    await page.screenshot({ path: join(shots, `sos-modal-${width}.png`) });
-
-    // 4) Sin cancelar: a los 5 s se abre la llamada al 911 y se registra el aviso local.
-    await quick.click();
-    await expect(page.locator(".sos-countdown")).toBeVisible();
-    await assertOnTop(page, page.getByRole("button", { name: "Cancelar SOS" }).last(), "Cuenta regresiva sobre el modal");
-    await expect(page.locator(".sos-countdown")).toHaveCount(0, { timeout: 8000 });
-    await expect(page.getByRole("tab", { name: "Mi equipo" })).toBeVisible();
-    const results = (await audit(page)).map((entry) => entry.result);
-    assert.deepEqual(results, ["cancelled", "called_911"]);
-    assert.equal((await notices(page)).length, 1);
-    assert.equal((await notices(page))[0].contacts, 1);
-    assert.equal(await page.evaluate(() => document.body.innerText.includes("en camino")), false);
-    await page.waitForTimeout(500); // fin del fundido de entrada
-    await page.screenshot({ path: join(shots, `sos-after-${width}.png`) });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false);
-
-    assert.deepEqual(errors, []);
-    await context.close();
   }
-  console.log(`OK wellness-sos (capturas en ${shots})`);
-} finally {
-  await browser.close();
-}
+  await dismissVita(page);
+  await page.getByRole("button", { name: "Empezar sesión guiada" }).click();
+  await expect(page.getByRole("button", { name: "Terminar sesión" })).toBeVisible();
+  const headerSos = page.getByRole("button", { name: "Abrir SOS de emergencia" }).first();
+  await assertOnTop(page, headerSos, "SOS de la cabecera en la sesión");
+  await shot("01-sesion");
+
+  // 2) Cuenta regresiva accesible por encima de la sesión. Cancelar no avisa.
+  await pause();
+  await headerSos.click();
+  const dialog = page.getByRole("dialog", { name: "Asistencia de emergencia SOS" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: /Llamaremos a emergencias en/ })).toBeVisible();
+  const cancel = dialog.getByRole("button", { name: "Cancelar SOS" }).first();
+  await assertOnTop(page, cancel, "Cancelar en la cuenta regresiva");
+  await shot("02-cuenta-regresiva");
+  await cancel.click();
+  await page.clock.resume();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Terminar sesión" })).toBeVisible();
+  assert.deepEqual((await audit(page)).map((entry) => entry.result), ["cancelled"]);
+  assert.deepEqual(await notices(page), []);
+
+  // 3) Modal abierto (foto de Nutrición): el acceso SOS queda bajo la hoja de Ionic
+  //    (88a18c0b, ios-shell) y no se superpone; al cerrar la hoja vuelve el de la cabecera.
+  await dock(page).getByRole("button", { name: "Nutrición", exact: true }).click().catch(async () => {
+    await page.getByRole("button", { name: "Salir de la sesión" }).click();
+    await dock(page).getByRole("button", { name: "Nutrición", exact: true }).click();
+  });
+  await expect(page.getByRole("heading", { name: "Nutrición", level: 1 })).toBeVisible();
+  await dismissVita(page);
+  await page.locator(".wl-diet-now").getByRole("button", { name: /Foto con IA/ }).click();
+  const sheet = page.locator("ion-modal.wl-diet-modal");
+  await expect(sheet).toBeVisible();
+  await expect(page.locator(".sos-quick-access")).toHaveCount(0);
+  await shot("03-modal");
+  await sheet.evaluate((el) => el.dismiss());
+  await expect(sheet).toBeHidden();
+
+  // 4) Sin cancelar: a los 5 s se llama a emergencias y queda un aviso local.
+  const nutritionSos = page.getByRole("button", { name: "Abrir SOS de emergencia" }).first();
+  await assertOnTop(page, nutritionSos, "SOS de la cabecera en Nutrición");
+  await pause();
+  await nutritionSos.click();
+  await expect(dialog).toBeVisible();
+  await assertOnTop(page, dialog.getByRole("button", { name: "Cancelar SOS" }).first(), "Cuenta regresiva en Nutrición");
+  await page.clock.runFor(6_000);
+  await page.clock.resume();
+  await expect.poll(async () => (await audit(page)).map((entry) => entry.result), { timeout: 12_000 })
+    .toEqual(["cancelled", "called_911"]);
+  assert.equal((await notices(page)).length, 1);
+  // Tras la llamada queda el panel SOS con el equipo y los contactos.
+  await expect(page.getByText("Mi equipo", { exact: true })).toBeVisible();
+  assert.equal(await page.evaluate(() => document.body.innerText.includes("en camino")), false);
+  await shot("04-llamada");
+  assert.deepEqual(fixture.writes.sos, [], "el SOS local no debe escribir en el backend de SOS");
+  return { audit: (await audit(page)).map(({ result, screen }) => ({ result, screen })) };
+});

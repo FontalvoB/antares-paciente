@@ -26,6 +26,7 @@ import type { ConfidenceLevel, ScanFood } from "../scan-result";
 import { MacroFields } from "./MacroFields";
 import { draftFromAnalysis, EMPTY_PHOTO, parsePhoto } from "../photo-draft";
 import { ManualEntry } from "./ManualEntry";
+import { FoodIcon } from "./FoodIcon";
 
 export type CapturePhase = "capture" | "loading" | "review" | "manual";
 
@@ -319,6 +320,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
               >
                 {foods.map((food, index) => (
                   <li key={`${food.name}-${index}`} className="wl-diet-item">
+                    <FoodIcon name={food.name} />
                     <span className="wl-diet-item-name">
                       {food.name}{" "}
                       <small>

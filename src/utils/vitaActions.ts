@@ -20,12 +20,12 @@ export interface VitaEnvelope<T = unknown> {
 }
 
 export const vitaDestinations: Record<VitaDestination, { screen?: NavigationTarget; label: string }> = {
-  program: { screen: "prog", label: "Mi programa" },
-  nutrition: { screen: "nut", label: "Nutrición" },
+  program: { screen: "protocol", label: "Protocolo" },
+  nutrition: { screen: "wellness-diet", label: "Nutrición" },
   assessments: { label: "Evaluaciones" },
   podcast: { screen: "program-podcast", label: "Podcast" },
-  exercise: { screen: "program-ejercicio", label: "Ejercicios" },
-  progress: { screen: "hc", label: "Progreso" },
+  exercise: { screen: "wellness-exercise", label: "Ejercicios" },
+  progress: { screen: "wellness-vitals", label: "Progreso" },
 };
 
 /** BACK v1: solo navegación; nunca URLs, escrituras o herramientas de citas. */

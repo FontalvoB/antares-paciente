@@ -66,6 +66,8 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<CamState>(preview ? "starting" : "ready");
+  // El selector nativo de fotos también pasa por «busy»: el texto dice qué se abre.
+  const [busySource, setBusySource] = useState<CameraSource>(CameraSource.Camera);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [selection, setSelection] = useState<{ blob: Blob; name: string; url: string } | null>(null);
@@ -156,6 +158,7 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
   }
 
   async function takeNative(source: CameraSource) {
+    setBusySource(source);
     setState("busy");
     setError(null);
     try {
@@ -287,7 +290,7 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
     </div> : state === "busy" ? (
       <div className="nut-cam-busy" role="status">
         <IonSpinner name="crescent" />
-        <div>{t("Abriendo cámara…")}</div>
+        <div>{busySource === CameraSource.Photos ? t("Abriendo tus fotos…") : t("Abriendo cámara…")}</div>
       </div>
     ) : (
     <div className="nut-cam">

@@ -56,6 +56,18 @@ describe("acciones Vita y confirmación de actividad", () => {
     expect(mocks.api).not.toHaveBeenCalled();
   });
 
+  it("abre la sesión del Motor sin proponer una finalización del programa anterior", async () => {
+    const today = { ...action(), destination: "exercise" as const, resourceId: undefined };
+    mocks.api.mockResolvedValueOnce({ status: "ok", localDate: today.localDate,
+      resourceVersion: today.resourceVersion, actions: [today] });
+    render(<VitaActions actions={[today]} />);
+    expect(screen.queryByText("Registrar que terminé")).toBeNull();
+    fireEvent.click(screen.getByText("Ejercicios"));
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("wellness-exercise"));
+    expect(calls("/context?")).toHaveLength(1);
+    expect(calls("proposals")).toHaveLength(0);
+  });
+
   it("navegar revalida la revisión, sin preparar ni completar una tarea", async () => {
     render(<VitaActions actions={[action()]} />);
     fireEvent.click(screen.getByText("Podcast"));

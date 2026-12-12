@@ -57,14 +57,17 @@ En la ejecución de seis archivos de pruebas pasaron 46 de 47 casos, incluidos t
 ## 2026-12-12 · V · Vita · Prueba de todos los controles en iOS
 
 - Resueltos los bloqueos iniciales de Git y CoreSimulator. En el simulador de Vita se recorrieron con AXe Inicio, Nutrición, Ejercicio, Perfil y Protocolo en Safari con datos sintéticos. Capturas locales en `screenshots/2026-12-12/vita-ios-*`.
-- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. El iPhone 13 mini asignado estaba en uso por Ejercicio. Falta medir cuadros en ese dispositivo cuando quede libre.
+- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. La medición del iPhone 13 mini se detalla en V7.
 - La primera ejecución general de Vitest se interrumpió tras varios fallos de PanicOverlay. El registro mostró un TypeError en imOk al leer catch y varias pruebas superaron los cinco segundos. En la repetición aislada, con un trabajador y tiempo máximo de 60 segundos, pasaron las 56 pruebas de PanicOverlay. También pasaron las 43 de Vita, AppDock y VoiceOrb. La suite general quedó incompleta.
 
 ## 2026-12-12 · Vita V7 · Rendimiento en iPhone 13 mini
 
-El simulador compartido asignado F824BF61-9FF0-4C47-93C1-A3D374E6A0F4 sigue arrancado como agent-ex-small. No se interrumpió la sesión de Ejercicio. Para cerrar V7 falta que quede libre y medir allí los cuadros de la animación con movimiento normal.
+**Pendiente de rendimiento.** El orquestador habilitó el iPhone 13 mini F824BF61-9FF0-4C47-93C1-A3D374E6A0F4. Se midió Safari con una copia de producción y datos locales de prueba. El obstáculo actual es que los dos lienzos visibles no sostienen 60 fps. El simulador estuvo bajo carga concurrente, por lo que no se puede atribuir la caída solo al orbe ni extrapolarla a un iPhone físico.
 
-En Chromium se verificó que el orbe se detiene al ocultarse, se reactiva al volver y queda sin animaciones al reducir movimiento. El botón se mantuvo fijo durante el ciclo. Conserva el nombre accesible «Abrir conversación con Vita» y la descripción «Vita, tu acompañante. Toca para hablar.». El recorrido en navegador a 375 × 812 con movimiento reducido no acredita rendimiento nativo. En Safari del simulador grande se verificó la tarjeta de Nutrición con datos de prueba.
+- Se contaron las llamadas a requestAnimationFrame y los repintados de cada lienzo durante ventanas de 8 segundos. Con la perla de Inicio y del dock simultáneas se observaron 20–30 fps, frente a 59,65 en una ventana con ambos lienzos ocultos y sin repintados. En otra prueba con ambos ocultos Safari cayó a 25,73 fps.
+- Se redujeron los puntos del contorno pequeño, los cálculos por punto y el área pintada por los gradientes. En las ocho ventanas siguientes, cada lienzo repintó entre 11,80 y 31,25 veces por segundo. La frecuencia de Safari fue de 11,68 a 31,12 fps. Esta medición no demuestra una mejora.
+- Falta repetir con el Mac sin otras compilaciones o en un iPhone de prueba y perfilar los lienzos si la diferencia persiste. No se modificó la actividad de otros agentes.
+- Con Reducir movimiento, las imágenes de los lienzos permanecieron idénticas al comparar dos muestras separadas por 900 ms en Inicio y Perfil, a 375 y 440 puntos. El toque siguió abriendo y cerrando el chat. El botón conserva el nombre «Abrir conversación con Vita» y la descripción «Vita, tu acompañante. Toca para hablar.». Capturas en `screenshots/2026-12-12/vita-unified-*` y `vita-v7-perf-*`.
 
 ### Verificación cruzada del montaje de Vita
 
@@ -76,7 +79,7 @@ Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest a
 
 Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
 
-En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Queda para revisión de ios-vita.
+En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Resuelto tras integrar ios-ui. En la repetición pasaron las 59 pruebas seleccionadas, incluidas las de VitaEntry.
 
 ## 2026-12-12 · N15 · nutrition · Instalación en el iPhone físico
 
@@ -91,6 +94,9 @@ En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactiv
   - **Resuelto en ios-protocol.** El valor de `{level} · {name}` en `es.json` vuelve a coincidir con su clave. Pasaron las 8 pruebas de `catalog.test.ts` sin excepciones nuevas.
   - **Resueltas en ios-protocol.** Las 9 pruebas de `wellness-protocol.test.tsx` pasan. Se comprueba la acción del paso actual, el progreso del cofre y la apertura y el cierre de los paneles vinculados por `aria-controls`.
   - **Nuevo:** 2 de `home-v3-header.test.tsx`. No encuentran «Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?» ni su versión en inglés. Desde `7d8ddf83` (Vita), `WellnessHome.tsx:504` solo muestra la presentación si no hay sugerencia contextual o si la sugerencia es `ask`. El fixture de la prueba recibe otra sugerencia. Lo decide el responsable de Vita: ajustar la prueba a la nueva regla o mantener la identidad «agente de salud con IA» visible siempre en el hero, que es un requisito de cumplimiento. No lo toqué.
+  - `catalog.test.ts`: el espacio no separable de Protocolo ya está anotado arriba.
+  - Las 5 de `wellness-protocol.test.tsx`, también anotadas arriba.
+  - **Resuelto por ios-vita**. Las 22 pruebas de `home-v3-header.test.tsx` pasan. Con un paso pendiente se muestra la recomendación. Sin plan vinculado se comprueba la presentación de Vita. En ambos casos Inicio identifica a Vita como agente de salud con IA en español e inglés.
 
 ## 2026-12-12 · builder (Nutrición e integración) · Ítems abiertos fuera de mi área
 
@@ -118,3 +124,51 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
   - Pruebas de Protocolo: ios-protocol.
   - `home-v3-header`: ios-vita.
 - Los scripts de QA manuales quedan como están; los handoffs los decide el usuario.
+
+## 2026-12-12 · builder · Hallazgos de los scripts de QA manual (otras áreas)
+
+- **ios-exercise:**
+  - `e2e/kan173-matrix.spec.mjs:494` (KAN173-01) falla en `agent/ios-ui`: espera el título «Antes de empezar», que ya no existe. La pantalla de Ejercicio ahora abre en «Marcha suave» con «Empezar sesión guiada».
+  - En la sesión guiada, «Terminar sesión» antes de que acabe la cuenta atrás se registra como saltar («Pendiente · 0 de 1»). Es correcto, pero el spec tiene que esperar a `.ex-countdown.is-ended`. `e2e/wellness-onboarding.mjs` ya lo hace.
+  - No toqué el spec.
+- **ios-shell:** panel SOS que queda después de la llamada automática (captura `screenshots/2026-12-12/qa/sos/04-llamada-390.png`).
+  - La marca de la cabecera es texto oscuro sobre morado, con el logo sobre un cuadro blanco.
+  - Dice «Contacto principal · Añade un contacto en tu perfil» aunque el perfil sintético tiene `emergencyPhone`; falta `emergencyName`. Revisar si basta con el teléfono.
+- **Pendiente para el integrador (pantalla chica):** los scripts ya corren a 320 px en Chromium. En el simulador falta revisar en agent-small el pie de «Revisar registro» de Nutrición con los botones en dos filas (`a55f1e71`).
+
+## 2026-12-12 · integración · Ciclo con exercise, protocol, shell y el traspaso de vita (26896a98)
+
+- Ramas integradas: exercise, protocol, shell y vita. La última integración de vita llegó a través de shell e incluye `cf4b31fb`, el traspaso a ios-shell.
+- Conflicto en `e2e/wellness-sos.mjs`. Se conserva el script actual y se adapta a la regla de `88a18c0b` (ios-shell): con una hoja abierta, el SOS queda debajo y se usa el de la cabecera.
+- Comprobaciones: tsc limpio, lint sin errores, i18n sin faltantes. Vitest pasa 2937 de 2938. Las 8 fallas conocidas ya pasan (catalog, wellness-protocol y home-v3-header).
+- La única falla fue `VirtualRoomPage.connected.test.tsx` («attaches early tracks…»). Sola pasa 5/5 y ningún commit integrado la toca. Es intermitente con la Mac cargada (load ~300) y no es una regresión.
+- iPhone: `npm run sync` y el build para dispositivo terminaron bien, con la rama integrada en `df28eebd`. `devicectl install` falla con `CoreDeviceError 4016`: *The device is not able to fulfill the requested usage assertion requirements*. Normalmente indica que el teléfono está bloqueado o en reposo. Para instalar, desbloquearlo y correr los dos comandos de N15 (el `App.app` ya está compilado).
+## 2026-12-12 · ios-shell tras integrar Vita
+- **V3 y V7**. Hubo recorrido web a 375 y 440 px y nativo en agent-shell-large. Por decisión del usuario solo el integrador ejecuta agent-small. Faltan capturas del orbe en Inicio, Perfil y dock, comprobar el desplazamiento sin cubrir texto, CTA ni SOS y repetir la medición de fotogramas sin saturación. No se acreditan 60 fps.
+- **V5, celebración durante llamada y recorrido completo en cinco módulos**. Las pruebas de estados y gestos y los recorridos sintéticos no validan una llamada real minimizada, amplitud y recuperación de voz. Faltan una sesión de prueba habilitada, micrófono y un dispositivo con cámara para captura física. Las variables de sesión de prueba no estaban disponibles. Coordinar con vita-agent la comprobación de voz y adjuntos. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Tras el fallo se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local en `shell-ios-galeria-intento-large.png`.
+## 2026-12-12 · VA · Vita de punta a punta
+- Servicios preparados en agent/vita-tools tras integrar origin/dev. Backend 09d9efb8 compiló con 13 advertencias y 0 errores. Pasaron 3581 pruebas unitarias y se omitieron 105. Ai-service d792b266 pasó 4441 pruebas y omitió 120. pytest devolvió 0, pero un hilo de AnyIO quedó esperando al salir y se terminó el proceso de prueba. Despliegue a cargo del orquestador.
+- Falta una sesión de desarrollo. El build normal de agent-assist-large mostró el login y no estaban disponibles AGENT_TEST_EMAIL ni AGENT_TEST_PASSWORD. Tras desplegar, contrastar respuestas con el plan Motor 365 de la misma cuenta y fecha. Comprobar análisis real de una imagen de prueba, historial tras reiniciar, navegación, sugerencias, respuestas largas, reintentos y llamada. Sin escrituras de prueba en producción. Las acciones sin contrato de confirmación están en docs/vita-tools-catalogo.md de ai-service como propuestas.
+- Verificación local en agent-assist-large con una copia temporal que responde con datos sintéticos. Se importó una manzana con simctl addmedia y se eligió en la galería con acceso limitado. Se comprobó adjuntar, aceptar el aviso, enviar, ver análisis y respuesta simulados, ampliar el aviso, cerrar y recuperar el hilo al reabrir el panel, cancelar el borrado y entrar en Explorar. La pulsación larga del orbe abrió el dictado. Tras denegar reconocimiento se pudo continuar por escrito. El botón de texto de la llamada fallida volvía a Inicio. Con la corrección abrió el chat con teclado. Capturas locales en screenshots/2026-12-12/tap/vita-*-large.png y vita-{voz-chat,chat}-*-large-light.png en la carpeta de la fecha.
+- Navegador con datos sintéticos. Se verificaron adjunto, respuesta, reapertura y error de red. Las capturas vita-{answer,dictate}-*-small-light.png son componentes aislados a 390 px. El integrador verifica agent-small. En iPhone físico quedan cámara, micrófono, síntesis, llamada, interrupciones y escucha prolongada de Hey Vita según docs/vita-voz.md.
+- App. Pasaron 74 pruebas dirigidas y 19 del dock. Al añadir la regresión de llamada se repitió VoiceOverlay con 37 aprobadas. Lint con advertencias, sin traducciones faltantes. Build web y compilación iOS en simulador verificados.
+
+## 2026-12-12 · integración · Ciclo con exercise, protocol, shell y assistant (27831238)
+
+- Integradas 5 de exercise, 2 de protocol, 3 de shell y 7 de assistant.
+- Conflictos solo en TASKS, BLOCKERS y UX_MAP, resueltos por unión. Quité dos copias abiertas de tareas que su rama ya había cerrado: el P0 de exercise «rutina local terminada» y el P0 de shell «Perfil oscuro».
+- tsc limpio, lint sin errores, i18n sin faltantes. **Vitest 2947 de 2947 y 366 de 366 archivos**: no queda ninguna falla, ni las conocidas ni la intermitente de VirtualRoom.
+- iPhone: el build para dispositivo está listo (`27831238`), pero la instalación vuelve a fallar con `CoreDeviceError 4016` (bloqueado o en reposo). Desbloquearlo y correr los comandos de N15.
+
+## 2026-12-12 · nutrition → ios-shell · Las hojas de Nutrición no reciben los tokens oscuros
+
+- **Qué pasa:** en modo oscuro, los tokens de `variables.css` (`@media (prefers-color-scheme: dark)`, `acb9bbe5`) solo se aplican dentro de `.patient-layout[data-patient-screen="wellness-diet"]`. Las hojas `ion-modal.wl-diet-modal` se montan fuera de ese contenedor, en `ion-app`, y quedan con los tokens claros:
+  - «Revisar registro» y «Registro manual» se ven blancas sobre la pantalla oscura.
+  - En «Foto de comida», la vista previa mezcla fondo oscuro con el título «Revisa tu foto» en azul marino (casi invisible) y el botón «Volver a tomar foto» queda con texto blanco sobre blanco.
+  - El aviso «Privacidad de IA» también queda solo en claro.
+- **Captura:** `screenshots/2026-12-12/n17/08-elegida.png` y `14-resultado.png` (agent-large, oscuro).
+- **Qué necesito:** que ios-shell agregue `ion-modal.wl-diet-modal` (y el modal del aviso de IA) al selector que define los tokens oscuros. Es su archivo y su área (tokens y tema). No lo toqué.
+
+## 2026-12-12 · integración · Cerrado: iPhone `CoreDeviceError 4016`
+
+- **Resuelto.** El orquestador instaló y abrió en el iPhone el build integrado `27831238` (13:05) con el teléfono desbloqueado. Desde el próximo ciclo, la instalación con `devicectl` se hace apenas termina el build.

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AppDock } from "../AppDock";
 import { PatientLayout } from "../../PatientLayout";
 import type { Screen } from "../../../types";
@@ -200,4 +200,47 @@ describe("PatientLayout monta el dock una sola vez", () => {
     );
     expect(docks()).toHaveLength(0);
   });
+});
+
+it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y desplazamiento", () => {
+  vi.useFakeTimers();
+  try {
+    const onPress = vi.fn();
+    const onLongPress = vi.fn();
+    const layout = (state: "idle" | "listening" | "thinking" | "speaking") => (
+      <PatientLayout screen="home" vitaOrb={{ state, onPress, onLongPress }}>
+        <p>Inicio</p>
+      </PatientLayout>
+    );
+    const { rerender } = render(layout("idle"));
+    const orb = screen.getByRole("button", { name: "Abrir conversación con Vita" });
+    expect(orb.querySelector('[data-expression="rest"]')).toBeTruthy();
+    rerender(layout("listening"));
+    expect(orb.querySelector('[data-orb-size="dock"][data-expression="listening"]')).toBeTruthy();
+    expect(orb.querySelector(".hm2-dock-ring")).toBeNull();
+    const pointer = { button: 0, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 };
+    fireEvent.pointerDown(orb, pointer);
+    fireEvent.pointerUp(orb, pointer);
+    fireEvent.click(orb, { detail: 1 });
+    expect(onPress).toHaveBeenCalledOnce();
+    fireEvent.pointerDown(orb, pointer);
+    act(() => { vi.advanceTimersByTime(550); });
+    expect(onLongPress).toHaveBeenCalledOnce();
+    rerender(layout("thinking"));
+    expect(orb.querySelector('[data-expression="thinking"]')).toBeTruthy();
+    rerender(layout("speaking"));
+    expect(orb.querySelector('[data-expression="speaking"]')).toBeTruthy();
+    fireEvent.pointerUp(orb, pointer);
+    fireEvent.click(orb, { detail: 1 });
+    fireEvent.pointerDown(orb, pointer);
+    fireEvent.pointerMove(orb, { ...pointer, clientY: 55 });
+    act(() => { vi.advanceTimersByTime(550); });
+    fireEvent.pointerUp(orb, pointer);
+    fireEvent.click(orb, { detail: 1 });
+    expect(onLongPress).toHaveBeenCalledOnce();
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(vita.open).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
 });

@@ -16,10 +16,11 @@ const technique = { n: "QA", s: ["QA"], b: "QA", m: "QA", e: "QA", h: "QA" };
 const name = text("Marcha suave", "Gentle walk");
 const totals = { kcal: 400, protein: 20, carbs: 40, fat: 10 };
 
-export async function installFixture(context, baseURL, lang, { activation = false, timeZoneId, supplements = false } = {}) {
+export async function installFixture(context, baseURL, lang, { activation = false, timeZoneId, supplements = false, localDate: initialDate } = {}) {
   let signedIn = !activation;
   let today = 1;
-  let localDate = "2026-11-29";
+  // `localDate` opcional: las pruebas con la fecha real (nutrition-states) marcan pasos del mismo día.
+  let localDate = initialDate ?? "2026-11-29";
   let steps = {};
   let closed = false;
   let journey = null;

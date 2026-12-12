@@ -7,42 +7,25 @@ import { isSosAvailable } from "../features/wellness/sos/sos-store";
 import { useT } from "../i18n/I18nContext";
 import "../features/wellness/sos/wellness-sos.css";
 
-/** Overlays que pueden tapar la barra inferior (Ionic y overlays propios del shell). */
-const COVERING_SELECTOR = [
-  "ion-modal:not(.overlay-hidden)",
-  "ion-popover:not(.patient-menu):not(.overlay-hidden)",
-  "ion-action-sheet:not(.overlay-hidden):not(.sos-contact-sheet)",
-  "ion-alert:not(.overlay-hidden)",
-  ".app-shell .overlay:not(.overlay-panic)",
-].join(", ");
-
-function hasVisibleSos(overlay: Element): boolean {
-  return Array.from(overlay.querySelectorAll("[data-sos-access]")).some(button => {
-    const rect = button.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
-  });
-}
+// Ionic gestiona el foco y el fondo atenuado. El acceso de la página
+// permanece en su sitio, incluso durante la animación de entrada de la hoja.
+const IONIC_OVERLAY = [
+  "ion-modal", "ion-alert", "ion-action-sheet", "ion-popover", "ion-loading",
+].map(tag => tag + ":not(.overlay-hidden)").join(", ");
 
 // El respaldo comparte el pie salvo cuando otra capa lo cubre.
 type SosTarget = "hidden" | "overlay" | HTMLElement;
 
 function sosTarget(): SosTarget {
-  if (document.documentElement.classList.contains("kb-open")) return "overlay";
-  const covering = Array.from(document.querySelectorAll(COVERING_SELECTOR));
-  // Un modal con su propio SOS a la vista (Explorar) no lo tapa: no se duplica.
-  if (covering.length) return covering.every(hasVisibleSos) ? "hidden" : "overlay";
-  const menu = document.querySelector("ion-popover.patient-menu:not(.overlay-hidden)");
-  if (menu) {
-    const button = menu.querySelector("[data-sos-access]")?.getBoundingClientRect();
-    const panel = menu.shadowRoot?.querySelector('[part="content"]')?.getBoundingClientRect();
-    return !button || !panel || button.height === 0 || button.top < panel.top || button.bottom > panel.bottom
-      ? "overlay" : "hidden";
-  }
+  const blocked = document.querySelector(IONIC_OVERLAY);
+  const fallback = blocked ? "hidden" : "overlay";
+  if (document.documentElement.classList.contains("kb-open")) return fallback;
+  if (document.querySelector(".app-shell .overlay:not(.overlay-panic)")) return fallback;
   if (document.querySelector(".app-shell .bnav .ni-center")) return "hidden";
   // El plan ofrece SOS en la cabecera y en los accesos rápidos.
   const buttons = document.querySelectorAll(".app-shell [data-sos-access]");
   const visible = Array.from(buttons).some(button => {
-    if (button.closest("[inert]")) return false;
+    if (button.closest(".patient-peek, ion-modal, ion-popover")) return false;
     const viewport = button.closest(".screen-scroll, .patient-layout")?.getBoundingClientRect();
     if (!viewport) return false;
     const rect = button.getBoundingClientRect();
@@ -51,7 +34,7 @@ function sosTarget(): SosTarget {
   if (visible) return "hidden";
   return document.querySelector<HTMLElement>(
     ".patient-layout:not(.patient-peek) > .patient-footer:has(> .app-dock)",
-  ) ?? "overlay";
+  ) ?? fallback;
 }
 
 /** Observa el DOM (solo cambios de clase y nodos) y recalcula en el siguiente frame. */
@@ -84,11 +67,7 @@ function useSosTarget(enabled: boolean): SosTarget {
   return enabled ? target : "hidden";
 }
 
-/**
- * Acceso rápido global al SOS (KAN-137). Vive en el Shell, por encima de
- * modales, teclado, video y sesión de ejercicio, y solo aparece cuando el SOS
- * fijo de la barra inferior no está visible (sin duplicar el botón).
- */
+/** Solo la emergencia activa se presenta sobre un diálogo de Ionic. */
 export function SosQuickAccess() {
   const { flow, user, panicOpen, openPanic } = useApp();
   const t = useT();

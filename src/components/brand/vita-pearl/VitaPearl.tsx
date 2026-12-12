@@ -20,10 +20,9 @@ export interface VitaPearlHandle {
 type Variant = "home" | "voice";
 
 const LAYOUTS: Record<Variant, PearlLayout> = {
-  home: { radius: 0.3, centerY: 0.48, faceScale: 1.18 },
+  home: { radius: 0.3, centerY: 0.48, faceScale: 1.18, contourPoints: 36 },
   voice: { radius: 0.3, centerY: 0.5 },
 };
-const FPS: Record<Variant, number> = { home: 30, voice: 60 };
 
 /** Sondeo por montaje: un entorno sin Canvas 2D se queda con el respaldo estático. */
 function canvas2dAvailable(): boolean {
@@ -43,6 +42,8 @@ function canvas2dAvailable(): boolean {
 export function VitaPearl({
   expression,
   variant,
+  size,
+  gaze,
   reducedMotion,
   fallback,
   tone = "light",
@@ -56,6 +57,8 @@ export function VitaPearl({
 }: {
   expression: VitaPearlExpression;
   variant: Variant;
+  size?: "hero" | "dock" | "profile" | "inline";
+  gaze?: PearlReaders["gaze"];
   reducedMotion: boolean;
   fallback: ReactNode;
   tone?: PearlTone;
@@ -74,7 +77,7 @@ export function VitaPearl({
    * Quien la pasa garantiza que el logro es real y lo marca como usado.
    */
   claimCelebration?: () => boolean;
-  /** Asoma el rostro de vez en cuando mientras reposa (Inicio). Nunca con reduced motion. */
+  /** Conserva la sonrisa en reposo. Las miradas se detienen con Reducir movimiento. */
   ambient?: boolean;
   ref?: Ref<VitaPearlHandle>;
 }) {
@@ -88,7 +91,7 @@ export function VitaPearl({
   const celebration = useRef(claimCelebration);
   celebration.current = claimCelebration;
   const readers = useRef<PearlReaders>({});
-  readers.current = { input: readInputLevel, output: readOutputLevel };
+  readers.current = { input: readInputLevel, output: readOutputLevel, gaze };
 
   useEffect(() => {
     setMode(canvas2dAvailable() ? "canvas" : "fallback");
@@ -106,7 +109,7 @@ export function VitaPearl({
       instance = createPearlEngine({
         canvas,
         layout: LAYOUTS[variant],
-        fps: FPS[variant],
+        fps: 60,
         expression: initial.expression,
         reduced: initial.reducedMotion,
         tone: initial.tone,
@@ -149,7 +152,7 @@ export function VitaPearl({
   }), []);
 
   return (
-    <span className={`vita-pearl vita-pearl-${variant}`} data-pearl={mode} data-expression={expression} aria-hidden="true">
+    <span className={`vita-pearl vita-pearl-${variant}`} data-orb-size={size} data-pearl={mode} data-expression={expression} aria-hidden="true">
       {mode !== "live" && fallback}
       {showCanvas && <canvas ref={canvasRef} className="vita-pearl-canvas" />}
     </span>

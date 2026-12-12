@@ -36,3 +36,14 @@ it("descarta una detección pendiente cuando se abre SOS", async () => {
   expect(mocks.openVoice).not.toHaveBeenCalled();
   expect(mocks.stop).toHaveBeenCalled();
 });
+
+it("conserva la preferencia tras un fallo temporal y cancela el reintento al desmontar", async () => {
+  localStorage.setItem("vita.wake.a", "1");
+  mocks.listen.mockResolvedValueOnce({ result: "unavailable" });
+  const view = render(<VitaWakeHost />);
+  await act(async () => {});
+  expect(mocks.listen).toHaveBeenCalledWith({ locale: "es-CO" });
+  expect(localStorage.getItem("vita.wake.a")).toBe("1");
+  view.unmount();
+  expect(mocks.stop).toHaveBeenCalled();
+});

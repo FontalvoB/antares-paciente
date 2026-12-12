@@ -9,6 +9,7 @@ import {
 import { addOutline, closeOutline, removeOutline } from "ionicons/icons";
 import type { PhotoDraft } from "../diet-store";
 import { FOODS } from "../meal-catalog";
+import { FoodIcon } from "./FoodIcon";
 import type { FoodId } from "../meal-catalog";
 import {
   defaultItem,
@@ -74,6 +75,7 @@ export function ManualEntry({
                     setQuery("");
                   }}
                 >
+                  <FoodIcon code={id} className="wl-diet-result-icon" />
                   <span>{foodName(id)}</span>
                   <IonIcon icon={addOutline} aria-hidden="true" />
                 </button>
@@ -99,6 +101,7 @@ export function ManualEntry({
               );
             return (
               <li key={item.food} className="wl-diet-item">
+                <FoodIcon code={item.food} />
                 <span className="wl-diet-item-name">{name}</span>
                 {unitGrams(item.food) > 0 && (
                   <IonSegment

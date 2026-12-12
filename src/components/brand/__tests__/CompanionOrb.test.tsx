@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { publishVitaCallLevel, setVitaCallPresence } from "../../../features/wellness/vita/call-presence";
+import { setVitaCallPresence } from "../../../features/wellness/vita/call-presence";
 import { CompanionOrb, VITA_PROGRESS } from "../CompanionOrb";
 
 beforeEach(() => {
@@ -37,23 +37,18 @@ it("celebra una sola vez en el dock, incluso con la tarjeta Ahora a la vista", (
   }
 });
 
-it("refleja la fase y la amplitud de la llamada solo en el dock", () => {
+it("refleja la fase de la llamada solo en el dock", () => {
   const { container } = render(
     <div className="patient-layout"><CompanionOrb inline /><CompanionOrb /></div>,
   );
-  const orb = container.querySelector<HTMLElement>(".vita-companion-orb:not([data-inline]) .perla-orb")!;
+  const orb = container.querySelector<HTMLElement>(".vita-companion-orb:not([data-inline]) .vita-pearl")!;
   try {
     for (const phase of ["listening", "thinking", "speaking", "unavailable"] as const) {
       act(() => { setVitaCallPresence({ phase, muted: false }); });
-      expect(orb.classList.contains("is-" + (phase === "unavailable" ? "muted" : phase))).toBe(true);
-      expect(container.querySelector("[data-inline] .is-idle")).toBeTruthy();
-      publishVitaCallLevel(0.6);
-      act(() => { vi.advanceTimersByTime(64); });
-      const level = Number(orb.style.getPropertyValue("--perla-level"));
-      expect(level > 0).toBe(phase === "listening" || phase === "speaking");
+      expect(orb.dataset.expression).toBe(phase === "unavailable" ? "muted" : phase);
+      expect(container.querySelector('[data-inline] [data-expression="rest"]')).toBeTruthy();
     }
   } finally {
-    publishVitaCallLevel(0);
     act(() => { setVitaCallPresence(null); });
   }
 });
@@ -70,5 +65,5 @@ it("al pausar quita la reacción y deja de seguir toques", () => {
   fireEvent.pointerDown(orb);
   expect(orb.hasAttribute("data-active")).toBe(false);
   expect(orb.hasAttribute("data-celebrate")).toBe(false);
-  expect(orb.hasAttribute("data-looking")).toBe(false);
+  expect(orb.querySelectorAll("i")).toHaveLength(0);
 });

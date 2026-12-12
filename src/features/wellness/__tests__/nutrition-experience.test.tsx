@@ -293,6 +293,14 @@ describe("Hoy (2.2)", () => {
 });
 
 describe("escaneo IA (2.5)", () => {
+  // Las acciones rápidas siguen la comida de «Ahora»: a las 07:30 es el desayuno.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const morning = new Date(today);
+    morning.setHours(7, 30, 0, 0);
+    vi.setSystemTime(morning);
+  });
+  afterEach(() => vi.useRealTimers());
   it("muestra fases estimadas y cancela abortando la petición", async () => {
     vi.mocked(analyzeFoodImage).mockReturnValue(new Promise(() => undefined));
     render(<WellnessDiet />);
@@ -319,6 +327,10 @@ describe("escaneo IA (2.5)", () => {
     fireEvent.click(screen.getByText("Foto"));
     fireEvent.click(screen.getByText("Capturar"));
     expect(await screen.findByText("Confianza alta · 90 %")).toBeTruthy();
+    // Cada alimento detectado lleva su ícono 3D (arroz → rice.webp).
+    const items = screen.getByRole("list", { name: "Alimentos detectados" });
+    const icon = items.querySelector("img.wl-diet-item-icon");
+    expect(icon?.getAttribute("src")).toMatch(/rice/);
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("260");
     fireEvent.click(screen.getByLabelText("Más Arroz"));
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("273");
@@ -341,6 +353,23 @@ describe("escaneo IA (2.5)", () => {
 });
 
 describe("registro manual (2.6)", () => {
+  // Las acciones rápidas siguen la comida de «Ahora»: a las 07:30 es el desayuno.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const morning = new Date(today);
+    morning.setHours(7, 30, 0, 0);
+    vi.setSystemTime(morning);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("al mediodía la acción rápida registra el almuerzo, la comida de «Ahora»", () => {
+    const noon = new Date(today);
+    noon.setHours(12, 30, 0, 0);
+    vi.setSystemTime(noon);
+    render(<WellnessDiet />);
+    fireEvent.click(screen.getByText("Manual"));
+    expect(screen.getByText(/Registro manual · Almuerzo/)).toBeTruthy();
+  });
   it("busca, ajusta unidades y registra los valores confirmados", () => {
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Manual"));

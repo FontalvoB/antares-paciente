@@ -1,4 +1,6 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { useQuickActive } from "./quick-store";
+import { wake } from "./dictation";
+import { Capacitor } from "@capacitor/core";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { IonToggle } from "@ionic/react";
 import { useApp } from "../../../context/AppContext";
@@ -6,11 +8,6 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 import { getAccessToken } from "../../../utils/authApi";
 
-const wake = registerPlugin<{
-  authorize(): Promise<void>;
-  listen(options: { locale: string }): Promise<{ result: "paused" | "detected" | "unavailable" | "renew" }>;
-  stop(): Promise<void>;
-}>("VitaWake");
 const preferences = new EventTarget();
 const subscribe = (listener: () => void) => {
   preferences.addEventListener("change", listener);
@@ -50,12 +47,18 @@ export function VitaWakeHost() {
   const { t, lang } = useI18n();
   const current = useRef({ app, t, enabled, key });
   current.current = { app, t, enabled, key };
-  const allowed = enabled && !app.voiceOpen && !app.panicOpen && !app.sosActive;
+  const quick = useQuickActive();
+  const [listening, setListening] = useState(false);
+  const allowed = !quick && enabled && !app.voiceOpen && !app.panicOpen && !app.sosActive;
   useEffect(() => {
     if (!allowed || Capacitor.getPlatform() !== "ios") return;
     let active = true;
+    const handle = wake.addListener?.("wakeListening", () => {
+      if (active && !document.hidden) setListening(true);
+    });
     let timer: number;
     let attempt = 0;
+    let failures = 0;
     const eligible = () => active && document.visibilityState === "visible" && current.current.enabled &&
       current.current.key === key && !current.current.app.voiceOpen && !current.current.app.panicOpen && !current.current.app.sosActive;
     const listen = async () => {
@@ -63,17 +66,24 @@ export function VitaWakeHost() {
       const id = ++attempt;
       const { result } = await wake.listen({ locale: lang === "en" ? "en-US" : "es-CO" }).catch(() => ({ result: "unavailable" }));
       if (!eligible() || id !== attempt) return;
+      setListening(false);
+      if (result !== "unavailable") failures = 0;
       if (result === "detected") {
         current.current.app.openVoice();
         current.current.app.minimizeVoice();
       }
       else if (result === "unavailable") {
-        save(key, false);
+        if (++failures <= 3) {
+          timer = window.setTimeout(listen, 1500 * failures);
+          return;
+        }
         current.current.app.showToast(current.current.t("La detección local de «Hey Vita» no está disponible."), "warn");
       } else timer = window.setTimeout(listen, result === "paused" ? 1500 : 150);
     };
     const visibility = () => {
       attempt++;
+      failures = 0;
+      setListening(false);
       window.clearTimeout(timer);
       if (document.hidden) void wake.stop().catch(() => {});
       else void listen();
@@ -82,10 +92,13 @@ export function VitaWakeHost() {
     void listen();
     return () => {
       active = false;
+      void handle?.then(listener => listener.remove()).catch(() => {});
+      setListening(false);
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", visibility);
       void wake.stop().catch(() => {});
     };
   }, [allowed, key, lang]);
-  return null;
+  return allowed && listening
+    ? <span className="vita-wake-indicator">{t("Escuchando «Hey Vita»")}</span> : null;
 }
