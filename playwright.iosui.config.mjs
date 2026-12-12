@@ -29,6 +29,8 @@ export default defineConfig({
     { name: "large-dark", use: iphone(440, 956, "dark") },
     { name: "small-light", use: iphone(375, 812, "light") },
     { name: "small-dark", use: iphone(375, 812, "dark") },
+    // 320 pt (zoom de pantalla en el iPhone chico): solo con IOSUI_NARROW=1.
+    ...(process.env.IOSUI_NARROW ? [{ name: "narrow-light", use: iphone(320, 693, "light") }] : []),
   ],
   webServer: {
     command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,

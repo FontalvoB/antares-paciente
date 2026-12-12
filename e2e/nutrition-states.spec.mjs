@@ -68,6 +68,11 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await scrollTo(page, ".wl-diet-meals");
     }
     await shot(page, `${scenario}-dia`);
+    // P0 200 %: el nombre de cada comida conserva ancho (no se apila letra por letra).
+    for (const title of await page.locator(".wl-diet-meal-title").all()) {
+      const width = await title.evaluate((el) => el.getBoundingClientRect().width);
+      expect(width).toBeGreaterThan(90);
+    }
     // N11: «Cambiar plato» con tarjetas ricas, selección visible y CTA fijo.
     const swap = page.locator(".wl-diet-now").getByRole("button", { name: /Cambiar plato/ });
     if (await swap.isVisible().catch(() => false)) {

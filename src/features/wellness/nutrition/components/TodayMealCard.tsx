@@ -109,9 +109,18 @@ export function TodayMealCard({
           />
         </span>
         <span className="wl-diet-meal-text">
-          <span className="wl-diet-meal-title">
-            <span id={titleId}>{name}</span>
-            {time && <span className="wl-num"> · {time}</span>}
+          {/* P0 200 %: el estado va en la línea del título y, si no cabe, baja
+              debajo; ya no le quita ancho al nombre. */}
+          <span className="wl-diet-meal-head">
+            <span className="wl-diet-meal-title">
+              <span id={titleId}>{name}</span>
+              {time && <span className="wl-num"> · {time}</span>}
+            </span>
+            {!entry && (now || overdue) && (
+              <span className={`wl-diet-meal-state${now ? " is-now" : ""}`}>
+                {now ? t("Ahora") : t("Pendiente")}
+              </span>
+            )}
           </span>
           <span className="wl-diet-meal-sub">
             {summary && <span className="wl-diet-meal-dish">{summary}</span>}
@@ -138,13 +147,7 @@ export function TodayMealCard({
             <IonIcon icon={checkmarkCircle} aria-hidden="true" />
             <span className="wl-sr-only">{t("Registrada")}</span>
           </motion.span>
-        ) : (
-          (now || overdue) && (
-            <span className={`wl-diet-meal-state${now ? " is-now" : ""}`}>
-              {now ? t("Ahora") : t("Pendiente")}
-            </span>
-          )
-        )}
+        ) : null}
         <IonIcon
           icon={chevronDown}
           className="wl-diet-meal-chevron"

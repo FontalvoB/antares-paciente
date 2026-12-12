@@ -1984,12 +1984,22 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   background: var(--ui-primary-soft);
   color: var(--ui-primary-pressed);
 }
+.wl-diet-meal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
 .wl-diet-meal-title {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--aw-ink);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  /* Palabras enteras: nunca «D-e-s-a-y-u-n-o» letra por letra. */
+  overflow-wrap: break-word;
 }
 /* N8: con texto grande (200 %) la fila no corta a «Ar…»: plato y kcal fluyen
    en línea y, como máximo, en dos renglones. */
@@ -2429,4 +2439,21 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 }
 @media (prefers-reduced-motion: reduce) {
   .wl-diet-body .premium-plan ion-accordion ion-item:active::part(native) { transform: none; }
+}
+
+/* P0 · 200 % en 320–375 pt: los íconos de cierre tienen tope (tamaño iOS) y,
+   en una tarjeta angosta, la ilustración decorativa cede su ancho al nombre. */
+.wl-diet-meal.is-compact {
+  container-type: inline-size;
+}
+.wl-diet-meal.is-compact .wl-diet-done {
+  font-size: min(1.625rem, 28px);
+}
+.wl-diet-meal-chevron {
+  font-size: min(1.125rem, 20px);
+}
+@container (max-width: 300px) {
+  .wl-diet-meal.is-compact .wl-diet-meal-art {
+    display: none;
+  }
 }
