@@ -1,3 +1,4 @@
+import { requestQuickVoice, useOrbState } from "./quick-store";
 /**
  * Canal entre disparadores externos y el panel de Vita (KAN-167).
  *
@@ -41,5 +42,6 @@ function subscribe(listener: Listener) {
 /** Disparador externo del panel de Vita: `open()` y estado para `aria-expanded`. */
 export function useVitaPanel() {
   const isExpanded = useSyncExternalStore(subscribe, () => expanded, () => false);
-  return { open: requestVitaPanel, expanded: isExpanded };
+  return { open: requestVitaPanel, expanded: isExpanded, onPress: requestVitaPanel,
+    onLongPress: requestQuickVoice, state: useOrbState() };
 }

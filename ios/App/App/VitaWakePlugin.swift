@@ -3,7 +3,7 @@ import Capacitor
 import Speech
 import UIKit
 
-/// Foreground only. Recognition results stay in memory and never cross the bridge.
+/// Foreground only. Wake audio stays local. Only explicit dictation sends partial text to the active sheet.
 @objc(VitaWakePlugin)
 public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "VitaWakePlugin"
@@ -68,7 +68,9 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
             self.finish("paused")
             self.pending = call
             guard UIApplication.shared.applicationState == .active else { self.finish("paused"); return }
-            let locales = [call.getString("locale") ?? "es-CO", "es-ES", "en-US"]
+            let locale = call.getString("locale") ?? "es-CO"
+            let dictating = call.getBool("dictate") == true
+            let locales = locale.hasPrefix("es") ? [locale, "es-ES", "es-MX"] : [locale, "en-US"]
             guard SFSpeechRecognizer.authorizationStatus() == .authorized,
                   AVAudioSession.sharedInstance().recordPermission == .granted,
                   let recognizer = locales.compactMap({ SFSpeechRecognizer(locale: Locale(identifier: $0)) })
@@ -79,7 +81,7 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.requiresOnDeviceRecognition = true
             request.shouldReportPartialResults = true
-            request.contextualStrings = ["Hey Vita"]
+            if !dictating { request.contextualStrings = ["Hey Vita"] }
             do {
                 let session = AVAudioSession.sharedInstance()
                 try session.setCategory(.record, mode: .measurement)
@@ -94,6 +96,13 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
                 self.task = recognizer.recognitionTask(with: request) { result, error in
                     DispatchQueue.main.async {
                         guard generation == self.generation else { return }
+                        if dictating {
+                            if let result {
+                                self.notifyListeners("dictation", data: ["text": result.bestTranscription.formattedString])
+                            }
+                            if result?.isFinal == true || error != nil { self.finish("renew") }
+                            return
+                        }
                         let words = result?.bestTranscription.formattedString.lowercased() ?? ""
                         if words.range(of: #"\b(?:hey|ey)[\s,]+vita\b"#, options: .regularExpression) != nil {
                             self.finish("detected")
@@ -102,7 +111,8 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
                         } else if error != nil { self.finish("unavailable") }
                     }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 50) {
+                if !dictating { self.notifyListeners("wakeListening", data: [:]) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + (dictating ? 20 : 50)) {
                     if generation == self.generation { self.finish("renew") }
                 }
             } catch { self.finish("unavailable") }

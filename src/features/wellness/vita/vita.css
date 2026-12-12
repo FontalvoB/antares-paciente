@@ -1185,3 +1185,34 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 @media (prefers-reduced-motion: no-preference) {
   .vita-companion ion-button:active { transform: scale(.97); }
 }
+
+.vita-quick {
+  --width: min(92vw, 26rem);
+  --height: fit-content;
+  --max-height: 65dvh;
+  --border-radius: 1.25rem;
+  --background: var(--wh);
+  --backdrop-opacity: .24;
+  align-items: flex-end;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+}
+.vita-quick .ion-page { position: relative; display: block; overflow-y: auto; }
+.vita-quick section { padding: 1rem; color: var(--tx); }
+.vita-quick strong, .vita-quick section div { display: flex; align-items: center; gap: .5rem; }
+.vita-quick strong { color: var(--pur); }
+.vita-quick p { max-height: 35dvh; overflow: auto; overflow-wrap: anywhere; line-height: 1.5; }
+.vita-quick section div { justify-content: space-between; }
+.vita-quick ion-button { min-height: 44px; white-space: normal; }
+.vita-wake-indicator {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+  font-size: .8125rem;
+  background: var(--wh);
+  color: var(--tx);
+  padding: .25rem .5rem;
+  border-radius: .5rem;
+}

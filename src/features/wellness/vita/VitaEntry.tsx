@@ -1,3 +1,6 @@
+import { requestQuickVoice } from "./quick-store";
+import { useLongPress } from "../explore/useLongPress";
+import { QuickVoice } from "./QuickVoice";
 /**
  * Entrada única de Vita (KAN-167): agente acompañante persistente con voz,
  * texto e imagen. Es la única API pública de la carpeta:
@@ -500,6 +503,9 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
+  const holdMic = useLongPress(() => {
+    if (!voiceOpen && !busy) requestQuickVoice();
+  });
   const homeAttachment = (
     <IonButton
       fill="clear"
@@ -522,6 +528,10 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
 
   return (
     <>
+      {!docked && !open && !voiceOpen && !app.panicOpen && !app.sosActive && (
+        <QuickVoice key={conversation.scope} busy={busy} send={conversation.send}
+          reply={lastReply} onChat={openPanel} />
+      )}
       {target && namespace && message && (
         <VitaCompanion key={conversation.scope} scope={conversation.scope} message={message}
           onOpen={() => {
@@ -570,6 +580,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
           </IonButton>
           <IonButton
             type="button"
+            {...holdMic}
             className="vita-home-tool vita-home-mic"
             aria-label={t("Hablar con Vita")}
             aria-haspopup="dialog"
