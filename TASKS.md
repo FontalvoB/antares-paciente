@@ -14,6 +14,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 
 ## P0 — Revisión (las añade el revisor)
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
+- [ ] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
 - [x] P0 · exercise · El orbe de Vita rompe cuatro pruebas de SOS en la sesión (REVIEW 839a5d0d) — las cinco pruebas de wellness-sos.test.tsx pasan en la rama integrada, incluidas las de teclado, modal, voz y sesión activa. — f73f5c11 · el mock de framer-motion no exportaba useSpring; 5/5 en la rama integrada
 - [x] P0 · nutrition · El progreso de grasas apenas se distingue de la pista (REVIEW d64285b3) — verificar al menos 3:1 entre --ui-macro-fat y la pista real en una barra parcialmente llena. — df73b50e · #8d5bc9, 3,7:1 contra la pista
 - [x] P0 · nutrition · Contraste insuficiente en las diferencias de proteína de Cambiar plato (REVIEW e0821dc4) — las etiquetas de más y menos proteína alcanzan 4,5:1 en tarjetas seleccionadas y sin seleccionar. — df73b50e · --ui-success-ink, 6:1
@@ -191,7 +192,7 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 Traspaso a **ios-shell**. Las casillas se reabren para verificar la integración. La implementación está en `agent/ios-vita` y pasaron 111 pruebas. Quedan pendientes de verificación nativa V7 y el recorrido autenticado.
 
-- [ ] V · vita · Una misma perla viva en Inicio, dock y Perfil, con toque y pulsación larga para ios-assistant.
+- [x] V · vita · Una misma perla viva en Inicio, dock y Perfil, con toque y pulsación larga para ios-assistant.
   Prioridad del usuario, implementada en `c97a45d3` y optimizada en `99711c9c`. Comparar la masa con cara de `VitaPearl.tsx` en Inicio, dock y `ProfilePage.tsx` y confirmar que no vuelva el disco con anillo.
   Con ios-assistant verificar `AppDock.vitaOrb` en `AppDock.tsx` y `DockVitaOrb.tsx` con `onPress`, `onLongPress` y `state` (`idle|listening|thinking|speaking`). Ejecutar `AppDock.test.tsx` y comprobar que mantener pulsado no dispare el toque.
 - [ ] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.

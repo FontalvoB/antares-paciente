@@ -9,6 +9,7 @@ import type { Screen } from "../types";
 import { PatientFooter } from "./patient-footer";
 import { PatientMenu } from "./PatientMenu";
 import { VitaEntry } from "../features/wellness/vita";
+import type { DockVitaOrbProps } from "./brand/DockVitaOrb";
 import { AppDock } from "./shell/AppDock";
 
 type GuidedModule = "assessments" | "goal";
@@ -22,6 +23,7 @@ export function PatientLayout({
   screen,
   guidedModule,
   allowVita = true,
+  vitaOrb,
   renderPeek,
   onSwipeBack,
 }: {
@@ -29,6 +31,8 @@ export function PatientLayout({
   screen?: Screen;
   guidedModule?: GuidedModule;
   allowVita?: boolean;
+  /** El asistente controla los gestos y la expresión. El marco conserva el botón. */
+  vitaOrb?: DockVitaOrbProps;
   /** Contenido de una pantalla para pintarla detrás del gesto (sin él, solo fondo y sombra). */
   renderPeek?: (target: Screen) => ReactNode;
   /** Volver al completar el gesto (por defecto `goBack`). */
@@ -72,6 +76,7 @@ export function PatientLayout({
         screen={screen}
         guidedModule={guidedModule}
         allowVita={allowVita}
+        vitaOrb={vitaOrb}
       >
         {children}
       </LayoutFrame>
@@ -88,6 +93,7 @@ function LayoutFrame({
   screen,
   guidedModule,
   allowVita = true,
+  vitaOrb,
   peek = false,
   ref,
 }: {
@@ -95,6 +101,7 @@ function LayoutFrame({
   screen?: Screen;
   guidedModule?: GuidedModule;
   allowVita?: boolean;
+  vitaOrb?: DockVitaOrbProps;
   peek?: boolean;
   ref?: Ref<HTMLDivElement>;
 }) {
@@ -113,7 +120,7 @@ function LayoutFrame({
       >
         {/* Primero en el árbol para que su portal quede antes que el de Vita
             en el pie (mismo orden que cuando lo montaba cada página). */}
-        {dockScreen && <AppDock current={dockScreen} />}
+        {dockScreen && <AppDock current={dockScreen} vitaOrb={vitaOrb} />}
         {/* Lo que viaja con el gesto: barra y página. El pie (compositor de
             Vita) queda fijo, como una barra inferior de iOS. */}
         <div className="patient-screen" ref={ref}>
