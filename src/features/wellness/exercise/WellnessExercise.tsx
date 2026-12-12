@@ -46,7 +46,8 @@ const EXERCISE_MESSAGES = new Set<string>([
 ]);
 
 const SESSION_KEY = "wellness.exercise.session.v1";
-const PENDING_KEY = "wellness.exercise.pending.v1";
+// Las marcas v1 no tienen dueño y no son evidencia para ninguna cuenta.
+const PENDING_KEY = "wellness.exercise.pending.v2";
 
 interface StoredCheckin extends ExerciseCheckin {
   date: string;
@@ -79,6 +80,14 @@ function write(key: string, value: unknown): void {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* almacenamiento no disponible */
+  }
+}
+
+function remove(key: string) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* El almacenamiento puede no estar disponible. */
   }
 }
 
@@ -205,15 +214,27 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   const rewards = useProtocolRewards();
   // Sesión terminada hoy cuyo paso no llegó al servidor: se reintenta una vez
   // al volver a la pantalla, con las recompensas ya cargadas.
-  const pendingDate = read<{ date?: string } | null>(PENDING_KEY, null)?.date;
-  const stepSaved = Boolean(rewards.snapshot?.today.localDate === date && "exercise" in (rewards.snapshot?.today.steps ?? {}));
-  const needsRetry = Boolean(!finished && server && rewards.snapshot && pendingDate === date && !stepSaved);
+  const account = server?.account;
+  const pendingKey = account ? `${PENDING_KEY}.${account}.${date}` : undefined;
+  const pending = pendingKey && read<boolean>(pendingKey, false) === true;
+  const retryStarted = useRef(false);
+  const todayRewards = rewards.snapshot?.today;
+  const sameDay = todayRewards?.localDate === date;
+  const stepSaved = Boolean(sameDay && todayRewards?.steps && "exercise" in todayRewards.steps);
   useEffect(() => {
-    if (needsRetry && server) void submitProtocolStep(server.account, server.date, "exercise").catch(() => undefined);
-  }, [needsRetry, server]);
-  const doneToday = Boolean(server && rewards.snapshot?.today.localDate === date &&
-    rewards.snapshot.today.steps && "exercise" in rewards.snapshot.today.steps) ||
-    read<{ date?: string } | null>(PENDING_KEY, null)?.date === date;
+    if (!account || !pendingKey || !pending || !sameDay || finished) return;
+    if (stepSaved) {
+      remove(pendingKey);
+      return;
+    }
+    if (retryStarted.current || motorPlanUserId() !== account) return;
+    retryStarted.current = true;
+    void submitProtocolStep(account, date, "exercise").then(
+      () => remove(pendingKey),
+      () => undefined,
+    );
+  }, [account, date, finished, pending, pendingKey, sameDay, stepSaved]);
+  const doneToday = Boolean(server && (stepSaved || pending));
 
   const updateCheckin = (patch: Partial<ExerciseCheckin>) => {
     setCheckin((prev) => {
@@ -315,10 +336,11 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   };
 
   const submitStep = () => {
-    if (!server) return;
+    if (!server || !pendingKey || motorPlanUserId() !== server.account) return;
     setSave("saving");
     void submitProtocolStep(server.account, server.date, "exercise").then(
       (result) => {
+        remove(pendingKey);
         setSave("saved");
         if (result.receipt?.created && result.receipt.step === "exercise") setPoints(result.receipt.amount);
       },
@@ -328,11 +350,8 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
   const finishSession = () => {
     const result = server ? null : completeProtocolStep("exercise", parseLocalDate(date) ?? today);
-    write(PENDING_KEY, {
-      date,
-      completedAt: new Date().toISOString(),
-    });
-    window.localStorage.removeItem(sessionKey);
+    if (pendingKey) write(pendingKey, true);
+    remove(sessionKey);
     setSession(null);
     setActive(false);
     setFinished(true);
