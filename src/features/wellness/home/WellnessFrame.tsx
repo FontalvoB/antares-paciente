@@ -1,6 +1,7 @@
+import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { CompanionOrb } from "../../../components/brand/CompanionOrb";
 import { useState, type ReactNode } from "react";
-import { IonButton, IonIcon, IonModal } from "@ionic/react";
+import { IonButton, IonContent, IonIcon, IonModal } from "@ionic/react";
 import { closeOutline, sparklesOutline } from "ionicons/icons";
 import { Screen, Scroll } from "../../../components/Screen";
 import { PatientMenu } from "../../../components/PatientMenu";
@@ -44,9 +45,10 @@ export function WellnessFrame({ children, inbox, homeComposer, compact = false, 
         {children}
       </div>
     </Scroll>
-    <IonModal isOpen={inboxOpen} onDidDismiss={() => setInboxOpen(false)} className="wh-detail-modal">
-      <div className="wh-modal-content"><IonButton fill="clear" className="wh-modal-close" onClick={() => setInboxOpen(false)} aria-label={t("Cerrar")}><IonIcon icon={closeOutline} /></IonButton>{inbox}</div>
-    </IonModal>
+    <PatientSheet isOpen={inboxOpen} onRequestClose={() => setInboxOpen(false)} onDidDismiss={() => setInboxOpen(false)}
+      heading={t("Bandeja")} headingId="wh-frame-inbox-title" className="wh-detail-modal">
+      <IonContent><div className="wh-modal-content">{inbox}</div></IonContent>
+    </PatientSheet>
   </Screen>;
 }
 

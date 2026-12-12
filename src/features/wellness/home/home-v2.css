@@ -991,32 +991,7 @@
 .hm2-progress .wh-plan-progress { margin: 0; }
 
 /* ---- Accesos: panel compacto, distinto de Explorar ---- */
-ion-modal.hm2-shortcuts {
-  --width: min(calc(100% - 2 * var(--ui-space-3)), 432px);
-  --height: min(calc(100% - var(--app-safe-top) - var(--app-safe-bottom) - 2 * var(--ui-space-4)), 580px);
-  --border-radius: var(--ui-radius-lg);
-  --background: var(--ui-surface);
-  --box-shadow: var(--ui-shadow-float);
-  --backdrop-opacity: .48;
-}
-.hm2-shortcuts::part(backdrop) { backdrop-filter: blur(var(--ui-space-2)); }
-.hm2-shortcuts-shell { height: 100%; display: flex; flex-direction: column; background: var(--ui-surface); }
-.hm2-shortcuts-content { flex: 1; min-height: 0; --background: var(--ui-surface); }
 .hm2-shortcuts-panel { padding: 0 var(--ui-space-4) var(--ui-space-4); color: var(--ui-text); }
-.hm2-shortcuts-toolbar {
-  display: flex;
-  flex: none;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--ui-space-3);
-  padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-3) var(--ui-space-4);
-}
-.hm2-shortcuts-toolbar h2 { margin: 0; color: var(--ui-text); font: var(--ui-text-title-l); }
-.hm2-shortcuts-toolbar .hm2-shortcuts-close {
-  width: var(--ui-target); height: var(--ui-target); margin: 0;
-  --padding-start: 0; --padding-end: 0; --border-radius: 50%;
-  --background: var(--ui-surface-sunken); --color: var(--ui-text);
-}
 .hm2-shortcuts-suggestion {
   width: 100%; height: auto; min-height: 58px; margin: 0;
   --background: var(--aw-iris-soft); --color: var(--aw-iris-ink);

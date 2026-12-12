@@ -1,0 +1,71 @@
+ion-modal.patient-sheet.modal-sheet {
+  --width: min(100%, 42rem);
+  --height: min(92%, calc(100% - var(--app-safe-top) - var(--ui-space-3)));
+  --border-radius: var(--ui-radius-lg);
+  --background: var(--ui-canvas);
+  --backdrop-opacity: .42;
+  --box-shadow: var(--ui-shadow-float);
+  color: var(--ui-text);
+  align-items: flex-end;
+}
+ion-modal.patient-sheet::part(handle) {
+  width: var(--ui-target);
+  height: var(--ui-space-1);
+  top: var(--ui-space-2);
+  background: var(--ui-text-secondary);
+  opacity: .85;
+}
+.patient-sheet .patient-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex: none;
+  padding: var(--ui-space-5) var(--ui-space-4) var(--ui-space-3) var(--ui-space-5);
+  background: var(--ui-canvas);
+}
+.patient-sheet .patient-sheet-head h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  margin: 0;
+  font: var(--ui-text-title-l);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+.patient-sheet .patient-sheet-head .patient-sheet-close {
+  flex: none;
+  width: var(--ui-target);
+  height: var(--ui-target);
+  margin: 0;
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  --background: var(--ui-surface-sunken);
+  --color: var(--ui-text);
+  --border-style: solid;
+  --border-color: var(--ui-border-strong);
+  --border-width: 1px;
+  --box-shadow: none;
+}
+.patient-sheet-close ion-icon { font-size: 1.5rem; }
+.patient-sheet ion-content { --background: var(--ui-canvas); }
+ion-modal.patient-sheet.hm2-shortcuts { --max-height: 42rem; }
+.patient-sheet.hm2-shortcuts .hm2-shortcuts-content { --background: var(--ui-canvas); }
+.patient-sheet .hm2-shortcuts-panel { padding-bottom: calc(var(--app-safe-bottom) + var(--ui-space-4)); }
+.patient-sheet .hm2-shortcuts-more ion-list,
+.patient-sheet .hm2-shortcuts-grid {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-md);
+  padding: var(--ui-space-2) var(--ui-space-3);
+}
+.patient-sheet.notifications-modal .nt-sheet,
+.patient-sheet.wh-inbox-modal .wh-inbox-content { padding-block-start: var(--ui-space-2); }
+.patient-sheet .xp-header { margin-top: 0; }
+.patient-sheet .xp-header p { color: var(--ui-text-secondary); }
+ion-modal.patient-sheet::part(content) {
+  border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+  overflow: hidden;
+}
