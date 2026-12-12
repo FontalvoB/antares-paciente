@@ -105,7 +105,7 @@ export function ExerciseList({ exercises, minutes, fallback }: {
         </h2>
         <span>{t("{minutes} min", { minutes: number.format(minutes) })}</span>
       </div>
-      <ol className="ex-list">
+      <ol className="ex-items">
         {exercises.map((exercise, index) => (
           <ExerciseCard key={`${exercise.id}-${index}`} exercise={exercise} fallback={fallback} />
         ))}

@@ -1,0 +1,183 @@
+import { useId, useState } from "react";
+import { IonButton, IonIcon, IonProgressBar } from "@ionic/react";
+import {
+  arrowForward,
+  checkmark,
+  chevronDown,
+  close,
+  pause,
+  play,
+  playSkipForwardOutline,
+  refreshOutline,
+} from "ionicons/icons";
+import { useI18n } from "../../../i18n/I18nContext";
+import type { PlannedExercise } from "./exercise-plan";
+import { doseText, restText } from "./exercise-dose";
+import { ExerciseDemo, TechniqueSummary } from "./ExerciseList";
+import type { SessionKind } from "./exercise-media";
+
+function clock(seconds: number): string {
+  const safe = Math.max(0, Math.round(seconds));
+  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Sesión guiada a pantalla completa: el ejercicio actual grande con su demo,
+ * cronómetro, «Siguiente: …», pausar y saltar. El SOS sigue en la barra
+ * común. Al llegar a cero no avanza solo (la pantalla pudo estar bloqueada):
+ * la acción principal pasa a «Siguiente ejercicio».
+ */
+export function GuidedSession(props: {
+  exercises: PlannedExercise[];
+  index: number;
+  remaining: number;
+  duration: number;
+  paused: boolean;
+  fallback: SessionKind;
+  onTogglePause: () => void;
+  onNext: () => void;
+  onExit: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const number = new Intl.NumberFormat(lang);
+  const [techOpen, setTechOpen] = useState(false);
+  const techId = useId();
+  const { exercises, index } = props;
+  const current = exercises[index];
+  const next = exercises[index + 1];
+  const last = index + 1 >= exercises.length;
+  const ended = props.remaining <= 0;
+  const dose = [doseText(current, t, number), restText(current, t, number)].filter(Boolean).join(" · ");
+  const status = ended ? t("¡Listo!") : props.paused ? t("En pausa") : t("Tiempo restante");
+
+  return (
+    <div className="ex-session">
+      <div className="ex-session-bar">
+        <IonButton fill="clear" className="ex-session-exit" onClick={props.onExit} aria-label={t("Salir de la sesión")}>
+          <IonIcon icon={close} slot="icon-only" aria-hidden="true" />
+        </IonButton>
+        <div className="ex-session-progress">
+          <p className="ex-session-count">
+            {t("Ejercicio {n} de {total}", { n: number.format(index + 1), total: number.format(exercises.length) })}
+          </p>
+          <ol className="ex-session-steps" aria-hidden="true">
+            {exercises.map((item, position) => (
+              <li key={`${item.id}-${position}`} className={position < index ? "is-done" : position === index ? "is-current" : undefined} />
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div className="ex-session-stage" key={index}>
+        <ExerciseDemo id={current.id} fallback={props.fallback} className="ex-session-demo" />
+        <h1 className="ex-session-name">{current.name[lang]}</h1>
+        {dose && <p className="ex-session-dose">{dose}</p>}
+      </div>
+
+      <div className={`ex-countdown${props.paused ? " is-paused" : ""}${ended ? " is-ended" : ""}`}>
+        <strong role="timer" aria-label={t("Tiempo restante")}>{clock(props.remaining)}</strong>
+        <span aria-live="polite">{status}</span>
+        <IonProgressBar
+          className="ex-countdown-bar"
+          value={Math.min(1, Math.max(0, 1 - props.remaining / Math.max(1, props.duration)))}
+          aria-hidden="true"
+        />
+      </div>
+
+      <p className="ex-session-next">
+        {next ? (
+          <>
+            <span>{t("Siguiente")}:</span> {next.name[lang]}
+            {doseText(next, t, number) && ` · ${doseText(next, t, number)}`}
+          </>
+        ) : t("Último ejercicio de hoy")}
+      </p>
+
+      <div className="ex-session-actions">
+        {ended ? (
+          <IonButton expand="block" className="ex-primary" onClick={props.onNext}>
+            {last ? t("Terminar sesión") : t("Siguiente ejercicio")}
+            <IonIcon slot="end" icon={last ? checkmark : arrowForward} aria-hidden="true" />
+          </IonButton>
+        ) : (
+          <>
+            <IonButton expand="block" className="ex-primary" onClick={props.onTogglePause}>
+              <IonIcon slot="start" icon={props.paused ? play : pause} aria-hidden="true" />
+              {props.paused ? t("Continuar") : t("Pausar")}
+            </IonButton>
+            <IonButton expand="block" fill="outline" className="ex-secondary" onClick={props.onNext}>
+              <IonIcon slot="start" icon={last ? checkmark : playSkipForwardOutline} aria-hidden="true" />
+              {last ? t("Terminar sesión") : t("Saltar")}
+            </IonButton>
+          </>
+        )}
+      </div>
+
+      <div className="ex-session-tech">
+        <button
+          type="button"
+          className="ex-tech-toggle"
+          aria-expanded={techOpen}
+          aria-controls={techId}
+          onClick={() => setTechOpen((value) => !value)}
+        >
+          {t("Cómo se hace")}
+          <IonIcon icon={chevronDown} className={techOpen ? "is-open" : undefined} aria-hidden="true" />
+        </button>
+        <div id={techId} hidden={!techOpen}>
+          {techOpen && <TechniqueSummary exercise={current} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export type SaveState = "saving" | "saved" | "failed" | "local";
+
+/** Celebración breve al terminar: lo logrado y el estado del paso del protocolo. */
+export function SessionDone(props: {
+  minutes: number;
+  count: number;
+  save: SaveState;
+  points?: number;
+  onRetry: () => void;
+  onProtocol: () => void;
+  onHome: () => void;
+  children?: React.ReactNode;
+}) {
+  const { t, lang } = useI18n();
+  const number = new Intl.NumberFormat(lang);
+  const saveText = {
+    saving: t("Guardando el paso Ejercicio…"),
+    saved: props.points
+      ? t("Paso Ejercicio completado · +{points} puntos", { points: number.format(props.points) })
+      : t("Paso Ejercicio completado"),
+    failed: t("No pudimos guardar el paso. Tu sesión quedó en el teléfono."),
+    local: t("Guardado en el teléfono. Se sincronizará cuando tengas conexión."),
+  }[props.save];
+  return (
+    <section className="ex-done" aria-labelledby="ex-done-title">
+      <span className="ex-done-badge" aria-hidden="true">
+        <IonIcon icon={checkmark} />
+      </span>
+      <h1 id="ex-done-title" className="ex-done-title">{t("¡Sesión hecha!")}</h1>
+      <p className="ex-done-summary">
+        {t("{minutes} min · {count} ejercicios", { minutes: number.format(props.minutes), count: number.format(props.count) })}
+      </p>
+      <p className={`ex-done-save is-${props.save}`} role="status">{saveText}</p>
+      {props.save === "failed" && (
+        <IonButton fill="clear" className="ex-link" onClick={props.onRetry}>
+          <IonIcon slot="start" icon={refreshOutline} aria-hidden="true" />
+          {t("Reintentar")}
+        </IonButton>
+      )}
+      {props.children}
+      <IonButton expand="block" className="ex-primary" onClick={props.onProtocol}>
+        {t("Volver al protocolo")}
+      </IonButton>
+      <IonButton fill="clear" className="ex-link" onClick={props.onHome}>
+        {t("Ir al inicio")}
+      </IonButton>
+    </section>
+  );
+}

@@ -48,7 +48,7 @@ describe("WellnessExercise", () => {
   );
   it("muestra las cuatro tarjetas del plan del día", () => {
     const { container } = renderExercise();
-    const cards = container.querySelectorAll(".ex-list > li");
+    const cards = container.querySelectorAll(".ex-items > li");
     expect(cards).toHaveLength(4);
     for (const card of cards) {
       expect(within(card as HTMLElement).getByRole("heading", { level: 3 })).toBeTruthy();
@@ -84,13 +84,13 @@ describe("WellnessExercise", () => {
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
 
     for (const step of [2, 3, 4]) {
-      fireEvent.click(screen.getByText("Siguiente"));
+      fireEvent.click(screen.getByText("Saltar"));
       expect(screen.getByText(`Ejercicio ${step} de 4`)).toBeTruthy();
     }
 
     expect(window.localStorage.getItem("wellness.protocol.v1")).toBeNull();
     fireEvent.click(screen.getByText("Terminar sesión"));
-    expect(screen.getByRole("heading", { name: "Sesión completada" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "¡Sesión hecha!" })).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem("wellness.protocol.v1") ?? "{}")).toEqual({
       [localISODate(new Date())]: ["exercise"],
     });
@@ -118,7 +118,9 @@ describe("WellnessExercise", () => {
     act(() => vi.advanceTimersByTime(3000));
     expect(within(screen.getByRole("timer")).getByText("0:00")).toBeTruthy();
     expect(vi.getTimerCount()).toBe(0);
-    fireEvent.click(screen.getByText("Siguiente"));
+    // En cero no avanza solo: la acción principal pasa a «Siguiente ejercicio».
+    expect(screen.getByText("¡Listo!")).toBeTruthy();
+    fireEvent.click(screen.getByText("Siguiente ejercicio"));
     expect(screen.getByText("Ejercicio 3 de 4")).toBeTruthy();
   });
 });

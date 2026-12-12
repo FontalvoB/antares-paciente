@@ -1,22 +1,8 @@
 import "../components/wellness-motion.css";
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useMemo, useState } from "react";
-import {
-  IonButton,
-  IonIcon,
-  IonProgressBar,
-  IonRange,
-  IonToggle,
-} from "@ionic/react";
-import {
-  arrowBackOutline,
-  arrowForwardOutline,
-  checkmarkCircle,
-  informationCircleOutline,
-  pauseOutline,
-  playOutline,
-  timerOutline,
-} from "ionicons/icons";
+import { IonIcon, IonRange, IonToggle } from "@ionic/react";
+import { informationCircleOutline } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -41,6 +27,8 @@ import { patternLetter, sessionKind } from "./exercise-media";
 import { buildExerciseWeek } from "./exercise-week";
 import { ExerciseWeek } from "./ExerciseWeek";
 import { ExerciseList } from "./ExerciseList";
+import { GuidedSession, SessionDone, type SaveState } from "./GuidedSession";
+import { haptics } from "../../../services/haptics";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
@@ -103,12 +91,6 @@ function durationFor(exercise: PlannedExercise): number {
   );
 }
 
-function clock(seconds: number): string {
-  const safe = Math.max(0, Math.round(seconds));
-  const minutes = Math.floor(safe / 60);
-  const rest = safe % 60;
-  return `${minutes}:${String(rest).padStart(2, "0")}`;
-}
 
 function sessionRemaining(session: StoredSession): number {
   return session.paused || session.endAt === null
@@ -163,9 +145,8 @@ interface ServerExercise {
 }
 
 function ExerciseScreen({ server }: { server?: ServerExercise }) {
-  const { user, navigate, showToast } = useApp();
+  const { user, navigate } = useApp();
   const { t, lang } = useI18n();
-  const number = new Intl.NumberFormat(lang);
   const today = new Date();
   const date = server?.date ?? localISODate(today);
   const checkinKey = server ? CHECKIN_KEY + "." + server.account : CHECKIN_KEY;
@@ -211,9 +192,19 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     session ? sessionRemaining(session) : 0,
   );
   const [finished, setFinished] = useState(false);
+  const [save, setSave] = useState<SaveState>("saving");
+  const [points, setPoints] = useState<number>();
   // La sesión guardada no se abre sola: el héroe ofrece retomarla.
   const [active, setActive] = useState(false);
   const rewards = useProtocolRewards();
+  // Sesión terminada hoy cuyo paso no llegó al servidor: se reintenta una vez
+  // al volver a la pantalla, con las recompensas ya cargadas.
+  const pendingDate = read<{ date?: string } | null>(PENDING_KEY, null)?.date;
+  const stepSaved = Boolean(rewards.snapshot?.today.localDate === date && "exercise" in (rewards.snapshot?.today.steps ?? {}));
+  const needsRetry = Boolean(server && rewards.snapshot && pendingDate === date && !stepSaved);
+  useEffect(() => {
+    if (needsRetry && server) void submitProtocolStep(server.account, server.date, "exercise").catch(() => undefined);
+  }, [needsRetry, server]);
   const doneToday = Boolean(server && rewards.snapshot?.today.localDate === date &&
     rewards.snapshot.today.steps && "exercise" in rewards.snapshot.today.steps) ||
     read<{ date?: string } | null>(PENDING_KEY, null)?.date === date;
@@ -307,6 +298,18 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     write(sessionKey, next);
   };
 
+  const submitStep = () => {
+    if (!server) return;
+    setSave("saving");
+    void submitProtocolStep(server.account, server.date, "exercise").then(
+      (result) => {
+        setSave("saved");
+        if (result.receipt?.created && result.receipt.step === "exercise") setPoints(result.receipt.amount);
+      },
+      () => setSave("failed"),
+    );
+  };
+
   const finishSession = () => {
     const result = server ? null : completeProtocolStep("exercise", parseLocalDate(date) ?? today);
     write(PENDING_KEY, {
@@ -315,16 +318,11 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     });
     window.localStorage.removeItem(sessionKey);
     setSession(null);
+    setActive(false);
     setFinished(true);
-    if (server) {
-      void submitProtocolStep(server.account, server.date, "exercise").then(
-        () => showToast(t("Ejercicio completado y guardado en tu teléfono."), "ok"),
-        () => showToast(t("No pudimos guardar el paso. Inténtalo de nuevo."), "warn"),
-      );
-    } else {
-      showToast(result?.completed ? t("Ejercicio completado y guardado en tu teléfono.")
-        : t("Ejercicio ya estaba completo hoy."), "ok");
-    }
+    haptics.success();
+    if (server) submitStep();
+    else setSave(result?.completed === false ? "saved" : "local");
   };
 
   // Al salir, la sesión queda en pausa y guardada para retomarla.
@@ -339,28 +337,24 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     setActive(false);
   };
 
+  const totalMinutes = plan.exercises.reduce((sum, item) => sum + (item.allottedMinutes ?? item.dose.minutes ?? 0), 0);
+  const letter = server ? patternLetter(server.exercise.type, server.exercise.name.es) : plan.typeCode;
+
   if (finished) {
     return (
       <Screen>
-        <Scroll className="wx-scroll">
-          <WellnessGuidance kind="exercise" className="ion-padding-horizontal ion-padding-vertical" />
-          <div className="wx-done">
-            <IonIcon icon={checkmarkCircle} aria-hidden="true" />
-            <h1>{t("Sesión completada")}</h1>
-            <p>
-              {t(
-                "Guardado en el teléfono. Se sincronizará cuando tengas conexión.",
-              )}
-            </p>
-            <IonButton expand="block" onClick={() => navigate("protocol")}>
-              {t("Volver al protocolo")}
-            </IonButton>
-            <IonButton fill="clear" onClick={() => navigate("home")}>
-              {t("Ir al inicio")}
-            </IonButton>
-          </div>
+        <Scroll className="ex-screen">
+          <SessionDone
+            minutes={totalMinutes || plan.minutes}
+            count={plan.exercises.length}
+            save={save}
+            points={points}
+            onRetry={submitStep}
+            onProtocol={() => navigate("protocol")}
+            onHome={() => navigate("home")}
+          />
         </Scroll>
-        <VitaEntry module="exercise" summary={{ sessionActive: false }} />
+        <VitaEntry module="exercise" composer={false} summary={{ sessionActive: false }} />
       </Screen>
     );
   }
@@ -368,72 +362,25 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   if (active && session && currentExercise) {
     return (
       <Screen>
-        <Scroll className="wx-scroll">
-          <WellnessGuidance kind="exercise" className="ion-padding-horizontal ion-padding-vertical" />
-          <header className="wx-session-head">
-            <IonButton
-              className="wx-back"
-              fill="outline"
-              onClick={closeSession}
-              aria-label={t("Salir de la sesión")}
-            >
-              <IonIcon icon={arrowBackOutline} slot="icon-only" aria-hidden="true" />
-            </IonButton>
-            <div>
-              <p className="wx-eyebrow">
-                {t("Ejercicio {n} de {total}", {
-                  n: number.format(session.index + 1),
-                  total: number.format(plan.exercises.length),
-                })}
-              </p>
-              <h1 className="wm-exercise-enter" key={session.index}>
-                {currentExercise.name[lang]}
-              </h1>
-            </div>
-          </header>
-          <IonProgressBar
-            value={(session.index + 1) / plan.exercises.length}
-            className="wx-progress"
-            aria-label={t("Progreso de la sesión")}
+        <Scroll className="ex-screen">
+          <GuidedSession
+            exercises={plan.exercises}
+            index={session.index}
+            remaining={remaining}
+            duration={durationFor(currentExercise)}
+            paused={session.paused}
+            fallback={sessionKind(letter)}
+            onTogglePause={togglePause}
+            onNext={nextExercise}
+            onExit={closeSession}
           />
-          <div className="wx-timer" role="timer" data-paused={session.paused}>
-            <svg className="wm-countdown" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-              <circle key={session.index} cx="50" cy="50" r="47" pathLength="1"
-                strokeDasharray="1" strokeDashoffset={1 - Math.min(1, Math.max(0, remaining / Math.max(1, durationFor(currentExercise))))} />
-            </svg>
-            <IonIcon icon={timerOutline} aria-hidden="true" />
-            <strong>{clock(remaining)}</strong>
-            <span>{session.paused ? t("En pausa") : t("Tiempo restante")}</span>
-          </div>
-          <div className="wx-session-actions">
-            <IonButton fill="outline" expand="block" onClick={togglePause}>
-              <IonIcon
-                slot="start"
-                icon={session.paused ? playOutline : pauseOutline}
-                aria-hidden="true"
-              />
-              {session.paused ? t("Continuar") : t("Pausar")}
-            </IonButton>
-            <IonButton expand="block" onClick={nextExercise}>
-              {session.index + 1 >= plan.exercises.length
-                ? t("Terminar sesión")
-                : t("Siguiente")}
-              <IonIcon
-                slot="end"
-                icon={arrowForwardOutline}
-                aria-hidden="true"
-              />
-            </IonButton>
-          </div>
-          <div key={session.index} className="wm-exercise-enter"><ExerciseTechnique exercise={currentExercise} /></div>
+          <WellnessGuidance kind="exercise" className="ex-guidance" />
         </Scroll>
-        <VitaEntry module="exercise" summary={{ sessionActive: true }} />
+        <VitaEntry module="exercise" composer={false} summary={{ sessionActive: true }} />
       </Screen>
     );
   }
 
-  const totalMinutes = plan.exercises.reduce((sum, item) => sum + (item.allottedMinutes ?? item.dose.minutes ?? 0), 0);
-  const letter = server ? patternLetter(server.exercise.type, server.exercise.name.es) : plan.typeCode;
   const doneDates = new Set<string>(server
     ? (rewards.snapshot?.history ?? []).filter((entry) => "exercise" in entry.steps).map((entry) => entry.localDate)
     : Object.entries(loadProtocolHistory()).filter(([, steps]) => steps.includes("exercise")).map(([iso]) => iso));
@@ -565,40 +512,5 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
         }}
       />
     </Screen>
-  );
-}
-
-function ExerciseTechnique({
-  exercise,
-  compact = false,
-}: {
-  exercise: PlannedExercise;
-  compact?: boolean;
-}) {
-  const { t, lang } = useI18n();
-  const guide = exercise.guide;
-  return (
-    <details className={`wx-tech${compact ? " is-compact" : ""}`}>
-      <summary>{t("Técnica y respiración")}</summary>
-      <ol>
-        {guide.steps.map((step, index) => (
-          <li key={index}>{step[lang]}</li>
-        ))}
-      </ol>
-      <p>
-        <strong>{t("Respiración")}:</strong> {guide.breathing[lang]}
-      </p>
-      {guide.mistakes.length > 0 && (
-        <p>
-          <strong>{t("Evita")}:</strong> {new Intl.ListFormat(lang).format(guide.mistakes.map(mistake => mistake[lang]))}
-        </p>
-      )}
-      <p>
-        <strong>{t("Más fácil")}:</strong> {guide.easier[lang]}
-      </p>
-      <p>
-        <strong>{t("Más difícil")}:</strong> {guide.harder[lang]}
-      </p>
-    </details>
   );
 }

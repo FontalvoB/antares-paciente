@@ -6281,5 +6281,14 @@
   "Deja {rir} repeticiones en reserva: termina cada serie sin llegar al límite.": "Keep {rir} reps in reserve: end each set before your limit.",
   "Cómo se hace": "How to do it",
   "Tu ejercicio de hoy": "Today's exercise",
-  "Tus {count} ejercicios": "Your {count} exercises"
+  "Tus {count} ejercicios": "Your {count} exercises",
+  "¡Listo!": "Done!",
+  "Último ejercicio de hoy": "Last exercise today",
+  "Siguiente ejercicio": "Next exercise",
+  "Saltar": "Skip",
+  "Guardando el paso Ejercicio…": "Saving the Exercise step…",
+  "Paso Ejercicio completado · +{points} puntos": "Exercise step done · +{points} points",
+  "Paso Ejercicio completado": "Exercise step done",
+  "No pudimos guardar el paso. Tu sesión quedó en el teléfono.": "We couldn't save the step. Your session is stored on your phone.",
+  "¡Sesión hecha!": "Session done!"
 }

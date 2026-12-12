@@ -82,14 +82,14 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
     }
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     // Una captura por sección presente, desde su borde superior.
-    for (const [selector, name] of [[".ex-week", "semana"], [".ex-list", "ejercicios"], [".ex-roadmap", "progreso"], [".ex-vita", "vita"]]) {
+    for (const [selector, name] of [[".ex-week", "semana"], [".ex-items", "ejercicios"], [".ex-roadmap", "progreso"], [".ex-vita", "vita"]]) {
       if (await page.locator(selector).count()) {
         await scrollTo(page, selector);
         await shot(page, `${scenario}-${name}`);
       }
     }
     if (scenario === "fuerza") {
-      await scrollTo(page, ".ex-list");
+      await scrollTo(page, ".ex-items");
       const toggle = page.locator(".ex-item").first().getByRole("button", { name: "Cómo se hace" });
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -101,6 +101,31 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
       // Demo por código: mob, bike, walk y str con sus dos cuadros.
       await expect(page.locator(".ex-item .ex-demo:not(.is-fallback)")).toHaveCount(4);
       await expect(page.locator(".ex-item .ex-demo-b").first()).toHaveCSS("display", REDUCED ? "none" : "block");
+      // Sesión guiada completa: el paso Ejercicio se cumple al terminar.
+      await scrollTo(page, ".ex-hero");
+      await page.getByRole("button", { name: "Empezar sesión guiada" }).click();
+      await expect(page.getByText("Ejercicio 1 de 4")).toBeVisible();
+      await expect(page.locator(".ex-session-next")).toContainText("Siguiente: Bicicleta estática");
+      await expect(page.getByRole("button", { name: /SOS/ }).first()).toBeVisible();
+      await shot(page, "sesion");
+      await page.getByRole("button", { name: "Pausar" }).click();
+      await expect(page.locator(".ex-countdown span")).toHaveText("En pausa");
+      await shot(page, "sesion-pausa");
+      for (let step = 0; step < 3; step++) await page.getByRole("button", { name: "Saltar" }).click();
+      await expect(page.getByText("Último ejercicio de hoy")).toBeVisible();
+      await page.getByRole("button", { name: "Terminar sesión" }).click();
+      await expect(page.getByRole("heading", { name: "¡Sesión hecha!" })).toBeVisible();
+      await expect(page.getByText("Paso Ejercicio completado · +10 puntos")).toBeVisible();
+      await shot(page, "celebracion");
+      await page.getByRole("button", { name: "Volver al protocolo" }).click();
+      await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
+      return;
+    }
+    if (scenario === "en-curso") {
+      await page.getByRole("button", { name: "Retomar · ejercicio 2 de 4" }).click();
+      await expect(page.getByText("Ejercicio 2 de 4")).toBeVisible();
+      await expect(page.locator(".ex-countdown strong")).toHaveText("3:20");
+      await shot(page, "sesion-retomada");
     }
   });
 }

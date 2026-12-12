@@ -6281,5 +6281,14 @@
   "Deja {rir} repeticiones en reserva: termina cada serie sin llegar al límite.": "Deja {rir} repeticiones en reserva: termina cada serie sin llegar al límite.",
   "Cómo se hace": "Cómo se hace",
   "Tu ejercicio de hoy": "Tu ejercicio de hoy",
-  "Tus {count} ejercicios": "Tus {count} ejercicios"
+  "Tus {count} ejercicios": "Tus {count} ejercicios",
+  "¡Listo!": "¡Listo!",
+  "Último ejercicio de hoy": "Último ejercicio de hoy",
+  "Siguiente ejercicio": "Siguiente ejercicio",
+  "Saltar": "Saltar",
+  "Guardando el paso Ejercicio…": "Guardando el paso Ejercicio…",
+  "Paso Ejercicio completado · +{points} puntos": "Paso Ejercicio completado · +{points} puntos",
+  "Paso Ejercicio completado": "Paso Ejercicio completado",
+  "No pudimos guardar el paso. Tu sesión quedó en el teléfono.": "No pudimos guardar el paso. Tu sesión quedó en el teléfono.",
+  "¡Sesión hecha!": "¡Sesión hecha!"
 }
