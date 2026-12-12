@@ -1,3 +1,4 @@
+import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   IonButton,
@@ -6,7 +7,6 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonModal,
   IonPopover,
   IonSearchbar,
   createAnimation,
@@ -15,7 +15,6 @@ import {
 import { motion, type MotionProps } from "framer-motion";
 import {
   chevronForward,
-  close,
   languageOutline,
   mailOutline,
   notificationsOutline,
@@ -153,7 +152,7 @@ function FeatureCard({ capability, notified, onToggleNotify }: {
  * editorial, rejilla "Disponible" (lo más usado primero, SOS al final), rail
  * "Próximamente" con Avisar y "Tu cuenta" (Bandeja, Notificaciones, idioma).
  *
- * Es un `IonModal` de pantalla completa (foco atrapado, Escape y botón atrás
+ * Es una hoja de Ionic (foco atrapado, Escape y botón atrás
  * de Ionic). Con reduced motion abre y cierra con un fundido de 150 ms y los
  * tiles no entran en cascada.
  */
@@ -235,7 +234,8 @@ export function ExploreSheet({
   );
 
   return (
-    <IonModal
+    <PatientSheet
+      heading={t("Explorar")} headingId="xp-title" onRequestClose={onDismiss}
       className="hm2-explore-sheet xp-modal"
       isOpen={isOpen}
       onDidDismiss={() => {
@@ -244,20 +244,12 @@ export function ExploreSheet({
         onDismiss();
         onDidDismiss?.();
       }}
-      aria-labelledby="xp-title"
       enterAnimation={reducedMotion ? fadeIn : undefined}
       leaveAnimation={reducedMotion ? fadeOut : undefined}
     >
-      {/* Controles fuera de la lista (9aee5918); el único SOS es el central del shell (7c38da4b). */}
-      <div className="xp-toolbar">
-        <IonButton className="xp-close" onClick={onDismiss} aria-label={t("Cerrar")}>
-          <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-        </IonButton>
-      </div>
       <IonContent className="xp-content">
         <div className="xp-inner">
           <header className="xp-header">
-            <h1 id="xp-title">{t("Explorar")}</h1>
             <p>{t("Todo lo que puedes hacer en Agentic Wellness")}</p>
           </header>
 
@@ -373,6 +365,6 @@ export function ExploreSheet({
           )}
         </IonPopover>
       </IonContent>
-    </IonModal>
+    </PatientSheet>
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { PatientFooter } from "../../../components/patient-footer";
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { IonButton } from "@ionic/react";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
@@ -10,26 +11,16 @@ import { light } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
 import { readVitaCallLevel, useVitaCallPresence } from "../vita/call-presence";
+import { vitaBubble } from "../vita/vita-bubble";
+import { useHomeEntrance } from "./home-motion";
 import { HomeVitaBubble } from "./HomeVitaBubble";
 import { BUBBLE_TIMING, useVitaBubbleSchedule } from "./useVitaBubbleSchedule";
 
 let bouncedThisSession = false;
 const seenTipsThisSession = new Set<string>();
 
-export function HomeVitaCloud({
-  children,
-  headRef,
-  suggestion,
-  loading,
-  expanded,
-  onOpen,
-  onDismiss,
-  intro,
-  activeCallLabel,
-  blocked = false,
-  inView = true,
-  delay = 0,
-}: {
+interface CloudProps {
+  greeting?: string;
   children?: ReactNode;
   headRef?: Ref<HTMLDivElement>;
   suggestion: VitaSuggestion | null;
@@ -43,10 +34,42 @@ export function HomeVitaCloud({
   inView?: boolean;
   /** Retraso de la capa "nube" en la entrada de Inicio. */
   delay?: number;
-}) {
+}
+
+/** El reloj y los datos del plan actualizan Inicio sin cambiar necesariamente la cabecera. */
+export function HomeVitaCloud({ suggestion, intro, onOpen, onDismiss, ...props }: CloudProps) {
   const { t } = useI18n();
-  const { reducedMotion, transition } = useMotionPrefs();
   const { voiceOpen, voiceMinimized } = useApp();
+  const latest = useRef({ onOpen, onDismiss, intro });
+  useLayoutEffect(() => { latest.current = { onOpen, onDismiss, intro }; });
+  const actions = useMemo(() => ({
+    open: () => latest.current.onOpen(),
+    dismiss: () => latest.current.onDismiss?.(),
+    voice: () => latest.current.intro?.startVoice(),
+  }), []);
+  const notice = !props.loading && suggestion?.id !== "ask" ? suggestion : null;
+  return <CloudView {...props} actions={actions} introText={intro?.text}
+    tipId={notice?.id} tipText={notice ? t(notice.text, notice.params) : undefined}
+    voiceOpen={voiceOpen} voiceMinimized={voiceMinimized} />;
+}
+
+type ViewProps = Omit<CloudProps, "onOpen" | "onDismiss" | "intro" | "suggestion"> & {
+  tipId?: string;
+  tipText?: string;
+  introText?: string;
+  voiceOpen: boolean;
+  voiceMinimized: boolean;
+  actions: { open(): void; dismiss(): void; voice(): void };
+};
+
+const CloudView = memo(function CloudView({
+  children, greeting, headRef, expanded, activeCallLabel, blocked = false, inView = true, delay = 0,
+  actions, tipId, tipText, introText, voiceOpen, voiceMinimized,
+}: ViewProps) {
+
+  const { t } = useI18n();
+  const entrance = useHomeEntrance();
+  const { reducedMotion, transition } = useMotionPrefs();
   // AWA-216: con la llamada minimizada, la Perla de Inicio sigue la fase real
   // y lee el nivel que la llamada ya muestreó (voz del paciente al escuchar,
   // de Vita al hablar). Sin llamada minimizada, reposa.
@@ -60,18 +83,16 @@ export function HomeVitaCloud({
     open();
     pearl.current?.greet();
   };
-  const openVita = withGreeting(onOpen);
+  const openVita = withGreeting(actions.open);
   const orbButtonRef = useRef<HTMLIonButtonElement>(null);
   const [introFinished, setIntroFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const notice = !loading && suggestion?.id !== "ask" ? suggestion : null;
-  const tipText = notice && t(notice.text, notice.params);
   const content = activeCallLabel ? { key: "call", kind: "call", text: activeCallLabel, action: t("Restaurar llamada"), open: openVita }
-    : intro && !introFinished ? { key: "intro", kind: "intro", text: intro.text, action: t("Hablar con Vita"), open: () => {
+    : introText && !introFinished ? { key: "intro", kind: "intro", text: introText, action: t("Hablar con Vita"), open: () => {
       setIntroFinished(true);
-      withGreeting(intro.startVoice)();
+      withGreeting(actions.voice)();
     } }
-    : notice && tipText ? { key: `${notice.id}:${tipText}`, kind: "tip", text: tipText, action: undefined, open: openVita }
+    : tipId && tipText ? { key: `${tipId}:${tipText}`, kind: "tip", text: tipText, action: undefined, open: openVita }
     : null;
   const key = content?.key ?? null;
   const tip = content?.kind === "tip";
@@ -81,7 +102,12 @@ export function HomeVitaCloud({
     visibleMs: content?.kind === "intro" ? BUBBLE_TIMING.introVisibleMs : BUBBLE_TIMING.visibleMs,
     onExpire: () => setIntroFinished(true),
   });
+  const floating = Boolean(useContext(PatientFooter)) && !persistent;
   const visibleText = bubble.visible ? content?.text : undefined;
+  useEffect(() => {
+    if (!floating || !visibleText || !key) return;
+    return vitaBubble.say({ id: key, source: "home", text: visibleText });
+  }, [floating, key, visibleText]);
   const wasVisible = useRef<string | null>(null);
   const announcedCall = useRef(false);
   useEffect(() => {
@@ -112,7 +138,7 @@ export function HomeVitaCloud({
   const dismissBubble = () => {
     bubble.hide();
     if (content?.kind === "intro") setIntroFinished(true);
-    else onDismiss?.();
+    else actions.dismiss();
     const button = orbButtonRef.current;
     (button?.shadowRoot?.querySelector<HTMLElement>('[part="native"]') ?? button)?.focus();
   };
@@ -120,7 +146,7 @@ export function HomeVitaCloud({
   return (
     <>
       <div className="hm2-head-row" ref={headRef}>
-        {children}
+        {greeting ? <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1> : children}
         <motion.div className="hm2-hero-orb"
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
           animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
@@ -160,13 +186,13 @@ export function HomeVitaCloud({
       </div>
       <div className="hm2-bubble-space">
         <AnimatePresence>
-          {bubble.visible && content && (
+          {!floating && bubble.visible && content && (
             <HomeVitaBubble key={content.key} text={content.text} action={content.action} live={persistent}
               expanded={expanded} onOpen={content.open} onDismiss={persistent ? undefined : dismissBubble} onHold={bubble.hold} />
           )}
         </AnimatePresence>
       </div>
-      <span className="wl-sr-only" aria-live="polite">{announcement}</span>
+      <span className="wl-sr-only" aria-live="polite">{!floating && announcement}</span>
     </>
   );
-}
+});

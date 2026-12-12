@@ -24,3 +24,11 @@ flowchart TD
 ## Contrato de pantalla
 
 [frontend] Perfil agrupa plan, datos de contacto, contactos de emergencia y preferencias. Las imágenes son decorativas. El nombre accesible del botón identifica el destino aunque falte el recurso. Un contacto sin nombre conserva una indicación de su función. Guardar queda deshabilitado si nada cambió o hay una petición en curso. Un fallo conserva la edición y permite reintentar. [backend] El guardado conserva el resto de campos del contrato actual y refresca el perfil. [frontend] Se respetan los flujos de consentimiento y la confirmación de eliminación de cuenta. No se modifica el asistente, la cabecera ni la navegación compartida.
+
+## Verificación del 12 de diciembre
+
+- Las capturas locales de antes y después están en `screenshots/2026-12-12/perfil/`. En el simulador grande se abrió Perfil desde el dock, se alternó el modo con la app abierta, se abrió Evaluaciones desde la tarjeta y se regresó a Perfil. Se recorrieron las ocho tarjetas y se abrieron principal y opcional sin guardar datos reales. Se ocultó la identificación en la evidencia local.
+- En navegador con datos de prueba se recorrieron el formulario, el error del contacto principal y el del segundo contacto incompleto. El acordeón inválido se abre al guardar. Plegar conserva el borrador y quitar vacía el segundo contacto. También se comprobó el ajuste de la cuadrícula al 200 %.
+- En oscuro se midieron textos con colores sólidos en identidad, plan, cuenta, campos, error, privacidad y cierre. Los mínimos observados fueron 7,23 a 1 para el mensaje de error y 7,74 a 1 para el botón deshabilitado. La prueba no certifica todas las combinaciones posibles del sistema.
+- Pasaron las 10 pruebas de Perfil, las 5 de validación y las 10 del acceso de emergencia de Inicio. La última suite se repitió por separado tras agotar el tiempo de inicio de Vitest. Se comprobaron los ocho destinos del plan en pruebas de componente. En la cuenta real no se enviaron formularios ni se ejecutaron acciones destructivas. La pantalla pequeña corresponde al integrador.
+- En la aplicación web con datos simulados se repitió el aviso de React de una clave duplicada con sufijo `:profile` al entrar, también antes del rediseño. El origen sigue sin confirmar.

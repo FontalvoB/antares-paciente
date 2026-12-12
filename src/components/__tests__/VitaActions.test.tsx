@@ -74,6 +74,7 @@ describe("acciones Vita y confirmación de actividad", () => {
     expect(sos).not.toHaveBeenCalled();
     fireEvent.click(screen.getAllByRole("button")[0]);
     expect(sos).toHaveBeenCalledOnce();
+    expect(leave).not.toHaveBeenCalled();
     expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining("botón SOS"), "warn");
     mocks.api.mockResolvedValueOnce(workout("https://external.invalid", "B"));
     await act(async () => fireEvent.click(screen.getByText("Ver sesión guiada")));
@@ -81,7 +82,7 @@ describe("acciones Vita y confirmación de actividad", () => {
     expect(mocks.navigate).toHaveBeenCalledWith("wellness-exercise");
     fireEvent.click(screen.getByText("Medicamentos"));
     expect(mocks.navigate).toHaveBeenCalledWith("medications");
-    expect(leave).toHaveBeenCalledTimes(3);
+    expect(leave).toHaveBeenCalledTimes(2);
     expect(mocks.api).toHaveBeenCalledExactlyOnceWith("/api/v1/vita/me/context?scope=exercise", expect.objectContaining({ cache: "no-store" }));
   });
 

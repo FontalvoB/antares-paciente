@@ -294,15 +294,6 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
       </div>
     ) : (
     <div className="nut-cam">
-      {state === "starting" && (
-        <div className="nut-cam-busy" role="status">
-          <IonSpinner name="crescent" />
-          <div>{t("Abriendo cámara…")}</div>
-        </div>
-      )}
-
-      {state !== "starting" && (
-        <>
           {preview && state === "ready" ? (
             <div className="nut-cam-view">
               <video ref={videoRef} playsInline muted />
@@ -316,7 +307,7 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
           ) : (
             <div className="nut-cam-idle">
               <IonIcon icon={cameraOutline} />
-              <strong>{t("Encuadra tu plato en el marco")}</strong>
+              <strong role="status">{t(state === "starting" ? "Abriendo cámara…" : "Encuadra tu plato en el marco")}</strong>
               <small>
                 {t(
                   "Toca “Tomar foto” para usar la cámara o elige una imagen guardada.",
@@ -343,6 +334,7 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
           <IonButton
             className="nut-cam-main"
             expand="block"
+            disabled={state === "starting"}
             onClick={onTakePhoto}
             aria-label={t("Tomar fotografía")}
           >
@@ -371,8 +363,6 @@ export function CameraCapture({ onCapture, onCancel, autoSource, active = true, 
             </IonButton>
           </div>
           </div>
-        </>
-      )}
 
       <input
         ref={galleryInputRef}

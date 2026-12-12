@@ -105,18 +105,12 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
     if (scenario === "parcial") {
       // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
       await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();
-      await scrollTo(page, ".wl-diet-why");
-      await expect(page.locator(".wl-diet-why")).toContainText("Hoy entrenas");
+      await expect(page.locator(".wl-diet-why,.wl-diet-vita")).toHaveCount(0);
       // N13: aviso legal en una línea pequeña con ícono; nunca la línea suelta de «pendiente».
       await scrollTo(page, ".wl-diet-notice");
       await expect(page.locator(".wl-diet-notice ion-icon")).toHaveCount(1);
       await expect(page.locator(".wl-diet-notice")).not.toContainText("pendiente de revisión");
       await shot(page, "parcial-pie");
-      await scrollTo(page, ".wl-diet-why");
-      await page.locator(".wl-diet-why").getByRole("button", { name: "Pregúntale a Vita" }).click();
-      await expect(page.getByRole("dialog").first()).toBeVisible();
-      await shot(page, "parcial-vita");
-      await page.keyboard.press("Escape");
       // N11: la fila se despliega con alimentos (ícono 3D + porción) y solo una a la vez.
       const dinner = page.locator("#wl-meal-card-dinner .wl-diet-meal-toggle");
       const breakfast = page.locator("#wl-meal-card-breakfast .wl-diet-meal-toggle");
@@ -170,7 +164,7 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
           await shot(page, "foto-resultado");
         } else {
           // Error del análisis: explica, deja el registro manual y permite repetir la foto.
-          await expect(next).toContainText("Puedes ingresar los datos");
+          await expect(next).toContainText("Busca o escribe lo que comiste");
           await expect(modal.getByLabel("Buscar alimento")).toBeVisible();
           await shot(page, "foto-fallida-error");
           await modal.getByRole("button", { name: "Repetir foto" }).click();
@@ -239,7 +233,7 @@ if (!ONLY || ONLY.includes("manual")) {
 
     // Confirmar vacío no registra: marca los campos obligatorios.
     await modal.getByRole("button", { name: "Confirmar registro" }).click();
-    await expect(modal.locator("ion-input.ion-invalid").first()).toBeVisible();
+    await expect(modal.locator(".meal-help[role=alert]")).toBeVisible();
     await expect(page.getByText("0 de 4 comidas registradas")).toBeAttached();
 
     // Buscar «arroz»: el resultado y el alimento añadido llevan su ícono 3D.

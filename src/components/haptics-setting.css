@@ -6,6 +6,13 @@
   min-height: 44px;
 }
 
+.haptics-switch ion-toggle {
+  --track-background: var(--ui-text-secondary);
+  --track-background-checked: var(--ui-primary);
+  --handle-background: var(--ui-surface);
+  --handle-background-checked: var(--ui-on-primary);
+}
+
 .haptics-switch > input {
   position: absolute;
   inset: 0;

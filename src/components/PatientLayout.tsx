@@ -11,6 +11,7 @@ import { PatientMenu } from "./PatientMenu";
 import { VitaEntry, useVitaPanel } from "../features/wellness/vita";
 import { DockVitaOrb, type DockVitaOrbProps } from "./brand/DockVitaOrb";
 import { SosQuickAccess } from "./SosQuickAccess";
+import { openVita } from "../features/wellness/vita/open-vita";
 import { AppDock } from "./shell/AppDock";
 
 type GuidedModule = "assessments" | "goal";
@@ -123,7 +124,7 @@ function LayoutFrame({
       >
         {/* Primero en el árbol para que su portal quede antes que el de Vita
             en el pie (mismo orden que cuando lo montaba cada página). */}
-        {dockScreen && <AppDock current={dockScreen} vitaOrb={vitaOrb} />}
+        {!peek && dockScreen && <AppDock current={dockScreen} vitaOrb={vitaOrb} />}
         {/* Lo que viaja con el gesto: barra y página. El pie (compositor de
             Vita) queda fijo, como una barra inferior de iOS. */}
         <div className="patient-screen" ref={ref}>
@@ -136,7 +137,10 @@ function LayoutFrame({
               <SosQuickAccess />
               {allowVita && <DockVitaOrb state={vita.state} paused={vita.expanded || (voiceOpen && !voiceMinimized)}
                 expanded={vita.expanded} activeCall={voiceOpen && voiceMinimized}
-                onPress={() => { if (voiceOpen || !vita.onPress()) openVoice(); }} onLongPress={vita.open} />}
+                onPress={() => {
+                  const context = { source: guidedModule, screen: guidedModule };
+                  if (voiceOpen || !openVita({ mode: "voice", autoStart: true, context })) openVoice();
+                }} onLongPress={vita.open} />}
             </div>
           )}
         </footer>
@@ -144,6 +148,8 @@ function LayoutFrame({
           allowVita && <VitaEntry module={guidedModule} />
         ) : (
           <>
+            {!peek && allowVita && screen === "wellness-weight" && <VitaEntry module="weight" composer={false} />}
+            {!peek && allowVita && screen === "wellness-symptoms" && <VitaEntry module="symptoms" composer={false} />}
             {screen === "com" && <VitaEntry module="community" />}
             {screen === "medications" && <VitaEntry module="medications" />}
           </>
