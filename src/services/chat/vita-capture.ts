@@ -71,6 +71,10 @@ export async function confirmCapture(action: CaptureAction, unusual: boolean,
     if (![receipt?.receiptId, receipt?.entityType, receipt?.entityId].every(v => typeof v === "string" && v.trim())) {
       throw new Error("VITA_MISSING_RECEIPT");
     }
+    // La actualización es independiente del POST. Incluso si el módulo no
+    // carga sin conexión, el usuario no debe repetir una escritura exitosa.
+    void import("./vita-refresh").then(({ refreshVitaCapture }) =>
+      refreshVitaCapture(owner, receipt.receiptId, action.kind)).catch(() => {});
     return "saved";
   } catch (error) {
     if (error instanceof ApiError) {

@@ -198,3 +198,6 @@ El evento wellness:sos de PanicOverlay inicia una cuenta de cinco segundos que a
 - Después solo entró `ce193978` (`docs/agents/team.md`, reparto de Vita Fase 1) y este registro, ambos sin código.
 - **No entran:** 10 commits nuevos de ios-protocol que llegaron después de la verificación. Van al siguiente ciclo, con sus propias comprobaciones.
 - Sin push: el merge a dev y el push los hace el orquestador.
+
+## 2026-12-12 · F1-A3 · ios-builder y vita-agent
+Tras un comprobante válido, Vita invalida programa (incluye home-intake), plan nutricional y consultas del dominio, y solicita la recarga del Motor y Protocolo. WellnessDietDay guarda readDietDay en estado local y no consume los registros de nutritionIntakeLogs que usa Inicio. Para que Hoy e Historial reflejen el mismo dato, ios-builder debe integrar la lectura del día ante el evento window vita:intake-refresh y al volver a entrar. Conservar los borradores y no sumar las cantidades de la propuesta. No edité Nutrición por la división de áreas. El contrato tampoco especifica un comprobante público para la confirmación verbal hecha en servidor. Vita-agent debe exponer la señal de éxito para actualizar también ese caso sin interpretar la transcripción.

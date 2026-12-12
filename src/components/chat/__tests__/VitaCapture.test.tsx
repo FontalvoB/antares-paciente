@@ -4,7 +4,8 @@ import { normalizeVitaActions } from "../../../utils/vitaActions";
 import { ApiError } from "../../../utils/apiClient";
 import { VitaActions } from "../VitaActions";
 
-const mock = vi.hoisted(() => ({ api: vi.fn(), owner: "a", edit: vi.fn() }));
+const mock = vi.hoisted(() => ({ api: vi.fn(), owner: "a", edit: vi.fn(), refresh: vi.fn() }));
+vi.mock("../../../services/chat/vita-refresh", () => ({ refreshVitaCapture: mock.refresh }));
 vi.mock("../../../context/AppContext", () => ({ useApp: () => ({ navigate: vi.fn() }) }));
 vi.mock("../../../utils/apiClient", async original => ({ ...await original<object>(), apiFetch: mock.api }));
 vi.mock("../../../utils/sessionIdentity", () => ({ sessionUserId: () => mock.owner }));
@@ -29,6 +30,7 @@ beforeEach(() => {
   mock.owner = "a";
   mock.api.mockReset().mockResolvedValue(receipt);
   mock.edit.mockClear();
+  mock.refresh.mockClear();
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -67,8 +69,10 @@ it("bloquea el doble toque y reintenta sin cambiar la propuesta si falta comprob
   act(() => { fireEvent.click(button); fireEvent.click(button); });
   await screen.findByText("Reintentar");
   expect(mock.api).toHaveBeenCalledTimes(1);
+  expect(mock.refresh).not.toHaveBeenCalled();
   tap("Reintentar");
   await screen.findByText("Registro guardado");
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledExactlyOnceWith("a", "receipt", "record_water"));
   expect(mock.api.mock.calls[1][1].body).toEqual(mock.api.mock.calls[0][1].body);
 });
 
