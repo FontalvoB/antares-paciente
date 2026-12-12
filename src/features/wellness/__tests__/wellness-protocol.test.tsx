@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { WellnessProtocol } from "../protocol/WellnessProtocol";
 import {
@@ -33,6 +39,12 @@ vi.mock("../../../i18n/I18nContext", () => {
   return { useT: () => t, useI18n: () => ({ t, lang: "es" as const }) };
 });
 
+vi.mock("@ionic/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ionic/react")>()),
+  IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
+    isOpen ? <div role="dialog">{children}</div> : null,
+}));
+
 vi.mock("../../../components/Screen", () => ({
   Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -65,6 +77,13 @@ beforeEach(() => {
 });
 
 const doneCount = (text: string) => screen.getAllByText(text).length > 0;
+const focusCard = (name: string) =>
+  within(screen.getByRole("region", { name, current: "step" }));
+const panelFor = (button: HTMLElement) => {
+  const panel = document.getElementById(button.getAttribute("aria-controls")!);
+  if (!panel) throw new Error("El control no tiene un panel asociado");
+  return panel;
+};
 const row = (label: string) =>
   screen
     .getAllByRole("button")
@@ -96,21 +115,27 @@ describe("WellnessProtocol (rediseño)", () => {
     expect(
       screen.getByText("Te faltan Ejercicio, Dieta, Vitales y Emocional"),
     ).toBeTruthy();
-    fireEvent.click(row("Cofre"));
+    const chest = row("Cofre");
+    const panel = panelFor(chest);
+    expect(panel.hasAttribute("inert")).toBe(true);
+    fireEvent.click(chest);
+    expect(panel.hasAttribute("inert")).toBe(false);
     expect(
-      screen.getByText("Se abre cuando completes los 4 pasos del día."),
+      within(panel).getByText("0 de 4 pasos para abrir el cofre"),
     ).toBeTruthy();
+    expect(screen.queryByText("Abrir cofre")).toBeNull();
   });
 
   it("una sola acción principal, cuyo verbo lleva a la acción del paso", () => {
     render(<WellnessProtocol />);
-    const primary = () =>
-      document.querySelectorAll("ion-button.pr-primary-btn");
-    expect(primary()).toHaveLength(1);
-    expect(primary()[0].textContent).toBe("Empezar sesión");
+    const primary = [
+      ...document.querySelectorAll("ion-button.pr-primary-btn"),
+    ].filter((button) => !button.closest("[inert]"));
+    expect(primary).toHaveLength(1);
+    expect(primary[0]).toBe(focusCard("Ejercicio").getByText("Empezar sesión"));
     expect(screen.getByText("Ahora · Paso 1 de 5")).toBeTruthy();
     expect(screen.queryByText(/Marcar como hecho|Abrir módulo/)).toBeNull();
-    fireEvent.click(primary()[0]);
+    fireEvent.click(primary[0]);
     expect(state.navigate).toHaveBeenCalledWith("wellness-exercise");
     // Navegar no completa el paso: se completa haciendo la sesión.
     expect(doneCount("0 de 5 pasos")).toBe(true);
@@ -126,14 +151,18 @@ describe("WellnessProtocol (rediseño)", () => {
   it("vitales se confirma a mano con «Ya lo hice», nunca de un toque", () => {
     saveProtocolHistory({ [TODAY()]: ["exercise", "diet"] });
     render(<WellnessProtocol />);
-    const primary = document.querySelector("ion-button.pr-primary-btn");
-    expect(primary?.textContent).toBe("Medir ahora");
-    fireEvent.click(screen.getByText("Ya lo hice"));
+    const vitals = focusCard("Vitales");
+    expect(vitals.getByText("Medir ahora")).toBeTruthy();
+    fireEvent.click(vitals.getByText("Ya lo hice"));
     expect(doneCount("2 de 5 pasos")).toBe(true);
-    fireEvent.click(screen.getByText("Sí, ya lo hice"));
+    fireEvent.click(vitals.getByText("Sí, ya lo hice"));
     expect(doneCount("3 de 5 pasos")).toBe(true);
     expect(state.toast).toHaveBeenCalledWith("+10 puntos", "ok");
-    expect(screen.getByText("Te falta 1 paso para abrir tu cofre")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {
+        name: "Te falta 1 paso para abrir tu cofre",
+      }),
+    ).toBeTruthy();
     expect(screen.getByRole("status", { name: "" }).textContent).toMatch(
       /Vitales hecho\. Te falta 1 paso para abrir tu cofre\./,
     );
@@ -142,11 +171,18 @@ describe("WellnessProtocol (rediseño)", () => {
   it("explica por qué importa el paso solo cuando se pide", () => {
     render(<WellnessProtocol />);
     const toggle = screen.getByRole("button", { name: /Por qué importa/ });
+    const panel = panelFor(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(document.getElementById("pr-focus-why")?.hidden).toBe(true);
+    expect(panel.hasAttribute("inert")).toBe(true);
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(document.getElementById("pr-focus-why")?.hidden).toBe(false);
+    expect(panel.hasAttribute("inert")).toBe(false);
+    expect(
+      within(panel).getByText("Moverte un poco cada día crea hábito."),
+    ).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.hasAttribute("inert")).toBe(true);
   });
 
   it("el chequeo emocional completa el paso con la cara elegida", () => {
@@ -159,10 +195,9 @@ describe("WellnessProtocol (rediseño)", () => {
   it("abre el cofre solo con los 4 pasos, sin diálogo y una sola vez", () => {
     saveProtocolHistory({ [TODAY()]: FIRST_FOUR });
     render(<WellnessProtocol />);
-    expect(screen.getAllByText("Tu cofre está listo").length).toBeGreaterThan(
-      0,
-    );
-    fireEvent.click(screen.getByText("Abrir cofre"));
+    const chest = focusCard("Tu cofre está listo");
+    expect(panelFor(row("Cofre")).hasAttribute("inert")).toBe(true);
+    fireEvent.click(chest.getByText("Abrir cofre"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(doneCount("5 de 5 pasos")).toBe(true);
     expect(screen.getByText(/puntos del cofre/)).toBeTruthy();

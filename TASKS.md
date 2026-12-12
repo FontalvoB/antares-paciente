@@ -173,6 +173,8 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## P1b — Protocolo: interacción
 
+- [x] P1b · protocol · Recuperar la identidad de la etiqueta de nivel en el catálogo español. Verificado con las 8 pruebas de catálogo.
+- [x] P1b · protocol · Verificar las acciones disponibles y los paneles inertes en las pruebas de Protocolo. Pasaron los 9 casos de la pantalla.
 - [x] P1b · protocol · Tocar todo y documentar estados y destinos. AXe en Safari del simulador y Playwright con escenarios locales. Evidencia en `screenshots/2026-12-12/tap/`.
 - [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
 - [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
