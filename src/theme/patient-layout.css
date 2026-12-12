@@ -191,49 +191,6 @@ body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toas
   .app-stage .app-shell { width: 100%; height: 100dvh; max-height: 100%; border: 0; border-radius: 0; }
 }
 
-/* Inicio no tiene SOS en su barra. En Plan y Perfil la barra puede salir
-   del área visible. El respaldo ocupa una columna propia junto al dock. */
-.patient-layout > .patient-footer:has(> .app-dock):has(> .patient-dock-sos) {
-  --sos-size: var(--ui-dock-item-h);
-  --sos-gap: var(--ui-space-2);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--sos-gap);
-  padding-inline: var(--sos-gap);
-  max-width: calc(var(--ui-dock-max-w) + var(--ui-dock-h) + var(--ui-space-6));
-  width: 100%;
-  align-self: center;
-}
-.patient-footer:has(> .patient-dock-sos) > .vita-nudge { grid-column: 1 / -1; }
-/* El centro del orbe se desplaza media columna al aparecer SOS. */
-.patient-layout .patient-footer:has(> .patient-dock-sos) > .vita-companion::after {
-  left: calc(50% - (var(--sos-size) + var(--sos-gap)) / 2);
-}
-.patient-footer ion-button.patient-dock-sos {
-  order: 2;
-  margin: 0;
-  width: var(--sos-size);
-  height: var(--sos-size);
-  --padding-start: 0;
-  --padding-end: 0;
-  --border-radius: var(--ui-radius-md);
-  --background: var(--ui-sos);
-  --color: var(--ui-on-sos);
-  --box-shadow: none;
-}
-.patient-dock-sos .sos-quick-access-content { font: var(--ui-text-label); }
-
-@media (max-width: 359px) {
-  .patient-layout > .patient-footer:has(> .app-dock):has(> .patient-dock-sos) {
-    --sos-size: var(--ui-target);
-    --sos-gap: var(--ui-space-1);
-  }
-  .patient-footer:has(> .patient-dock-sos) > .app-dock {
-    grid-template-columns: var(--ui-target) 1fr var(--ui-dock-h) 1fr var(--ui-target);
-  }
-}
-
 @media (prefers-color-scheme: dark) {
   /* El área segura pertenece al marco, fuera de la ruta que define los tokens. */
   .app-shell:has(.patient-stage > .patient-layout:is([data-patient-screen="home"],

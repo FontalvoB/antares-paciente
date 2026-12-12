@@ -250,7 +250,7 @@ describe("confirmación de membresía sin SOS flotante", () => {
   it("App condiciona solo el acceso rápido al gate de membresía y conserva el resto del SOS", () => {
     const app = readFileSync("src/App.tsx", "utf8");
     expect(app).toMatch(/showingMembershipGate =\s*welcome\.launchReady && !showingLinkFlow && isMembershipLegalGate\(legalAccess\)/);
-    expect(app).toContain("{!showingMembershipGate && !awaitingPaidQuestionnaire && <SosQuickAccess />}");
+    expect(app).toContain("<SosAccessEnabled.Provider value={!showingMembershipGate && !awaitingPaidQuestionnaire}>");
     expect(app).toMatch(/<SosLayer>[\s\S]*<PanicOverlay \/>[\s\S]*<\/SosLayer>/);
   });
 });

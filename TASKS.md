@@ -271,3 +271,17 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [x] VA · vita-agent · Probar con datos locales en agent-assist-large la galería, la respuesta, el historial al reabrir el panel y la denegación de voz.
 - [x] VA · vita-agent · Abrir el panel al elegir texto desde una llamada fallida y comprobar el teclado.
 - [!] VA · vita-agent · Contrastar el menú, las porciones y el ejercicio con el plan del mismo día en dev con cuenta de prueba.
+
+## Revisión del usuario 2026-12-12 — SHELL (dueño: ios-shell). Capturas y hallazgos: /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario/README.md
+
+Decisión: UN solo SOS, en el centro del Navbar (donde hoy está el orbe), con su cuenta regresiva y Cancelar;
+se quitan el SOS de la cabecera y el SOS suelto junto al dock. El orbe perlado «bueno» sale del dock y pasa a
+ser un compañero flotante y vivo en TODAS las vistas (respira, mira, se acomoda cerca del contenido,
+arrastrable con imán a los bordes, nunca tapa CTA/texto/Navbar; toque = hablar, pulsación larga = chat;
+Reduce Motion = crossfade). Claro y oscuro, agent-large con la cuenta real, tocar todo, capturas antes/después.
+
+- [x] L · shell · U1 Navbar con SOS al centro y orbe flotante vivo en todas las vistas (incluye quitar los otros SOS y que la píldora «Escuchando «Hey Vita»» deje de tapar la cabecera: pasa a ser un estado del orbe flotante)
+- [ ] L · shell · U2 Cabecera y espaciado global — botones de cabecera correctos en claro (no círculos oscuros), contenido nunca cortado bajo el Navbar (padding inferior seguro en todas las rutas)
+- [ ] L · shell · U3 Inicio organizado — mismas secciones y mismo orden, pero con separación clara entre secciones (títulos, ritmo vertical, agrupación), íconos de un solo estilo y alineados; «Para ahora» y la tarjeta del plan legibles en claro y oscuro
+- [ ] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
+- [ ] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)

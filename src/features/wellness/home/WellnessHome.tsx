@@ -339,7 +339,7 @@ export function WellnessHome({
   }, [canManage, contactName, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
     supplementDoses, supplements.status, t, weight.bmi, weightKg, weightProduct]);
   const capabilities = useMemo(
-    () => withCommunity(withSupplements(CAPABILITIES, supplementDoses === null ? null : { dosesToday: supplementDoses })),
+    () => withCommunity(withSupplements(CAPABILITIES.filter(item => item.id !== "sos"), supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
   );
   const rail = useMemo(() => railCapabilities(explore.usage, capabilities), [explore.usage, capabilities]);
@@ -637,7 +637,6 @@ export function WellnessHome({
         onRemaining={() => afterClosingShortcuts(() => setRemainingOpen(true))}
         onInbox={() => afterClosingShortcuts(() => setInboxOpen(true))}
         onAskVita={() => afterClosingShortcuts(askVita)}
-        onPanic={() => afterClosingShortcuts(openPanic)}
         suggestion={suggestion}
         inboxCount={inbox?.length ?? 0}
       />
@@ -730,7 +729,6 @@ export function WellnessHome({
         notify={explore.notify}
         onOpen={openCapability}
         onToggleNotify={explore.toggleNotify}
-        onPanic={() => { setExploreOpen(false); openPanic(); }}
         onAskVita={() => { openVitaAfterExplore.current = true; setExploreOpen(false); }}
       />
 

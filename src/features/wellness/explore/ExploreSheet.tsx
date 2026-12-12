@@ -18,7 +18,6 @@ import {
   close,
   languageOutline,
   mailOutline,
-  medkit,
   notificationsOutline,
   sparkles,
 } from "ionicons/icons";
@@ -174,7 +173,6 @@ export function ExploreSheet({
   notify,
   onOpen,
   onToggleNotify,
-  onPanic,
   onAskVita,
 }: {
   items: readonly Capability[];
@@ -188,7 +186,6 @@ export function ExploreSheet({
   notify: readonly CapabilityId[];
   onOpen: (capability: Capability) => void;
   onToggleNotify: (id: CapabilityId) => void;
-  onPanic: () => void;
   onAskVita: () => void;
 }) {
   const { t } = useI18n();
@@ -260,10 +257,6 @@ export function ExploreSheet({
           <div className="xp-toolbar">
             <IonButton className="xp-close" onClick={onDismiss} aria-label={t("Cerrar")}>
               <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-            </IonButton>
-            <IonButton className="xp-sos" data-sos-access onClick={onPanic} aria-label={t("Abrir SOS de emergencia")}>
-              <IonIcon slot="start" icon={medkit} aria-hidden="true" />
-              SOS
             </IonButton>
           </div>
 

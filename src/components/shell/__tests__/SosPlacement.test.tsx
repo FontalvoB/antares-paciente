@@ -1,40 +1,33 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { SosQuickAccess } from "../../SosQuickAccess";
+import { AppDock } from "../AppDock";
+import { SosAccessEnabled } from "../../patient-footer";
 
 const openPanic = vi.fn();
 vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ flow: "app", user: {}, panicOpen: false, openPanic }),
 }));
-vi.mock("../../../i18n/I18nContext", () => ({ useT: () => (key: string) => key }));
-
+vi.mock("../../../features/wellness/vita", () => ({ useVitaPanel: () => ({ expanded: false }) }));
+vi.mock("../../brand/DockVitaOrb", () => ({ DockVitaOrb: () => null }));
+vi.mock("../../../i18n/I18nContext", () => ({
+  useT: () => (key: string) => key, useI18n: () => ({ t: (key: string) => key }),
+}));
 afterEach(() => { cleanup(); openPanic.mockClear(); });
 
-it.each(["ion-modal", "ion-alert"])("mantiene SOS en la página bajo %s", async tag => {
-  const { container } = render(
-    <div className="app-shell">
-      <div className="patient-layout">
-        <button data-sos-access>Cabecera</button>
-        <footer className="patient-footer"><nav className="app-dock" /></footer>
-      </div>
-      <div className="sos-layer"><SosQuickAccess /></div>
-    </div>,
-  );
-  const shortcut = () => screen.queryByLabelText("Abrir SOS de emergencia");
-  await waitFor(() => expect(shortcut()?.closest("footer")).toBeTruthy());
-  fireEvent.click(shortcut()!);
+it("mantiene un único SOS en la tercera posición al navegar y al abrir una alerta", () => {
+  const { rerender } = render(<AppDock current="home" />);
+  const button = screen.getByLabelText("Abrir SOS de emergencia");
+  expect(screen.getByRole("navigation").children[2]).toBe(button);
+  fireEvent.click(button);
   expect(openPanic).toHaveBeenCalledOnce();
+  const alert = document.body.appendChild(document.createElement("ion-alert"));
+  rerender(<AppDock current="prof" />);
+  expect(alert.querySelector("[data-sos-access]")).toBeNull();
+  alert.remove();
+  expect(screen.getByRole("navigation").children[2]).toBe(screen.getByLabelText("Abrir SOS de emergencia"));
+});
 
-  const modal = document.createElement(tag);
-  container.append(modal);
-  await new Promise(resolve => requestAnimationFrame(resolve));
-  expect(shortcut()?.closest("footer")).toBeTruthy();
-
-  const header = screen.getByText("Cabecera");
-  vi.spyOn(header, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 44, 44));
-  vi.spyOn(header.parentElement!, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 375, 812));
-  modal.remove();
-  await waitFor(() => expect(shortcut()).toBeNull());
-  header.remove();
-  await waitFor(() => expect(shortcut()?.closest("footer")).toBeTruthy());
+it("respeta el bloqueo de acceso durante el consentimiento", () => {
+  render(<SosAccessEnabled.Provider value={false}><AppDock current="home" /></SosAccessEnabled.Provider>);
+  expect(screen.queryByLabelText("Abrir SOS de emergencia")).toBeNull();
 });

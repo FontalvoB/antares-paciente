@@ -1,5 +1,5 @@
 import { IonBadge, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal } from "@ionic/react";
-import { checkboxOutline, chevronForward, close, flagOutline, lockClosedOutline, mailOutline, medkit, notificationsOutline } from "ionicons/icons";
+import { checkboxOutline, chevronForward, close, flagOutline, lockClosedOutline, mailOutline, notificationsOutline } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import heartArt from "../../../assets/explore/heart.webp";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -18,7 +18,7 @@ const SHORTCUTS = [
 ] as const satisfies readonly { id: CapabilityId; label: string; art?: string; action?: "hydration" | "remaining" }[];
 
 export function HomeShortcuts({
-  open, onClose, onDidDismiss, onNavigate, onHydration, onRemaining, onInbox, onAskVita, onPanic, suggestion, inboxCount,
+  open, onClose, onDidDismiss, onNavigate, onHydration, onRemaining, onInbox, onAskVita, suggestion, inboxCount,
 }: {
   open: boolean;
   onClose: () => void;
@@ -28,7 +28,6 @@ export function HomeShortcuts({
   onRemaining: () => void;
   onInbox: () => void;
   onAskVita: () => void;
-  onPanic: () => void;
   suggestion: VitaSuggestion | null;
   inboxCount: number;
 }) {
@@ -46,10 +45,6 @@ export function HomeShortcuts({
         <div className="hm2-shortcuts-toolbar">
           <IonButton className="hm2-shortcuts-close" fill="clear" aria-label={t("Cerrar")} onClick={onClose}>
             <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-          </IonButton>
-          <IonButton className="hm2-sos" data-sos-access onClick={onPanic} aria-label={t("Abrir SOS de emergencia")}>
-            <IonIcon slot="start" icon={medkit} aria-hidden="true" />
-            SOS
           </IonButton>
         </div>
         <IonContent className="hm2-shortcuts-content">
