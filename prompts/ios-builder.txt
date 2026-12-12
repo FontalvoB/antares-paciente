@@ -39,3 +39,5 @@ Nunca: git push, modificar main/dev, git reset --hard, borrar ramas, tocar firma
 Empieza ahora por la FASE A.
 
 RUMBO VIGENTE (pedido del usuario): lee docs/agents/redesign-brief.md antes de la fase B. Los módulos se rediseñan de verdad, no se retocan.
+
+Lee también docs/agents/modules-north-star.md: define estructura, verbos, estados y datos de Protocolo, Nutrición y Ejercicio.

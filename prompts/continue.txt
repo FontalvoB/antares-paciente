@@ -1,3 +1,5 @@
 TASKS.md todavía tiene ítems abiertos. Continúa con el siguiente. Si alguno está bloqueado, escribe el bloqueo concreto en BLOCKERS.md y pasa al siguiente.
 
 Rumbo vigente: rediseño real módulo por módulo según docs/agents/redesign-brief.md (flow-to-ux → UX_MAP.md → rediseño con íconos e ilustraciones → todos los estados).
+
+Norte de producto de Protocolo/Nutrición/Ejercicio: docs/agents/modules-north-star.md (manda sobre retoques).
