@@ -329,6 +329,11 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - [BAJA] TASKS.md:91 — N8 da por verificadas las filas al 200 %, pero nutrition-completo-dia-texto200-small-light-text200.png aún muestra «Ar…», «Pe…» y horas truncadas, a diferencia de la captura de «parcial» → regenerar las capturas de los 11 escenarios con la misma revisión final y actualizar la nota según el resultado.
 
+## f01038a4 docs(agents): interaction bar and tap-everything verification — revisado 2026-12-12 01:09
+
+- [BAJA] docs/agents/interaction-bar.md:17 — La ruta de captura es idéntica para el estado ideal y el de error o vacío del mismo control. La segunda captura sobrescribe la primera → incluir el estado en el nombre del archivo.
+- [MEDIA] docs/agents/interaction-bar.md:25 — La guía permite usar solo el fondo para indicar una pulsación, pero el token --ui-surface-pressed no está definido en src. Al seguir esa opción se pierde la respuesta visual prevista → indicar un token existente como --ui-surface-sunken para filas blancas y --ui-primary-pressed para botones primarios.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -405,3 +410,4 @@ e5c9e7a3 [reviewed]
 727524f9 [reviewed]
 f7fa62bc [reviewed]
 5c72a38c [reviewed]
+f01038a4 [reviewed]
