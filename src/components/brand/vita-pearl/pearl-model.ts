@@ -153,6 +153,7 @@ export interface PearlModel {
 }
 
 export interface PearlLevels {
+  gaze?: { x: number; y: number };
   /** Nivel saneado 0..1 de la voz del paciente, o `null` si no se lee. */
   input: number | null;
   /** Nivel saneado 0..1 de la voz de Vita, o `null` si no se lee. */
@@ -192,6 +193,7 @@ export function createPearlModel(expression: VitaPearlExpression, reduced = fals
     ambient, peekAt: nextIn(FIRST_PEEK), peekN: 0, glanceAt: 0.8, glanceX: 0, glanceY: 0,
     rings: [], motes: [], sched: [], noiseT: 0,
   };
+  if (ambient) settle(model);
   return model;
 }
 
@@ -335,6 +337,12 @@ function targets(model: PearlModel): NumValues {
   const def = stateDef(model);
   const tgt = {} as NumValues;
   for (const key of NUM_KEYS) tgt[key] = def[key];
+  if (model.ambient && model.state === "rest") {
+    tgt.face = 1;
+    tgt.mouthSmile = 0.42;
+    tgt.eyeSmile = 0.16;
+    tgt.breathPer = 4;
+  }
   if (model.pressed && !model.reduced) {
     tgt.face = Math.max(tgt.face, 0.9);
     tgt.eyeOpen = 0.18;
@@ -406,6 +414,10 @@ export function step(model: PearlModel, rawDt: number, levels: PearlLevels = { i
     tgt.gazeY = model.sacY;
   }
   if (!rm) liveTargets(model, tgt);
+  if (!rm && levels.gaze && model.state === "rest") {
+    tgt.gazeX = levels.gaze.x;
+    tgt.gazeY = levels.gaze.y;
+  }
   for (const key of NUM_KEYS) {
     const r = key === "face"
       ? (tgt.face > model.cur.face ? (rm ? 7 : 4.2) : (rm ? 7 : 2.6))

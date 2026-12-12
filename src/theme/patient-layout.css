@@ -229,3 +229,47 @@ body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toas
     grid-template-columns: var(--ui-target) 1fr var(--ui-dock-h) 1fr var(--ui-target);
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  /* El área segura pertenece al marco, fuera de la ruta que define los tokens. */
+  .app-shell:has(.patient-stage > .patient-layout:is([data-patient-screen="home"],
+    [data-patient-screen="protocol"], [data-patient-screen="wellness-diet"],
+    [data-patient-screen="wellness-exercise"]):not(.patient-peek)) {
+    background: var(--ui-night-canvas);
+  }
+  .patient-toolbar-actions ion-button.patient-sos { --color: var(--ui-danger); }
+  .patient-shortcuts .patient-menu-sos {
+    --color: var(--ui-danger);
+    --background: var(--ui-danger-soft);
+    --border-color: var(--ui-danger-soft);
+  }
+  .patient-menu-sos .patient-menu-icon { background: transparent; }
+  .patient-menu .patient-menu-sos ion-icon { color: var(--ui-danger); }
+  .app-shell .screen.hm2-screen {
+    --hm2-card-fill: var(--ui-surface);
+    --hm2-card-border: var(--ui-border);
+    --hm2-streak-fill: var(--ui-warning-soft);
+    --hm2-streak-ink: var(--ui-warning);
+    --hm2-shadow: none;
+  }
+  .app-shell .hm2-screen .hm2-hero { background: var(--ui-surface); }
+  .hm2-screen .hm2-rail-placeholder { background: var(--ui-primary-soft); }
+  .hm2-screen .hm2-rail-notify { background: var(--ui-surface); }
+  .hm2-screen .hm2-rail-notify[aria-pressed="true"] {
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
+  }
+  .hm2-screen .vita-home-composer-inline ion-button.vita-home-mic {
+    --background: var(--ui-primary);
+    --color: var(--ui-on-primary);
+  }
+  .patient-layout .wl-diet-tabs ion-segment-button {
+    --indicator-color: var(--ui-primary-soft);
+    --color-checked: var(--ui-primary-pressed);
+  }
+  .patient-layout .wl-diet-scroll.wl-pv {
+    --nd-glass: var(--ui-surface);
+    --nd-glass-edge: var(--ui-border);
+    --nd-shadow: none;
+  }
+}

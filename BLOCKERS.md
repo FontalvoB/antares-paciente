@@ -57,14 +57,17 @@ En la ejecución de seis archivos de pruebas pasaron 46 de 47 casos, incluidos t
 ## 2026-12-12 · V · Vita · Prueba de todos los controles en iOS
 
 - Resueltos los bloqueos iniciales de Git y CoreSimulator. En el simulador de Vita se recorrieron con AXe Inicio, Nutrición, Ejercicio, Perfil y Protocolo en Safari con datos sintéticos. Capturas locales en `screenshots/2026-12-12/vita-ios-*`.
-- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. El iPhone 13 mini asignado estaba en uso por Ejercicio. Falta medir cuadros en ese dispositivo cuando quede libre.
+- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. La medición del iPhone 13 mini se detalla en V7.
 - La primera ejecución general de Vitest se interrumpió tras varios fallos de PanicOverlay. El registro mostró un TypeError en imOk al leer catch y varias pruebas superaron los cinco segundos. En la repetición aislada, con un trabajador y tiempo máximo de 60 segundos, pasaron las 56 pruebas de PanicOverlay. También pasaron las 43 de Vita, AppDock y VoiceOrb. La suite general quedó incompleta.
 
 ## 2026-12-12 · Vita V7 · Rendimiento en iPhone 13 mini
 
-El simulador compartido asignado F824BF61-9FF0-4C47-93C1-A3D374E6A0F4 sigue arrancado como agent-ex-small. No se interrumpió la sesión de Ejercicio. Para cerrar V7 falta que quede libre y medir allí los cuadros de la animación con movimiento normal.
+**Pendiente de rendimiento.** El orquestador habilitó el iPhone 13 mini F824BF61-9FF0-4C47-93C1-A3D374E6A0F4. Se midió Safari con una copia de producción y datos locales de prueba. El obstáculo actual es que los dos lienzos visibles no sostienen 60 fps. El simulador estuvo bajo carga concurrente, por lo que no se puede atribuir la caída solo al orbe ni extrapolarla a un iPhone físico.
 
-En Chromium se verificó que el orbe se detiene al ocultarse, se reactiva al volver y queda sin animaciones al reducir movimiento. El botón se mantuvo fijo durante el ciclo. Conserva el nombre accesible «Abrir conversación con Vita» y la descripción «Vita, tu acompañante. Toca para hablar.». El recorrido en navegador a 375 × 812 con movimiento reducido no acredita rendimiento nativo. En Safari del simulador grande se verificó la tarjeta de Nutrición con datos de prueba.
+- Se contaron las llamadas a requestAnimationFrame y los repintados de cada lienzo durante ventanas de 8 segundos. Con la perla de Inicio y del dock simultáneas se observaron 20–30 fps, frente a 59,65 en una ventana con ambos lienzos ocultos y sin repintados. En otra prueba con ambos ocultos Safari cayó a 25,73 fps.
+- Se redujeron los puntos del contorno pequeño, los cálculos por punto y el área pintada por los gradientes. En las ocho ventanas siguientes, cada lienzo repintó entre 11,80 y 31,25 veces por segundo. La frecuencia de Safari fue de 11,68 a 31,12 fps. Esta medición no demuestra una mejora.
+- Falta repetir con el Mac sin otras compilaciones o en un iPhone de prueba y perfilar los lienzos si la diferencia persiste. No se modificó la actividad de otros agentes.
+- Con Reducir movimiento, las imágenes de los lienzos permanecieron idénticas al comparar dos muestras separadas por 900 ms en Inicio y Perfil, a 375 y 440 puntos. El toque siguió abriendo y cerrando el chat. El botón conserva el nombre «Abrir conversación con Vita» y la descripción «Vita, tu acompañante. Toca para hablar.». Capturas en `screenshots/2026-12-12/vita-unified-*` y `vita-v7-perf-*`.
 
 ### Verificación cruzada del montaje de Vita
 
@@ -76,7 +79,7 @@ Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest a
 
 Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
 
-En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Queda para revisión de ios-vita.
+En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Resuelto tras integrar ios-ui. En la repetición pasaron las 59 pruebas seleccionadas, incluidas las de VitaEntry.
 
 ## 2026-12-12 · N15 · nutrition · Instalación en el iPhone físico
 
@@ -91,6 +94,9 @@ En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactiv
   - **Resuelto en ios-protocol.** El valor de `{level} · {name}` en `es.json` vuelve a coincidir con su clave. Pasaron las 8 pruebas de `catalog.test.ts` sin excepciones nuevas.
   - **Resueltas en ios-protocol.** Las 9 pruebas de `wellness-protocol.test.tsx` pasan. Se comprueba la acción del paso actual, el progreso del cofre y la apertura y el cierre de los paneles vinculados por `aria-controls`.
   - **Nuevo:** 2 de `home-v3-header.test.tsx`. No encuentran «Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?» ni su versión en inglés. Desde `7d8ddf83` (Vita), `WellnessHome.tsx:504` solo muestra la presentación si no hay sugerencia contextual o si la sugerencia es `ask`. El fixture de la prueba recibe otra sugerencia. Lo decide el responsable de Vita: ajustar la prueba a la nueva regla o mantener la identidad «agente de salud con IA» visible siempre en el hero, que es un requisito de cumplimiento. No lo toqué.
+  - `catalog.test.ts`: el espacio no separable de Protocolo ya está anotado arriba.
+  - Las 5 de `wellness-protocol.test.tsx`, también anotadas arriba.
+  - **Resuelto por ios-vita**. Las 22 pruebas de `home-v3-header.test.tsx` pasan. Con un paso pendiente se muestra la recomendación. Sin plan vinculado se comprueba la presentación de Vita. En ambos casos Inicio identifica a Vita como agente de salud con IA en español e inglés.
 
 ## 2026-12-12 · builder (Nutrición e integración) · Ítems abiertos fuera de mi área
 

@@ -4,7 +4,8 @@
  *
  * 1. Sesión guiada de Ejercicio: el SOS de la cabecera sigue visible y sin tapar.
  * 2. Un toque abre la cuenta regresiva accesible; cancelar no avisa a nadie.
- * 3. Con un modal de Nutrición abierto, el acceso flotante queda encima.
+ * 3. Con una hoja de Nutrición abierta, el acceso SOS queda debajo (no se superpone);
+ *    al cerrarla, el SOS de la cabecera abre la cuenta regresiva.
  * 4. Sin cancelar, a los 5 s se llama a emergencias y se registra un aviso local.
  * El SOS local no llama al backend de SOS. Ver la base en e2e/fixtures/manual-qa.mjs.
  */
@@ -75,7 +76,8 @@ await runWidths("wellness-sos", async ({ page, context, shot }) => {
   assert.deepEqual((await audit(page)).map((entry) => entry.result), ["cancelled"]);
   assert.deepEqual(await notices(page), []);
 
-  // 3) Modal abierto (foto de Nutrición): el acceso flotante queda encima del modal.
+  // 3) Modal abierto (foto de Nutrición): el acceso SOS queda bajo la hoja de Ionic
+  //    (88a18c0b, ios-shell) y no se superpone; al cerrar la hoja vuelve el de la cabecera.
   await dock(page).getByRole("button", { name: "Nutrición", exact: true }).click().catch(async () => {
     await page.getByRole("button", { name: "Salir de la sesión" }).click();
     await dock(page).getByRole("button", { name: "Nutrición", exact: true }).click();
@@ -83,17 +85,20 @@ await runWidths("wellness-sos", async ({ page, context, shot }) => {
   await expect(page.getByRole("heading", { name: "Nutrición", level: 1 })).toBeVisible();
   await dismissVita(page);
   await page.locator(".wl-diet-now").getByRole("button", { name: /Foto con IA/ }).click();
-  await expect(page.locator("ion-modal.wl-diet-modal")).toBeVisible();
-  const quick = page.locator(".sos-quick-access");
-  await expect(quick).toBeVisible();
-  await assertOnTop(page, quick, "SOS flotante sobre el modal");
+  const sheet = page.locator("ion-modal.wl-diet-modal");
+  await expect(sheet).toBeVisible();
+  await expect(page.locator(".sos-quick-access")).toHaveCount(0);
   await shot("03-modal");
+  await sheet.evaluate((el) => el.dismiss());
+  await expect(sheet).toBeHidden();
 
   // 4) Sin cancelar: a los 5 s se llama a emergencias y queda un aviso local.
+  const nutritionSos = page.getByRole("button", { name: "Abrir SOS de emergencia" }).first();
+  await assertOnTop(page, nutritionSos, "SOS de la cabecera en Nutrición");
   await pause();
-  await quick.click();
+  await nutritionSos.click();
   await expect(dialog).toBeVisible();
-  await assertOnTop(page, dialog.getByRole("button", { name: "Cancelar SOS" }).first(), "Cuenta regresiva sobre el modal");
+  await assertOnTop(page, dialog.getByRole("button", { name: "Cancelar SOS" }).first(), "Cuenta regresiva en Nutrición");
   await page.clock.runFor(6_000);
   await page.clock.resume();
   await expect.poll(async () => (await audit(page)).map((entry) => entry.result), { timeout: 12_000 })

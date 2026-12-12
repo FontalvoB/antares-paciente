@@ -150,3 +150,46 @@ test("exercise", async ({ page }) => {
   await shot(page, "exercise", "hoy-completo", { full: true });
   await home(page);
 });
+
+test("shell · la nube deja una fila compartida para el dock y SOS", async ({ page }) => {
+  await page.locator(".app-dock").getByText("Perfil", { exact: true }).tap();
+  const footer = page.locator(".patient-footer");
+  await expect(footer.locator(".vita-companion")).toBeVisible();
+  for (const percent of [100, 200]) {
+    await page.evaluate(size => document.documentElement.style.setProperty("font-size", size + "%", "important"), percent);
+    await page.locator(".pf-scroll").evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(footer.locator(".patient-dock-sos")).toBeVisible();
+    await shot(page, "shell", "perfil-" + percent);
+    const [cloud, dock, sos] = await Promise.all(
+      [".vita-companion", ".app-dock", ".patient-dock-sos"].map(selector => footer.locator(selector).boundingBox()),
+    );
+    expect(cloud.y + cloud.height).toBeLessThanOrEqual(dock.y);
+    expect(cloud.width).toBeGreaterThanOrEqual(sos.x + sos.width - dock.x - 1);
+    expect(dock.x + dock.width).toBeLessThanOrEqual(sos.x);
+    expect(sos.y + sos.height / 2).toBeCloseTo(dock.y + dock.height / 2, 0);
+    expect(sos.x + sos.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(dock.y + dock.height).toBeLessThanOrEqual(page.viewportSize().height - IOS_INSETS.bottom);
+  }
+});
+
+test("shell · una alerta bloquea el SOS de la página hasta cerrarse", async ({ page }) => {
+  const sos = page.locator(".patient-dock-sos");
+  await expect(sos).toBeVisible();
+  await page.evaluate(async () => {
+    const alert = document.createElement("ion-alert");
+    alert.header = "Prueba";
+    alert.buttons = ["Cerrar"];
+    document.querySelector("ion-app").append(alert);
+    await alert.present();
+  });
+  await expect(page.locator("ion-alert")).toBeVisible();
+  await shot(page, "shell", "alerta");
+  await expect(page.locator(".sos-layer .sos-quick-access")).toHaveCount(0);
+  const hit = () => sos.evaluate(button => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(await hit()).toBe(false);
+  await page.getByRole("button", { name: "Cerrar", exact: true }).tap({ timeout: 45000 });
+  await expect.poll(hit).toBe(true);
+});
