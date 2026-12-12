@@ -18,6 +18,7 @@ import { Haptics } from "@capacitor/haptics";
 import { MotionConfig } from "framer-motion";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import {
+  dietStorageKey,
   listDietEntries,
   logDietMeal,
   readDietDay,
@@ -98,6 +99,7 @@ vi.mock("@capacitor/haptics", () => ({
 type Button = { text: string; handler?: () => void };
 vi.mock("@ionic/react", async (original) => ({
   ...(await original<object>()),
+  IonProgressBar: ({value}:{value:number}) => <progress value={value} />,
   IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <div role="dialog">{children}</div> : null,
   IonActionSheet: ({
@@ -465,6 +467,8 @@ describe("historial (2.4)", () => {
     expect(readDietDay(today, date).eaten.lunch?.values.kcal).toBe(640);
 
     fireEvent.click(screen.getAllByLabelText(/^Eliminar Almuerzo/)[0]);
+    expect(readDietDay(today, date).eaten.lunch).toBeTruthy();
+    fireEvent.click(screen.getByText("Eliminar registro"));
     expect(readDietDay(today, date).eaten.lunch).toBeUndefined();
     const toast = screen.getByLabelText("toast");
     expect(toast.textContent).toContain("Registro de almuerzo eliminado.");
@@ -472,21 +476,19 @@ describe("historial (2.4)", () => {
     expect(readDietDay(today, date).eaten.lunch?.values.kcal).toBe(640);
   });
 
-  // 320 escrituras reales en localStorage: margen para la suite completa en paralelo.
   it("pagina localmente más de 300 registros", () => {
-    const start = new Date(today);
-    start.setDate(today.getDate() - 79);
-    for (let index = 0; index < 80; index++) {
-      const day = new Date(start);
-      day.setDate(start.getDate() + index);
-      for (const id of ["breakfast", "lunch", "snack", "dinner"] as const)
-        logDietMeal(day, id, 0, MEAL, false);
-    }
+    const days = Object.fromEntries(Array.from({length:80}, (_,index) => {
+      const day = new Date(today);
+      day.setDate(today.getDate() - index);
+      const eaten = Object.fromEntries(["breakfast","lunch","snack","dinner"].map(id => [id,{values:MEAL}]));
+      return [localISODate(day), {eaten,choices:{},pending:{},waterMl:0}];
+    }));
+    localStorage.setItem(dietStorageKey(), JSON.stringify({days,simplified:false}));
     expect(listDietEntries()).toHaveLength(320);
     setUrl("?tab=historial");
     render(<WellnessDiet />);
     expect(screen.getAllByLabelText(/^Eliminar /)).toHaveLength(30);
     fireEvent.click(screen.getByText("Ver más registros (30 de 320)"));
     expect(screen.getAllByLabelText(/^Eliminar /)).toHaveLength(60);
-  }, 20_000);
+  });
 });

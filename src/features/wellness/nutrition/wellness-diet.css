@@ -2565,6 +2565,44 @@ img:is(.wl-diet-item-icon, .wl-diet-result-icon) {
 img:is(.wl-diet-item-icon, .wl-diet-result-icon):not([data-loaded]) {
   background: var(--aw-iris-soft);
 }
+.meal-loading ion-skeleton-text { height: 10rem; border-radius: var(--nd-radius-md); }
+.meal-day {
+  display: grid;
+  gap: .375rem;
+  padding-block: 1rem;
+  color: var(--aw-ink);
+}
+.meal-day span, .meal-food small {
+  display: block;
+  font-size: .875rem;
+  color: var(--aw-muted);
+}
+.meal-day ion-progress-bar {
+  --background: var(--aw-iris-soft);
+  --progress-background: var(--aw-iris);
+  height: .375rem;
+  border-radius: var(--nd-radius-md);
+}
+.wl-diet-entry ion-button.wl-diet-entry-body {
+  height: auto;
+  --color: var(--aw-ink);
+  --border-radius: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  white-space: normal;
+  text-align: start;
+  text-transform: none;
+  font-weight: 400;
+}
+.wl-diet-entry-body > div { width: 100%; min-width: 0; }
+.wl-diet-entry-body::part(native) { border-radius: 0; }
+.meal-food {
+  margin-block: .625rem;
+  font-size: 1rem;
+}
+.meal-food > span { flex: 1; overflow-wrap: anywhere; }
+.wl-diet-entries > div > ion-item-sliding { margin-bottom: .5rem; }
+
 .meal-progress { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .meal-progress { display: block; width: 75%; accent-color: var(--aw-iris); }

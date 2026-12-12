@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   IonButton,
+  IonActionSheet,
+  IonProgressBar,
   IonIcon,
   IonItem,
   IonItemOption,
@@ -10,7 +12,7 @@ import {
   IonModal,
   IonToast,
 } from "@ionic/react";
-import { createOutline, trashOutline } from "ionicons/icons";
+import { closeOutline, createOutline, trashOutline } from "ionicons/icons";
 import { parseLocalDate } from "../../state/wellness-home-store";
 import type { DietEntry, PhotoDraft, PhotoEstimate } from "../diet-store";
 import { MEAL_CATALOG, MEAL_IDS } from "../meal-catalog";
@@ -23,7 +25,9 @@ import {
 } from "../nutrition-history";
 import type { NutritionFormat } from "../nutrition-format";
 import { MacroFields } from "./MacroFields";
-import { EMPTY_PHOTO, parsePhoto } from "../photo-draft";
+import { ManualEntry } from "./ManualEntry";
+import { FoodIcon } from "./FoodIcon";
+import { EMPTY_PHOTO, asDraft, parsePhoto } from "../photo-draft";
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 const mealLabel = (id: MealId) => MEAL_CATALOG[MEAL_IDS.indexOf(id)].label;
@@ -34,6 +38,12 @@ function draftFromEntry(entry: DietEntry): PhotoDraft {
     value === null || value === undefined ? "" : String(value);
   return {
     ...EMPTY_PHOTO,
+    items: entry.values.items?.every((item) => item.values)
+      ? entry.values.items.map((item) => ({
+          ...item,
+          values: asDraft(item.values!),
+        }))
+      : undefined,
     grams: text(values.grams),
     kcal: text(values.kcal),
     proteinG: text(values.proteinG),
@@ -44,6 +54,7 @@ function draftFromEntry(entry: DietEntry): PhotoDraft {
 }
 
 interface HistoryTabProps {
+  targetKcal?: number;
   today: Date;
   startDate: string;
   entries: DietEntry[];
@@ -59,6 +70,7 @@ interface HistoryTabProps {
 /** Historial (AWA-196): 5 semanas de adherencia, resumen y registros paginados localmente. */
 export function HistoryTab({
   today,
+  targetKcal,
   startDate,
   entries,
   meals,
@@ -71,6 +83,8 @@ export function HistoryTab({
   const { t, locale, format, energy, macros } = fmt;
   const [filter, setFilter] = useState<string | null>(null);
   const [visible, setVisible] = useState(HISTORY_PAGE_SIZE);
+  const [deleting, setDeleting] = useState<DietEntry | null>(null);
+  const [searching, setSearching] = useState(false);
   const [removed, setRemoved] = useState<DietEntry | null>(null);
   const [editing, setEditing] = useState<DietEntry | null>(null);
   const [draft, setDraft] = useState<PhotoDraft>(EMPTY_PHOTO);
@@ -82,6 +96,9 @@ export function HistoryTab({
   const filtered = filter
     ? entries.filter((entry) => entry.date === filter)
     : entries;
+  const totals = new Map<string, number>();
+  for (const { date, values } of filtered)
+    totals.set(date, (totals.get(date) ?? 0) + values.kcal);
   const shown = filtered.slice(0, visible);
   const hasMore = shown.length < filtered.length;
 
@@ -103,9 +120,13 @@ export function HistoryTab({
 
   const remove = (entry: DietEntry) => {
     const result = onDelete(entry);
-    if (result) setRemoved(result);
+    if (result) {
+      setRemoved(result);
+      setEditing(null);
+    }
   };
   const startEdit = (entry: DietEntry) => {
+    setSearching(false);
     setDraft(draftFromEntry(entry));
     setEditError(false);
     setShowErrors(false);
@@ -118,6 +139,8 @@ export function HistoryTab({
       setShowErrors(true);
       return;
     }
+    if (!draft.items && editing.values.items)
+      values.items = editing.values.items;
     if (onEdit(editing, values)) setEditing(null);
     else setEditError(true);
   };
@@ -151,7 +174,11 @@ export function HistoryTab({
               {grid[0].map((cell) => {
                 const date = parseLocalDate(cell.date);
                 return (
-                  <th key={cell.date} scope="col" abbr={date?.toLocaleDateString(locale, { weekday: "long" })}>
+                  <th
+                    key={cell.date}
+                    scope="col"
+                    abbr={date?.toLocaleDateString(locale, { weekday: "long" })}
+                  >
                     {date?.toLocaleDateString(locale, { weekday: "narrow" })}
                   </th>
                 );
@@ -225,70 +252,138 @@ export function HistoryTab({
         </h2>
         {shown.length ? (
           <IonList className="wl-diet-entries" lines="none">
-            {shown.map((entry) => {
+            {shown.map((entry, index) => {
               const label = t(mealLabel(entry.id));
               const when = formatEntryDate(entry.date, locale);
               const adjusted = "grams" in entry.values;
               return (
-                <IonItemSliding key={`${entry.date}-${entry.id}`}>
-                  <IonItem className="wl-diet-entry">
-                    <div className="wl-diet-entry-body">
-                      <p className="wl-diet-entry-when">
-                        <span>
-                          {when} · {label}
-                        </span>
-                        <span
-                          className={`wl-diet-badge ${adjusted ? "is-neutral" : "is-high"}`}
-                        >
-                          {adjusted ? t("Ajustado") : t("Del plan")}
-                        </span>
-                      </p>
-                      <p className="wl-diet-entry-kcal wl-num">
-                        <strong>{energy(entry.values.kcal)}</strong> ·{" "}
-                        {macros(entry.values)}
-                      </p>
+                <div key={`${entry.date}-${entry.id}`}>
+                  {shown[index - 1]?.date !== entry.date && (
+                    <div className="meal-day">
+                      <strong>
+                        {formatEntryDate(entry.date, locale, "long")}
+                      </strong>
+                      <span>
+                        {energy(totals.get(entry.date)!)}
+                        {targetKcal
+                          ? " · " +
+                            t("Meta actual {energy}", {
+                              energy: energy(targetKcal),
+                            })
+                          : ""}
+                      </span>
+                      {targetKcal && targetKcal > 0 ? (
+                        <IonProgressBar
+                          aria-label={t("Progreso diario")}
+                          value={Math.min(
+                            1,
+                            totals.get(entry.date)! / targetKcal,
+                          )}
+                        />
+                      ) : null}
                     </div>
-                    <IonButton
-                      slot="end"
-                      fill="clear"
-                      aria-label={t("Editar {meal} del {date}", {
-                        meal: label,
-                        date: when,
-                      })}
-                      onClick={() => startEdit(entry)}
-                    >
-                      <IonIcon
-                        icon={createOutline}
-                        slot="icon-only"
-                        aria-hidden="true"
-                      />
-                    </IonButton>
-                    <IonButton
-                      slot="end"
-                      fill="clear"
-                      aria-label={t("Eliminar {meal} del {date}", {
-                        meal: label,
-                        date: when,
-                      })}
-                      onClick={() => remove(entry)}
-                    >
-                      <IonIcon
-                        icon={trashOutline}
-                        slot="icon-only"
-                        aria-hidden="true"
-                      />
-                    </IonButton>
-                  </IonItem>
-                  <IonItemOptions side="end" onIonSwipe={() => remove(entry)}>
-                    <IonItemOption
-                      color="danger"
-                      expandable
-                      onClick={() => remove(entry)}
-                    >
-                      {t("Eliminar")}
-                    </IonItemOption>
-                  </IonItemOptions>
-                </IonItemSliding>
+                  )}
+                  <IonItemSliding>
+                    <IonItem className="wl-diet-entry">
+                      <IonButton
+                        fill="clear"
+                        className="wl-diet-entry-body"
+                        onClick={() => startEdit(entry)}
+                      >
+                        <div>
+                          <p className="wl-diet-entry-when">
+                            <span>{label}</span>
+                            <span
+                              className={`wl-diet-badge ${adjusted ? "is-neutral" : "is-high"}`}
+                            >
+                              {entry.confirmed
+                                ? t("Registrada")
+                                : adjusted
+                                  ? t("Ajustado")
+                                  : t("Del plan")}
+                            </span>
+                          </p>
+                          {entry.values.items?.length ? (
+                            entry.values.items.map((food, i) => (
+                              <span className="meal-food" key={i}>
+                                <FoodIcon code={food.code} name={food.name} />
+                                <span>
+                                  {food.name}
+                                  <small>
+                                    {food.unit === "unit"
+                                      ? t("{count} u.", {
+                                          count: format(food.amount),
+                                        })
+                                      : fmt.grams(food.amount)}
+                                  </small>
+                                </span>
+                                {food.values && (
+                                  <small>{energy(food.values.kcal)}</small>
+                                )}
+                              </span>
+                            ))
+                          ) : (
+                            <span>{t("Sin detalle de alimentos")}</span>
+                          )}
+                          <p className="wl-diet-entry-kcal wl-num">
+                            {!entry.missingEnergy && (
+                              <strong>{energy(entry.values.kcal)}</strong>
+                            )}
+                            {!entry.partial && <> · {macros(entry.values)}</>}
+                          </p>
+                        </div>
+                      </IonButton>
+                      {!entry.confirmed && (
+                        <IonButton
+                          slot="end"
+                          fill="clear"
+                          aria-label={t("Editar {meal} del {date}", {
+                            meal: label,
+                            date: when,
+                          })}
+                          onClick={() => startEdit(entry)}
+                        >
+                          <IonIcon
+                            icon={createOutline}
+                            slot="icon-only"
+                            aria-hidden="true"
+                          />
+                        </IonButton>
+                      )}
+                      {!entry.confirmed && (
+                        <IonButton
+                          slot="end"
+                          fill="clear"
+                          aria-label={t("Eliminar {meal} del {date}", {
+                            meal: label,
+                            date: when,
+                          })}
+                          onClick={() => setDeleting(entry)}
+                        >
+                          <IonIcon
+                            icon={trashOutline}
+                            slot="icon-only"
+                            aria-hidden="true"
+                          />
+                        </IonButton>
+                      )}
+                    </IonItem>
+                    {!entry.confirmed && (
+                      <IonItemOptions
+                        side="end"
+                        onIonSwipe={() => setDeleting(entry)}
+                      >
+                        <IonItemOption
+                          color="danger"
+                          expandable
+                          onClick={() => setDeleting(entry)}
+                        >
+                          {t("Eliminar")}
+                        </IonItemOption>
+                      </IonItemOptions>
+                    )}
+                  </IonItemSliding>
+                </div>
               );
             })}
           </IonList>
@@ -302,7 +397,7 @@ export function HistoryTab({
                   )}
             </p>
             {!filter && onGoToday && (
-              <IonButton onClick={onGoToday}>{t("Ir a Hoy")}</IonButton>
+              <IonButton onClick={onGoToday}>{t("Registrar comida")}</IonButton>
             )}
           </div>
         )}
@@ -321,6 +416,26 @@ export function HistoryTab({
         )}
       </section>
 
+      <IonActionSheet
+        isOpen={!!deleting}
+        header={t("¿Eliminar este registro?")}
+        buttons={[
+          {
+            text: t("Eliminar registro"),
+            role: "destructive",
+            handler: () => {
+              if (deleting) remove(deleting);
+              setDeleting(null);
+            },
+          },
+          {
+            text: t("Cancelar"),
+            role: "cancel",
+            handler: () => setDeleting(null),
+          },
+        ]}
+        onDidDismiss={() => setDeleting(null)}
+      />
       <IonToast
         isOpen={Boolean(removed)}
         message={
@@ -354,22 +469,56 @@ export function HistoryTab({
       >
         {editing && (
           <div className="wl-diet-dialog">
+            <header className="wl-diet-dialog-head">
             <h2 id="wl-diet-edit-title">
-              {t("Editar registro")} · {t(mealLabel(editing.id))} ·{" "}
+              {editing.confirmed ? t("Registro confirmado") : t("Editar registro")} · {t(mealLabel(editing.id))} ·{" "}
               {formatEntryDate(editing.date, locale)}
             </h2>
-            <MacroFields
-              draft={draft}
-              onChange={setDraft}
-              showAllErrors={showErrors}
-            />
+            <IonButton fill="clear" className="wl-diet-close" aria-label={t("Cerrar")} onClick={()=>setEditing(null)}>
+              <IonIcon icon={closeOutline} slot="icon-only" aria-hidden="true" />
+            </IonButton>
+            </header>
+            {editing.confirmed ? (
+              <p>
+                {!editing.missingEnergy && energy(editing.values.kcal)}{" "}
+                {!editing.partial && macros(editing.values)} ·{" "}
+                {t("Sin detalle de alimentos")}
+              </p>
+            ) : draft.items ? (
+              <ManualEntry
+                fmt={fmt}
+                draft={draft}
+                onDraftChange={setDraft}
+                showAllErrors={showErrors}
+                onSearching={setSearching}
+              />
+            ) : (
+              <MacroFields
+                draft={draft}
+                onChange={setDraft}
+                showAllErrors={showErrors}
+              />
+            )}
             {editError && (
               <p role="alert">
                 {t("No se pudo guardar el registro. Inténtalo de nuevo.")}
               </p>
             )}
             <div className="wl-diet-dialog-actions">
-              <IonButton onClick={saveEdit}>{t("Guardar cambios")}</IonButton>
+              {!editing.confirmed && (
+                <>
+                  <IonButton disabled={searching} onClick={saveEdit}>
+                    {t("Guardar cambios")}
+                  </IonButton>
+                  <IonButton
+                    fill="clear"
+                    color="danger"
+                    onClick={() => setDeleting(editing)}
+                  >
+                    {t("Eliminar")}
+                  </IonButton>
+                </>
+              )}
               <IonButton fill="outline" onClick={() => setEditing(null)}>
                 {t("Cancelar")}
               </IonButton>

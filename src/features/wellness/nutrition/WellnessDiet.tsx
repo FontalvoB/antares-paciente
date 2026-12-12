@@ -7,7 +7,7 @@
  */
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useState } from "react";
-import { IonChip, IonToast } from "@ionic/react";
+import { IonChip, IonToast, IonSkeletonText, IonButton } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
@@ -42,7 +42,6 @@ import {
   listDietEntries,
   syncConfirmedIntake,
   logDietMeal,
-  mealsLoggedByDate,
   readDietDay,
   readDietPlanDetails,
   restoreDietMeal,
@@ -355,10 +354,23 @@ function WellnessDietDay({
     ? plan?.meals.find(({ id }) => id === capture.meal)
     : undefined;
   // Lectura directa del diario: `update` re-renderiza tras cada escritura.
-  const history =
-    tab === "historial"
-      ? { entries: listDietEntries(), meals: mealsLoggedByDate() }
-      : null;
+  const [, retryHistory] = useState(0);
+  let history;
+  if (tab === "historial") {
+    try {
+      const entries = listDietEntries(true).sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          MEAL_IDS.indexOf(a.id) - MEAL_IDS.indexOf(b.id),
+      );
+      const meals: Record<string, number> = {};
+      for (const entry of entries)
+        meals[entry.date] = (meals[entry.date] ?? 0) + 1;
+      history = { entries, meals };
+    } catch {
+      history = null;
+    }
+  }
   const suggestion =
     tab !== "hoy" || !plan
       ? null
@@ -778,27 +790,44 @@ function WellnessDietDay({
                 </PlanTab>
               ))}
 
-            {tab === "historial" && history && (
-              <HistoryTab
-                today={today}
-                startDate={home.plan.startDate}
-                entries={history.entries}
-                meals={history.meals}
-                onGoToday={() => setTab("hoy")}
-                fmt={fmt}
-                onDelete={(entry: DietEntry) => {
-                  let removed: DietEntry | null = null;
-                  update(() => {
-                    removed = deleteDietMeal(entry.date, entry.id, demo);
-                  });
-                  return removed;
-                }}
-                onUndo={(entry) => update(() => restoreDietMeal(entry, demo))}
-                onEdit={(entry, values: PhotoEstimate) =>
-                  update(() => updateDietMeal(entry.date, entry.id, values))
-                }
-              />
-            )}
+            {tab === "historial" &&
+              (motor.kind === "loading" ? (
+                <div aria-busy="true" className="meal-loading">
+                  <IonSkeletonText animated />
+                  <IonSkeletonText animated />
+                </div>
+              ) : !history ? (
+                <div className="wl-diet-empty" role="alert">
+                  <p>{t("No pudimos leer el historial.")}</p>
+                  <IonButton onClick={() => retryHistory((i) => i + 1)}>
+                    {t("Reintentar")}
+                  </IonButton>
+                </div>
+              ) : (
+                <HistoryTab
+                  today={today}
+                  startDate={home.plan.startDate}
+                  entries={history.entries}
+                  meals={history.meals}
+                  targetKcal={targets?.kcal ?? legacyPlan?.total.kcal}
+                  onGoToday={() => {
+                    setTab("hoy");
+                    if (quickMeal) openCapture(quickMeal.id, "manual");
+                  }}
+                  fmt={fmt}
+                  onDelete={(entry: DietEntry) => {
+                    let removed: DietEntry | null = null;
+                    update(() => {
+                      removed = deleteDietMeal(entry.date, entry.id, demo);
+                    });
+                    return removed;
+                  }}
+                  onUndo={(entry) => update(() => restoreDietMeal(entry, demo))}
+                  onEdit={(entry, values: PhotoEstimate) =>
+                    update(() => updateDietMeal(entry.date, entry.id, values))
+                  }
+                />
+              ))}
           </motion.div>
           {/* Pase 2: el aviso legal va al pie como nota; no ocupa el primer pliegue. */}
           <WellnessGuidance
