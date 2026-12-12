@@ -1,3 +1,4 @@
+import { onVitaPanelRequest } from "../../features/wellness/vita/panel-store";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
@@ -217,6 +218,21 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     rerender(<VoiceOverlay />);
     expect(document.documentElement.dataset.vitaMinimizedPhase).toBeUndefined();
     expect(document.documentElement.style.getPropertyValue("--vita-voice-energy")).toBe("");
+  });
+
+  it("abre el chat de texto cuando no se puede iniciar la llamada", async () => {
+    mocks.session.mockResolvedValue(null);
+    const openChat = vi.fn();
+    const unsubscribe = onVitaPanelRequest(openChat);
+    try {
+      render(<VoiceOverlay />);
+      fireEvent.click(await screen.findByText("Usar chat de texto"));
+      expect(mocks.app.closeVoice).toHaveBeenCalled();
+      expect(openChat).toHaveBeenCalledTimes(1);
+      expect(mocks.speech.startListening).not.toHaveBeenCalled();
+    } finally {
+      unsubscribe();
+    }
   });
 
   it("ofrece Web Speech solo tras una elección explícita y autorización separada de voz y chat", async () => {
