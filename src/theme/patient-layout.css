@@ -19,36 +19,60 @@
   overflow: hidden;
   overflow: clip;
 }
-.patient-layout { background: var(--wm-canvas); }
-.app-shell:has(.patient-layout) { background: var(--wm-canvas); }
-.app-safe-viewport:has(.patient-layout) { margin-bottom: var(--app-safe-bottom); }
-.kb-open .app-safe-viewport:has(.patient-layout) { margin-bottom: 0; }
+/* El lienzo continúa bajo los insets. Solo el panel que viaja necesita
+   una superficie propia para ocultar la vista previa al volver. */
+.app-shell:has(.patient-layout),
+.patient-layout, .patient-layout > .patient-screen { background: var(--ui-canvas); }
+.app-shell:has(.patient-stage > .patient-layout[data-patient-screen="home"]:not(.patient-peek)) {
+  background: url("../assets/home-v2/home-background.svg") center / 100% 100% no-repeat var(--ui-canvas);
+}
+.app-shell .patient-page .router-page > .screen:not(.community-screen),
+.app-shell .patient-page .router-page > .screen:not(.community-screen) > .screen-scroll {
+  background: transparent;
+}
+/* Los halos decorativos de Inicio se recortan antes de ampliar el scroll. */
+.patient-page .hm2-inner { overflow-x: clip; }
+.patient-page .hm2-content::part(scroll) { overflow-x: hidden; }
+@media (prefers-reduced-transparency: no-preference) {
+  .patient-layout:has(> .patient-footer > .app-dock) .patient-page :is(.hm2-content, .pr-screen, .pf-scroll, .wl-diet-scroll, .wx-scroll) {
+    mask-image: linear-gradient(to bottom, black calc(100% - var(--ui-space-3)), transparent);
+  }
+}
+.app-safe-viewport:has(.patient-layout) { padding-bottom: var(--app-safe-bottom); }
+.kb-open .app-safe-viewport:has(.patient-layout) { padding-bottom: 0; }
 .patient-page { --nav-h: 0px; overflow: hidden; overflow: clip; }
 .patient-page .screen-scroll { overscroll-behavior: contain; }
 .patient-toolbar {
   display: flex; flex: none; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 4px max(14px, calc((100% - 680px) / 2));
-  background: var(--wm-canvas);
+  min-inline-size: 0;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-1) max(var(--ui-space-4), calc((100% - 680px) / 2));
+  background: color-mix(in srgb, var(--ui-canvas) 85%, transparent);
+  -webkit-backdrop-filter: blur(var(--ui-glass-blur));
+  backdrop-filter: blur(var(--ui-glass-blur));
+}
+@media (prefers-reduced-transparency: reduce) {
+  .patient-screen > .patient-toolbar { background: var(--ui-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .wh-header .patient-toolbar { background: transparent; padding: 0 0 8px; }
-.patient-toolbar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 4px; }
+.patient-toolbar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--ui-space-1); flex: none; }
 .patient-toolbar-actions ion-button {
-  margin: 0; min-width: 44px; height: 44px;
-  --padding-start: 8px; --padding-end: 8px; --border-radius: 50%;
-  --color: var(--wm-icon-ink); --background: var(--wm-icon-bg);
+  margin: 0; min-width: var(--ui-target); height: var(--ui-target); min-height: var(--ui-target);
+  --padding-start: var(--ui-space-2); --padding-end: var(--ui-space-2); --border-radius: 50%;
+  --color: var(--ui-text); --background: var(--ui-surface);
   --box-shadow: none; font-size: 16px;
 }
 .patient-toolbar-actions ion-button.patient-sos {
   /* AWA-199: pill (no círculo) para no competir con los iconos redondos. */
-  --color: #813451; --background: #f5e5ed; --border-radius: 999px;
-  --padding-start: 14px; --padding-end: 14px; min-width: 56px;
+  --color: var(--ui-sos); --background: var(--ui-surface); --border-radius: var(--ui-radius-pill);
+  --padding-start: var(--ui-space-3); --padding-end: var(--ui-space-3); min-width: var(--ui-dock-item-h);
   font-size: .75rem; letter-spacing: .045em; font-weight: 750;
 }
 .patient-footer {
   position: relative;
   flex: none;
   padding: 6px 12px 8px;
-  background: var(--wm-canvas);
+  background: var(--ui-canvas);
 }
 /* Aviso proactivo de Vita: ocupa su sitio encima del compositor (la página se
    acorta mientras se ve) en lugar de flotar sobre filas accionables. */
