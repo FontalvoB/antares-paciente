@@ -13,6 +13,8 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · exercise · El reintento de sesión usa una marca sin propietario (QA) — separar por cuenta y fecha, ignorar marcas previas sin dueño y verificar con dos cuentas el mismo día que B nunca muestra ni envía el paso de A.
+- [ ] P0 · exercise · El cierre acredita ejercicios saltados y minutos planificados (QA) — contar ejercicios realizados y tiempo activo incluso tras retomar, comprobar omisión parcial y total y mantener pendiente el paso si se omitieron todos.
 - [x] P0 · protocol · La confirmación manual permite registrar Dieta y Ejercicio con el Motor bloqueado, en error o cargando (REVIEW 09a925c2) — solo unlinked habilita esta excepción; verificar que 409, error y carga no ofrecen confirmar ni envían el paso. — 88349d0e
 - [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
 - [x] P0 · protocol · Día cerrado con pasos pendientes oculta el acceso al cierre (REVIEW e87941c7) — con Motor vinculado, check-in registrado y 3/5, la tarjeta permite ver el cierre y ningún paso aparece como acción de ahora. — 09a925c2 · `screenshots/2026-12-11/p0/`
@@ -128,7 +130,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [x] P3 · exercise · E5 «¿Algo te molesta hoy?» — vía check-in existente `PUT /people/me/logs/{day}`; chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan — 6e3c9c98 · capturas `screenshots/2026-12-11/exercise/*-e5-*` (prellena el cierre del día; el envío viaja con el cierre)
 - [x] P3 · exercise · E6 Desbloqueos y fases — próximos desbloqueos con candado y semana; barra de las 4 fases con la actual — 4dd2632d · capturas `screenshots/2026-12-11/exercise/*-progreso-e6-*`
 - [x] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga, ajustes del motor por sueño/energía/dolor vía `why[]`); CSS sin hex/degradados y en `rem` — 6acd4304 · capturas `screenshots/2026-12-11/exercise/*-e7-*`
-- [ ] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está
+- [x] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está — 048c7473 · fixtures 48/48 (large/small × claro/oscuro) y 200 % en small (`screenshots/2026-12-12/exercise/`); simulador con la cuenta real en `screenshots/2026-12-12/exercise-sim/` (el 12-12 la cuenta va en el día 41, Movilidad de 17 min: el día 40 de cardio suave fue el 11-12); iPhone físico instalado y lanzado. La app no tiene modo oscuro (pendiente global), así que oscuro se ve igual que claro
 
 ## P4 — Resto / global
 
