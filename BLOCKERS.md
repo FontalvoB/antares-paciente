@@ -26,3 +26,10 @@ Solo bloqueos reales que necesitan a un humano. Formato:
   `"env": { "XCODEBUILDMCP_ENABLED_WORKFLOWS": "simulator,ui-automation" }`) y reiniciar la sesión del agente, o
   instalar `axe`/`idb`. Opcional: iniciar sesión una vez en `agent-large` y `agent-small`.
 - Estado: RESUELTO (2026-12-11: sesión iniciada en agent-large/agent-small; toques con AXe del paquete de XcodeBuildMCP)
+
+## 2026-12-11 · P1 protocol S4 · pedido de assets (no bloquea)
+- **Qué falta**: ilustraciones 3D pastel (misma familia que `src/assets/modules/`, WebP con alfa, 512 px) para dos pasos del protocolo que no tienen imagen:
+  - `step-emotional.webp` — chequeo emocional (p. ej. una carita/sol suave o un corazón con nube, sin rostro humano).
+  - `step-chest.webp` — el cofre del día, cerrado; y si se puede `step-chest-open.webp`, abierto con brillo.
+- **Mientras tanto**: Ejercicio usa `modules/exercise-*`, Dieta `modules/meal-*` según la hora, Vitales `explore/vitals.webp`; Emocional y Cofre siguen con el SVG propio.
+- **Estado**: ABIERTO (pedido al orquestador).
