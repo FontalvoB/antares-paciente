@@ -1,5 +1,5 @@
 import { WellnessGuidance } from "../WellnessGuidance";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -198,12 +198,16 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   const [points, setPoints] = useState<number>();
   // La sesión guardada no se abre sola: el héroe ofrece retomarla.
   const [active, setActive] = useState(false);
+  const sessionScroll = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (sessionScroll.current) sessionScroll.current.scrollTop = 0;
+  }, [active, session?.index]);
   const rewards = useProtocolRewards();
   // Sesión terminada hoy cuyo paso no llegó al servidor: se reintenta una vez
   // al volver a la pantalla, con las recompensas ya cargadas.
   const pendingDate = read<{ date?: string } | null>(PENDING_KEY, null)?.date;
   const stepSaved = Boolean(rewards.snapshot?.today.localDate === date && "exercise" in (rewards.snapshot?.today.steps ?? {}));
-  const needsRetry = Boolean(server && rewards.snapshot && pendingDate === date && !stepSaved);
+  const needsRetry = Boolean(!finished && server && rewards.snapshot && pendingDate === date && !stepSaved);
   useEffect(() => {
     if (needsRetry && server) void submitProtocolStep(server.account, server.date, "exercise").catch(() => undefined);
   }, [needsRetry, server]);
@@ -374,8 +378,9 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   if (active && session && currentExercise) {
     return (
       <Screen>
-        <Scroll key={session.index} className="ex-screen">
+        <Scroll ref={sessionScroll} className="ex-screen">
           <GuidedSession
+            key={session.index}
             exercises={sequence}
             index={session.index}
             remaining={remaining}

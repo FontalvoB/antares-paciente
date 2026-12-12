@@ -72,7 +72,7 @@ export function GuidedSession(props: {
         </div>
       </div>
 
-      <div className="ex-session-stage" key={index}>
+      <div className="ex-session-stage">
         <RingProgress
           size={240}
           stroke={6}
