@@ -279,7 +279,7 @@ del orbe perlado de ios-shell. DESIGN.md manda (prohibido emoji como ícono, ✨
 borde+sombra+radio grande). Claro y oscuro, tocar todo con la cuenta real, capturas antes/después.
 
 - [x] P1b · ux · U6 Notificaciones — íconos por tipo (sin ⭐), «Requieren tu acción» solo con avisos vigentes (los viejos pasan a Anteriores o caducan), jerarquía y densidad modernas, la cabecera de Inicio no asoma detrás (captura 02)
-- [ ] P1b · ux · U7 Bandeja — rediseño con título y jerarquía, sin texto demo, progreso real (0 de 7 = barra vacía), estado vacío con CTA, claro y oscuro (captura 03)
+- [x] P1b · ux · U7 Bandeja — rediseño con título y jerarquía, sin texto demo, progreso real (0 de 7 = barra vacía), estado vacío con CTA, claro y oscuro (captura 03)
 - [ ] P1b · ux · U8 SOS en marcha — sigue el modo del sistema, logo del orbe sin fondo blanco (asset transparente), cabecera legible, sin 👋, aprovechar el espacio con la info útil (contacto, ubicación) (captura 04)
 - [ ] P1b · ux · U9 Tu Plan de Bienestar / Programa — orbe perlado correcto (no el viejo deformado), fila de íconos con estado, imágenes no cortadas (captura 05)
 - [ ] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)

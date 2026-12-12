@@ -382,10 +382,13 @@ describe("WellnessHome (KAN-142)", () => {
       job: { generationId: "queued-plan", submissionId: "submission", status: "failed", attempts: 1,
         exercise: { status: "ready" }, nutrition: { status: "failed" },
         inbox: { status: "ready", items: [{ id: "exercise", title: "Sesión preparada",
-          body: "Tu actividad está disponible.", createdAt: new Date().toISOString() }] } },
+          body: "Tu actividad está disponible.", createdAt: new Date().toISOString() },
+          { id: "welcome", title: "Tu primera jornada", body: "Los planes de demostración ya están listos.", createdAt: new Date().toISOString() }] } },
     };
     const view = render(<WellnessHome paidGeneration={paid} />);
-    expect(openInbox().getByText("Sesión preparada")).toBeTruthy();
+    const messages = openInbox();
+    expect(messages.getByText("Sesión preparada")).toBeTruthy();
+    expect(messages.queryByText(/planes de demostración/)).toBeNull();
     fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Cerrar"));
     fireEvent.click(screen.getByText("Reintentar"));
     expect(retry).toHaveBeenCalledOnce();
