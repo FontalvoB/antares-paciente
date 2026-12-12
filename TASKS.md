@@ -13,8 +13,8 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
-- [ ] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre.
-- [ ] P0 · protocol · Día cerrado con pasos pendientes oculta el acceso al cierre (REVIEW e87941c7) — con Motor vinculado, check-in registrado y 3/5, la tarjeta permite ver el cierre y ningún paso aparece como acción de ahora.
+- [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
+- [x] P0 · protocol · Día cerrado con pasos pendientes oculta el acceso al cierre (REVIEW e87941c7) — con Motor vinculado, check-in registrado y 3/5, la tarjeta permite ver el cierre y ningún paso aparece como acción de ahora. — 09a925c2 · `screenshots/2026-12-11/p0/`
 
 ## P1 — Protocolo
 
