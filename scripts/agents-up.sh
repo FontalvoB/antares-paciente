@@ -64,17 +64,33 @@ echo "$WS" > "$RUNTIME/workspace_id"
 log "workspace=$WS builder=$P_BUILDER reviewer=$P_REVIEWER"
 sleep 2  # deja que las shells muestren su prompt
 
+pane_agent_status() { # pane → estado del agente que lo ocupa (o vacío)
+  herdr agent list | python3 -c "
+import json,sys
+for a in json.load(sys.stdin)['result']['agents']:
+    if a['pane_id']=='$1': print(a['agent_status'])"
+}
+
 start_agent() { # nombre kind pane args...
   local name="$1" kind="$2" pane="$3"; shift 3
-  local out
-  if ! out=$(herdr agent start "$name" --kind "$kind" --pane "$pane" --timeout 60000 -- "$@" 2>&1); then
-    log "agent start $name: $out"
-    # agent_not_ready = está mostrando un diálogo (p. ej. confiar en la carpeta). Se deja para el humano.
-    echo "$out" | grep -q agent_not_ready || return 1
-    log "$name está esperando una confirmación en pantalla (herdr agent read $name). Revisa SETUP_LOG.md."
-    return 2
+  local out i screen
+  if out=$(herdr agent start "$name" --kind "$kind" --pane "$pane" --timeout 60000 -- "$@" 2>&1); then
+    log "$name arrancó"; return 0
   fi
-  log "$name arrancó"
+  echo "$out" | grep -q agent_not_ready || { log "agent start $name: $out"; return 1; }
+  # Diálogo de arranque. El aviso de actualización de Codex se omite (no cambia nada);
+  # la confianza en la carpeta se pide UNA vez por repo y la decide el humano.
+  for i in $(seq 1 36); do
+    screen=$(herdr pane read "$pane" --source visible --lines 40 2>/dev/null || true)
+    if echo "$screen" | grep -q "Update available"; then herdr pane send-keys "$pane" esc >/dev/null; sleep 3; continue; fi
+    if [[ "$(pane_agent_status "$pane")" =~ ^(idle|done)$ ]] && ! echo "$screen" | grep -qiE "trust this folder|Trust and continue"; then
+      herdr agent rename "$pane" "$name" >/dev/null 2>&1 || true
+      log "$name listo"; return 0
+    fi
+    (( i == 1 )) && log "$name espera que confirmes un diálogo (abre 'herdr' → workspace ios → panel $name). Espero hasta 3 min."
+    sleep 5
+  done
+  log "$name sigue sin estar listo"; return 2
 }
 
 start_agent ios-builder claude "$P_BUILDER" || true
@@ -99,6 +115,7 @@ else
   R_PROMPT="$(sed "s#<BUILDER_WORKTREE>#$BUILDER#g" "$REVIEWER/prompts/ios-reviewer.txt")"
 fi
 
+herdr agent send-keys ios-reviewer ctrl+u >/dev/null 2>&1 || true   # Codex puede restaurar un borrador viejo
 herdr agent prompt ios-builder "$B_PROMPT" >/dev/null && log "prompt enviado a ios-builder" || log "no se pudo enviar el prompt a ios-builder"
 herdr agent prompt ios-reviewer "$R_PROMPT" >/dev/null && log "prompt enviado a ios-reviewer" || log "no se pudo enviar el prompt a ios-reviewer"
 

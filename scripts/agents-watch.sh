@@ -24,8 +24,10 @@ mkdir -p "$RUNTIME"
 echo $$ > "$RUNTIME/watch.pid"
 log() { printf '%s [watch] %s\n' "$(date '+%F %T')" "$*" | tee -a "$RUNTIME/watch.log"; }
 
-first_open_task() { grep -m1 -E '^- \[ \] ' "$TASKS" 2>/dev/null | sed 's/^- \[ \] //'; }
-open_blockers() { grep -c 'Estado: ABIERTO' "$BLOCKERS" 2>/dev/null || true; }
+# Texto "real" de un markdown: sin bloques ``` ni comentarios <!-- --> (ahí viven los ejemplos de formato).
+md_body() { awk '/^```/{f=!f; next} /<!--/{c=1} !f && !c {print} /-->/{c=0}' "$1" 2>/dev/null; }
+first_open_task() { md_body "$TASKS" | grep -m1 -E '^- \[ \] ' | sed 's/^- \[ \] //'; }
+open_blockers() { md_body "$BLOCKERS" | grep -c -E '^- Estado: ABIERTO\s*$' || true; }
 agent_status() {
   herdr agent get "$1" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['agent']['agent_status'])" 2>/dev/null || echo gone
 }
