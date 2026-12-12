@@ -320,6 +320,15 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - Sin hallazgos.
 
+## f7fa62bc fix(nutrition): N8 sin «Comidas de hoy» vacío y filas legibles a texto 200 % — revisado 2026-12-12 00:47
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:599 — Si falla la carga del menú después de registrar comidas, el condicional también oculta el recuento, las kcal y los macros que siguen disponibles en log.eaten. Los escenarios de error y sin plan solo prueban registros vacíos → mostrar el resumen cuando haya registros locales, condicionar solo las filas al menú y probar un error con dos comidas guardadas.
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:1719 — El límite de dos líneas incluye las kcal. En la captura N8 de «parcial» al 200 % el desayuno termina en «Huevo…» y solo se ven las kcal al desplegarlo → limitar únicamente el nombre del plato y permitir que la cifra ocupe su propia línea. Verificar su visibilidad en pantalla pequeña al 200 %.
+
+## 5c72a38c docs(tasks): N8 hecha — revisado 2026-12-12 00:47
+
+- [BAJA] TASKS.md:91 — N8 da por verificadas las filas al 200 %, pero nutrition-completo-dia-texto200-small-light-text200.png aún muestra «Ar…», «Pe…» y horas truncadas, a diferencia de la captura de «parcial» → regenerar las capturas de los 11 escenarios con la misma revisión final y actualizar la nota según el resultado.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -394,3 +403,5 @@ e5c9e7a3 [reviewed]
 836df749 [reviewed]
 005849a1 [reviewed]
 727524f9 [reviewed]
+f7fa62bc [reviewed]
+5c72a38c [reviewed]
