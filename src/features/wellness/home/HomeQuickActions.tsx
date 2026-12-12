@@ -1,3 +1,5 @@
+import { HomeSectionTitle } from "./HomeSectionTitle";
+import { flashOutline } from "ionicons/icons";
 import { useEffect, useRef } from "react";
 import { IonButton, IonSkeletonText } from "@ionic/react";
 import { motion, useReducedMotion, type MotionProps } from "framer-motion";
@@ -37,7 +39,7 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
   return (
     <motion.section className="hm2-section hm2-quick-section" aria-labelledby="hm2-quick-title" {...motionProps}>
       <div className="hm2-section-head">
-        <h2 id="hm2-quick-title">{t("Para ahora")}</h2>
+        <HomeSectionTitle id="hm2-quick-title" icon={flashOutline}>{t("Para ahora")}</HomeSectionTitle>
         <IonButton fill="clear" className="hm2-link-button" data-quick-all onClick={onSeeAll} aria-haspopup="dialog">
           {t("Ver todo")}
         </IonButton>
