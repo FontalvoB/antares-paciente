@@ -127,6 +127,14 @@ Pasos desde Inicio para marcar el paso siguiente: **2** (abrir protocolo → Mar
 
 ## Ejercicio
 
+### Tocables
+
+- [frontend] Hoy permite empezar o retomar en un toque. El chequeo abre dolor, poca energía, mareo y Listo. Cada día de la semana cambia el detalle. Vita abre la conversación. Los desbloqueos futuros son informativos.
+- [frontend] Tocar la imagen, nombre o «Cómo se hace» abre un solo detalle en la lista. Muestra demo, carga, descanso, tres claves disponibles, respiración y variantes del catálogo. Otro toque lo cierra. En dos toques se inicia la sesión desde la tarjeta. Se recorren los ejercicios en orden circular para conservarlos todos. Si ya hay progreso se ofrece retomar en su posición. Una sesión hecha solo admite consulta. En descanso no se inicia.
+- [frontend] En sesión se puede pausar, continuar, consultar la técnica, saltar, avanzar al llegar a cero, salir y retomar. SOS y el orbe pertenecen al shell. Terminar registra el paso [backend]. En el cierre se puede reintentar el guardado, volver al protocolo o ir al inicio.
+- [frontend] Si falla la carga, reintentar. Sin plan, preguntar a Vita.
+
+
 > Modo A (backend existe). Fuente: `GET /api/v1/people/me/plan` (`exercise`, `why[]`, `today`, `status`) y
 > `GET /api/v1/people/me/protocol-rewards` (`today.steps.exercise`, `history`). Norte: `docs/agents/modules-north-star.md` §Ejercicio.
 
@@ -212,6 +220,8 @@ flowchart TD
     C -->|dolor ≥ 7 o mareo| P[Hoy descansas + porqué]
     B -->|Empezar sesión guiada| S[Sesión: imagen, cronómetro, Siguiente: …]
     S -->|Pausar / Continuar / Saltar| S
+    B -->|Tocar tarjeta| T[Detalle y técnica]
+    T -->|Empezar o retomar| S
     S -->|Salir| R[Hero: Retomar sesión · ejercicio 2 de 4]
     R --> S
     S -->|termina el 4.º| D[Celebración breve → POST step=exercise]
