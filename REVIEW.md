@@ -482,6 +482,71 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - Sin hallazgos.
 
+## 9e4704f9 docs(vita): registrar el flujo y los controles de acompañamiento — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 933d8d4d docs(shell): registrar recorrido y contrato de navegación del paciente — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 5165a0d2 feat(vita): animar el orbe del dock con mirada y presencia de voz — revisado 2026-12-12 02:05
+
+- [BAJA] src/components/shell/AppDock.tsx:96 — La nueva descripción accesible del orbe se introduce sin su traducción inglesa. La clave llega en 7d8ddf83 → incluir ambas traducciones en el mismo commit que el atributo para que cada revisión sea utilizable en ES y EN.
+
+## 7d8ddf83 feat(vita): acompañar cada módulo con un aviso contextual y un borrador editable — revisado 2026-12-12 02:05
+
+- [MEDIA] src/features/wellness/vita/VitaCompanion.tsx:22 — El temporizador marca el aviso como visto aunque el módulo solo esté montado en la vista previa inerte de volver. Mantener el gesto más de 650 ms y cancelarlo consume el aviso del destino sin visitarlo → omitir el acompañante cuando ScreenPeekContext esté activo y probar que cancelar el gesto conserva el aviso.
+
+## 08b9ea51 Merge branch 'agent/ios-shell' into agent/ios-vita — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## edc49f8d fix(shell): conservar el dock y la entrada a Vita en pantallas secundarias — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 772a94d0 fix(shell): reservar el pie y el espacio del orbe fuera del scroll — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 100d1639 Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## da83b81d feat(vita): orientar los ojos hacia el foco y el desplazamiento — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 7800d894 fix(vita): alinear recordatorios con la sesión y el paso pendiente — revisado 2026-12-12 02:05
+
+- [MEDIA] src/features/wellness/vita/companion.ts:43 — La alternativa que toma el primer paso pendiente vuelve a sugerir Ejercicio con el plan pausado. Protocolo omite los minutos en pausa, pero pendingSteps sigue incluyendo exercise y ready solo comprueba recompensas → pasar el estado del plan al selector y verificar que en pausa no propone iniciar la sesión.
+
+## 63cb8018 fix(vita): montar una sola nube en el pie compartido y aislar borradores — revisado 2026-12-12 02:05
+
+- [MEDIA] src/features/wellness/vita/VitaEntry.tsx:336 — Perfil lee y deserializa la caché del Motor en cada render, incluso al escribir en el chat cuando el aviso está oculto → diferir la lectura hasta que el aviso sea elegible y reutilizar los datos por cuenta y día hasta que cambie la caché.
+
+## bc593a6f fix(shell): ubicar el SOS de respaldo junto al dock sin cubrir acciones — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 9b058c77 fix(shell): extender el lienzo hasta los bordes y armonizar la cabecera — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
+## 226ca981 Merge branch 'agent/ios-vita' into agent/ios-shell — revisado 2026-12-12 02:05
+
+- [ALTA] src/theme/patient-layout.css:202 — Al unir el SOS y la nube en el pie, solo .vita-nudge ocupa ambas columnas. Con .vita-companion visible, la barra entra en la columna automática y SOS salta a otra fila. En una reproducción aislada en Chromium a 375 px la nube quedó en 28 px y el pie creció de 96 a 258 px → extender grid-column: 1 / -1 a .vita-companion y probar Perfil con la cabecera fuera de vista.
+
+## 56ad8db6 Merge branch 'agent/ios-vita' into agent/ios-ui — revisado 2026-12-12 02:05
+
+- [ALTA] src/features/wellness/exercise/WellnessExercise.tsx:475 — La resolución del conflicto perdió las props companion de 226ca981 en la rutina y en el cierre de la línea 369. Sin minutos, motivo ni completed, companionMessage devuelve una cadena vacía y Ejercicio tampoco emite la celebración → restituir los datos del plan adaptado y el cierre, omitir la sesión activa y probar el flujo integrado con VitaEntry.
+- [MEDIA] src/components/shell/app-dock.css:34 — Tras fusionar el rediseño, la regla que evita reservar dos veces el pie sigue apuntando a .wx-scroll. Ejercicio usa .ex-screen y aún suma 96 px de dock y el área segura a la reserva del marco → usar el selector vigente y comprobar el final de la rutina y de la sesión en pantalla pequeña.
+
+## a36e842d docs(tasks): P0 de Ejercicio del revisor — revisado 2026-12-12 02:05
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -595,3 +660,19 @@ bbf8ac2c [reviewed]
 d97b98a7 [reviewed]
 dda66960 [reviewed]
 be07dbad [reviewed]
+9e4704f9 [reviewed]
+933d8d4d [reviewed]
+5165a0d2 [reviewed]
+7d8ddf83 [reviewed]
+08b9ea51 [reviewed]
+edc49f8d [reviewed]
+772a94d0 [reviewed]
+100d1639 [reviewed]
+da83b81d [reviewed]
+7800d894 [reviewed]
+63cb8018 [reviewed]
+bc593a6f [reviewed]
+9b058c77 [reviewed]
+226ca981 [reviewed]
+56ad8db6 [reviewed]
+a36e842d [reviewed]
