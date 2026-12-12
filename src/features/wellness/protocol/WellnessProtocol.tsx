@@ -4,6 +4,7 @@ import {
   arrowForward,
   barbellOutline,
   checkmark,
+  chevronForward,
   chevronDown,
   cloudOfflineOutline,
   flameOutline,
@@ -37,7 +38,8 @@ import {
   TOTAL_PLAN_DAYS,
   type ProtocolStepId,
 } from "../state/wellness-home-store";
-import { VitaEntry } from "../vita";
+import { VitaEntry, useVitaPanel } from "../vita";
+import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import { PROTOCOL_STEP_CONTENT } from "./protocol-content";
 import { MoodFace, stepColor, type Mood } from "./step-visuals";
 import { StepRing } from "./StepRing";
@@ -170,6 +172,14 @@ export function WellnessProtocol() {
         .map((step) => step.id),
     [data],
   );
+  const vitaPanel = useVitaPanel();
+  const vitaText = vitaReason({
+    t,
+    lang,
+    why: remote?.why,
+    deload: remote?.exercise?.deload,
+    streak: data.streakDays,
+  });
   // Día cerrado: ya no hay «paso de ahora», aunque queden pasos sin hacer.
   const nextStepId = closed
     ? null
@@ -449,6 +459,14 @@ export function WellnessProtocol() {
               />
             )}
           </>
+        )}
+
+        {!loading && !blocked && (
+          <VitaLine
+            text={vitaText}
+            onAsk={() => vitaPanel.open()}
+            expanded={vitaPanel.expanded}
+          />
         )}
 
         {!loading && !blocked && (
@@ -745,11 +763,7 @@ export function WellnessProtocol() {
           </section>
         )}
 
-        <p className="pr-legal">
-          {t(
-            "Información general de bienestar. Consulta a un profesional de la salud para recibir orientación personal.",
-          )}
-        </p>
+        <LegalLine />
       </Scroll>
 
       {/* Pantalla hija: sin dock de pestañas; Vita vuelve al compositor del pie. */}
@@ -1115,4 +1129,97 @@ function todayLabel(lang: string): string {
   }).format(new Date());
   const clean = lang.startsWith("es") ? text.replace(",", "") : text;
   return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
+/**
+ * Por qué el día es así, en la voz de Vita: primero el motivo del motor
+ * (`why[]`), luego la semana de descarga y la racha. Sin datos, una línea
+ * general que no promete resultados.
+ */
+function vitaReason({
+  t,
+  lang,
+  why,
+  deload,
+  streak,
+}: {
+  t: (key: string, params?: Record<string, string>) => string;
+  lang: string;
+  why?: { es: string; en: string }[];
+  deload?: boolean;
+  streak: number;
+}): string {
+  const first = why?.find((item) => item?.es || item?.en);
+  if (first)
+    return lang.startsWith("es") ? first.es || first.en : first.en || first.es;
+  if (deload)
+    return t(
+      "Esta semana es de descarga: entrenas más suave para que tu cuerpo asimile lo trabajado.",
+    );
+  if (streak >= 3)
+    return t("Llevas {days} días seguidos. Hoy sigues sumando a tu racha.", {
+      days: String(streak),
+    });
+  return t(
+    "Cada paso de hoy suma a tu constancia. Empieza por el que tengas más a mano.",
+  );
+}
+
+/** Línea de Vita con el porqué del día y la entrada al chat con este contexto. */
+function VitaLine({
+  text,
+  onAsk,
+  expanded,
+}: {
+  text: string;
+  onAsk: () => void;
+  expanded: boolean;
+}) {
+  const { t } = useI18n();
+  return (
+    <section className="pr-vita" aria-label={t("Vita")}>
+      <img className="pr-vita-pearl" src={pearlSrc} alt="" />
+      <div className="pr-vita-copy">
+        <p className="pr-vita-text">{text}</p>
+        <IonButton
+          fill="clear"
+          size="small"
+          className="pr-vita-ask"
+          aria-haspopup="dialog"
+          aria-expanded={expanded}
+          onClick={onAsk}
+        >
+          {t("Pregúntale a Vita")}
+          <IonIcon slot="end" icon={chevronForward} aria-hidden="true" />
+        </IonButton>
+      </div>
+    </section>
+  );
+}
+
+/** Aviso legal en una línea; el texto completo se despliega en su sitio. */
+function LegalLine() {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="pr-legal">
+      <p>
+        {t("Información general de bienestar.")}{" "}
+        <button
+          type="button"
+          className="pr-legal-toggle"
+          aria-expanded={open}
+          aria-controls="pr-legal-full"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? t("Ocultar aviso") : t("Ver aviso")}
+        </button>
+      </p>
+      <p id="pr-legal-full" hidden={!open}>
+        {t(
+          "Consulta a un profesional de la salud para recibir orientación personal.",
+        )}
+      </p>
+    </div>
+  );
 }

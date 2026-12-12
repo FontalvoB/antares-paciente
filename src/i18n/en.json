@@ -6220,5 +6220,12 @@
   "Adherencia de los últimos 7 días": "Adherence over the last 7 days",
   "{level} · {name}": "{level} · {name}",
   "¿Ya hiciste tu sesión de ejercicio hoy? Se cuenta como hecho.": "Did you already do your exercise session today? It will count as done.",
-  "¿Ya seguiste tu plan de comidas hoy? Se cuenta como hecho.": "Did you already follow your meal plan today? It will count as done."
+  "¿Ya seguiste tu plan de comidas hoy? Se cuenta como hecho.": "Did you already follow your meal plan today? It will count as done.",
+  "Esta semana es de descarga: entrenas más suave para que tu cuerpo asimile lo trabajado.": "This is a recovery week: you train lighter so your body absorbs the work.",
+  "Llevas {days} días seguidos. Hoy sigues sumando a tu racha.": "{days} days in a row. Today keeps your streak going.",
+  "Cada paso de hoy suma a tu constancia. Empieza por el que tengas más a mano.": "Every step today adds to your consistency. Start with the easiest one for you.",
+  "Información general de bienestar.": "General wellness information.",
+  "Ver aviso": "View notice",
+  "Ocultar aviso": "Hide notice",
+  "Consulta a un profesional de la salud para recibir orientación personal.": "Talk to a health professional for personal guidance."
 }

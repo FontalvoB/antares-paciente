@@ -41,6 +41,7 @@ const SCENARIOS = {
     history: [day(-6, ALL), day(-5, ["exercise", "diet"]), day(-4, []), day(-3, ALL), day(-2, ["diet"]), day(-1, ["exercise", "diet", "vitals"])],
   },
   racha: {
+    why: [{ es: "Hoy tu sesión es más suave porque anoche dormiste poco.", en: "Today's session is lighter because you slept little last night." }],
     today: 120,
     steps: ["exercise"],
     closed: false,
@@ -147,6 +148,7 @@ export async function installProtocolScenario(page, scenario) {
         real: true,
         streak: state.streak,
         logStatus: state.closed || state.logRecorded ? "recorded" : "open",
+        ...(state.why ? { why: state.why } : {}),
         engine_ver: "qa",
         params_version: 1,
         sync: { personId: "22222222-2222-4222-8222-222222222222", logs: [], events: [] },

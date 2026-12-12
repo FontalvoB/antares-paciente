@@ -84,6 +84,21 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await scrollTo(page, ".pr-header");
       await shot(page, "parcial-tras-emocional");
     }
+    if (scenario === "parcial") {
+      await scrollTo(page, ".pr-vita");
+      await shot(page, "vita");
+      await page.locator(".pr-vita").getByRole("button", { name: "Pregúntale a Vita" }).click();
+      await expect(page.getByRole("dialog").first()).toBeVisible();
+      await shot(page, "vita-abierta");
+      await page.keyboard.press("Escape");
+    }
+    if (scenario === "racha") {
+      await scrollTo(page, ".pr-vita");
+      await shot(page, "vita");
+      await scrollTo(page, ".pr-legal");
+      await page.getByRole("button", { name: "Ver aviso" }).click();
+      await shot(page, "aviso");
+    }
     if (scenario === "cerrado-parcial") {
       await expect(page.locator(".pr-focus ion-button.pr-primary-btn")).toHaveText(/Ver cierre del día/);
       await expect(page.locator(".pr-step.is-next")).toHaveCount(0);

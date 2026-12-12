@@ -736,6 +736,59 @@ button.pr-step-row {
   line-height: 1.4;
   text-align: center;
 }
+.pr-legal p {
+  margin: 0;
+}
+.pr-legal p + p {
+  margin-top: var(--ui-space-1);
+}
+.pr-legal-toggle {
+  min-height: 44px;
+  padding: 0 var(--ui-space-1);
+  border: 0;
+  background: none;
+  color: var(--ui-primary);
+  font: inherit;
+  font-weight: 600;
+}
+.pr-legal-toggle:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Vita en contexto: el porqué del día, sin tarjeta propia. */
+.pr-vita {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  margin: var(--ui-space-5) var(--pr-gutter) 0;
+}
+.pr-vita-pearl {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  object-fit: cover;
+  transform: scale(1.6);
+}
+.pr-vita-copy {
+  min-width: 0;
+}
+.pr-vita-text {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.pr-vita-ask {
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--ui-primary);
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+}
 
 /* Movimiento: solo opacidad y escala; Reduce Motion lo deja en fundido. */
 @keyframes pr-enter {
