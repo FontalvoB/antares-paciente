@@ -1,0 +1,745 @@
+/* =====================================================================
+   Protocolo diario · rediseño 2026-12 (UX_MAP.md §Protocolo).
+   Responde en 3 segundos «qué hago ahora y por qué»: anillo del día con
+   una frase de estado, tarjeta «Ahora» con una sola acción y la lista
+   «Tu día» en el orden del plan. Solo tokens --ui-* / --motion-* y rem.
+   ===================================================================== */
+
+.pr-screen {
+  --pr-gutter: var(--ui-space-5);
+  background: var(--ui-canvas);
+  padding-bottom: calc(var(--ui-dock-space) + var(--ui-space-6) + env(safe-area-inset-bottom));
+}
+
+.pr-screen .wl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Cabecera ------------------------------------------------------------- */
+.pr-header {
+  padding: var(--ui-space-1) var(--pr-gutter) var(--ui-space-4);
+}
+.pr-title {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.pr-date {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Héroe: anillo + frase de estado ------------------------------------- */
+.pr-hero {
+  margin: 0 var(--ui-space-4) var(--ui-space-4);
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.pr-hero-main {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+}
+.pr-ring {
+  position: relative;
+  flex: none;
+}
+.pr-ring svg {
+  display: block;
+}
+.pr-ring-seg {
+  stroke: var(--ui-surface-sunken);
+  transition: stroke var(--motion-base) var(--motion-ease-out);
+}
+.pr-ring-seg.is-done {
+  stroke: var(--seg-c);
+}
+.pr-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.pr-ring-value {
+  color: var(--ui-text);
+  font-family: var(--ui-font-numeric);
+  font-size: min(1.75rem, 36px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pr-ring-value span {
+  color: var(--ui-text-secondary);
+  font-size: 0.6em;
+}
+.pr-ring-caption {
+  margin-top: 2px;
+  color: var(--ui-text-secondary);
+  font-size: min(0.8125rem, 16px);
+}
+.pr-hero-copy {
+  min-width: 0;
+}
+.pr-status-title {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.pr-status-sub {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* Racha y puntos: dos cifras, sin tarjetas dentro de la tarjeta. */
+.pr-streak {
+  margin: var(--ui-space-6) var(--ui-space-4) 0;
+}
+.pr-streak-card {
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.pr-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+  margin: 0;
+}
+.pr-stat {
+  min-width: 0;
+}
+.pr-stat dt {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.pr-stat dd {
+  margin: 2px 0 0;
+  color: var(--ui-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pr-stat-ico {
+  font-size: 1rem;
+}
+.pr-stat-ico.is-streak {
+  color: var(--ui-warning);
+}
+.pr-stat-ico.is-points {
+  color: var(--ui-step-chest);
+}
+
+/* Semana L–D: el camino reciente, sin castigo por los días vacíos. */
+.pr-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  margin: var(--ui-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-week-day {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-1);
+}
+.pr-week-dot {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ui-surface-sunken);
+  color: var(--ui-on-primary);
+  font-size: 0.875rem;
+}
+.pr-week-day.is-done .pr-week-dot {
+  background: var(--ui-success);
+}
+.pr-week-day.is-partial .pr-week-dot {
+  background: var(--ui-success-soft);
+  box-shadow: inset 0 0 0 2px var(--ui-success);
+}
+.pr-week-day.is-today .pr-week-dot {
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 2px var(--ui-primary);
+}
+.pr-week-letter {
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pr-week-day.is-today .pr-week-letter {
+  color: var(--ui-primary);
+  font-weight: 700;
+}
+.pr-hero-note {
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* Tarjeta «Ahora» ------------------------------------------------------ */
+.pr-focus {
+  --focus-c: var(--ui-primary);
+  margin: 0 var(--ui-space-4) var(--ui-space-6);
+  padding: var(--ui-space-5) var(--ui-space-4) var(--ui-space-3);
+  border-radius: var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--focus-c) 7%, var(--ui-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--focus-c) 35%, transparent);
+  animation: pr-enter var(--motion-enter) var(--motion-ease-out);
+}
+.pr-focus.is-exercise {
+  --focus-c: var(--ui-step-exercise);
+}
+.pr-focus.is-diet {
+  --focus-c: var(--ui-step-diet);
+}
+.pr-focus.is-vitals {
+  --focus-c: var(--ui-step-vitals);
+}
+.pr-focus.is-emotional {
+  --focus-c: var(--ui-step-emotional);
+}
+.pr-focus.is-chest,
+.pr-focus.is-complete {
+  --focus-c: var(--ui-step-chest);
+}
+.pr-focus-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  margin-bottom: var(--ui-space-4);
+}
+.pr-focus-body {
+  flex: 1;
+  min-width: 0;
+}
+.pr-focus-art {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  max-width: 96px;
+  max-height: 96px;
+}
+.pr-eyebrow {
+  margin: 0;
+  color: var(--focus-c);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.pr-focus-title {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text);
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.pr-focus-text {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.pr-focus.is-complete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ui-space-4);
+  padding-bottom: var(--ui-space-4);
+}
+.pr-focus.is-complete .pr-primary-btn {
+  grid-column: 1 / -1;
+  margin-top: var(--ui-space-4);
+}
+.pr-reward {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-step-chest);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Botones: CTA sólido con radio del sistema (DESIGN.md). */
+ion-button.pr-primary-btn {
+  --background: var(--focus-c, var(--ui-primary));
+  --background-activated: var(--ui-primary-pressed);
+  --background-focused: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  min-height: 52px;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+ion-button.pr-secondary-btn {
+  --border-radius: var(--ui-radius-sm);
+  --border-color: var(--ui-border-strong);
+  --border-width: 1px;
+  --background: var(--ui-surface);
+  --color: var(--ui-primary);
+  min-height: 48px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+}
+ion-button.pr-link-btn {
+  --color: var(--ui-primary);
+  --padding-start: var(--ui-space-2);
+  --padding-end: var(--ui-space-2);
+  min-height: 44px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+ion-button.pr-link-btn ion-icon {
+  font-size: 1.125rem;
+}
+.pr-focus-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--ui-space-2);
+  margin-top: var(--ui-space-2);
+}
+
+/* Estado de ánimo: la elección es la acción del paso. */
+.pr-moods {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+.pr-moods-label {
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.pr-mood-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+.pr-mood {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-1);
+  min-height: 72px;
+  padding: var(--ui-space-2) var(--ui-space-1);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform var(--motion-micro) var(--motion-ease-out),
+    background-color var(--motion-base) var(--motion-ease-out);
+}
+.pr-mood:active {
+  transform: scale(0.97);
+}
+.pr-mood.is-selected {
+  border-color: var(--ui-step-emotional);
+  background: color-mix(in srgb, var(--ui-step-emotional) 12%, var(--ui-surface));
+}
+.pr-mood:disabled {
+  opacity: var(--ui-disabled-opacity);
+}
+.pr-mood:focus-visible,
+.pr-why-toggle:focus-visible,
+.pr-step-row:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+.pi-face {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.pi-face-bg {
+  fill: color-mix(in srgb, var(--ui-step-emotional) 18%, var(--ui-surface));
+}
+.pr-mood.is-low .pi-face-bg {
+  fill: color-mix(in srgb, var(--ui-step-exercise) 14%, var(--ui-surface));
+}
+.pi-face-ink {
+  fill: var(--ui-text);
+}
+.pi-face-line {
+  fill: none;
+  stroke: var(--ui-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* Por qué importa: bajo demanda. */
+.pr-why-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--ui-space-1);
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--focus-c) 18%, transparent);
+  background: none;
+  color: var(--ui-text-secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.pr-why-toggle ion-icon,
+.pr-step-chevron {
+  transition: transform var(--motion-base) var(--motion-ease-out);
+}
+.pr-why-toggle ion-icon.is-open,
+.pr-step-chevron.is-open {
+  transform: rotate(180deg);
+}
+.pr-why {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-1) 0 var(--ui-space-2);
+}
+.pr-why p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.pr-why-text {
+  color: var(--ui-text);
+}
+.pr-why-tip {
+  color: var(--ui-text-secondary);
+}
+.pr-why-tip-label {
+  margin-right: var(--ui-space-1);
+  color: var(--ui-text);
+  font-weight: 700;
+}
+.pr-why-tip-label::after {
+  content: ":";
+}
+
+/* Error y carga ------------------------------------------------------- */
+.pr-error {
+  display: flex;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ui-space-4) var(--ui-space-6);
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-warning-soft);
+}
+.pr-error-ico {
+  flex: none;
+  font-size: 1.75rem;
+  color: var(--ui-warning);
+}
+.pr-error-body h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.pr-error-body p {
+  margin: var(--ui-space-1) 0 var(--ui-space-3);
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.pr-skeleton {
+  display: grid;
+  gap: var(--ui-space-4);
+  margin: 0 var(--ui-space-4) var(--ui-space-6);
+}
+.pr-skel {
+  border-radius: var(--ui-radius-xl);
+  background: linear-gradient(
+    90deg,
+    var(--ui-surface-sunken),
+    var(--ui-surface),
+    var(--ui-surface-sunken)
+  );
+  background-size: 200% 100%;
+}
+.pr-skel-hero {
+  height: 9rem;
+}
+.pr-skel-card {
+  height: 14rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pr-skel {
+    animation: ui-shimmer 1.4s var(--motion-ease-standard) infinite;
+  }
+}
+
+/* Tu día: camino vertical en el orden del plan ------------------------ */
+.pr-day {
+  margin: 0 var(--ui-space-4);
+}
+.pr-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: 0 var(--ui-space-1) var(--ui-space-2);
+}
+.pr-section-head h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.pr-section-head span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.pr-steps {
+  margin: 0;
+  padding: var(--ui-space-1) 0;
+  list-style: none;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.pr-step {
+  position: relative;
+}
+/* Conector entre íconos: el camino del día. */
+.pr-step + .pr-step::before {
+  content: "";
+  position: absolute;
+  top: -0.75rem;
+  left: calc(var(--ui-space-4) + 1.25rem - 1px);
+  width: 2px;
+  height: 1.5rem;
+  background: var(--ui-border);
+}
+.pr-step.is-done + .pr-step::before {
+  background: var(--ui-success);
+}
+.pr-step-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.pr-step-row {
+  cursor: pointer;
+}
+.pr-step-ico {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--step-c) 12%, var(--ui-surface));
+  color: var(--step-c);
+  font-size: 1.25rem;
+}
+.pr-step.is-done .pr-step-ico {
+  background: var(--step-c);
+  color: var(--ui-on-primary);
+}
+.pr-step.is-next .pr-step-ico {
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 2.5px var(--step-c);
+}
+.pr-step.is-locked .pr-step-ico {
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+}
+.pr-step-ico.is-new {
+  animation: pr-pop var(--motion-enter) var(--motion-ease-out);
+}
+.pr-step-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pr-step-title {
+  color: var(--ui-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pr-step-status {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.pr-step.is-done .pr-step-status {
+  color: var(--ui-success);
+  font-weight: 600;
+}
+.pr-step.is-next .pr-step-status {
+  color: var(--ui-primary);
+  font-weight: 700;
+}
+.pr-step-chevron {
+  flex: none;
+  color: var(--ui-text-secondary);
+  font-size: 1.25rem;
+}
+.pr-step-details {
+  padding: 0 var(--ui-space-4) var(--ui-space-3) calc(var(--ui-space-4) + 2.5rem + var(--ui-space-3));
+}
+.pr-step-desc {
+  margin: 0 0 var(--ui-space-1);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.pr-step-actions {
+  display: grid;
+  gap: var(--ui-space-1);
+  justify-items: start;
+}
+.pr-step-actions ion-button.pr-secondary-btn {
+  justify-self: stretch;
+}
+.pr-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.pr-note ion-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ui-warning);
+}
+
+.pr-legal {
+  margin: var(--ui-space-5) var(--pr-gutter) 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Ilustraciones (ProtocolIllustration.tsx) ---------------------------- */
+.pi-bg {
+  fill: color-mix(in srgb, var(--pi-c) 14%, var(--ui-surface));
+}
+.pi-soft {
+  fill: color-mix(in srgb, var(--pi-c) 40%, var(--ui-surface));
+}
+.pi-main {
+  fill: var(--pi-c);
+}
+.pi-accent {
+  fill: var(--ui-step-vitals);
+}
+.pi-white {
+  fill: var(--ui-surface);
+}
+.pi-outline {
+  stroke: var(--pi-c);
+  stroke-width: 2;
+}
+.pi-line,
+.pi-white-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+.pi-line {
+  stroke: var(--pi-c);
+}
+.pi-white-line {
+  stroke: var(--ui-surface);
+}
+.pi-thin {
+  stroke-width: 2.5;
+}
+.pi-thick {
+  stroke-width: 4;
+}
+
+/* Movimiento: solo opacidad y escala; Reduce Motion lo deja en fundido. */
+@keyframes pr-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pr-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-focus {
+    animation: pr-fade 0.15s linear;
+  }
+  .pr-step-ico.is-new {
+    animation: none;
+  }
+  .pr-mood:active {
+    transform: none;
+  }
+}
+@keyframes pr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Pantalla grande: no se estira más allá de una columna legible. */
+@media (min-width: 640px) {
+  .pr-screen > * {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+}
