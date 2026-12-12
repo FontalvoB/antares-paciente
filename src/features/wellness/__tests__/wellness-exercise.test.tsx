@@ -83,9 +83,11 @@ describe("WellnessExercise", () => {
     expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });
 
-  it("inicia el cronómetro, avanza y registra el ejercicio al terminar", () => {
+  it("mantiene la sesión local hecha al volver el mismo día y permite empezar al día siguiente", () => {
     vi.useFakeTimers();
-    renderExercise();
+    vi.setSystemTime(new Date(2026, 11, 12, 10));
+    localStorage.setItem("wellness.exercise.pending.v1", JSON.stringify({ date: localISODate(new Date()) }));
+    const view = renderExercise();
     fireEvent.click(screen.getByText("Empezar sesión guiada"));
     expect(screen.getByRole("timer").textContent).toMatch(/\d+:\d{2}/);
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
@@ -109,6 +111,20 @@ describe("WellnessExercise", () => {
       [localISODate(new Date())]: ["exercise"],
     });
     expect(window.localStorage.getItem(sessionKey)).toBeNull();
+    fireEvent.click(screen.getByText("Ir al inicio"));
+    view.unmount();
+
+    const reopened = renderExercise();
+    expect(screen.getByText("Sesión hecha")).toBeTruthy();
+    expect(reopened.container.querySelector(".ex-week-day.is-today.is-done")).toBeTruthy();
+    expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "Cómo se hace" })[0]);
+    expect(reopened.container.querySelector(".ex-item .ex-primary")).toBeNull();
+    reopened.unmount();
+
+    vi.setSystemTime(new Date(2026, 11, 13, 10));
+    renderExercise();
+    expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
   });
 
   it("restaura el tiempo en pausa y detiene el cronómetro en cero", () => {

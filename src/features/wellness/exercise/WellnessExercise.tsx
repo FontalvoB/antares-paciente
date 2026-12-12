@@ -237,7 +237,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       () => undefined,
     );
   }, [account, date, finished, pending, pendingKey, sameDay, stepSaved]);
-  const doneToday = Boolean(server && (stepSaved || pending));
 
   const updateCheckin = (patch: Partial<ExerciseCheckin>) => {
     setCheckin((prev) => {
@@ -438,6 +437,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   const doneDates = new Set<string>(server
     ? (rewards.snapshot?.history ?? []).filter((entry) => "exercise" in entry.steps).map((entry) => entry.localDate)
     : Object.entries(loadProtocolHistory()).filter(([, steps]) => steps.includes("exercise")).map(([iso]) => iso));
+  const doneToday = server ? Boolean(stepSaved || pending) : doneDates.has(date);
   if (doneToday) doneDates.add(date);
   const week = buildExerciseWeek({
     todayIso: date,
