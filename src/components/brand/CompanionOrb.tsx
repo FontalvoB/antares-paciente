@@ -9,7 +9,7 @@ const spring = { stiffness: 240, damping: 23 };
 export const VITA_PROGRESS = "vita-progress";
 
 /** Solo mueve el arte dentro del botón. El área táctil permanece fija. */
-export function CompanionOrb({ compact = false, paused = false }: { compact?: boolean; paused?: boolean }) {
+export function CompanionOrb({ paused = false }: { paused?: boolean }) {
   const root = useRef<HTMLSpanElement>(null);
   const { reducedMotion } = useMotionPrefs();
   const call = useVitaCallPresence();
@@ -48,12 +48,14 @@ export function CompanionOrb({ compact = false, paused = false }: { compact?: bo
     const look = (dx: number, dy: number) => {
       x.set(dx * 2);
       y.set(dy * 3);
+      element.dataset.looking = "";
       element.style.setProperty("--look-x", dx * 4 + "%");
       element.style.setProperty("--look-y", dy * 3 + "%");
       window.clearTimeout(reset);
       reset = window.setTimeout(() => {
         x.set(0);
         y.set(0);
+        delete element.dataset.looking;
         element.style.removeProperty("--look-x");
         element.style.removeProperty("--look-y");
       }, 850);
@@ -91,6 +93,7 @@ export function CompanionOrb({ compact = false, paused = false }: { compact?: bo
       layout.removeEventListener(VITA_PROGRESS, react);
       window.clearTimeout(reset);
       window.clearTimeout(finish);
+      delete element.dataset.looking;
       element.style.removeProperty("--look-x");
       element.style.removeProperty("--look-y");
       x.jump(0);
@@ -102,7 +105,7 @@ export function CompanionOrb({ compact = false, paused = false }: { compact?: bo
   const phase = call?.muted || call?.phase === "unavailable" ? "muted" : call?.phase ?? "idle";
   return (
     <motion.span ref={root} className="vita-companion-orb" aria-hidden="true"
-      data-compact={compact || undefined} data-active={active || undefined}
+      data-active={active || undefined}
       data-celebrate={celebration} style={{ x, y }}>
       <motion.span className="vita-breath"
         animate={active ? { scale: [1, 1.04, 1], y: [0, -2, 0] } : { scale: 1, y: 0 }}

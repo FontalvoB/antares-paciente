@@ -580,7 +580,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       </Scroll>
       <VitaEntry
         module="exercise"
-        companion={{ minutes: totalMinutes, reason: server?.reason }}
+        companion={{ minutes: plan.minutes, reason: server?.reason }}
         composer={false}
         summary={{
           day: plan.day,

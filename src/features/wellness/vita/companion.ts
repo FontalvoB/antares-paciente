@@ -1,5 +1,5 @@
 import type { VitaModuleId, VitaModuleSummary } from "./context";
-import { CLOSE_DAY_HOUR } from "./vita-suggestions";
+import { CLOSE_DAY_HOUR, NEXT_STEP_TEXT } from "./vita-suggestions";
 
 /** Solo presentación local. No se agrega al resumen de chat ni se persiste. */
 export interface CompanionData {
@@ -27,6 +27,8 @@ export function companionMessage(
     case "profile":
       if (typeof streakDays === "number" && streakDays > 1)
         return t("Llevas {n} días de racha. ¿Repasamos tus avances?", { n: String(streakDays) });
+      if (typeof summary.day === "number")
+        return t("Día {n} de tu plan. ¿Repasamos tus avances?", { n: String(summary.day) });
       return summary.language === "en" ? t("Tu app está en inglés. ¿Quieres cambiar el idioma?")
         : t("Tu app está en español. ¿Quieres cambiar el idioma?");
     case "protocol":
@@ -38,6 +40,11 @@ export function companionMessage(
         return t("Tu sesión de {n} min sigue pendiente. ¿La revisamos?", { n: String(data.minutes) });
       if (hour >= CLOSE_DAY_HOUR && typeof streakDays === "number" && streakDays > 1)
         return t("Llevas {n} días de racha. ¿Revisamos qué falta?", { n: String(streakDays) });
+      if (typeof pendingSteps === "string") {
+        const next = pendingSteps.split(",")[0];
+        if (Object.hasOwn(NEXT_STEP_TEXT, next))
+          return t(NEXT_STEP_TEXT[next as keyof typeof NEXT_STEP_TEXT]);
+      }
       if (typeof protocolDone === "number" && typeof protocolTotal === "number")
         return t("Llevas {done} de {total} pasos de hoy.", { done: String(protocolDone), total: String(protocolTotal) });
       return "";

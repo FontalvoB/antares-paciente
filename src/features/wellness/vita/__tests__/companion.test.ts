@@ -34,7 +34,7 @@ describe("Vita acompaña", () => {
     const summary = { pendingSteps: "exercise,vitals", protocolDone: 2, protocolTotal: 5 };
     const data = { minutes: 25 };
     expect(companionMessage("protocol", summary, data, 17, t)).toContain("25 min");
-    expect(companionMessage("protocol", { ...summary, pendingSteps: "vitals" }, data, 17, t)).toContain("2 de 5");
+    expect(companionMessage("protocol", { ...summary, pendingSteps: "vitals" }, data, 17, t)).toContain("signos vitales");
     expect(companionMessage("protocol", { ...summary, closedToday: true }, data, 17, t)).toContain("cerraste");
     expect(companionMessage("protocol", summary, { unavailable: true }, 17, t)).toBe("");
   });

@@ -6,7 +6,7 @@ import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import { markVitaNudgeShown, shouldShowVitaNudge } from "./dock";
 
-/** El pie reserva la altura real del mensaje incluso con texto ampliado. */
+/** La pantalla reserva la altura real del mensaje incluso con texto ampliado. */
 export function VitaCompanion({ scope, message, onOpen }: {
   scope: string;
   message: string;
@@ -39,7 +39,12 @@ export function VitaCompanion({ scope, message, onOpen }: {
         <span><strong>Vita</strong> {message}</span>
         <IonIcon slot="end" icon={chevronForward} aria-hidden="true" />
       </IonButton>
-      <IonButton fill="clear" aria-label={t("Descartar aviso de Vita")} onClick={() => setVisible(false)}>
+      <IonButton fill="clear" aria-label={t("Descartar aviso de Vita")} onClick={(event) => {
+        const trigger = event.currentTarget.closest(".patient-layout")
+          ?.querySelector<HTMLElement>(".hm2-dock-vita, .vita-home-history");
+        setVisible(false);
+        trigger?.focus({ preventScroll: true });
+      }}>
         <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
       </IonButton>
     </motion.aside>
