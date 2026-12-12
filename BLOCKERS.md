@@ -121,3 +121,8 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
   - Pruebas de Protocolo: ios-protocol.
   - `home-v3-header`: ios-vita.
 - Los scripts de QA manuales quedan como están; los handoffs los decide el usuario.
+
+## 2026-12-12 · ios-shell tras integrar Vita
+
+- **V3 y V7**. Hubo recorrido web a 375 y 440 px y nativo en agent-shell-large. Por decisión del usuario solo el integrador ejecuta agent-small. Faltan capturas del orbe en Inicio, Perfil y dock, comprobar el desplazamiento sin cubrir texto, CTA ni SOS y repetir la medición de fotogramas sin saturación. No se acreditan 60 fps.
+- **V5, celebración durante llamada y recorrido completo en cinco módulos**. Las pruebas de estados y gestos y los recorridos sintéticos no validan una llamada real minimizada, amplitud y recuperación de voz. Faltan una sesión de prueba habilitada, micrófono y un dispositivo con cámara para captura física. Las variables de sesión de prueba no estaban disponibles. Coordinar con vita-agent la comprobación de voz y adjuntos. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Tras el fallo se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local en `shell-ios-galeria-intento-large.png`.
