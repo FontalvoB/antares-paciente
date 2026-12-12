@@ -228,6 +228,11 @@
   --color: var(--ui-on-primary);
   --border-radius: var(--ui-radius-sm);
   --box-shadow: none;
+  /* Con texto grande la etiqueta pasa a dos líneas: el alto sigue al texto. */
+  height: auto;
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
+  white-space: normal;
   min-height: 52px;
   /* El margen de contexto llega por variable: esta regla es más específica. */
   margin: var(--ex-primary-mt, 0) 0 0;
@@ -242,6 +247,11 @@
   --border-width: 1px;
   --background: var(--ui-surface);
   --color: var(--ui-primary);
+  /* Con texto grande la etiqueta pasa a dos líneas: el alto sigue al texto. */
+  height: auto;
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
+  white-space: normal;
   min-height: 48px;
   margin: 0;
   font-size: 1rem;
@@ -758,7 +768,9 @@
 }
 .ex-phases {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* 4 columnas; con texto grande pasan a 2 para que los nombres no se partan. */
+  grid-template-columns: repeat(auto-fit, minmax(5em, 1fr));
+  font-size: 0.75rem;
   gap: var(--ui-space-1);
   margin: 0;
   padding: 0;
