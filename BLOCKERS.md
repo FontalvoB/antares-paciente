@@ -77,3 +77,8 @@ Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest a
 Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
 
 En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Queda para revisión de ios-vita.
+
+## 2026-12-12 · N15 · nutrition · Instalación en el iPhone físico
+
+- La rama integrada (`agent/ios-ui` con exercise, protocol, vita y shell al día; bundle production → `erp.agenticwellness.ai`) compila. `xcodebuild` contra «iPhone de Pipe» (00008120-000419A02ED1A01E) se detuvo con: *iPhone de Pipe needs to be unlocked to enable development services*.
+- Necesito: desbloquear el iPhone (y dejarlo desbloqueado unos minutos). Luego basta `xcrun devicectl device install app --device 00008120-000419A02ED1A01E ios/DerivedData-agent/Build/Products/Debug-iphoneos/App.app` y `xcrun devicectl device process launch --device 00008120-000419A02ED1A01E ai.agenticwellness.app`. No se tocó la firma.
