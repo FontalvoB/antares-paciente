@@ -675,7 +675,7 @@ export function WellnessProtocol() {
                 <div className="pr-adherence">
                   <div className="pr-adherence-head">
                     <span>{t("Adherencia de los últimos 7 días")}</span>
-                    <strong>{data.adherencePct} %</strong>
+                    <strong>{`${data.adherencePct}\u00a0%`}</strong>
                   </div>
                   <IonProgressBar
                     className="pr-adherence-bar"

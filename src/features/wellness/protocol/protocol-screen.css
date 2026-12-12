@@ -125,6 +125,7 @@
 }
 .pr-adherence-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--ui-space-2);
@@ -133,6 +134,7 @@
   font-weight: 600;
 }
 .pr-adherence-head strong {
+  white-space: nowrap;
   color: var(--ui-text);
   font-size: 1.75rem;
   font-weight: 700;
@@ -150,7 +152,7 @@
 }
 .pr-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
   gap: var(--ui-space-3);
   margin: 0;
 }
@@ -167,6 +169,8 @@
 }
 .pr-stat dd {
   margin: 2px 0 0;
+  overflow-wrap: normal;
+  word-break: normal;
   color: var(--ui-text);
   font-size: 1.0625rem;
   font-weight: 700;
@@ -199,8 +203,9 @@
 .pr-week-dot {
   display: grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  /* Con texto grande la columna manda: el círculo nunca invade al vecino. */
+  width: min(1.75rem, 100%);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--ui-surface-sunken);
   color: var(--ui-on-primary);
