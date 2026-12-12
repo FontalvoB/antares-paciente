@@ -10,6 +10,11 @@ import { installNutritionScenario, NUTRITION_SCENARIOS } from "./fixtures/nutrit
 const SHOTS = process.env.IOSUI_SHOTS;
 const TAG = process.env.IOSUI_TAG ? `-${process.env.IOSUI_TAG}` : "";
 const TEXT200 = process.env.IOSUI_TEXT === "200";
+// PNG de 1×1: el análisis lo responde el fixture, no la imagen.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2kAAAAASUVORK5CYII=",
+  "base64",
+);
 const ONLY = process.env.IOSUI_SCENARIOS?.split(",");
 const IOS_INSETS = { top: 59, bottom: 34, left: 0, right: 0 };
 
@@ -125,15 +130,56 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await expect(dinner).toHaveAttribute("aria-expanded", "false");
       await expect(breakfast).toHaveAttribute("aria-expanded", "true");
     }
-    if (scenario === "foto" || scenario === "foto-fallida") {
+    if (scenario === "foto" || scenario === "foto-fallida" || scenario === "sin-conexion") {
+      // N17: foto de punta a punta desde la galería (acción rápida «Foto»).
       await scrollTo(page, ".wl-diet-header");
-      const photo = page.getByRole("button", { name: /Foto/ }).first();
-      if (await photo.isVisible().catch(() => false)) {
-        await photo.click();
-        // Chromium no tiene cámara: espera el aviso (o el visor listo) antes de capturar.
-        await page.locator(".nut-cam-error, .nut-cam-idle").first().waitFor({ timeout: 10_000 }).catch(() => {});
+      const photoAction = page.locator(".wl-diet-quick-action").filter({ hasText: "Foto" }).first();
+      const modal = page.locator("ion-modal.wl-diet-modal");
+      if (scenario === "sin-conexion") {
+        // Sin red la foto se desactiva y explica por qué; el registro manual sigue disponible.
+        await expect(photoAction).toBeDisabled();
+        await expect(page.locator("#wl-diet-offline")).toBeVisible();
+        await photoAction.scrollIntoViewIfNeeded();
+        await shot(page, "sin-conexion-foto");
+        await page.locator(".wl-diet-quick-action").filter({ hasText: "Manual" }).first().click();
+        await expect(modal).toBeVisible();
+        await expect(modal.getByLabel("Buscar alimento")).toBeVisible();
+      } else {
+        await photoAction.click();
+        await expect(modal).toBeVisible();
+        await page.locator(".nut-cam-error, .nut-cam-idle, .nut-cam").first().waitFor({ timeout: 10_000 }).catch(() => {});
         await shot(page, `${scenario}-captura`);
+        await modal.locator("input[data-gallery-input]").setInputFiles({ name: "plato.png", mimeType: "image/png", buffer: PNG });
+        await expect(modal.getByText("Revisa tu foto")).toBeVisible();
+        await modal.getByRole("button", { name: "Usar foto y analizar" }).click();
+        const disclosure = page.getByRole("button", { name: "Aceptar y continuar", exact: true });
+        const next = scenario === "foto" ? modal.getByRole("list", { name: "Alimentos detectados" }) : modal.getByRole("alert");
+        await expect(disclosure.or(next)).toBeVisible({ timeout: 20_000 });
+        if (await disclosure.isVisible()) {
+          await page.getByRole("checkbox", { name: /doy mi permiso para usar la IA/ }).click();
+          await disclosure.click();
+        }
+        await expect(next).toBeVisible({ timeout: 20_000 });
+        if (scenario === "foto") {
+          // Resultado editable con el ícono 3D de cada alimento (pollo, arroz).
+          await expect(next.locator("img.wl-diet-item-icon")).toHaveCount(2);
+          const before = await modal.locator(".wl-stepper output").first().textContent();
+          await modal.getByRole("button", { name: /^Más / }).first().click();
+          await expect(modal.locator(".wl-stepper output").first()).not.toHaveText(before ?? "");
+          await shot(page, "foto-resultado");
+        } else {
+          // Error del análisis: explica, deja el registro manual y permite repetir la foto.
+          await expect(next).toContainText("Puedes ingresar los datos");
+          await expect(modal.getByLabel("Buscar alimento")).toBeVisible();
+          await shot(page, "foto-fallida-error");
+          await modal.getByRole("button", { name: "Repetir foto" }).click();
+          await expect(modal.locator("input[data-gallery-input]")).toHaveCount(1);
+        }
       }
+      // Cancelar no registra nada.
+      await modal.getByRole("button", { name: "Cerrar" }).first().click();
+      await expect(modal).toBeHidden();
+      await expect(page.getByText(/^1 de 4 comidas registradas|^0 de 4 comidas registradas/)).toBeVisible();
     }
     if (scenario === "parcial" && process.env.IOSUI_TABS) {
       // N7: pestañas secundarias con el mismo lenguaje visual.

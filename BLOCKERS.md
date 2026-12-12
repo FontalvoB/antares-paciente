@@ -158,3 +158,12 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 - Conflictos solo en TASKS, BLOCKERS y UX_MAP, resueltos por unión. Quité dos copias abiertas de tareas que su rama ya había cerrado: el P0 de exercise «rutina local terminada» y el P0 de shell «Perfil oscuro».
 - tsc limpio, lint sin errores, i18n sin faltantes. **Vitest 2947 de 2947 y 366 de 366 archivos**: no queda ninguna falla, ni las conocidas ni la intermitente de VirtualRoom.
 - iPhone: el build para dispositivo está listo (`27831238`), pero la instalación vuelve a fallar con `CoreDeviceError 4016` (bloqueado o en reposo). Desbloquearlo y correr los comandos de N15.
+
+## 2026-12-12 · nutrition → ios-shell · Las hojas de Nutrición no reciben los tokens oscuros
+
+- **Qué pasa:** en modo oscuro, los tokens de `variables.css` (`@media (prefers-color-scheme: dark)`, `acb9bbe5`) solo se aplican dentro de `.patient-layout[data-patient-screen="wellness-diet"]`. Las hojas `ion-modal.wl-diet-modal` se montan fuera de ese contenedor, en `ion-app`, y quedan con los tokens claros:
+  - «Revisar registro» y «Registro manual» se ven blancas sobre la pantalla oscura.
+  - En «Foto de comida», la vista previa mezcla fondo oscuro con el título «Revisa tu foto» en azul marino (casi invisible) y el botón «Volver a tomar foto» queda con texto blanco sobre blanco.
+  - El aviso «Privacidad de IA» también queda solo en claro.
+- **Captura:** `screenshots/2026-12-12/n17/08-elegida.png` y `14-resultado.png` (agent-large, oscuro).
+- **Qué necesito:** que ios-shell agregue `ion-modal.wl-diet-modal` (y el modal del aviso de IA) al selector que define los tokens oscuros. Es su archivo y su área (tokens y tema). No lo toqué.

@@ -319,6 +319,10 @@ describe("escaneo IA (2.5)", () => {
     fireEvent.click(screen.getByText("Foto"));
     fireEvent.click(screen.getByText("Capturar"));
     expect(await screen.findByText("Confianza alta · 90 %")).toBeTruthy();
+    // Cada alimento detectado lleva su ícono 3D (arroz → rice.webp).
+    const items = screen.getByRole("list", { name: "Alimentos detectados" });
+    const icon = items.querySelector("img.wl-diet-item-icon");
+    expect(icon?.getAttribute("src")).toMatch(/rice/);
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("260");
     fireEvent.click(screen.getByLabelText("Más Arroz"));
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("273");

@@ -67,3 +67,15 @@ it("native retake opens camera again and never analyzes the discarded photo", as
   await waitFor(() => expect(native.getPhoto).toHaveBeenCalledTimes(2));
   expect(capture).not.toHaveBeenCalled();
 });
+
+it("native gallery says it is opening photos, not the camera", async () => {
+  native.value = true;
+  native.getPhoto.mockReturnValue(new Promise(() => undefined));
+  render(
+    <I18nProvider>
+      <CameraCapture autoSource="gallery" onCapture={vi.fn()} onCancel={() => {}} />
+    </I18nProvider>,
+  );
+  expect(await screen.findByText("Abriendo tus fotos…")).toBeTruthy();
+  expect(screen.queryByText("Abriendo cámara…")).toBeNull();
+});
