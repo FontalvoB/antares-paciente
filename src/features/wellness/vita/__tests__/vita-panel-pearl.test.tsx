@@ -231,4 +231,52 @@ describe("VitaEntry — Perla Viva del panel", () => {
     expect(dialog.getByText("¿Por dónde empiezo?")).toBeTruthy();
     expect(document.querySelectorAll(".vita-msg-voice .vita-msg-time")).toHaveLength(0);
   });
+
+  it("U14 mide 64 turnos, ocho pulsaciones y una ráfaga de 32 fragmentos", async () => {
+    state.chat = Array.from({ length: 64 }, (_, i) => ({
+      id: "v" + i, role: i % 2 ? "user" : "bot", text: "Turno " + i,
+      threadId: "thread", channel: "voice", status: "final",
+    }));
+    let emit!: (token: string) => void;
+    let finish!: (value: Awaited<ReturnType<typeof sendChatMessage>>) => void;
+    vi.mocked(sendChatMessage).mockImplementationOnce((_m, _id, _lang, _files, _signal, options) => {
+      emit = options!.onToken!;
+      return new Promise(resolve => { finish = resolve; });
+    });
+    const spy = vi.spyOn(await import("../../../../components/ChatRichText"), "ChatRichText");
+    try {
+      const dialog = openPanel();
+      const input = dialog.getByLabelText("Escribe un mensaje…") as HTMLTextAreaElement;
+      const mounted = document.querySelectorAll(".vita-msg-voice").length;
+      spy.mockClear();
+      const timings: number[] = [];
+      for (let i = 1; i <= 8; i++) {
+        const start = performance.now();
+        fireEvent.change(input, { target: { value: "a".repeat(i) } });
+        timings.push(performance.now() - start);
+      }
+      const typing = spy.mock.calls.length;
+      const start = performance.now();
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(document.querySelector(".vita-thinking")).toBeTruthy();
+      const indicator = performance.now() - start;
+      expect(input.value).toBe("");
+      fireEvent.change(input, { target: { value: "Siguiente pregunta" } });
+      spy.mockClear();
+      for (let i = 0; i < 32; i++) act(() => emit("uno "));
+      const renders = spy.mock.calls.length;
+      await act(async () => finish({ reply: "Listo.", threadId: "thread" }));
+      expect(input.value).toBe("Siguiente pregunta");
+      console.info("VITA_BENCH", JSON.stringify({ mounted, typing, renders, indicator, timings }));
+      expect(mounted).toBe(50);
+      expect(typing).toBe(0);
+      expect(renders).toBeLessThanOrEqual(2);
+      fireEvent.click(dialog.getByText("Mensajes anteriores"));
+      expect(dialog.getByText("Turno 0")).toBeTruthy();
+      fireEvent.click(dialog.getByText("Mensajes siguientes"));
+      expect(dialog.getByText("Listo.")).toBeTruthy();
+    } finally {
+      spy.mockRestore();
+    }
+  }, 120000);
 });

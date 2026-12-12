@@ -91,6 +91,7 @@ export interface ChatSendOptions {
   moduleContext?: ChatModuleContext;
   /** Activa SSE cuando el gateway y el transporte admiten el turno. */
   onToken?: (token: string) => void;
+  onBuffered?: () => void;
   /**
    * `true` omite `threadId` del cuerpo: el backend deriva el hilo estable del
    * JWT (`supportsVita` + `aud=app`), así el cliente no envía el id del paciente.

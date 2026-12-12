@@ -19,7 +19,7 @@ import { QuickVoice } from "./QuickVoice";
  * que devuelve el foco al disparador. La voz reutiliza el agente global
  * (`openVoice`); el texto y las imágenes, el servicio de chat existente.
  */
-import { useContext, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PatientFooter } from "../../../components/patient-footer";
 import type { CSSProperties, ChangeEvent, FormEvent, KeyboardEvent } from "react";
@@ -75,7 +75,7 @@ import { collapseVoiceTranscript } from "../../../utils/voiceTranscript";
 import { buildVitaModuleContext } from "./context";
 import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMinimized } from "./dock";
-import { useVitaConversation } from "./useVitaConversation";
+import { useVitaConversation, type VitaLiveMessage } from "./useVitaConversation";
 import { VITA_PROGRESS } from "../../../components/brand/CompanionOrb";
 import { VitaCompanion } from "./VitaCompanion";
 import { companionMessage, type CompanionData } from "./companion";
@@ -217,6 +217,62 @@ export function VoiceTextPanel({ onDismiss }: { onDismiss: () => void }) {
   return <VitaPanel module="home" docked={false} onExitVoiceChat={onDismiss} />;
 }
 
+const WINDOW_SIZE = 50;
+const PAGE = 20;
+
+const VoiceTurn = memo(function VoiceTurn({ id, role, text }: { id: string; role: string; text: string }) {
+  return (
+    <div data-turn={id} className={`vita-msg vita-msg-voice vita-msg-${role === "user" ? "user" : "bot"}`}>
+      <div className="vita-bubble"><ChatRichText text={chatTextForDisplay(text)} /></div>
+    </div>
+  );
+});
+
+const TextTurn = memo(function TextTurn({
+  message, failed, stopped, streaming, fresh, showTime, clock, onNavigate, onEdit,
+}: {
+  message: VitaLiveMessage;
+  failed: boolean;
+  stopped: boolean;
+  streaming: boolean;
+  fresh: boolean;
+  showTime: boolean;
+  clock: Intl.DateTimeFormat;
+  onNavigate: () => void;
+  onEdit: () => void;
+}) {
+  const { t } = useI18n();
+  const isUser = message.role === "user";
+  return (
+    <div data-turn={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}${fresh ? " vita-msg-fresh" : ""}${failed ? " is-unsent" : ""}`}>
+      <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}${streaming ? " is-streaming" : ""}`} role={message.failed ? "status" : undefined}>
+        {isUser && message.attachments ? (
+          <IonChip className="vita-file-chip">
+            <IonIcon icon={imagesOutline} aria-hidden="true" />
+            <span>{message.attachments === 1 ? t("1 adjunto") : t("{count} adjuntos", { count: String(message.attachments) })}</span>
+          </IonChip>
+        ) : null}
+        {isUser
+          ? (message.text || message.promptKey) && <p>{message.text || t(message.promptKey!)}</p>
+          : message.text && <VitaAnswer streaming={streaming} text={chatTextForDisplay(message.text)} />}
+        {message.actions?.length ? <VitaActions actions={message.actions} onNavigate={onNavigate} onEdit={onEdit} /> : null}
+      </div>
+      {failed ? (
+        <span className="vita-msg-meta vita-msg-unsent">
+          <IonIcon icon={alertCircleOutline} aria-hidden="true" />
+          {t("No se envió")}
+        </span>
+      ) : stopped ? (
+        <span className="vita-msg-meta">{t("Respuesta detenida")}</span>
+      ) : streaming ? (
+        <span className="vita-msg-meta">{t("Escribiendo…")}</span>
+      ) : showTime ? (
+        <span className="vita-msg-meta vita-msg-time">{clock.format(new Date(message.at))}</span>
+      ) : null}
+    </div>
+  );
+});
+
 function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; onExitVoiceChat?: () => void }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
@@ -224,8 +280,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
   const { t, lang } = useI18n();
   // AWA-202: la transcripción de voz se colapsa (parciales y «…» fuera) antes de pintarla.
-  const voiceMessages = collapseVoiceTranscript((app.chat ?? []).filter(message =>
-    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())), lang);
+  const voiceMessages = useMemo(() => collapseVoiceTranscript((app.chat ?? []).filter(message =>
+    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())), lang), [app.chat, threadId, lang]);
   const appRef = useRef(app);
   appRef.current = app;
   const conversation = useVitaConversation(module, summary);
@@ -399,7 +455,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const followReply = useRef(true);
   const previousTop = useRef(0);
   const lastRole = conversation.messages.at(-1)?.role;
-  const lastText = conversation.messages.at(-1)?.text.length ?? 0;
+
   useEffect(() => {
     const log = logRef.current;
     if (!open) followReply.current = true;
@@ -414,13 +470,12 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(follow);
     observer?.observe(log);
     if (log.lastElementChild) observer?.observe(log.lastElementChild);
-    follow();
     const frame = requestAnimationFrame(follow);
     return () => {
       observer?.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [open, conversation.messages.length, conversation.pending, conversation.failure, lastRole, lastText, voiceMessages.length]);
+  }, [open, conversation.messages.length, conversation.pending, conversation.failure, lastRole, voiceMessages.length]);
 
   const openPanel = () => {
     setNudge(false);
@@ -511,9 +566,9 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
 
   // El historial restaurado no conserva el texto libre (privacidad): esas
   // entradas no se pintan como burbujas vacías ni con textos de relleno.
-  const visibleMessages = conversation.messages.filter((message) =>
-    message.role === "user" ? Boolean(message.text || message.promptKey || message.attachments) : Boolean(message.text || message.actions?.length));
-  const attachmentTurn = [...visibleMessages].reverse().find(message => message.role === "user");
+  const visibleMessages = useMemo(() => conversation.messages.filter((message) =>
+    message.role === "user" ? Boolean(message.text || message.promptKey || message.attachments) : Boolean(message.text || message.actions?.length)), [conversation.messages]);
+  const attachmentTurn = visibleMessages.findLast(message => message.role === "user");
   const failedAttachment = attachmentTurn?.attachments && attachmentTurn.id === conversation.failedId;
   const consentNotice = conversation.failure === "consent" ? conversation.notice : "";
   // Anuncio único por respuesta completa (el registro no lee fragmentos sueltos).
@@ -523,8 +578,49 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const announcement = lastReply?.text
     ? `${t("Vita respondió:")} ${chatTextForDisplay(lastReply.text)}`
     : "";
-  const time = (iso: string) =>
-    new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const clock = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }), [locale]);
+  const closeAfterAction = useCallback(() => setOpen(false), []);
+  const editAction = useCallback(() => {
+    setPanelDraft(old => old.scope === conversation.scope && old.text.trim() ? old : {
+      scope: conversation.scope, text: t("Quiero corregir el registro de Vita.") + " ",
+    });
+    void input.current?.setFocus();
+  }, [conversation.scope, t]);
+
+  // Ventana de altura variable. Conserva un turno visible al sustituir una
+  // página para que ni la carga de imágenes ni el teclado cambien el ancla.
+  const total = voiceMessages.length + visibleMessages.length;
+  const tail = Math.max(0, total - WINDOW_SIZE);
+  const [page, setPage] = useState<number | null>(null);
+  const start = page === null ? tail : Math.min(page, tail);
+  const end = Math.min(total, start + WINDOW_SIZE);
+  const voicePage = voiceMessages.slice(start, end);
+  const textStart = Math.max(0, start - voiceMessages.length);
+  const textPage = visibleMessages.slice(textStart, Math.max(0, end - voiceMessages.length));
+  const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
+  const movePage = (step: number) => {
+    const log = logRef.current;
+    if (!log || anchor.current) return;
+    const next = Math.min(tail, Math.max(0, start + step));
+    if (next === start) return;
+    const rows = log.querySelectorAll<HTMLElement>("[data-turn]");
+    const node = rows[step < 0 ? 0 : rows.length - 1];
+    if (node) anchor.current = { node, top: node.getBoundingClientRect().top };
+    followReply.current = false;
+    setPage(next === tail ? null : next);
+  };
+  useLayoutEffect(() => {
+    const log = logRef.current;
+    const pin = anchor.current;
+    anchor.current = null;
+    if (log && pin?.node.isConnected) {
+      log.scrollTop += pin.node.getBoundingClientRect().top - pin.top;
+      previousTop.current = log.scrollTop;
+    }
+  }, [start]);
+  useEffect(() => {
+    if (!open || lastRole === "user" || !total) setPage(null);
+  }, [open, lastRole, total]);
 
   const holdMic = useLongPress(() => {
     if (!voiceOpen && !busy) requestQuickVoice();
@@ -744,7 +840,10 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               // Un evento pendiente puede llegar cuando la respuesta ya creció.
               // Solo dejamos de seguirla al desplazarnos hacia mensajes anteriores.
               const top = Math.max(0, log.scrollTop);
-              if (log.scrollHeight - log.clientHeight - top < 48) followReply.current = true;
+              const remaining = log.scrollHeight - log.clientHeight - top;
+              if (top < 48 && start > 0 && top < previousTop.current) movePage(-PAGE);
+              else if (remaining < 48 && end < total && top > previousTop.current) movePage(PAGE);
+              else if (remaining < 48 && end === total) followReply.current = true;
               // WebKit ajusta el desplazamiento unos píxeles al sustituir
               // «Pensando…» por la respuesta. No confundirlo con leer arriba.
               else if (previousTop.current - top > 8) followReply.current = false;
@@ -806,52 +905,30 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
                   </div>
                 </div>
               )}
-              {voiceMessages.length > 0 && (
+              {start > 0 && <IonButton fill="clear" onClick={() => movePage(-PAGE)}>
+                {t("Mensajes anteriores")}
+              </IonButton>}
+              {voicePage.length > 0 && (
                 <p className="vita-log-divider">{t("Conversación por voz")}</p>
               )}
-              {voiceMessages.map(message => <div key={message.id} className={`vita-msg vita-msg-voice vita-msg-${message.role === "user" ? "user" : "bot"}`}>
-                <div className="vita-bubble"><ChatRichText text={chatTextForDisplay(message.text)} /></div>
-              </div>)}
-              {voiceMessages.length > 0 && visibleMessages.length > 0 && (
+              {voicePage.map(message => <VoiceTurn key={message.id} id={message.id} role={message.role} text={message.text} />)}
+              {voicePage.length > 0 && textPage.length > 0 && (
                 <p className="vita-log-divider">{t("Por escrito")}</p>
               )}
-              {visibleMessages.map((message, index) => {
-                const isUser = message.role === "user";
-                const failed = isUser && conversation.unsentIds.includes(message.id);
-                const stopped = isUser && message.id === stoppedId && !conversation.pending;
-                const streaming = !isUser && conversation.pending && index === visibleMessages.length - 1;
-                return (
-                  <div key={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}${!isUser && message.id === freshReplyId ? " vita-msg-fresh" : ""}${failed ? " is-unsent" : ""}`}>
-                    <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}${streaming ? " is-streaming" : ""}`} role={message.failed ? "status" : undefined}>
-                      {isUser && message.attachments ? (
-                        <IonChip className="vita-file-chip">
-                          <IonIcon icon={imagesOutline} aria-hidden="true" />
-                          <span>{message.attachments === 1 ? t("1 adjunto") : t("{count} adjuntos", { count: String(message.attachments) })}</span>
-                        </IonChip>
-                      ) : null}
-                      {isUser
-                        ? (message.text || message.promptKey) && <p>{message.text || t(message.promptKey!)}</p>
-                        : message.text && <VitaAnswer streaming={streaming} text={chatTextForDisplay(message.text)} />}
-                      {message.actions?.length ? <VitaActions actions={message.actions} onNavigate={() => setOpen(false)} onEdit={() => {
-                        if (!text.trim()) setText(t("Quiero corregir el registro de Vita.") + " ");
-                        void input.current?.setFocus();
-                      }} /> : null}
-                    </div>
-                    {failed ? (
-                      <span className="vita-msg-meta vita-msg-unsent">
-                        <IonIcon icon={alertCircleOutline} aria-hidden="true" />
-                        {t("No se envió")}
-                      </span>
-                    ) : stopped ? (
-                      <span className="vita-msg-meta">{t("Respuesta detenida")}</span>
-                    ) : streaming ? (
-                      <span className="vita-msg-meta">{t("Escribiendo…")}</span>
-                    ) : showTimeAt(visibleMessages, index) ? (
-                      <span className="vita-msg-meta vita-msg-time">{time(message.at)}</span>
-                    ) : null}
-                  </div>
-                );
+              {textPage.map((message, offset) => {
+                const index = textStart + offset;
+                return <TextTurn key={message.id} message={message}
+                  failed={message.role === "user" && conversation.unsentIds.includes(message.id)}
+                  stopped={message.id === stoppedId && !conversation.pending}
+                  streaming={message.role === "bot" && conversation.pending && index === visibleMessages.length - 1}
+                  fresh={message.id === freshReplyId}
+                  showTime={showTimeAt(visibleMessages, index)}
+                  clock={clock} onNavigate={closeAfterAction} onEdit={editAction}
+                />;
               })}
+              {end < total && <IonButton fill="clear" onClick={() => movePage(PAGE)}>
+                {t("Mensajes siguientes")}
+              </IonButton>}
               {conversation.thinking && Boolean(attachmentTurn?.attachments) && (
                 <div className="vita-analysis" role="status">
                   <IonIcon icon={imagesOutline} aria-hidden="true" />
@@ -860,7 +937,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
                 </div>
               )}
               {conversation.thinking && !attachmentTurn?.attachments && (
-                <div className="vita-msg vita-msg-bot vita-thinking" aria-hidden="true">
+                <div className="vita-msg vita-msg-bot vita-thinking" role="status">
+                  {conversation.buffered ? t("Recibirás la respuesta completa en un solo mensaje.") : t("Vita está escribiendo…")}
                   <span className="vita-thinking-dots"><i /><i /><i /></span>
                 </div>
               )}
