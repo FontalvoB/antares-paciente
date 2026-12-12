@@ -496,6 +496,7 @@ ion-app {
       .patient-layout,
       .sos-reference.is-countdown,
       ion-modal.notifications-modal, ion-modal.wh-inbox-modal,
+      ion-modal.hm2-shortcuts,
       ion-modal.wc-sheet,
       ion-modal.wl-diet-modal,
       ion-modal.wl-diet-sheet,

@@ -31,7 +31,7 @@ import {
   notificationsOutline,
   locationOutline,
   openOutline,
-  sparklesOutline,
+  lockClosedOutline,
   logoWhatsapp,
 } from "ionicons/icons";
 import { NotificationsModal } from "../components/notifications/NotificationsModal";
@@ -491,7 +491,7 @@ export function ProfilePage() {
                   onClick={openAiDisclosure}
                 >
                   <IonIcon
-                    icon={sparklesOutline}
+                    icon={lockClosedOutline}
                     slot="start"
                     aria-hidden="true"
                   />

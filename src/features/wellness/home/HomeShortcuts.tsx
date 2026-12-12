@@ -1,6 +1,7 @@
 import { IonBadge, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal } from "@ionic/react";
-import { checkboxOutline, chevronForward, close, flagOutline, lockClosedOutline, mailOutline, notificationsOutline } from "ionicons/icons";
+import { chevronForward, close, flagOutline, lockClosedOutline, mailOutline, notificationsOutline } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
+import tasksArt from "../../../assets/explore/cuestionarios.webp";
 import heartArt from "../../../assets/explore/heart.webp";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
@@ -14,7 +15,7 @@ const SHORTCUTS = [
   { id: "protocol", label: "Hidratación", action: "hydration" },
   { id: "vitals", label: "Signos vitales", art: heartArt },
   { id: "close-day", label: "Cierre del día" },
-  { id: "protocol", label: "Hoy te queda", action: "remaining" },
+  { id: "protocol", label: "Hoy te queda", art: tasksArt, action: "remaining" },
 ] as const satisfies readonly { id: CapabilityId; label: string; art?: string; action?: "hydration" | "remaining" }[];
 
 export function HomeShortcuts({
@@ -42,16 +43,14 @@ export function HomeShortcuts({
   return (
     <IonModal className="hm2-shortcuts" aria-labelledby="hm2-shortcuts-title" isOpen={open} onDidDismiss={onDidDismiss}>
       <div className="hm2-shortcuts-shell">
-        <div className="hm2-shortcuts-toolbar">
+        <header className="hm2-shortcuts-toolbar">
+          <h2 id="hm2-shortcuts-title">{t("Accesos")}</h2>
           <IonButton className="hm2-shortcuts-close" fill="clear" aria-label={t("Cerrar")} onClick={onClose}>
             <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
           </IonButton>
-        </div>
+        </header>
         <IonContent className="hm2-shortcuts-content">
         <div className="hm2-shortcuts-panel">
-          <header className="hm2-shortcuts-header">
-            <h2 id="hm2-shortcuts-title">{t("Accesos")}</h2>
-          </header>
           <IonButton fill="clear" className="hm2-shortcuts-suggestion" onClick={onAskVita} aria-haspopup="dialog">
             <span className="hm2-shortcuts-pearl" aria-hidden="true"><img src={pearlSrc} alt="" /></span>
             <span className="hm2-shortcuts-suggestion-copy">
@@ -74,9 +73,7 @@ export function HomeShortcuts({
                     <span className="hm2-shortcuts-tile">
                       {"art" in tile
                         ? <span className="hm2-shortcuts-art"><img src={tile.art} width={52} height={52} alt="" /></span>
-                        : tile.label === "Hoy te queda"
-                          ? <span className="hm2-shortcuts-art hm2-shortcuts-art-icon"><IonIcon icon={checkboxOutline} aria-hidden="true" /></span>
-                          : <CapabilityArtwork capability={capability} size={52} />}
+                        : <CapabilityArtwork capability={capability} size={52} />}
                       <span>{t(tile.label)}</span>
                     </span>
                   </IonButton>
