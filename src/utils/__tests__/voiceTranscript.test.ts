@@ -65,3 +65,13 @@ describe("U11 · historial de la llamada", () => {
     expect(collapseVoiceTranscript(turns)).toEqual(turns);
   });
 });
+
+it.each([["es", "en"], ["es", "es"], ["en", "es"], ["en", "en"]] as const)(
+  "historial %s, saludo inicial %s y pregunta entre saludos", (lang, first) => {
+    const hello = { es: msg("bot", "Hola, soy Vita."), en: msg("bot", "Hey, I'm Vita. What can I help you with today?") };
+    const question = msg("user", "¿Mi plan?");
+    const reply = msg("bot", "Hola, soy Vita. Empecemos por hoy.");
+    expect(collapseVoiceTranscript([hello[first], question, hello[first === "es" ? "en" : "es"], reply], lang))
+      .toEqual([hello[lang], question, reply]);
+  },
+);

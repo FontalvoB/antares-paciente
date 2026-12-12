@@ -222,12 +222,12 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const callLabel = useVitaCallLabel();
   const app = useApp();
   const { openVoice, voiceOpen, threadId, user, chatHistoryRevision } = app;
+  const { t, lang } = useI18n();
   // AWA-202: la transcripción de voz se colapsa (parciales y «…» fuera) antes de pintarla.
   const voiceMessages = collapseVoiceTranscript((app.chat ?? []).filter(message =>
-    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())));
+    message.threadId === threadId && message.channel === "voice" && Boolean(chatTextForDisplay(message.text).trim())), lang);
   const appRef = useRef(app);
   appRef.current = app;
-  const { t, lang } = useI18n();
   const conversation = useVitaConversation(module, summary);
   const { reducedMotion } = useMotionPrefs();
   // Mismo estado que el texto `role="status"` de la cabecera y `.is-thinking`.

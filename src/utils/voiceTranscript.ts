@@ -29,20 +29,32 @@ export function voiceGreeting(message: ChatMessage) {
       message.delivery === "interrupted" || message.status === "interrupted") {
     if (greetings.some(line => line.startsWith(text))) return "fragment";
   }
-  return greetings.includes(text) ? "complete" : null;
+  if (!greetings.includes(text)) return null;
+  return text.startsWith("hola") ? "es" : "en";
 }
 
 /** El historial puede reinsertar el saludo del SDK tras el primer turno,
  * incluso en otro idioma. Filtrar solo la presentación, nunca el historial. */
-export function collapseVoiceTranscript(messages: readonly ChatMessage[]): ChatMessage[] {
+export function collapseVoiceTranscript(messages: readonly ChatMessage[], language: "es" | "en" = "es"): ChatMessage[] {
   const out: ChatMessage[] = [];
-  const greeted = new Set<string>();
+  const greeted = new Map<string, number>();
   for (const message of messages) {
     if (isPlaceholder(message.text)) continue;
     const greeting = voiceGreeting(message);
     const thread = message.threadId ?? "";
-    if (greeting === "fragment" || (greeting && greeted.has(thread))) continue;
-    if (greeting) greeted.add(thread);
+    if (greeting === "fragment") continue;
+    if (greeting) {
+      const slot = greeted.get(thread);
+      if (slot !== undefined) {
+        // Mantener el saludo antes de la pregunta aunque el SDK entregue
+        // la versión localizada después de la primera intervención.
+        if (greeting === language && voiceGreeting(out[slot]) !== language) out[slot] = message;
+        continue;
+      }
+      greeted.set(thread, out.length);
+      out.push(message);
+      continue;
+    }
     const previous = out[out.length - 1];
     if (previous && previous.role === message.role && previous.threadId === message.threadId &&
         previous.voiceSessionId === message.voiceSessionId &&

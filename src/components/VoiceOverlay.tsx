@@ -101,7 +101,7 @@ interface ActiveVoiceSession {
   revoked?: boolean;
   controller: AbortController;
   messages: Map<string, ChatMessage>;
-  greeted?: boolean;
+  greeted?: "es" | "en";
 }
 
 /** Props de la cápsula visual compartida por ambos motores. */
@@ -692,9 +692,9 @@ export function VoiceOverlay() {
     }
     else {
       const greeting = voiceGreeting(message);
-      if (!greeting || (greeting === "complete" && !sdkSession!.greeted)) {
+      if (!greeting || (greeting === lang && sdkSession!.greeted !== lang)) {
         setBotLine(message.text);
-        if (greeting) sdkSession!.greeted = true;
+        if (greeting) sdkSession!.greeted = greeting;
       }
       setActions(normalizeVitaActions("actions" in payload ? payload.actions : undefined));
     }

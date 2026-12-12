@@ -422,6 +422,24 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(mocks.app.sendVoiceMessage).not.toHaveBeenCalled();
   });
 
+  it.each([["es", "en"], ["es", "es"], ["en", "es"], ["en", "en"]] as const)(
+    "en %s prioriza el idioma activo aunque el primer saludo sea %s", async (lang, first) => {
+      mocks.lang = lang;
+      mocks.eleven.isSpeaking = true;
+      const hello = { es: "Hola, soy Vita. ¿En qué te puedo ayudar hoy?", en: "Hey, I'm Vita. What can I help you with today?" };
+      render(<VoiceOverlay />);
+      await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+      const say = (message: string, event_id: number) => act(() => mocks.callbacks.onMessage({ message, role: "agent", source: "ai", event_id }));
+      say(hello[first], 1);
+      act(() => mocks.callbacks.onMessage({ message: "¿Mi plan?", role: "user", source: "user", event_id: 2 }));
+      say(hello[first === "es" ? "en" : "es"], 3);
+      expect(screen.getByText(hello[lang])).toBeTruthy();
+      say("Respuesta útil", 4);
+      say("Hola, soy Vita. ¿En qué…", 5);
+      expect(screen.getByText("Respuesta útil")).toBeTruthy();
+    },
+  );
+
   it("corrige e interrumpe la misma respuesta por response_id", async () => {
     render(<VoiceOverlay />);
     await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
