@@ -88,7 +88,7 @@ En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactiv
 
 - Pasaron 2926 de 2934 pruebas. El SOS de la sesión ya pasa 5/5 (`f73f5c11`): solo faltaba `useSpring` en el mock de framer-motion.
 - Siguen fallando 8 pruebas, ninguna de Nutrición:
-  - `catalog.test.ts`: el espacio no separable de Protocolo ya está anotado arriba.
+  - **Resuelto en ios-protocol.** El valor de `{level} · {name}` en `es.json` vuelve a coincidir con su clave. Pasaron las 8 pruebas de `catalog.test.ts` sin excepciones nuevas.
   - Las 5 de `wellness-protocol.test.tsx`, también anotadas arriba.
   - **Nuevo:** 2 de `home-v3-header.test.tsx`. No encuentran «Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?» ni su versión en inglés. Desde `7d8ddf83` (Vita), `WellnessHome.tsx:504` solo muestra la presentación si no hay sugerencia contextual o si la sugerencia es `ask`. El fixture de la prueba recibe otra sugerencia. Lo decide el responsable de Vita: ajustar la prueba a la nueva regla o mantener la identidad «agente de salud con IA» visible siempre en el hero, que es un requisito de cumplimiento. No lo toqué.
 
