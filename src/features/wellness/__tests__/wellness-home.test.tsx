@@ -614,14 +614,17 @@ describe("Módulos del nuevo Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("com");
   });
 
-  it("oculta solo el destacado si falla su imagen", () => {
+  it("muestra Podcast una vez y conserva Avisar si falla la foto", () => {
     render(<WellnessHome />);
     const hub = openExplore();
-    const name = "Episodios de bienestar con resumen de Vita.";
-    const image = hub.getByRole("heading", { name }).closest("section")?.querySelector("img");
+    expect(hub.getAllByText("Próximamente")).toHaveLength(1);
+    expect(hub.getAllByText("Podcast")).toHaveLength(1);
+    const podcast = hub.getByRole("article", { name: "Podcast" });
+    const image = podcast.querySelector("img");
     expect(image).toBeTruthy();
     fireEvent.error(image!);
-    expect(hub.queryByRole("heading", { name })).toBeNull();
+    expect(podcast.querySelector("img")).toBeNull();
+    expect(within(podcast).getByRole("button")).toBeTruthy();
     expect(hub.getByText("Disponible")).toBeTruthy();
   });
 
