@@ -62,6 +62,8 @@ En la ejecución de seis archivos de pruebas pasaron 46 de 47 casos, incluidos t
 
 ## 2026-12-12 · Vita V7 · Rendimiento en iPhone 13 mini
 
+La integración de ios-vita devolvió V7 a en curso. A las 10:25 el simulador asignado seguía en uso por Ejercicio. El mini dedicado a shell se usó para comprobar diseño y Dynamic Type bajo carga concurrente. Falta la medición de 60 fps en condiciones estables por ios-vita.
+
 El simulador compartido asignado F824BF61-9FF0-4C47-93C1-A3D374E6A0F4 sigue arrancado como agent-ex-small. No se interrumpió la sesión de Ejercicio. Para cerrar V7 falta que quede libre y medir allí los cuadros de la animación con movimiento normal.
 
 En Chromium se verificó que el orbe se detiene al ocultarse, se reactiva al volver y queda sin animaciones al reducir movimiento. El botón se mantuvo fijo durante el ciclo. Conserva el nombre accesible «Abrir conversación con Vita» y la descripción «Vita, tu acompañante. Toca para hablar.». El recorrido en navegador a 375 × 812 con movimiento reducido no acredita rendimiento nativo. En Safari del simulador grande se verificó la tarjeta de Nutrición con datos de prueba.
@@ -76,7 +78,7 @@ Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest a
 
 Git y CoreSimulator volvieron a funcionar. La sesión reiniciada carece de las variables de la cuenta de prueba. En ambos iPhone usé una copia temporal de la app con respuestas locales de `kan173`. Para repetir el recorrido con el plan del día 40 hace falta iniciar el agente con las variables de prueba disponibles. SOS se probó con llamadas interceptadas en web y pruebas automatizadas. La cuenta regresiva nativa requiere un entorno que simule también las llamadas.
 
-En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Queda para revisión de ios-vita.
+En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactivo en `vita-entry.test.tsx` espera un saludo genérico en Nutrición, donde aparece el aviso contextual. Resuelto tras integrar ios-ui. En la repetición pasaron las 59 pruebas seleccionadas, incluidas las de VitaEntry.
 
 ## 2026-12-12 · N15 · nutrition · Instalación en el iPhone físico
 
