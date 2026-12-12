@@ -6238,5 +6238,10 @@
   "Vaso {n}: tomado": "Glass {n}: done",
   "Vaso {n}: añadir 250 ml": "Glass {n}: add 250 ml",
   "Meta de agua cumplida.": "Water goal reached.",
-  "Toca un vaso para sumar 250 ml.": "Tap a glass to add 250 ml."
+  "Toca un vaso para sumar 250 ml.": "Tap a glass to add 250 ml.",
+  "{value} g proteína": "{value} g protein",
+  "Revisar foto": "Review photo",
+  "Foto con IA": "AI photo",
+  "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.": "Offline: AI photo comes back when you reconnect. «I ate it» still saves.",
+  "Ahora: {meal}": "Now: {meal}"
 }

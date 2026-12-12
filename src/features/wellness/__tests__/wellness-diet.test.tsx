@@ -74,7 +74,9 @@ describe("WellnessDiet", () => {
   );
   it("muestra cuatro comidas y registra adherencia en el protocolo", () => {
     render(<WellnessDiet />);
-    expect(screen.getAllByText("Lo comí")).toHaveLength(4);
+    // Tarjeta «Ahora» + las cuatro comidas de la línea del día.
+    expect(screen.getAllByText("Lo comí")).toHaveLength(5);
+    expect(screen.getByRole("region", { name: /^Ahora: / })).toBeTruthy();
     fireEvent.click(breakfast().getByText("Lo comí"));
     expect(breakfast().getByText("Registrada")).toBeTruthy();
     expect(screen.getByText("1 de 4 comidas registradas")).toBeTruthy();

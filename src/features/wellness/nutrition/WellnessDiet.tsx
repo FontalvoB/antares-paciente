@@ -21,8 +21,14 @@ import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
-import { buildDietDay, buildMotorDietDay, sumMacros } from "./diet-plan";
-import type { DietMacros, MealChoices } from "./diet-plan";
+import {
+  buildDietDay,
+  buildMotorDietDay,
+  sumMacros,
+  swapAlternatives,
+} from "./diet-plan";
+import type { DietDish, DietMacros, MealChoices } from "./diet-plan";
+import { parseMealTiming, pickNowMeal } from "./meal-timing";
 import {
   addWaterServing,
   deleteDietMeal,
@@ -38,8 +44,8 @@ import {
   updateDietMeal,
 } from "./diet-store";
 import type { DietEntry, PhotoDraft, PhotoEstimate } from "./diet-store";
-import { MEAL_IDS } from "./meal-catalog";
-import type { MealId } from "./meal-catalog";
+import { FOODS, MEAL_IDS } from "./meal-catalog";
+import type { FoodId, MealId } from "./meal-catalog";
 import { readNutritionTab, writeNutritionTab } from "./nutrition-tab";
 import type { NutritionTab } from "./nutrition-tab";
 import {
@@ -61,6 +67,8 @@ import { QuickActions } from "./components/QuickActions";
 import { WaterCard } from "./components/WaterCard";
 import { VitaSuggestion } from "./components/VitaSuggestion";
 import { TodayMealCard } from "./components/TodayMealCard";
+import { NowMealCard } from "./components/NowMealCard";
+import { SwapSheet } from "./components/SwapSheet";
 import { CaptureFlow } from "./components/CaptureFlow";
 import type { CapturePhase } from "./components/CaptureFlow";
 import { PlanTab } from "./components/PlanTab";
@@ -162,6 +170,7 @@ function WellnessDietDay({
   const [capture, setCapture] = useState<CaptureState | null>(null);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [waterMenu, setWaterMenu] = useState(false);
+  const [swapNow, setSwapNow] = useState<MealId | null>(null);
   const [celebrated, setCelebrated] = useState<MealId | null>(null);
   const [dismissed, setDismissed] = useState(() =>
     isSuggestionDismissed(todayIso),
@@ -227,6 +236,22 @@ function WellnessDietDay({
     "fiberG" in values && values.fiberG !== null ? [values.fiberG] : [],
   );
   const nextPending = plan?.meals.find((meal) => !log.eaten[meal.id]);
+  // N2: la comida que toca según el horario del plan (o el horario por defecto).
+  const mealTimes = parseMealTiming(assigned?.plan?.mealTiming);
+  const nowMeal = plan
+    ? pickNowMeal(
+        plan.meals,
+        (id) => Boolean(log.eaten[id]),
+        new Date(),
+        mealTimes,
+      )
+    : undefined;
+  const dishName = (dish: DietDish) =>
+    dish.ingredients
+      .map(({ id, name }) =>
+        name ? (lang === "en" ? name.en : name.es) : t(FOODS[id as FoodId][0]),
+      )
+      .join(" · ");
   const activeDish = capture
     ? plan?.meals.find(({ id }) => id === capture.meal)
     : undefined;
@@ -438,6 +463,35 @@ function WellnessDietDay({
                       </p>
                     )
                   }
+                />
+                {nowMeal && plan && (
+                  <NowMealCard
+                    meal={nowMeal}
+                    time={mealTimes[nowMeal.id]}
+                    dishName={dishName(nowMeal)}
+                    online={online}
+                    hasDraft={Boolean(log.pending[nowMeal.id])}
+                    canSwap={swapAlternatives(plan, nowMeal.id).length > 0}
+                    fmt={fmt}
+                    onEat={() =>
+                      recordMeal(nowMeal.id, nowMeal.option, {
+                        kcal: nowMeal.kcal,
+                        proteinG: nowMeal.proteinG,
+                        carbsG: nowMeal.carbsG,
+                        fatG: nowMeal.fatG,
+                      })
+                    }
+                    onPhoto={() => openCapture(nowMeal.id)}
+                    onSwap={() => setSwapNow(nowMeal.id)}
+                  />
+                )}
+                <SwapSheet
+                  plan={plan}
+                  mealId={swapNow}
+                  onClose={() => setSwapNow(null)}
+                  onSwap={(id, option) => swapDish(today, id, option)}
+                  dishName={dishName}
+                  fmt={fmt}
                 />
                 {/* N1: el agua vive en el resumen del día, como vasos tocables. */}
                 <WaterCard
