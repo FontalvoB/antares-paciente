@@ -24,7 +24,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 - [ ] P1 · protocol · U6 · Si Notificaciones queda abierta al cambiar de día, los avisos de ayer siguen en Requieren tu acción. El cálculo de hoy se memoriza solo por lista y apertura. (REVIEW f4c37513) — Reagrupar al pasar la medianoche local y al volver del segundo plano. Probar 23:59 a 00:01 sin modificar la lista ni reabrir la hoja.
 - [x] P0 · exercise · U11 · Con la app en español, si el SDK saluda primero en inglés se conserva ese saludo y se oculta el español. La llamada en VoiceOverlay.tsx:695 también prioriza el primer saludo. (REVIEW d20f94f6) — Preferir el idioma activo en llamada e historial. Probar ambos órdenes en español e inglés, con una pregunta entre saludos, y conservar cada turno útil sin fragmentos ni duplicados.
 - [x] P1 · exercise · F1-A1 · Una propuesta record_water con resumen «Agua» y solo observedAt pasa parseCapture y habilita Confirmar sin mostrar la cantidad. (REVIEW 6a40b9ee) — Validar los datos esenciales de cada operación antes de confirmar. En chat y voz, sin amountMl solo se puede corregir o cancelar y no se envía la confirmación. Probar también una cantidad válida.
-- [ ] P1 · exercise · F1-A2 · Ver sesión guiada descarta guided_workout.ref y solo navega a la portada de Ejercicio. (REVIEW 197fb9d3) — Resolver la referencia de la sesión solicitada desde chat y voz. Probar dos referencias distintas y una no disponible, con recuperación explícita y sin abrir otra rutina.
+- [x] P1 · exercise · F1-A2 · Ver sesión guiada descarta guided_workout.ref y solo navega a la portada de Ejercicio. (REVIEW 197fb9d3) — Resolver la referencia de la sesión solicitada desde chat y voz. Probar dos referencias distintas y una no disponible, con recuperación explícita y sin abrir otra rutina.
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [x] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
   Playwright a 375 y 440 px, al entrar y al volver desde Inicio. Texto y flecha pasaron de 1,71:1 a 5,49:1 en oscuro y conservaron 5,49:1 en claro. Capturas locales shell-contraste*. Verificación nativa pequeña delegada al integrador.
@@ -312,10 +312,13 @@ prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo c
 - [x] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
 - [!] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
 - [!] P3b · vita · F1-A3 Lo que Vita registra aparece al instante en Hoy, Inicio, Protocolo, Nutrición y Medicación (refrescar datos tras confirmar), sin duplicados.
-- [!] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
+- [~] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
 
 ## Revisión del usuario 2026-12-12 — CHAT DE VITA (dueño: ios-exercise). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
 - [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
+
+- [x] P0 · vita · U11 · Evitar que iOS amplíe el chat y recorte los mensajes al enfocar el campo de Inicio. Verificado en agent-ex-large.
+- [~] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
 - [x] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
 - [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
 

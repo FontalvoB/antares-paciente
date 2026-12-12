@@ -1,3 +1,4 @@
+import { setVitaWorkout } from "../../../../services/chat/vita-workout";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -149,4 +150,17 @@ it("al volver con mareo conserva el descanso y la entrada a Vita sin sugerir la 
   view.unmount();
   open("B");
   expect(screen.getByText("Sesión suave")).toBeTruthy();
+});
+
+it("abre la sesión de Vita en pausa solo si coincide la receta del Motor", () => {
+  const request = { owner: "A", day: 40, date: data.date, fingerprint: JSON.stringify([["walk", 3, null], ["walk", 3, null]]) };
+  setVitaWorkout({ ...request, fingerprint: "sesión anterior" });
+  open("A");
+  expect(screen.queryByRole("timer")).toBeNull();
+  act(() => setVitaWorkout(request));
+  expect(screen.getByText("Continuar")).toBeTruthy();
+  const before = screen.getByRole("timer").textContent;
+  advance(12);
+  expect(screen.getByRole("timer").textContent).toBe(before);
+  expect(data.submit).not.toHaveBeenCalled();
 });

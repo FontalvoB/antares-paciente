@@ -54,7 +54,8 @@ export function hasCaptureDetails({ kind, campos: data }: CaptureAction): boolea
   const numeric = (key: string) => typeof data[key] === "number" && Number.isFinite(data[key]);
   const positive = (key: string) => numeric(key) && Number(data[key]) > 0;
   const instant = (key: string) => text(key) && Number.isFinite(Date.parse(String(data[key])));
-  const day = () => instant("localDate") && /^\d{4}-\d{2}-\d{2}$/.test(String(data.localDate));
+  const day = () => instant("localDate") && /^\d{4}-\d{2}-\d{2}$/.test(String(data.localDate)) &&
+    new Date(String(data.localDate)).toISOString().slice(0, 10) === data.localDate;
   switch (kind) {
     case "record_water": return positive("amountMl");
     case "record_measurement": return text("metricCode") && numeric("value") && text("unitCode");
