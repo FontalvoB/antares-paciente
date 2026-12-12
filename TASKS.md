@@ -138,3 +138,11 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [ ] P4 · global · Puente Dynamic Type — el WebView no sigue el tamaño de texto de iOS (no hay `-apple-system-body` ni TextZoom); hacer que `html` herede el tamaño del sistema para que los `rem` escalen en el dispositivo; verificar con texto al 200 % en agent-small
 - [ ] P4 · global · Scripts de QA manuales desactualizados — `e2e/wellness-onboarding.mjs` (ya buscaba «Tu día de bienestar», que no existe) y `e2e/wellness-diet.mjs` usan el protocolo antiguo (`.wp-card`, «Abrir mi cofre», diálogo del cofre); no corren en ninguna suite. Actualizar o retirar
 - [ ] P4 · global · Modo oscuro — hoy no existe (las capturas oscuras son idénticas a las claras); planificar como módulo aparte según DESIGN.md
+
+## L — Layout y shell
+
+- [~] L · shell · Tocar todo en ambos iPhone, claro y oscuro, con estados normales y de error.
+- [ ] L · shell · Mantener el dock y el acceso contextual a Vita al entrar en Protocolo y destinos secundarios.
+- [ ] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
+- [ ] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
+- [ ] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
