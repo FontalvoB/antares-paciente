@@ -1,5 +1,5 @@
 import { WellnessGuidance } from "../WellnessGuidance";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
@@ -46,7 +46,8 @@ const EXERCISE_MESSAGES = new Set<string>([
 ]);
 
 const SESSION_KEY = "wellness.exercise.session.v1";
-const PENDING_KEY = "wellness.exercise.pending.v1";
+// Las marcas v1 no tienen dueño y no son evidencia para ninguna cuenta.
+const PENDING_KEY = "wellness.exercise.pending.v2";
 
 interface StoredCheckin extends ExerciseCheckin {
   date: string;
@@ -58,6 +59,9 @@ interface StoredSession {
   day?: number;
   fingerprint?: string;
   startIndex?: number;
+  completed?: boolean[];
+  activeSeconds?: number;
+  duration?: number;
   index: number;
   remaining: number;
   endAt: number | null;
@@ -79,6 +83,14 @@ function write(key: string, value: unknown): void {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* almacenamiento no disponible */
+  }
+}
+
+function remove(key: string) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* El almacenamiento puede no estar disponible. */
   }
 }
 
@@ -193,23 +205,39 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   const [remaining, setRemaining] = useState(() =>
     session ? sessionRemaining(session) : 0,
   );
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState<{ count: number; seconds: number }>();
   const [save, setSave] = useState<SaveState>("saving");
   const [points, setPoints] = useState<number>();
   // La sesión guardada no se abre sola: el héroe ofrece retomarla.
   const [active, setActive] = useState(false);
+  const sessionScroll = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (sessionScroll.current) sessionScroll.current.scrollTop = 0;
+  }, [active, session?.index]);
   const rewards = useProtocolRewards();
   // Sesión terminada hoy cuyo paso no llegó al servidor: se reintenta una vez
   // al volver a la pantalla, con las recompensas ya cargadas.
-  const pendingDate = read<{ date?: string } | null>(PENDING_KEY, null)?.date;
-  const stepSaved = Boolean(rewards.snapshot?.today.localDate === date && "exercise" in (rewards.snapshot?.today.steps ?? {}));
-  const needsRetry = Boolean(server && rewards.snapshot && pendingDate === date && !stepSaved);
+  const account = server?.account;
+  const pendingKey = account ? `${PENDING_KEY}.${account}.${date}` : undefined;
+  const pending = pendingKey && read<boolean>(pendingKey, false) === true;
+  const retryStarted = useRef(false);
+  const todayRewards = rewards.snapshot?.today;
+  const sameDay = todayRewards?.localDate === date;
+  const stepSaved = Boolean(sameDay && todayRewards?.steps && "exercise" in todayRewards.steps);
   useEffect(() => {
-    if (needsRetry && server) void submitProtocolStep(server.account, server.date, "exercise").catch(() => undefined);
-  }, [needsRetry, server]);
-  const doneToday = Boolean(server && rewards.snapshot?.today.localDate === date &&
-    rewards.snapshot.today.steps && "exercise" in rewards.snapshot.today.steps) ||
-    read<{ date?: string } | null>(PENDING_KEY, null)?.date === date;
+    if (!account || !pendingKey || !pending || !sameDay || finished) return;
+    if (stepSaved) {
+      remove(pendingKey);
+      return;
+    }
+    if (retryStarted.current || motorPlanUserId() !== account) return;
+    retryStarted.current = true;
+    void submitProtocolStep(account, date, "exercise").then(
+      () => remove(pendingKey),
+      () => undefined,
+    );
+  }, [account, date, finished, pending, pendingKey, sameDay, stepSaved]);
+  const doneToday = Boolean(server && (stepSaved || pending));
 
   const updateCheckin = (patch: Partial<ExerciseCheckin>) => {
     setCheckin((prev) => {
@@ -255,6 +283,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       fingerprint: server?.fingerprint,
       startIndex: first,
       index: 0,
+      duration,
       remaining: duration,
       endAt: Date.now() + duration * 1000,
       paused: false,
@@ -291,16 +320,26 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   };
 
   const nextExercise = () => {
-    if (!session) return;
+    if (!session || !currentExercise) return;
+    // El tiempo activo excluye las pausas y la espera con el reloj en cero.
+    // Solo confirmar después de llegar a cero acredita el movimiento.
+    const left = sessionRemaining(session);
+    const elapsed = Math.max(0, (session.duration ?? durationFor(currentExercise)) - left);
+    const activeSeconds = (session.activeSeconds ?? 0) + elapsed;
+    const completed = [...(session.completed ?? [])];
+    completed[session.index] = left === 0;
     const nextIndex = session.index + 1;
     if (nextIndex >= plan.exercises.length) {
-      finishSession();
+      finishSession(completed.filter(Boolean).length, activeSeconds);
       return;
     }
     const duration = durationFor(sequence[nextIndex]);
     const next = {
       ...session,
       index: nextIndex,
+      duration,
+      completed,
+      activeSeconds,
       remaining: duration,
       endAt: Date.now() + duration * 1000,
       paused: false,
@@ -311,10 +350,11 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   };
 
   const submitStep = () => {
-    if (!server) return;
+    if (!server || !pendingKey || motorPlanUserId() !== server.account) return;
     setSave("saving");
     void submitProtocolStep(server.account, server.date, "exercise").then(
       (result) => {
+        remove(pendingKey);
         setSave("saved");
         if (result.receipt?.created && result.receipt.step === "exercise") setPoints(result.receipt.amount);
       },
@@ -322,16 +362,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     );
   };
 
-  const finishSession = () => {
-    const result = server ? null : completeProtocolStep("exercise", parseLocalDate(date) ?? today);
-    write(PENDING_KEY, {
-      date,
-      completedAt: new Date().toISOString(),
-    });
-    window.localStorage.removeItem(sessionKey);
+  const finishSession = (count: number, seconds: number) => {
+    remove(sessionKey);
     setSession(null);
     setActive(false);
-    setFinished(true);
+    setFinished({ count, seconds });
+    if (count === 0) return;
+    const result = server ? null : completeProtocolStep("exercise", parseLocalDate(date) ?? today);
+    if (pendingKey) write(pendingKey, true);
     haptics.success();
     if (server) submitStep();
     else setSave(result?.completed === false ? "saved" : "local");
@@ -357,8 +395,10 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       <Screen>
         <Scroll className="ex-screen">
           <SessionDone
-            minutes={totalMinutes || plan.minutes}
-            count={plan.exercises.length}
+            seconds={finished.seconds}
+            count={finished.count}
+            total={plan.exercises.length}
+            onRestart={() => setFinished(undefined)}
             save={save}
             points={points}
             onRetry={submitStep}
@@ -366,7 +406,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             onHome={() => navigate("home")}
           />
         </Scroll>
-        <VitaEntry module="exercise" companion={{ completed: true }} composer={false} summary={{ sessionActive: false }} />
+        <VitaEntry module="exercise" companion={{ completed: finished.count > 0 }} composer={false} summary={{ sessionActive: false }} />
       </Screen>
     );
   }
@@ -374,12 +414,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   if (active && session && currentExercise) {
     return (
       <Screen>
-        <Scroll key={session.index} className="ex-screen">
+        <Scroll ref={sessionScroll} className="ex-screen">
           <GuidedSession
+            key={session.index}
             exercises={sequence}
             index={session.index}
             remaining={remaining}
-            duration={durationFor(currentExercise)}
+            duration={session.duration ?? durationFor(currentExercise)}
+            completed={session.completed}
             paused={session.paused}
             fallback={sessionKind(letter)}
             onTogglePause={togglePause}

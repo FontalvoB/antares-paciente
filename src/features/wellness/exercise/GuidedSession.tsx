@@ -37,6 +37,7 @@ export function GuidedSession(props: {
   remaining: number;
   duration: number;
   paused: boolean;
+  completed?: boolean[];
   fallback: SessionKind;
   onTogglePause: () => void;
   onNext: () => void;
@@ -66,13 +67,13 @@ export function GuidedSession(props: {
           </p>
           <ol className="ex-session-steps" aria-hidden="true">
             {exercises.map((item, position) => (
-              <li key={`${item.id}-${position}`} className={position < index ? "is-done" : position === index ? "is-current" : undefined} />
+              <li key={`${item.id}-${position}`} className={position === index ? "is-current" : props.completed?.[position] ? "is-done" : undefined} />
             ))}
           </ol>
         </div>
       </div>
 
-      <div className="ex-session-stage" key={index}>
+      <div className="ex-session-stage">
         <RingProgress
           size={240}
           stroke={6}
@@ -114,7 +115,7 @@ export function GuidedSession(props: {
               {props.paused ? t("Continuar") : t("Pausar")}
             </IonButton>
             <IonButton expand="block" fill="outline" className="ex-secondary" onClick={props.onNext}>
-              <IonIcon slot="start" icon={last ? checkmark : playSkipForwardOutline} aria-hidden="true" />
+              <IonIcon slot="start" icon={playSkipForwardOutline} aria-hidden="true" />
               {last ? t("Terminar sesión") : t("Saltar")}
             </IonButton>
           </>
@@ -144,7 +145,9 @@ export type SaveState = "saving" | "saved" | "failed" | "local";
 
 /** Celebración breve al terminar: lo logrado y el estado del paso del protocolo. */
 export function SessionDone(props: {
-  minutes: number;
+  seconds: number;
+  total: number;
+  onRestart: () => void;
   count: number;
   save: SaveState;
   points?: number;
@@ -155,6 +158,7 @@ export function SessionDone(props: {
 }) {
   const { t, lang } = useI18n();
   const number = new Intl.NumberFormat(lang);
+  const empty = props.count === 0;
   const saveText = {
     saving: t("Guardando el paso Ejercicio…"),
     saved: props.points
@@ -164,23 +168,37 @@ export function SessionDone(props: {
     local: t("Guardado en el teléfono. Se sincronizará cuando tengas conexión."),
   }[props.save];
   return (
-    <section className="ex-done" aria-labelledby="ex-done-title">
+    <section className={empty ? "ex-done is-empty" : "ex-done"} aria-labelledby="ex-done-title">
       <span className="ex-done-badge" aria-hidden="true">
-        <IonIcon icon={checkmark} />
+        <IonIcon icon={empty ? refreshOutline : checkmark} />
       </span>
-      <h1 id="ex-done-title" className="ex-done-title">{t("¡Sesión hecha!")}</h1>
-      <p className="ex-done-summary">
-        {t("{minutes} min · {count} ejercicios", { minutes: number.format(props.minutes), count: number.format(props.count) })}
-      </p>
-      <p className={`ex-done-save is-${props.save}`} role="status">{saveText}</p>
-      {props.save === "failed" && (
+      <h1 id="ex-done-title" className="ex-done-title">
+        {empty ? t("Pendiente") : props.count === props.total ? t("¡Sesión hecha!") : t("Tu progreso de hoy")}
+      </h1>
+      <dl className="ex-done-summary">
+        <div>
+          <dt>{t("Ejercicios")}</dt>
+          <dd>{t("{done} de {total}", { done: number.format(props.count), total: number.format(props.total) })}</dd>
+        </div>
+        <div>
+          <dt>{t("Tiempo activo")}</dt>
+          <dd>{clock(props.seconds)}</dd>
+        </div>
+      </dl>
+      {!empty && <p className={`ex-done-save is-${props.save}`} role="status">{saveText}</p>}
+      {!empty && props.save === "failed" && (
         <IonButton fill="clear" className="ex-link" onClick={props.onRetry}>
           <IonIcon slot="start" icon={refreshOutline} aria-hidden="true" />
           {t("Reintentar")}
         </IonButton>
       )}
       {props.children}
-      <IonButton expand="block" className="ex-primary" onClick={props.onProtocol}>
+      {empty && (
+        <IonButton expand="block" className="ex-primary" onClick={props.onRestart}>
+          {t("Intentar de nuevo")}
+        </IonButton>
+      )}
+      <IonButton expand="block" fill={empty ? "clear" : "solid"} className={empty ? "ex-link" : "ex-primary"} onClick={props.onProtocol}>
         {t("Volver al protocolo")}
       </IonButton>
       <IonButton fill="clear" className="ex-link" onClick={props.onHome}>

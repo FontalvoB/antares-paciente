@@ -161,7 +161,14 @@
 .ex-check-sheet {
   --height: auto;
 }
+/* Reserva la parte inferior para la explicación del ajuste y el botón Listo. */
+body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-access {
+  top: calc(env(safe-area-inset-top, 0px) + var(--ui-space-2));
+  bottom: auto;
+}
 .ex-check {
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 5rem);
+  overflow-y: auto;
   display: grid;
   gap: var(--ui-space-4);
   padding: var(--ui-space-6) var(--ui-space-5) calc(var(--ui-space-5) + env(safe-area-inset-bottom));
@@ -311,8 +318,9 @@
 }
 .ex-week-days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(max(44px, 2.5rem), 1fr));
-  gap: var(--ui-space-1);
+  --ex-day-min: max(44px, 2.5rem);
+  grid-template-columns: repeat(7, minmax(var(--ex-day-min), 1fr));
+  gap: clamp(0px, (100% - 7 * var(--ex-day-min)) / 6, var(--ui-space-1));
   margin: 0;
   padding: 0;
   overflow-x: auto;
@@ -395,7 +403,7 @@
   color: var(--ui-text);
   font-weight: 700;
 }
-.ex-week-day.is-out {
+.ex-week-day.is-out .ex-week-icon {
   opacity: 0.5;
 }
 .ex-week-detail {
@@ -540,6 +548,9 @@
   flex: none;
   font-size: 1.375rem;
   color: var(--ui-primary);
+}
+.ex-tech p strong {
+  display: block;
 }
 .ex-tech p {
   margin: var(--ui-space-3) 0 0;
@@ -795,13 +806,37 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+.ex-done.is-empty {
+  background: var(--ui-surface);
+}
+.ex-done.is-empty .ex-done-badge {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  animation: none;
+}
+.ex-done.is-empty .ex-done-badge::after {
+  content: none;
+}
 .ex-done-summary {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  width: 100%;
+  gap: var(--ui-space-3);
+  margin: var(--ui-space-3) 0;
   color: var(--ui-text);
   font-family: var(--ui-font-numeric);
   font-size: 1.25rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.ex-done-summary dt {
+  color: var(--ui-text-secondary);
+  font: 500 0.9375rem var(--ui-font-sans);
+}
+.ex-done-summary dd {
+  margin: var(--ui-space-1) 0 0;
+  font-size: 1.5rem;
 }
 .ex-done-save {
   margin: 0;

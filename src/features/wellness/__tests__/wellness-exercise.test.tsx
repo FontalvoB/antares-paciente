@@ -84,17 +84,25 @@ describe("WellnessExercise", () => {
   });
 
   it("inicia el cronómetro, avanza y registra el ejercicio al terminar", () => {
+    vi.useFakeTimers();
     renderExercise();
     fireEvent.click(screen.getByText("Empezar sesión guiada"));
     expect(screen.getByRole("timer").textContent).toMatch(/\d+:\d{2}/);
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
 
+    function completeTimer() {
+      const current = JSON.parse(localStorage.getItem(sessionKey)!);
+      vi.setSystemTime(current.endAt);
+      act(() => vi.advanceTimersByTime(500));
+    }
     for (const step of [2, 3, 4]) {
-      fireEvent.click(screen.getByText("Saltar"));
+      completeTimer();
+      fireEvent.click(screen.getByText("Siguiente ejercicio"));
       expect(screen.getByText(`Ejercicio ${step} de 4`)).toBeTruthy();
     }
 
     expect(window.localStorage.getItem("wellness.protocol.v1")).toBeNull();
+    completeTimer();
     fireEvent.click(screen.getByText("Terminar sesión"));
     expect(screen.getByRole("heading", { name: "¡Sesión hecha!" })).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem("wellness.protocol.v1") ?? "{}")).toEqual({
