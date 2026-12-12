@@ -75,26 +75,6 @@
   border-radius: 99px;
   font-size: 10px;
 }
-.hm2-shortcuts .hm2-sos {
-  height: 44px;
-  min-height: 44px;
-  width: 64px;
-  min-width: 64px;
-  flex: 0 0 64px;
-  margin: 0;
-  --background: var(--hm2-sos);
-  --background-activated: #a3162e;
-  --background-hover: #a3162e;
-  --color: #fff;
-  --border-radius: 22px;
-  --padding-start: 0;
-  --padding-end: 0;
-  --box-shadow: 0 2px 6px rgba(28, 26, 58, 0.1);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.hm2-sos ion-icon { font-size: 18px; margin: 0 3px 0 0; }
 /* El valor es la línea principal y la etiqueta nunca se abrevia. */
 .hm2-toolbar-stats {
   display: flex;
@@ -802,8 +782,6 @@
   background: var(--aw-iris-soft); color: var(--aw-iris-ink);
 }
 .hm2-remaining-icon ion-icon { font-size: 26px; }
-.hm2-shortcuts-art-icon { display: grid; place-items: center; width: 52px; height: 52px; color: var(--aw-iris-ink); }
-.hm2-shortcuts-art-icon ion-icon { font-size: 30px; }
 .hm2-screen .hm2-primary {
   width: 100%;
   min-height: 44px;
@@ -1025,32 +1003,30 @@
 
 /* ---- Accesos: panel compacto, distinto de Explorar ---- */
 ion-modal.hm2-shortcuts {
-  --hm2-sos: #c81e3a;
-  --width: min(calc(100% - 24px), 432px);
-  --height: min(calc(100% - 36px), 566px);
-  --border-radius: 0;
-  --background: transparent;
-  --box-shadow: none;
-  --backdrop-opacity: .32;
+  --width: min(calc(100% - 2 * var(--ui-space-3)), 432px);
+  --height: min(calc(100% - var(--app-safe-top) - var(--app-safe-bottom) - 2 * var(--ui-space-4)), 580px);
+  --border-radius: var(--ui-radius-lg);
+  --background: var(--ui-surface);
+  --box-shadow: var(--ui-shadow-float);
+  --backdrop-opacity: .48;
 }
-.hm2-shortcuts::part(backdrop) { backdrop-filter: blur(5px); }
-.hm2-shortcuts-shell { height: 100%; display: flex; flex-direction: column; gap: 8px; }
-.hm2-shortcuts-content {
-  flex: 1 1 auto;
-  min-height: 0;
-  --background: var(--aw-canvas);
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow: 0 18px 52px color-mix(in srgb, var(--aw-deep) 22%, transparent);
+.hm2-shortcuts::part(backdrop) { backdrop-filter: blur(var(--ui-space-2)); }
+.hm2-shortcuts-shell { height: 100%; display: flex; flex-direction: column; background: var(--ui-surface); }
+.hm2-shortcuts-content { flex: 1; min-height: 0; --background: var(--ui-surface); }
+.hm2-shortcuts-panel { padding: 0 var(--ui-space-4) var(--ui-space-4); color: var(--ui-text); }
+.hm2-shortcuts-toolbar {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-3) var(--ui-space-4);
 }
-.hm2-shortcuts-panel { padding: 12px 18px 14px; color: var(--aw-ink); }
-.hm2-shortcuts-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-inline: 4px; }
-.hm2-shortcuts-header { margin-bottom: 12px; }
-.hm2-shortcuts-header h2 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -.035em; }
+.hm2-shortcuts-toolbar h2 { margin: 0; color: var(--ui-text); font: var(--ui-text-title-l); }
 .hm2-shortcuts-toolbar .hm2-shortcuts-close {
-  width: 44px; height: 44px; margin: 0;
+  width: var(--ui-target); height: var(--ui-target); margin: 0;
   --padding-start: 0; --padding-end: 0; --border-radius: 50%;
-  --background: var(--aw-surface); --color: var(--aw-ink);
+  --background: var(--ui-surface-sunken); --color: var(--ui-text);
 }
 .hm2-shortcuts-suggestion {
   width: 100%; height: auto; min-height: 58px; margin: 0;
@@ -1073,11 +1049,11 @@ ion-modal.hm2-shortcuts {
   list-style: none; padding: 0; margin: 12px 0;
 }
 .hm2-shortcuts-grid ion-button {
-  width: 100%; min-height: 82px; margin: 0;
+  width: 100%; height: auto; min-height: 82px; margin: 0;
   --border-radius: 14px; --padding-start: 3px; --padding-end: 3px; --color: var(--aw-ink);
   text-transform: none;
 }
-.hm2-shortcuts-tile { display: grid; justify-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: normal; }
+.hm2-shortcuts-tile { display: grid; color: var(--ui-text); justify-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: normal; }
 .hm2-shortcuts-art { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aw-iris-soft); }
 .hm2-shortcuts-art img { display: block; object-fit: contain; }
 .hm2-shortcuts-more h3 { margin: 1px 0 4px; font-size: 12px; font-weight: 600; color: var(--aw-muted); }
@@ -1089,7 +1065,7 @@ ion-modal.hm2-shortcuts {
 }
 .hm2-shortcuts-more ion-item ion-icon { font-size: 18px; color: var(--aw-iris-ink); margin-inline-end: 12px; }
 .hm2-shortcuts-more ion-item ion-icon[slot="end"] { margin-inline-end: 0; font-size: 14px; }
-.hm2-shortcuts-more ion-badge { --background: var(--aw-iris); margin-inline: 8px; border-radius: 99px; }
+.hm2-shortcuts-more ion-badge { --color: var(--ui-on-primary); --background: var(--ui-primary); margin-inline: 8px; border-radius: 99px; }
 
 /* ---- Hoy te queda: hoja inferior y tareas confirmadas ---- */
 ion-modal.hm2-remaining {

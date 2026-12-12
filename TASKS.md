@@ -13,6 +13,9 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · shell · F1-A2 · Las peticiones SOS por voz y chat emiten vita:sos-review sin receptor en el shell. Solo aparece el aviso de usar el botón manual. (REVIEW 197fb9d3) — Atender el evento en el shell, abrir la revisión por encima de Vita y esperar confirmación explícita. Con dobles, comprobar que tras 10 s no hay llamada ni envío, Cancelar vuelve al origen y el SOS manual mantiene su cuenta atrás.
+- [ ] P0 · shell · U1 · Mantener pulsado el orbe en Peso e IMC o Síntomas no abre el chat. Esas páginas no montan VitaEntry y se descarta el false de requestVitaPanel. (REVIEW 7c38da4b) — Abrir un solo chat de texto con foco y contexto correcto también sin panel local. Probar pulsación larga y Mayús+Enter en ambas rutas y comprobar que el toque corto sigue abriendo voz.
+- [ ] P1 · shell · U3 · La regla de dos columnas de Para ahora no tiene un ancestro con container-type en Inicio. Siguen cuatro columnas y el texto secundario mide 11 px a escala normal. (REVIEW b06f1145) — Definir un contenedor de ancho en Inicio o usar una media query aplicable. Comprobar dos columnas bajo 23 rem, metadatos de al menos 12 px y etiquetas completas al 200 % en ambos temas.
 - [ ] P0 · nutrition · En la vista previa de una foto apenas se leen «Revisa tu foto» y «Volver a tomar foto» (REVIEW b9ef40ec) — título y acción alcanzan 4,5:1 sobre sus fondos reales en claro y oscuro, en ambos tamaños. Verificar con una foto de galería y comprobar que se puede repetir o descartar.
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [x] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
@@ -284,4 +287,4 @@ Reduce Motion = crossfade). Claro y oscuro, agent-large con la cuenta real, toca
 - [x] L · shell · U2 Cabecera y espaciado global — botones de cabecera correctos en claro (no círculos oscuros), contenido nunca cortado bajo el Navbar (padding inferior seguro en todas las rutas)
 - [x] L · shell · U3 Inicio organizado — mismas secciones y mismo orden, pero con separación clara entre secciones (títulos, ritmo vertical, agrupación), íconos de un solo estilo y alineados; «Para ahora» y la tarjeta del plan legibles en claro y oscuro
 - [x] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
-- [ ] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
+- [x] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
