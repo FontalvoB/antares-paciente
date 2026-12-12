@@ -9,10 +9,11 @@ const spring = { stiffness: 240, damping: 23 };
 export const VITA_PROGRESS = "vita-progress";
 
 /** Solo mueve el arte dentro del botón. El área táctil permanece fija. */
-export function CompanionOrb({ paused = false }: { paused?: boolean }) {
+export function CompanionOrb({ paused = false, inline = false }: { paused?: boolean; inline?: boolean }) {
   const root = useRef<HTMLSpanElement>(null);
   const { reducedMotion } = useMotionPrefs();
-  const call = useVitaCallPresence();
+  const presence = useVitaCallPresence();
+  const call = inline ? null : presence;
   const [visible, setVisible] = useState(false);
   const [celebration, celebrate] = useState<string>();
   const active = visible && !paused && !reducedMotion;
@@ -45,9 +46,9 @@ export function CompanionOrb({ paused = false }: { paused?: boolean }) {
     let reset = 0;
     let finish = 0;
     const positions = new WeakMap<Element, number>();
-    const look = (dx: number, dy: number) => {
+    const look = (dx: number, dy: number, scrolling = false) => {
       x.set(dx * 2);
-      y.set(dy * 3);
+      y.set(dy * (inline && scrolling ? -2 : 3));
       element.dataset.looking = "";
       element.style.setProperty("--look-x", dx * 4 + "%");
       element.style.setProperty("--look-y", dy * 3 + "%");
@@ -75,11 +76,11 @@ export function CompanionOrb({ paused = false }: { paused?: boolean }) {
     };
     const scroll = (event: Event) => {
       const target = event.target;
-      if (!(target instanceof Element)) return;
+      if (!(target instanceof Element) || (inline && !target.contains(element))) return;
       const top = target.scrollTop;
       const delta = top - (positions.get(target) ?? 0);
       positions.set(target, top);
-      if (delta) look(0, -Math.sign(delta));
+      if (delta) look(0, -Math.sign(delta), true);
     };
     const react = (event: Event) => {
       celebrate((event as CustomEvent<string>).detail);
@@ -89,7 +90,7 @@ export function CompanionOrb({ paused = false }: { paused?: boolean }) {
     layout.addEventListener("pointerdown", follow, true);
     layout.addEventListener("focusin", follow, true);
     layout.addEventListener("scroll", scroll, true);
-    layout.addEventListener(VITA_PROGRESS, react);
+    if (!inline) layout.addEventListener(VITA_PROGRESS, react);
     return () => {
       layout.removeEventListener("pointerdown", follow, true);
       layout.removeEventListener("focusin", follow, true);
@@ -104,13 +105,13 @@ export function CompanionOrb({ paused = false }: { paused?: boolean }) {
       y.jump(0);
       celebrate(undefined);
     };
-  }, [active, x, y]);
+  }, [active, inline, x, y]);
 
   const phase = call?.muted || call?.phase === "unavailable" ? "muted" : call?.phase ?? "idle";
   const breathing = active && phase === "idle";
   return (
     <motion.span ref={root} className="vita-companion-orb" aria-hidden="true"
-      data-active={active || undefined}
+      data-inline={inline || undefined} data-active={active || undefined}
       data-celebrate={celebration} style={{ x, y }}>
       <motion.span className="vita-breath"
         animate={breathing

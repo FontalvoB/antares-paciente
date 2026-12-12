@@ -376,7 +376,7 @@ flowchart LR
 
 ### Presencia del orbe
 
-[frontend] En reposo, Vita respira con una deriva lateral suave. El área táctil queda fija. El foco, los toques y el desplazamiento orientan la mirada sin mover el botón. Durante una llamada, la fase de voz tiene prioridad sobre el movimiento ambiental. En segundo plano, fuera del área visible o con Reducir movimiento, se interrumpe el ciclo. La imagen base sigue disponible si las capas de expresión fallan.
+[frontend] En reposo, Vita respira con una deriva lateral suave. El área táctil queda fija. El foco, los toques y el desplazamiento orientan la mirada sin mover el botón. En Protocolo y Nutrición se reserva un espacio dentro de la tarjeta «Ahora». Ejercicio reutiliza la ilustración de la explicación de la sesión. Al desplazar, el orbe de la tarjeta se retrasa ligeramente y el del dock sigue la dirección del contenido. Solo el del dock celebra. Durante una llamada, la fase de voz tiene prioridad sobre el movimiento ambiental. En segundo plano, fuera del área visible o con Reducir movimiento, se interrumpe el ciclo. La imagen base sigue disponible si las capas de expresión fallan.
 
 ## L — Layout y shell
 
