@@ -74,7 +74,9 @@ describe("WellnessDiet", () => {
   );
   it("muestra cuatro comidas y registra adherencia en el protocolo", () => {
     render(<WellnessDiet />);
-    expect(screen.getAllByText("Lo comí")).toHaveLength(4);
+    // Tarjeta «Ahora» + las cuatro comidas de la línea del día.
+    expect(screen.getAllByText("Lo comí")).toHaveLength(5);
+    expect(screen.getByRole("region", { name: /^Ahora: / })).toBeTruthy();
     fireEvent.click(breakfast().getByText("Lo comí"));
     expect(breakfast().getByText("Registrada")).toBeTruthy();
     expect(screen.getByText("1 de 4 comidas registradas")).toBeTruthy();
@@ -140,11 +142,13 @@ describe("WellnessDiet", () => {
 
   it("suma agua por fecha y la recupera al volver a la pantalla", () => {
     const view = render(<WellnessDiet />);
-    fireEvent.click(screen.getByText("+250 ml"));
-    fireEvent.click(screen.getByText("+250 ml"));
+    // Vasos de 250 ml: tocar uno vacío suma un vaso.
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 1: añadir 250 ml" }));
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 2: añadir 250 ml" }));
     view.unmount();
     render(<WellnessDiet />);
-    expect(screen.getByText(/500 de 2[.,]?500 ml/)).toBeTruthy();
+    expect(screen.getByText("0,5 de 2,5 L")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Vaso 2: tomado" }).getAttribute("aria-pressed")).toBe("true");
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
     expect(readDietDay(tomorrow, date).waterMl).toBe(0);

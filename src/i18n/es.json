@@ -6306,5 +6306,17 @@
   "Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.": "Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.",
   "Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.": "Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.",
   "Tu sesión de hoy sigue igual.": "Tu sesión de hoy sigue igual.",
-  "Si nada te molesta, tu sesión sigue igual.": "Si nada te molesta, tu sesión sigue igual."
+  "Si nada te molesta, tu sesión sigue igual.": "Si nada te molesta, tu sesión sigue igual.",
+  "{amount} de {goal} L": "{amount} de {goal} L",
+  "{amount} L": "{amount} L",
+  "Vasos de agua de 250 ml": "Vasos de agua de 250 ml",
+  "Vaso {n}: tomado": "Vaso {n}: tomado",
+  "Vaso {n}: añadir 250 ml": "Vaso {n}: añadir 250 ml",
+  "Meta de agua cumplida.": "Meta de agua cumplida.",
+  "Toca un vaso para sumar 250 ml.": "Toca un vaso para sumar 250 ml.",
+  "{value} g proteína": "{value} g proteína",
+  "Revisar foto": "Revisar foto",
+  "Foto con IA": "Foto con IA",
+  "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.": "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.",
+  "Ahora: {meal}": "Ahora: {meal}"
 }

@@ -6306,5 +6306,17 @@
   "Tu sesión de hoy tiene ejercicios de impacto. Con esta molestia, mejor descansa o camina suave, y detente si el dolor aumenta.": "Today's session has impact exercises. With this discomfort, rest or walk gently, and stop if the pain grows.",
   "Tu sesión ya es de bajo impacto. Si la molestia aumenta, detente.": "Your session is already low impact. Stop if the discomfort grows.",
   "Tu sesión de hoy sigue igual.": "Today's session stays the same.",
-  "Si nada te molesta, tu sesión sigue igual.": "If nothing bothers you, your session stays the same."
+  "Si nada te molesta, tu sesión sigue igual.": "If nothing bothers you, your session stays the same.",
+  "{amount} de {goal} L": "{amount} of {goal} L",
+  "{amount} L": "{amount} L",
+  "Vasos de agua de 250 ml": "250 ml glasses of water",
+  "Vaso {n}: tomado": "Glass {n}: done",
+  "Vaso {n}: añadir 250 ml": "Glass {n}: add 250 ml",
+  "Meta de agua cumplida.": "Water goal reached.",
+  "Toca un vaso para sumar 250 ml.": "Tap a glass to add 250 ml.",
+  "{value} g proteína": "{value} g protein",
+  "Revisar foto": "Review photo",
+  "Foto con IA": "AI photo",
+  "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.": "Offline: AI photo comes back when you reconnect. «I ate it» still saves.",
+  "Ahora: {meal}": "Now: {meal}"
 }
