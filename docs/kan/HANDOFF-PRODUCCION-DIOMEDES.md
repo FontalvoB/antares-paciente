@@ -166,8 +166,8 @@ node e2e/wellness-sos.mjs
 - **SOS global** (`e2e/wellness-sos.mjs`):
   1. Durante la sesión guiada de Ejercicio, el SOS de la cabecera queda visible y sin tapar.
   2. El diálogo «Asistencia de emergencia SOS» muestra «Llamaremos a emergencias en…». «Cancelar SOS» deja la auditoría en `cancelled`, sin avisos.
-  3. Con la foto de Nutrición abierta, el acceso flotante `.sos-quick-access` queda encima del modal.
-  4. Sin cancelar, a los 5 s la auditoría registra `called_911` (pantalla `wellness-diet`), se guarda un aviso local y queda el panel SOS («Mi equipo»).
+  3. Con la hoja de foto de Nutrición abierta, el acceso SOS queda debajo de la hoja y no se superpone (regla de ios-shell, `88a18c0b`). Al cerrarla, el SOS de la cabecera sigue disponible.
+  4. Desde ese SOS y sin cancelar, a los 5 s la auditoría registra `called_911` (pantalla `wellness-diet`), se guarda un aviso local y queda el panel SOS («Mi equipo»).
   - El fixture comprueba que no hubo escrituras en `/api/v1/sos/*`. El script pausa el reloj de la página mientras revisa la cuenta regresiva, para que un equipo lento no agote los 5 s.
 
 Los scripts complementan las suites automatizadas, sin reemplazarlas. `npm run test:e2e:vitals` corre `playwright.kan161.config.mjs`. Las capturas por estado de cada módulo salen de `playwright.iosui.config.mjs` (`protocol-states`, `nutrition-states`, `exercise-states`).
