@@ -112,7 +112,7 @@ describe("NutritionPlanTab — pestaña Indicaciones (Fase 8)", () => {
       ],
     }} />);
     const prescribed = [...container.querySelectorAll('.nutrition-plan-meal:not(.nutrition-plan-unconfigured)')];
-    expect(prescribed.map(meal => meal.querySelector('.nutrition-plan-foods p')?.textContent)).toEqual(['Desayuno prescrito', 'Snack legacy adicional', 'Fruta de la tarde']);
+    expect(prescribed.map(meal => meal.querySelector('.nutrition-plan-foods ul')?.textContent)).toEqual(['Desayuno prescrito', 'Snack legacy adicional', 'Fruta de la tarde']);
     expect(prescribed[0].querySelector('.nutrition-plan-meal-head p')).toBeNull();
     expect(screen.getAllByText('07:00, 12:00, 15:30, 19:00')).toHaveLength(1);
     expect(screen.getByLabelText('Meriendas y snacks: 2 comidas')?.textContent).toContain('2 comidas');

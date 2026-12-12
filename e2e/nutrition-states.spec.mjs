@@ -138,6 +138,15 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await shot(page, "parcial-plan");
       await scrollTo(page, ".nutrition-plan-meals, .wl-diet-plan-meals");
       await shot(page, "parcial-plan-comidas");
+      // N16: la comida abierta del plan del equipo lleva íconos de alimentos.
+      const planMeal = page.locator("ion-accordion.nutrition-plan-meal").first();
+      if (!(await planMeal.evaluate((el) => el.classList.contains("accordion-expanded")))) {
+        await planMeal.locator("ion-item").click();
+      }
+      await expect(planMeal.locator(".premium-ingredient-icon").first()).toBeVisible();
+      await planMeal.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await shot(page, "parcial-plan-abierta");
       await scrollTo(page, ".wl-diet-header");
       await page.locator("#wl-diet-tab-historial").click();
       await page.waitForTimeout(600);

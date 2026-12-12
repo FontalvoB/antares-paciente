@@ -2342,3 +2342,91 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   --background: transparent;
   min-height: 44px;
 }
+
+/* ---------- N16 · Plan asignado con la barra de interacción ----------
+   Solo dentro de Nutrición (.wl-diet-body): wellness-premium.css es compartido. */
+.wl-diet-body .premium-plan ion-accordion.nutrition-plan-meal {
+  border: 1px solid var(--nd-glass-edge);
+  border-radius: 22px;
+  background: var(--nd-glass);
+  box-shadow: var(--nd-shadow);
+}
+.wl-diet-body .premium-plan ion-accordion.accordion-expanded {
+  border: 1.5px solid color-mix(in srgb, var(--ui-primary) 35%, transparent);
+}
+.wl-diet-body .premium-plan ion-accordion.accordion-expanded > ion-item {
+  --background: transparent;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-body {
+  padding-top: 4px;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-head p {
+  white-space: nowrap;
+}
+.wl-diet-body .premium-plan .nutrition-plan-foods > strong {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.wl-diet-body .premium-plan .premium-ingredients {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Nombre con la porción debajo (subtítulo): funciona igual con texto grande. */
+.wl-diet-body .premium-plan .premium-ingredients > li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  color: var(--aw-ink);
+}
+.wl-diet-body .premium-plan .premium-ingredient-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.wl-diet-body .premium-plan .premium-ingredients b {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wl-diet-body .premium-plan .premium-ingredient-icon {
+  inline-size: 2.5rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.wl-diet-body .premium-plan .premium-ingredient-icon.is-generic {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: 1.1rem;
+}
+/* La barra de macros del plan usa la misma familia que el héroe de Hoy. */
+.wl-diet-body .premium-plan .premium-macro-bar .fm-p { background: var(--nd-protein); }
+.wl-diet-body .premium-plan .premium-macro-bar .fm-c { background: var(--nd-carbs); }
+.wl-diet-body .premium-plan .premium-macro-bar .fm-g { background: var(--nd-fat); }
+.wl-diet-body .premium-plan .premium-macro-bar .fm-f { background: var(--nd-fiber); }
+.wl-diet-body .premium-plan ion-accordion ion-item::part(native) {
+  transition: transform 120ms ease-out;
+}
+.wl-diet-body .premium-plan ion-accordion ion-item:active::part(native) {
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-diet-body .premium-plan ion-accordion ion-item:active::part(native) { transform: none; }
+}

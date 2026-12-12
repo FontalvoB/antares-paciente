@@ -11,6 +11,8 @@ import type { MyNutritionPlanDto } from "../../services/nutrition/my-nutrition-p
 import type { NutritionPlanStatusDto } from "../../services/nutrition/my-nutrition-plan-service";
 import { formatLocalizedDateRange } from "../../utils/dates";
 import type { ApiError } from "../../utils/apiClient";
+import { foodArt } from "../../features/wellness/nutrition/food-art";
+import { foodCodeByName } from "../../features/wellness/nutrition/food-match";
 
 /** Fila de meta con el formato de «Indicaciones» (emoji + label + valor). */
 export interface PlanGoalRow {
@@ -346,10 +348,14 @@ export function NutritionPlanTab({
             <IonItem slot="header" lines="none"><header className="nutrition-plan-meal-head"><span className="nutrition-plan-meal-icon" data-meal={m.code ?? undefined}><IonIcon icon={m.icon} aria-hidden="true" /></span><div><h3>{m.labelIsKey ? t(m.label) : m.label}</h3>{m.schedule && <p><IonIcon icon={timeOutline} aria-hidden="true" />{m.schedule}</p>}{m.description && expandedMealKey !== m.key && <p className="premium-meal-preview">{m.description}</p>}</div>{m.kcal != null && <span className="nutrition-plan-kcal">{formatMetricValue(m.kcal, 0, locale)}<small>kcal</small></span>}</header></IonItem>
             {m.missing ? <p slot="content" className="nutrition-plan-missing">{t(m.code === 'mer' ? 'Tu nutricionista aún no ha indicado una merienda o snack para este día.' : 'Tu nutricionista aún no ha indicado esta comida para este día.')}</p> : <div slot="content" className="nutrition-plan-meal-body">
               {m.description && expandedMealKey === m.key && <h4>{m.description}</h4>}
-              {m.foods && <div className="nutrition-plan-foods"><strong>{t('Alimentos y porciones')}</strong><p className="premium-ingredients">{m.foods.split(/;\s*|\n/).filter(Boolean).map((food,i) => {
+              {m.foods && <div className="nutrition-plan-foods"><strong>{t('Alimentos y porciones')}</strong><ul className="premium-ingredients">{m.foods.split(/;\s*|\n/).filter(Boolean).map((food,i) => {
                 const split = food.match(/^(.*?)(?::\s*|\s+)([\d.,]+\s*(?:g|kg|ml|l|oz)(?:\s.*)?)$/i);
-                return <span key={i}>{split ? <><span>{split[1]}</span><b>{split[2]}</b></> : food}</span>;
-              })}</p></div>}
+                const name = split ? split[1] : food;
+                // N16: ícono 3D por nombre (el plan del equipo no trae código); sin coincidencia, ícono neutro.
+                const code = foodCodeByName(name);
+                const art = code ? foodArt(code) : undefined;
+                return <li key={i}>{art ? <img className="premium-ingredient-icon" src={art} alt="" aria-hidden="true" decoding="async" /> : <span className="premium-ingredient-icon is-generic" aria-hidden="true"><IonIcon icon={restaurantOutline} /></span>}<span className="premium-ingredient-text"><span>{name}</span>{split && <b>{split[2]}</b>}</span></li>;
+              })}</ul></div>}
               {!m.description && !m.foods && <p className="nutrition-plan-missing">{t('Consulta con tu nutricionista las porciones de esta comida.')}</p>}
               {m.macros.length > 0 && <div className="premium-macros"><div className="premium-macro-bar" aria-hidden="true">{m.macros.map(macro => <span key={macro.tone} className={macro.tone} style={{flex: Math.max(0,macro.value)}} />)}</div><div className="nutrition-plan-macros">{m.macros.map(macro => <span key={macro.tone}><small>{t(macro.label)}</small><strong>{macro.text}</strong></span>)}</div></div>}
               {m.waterMl != null && <p className="nutrition-plan-meal-water"><IonIcon icon={waterOutline} aria-hidden="true" />{t('Agua con esta comida: {amount} ml', { amount: formatMetricValue(m.waterMl, 0, locale) })}</p>}

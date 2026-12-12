@@ -166,7 +166,13 @@ export async function installNutritionScenario(page, scenario) {
         dailyFiberTarget: NUTRITION.fiberG,
         dailyWaterMl: NUTRITION.waterMl,
         mealTiming: "07:00, 12:00, 15:30, 19:00",
-        meals: [],
+        // N16: menú del equipo como llega del ERP (texto libre sin código de alimento).
+        meals: [
+          { mealType: "Desayuno", description: "Huevos con aguacate y pan integral", foods: "Huevo entero 100 g · ≈ 2 huevos; Pan integral 100% 60 g · ≈ 2 rebanadas; Aguacate 50 g; Papaya 185 g", calories: 551, proteinG: 27, carbsG: 64, fatG: 21, fiberG: 13, suggestedTime: "07:00", sortOrder: 1 },
+          { mealType: "Almuerzo", description: "Lentejas con pavo y vegetales", foods: "Lentejas cocidas 180 g; Pechuga de pavo 120 g; Arroz integral 100 g; Ensalada de tomate y pepino 150 g", calories: 620, proteinG: 48, carbsG: 70, fatG: 12, fiberG: 14, suggestedTime: "12:00", sortOrder: 2 },
+          { mealType: "Merienda", description: "Hummus con zanahoria y gelatina", foods: "Hummus 60 g; Zanahoria 100 g; Gelatina sin azúcar 1 taza", calories: 227, proteinG: 9, carbsG: 22, fatG: 10, fiberG: 6, suggestedTime: "15:30", sortOrder: 3 },
+          { mealType: "Cena", description: "Tilapia con vegetales y camote", foods: "Tilapia 150 g; Camote 150 g; Brócoli al vapor 120 g; Aceite de oliva 5 ml", calories: 517, proteinG: 40, carbsG: 45, fatG: 12, fiberG: 8, suggestedTime: "19:00", sortOrder: 4 },
+        ],
       },
     });
   });
