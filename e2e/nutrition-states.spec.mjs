@@ -164,7 +164,7 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
           await shot(page, "foto-resultado");
         } else {
           // Error del análisis: explica, deja el registro manual y permite repetir la foto.
-          await expect(next).toContainText("Puedes ingresar los datos");
+          await expect(next).toContainText("Busca o escribe lo que comiste");
           await expect(modal.getByLabel("Buscar alimento")).toBeVisible();
           await shot(page, "foto-fallida-error");
           await modal.getByRole("button", { name: "Repetir foto" }).click();
@@ -233,7 +233,7 @@ if (!ONLY || ONLY.includes("manual")) {
 
     // Confirmar vacío no registra: marca los campos obligatorios.
     await modal.getByRole("button", { name: "Confirmar registro" }).click();
-    await expect(modal.locator("ion-input.ion-invalid").first()).toBeVisible();
+    await expect(modal.locator(".meal-help[role=alert]")).toBeVisible();
     await expect(page.getByText("0 de 4 comidas registradas")).toBeAttached();
 
     // Buscar «arroz»: el resultado y el alimento añadido llevan su ícono 3D.

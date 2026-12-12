@@ -28,7 +28,9 @@ import type { FoodAnalysisResult } from "../../../utils/foodAiApi";
 
 // Estas pruebas comprueban interacciones, no la ejecución de Web Animations.
 function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
-  return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
+  return renderWithTestingLibrary(
+    <MotionConfig skipAnimations>{ui}</MotionConfig>,
+  );
 }
 
 // AWA-209: la ficha Suplemento depende del módulo de medicamentos (fuera de estas pruebas).
@@ -41,7 +43,13 @@ vi.mock("../vita", async (original) => ({
   vitaBubble: { say },
 }));
 vi.mock("../../../hooks/useMedicationCapabilities", () => ({
-  useMedicationCapabilities: () => ({ owner: null, enabled: false, canManage: false, canSnooze: false, isLoading: false }),
+  useMedicationCapabilities: () => ({
+    owner: null,
+    enabled: false,
+    canManage: false,
+    canSnooze: false,
+    isLoading: false,
+  }),
 }));
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-query")>()),
@@ -346,7 +354,10 @@ describe("escaneo IA (2.5)", () => {
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("273");
     expect(readDietDay(today, date).eaten.breakfast).toBeUndefined();
     fireEvent.click(screen.getByText("Confirmar registro"));
-    expect(readDietDay(today, date).eaten.breakfast?.values.kcal).toBe(273);
+    expect(readDietDay(today, date).eaten.breakfast?.values).toMatchObject({
+      kcal: 273,
+      items: [{ name: "Arroz", amount: 210, unit: "g", values: { kcal: 273 } }],
+    });
   });
 
   it("confianza baja lleva al registro manual sin guardar borrador", async () => {
@@ -390,6 +401,14 @@ describe("registro manual (2.6)", () => {
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("143");
     fireEvent.click(screen.getByText("Confirmar registro"));
     expect(readDietDay(today, date).eaten.breakfast?.values).toMatchObject({
+      items: [
+        {
+          name: "Huevo",
+          unit: "unit",
+          amount: 2,
+          values: { grams: 100, kcal: 143 },
+        },
+      ],
       kcal: 143,
       grams: 100,
       fiberG: null,
@@ -399,6 +418,16 @@ describe("registro manual (2.6)", () => {
   it("valida en línea y no registra con campos obligatorios vacíos", () => {
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Manual"));
+    fireEvent.click(screen.getByText("Confirmar registro"));
+    expect(
+      document.querySelector('ion-input[label="Energía (kcal)"]'),
+    ).toBeNull();
+    ionEvent(
+      document.querySelector("ion-searchbar")!,
+      "ionInput",
+      "Sopa de casa",
+    );
+    fireEvent.click(screen.getByText("Añadir «Sopa de casa» a mano"));
     fireEvent.click(screen.getByText("Confirmar registro"));
     const kcal = document.querySelector('ion-input[label="Energía (kcal)"]')!;
     expect(kcal.className).toContain("ion-invalid");

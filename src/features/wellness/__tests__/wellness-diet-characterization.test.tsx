@@ -120,7 +120,7 @@ describe("WellnessDiet — caracterización", () => {
     fireEvent.click(screen.getByText("Capturar"));
     expect(
       await screen.findByText(
-        "La foto no dio una estimación. Puedes ingresar los datos.",
+        "No pudimos identificar la comida. Busca o escribe lo que comiste.",
       ),
     ).toBeTruthy();
     expect(readDietDay(today, date).pending.breakfast).toBeUndefined();

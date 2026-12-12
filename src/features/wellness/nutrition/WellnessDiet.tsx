@@ -411,6 +411,7 @@ function WellnessDietDay({
     if (saved) {
       hapticSuccess();
       setCelebrated(id);
+      showToast(t("Comida registrada"), "ok");
     }
     if (saved && account && motor.kind === "ready") {
       void submitProtocolStep(account, motor.day.todayLocalDate, "diet").catch(
@@ -442,7 +443,10 @@ function WellnessDietDay({
   }
 
   // Cada suma de agua se puede deshacer (un toque de más no queda para siempre).
-  const [waterUndo, setWaterUndo] = useState<{ ml: number; key: number } | null>(null);
+  const [waterUndo, setWaterUndo] = useState<{
+    ml: number;
+    key: number;
+  } | null>(null);
   const addWater = (ml: number) => {
     const saved = update(() => addWaterServing(today, ml));
     if (saved) setWaterUndo({ ml, key: Date.now() });

@@ -1416,7 +1416,7 @@
   border-radius: 1px;
   background: color-mix(in srgb, var(--ui-data-carbs) 30%, var(--ui-surface));
   box-shadow: 0 0 14px 6px color-mix(in srgb, var(--ui-data-carbs) 50%, transparent);
-  animation: wl-diet-sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite
+  animation: wl-diet-sweep 400ms cubic-bezier(0.65, 0, 0.35, 1) infinite
     alternate;
 }
 @keyframes wl-diet-sweep {
@@ -1424,7 +1424,7 @@
     transform: translateY(0);
   }
   to {
-    transform: translateY(calc(340px * 0.7));
+    top: 86%;
   }
 }
 .wl-diet-scan-phase {
@@ -1596,8 +1596,6 @@
   color: var(--aw-ink);
   font: inherit;
   text-align: start;
-}
-.wl-diet-search-result {
   gap: 10px;
 }
 .wl-diet-search-result > span:not(.wl-diet-result-icon) {
@@ -1885,8 +1883,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
     transform: none;
   }
   .wl-diet-scan-sweep {
-    animation: none;
-    top: 50%;
+    display: none;
   }
   .wl-diet-ring-value,
   .wl-diet-bar span {
@@ -2508,4 +2505,86 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   .wl-diet-body .premium-plan .nutrition-plan-intro p {
     color: var(--ui-text-secondary);
   }
+}
+
+/* Registro e historial comparten la misma escala para el alimento y la porción. */
+.meal-preview {
+  width: 100%;
+  height: clamp(6rem, 16vh, 10rem);
+  object-fit: cover;
+  border-radius: var(--nd-radius-md, 1rem);
+}
+.meal-line {
+  padding-block: .75rem;
+  border-block-end: 1px solid var(--aw-line);
+  display: grid;
+  gap: .5rem;
+}
+.meal-line-top, .meal-line-bottom, .meal-total, .meal-food {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.meal-line-top ion-input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  --color: var(--aw-ink);
+  --highlight-color-focused: var(--aw-iris);
+}
+.meal-line-bottom, .meal-total {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.meal-line ion-button, .meal-free {
+  margin: 0;
+  min-height: 44px;
+  min-width: 44px;
+  --padding-start: .375rem;
+  --padding-end: .375rem;
+  --color: var(--aw-iris-ink);
+  white-space: normal;
+  text-transform: none;
+}
+.meal-free { overflow-wrap: anywhere; }
+.wl-diet-search-result::part(native) {
+  gap: .625rem;
+  justify-content: flex-start;
+  text-transform: none;
+  --color: var(--aw-ink);
+}
+.wl-diet-dialog .meal-total {
+  margin-block: 1rem;
+  color: var(--aw-ink);
+  font-size: 1rem;
+}
+img:is(.wl-diet-item-icon, .wl-diet-result-icon) {
+  height: auto;
+  border-radius: 50%;
+}
+img:is(.wl-diet-item-icon, .wl-diet-result-icon):not([data-loaded]) {
+  background: var(--aw-iris-soft);
+}
+.meal-progress { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .meal-progress { display: block; width: 75%; accent-color: var(--aw-iris); }
+  .wl-diet-scan-steps { display: none; }
+}
+
+.wl-diet-modal .nut-cam-idle {
+  position: relative;
+  padding: 2rem;
+  background: var(--cosmos-2);
+}
+.wl-diet-modal .nut-cam-idle::after {
+  content: "";
+  position: absolute;
+  inset: .75rem;
+  border: 2px solid var(--wh);
+  border-radius: var(--nd-radius-md, 1rem);
+  pointer-events: none;
+  mask: linear-gradient(currentColor 0 0) top left, linear-gradient(currentColor 0 0) top right,
+    linear-gradient(currentColor 0 0) bottom left, linear-gradient(currentColor 0 0) bottom right;
+  mask-size: 2rem 2rem;
+  mask-repeat: no-repeat;
 }

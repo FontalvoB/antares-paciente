@@ -10,6 +10,7 @@ interface MacroFieldsProps {
   onChange: (draft: PhotoDraft) => void;
   /** Muestra todos los errores (p. ej. tras intentar confirmar). */
   showAllErrors?: boolean;
+  requireGrams?: boolean;
 }
 
 /** Seis campos editables con validación inline; porción y fibra son opcionales. */
@@ -17,6 +18,7 @@ export function MacroFields({
   draft,
   onChange,
   showAllErrors = false,
+  requireGrams = false,
 }: MacroFieldsProps) {
   const { t } = useI18n();
   const [touched, setTouched] = useState<
@@ -25,9 +27,15 @@ export function MacroFields({
   return (
     <div className="wl-diet-fields">
       {PHOTO_KEYS.map((key) => {
-        const error = fieldError(key, draft[key]);
+        const portion = key === "grams" && requireGrams;
+        const error =
+          fieldError(key, draft[key]) ??
+          (portion && !Number(draft[key].replace(",", "."))
+            ? "required"
+            : null);
         const visible = Boolean(error && (touched[key] || showAllErrors));
-        const optional = (OPTIONAL_FIELDS as readonly string[]).includes(key);
+        const optional =
+          !portion && (OPTIONAL_FIELDS as readonly string[]).includes(key);
         return (
           <IonInput
             key={key}

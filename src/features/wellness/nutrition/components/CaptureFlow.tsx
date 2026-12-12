@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IonButton, IonIcon, IonModal } from "@ionic/react";
-import {
-  addOutline,
-  closeOutline,
-  removeOutline,
-  trashOutline,
-} from "ionicons/icons";
+import { closeOutline, trashOutline } from "ionicons/icons";
 import { CameraCapture } from "../../../../components/CameraCapture";
 import { analyzeFoodImage } from "../../../../utils/foodAiApi";
 import type { FoodAnalysisResult } from "../../../../utils/foodAiApi";
@@ -14,19 +9,14 @@ import { hapticError } from "../nutrition-feedback";
 import type { NutritionFormat } from "../nutrition-format";
 import {
   analysisConfidence,
-  canScalePortions,
   confidenceLevel,
-  draftFromFoods,
-  PORTION_STEP_G,
   SCAN_PHASES,
-  scanFoods,
   scanPhaseAt,
 } from "../scan-result";
-import type { ConfidenceLevel, ScanFood } from "../scan-result";
-import { MacroFields } from "./MacroFields";
+import type { ConfidenceLevel } from "../scan-result";
+
 import { draftFromAnalysis, EMPTY_PHOTO, parsePhoto } from "../photo-draft";
 import { ManualEntry } from "./ManualEntry";
-import { FoodIcon } from "./FoodIcon";
 
 export type CapturePhase = "capture" | "loading" | "review" | "manual";
 
@@ -35,8 +25,8 @@ function isFoodAiError(error: unknown): error is Error {
   return error instanceof Error && error.name === "FoodAiError";
 }
 
-const NO_ESTIMATE = "La foto no dio una estimación. Puedes ingresar los datos.";
-
+const NO_ESTIMATE =
+  "No pudimos identificar la comida. Busca o escribe lo que comiste.";
 
 interface CaptureFlowProps {
   open: boolean;
@@ -75,7 +65,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
   const { t, lang, format } = fmt;
   const [phase, setPhase] = useState<CapturePhase>(initialPhase);
   const [notice, setNotice] = useState<string | null>(null);
-  const [foods, setFoods] = useState<ScanFood[]>([]);
+  const [searching, setSearching] = useState(false);
   const [level, setLevel] = useState<ConfidenceLevel>("unknown");
   const [confidence, setConfidence] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -116,6 +106,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
   }, [phase]);
 
   const cancelAnalysis = () => {
+    setSearching(false);
     request.current++;
     controller.current?.abort();
     controller.current = null;
@@ -150,7 +141,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
       return;
     }
     if (version !== request.current) return;
-    const estimate = draftFromAnalysis(result);
+    const estimate = draftFromAnalysis(result, lang);
     const score = analysisConfidence(result);
     const nextLevel = confidenceLevel(score);
     if (!estimate) {
@@ -168,31 +159,15 @@ export function CaptureFlow(props: CaptureFlowProps) {
       return;
     }
     onDraftChange(estimate);
-    setFoods(scanFoods(result, lang));
+
     setLevel(nextLevel);
     setConfidence(score);
     setPhase("review");
   }
 
-  const changePortion = (index: number, direction: 1 | -1) => {
-    const next = foods.map((food, position) =>
-      position === index && food.grams !== null
-        ? {
-            ...food,
-            grams: Math.max(
-              PORTION_STEP_G,
-              food.grams + direction * PORTION_STEP_G,
-            ),
-          }
-        : food,
-    );
-    setFoods(next);
-    onDraftChange(draftFromFoods(next, values.fiberG));
-  };
-
   const confirm = () => {
     const parsed = parsePhoto(values);
-    if (!parsed) {
+    if (!values.items?.length || !parsed) {
       setShowAllErrors(true);
       hapticError();
       return;
@@ -270,6 +245,12 @@ export function CaptureFlow(props: CaptureFlowProps) {
                 label: t(SCAN_PHASES[current].label),
               })}
             </p>
+            <progress
+              className="meal-progress"
+              max={SCAN_PHASES.length}
+              value={current + 1}
+              aria-label={t("Progreso estimado")}
+            />
             <ol className="wl-diet-scan-steps" aria-hidden="true">
               {SCAN_PHASES.map((step, index) => (
                 <li
@@ -301,6 +282,13 @@ export function CaptureFlow(props: CaptureFlowProps) {
 
         {phase === "review" && (
           <div className="wl-diet-result">
+            {photoUrl && (
+              <img
+                className="meal-preview"
+                src={photoUrl}
+                alt={t("Foto de comida")}
+              />
+            )}
             {level === "high" || level === "medium" ? (
               <p className={`wl-diet-badge is-${level}`}>
                 {t(
@@ -313,66 +301,10 @@ export function CaptureFlow(props: CaptureFlowProps) {
             ) : (
               <p>{t("Sin dato de confianza: revisa los valores.")}</p>
             )}
-            {foods.length > 0 && (
-              <ul
-                className="wl-diet-items"
-                aria-label={t("Alimentos detectados")}
-              >
-                {foods.map((food, index) => (
-                  <li key={`${food.name}-${index}`} className="wl-diet-item">
-                    <FoodIcon name={food.name} />
-                    <span className="wl-diet-item-name">
-                      {food.name}{" "}
-                      <small>
-                        {t("{pct} %", {
-                          pct: format(Math.round(food.confidence * 100)),
-                        })}
-                      </small>
-                    </span>
-                    {canScalePortions(foods) && food.grams !== null && (
-                      <div
-                        className="wl-stepper"
-                        role="group"
-                        aria-label={t("Porción de {food}", { food: food.name })}
-                      >
-                        <button
-                          type="button"
-                          aria-label={t("Menos {food}", { food: food.name })}
-                          onClick={() => changePortion(index, -1)}
-                        >
-                          <IonIcon icon={removeOutline} aria-hidden="true" />
-                        </button>
-                        <output aria-live="polite" className="wl-num">
-                          {t("{value} g", { value: format(food.grams) })}
-                        </output>
-                        <button
-                          type="button"
-                          aria-label={t("Más {food}", { food: food.name })}
-                          onClick={() => changePortion(index, 1)}
-                        >
-                          <IonIcon icon={addOutline} aria-hidden="true" />
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p>
-              {t(
-                "Revisa y ajusta los valores antes de confirmar. El registro solo se aplica al confirmar.",
-              )}
-            </p>
-            <p>{t("La porción y la fibra son opcionales.")}</p>
-            <MacroFields
-              draft={values}
-              onChange={(next) => onDraftChange(next)}
-              showAllErrors={showAllErrors}
-            />
           </div>
         )}
 
-        {phase === "manual" && (
+        {(phase === "manual" || phase === "review") && (
           <>
             {notice && (
               <p role="alert" className="wl-diet-notice-alert">
@@ -380,6 +312,8 @@ export function CaptureFlow(props: CaptureFlowProps) {
               </p>
             )}
             <ManualEntry
+              detected={phase === "review"}
+              onSearching={setSearching}
               draft={values}
               onDraftChange={(next) => onDraftChange(next)}
               showAllErrors={showAllErrors}
@@ -395,7 +329,9 @@ export function CaptureFlow(props: CaptureFlowProps) {
                 {t(photoTried ? "Repetir foto" : "Tomar foto")}
               </IonButton>
             )}
-            <IonButton onClick={confirm}>{t("Confirmar registro")}</IonButton>
+            <IonButton disabled={searching} onClick={confirm}>
+              {t("Confirmar registro")}
+            </IonButton>
             {draft && (
               <IonButton
                 fill="clear"
