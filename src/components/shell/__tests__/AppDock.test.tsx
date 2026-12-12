@@ -207,8 +207,15 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
   try {
     const onPress = vi.fn();
     const onLongPress = vi.fn();
-    const { rerender } = render(<AppDock current="home" vitaOrb={{ state: "listening", onPress, onLongPress }} />);
+    const layout = (state: "idle" | "listening" | "thinking" | "speaking") => (
+      <PatientLayout screen="home" vitaOrb={{ state, onPress, onLongPress }}>
+        <p>Inicio</p>
+      </PatientLayout>
+    );
+    const { rerender } = render(layout("idle"));
     const orb = screen.getByRole("button", { name: "Abrir conversación con Vita" });
+    expect(orb.querySelector('[data-expression="rest"]')).toBeTruthy();
+    rerender(layout("listening"));
     expect(orb.querySelector('[data-orb-size="dock"][data-expression="listening"]')).toBeTruthy();
     expect(orb.querySelector(".hm2-dock-ring")).toBeNull();
     const pointer = { button: 0, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 };
@@ -219,7 +226,9 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
     fireEvent.pointerDown(orb, pointer);
     act(() => { vi.advanceTimersByTime(550); });
     expect(onLongPress).toHaveBeenCalledOnce();
-    rerender(<AppDock current="home" vitaOrb={{ state: "speaking", onPress, onLongPress }} />);
+    rerender(layout("thinking"));
+    expect(orb.querySelector('[data-expression="thinking"]')).toBeTruthy();
+    rerender(layout("speaking"));
     expect(orb.querySelector('[data-expression="speaking"]')).toBeTruthy();
     fireEvent.pointerUp(orb, pointer);
     fireEvent.click(orb, { detail: 1 });
