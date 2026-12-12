@@ -6,6 +6,7 @@ import { SosQuickAccess } from "../SosQuickAccess";
 import { PatientFooter } from "../patient-footer";
 import { useApp } from "../../context/AppContext";
 import { useI18n } from "../../i18n/I18nContext";
+import { openVita, vitaSource } from "../../features/wellness/vita/open-vita";
 import { useVitaPanel } from "../../features/wellness/vita";
 import type { Screen } from "../../types";
 import type { TabScreen } from "../../navigation/back-stack";
@@ -44,8 +45,8 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
   const { t } = useI18n();
   const activeCall = voiceOpen && voiceMinimized;
   const onVita = () => {
-    if (activeCall) openVoice();
-    else if (!vita.onPress()) openVoice();
+    const context = { source: vitaSource(current), screen: current };
+    if (voiceOpen || !openVita({ mode: "voice", autoStart: true, context })) openVoice();
   };
   const handlers = useRef({ press: vitaOrb?.onPress ?? onVita, hold: vitaOrb?.onLongPress ?? (voiceOpen ? openVoice : vita.open) });
   useLayoutEffect(() => {
@@ -90,7 +91,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
       </nav>
       <div className="vita-landing">
         <DockVitaOrb
-          state={vitaOrb?.state}
+          state={vitaOrb?.state ?? vita.state}
           onPress={press}
           onLongPress={hold}
           paused={vita.expanded || (voiceOpen && !voiceMinimized)}

@@ -7,3 +7,4 @@ export { VitaEntry } from "./VitaEntry";
 export type { VitaEntryProps, VitaLive, VitaLiveAction } from "./VitaEntry";
 export { useVitaPanel } from "./panel-store";
 export type { VitaModuleId, VitaModuleSummary } from "./context";
+export { openVita, type VitaVoiceRequest } from "./open-vita";

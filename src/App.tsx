@@ -35,7 +35,6 @@ import { useTabletLayout } from "./hooks/useTabletLayout";
 import { PanicOverlay } from "./components/PanicOverlay";
 import { SosAccessEnabled } from "./components/patient-footer";
 import { SosLayer } from "./components/SosLayer";
-import { useVitaPanel } from "./features/wellness/vita/panel-store";
 import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
 import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VitaWelcome } from "./components/VitaWelcome";
@@ -210,8 +209,7 @@ function AssessmentScreen() {
 }
 
 function Router() {
-  const vita = useVitaPanel();
-  const { flow, screen, authLoading, user, logout, goBack, backTarget, voiceOpen, openVoice } =
+  const { flow, screen, authLoading, user, logout, goBack, backTarget } =
     useApp();
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
@@ -220,16 +218,6 @@ function Router() {
   const [instantFor, setInstantFor] = useState<Screen | null>(null);
   if (instantFor !== null && instantFor !== screen) setInstantFor(null);
   const instantEnter = instantFor === screen;
-  const vitaControls = {
-    vitaOrb: {
-      state: vita.state,
-      onPress: () => { if (voiceOpen || !vita.onPress()) openVoice(); },
-      onLongPress: () => {
-        if (voiceOpen) openVoice();
-        else vita.onLongPress();
-      },
-    },
-  };
   const swipeBack = () => {
     setInstantFor(backTarget);
     goBack();
@@ -378,7 +366,7 @@ function Router() {
       </div>
     );
     return flow === "app" ? (
-      <PatientLayout {...vitaControls} screen={screen} renderPeek={peek} onSwipeBack={swipeBack}>
+      <PatientLayout screen={screen} renderPeek={peek} onSwipeBack={swipeBack}>
         <InstantEnterContext.Provider value={instantEnter}>
           {page}
         </InstantEnterContext.Provider>

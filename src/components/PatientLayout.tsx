@@ -11,6 +11,7 @@ import { PatientMenu } from "./PatientMenu";
 import { VitaEntry, useVitaPanel } from "../features/wellness/vita";
 import { DockVitaOrb, type DockVitaOrbProps } from "./brand/DockVitaOrb";
 import { SosQuickAccess } from "./SosQuickAccess";
+import { openVita } from "../features/wellness/vita/open-vita";
 import { AppDock } from "./shell/AppDock";
 
 type GuidedModule = "assessments" | "goal";
@@ -136,7 +137,10 @@ function LayoutFrame({
               <SosQuickAccess />
               {allowVita && <DockVitaOrb state={vita.state} paused={vita.expanded || (voiceOpen && !voiceMinimized)}
                 expanded={vita.expanded} activeCall={voiceOpen && voiceMinimized}
-                onPress={() => { if (voiceOpen || !vita.onPress()) openVoice(); }} onLongPress={vita.open} />}
+                onPress={() => {
+                  const context = { source: guidedModule, screen: guidedModule };
+                  if (voiceOpen || !openVita({ mode: "voice", autoStart: true, context })) openVoice();
+                }} onLongPress={vita.open} />}
             </div>
           )}
         </footer>
