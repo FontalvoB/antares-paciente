@@ -1256,6 +1256,174 @@ Seguimiento del P0 b9ef40ec, ya abierto en TASKS.md del builder. En 1ce98893 las
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 25d317ea
+
+Revisión de ocho commits, incluidas dos integraciones. Contraste calculado sobre los colores declarados, sin simulador ni build nativo. Vitest sobre 25d317ea en copia aislada. En la primera ejecución pasaron 19 de 22 pruebas y fallaron tres de Nutrición con el límite predeterminado de 5 s. Al repetir useMotionPrefs y nutrition-experience con 30 s por prueba pasaron las 22.
+
+## 33ef0f7a fix(dark): adapta la sesión y la hoja de molestias de ejercicio al sistema — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 706db8ba fix(dark): aplica la paleta de Vita al chat, adjuntos y llamada — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 7bea0d3d fix(dark): comparte la paleta del sistema con las rutas secundarias y sus modales — revisado 2026-12-12 14:17
+
+- [MEDIA] src/theme/variables.css:495 — En modo oscuro la nueva paleta alcanza el acceso. Durante el envío, «Ingresando…» conserva el blanco de global.css:34613 sobre el fondo de global.css:36251, ahora #b9b6ff (1,88:1). Activación también fija blanco en global.css:36478 → usar var(--ui-on-primary) en el texto de espera y la flecha de ambos formularios. Verificar con respuesta demorada y contraste de texto ≥ 4,5:1 en ambas apariencias.
+
+## eb36547c fix(community): sigue la apariencia del sistema durante la sesión — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 7be5a0c8 fix(dark): recupera el contraste del plan y su progreso — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 108fced8 fix(nutrition): contraste de la vista previa de la foto y acciones sin comida pendiente — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## bdd2da3f Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 25d317ea Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## Alcance de la pasada hasta 491eba1e
+
+Revisión de 13 commits frente a DESIGN.md y las referencias del iPhone del 12/12. Comparé capturas existentes del simulador grande en ambas apariencias para chat, contacto, medicación, peso, calendario y síntomas. En 46d48f85 el historial oscuro de Vita pasa de blanco sobre lavanda a #17162e sobre #b9b6ff, con contraste superior a 9:1. El claro conserva el texto blanco sobre azul. Las capturas 09 y 10 también muestran problemas de voz que este cambio de color no aborda. Sin regresiones nuevas de U1–U13 identificadas. No ejecuté build ni pruebas interactivas en esta ronda.
+
+## a75e4400 fix(dark): unifica el fondo y el estado vacío de Peso e IMC — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 88bc834a fix(dark): da contraste al formulario de contacto de emergencia — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 81ce6335 fix(dark): mejora el aviso y el contador de síntomas — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 039bac00 fix(dark): adapta los pasos del cuestionario de objetivos — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## cf26fe5e fix(dark): adapta el registro y los reportes de medicación — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## df8e408b fix(dark): ajusta acceso, casillas y navegación de evaluaciones — revisado 2026-12-12 14:38
+
+- [MEDIA] src/theme/wellness-modules.css:346 — Corrección parcial del hallazgo de 7bea0d3d. El botón recibe --color, pero al enviar el formulario global.css:34613 fija blanco en ::part(native) y global.css:36251 cambia el fondo a lavanda. «Ingresando…» sigue en 1,88:1 → aplicar color: var(--ui-on-primary) directamente a la parte nativa durante el envío y comprobar el estado ocupado con una respuesta demorada.
+
+## 9348f542 fix(dark): mejora los indicadores del año, avisos y cambio de objetivo — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## afe21204 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 77da01aa fix(dark): distingue los días disponibles en el calendario de comidas — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## ce193978 docs(agents): Vita Fase 1 — vita-agent al servidor, ios-exercise toma Vita en la app — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 46d48f85 fix(dark): asegura contraste en el historial de mensajes de Vita — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 57acb972 docs(blockers): ciclo de integración para TestFlight en verde — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## 491eba1e Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 14:38
+
+- Sin hallazgos.
+
+## Revisión cruzada desde 491eba1e · U1–U3, U6–U11 y F1-A1 a F1-A3
+
+Cortes por rama en b06f1145 (shell), d5818c25 (protocol) y c2ca6c45 (exercise). Contrasté los cambios con DESIGN.md, las capturas 01–10 del iPhone y las evidencias disponibles de los tres worktrees. La revisión de U10 es preliminar y no recibe marca de commit. ALTA corresponde a P0 y MEDIA a P1.
+
+En 23454ad8 pasaron 35 pruebas de Vitest en cinco suites de Vita. Con entradas sintéticas adicionales reproduje el saludo en inglés que desplaza al español y la aceptación de una propuesta de agua sin cantidad. No ejecuté el build integrado, llamadas, escrituras reales ni un recorrido propio en dispositivo. Los bloqueos de F1-A2 y A3 ya descritos en BLOCKERS.md de exercise quedan asignados a sus responsables.
+
+## 7c38da4b feat(shell): centrar el único SOS y separar el orbe arrastrable de Vita — revisado 2026-12-12 15:22
+
+- [ALTA] src/App.tsx:229 — U1 · Mantener pulsado el orbe en Peso e IMC o Síntomas no abre el chat. Esas páginas no montan VitaEntry y se descarta el false de requestVitaPanel. → Abrir un solo chat de texto con foco y contexto correcto también sin panel local. Probar pulsación larga y Mayús+Enter en ambas rutas y comprobar que el toque corto sigue abriendo voz.
+- [ALTA] src/features/wellness/explore/ExploreSheet.tsx:258 — U10 · La versión local de Explorar mueve a la cabecera el SOS que U1 elimina. Las capturas u10-final muestran botón y mosaico SOS. U1 también elimina onPanic del llamador. → Integrar la barra de cierre sin recuperar xp-sos ni onPanic. Verificar tipos, ausencia de duplicados y acceso al único SOS desde la navegación al cerrar Explorar, con búsqueda activa y en ambos temas.
+
+## 9817a762 fix(shell): respetar la superficie de la cabecera y el final del contenido — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## b06f1145 style(home): separar accesos y plan con jerarquía común en ambos temas — revisado 2026-12-12 15:22
+
+- [MEDIA] src/features/wellness/home/home-v2.css:1281 — U3 · La regla de dos columnas de Para ahora no tiene un ancestro con container-type en Inicio. Siguen cuatro columnas y el texto secundario mide 11 px a escala normal. → Definir un contenedor de ancho en Inicio o usar una media query aplicable. Comprobar dos columnas bajo 23 rem, metadatos de al menos 12 px y etiquetas completas al 200 % en ambos temas.
+
+## baa586e7 fix(dark): adapta Suplementos sin rutina y su estado de carga — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## c0226b6a fix(dark): conserva el contraste mientras se abre la galería — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## d541734d docs(dark): registra evidencias y cobertura nativa pendiente de consentimiento — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## fd1f31e7 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## f4c37513 fix(notifications): ordena avisos por vigencia y cubre la pantalla de origen — revisado 2026-12-12 15:22
+
+- [MEDIA] src/components/notifications/NotificationsModal.tsx:128 — U6 · Si Notificaciones queda abierta al cambiar de día, los avisos de ayer siguen en Requieren tu acción. El cálculo de hoy se memoriza solo por lista y apertura. → Reagrupar al pasar la medianoche local y al volver del segundo plano. Probar 23:59 a 00:01 sin modificar la lista ni reabrir la hoja.
+
+## 57c4c93e fix(inbox): muestra el progreso real y retira el aviso de demostración — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## a31f15a0 fix(sos): adapta la cuenta atrás al sistema y muestra contacto y ubicación — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## d5818c25 fix(plan): muestra la perla y el estado de cada etapa con accesos completos — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## 6a40b9ee feat(vita): confirmar propuestas de captura en chat y llamada — revisado 2026-12-12 15:22
+
+- [MEDIA] src/services/chat/vita-capture.ts:46 — F1-A1 · Una propuesta record_water con resumen «Agua» y solo observedAt pasa parseCapture y habilita Confirmar sin mostrar la cantidad. → Validar los datos esenciales de cada operación antes de confirmar. En chat y voz, sin amountMl solo se puede corregir o cancelar y no se envía la confirmación. Probar también una cantidad válida.
+
+## d20f94f6 fix(vita): limpiar saludos de voz y mostrar completo el aviso del chat — revisado 2026-12-12 15:22
+
+- [ALTA] src/utils/voiceTranscript.ts:44 — U11 · Con la app en español, si el SDK saluda primero en inglés se conserva ese saludo y se oculta el español. La llamada en VoiceOverlay.tsx:695 también prioriza el primer saludo. → Preferir el idioma activo en llamada e historial. Probar ambos órdenes en español e inglés, con una pregunta entre saludos, y conservar cada turno útil sin fragmentos ni duplicados.
+
+## 197fb9d3 feat(vita): abrir destinos y solicitar revisión de SOS sin temporizador — revisado 2026-12-12 15:22
+
+- [ALTA] src/components/chat/useVitaSos.ts:13 — F1-A2 · Las peticiones SOS por voz y chat emiten vita:sos-review sin receptor en el shell. Solo aparece el aviso de usar el botón manual. → Atender el evento en el shell, abrir la revisión por encima de Vita y esperar confirmación explícita. Con dobles, comprobar que tras 10 s no hay llamada ni envío, Cancelar vuelve al origen y el SOS manual mantiene su cuenta atrás.
+- [MEDIA] src/components/chat/VitaActions.tsx:33 — F1-A2 · Ver sesión guiada descarta guided_workout.ref y solo navega a la portada de Ejercicio. → Resolver la referencia de la sesión solicitada desde chat y voz. Probar dos referencias distintas y una no disponible, con recuperación explícita y sin abrir otra rutina.
+
+## 9b0df61c Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
+## 23454ad8 feat(vita): refrescar datos por cuenta tras recibir el comprobante — revisado 2026-12-12 15:22
+
+- [MEDIA] src/services/chat/vita-refresh.ts:34 — F1-A3 · Nutrición no escucha vita:intake-refresh. El agua o comida confirmada por Vita puede aparecer en Inicio y faltar en Hoy e Historial. → Leer el registro confirmado de la cuenta y fecha al recibir el evento y al entrar, sin sumar la propuesta. Probar comprobante repetido, cambio de cuenta y conservación de borradores.
+
+## c2ca6c45 docs(vita): registrar pruebas locales y bloqueos de verificación en desarrollo — revisado 2026-12-12 15:22
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1554,3 +1722,41 @@ b4fc172d [reviewed]
 16f9a076 [reviewed]
 6897f1ff [reviewed]
 772ee516 [reviewed]
+33ef0f7a [reviewed]
+706db8ba [reviewed]
+7bea0d3d [reviewed]
+eb36547c [reviewed]
+7be5a0c8 [reviewed]
+108fced8 [reviewed]
+bdd2da3f [reviewed]
+25d317ea [reviewed]
+a75e4400 [reviewed]
+88bc834a [reviewed]
+81ce6335 [reviewed]
+039bac00 [reviewed]
+cf26fe5e [reviewed]
+df8e408b [reviewed]
+9348f542 [reviewed]
+afe21204 [reviewed]
+77da01aa [reviewed]
+ce193978 [reviewed]
+46d48f85 [reviewed]
+57acb972 [reviewed]
+491eba1e [reviewed]
+7c38da4b [reviewed]
+9817a762 [reviewed]
+b06f1145 [reviewed]
+baa586e7 [reviewed]
+c0226b6a [reviewed]
+d541734d [reviewed]
+fd1f31e7 [reviewed]
+f4c37513 [reviewed]
+57c4c93e [reviewed]
+a31f15a0 [reviewed]
+d5818c25 [reviewed]
+6a40b9ee [reviewed]
+d20f94f6 [reviewed]
+197fb9d3 [reviewed]
+9b0df61c [reviewed]
+23454ad8 [reviewed]
+c2ca6c45 [reviewed]
