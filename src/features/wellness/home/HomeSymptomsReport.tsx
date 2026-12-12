@@ -47,13 +47,12 @@ function revealField(target: EventTarget | null) {
 }
 
 /** Aviso fijo de SOS. Mismo texto que la hoja original; solo cambia el énfasis. */
-export function SymptomsSosRow({ onPanic, raised = false }: { onPanic: () => void; raised?: boolean }) {
+export function SymptomsSosRow({ raised = false }: { raised?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="hs-sos" data-raised={raised || undefined}>
       <IonIcon icon={medkitOutline} className="hs-sos-icon" aria-hidden="true" />
       <p className="hs-sos-text">{t("Si es una urgencia, usa SOS.")}</p>
-      <IonButton fill="clear" className="hs-sos-button" onClick={onPanic}>{t("Abrir SOS")}</IonButton>
     </div>
   );
 }
@@ -61,13 +60,12 @@ export function SymptomsSosRow({ onPanic, raised = false }: { onPanic: () => voi
 type Saved = { symptom: string; severity: SymptomSeverity };
 type FormError = { kind: "missing" } | { kind: "save"; failure: SymptomSaveFailure };
 
-export function HomeSymptomsReport({ owner, treatments, onSaved, onClose, onPanic }: {
+export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
   owner: string;
   treatments: MedicationTreatment[];
   /** Se llama tras un envío correcto y con la misma sesión (p. ej. invalidar cachés). */
   onSaved: () => Promise<void>;
   onClose: () => void;
-  onPanic: () => void;
 }) {
   const { t } = useI18n();
   const { showToast } = useApp();
@@ -155,7 +153,7 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose, onPani
           <span aria-hidden="true">·</span>
           <span>{t(severityLabel(saved.severity))}</span>
         </p>
-        {saved.severity === "severe" && <SymptomsSosRow onPanic={onPanic} raised />}
+        {saved.severity === "severe" && <SymptomsSosRow raised />}
         <div className="hs-done-actions">
           <IonButton expand="block" className="hs-primary" onClick={onClose}>{t("Listo")}</IonButton>
           <IonButton fill="clear" className="hs-secondary" onClick={again}>{t("Registrar otro")}</IonButton>
@@ -170,7 +168,7 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose, onPani
     <form ref={form} className="hs-form" noValidate aria-busy={saving || undefined}
       onSubmit={(event) => { event.preventDefault(); void save(); }}>
       <p className="hs-intro">{t("Tu equipo de salud verá este reporte.")}</p>
-      <SymptomsSosRow onPanic={onPanic} />
+      <SymptomsSosRow />
       {!online && failure !== "offline" && (
         <p className="hs-notice" data-tone="offline" role="status">
           <IonIcon icon={cloudOfflineOutline} aria-hidden="true" />
@@ -229,7 +227,7 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose, onPani
             </label>
           ))}
         </div>
-        {severity === "severe" && <SymptomsSosRow onPanic={onPanic} raised />}
+        {severity === "severe" && <SymptomsSosRow raised />}
       </fieldset>
 
       <div className="hs-card hs-extra">

@@ -94,8 +94,8 @@ describe("Registrar síntomas", () => {
     mount();
     expect(screen.getByText("Tu equipo de salud verá este reporte.")).toBeTruthy();
     expect(screen.queryByLabelText("Síntoma")).toBeNull();
-    fireEvent.click(screen.getByText("Abrir SOS"));
-    expect(state.openPanic).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Si es una urgencia, usa SOS.")).toBeTruthy();
+    expect(screen.queryByText("Abrir SOS")).toBeNull();
   });
 
   it("mientras confirma el permiso muestra la carga, no el aviso de respaldo", () => {
@@ -124,11 +124,10 @@ describe("Registrar síntomas", () => {
   it("intensidad leve por defecto; Intenso destaca el mismo aviso SOS", () => {
     mount();
     expect((sheet().getByRole("radio", { name: /Leve/ }) as HTMLInputElement).checked).toBe(true);
-    expect(sheet().getAllByText("Abrir SOS")).toHaveLength(1);
+    expect(sheet().getAllByText("Si es una urgencia, usa SOS.")).toHaveLength(1);
     fireEvent.click(sheet().getByRole("radio", { name: /Intenso/ }));
-    expect(sheet().getAllByText("Abrir SOS")).toHaveLength(2);
-    fireEvent.click(sheet().getAllByText("Abrir SOS")[1]);
-    expect(state.openPanic).toHaveBeenCalledTimes(1);
+    expect(sheet().getAllByText("Si es una urgencia, usa SOS.")).toHaveLength(2);
+    expect(sheet().queryByText("Abrir SOS")).toBeNull();
   });
 
   it("sin síntoma no envía y pide elegir o escribir", () => {
@@ -215,7 +214,7 @@ describe("Registrar síntomas", () => {
     submit();
     await flush();
     expect(state.report.mock.calls.map(([, body]) => body.clientRequestId)).toEqual(["req-1", "req-2"]);
-    expect(sheet().getAllByText("Abrir SOS")).toHaveLength(1);
+    expect(sheet().getAllByText("Si es una urgencia, usa SOS.")).toHaveLength(1);
   });
 
   it("avisa sin conexión antes de enviar", () => {

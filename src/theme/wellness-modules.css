@@ -108,16 +108,11 @@
   box-shadow: 0 0 0 4px #ffffff18;
 }
 .pf-reference .pf-patient-label, .pf-reference .pf-chevron { color: var(--wm-violet); }
-.pf-screen.pf-reference .pf-avatar-feature {
-  --background: linear-gradient(108deg, #fff 6%, #ece4f5 60%, #d2dafa);
-  --box-shadow: var(--wm-shadow);
-}
-.pf-reference .pf-avatar-feature::part(native) { border-color: var(--wm-line); }
 .pf-reference .pf-care .pf-section-title { border-color: var(--wm-ring); }
 .pf-reference .pf-care .pf-menu, .pf-reference .pf-account .pf-account-menu {
   padding: 3px 8px;
-  background: var(--wm-surface);
-  border: 1px solid var(--wm-line);
+  background: var(--ui-surface);
+  border: 0;
   border-radius: var(--wm-radius);
   overflow: hidden;
 }
@@ -377,4 +372,79 @@ body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current 
     --background: var(--ui-primary);
     --color: var(--ui-on-primary);
   }
+}
+
+/* Perfil comparte el lienzo del marco. El avatar ocupa una columna propia
+   que crece junto al texto cuando el usuario amplía la tipografía. */
+.app-shell .patient-page .pf-screen.pf-reference > .pf-scroll {
+  background: var(--ui-canvas);
+  color: var(--ui-text);
+}
+.pf-screen.pf-reference .pf-avatar-feature {
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  height: auto;
+  text-transform: none;
+}
+.pf-screen.pf-reference .pf-avatar-feature::part(native) {
+  border: 1px solid var(--ui-border);
+}
+.pf-avatar-content {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: var(--ui-dock-h) minmax(0, 1fr) auto;
+  padding: var(--ui-space-3);
+  gap: var(--ui-space-3);
+}
+.pf-reference .pf-avatar-content .pf-avatar-orb {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  width: 100%;
+  height: var(--ui-dock-h);
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+}
+.pf-reference .pf-avatar-content .pf-avatar-copy {
+  padding: 0;
+  min-height: 0;
+  text-align: start;
+  color: var(--ui-text);
+  white-space: normal;
+}
+.pf-reference .pf-avatar-content .pf-avatar-next {
+  position: static;
+  transform: none;
+  color: var(--ui-primary);
+  background: transparent;
+}
+.pf-screen.pf-reference .pf-section-title h2,
+.pf-screen.pf-reference .pf-heading h1,
+.pf-screen.pf-reference .pf-menu-row ion-label h3 { color: var(--ui-text); }
+.pf-screen.pf-reference .pf-heading p,
+.pf-reference .pf-avatar-content .pf-feature-description,
+.pf-screen.pf-reference .pf-menu-row ion-label p,
+.pf-screen.pf-reference :is(.pf-signature, .pf-closing, .pf-eyebrow) {
+  color: var(--ui-text-secondary);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.pf-screen.pf-reference .pf-menu-row ion-label h3 { font-size: .9375rem; }
+.pf-screen.pf-reference .pf-menu-row ion-label { white-space: normal; }
+.pf-screen.pf-reference .pf-care .pf-menu-row { --min-height: var(--ui-dock-h); }
+.pf-reference .pf-account .bt-ghost,
+.pf-reference .pf-account :is(.pf-language, .pf-section-settings) {
+  color: var(--ui-primary);
+  --color: var(--ui-primary);
+}
+.pf-reference .pf-account .pf-delete-account { --color: var(--ui-danger); }
+.pf-reference .pf-account .pf-logout { --color: var(--ui-text); }
+.pf-reference .pf-account .pf-closing { margin-bottom: var(--ui-space-4); }
+.pf-reference .pf-menu-icon.neutral {
+  color: var(--ui-primary);
+  background: var(--ui-primary-soft);
 }

@@ -141,9 +141,10 @@ vi.mock("@ionic/react", async (original) => ({
 }));
 
 const orb = (module: string) => document.querySelector(`[data-vita-module="${module}"] .vita-entry-trigger`) as HTMLButtonElement | null;
-const homeOrb = () => screen.getByRole("button", { name: "Abrir conversación con Vita" });
+const homeOrb = () => document.querySelector<HTMLButtonElement>(".hm2-dock-vita")!;
+const openChat = (node: HTMLElement) => fireEvent.keyDown(node, { key: "Enter", shiftKey: true });
 const openPanelFrom = (module: string) =>
-  fireEvent.click(module === "home" ? homeOrb() : orb(module)!);
+  module === "home" ? openChat(homeOrb()) : fireEvent.click(orb(module)!);
 
 let queryClient: QueryClient;
 function render(view: ReactElement) {
@@ -234,7 +235,7 @@ describe("VitaEntry — entrada en Inicio", () => {
   it("omite la adherencia cuando no se pudieron confirmar las recompensas de la cuenta", async () => {
     vi.mocked(getProtocolRewards).mockRejectedValueOnce(new Error("Sin conexión"));
     await act(async () => { render(<HomeWithDock />); });
-    fireEvent.click(homeOrb());
+    openChat(homeOrb());
     const panel = within(screen.getByRole("dialog"));
     await act(async () => { fireEvent.click(panel.getByText("¿Qué me conviene priorizar hoy?")); });
     const summary = sentPayload().moduleContext?.summary;
@@ -243,14 +244,14 @@ describe("VitaEntry — entrada en Inicio", () => {
     expect(summary).not.toHaveProperty("protocolDone");
   });
 
-  it("el orbe de la navegación abre el panel, refleja aria-expanded y no hay orbe flotante", () => {
+  it("el orbe flotante abre el panel, refleja aria-expanded y queda fuera de la navegación", () => {
     render(<HomeWithDock />);
     expect(document.querySelectorAll(".vita-entry-trigger")).toHaveLength(0);
-    const frameOrb = within(screen.getByRole("navigation", { name: "Secciones" }))
-      .getByRole("button", { name: "Abrir conversación con Vita" });
+    const frameOrb = homeOrb();
+    expect(frameOrb.closest("nav")).toBeNull();
     expect(frameOrb.getAttribute("aria-haspopup")).toBe("dialog");
     expect(frameOrb.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(frameOrb);
+    openChat(frameOrb);
     expect(frameOrb.getAttribute("aria-expanded")).toBe("true");
     expect(document.querySelector('[data-vita-panel="home"]')).toBeTruthy();
     expect(state.openVoice).not.toHaveBeenCalled();
@@ -272,7 +273,7 @@ describe("VitaEntry — entrada en Inicio", () => {
     }
     render(<HomeWithFooter />);
     const footer = screen.getByRole("contentinfo");
-    fireEvent.click(within(footer).getByRole("button", { name: "Abrir conversación con Vita" }));
+    openChat(footer.querySelector(".hm2-dock-vita")!);
     const panel = screen.getByRole("dialog");
     const fileInput = within(panel).getByLabelText("Archivo para el chat");
     const chooseFile = vi.spyOn(fileInput, "click");

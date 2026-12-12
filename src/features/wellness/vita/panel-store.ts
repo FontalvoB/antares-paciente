@@ -42,6 +42,6 @@ function subscribe(listener: Listener) {
 /** Disparador externo del panel de Vita: `open()` y estado para `aria-expanded`. */
 export function useVitaPanel() {
   const isExpanded = useSyncExternalStore(subscribe, () => expanded, () => false);
-  return { open: requestVitaPanel, expanded: isExpanded, onPress: requestVitaPanel,
-    onLongPress: requestQuickVoice, state: useOrbState() };
+  return { open: requestVitaPanel, expanded: isExpanded, onPress: requestQuickVoice,
+    onLongPress: requestVitaPanel, state: useOrbState() };
 }

@@ -1218,3 +1218,66 @@ ion-modal.hm2-sheet {
 .hm2-weight-spark { width: 100%; height: 36px; display: block; }
 .hm2-weight-cat { justify-self: start; --background: var(--aw-iris-soft); --color: var(--aw-iris-ink); font-weight: 600; }
 .hm2-sheet-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--aw-muted); }
+
+/* Una retícula de cuatro accesos. El plan y Explora empiezan con el mismo
+   margen, incluso si falta el resumen del día. */
+.hm2-inner > .hm2-section,
+.hm2-inner > .hm2-plan-region {
+  margin-block-start: var(--ui-space-6);
+}
+.hm2-inner .hm2-section-head {
+  height: auto;
+  min-height: var(--ui-target);
+  margin-block-end: var(--ui-space-2);
+}
+.hm2-inner .hm2-section-head h2 {
+  color: var(--ui-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.hm2-inner .hm2-section-head .hm2-link-button {
+  margin-block: 0;
+  --color: var(--ui-primary);
+  font-weight: 600;
+}
+.hm2-inner .hm2-quick {
+  gap: var(--ui-space-1);
+  padding-block: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-lg);
+}
+.hm2-quick .hm2-quick-inner {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  align-items: start;
+  gap: var(--ui-space-1);
+}
+.hm2-quick .hm2-quick-art {
+  width: 100%;
+  height: clamp(52px, 15cqw, 68px);
+  margin: 0;
+  filter: none;
+}
+.hm2-quick .hm2-quick-label { color: var(--ui-text); font-size: .75rem; font-weight: 650; }
+.hm2-quick .hm2-quick-meta { color: var(--ui-text-secondary); font-size: .6875rem; }
+.hm2-quick .hm2-quick-meta[data-tone="attention"] { color: var(--ui-warning); }
+.hm2-inner .hm2-plan-summary { margin: 0; }
+.hm2-inner .hm2-plan-region .hm2-hero {
+  margin-top: 0;
+  background: var(--ui-surface);
+  border: 0;
+  box-shadow: none;
+  color: var(--ui-text);
+  --hm2-hero-ink: var(--ui-text);
+  --hm2-hero-accent: var(--ui-primary);
+  --hm2-hero-chip: var(--ui-primary-soft);
+}
+.hm2-inner .hm2-hero .hm2-protocol-label { color: var(--ui-text); font-weight: 600; }
+.hm2-inner .hm2-hero [data-state="todo"] .hm2-protocol-dot {
+  background: var(--ui-surface-sunken);
+}
+@container (max-width: 23rem) {
+  .hm2-inner .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

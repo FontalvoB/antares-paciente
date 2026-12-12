@@ -13,6 +13,7 @@ const dockCss = readFileSync(
 );
 
 const app = vi.hoisted(() => ({
+  flow: "app", openPanic: vi.fn(),
   navigate: vi.fn(),
   openVoice: vi.fn(),
   goBack: vi.fn(),
@@ -22,7 +23,7 @@ const app = vi.hoisted(() => ({
   backTarget: "home",
   afterBackTarget: undefined,
 }));
-const vita = vi.hoisted(() => ({ open: vi.fn(() => true), expanded: false }));
+const vita = vi.hoisted(() => ({ onPress: vi.fn(() => false), open: vi.fn(() => true), expanded: false }));
 
 vi.mock("../../../context/AppContext", () => ({ useApp: () => app }));
 vi.mock("../../../features/wellness/vita", () => ({
@@ -121,12 +122,12 @@ describe("AppDock: barra de pestañas del shell", () => {
   it("el orbe abre el panel de Vita y refleja su estado en aria-expanded", () => {
     const { rerender } = render(<AppDock current="home" />);
     const orb = screen.getByRole("button", {
-      name: "Abrir conversación con Vita",
+      name: "Hablar con Vita",
     });
     expect(orb.tagName).toBe("BUTTON");
     expect(orb.getAttribute("aria-haspopup")).toBe("dialog");
     expect(orb.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(orb);
+    fireEvent.keyDown(orb, { key: "Enter", shiftKey: true });
     expect(vita.open).toHaveBeenCalledOnce();
     expect(app.openVoice).not.toHaveBeenCalled();
     vita.expanded = true;
@@ -138,7 +139,7 @@ describe("AppDock: barra de pestañas del shell", () => {
     vita.open.mockReturnValue(false);
     render(<AppDock current="prof" />);
     fireEvent.click(
-      screen.getByRole("button", { name: "Abrir conversación con Vita" }),
+      screen.getByRole("button", { name: "Hablar con Vita" }),
     );
     expect(app.openVoice).toHaveBeenCalledOnce();
   });
@@ -187,8 +188,8 @@ describe("PatientLayout monta el dock una sola vez", () => {
       expect(docks()[0].querySelector('[aria-current="page"]')).toBeNull();
       fireEvent.click(screen.getByText("Inicio"));
       expect(app.navigate).toHaveBeenCalledWith("home");
-      fireEvent.click(screen.getByRole("button", { name: "Abrir conversación con Vita" }));
-      expect(vita.open).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByRole("button", { name: "Hablar con Vita" }));
+      expect(app.openVoice).toHaveBeenCalledOnce();
     },
   );
 
@@ -213,7 +214,7 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
       </PatientLayout>
     );
     const { rerender } = render(layout("idle"));
-    const orb = screen.getByRole("button", { name: "Abrir conversación con Vita" });
+    const orb = screen.getByRole("button", { name: "Hablar con Vita" });
     expect(orb.querySelector('[data-expression="rest"]')).toBeTruthy();
     rerender(layout("listening"));
     expect(orb.querySelector('[data-orb-size="dock"][data-expression="listening"]')).toBeTruthy();
@@ -225,6 +226,7 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
     expect(onPress).toHaveBeenCalledOnce();
     fireEvent.pointerDown(orb, pointer);
     act(() => { vi.advanceTimersByTime(550); });
+    fireEvent.pointerUp(orb, pointer);
     expect(onLongPress).toHaveBeenCalledOnce();
     rerender(layout("thinking"));
     expect(orb.querySelector('[data-expression="thinking"]')).toBeTruthy();
@@ -233,10 +235,12 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
     fireEvent.pointerUp(orb, pointer);
     fireEvent.click(orb, { detail: 1 });
     fireEvent.pointerDown(orb, pointer);
+    act(() => { vi.advanceTimersByTime(550); });
     fireEvent.pointerMove(orb, { ...pointer, clientY: 55 });
     act(() => { vi.advanceTimersByTime(550); });
     fireEvent.pointerUp(orb, pointer);
     fireEvent.click(orb, { detail: 1 });
+    expect(orb.getAttribute("data-edge")).toBe("right");
     expect(onLongPress).toHaveBeenCalledOnce();
     expect(onPress).toHaveBeenCalledOnce();
     expect(vita.open).not.toHaveBeenCalled();

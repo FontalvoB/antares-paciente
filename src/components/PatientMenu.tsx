@@ -4,7 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import {
   barbellOutline, calendarOutline, checkmarkDoneOutline, clipboardOutline, ellipsisHorizontal,
   homeOutline, leafOutline, medkitOutline, notificationsOutline, peopleOutline, personOutline,
-  shieldCheckmarkOutline, sunnyOutline, timeOutline,
+  sunnyOutline, timeOutline,
 } from "ionicons/icons";
 import { useApp } from "../context/AppContext";
 import { useI18n } from "../i18n/I18nContext";
@@ -28,7 +28,7 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
   leading?: ReactNode; extraActions?: ReactNode; onInbox?: () => void; onNotifications?: () => void;
 }) {
   const app = useApp();
-  const { screen, navigate, openTests, openPanic, goBack } = app;
+  const { screen, navigate, openTests, goBack } = app;
   // Detrás del gesto de volver, la barra muestra el "volver" de su propia pantalla.
   const { canGoBack, backTarget } = useContext(ScreenPeekContext) ?? app;
   const { t } = useI18n();
@@ -63,7 +63,6 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
     {leading}
     <div className="patient-toolbar-actions">
       {extraActions}
-      <IonButton className="patient-sos" fill="clear" data-sos-access onClick={openPanic} aria-label={t("Abrir SOS de emergencia")}>SOS</IonButton>
       <IonButton fill="clear" aria-label={t(onInbox ? "Bandeja" : "Notificaciones")}
         onClick={onInbox ?? onNotifications ?? (() => navigate("wellness-notifications"))}><IonIcon slot="icon-only" icon={notificationsOutline} /></IonButton>
       <IonButton fill="clear" aria-label={t("Más opciones")} aria-haspopup="dialog" aria-expanded={!!anchor}
@@ -75,7 +74,6 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
         <h2>{t("Mi bienestar")}</h2>
         <div className="patient-shortcuts">
           {primary.map(link)}
-          <IonButton fill="clear" className="patient-menu-sos" data-sos-access onClick={() => choose(openPanic)}>{row("SOS", shieldCheckmarkOutline)}</IonButton>
         </div>
         <div className="patient-menu-list">
           {more.map(link)}
