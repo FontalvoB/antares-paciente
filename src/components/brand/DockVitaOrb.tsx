@@ -1,11 +1,8 @@
 import { useEffect, useRef } from "react";
-import { snapOrb } from "./orb-position";
-import { IonIcon } from "@ionic/react";
-import { mic } from "ionicons/icons";
+import { placeOrb, snapOrb } from "./orb-position";
 import { useI18n } from "../../i18n/I18nContext";
 import { CompanionOrb, type VitaOrbState } from "./CompanionOrb";
 import type { VitaPearlHandle } from "./vita-pearl/VitaPearl";
-import { VitaVoiceCadence } from "./VitaVoicePresence";
 
 /** Punto de integración de ios-assistant. No inicia audio ni solicita permisos. */
 export interface DockVitaOrbProps {
@@ -42,7 +39,18 @@ export function DockVitaOrb({
   useEffect(() => {
     const node = button.current;
     const page = node?.closest(".patient-layout")?.querySelector(".patient-screen");
-    const settle = () => node?.style.removeProperty("--orb-lift");
+    if (!node || !page) return;
+    // Un solo cálculo después del desplazamiento, incluso dentro de IonContent.
+    let timer = 0;
+    const settle = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!origin.current && node.isConnected) placeOrb(node);
+      }, 110);
+    };
+    const content = page.querySelector("ion-content")?.shadowRoot;
+    content?.addEventListener("scroll", settle, true);
+    settle();
     const changes = new MutationObserver(settle);
     if (page) changes.observe(page, { childList: true, subtree: true, characterData: true });
     page?.addEventListener("scroll", settle, true);
@@ -53,6 +61,8 @@ export function DockVitaOrb({
     window.addEventListener("blur", cancel);
     return () => {
       changes.disconnect();
+      content?.removeEventListener("scroll", settle, true);
+      window.clearTimeout(timer);
       page?.removeEventListener("scroll", settle, true);
       page?.removeEventListener("ionScrollStart", settle);
       window.removeEventListener("resize", settle);
@@ -128,11 +138,6 @@ export function DockVitaOrb({
     >
       <span className="hm2-dock-vita-art" aria-hidden="true">
         <CompanionOrb ref={pearl} state={state} paused={paused} />
-      </span>
-      <IonIcon className="vita-listening" icon={mic} aria-hidden="true" />
-      <span className="hm2-dock-call-meter" aria-hidden="true">
-        <VitaVoiceCadence />
-        Vita
       </span>
     </button>
   );

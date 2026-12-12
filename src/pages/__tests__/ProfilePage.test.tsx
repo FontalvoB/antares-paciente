@@ -172,15 +172,22 @@ describe("ProfilePage v5.1", () => {
     expect(screen.getByText("10247381")).toBeTruthy();
     expect(screen.getByLabelText("Mi Avatar")).toBeTruthy();
     expect(screen.getByText("Cuenta y preferencias")).toBeTruthy();
+    const plan = screen.getByRole("region", { name: "Mi plan" });
+    expect(plan.querySelectorAll("ion-button img[alt='']")).toHaveLength(8);
+    expect(screen.queryByText("Evaluaciones pendientes")).toBeNull();
     fireEvent.click(screen.getByText("Evaluaciones de bienestar"));
     expect(openTestsMock).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByText("Plan nutricional"));
     fireEvent.click(screen.getByText("Plan de ejercicios"));
     fireEvent.click(screen.getByText("Cambiar objetivo"));
+    fireEvent.click(screen.getByText("Año 365"));
+    fireEvent.click(screen.getByText("Signos vitales"));
     expect(navigateMock.mock.calls).toEqual([
       ["wellness-diet"],
       ["wellness-exercise"],
       ["wellness-goal"],
+      ["wellness-year"],
+      ["wellness-vitals"],
     ]);
   });
 
@@ -251,7 +258,7 @@ describe("ProfilePage v5.1", () => {
     mockState.lang = "en";
     renderPage();
     expect(screen.getByText("Exercise plan")).toBeTruthy();
-    expect(screen.getByText("See today's routine")).toBeTruthy();
+    expect(screen.getByLabelText("Exercise plan").getAttribute("aria-description")).toBe("See today's routine");
   });
 
   it("el banner Personaliza tu avatar muestra la orbe de Vita, sin retrato de doctora", () => {

@@ -11,22 +11,25 @@ import {
   IonLoading,
   IonModal,
 } from "@ionic/react";
+import assessmentsArt from "../assets/profile-plan/assessments.webp";
+import nutritionArt from "../assets/profile-plan/nutrition.webp";
+import exerciseArt from "../assets/profile-plan/exercise.webp";
+import goalArt from "../assets/profile-plan/goal.webp";
+import yearArt from "../assets/profile-plan/year.webp";
+import vitalsArt from "../assets/profile-plan/vitals.webp";
+import communityArt from "../assets/profile-plan/community.webp";
+import medicationsArt from "../assets/profile-plan/medications.webp";
+import "./profile.css";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
-  barbellOutline,
   bodyOutline,
-  calendarOutline,
   clipboardOutline,
-  flagOutline,
+  personCircleOutline,
   languageOutline,
-  leafOutline,
   logOutOutline,
-  medicalOutline,
-  peopleOutline,
   trashOutline,
   chevronForward,
   optionsOutline,
-  pulseOutline,
   shieldCheckmarkOutline,
   notificationsOutline,
   locationOutline,
@@ -109,9 +112,10 @@ function ContactSection() {
 
   return (
     <div className="pf-contact">
-      <div className="h3" style={{ margin: "0 0 10px" }}>
+      <h2 className="pf-subheading">
+        <IonIcon icon={personCircleOutline} aria-hidden="true" />
         {t("Datos de contacto")}
-      </div>
+      </h2>
       <div className="field" style={{ marginBottom: 10 }}>
         <label htmlFor="pf-email">{t("Correo")}</label>
         <IonInput
@@ -308,117 +312,92 @@ export function ProfilePage() {
             <div className="pf-content">
               <section className="pf-care" aria-labelledby="pf-care-title">
                 <div className="pf-section-title">
+                  <IonIcon icon={clipboardOutline} aria-hidden="true" />
                   <div>
                     <h2 id="pf-care-title">{t("Mi plan")}</h2>
                     <p>{t("Tu salud en equilibrio, todos los días.")}</p>
                   </div>
                 </div>
-                <IonList className="pf-menu" lines="none">
+                <div className="pf-plan-grid">
                   {[
                     {
-                      icon: clipboardOutline,
+                      image: assessmentsArt,
                       title: "Evaluaciones de bienestar",
-                      sub: "Evaluaciones pendientes",
-                      tone: "lilac",
+                      sub: "Progreso de tus evaluaciones",
                       action: openTests,
                     },
                     {
-                      icon: leafOutline,
+                      image: nutritionArt,
                       title: "Plan nutricional",
                       sub: "Alimentación que te acompaña",
-                      tone: "mint",
                       action: () => navigate("wellness-diet"),
                     },
                     {
-                      icon: barbellOutline,
+                      image: exerciseArt,
                       title: "Plan de ejercicios",
                       sub: "Consulta tu rutina de hoy",
-                      tone: "mint",
                       action: () => navigate("wellness-exercise"),
                     },
                     {
-                      icon: flagOutline,
+                      image: goalArt,
                       title: "Cambiar objetivo",
                       sub: "Cambia tu meta y actualiza tu plan",
-                      tone: "sky",
                       action: () => navigate("wellness-goal"),
                     },
                     {
-                      icon: calendarOutline,
+                      image: yearArt,
                       title: "Año 365",
                       sub: "Tu calendario, resumen mensual y curvas",
-                      tone: "sky",
                       action: () => navigate("wellness-year"),
                     },
                     {
-                      icon: pulseOutline,
+                      image: vitalsArt,
                       title: "Signos vitales",
                       sub: "Registra y consulta tus mediciones",
-                      tone: "sky",
                       action: () => navigate("wellness-vitals"),
                     },
                     // KAN-135: módulos independientes del plan; su única
                     // entrada fija está aquí y en el menú, no en Inicio.
                     {
-                      icon: peopleOutline,
+                      image: communityArt,
                       title: "Comunidad",
                       sub: "Publicaciones, perfil y amigos",
-                      tone: "lilac",
                       action: () => navigate("com"),
                     },
                     {
-                      icon: medicalOutline,
+                      image: medicationsArt,
                       title: "Control de medicamentos",
                       sub: "Captura por foto, inventario y tomas",
-                      tone: "mint",
                       action: () => navigate("medications"),
                     },
                   ].map((item) => (
-                    <IonItem
-                      button
-                      detail={false}
+                    <IonButton
                       key={item.title}
+                      fill="clear"
+                      className="pf-plan-tile"
                       onClick={item.action}
-                      className={"pf-menu-row pf-plan-" + item.tone}
+                      aria-label={t(item.title)}
+                      aria-description={t(item.sub)}
                     >
-                      <span
-                        slot="start"
-                        className={"pf-menu-icon " + item.tone}
-                      >
-                        <IonIcon icon={item.icon} aria-hidden="true" />
+                      <span className="pf-plan-tile-body">
+                        <img src={item.image} alt="" width={80} height={80} draggable={false} />
+                        <span>{t(item.title)}</span>
                       </span>
-                      <IonLabel>
-                        <h3>{t(item.title)}</h3>
-                        <p>{t(item.sub)}</p>
-                      </IonLabel>
-                      <IonIcon
-                        slot="end"
-                        className="pf-chevron"
-                        icon={chevronForward}
-                        aria-hidden="true"
-                      />
-                    </IonItem>
+                    </IonButton>
                   ))}
-                </IonList>
+                </div>
               </section>
 
               <section
                 className="pf-account"
                 aria-labelledby="pf-account-title"
               >
-                <div className="pf-section-title">
-                  <div>
-                    <span className="pf-eyebrow">{t("A TU MANERA")}</span>
-                    <h2 id="pf-account-title">{t("Cuenta y preferencias")}</h2>
-                  </div>
-                  <IonIcon
-                    className="pf-section-settings"
-                    icon={optionsOutline}
-                    aria-hidden="true"
-                  />
-                </div>
                 <ContactSection />
                 <EmergencyContactSection />
+                <div className="pf-section-title">
+                  <IonIcon icon={optionsOutline} aria-hidden="true" />
+                  <h2 id="pf-account-title">{t("Cuenta y preferencias")}</h2>
+                </div>
                 <IonList className="pf-menu pf-account-menu" lines="none">
                   <IonItem
                     button
