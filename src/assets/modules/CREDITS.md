@@ -16,3 +16,4 @@ Original editable: archivo de Figma «Agentic Wellness · Ilustraciones de módu
 | `step-emotional.webp` | Paso Emocional del protocolo |
 | `step-chest.webp` | Cofre del día, cerrado o bloqueado |
 | `step-chest-open.webp` | Cofre abierto (recompensa) |
+| `step-vitals.webp` | Paso Vitales del protocolo |
