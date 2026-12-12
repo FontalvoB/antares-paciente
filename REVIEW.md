@@ -1147,6 +1147,29 @@ Ejercicio llegó a 4a6bbc94 y Asistente a 89496a26, incluido el informe de integ
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 51e2cad9
+
+Cinco de los nueve commits ya estaban revisados en origen. Pasaron las 17 pruebas de CameraCapture y nutrition-experience en una copia temporal de la integración y la verificación de sintaxis de los dos archivos E2E. Se inspeccionaron diez capturas N17 y N18 del builder. No se ejecutaron el build completo, Playwright ni el simulador.
+
+## b9ef40ec feat(nutrition): N17 foto de comida con íconos por alimento y galería clara — revisado 2026-12-12 13:43
+
+- [ALTA] src/features/wellness/nutrition/wellness-diet.css:1500 — En n17/08-elegida.png, «Volver a tomar foto» alcanza 1,08:1 (#fff sobre #f4f6f9) y «Revisa tu foto» 1,28:1 (#142855 sobre #120f33). BLOCKERS ya advierte del tema del portal, pero CaptureFlow.tsx:209 activa is-dark por fase incluso en tema claro. El botón hereda un fondo claro y la regla local le asigna texto blanco → definir pares de texto y fondo para la vista previa y sus acciones, con contraste mínimo 4,5:1 en ambos temas.
+- [MEDIA] e2e/nutrition-states.spec.mjs:182 — Los tres escenarios de cancelación parten de un desayuno registrado. La prueba también acepta cero comidas, de modo que perder el desayuno pasaría inadvertido → comprobar que se mantienen el desayuno y el contador 1 de 4 después de cancelar.
+
+## 1ab05177 feat(nutrition): N18 registro manual de la comida de «Ahora» con íconos — revisado 2026-12-12 13:43
+
+- [MEDIA] src/features/wellness/nutrition/WellnessDiet.tsx:572 — Al completar las cuatro comidas, quickMeal queda indefinida. «Manual» sigue habilitado y emite háptica sin abrir nada (QuickActions.tsx:73–79) → deshabilitarlo cuando no quede comida pendiente y ofrecer Historial para corregir. Mantenerlo disponible sin red si quedan comidas.
+- [MEDIA] e2e/nutrition-states.spec.mjs:249 — La prueba manual valida el contador aunque el resumen muestre un plato distinto. En n18/nutrition-manual-alimento-large-light.png se añade solo arroz cocido y en nutrition-manual-hoy-large-light.png aparece «Pechuga de pollo, Arroz · 130 kcal». TodayMealCard.tsx:76 obtiene el nombre del plan → verificar la fila tras guardar y reabrir. Mostrar solo datos confirmados y omitir los ingredientes propuestos si el registro no conserva nombres.
+- [BAJA] src/features/wellness/nutrition/wellness-diet.css:1614 — El nuevo bloque repite el selector anterior y añade 10 px y --aw-iris-soft para el icono genérico → consolidar las reglas y usar los tokens de espaciado y superficie --ui-* también en el icono de captura.
+
+## 60779c8c Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 13:43
+
+- Sin hallazgos.
+
+## 51e2cad9 Merge branch 'agent/ios-assistant' into agent/ios-ui — revisado 2026-12-12 13:43
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1420,3 +1443,8 @@ b2e3f6fc [reviewed]
 d5355df5 [reviewed]
 ccb6b610 [reviewed]
 89496a26 [reviewed]
+
+b9ef40ec [reviewed]
+1ab05177 [reviewed]
+60779c8c [reviewed]
+51e2cad9 [reviewed]
