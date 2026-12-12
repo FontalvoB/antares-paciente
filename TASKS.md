@@ -235,9 +235,12 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
 
 Verificación con datos simulados el 12 de diciembre. Ejercicio y Dieta ya estaban hechos. El registro de 72 lpm, Emocional y el cofre llevaron el día de 2/5 a 5/5 y de 20 a 70 puntos. Tras cerrar el día y recargar en navegador, Inicio y Protocolo mostraron una racha de un día. La API conserva la finalización de Emocional y sus puntos, sin almacenar la cara elegida. Capturas locales en `screenshots/2026-12-12/tap/protocol-{qa,recorrido}-*`. Queda para el integrador la comprobación y captura en `agent-small`.
 ## VA — Vita de punta a punta
-- [!] VA · vita-agent · Diagnóstico, contexto Motor 365, catálogo y pruebas
+- [x] VA · vita-agent · Diagnóstico, contexto Motor 365, catálogo y pruebas
 - [!] VA · vita-agent · Tocar todo en chat y llamada
 - [!] VA · vita-agent · Voz sobre la pantalla actual
 - [!] VA · vita-agent · Recuperar escucha y documentar Hey Vita
 - [!] VA · vita-agent · Presentación y navegación de respuestas
 - [!] VA · vita-agent · Adjuntar foto desde galería, analizar, responder y verificar historial
+- [x] VA · vita-agent · Probar con datos locales en agent-assist-large la galería, la respuesta, el historial al reabrir el panel y la denegación de voz.
+- [x] VA · vita-agent · Abrir el panel al elegir texto desde una llamada fallida y comprobar el teclado.
+- [!] VA · vita-agent · Contrastar el menú, las porciones y el ejercicio con el plan del mismo día en dev con cuenta de prueba.

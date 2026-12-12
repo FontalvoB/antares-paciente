@@ -306,6 +306,9 @@ ion-modal.vita-panel-modal {
   /* El estado del agente nunca se recorta: en anchos mínimos pasa a 2 líneas. */
   overflow-wrap: anywhere;
 }
+.vita-panel ion-button:is(.vita-panel-icon, .vita-panel-tool, .vita-panel-send) ion-icon[slot="icon-only"] {
+  font-size: var(--ui-icon-sm);
+}
 .vita-panel ion-button.vita-panel-icon {
   width: 44px;
   height: 44px;
