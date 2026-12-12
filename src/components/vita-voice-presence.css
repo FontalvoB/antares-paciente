@@ -179,3 +179,24 @@
   background: none;
   filter: none;
 }
+
+/* Al hablar, el fondo se mantiene nocturno en ambos temas. En oscuro,
+   --aw-surface es una superficie oscura y deja de servir como tinta. */
+@media (prefers-color-scheme: dark) {
+  .vc-vita-scene[data-voice-phase="speaking"] :is(.vc-brand, .vc-status, .vc-transcript, .vc-controls) {
+    color: var(--ui-text);
+  }
+  .vc-vita-scene[data-voice-phase="speaking"] .vc-brand > span {
+    color: var(--ui-text-secondary);
+  }
+  .vc-vita-scene[data-voice-phase="speaking"] :is(.vc-status, .vc-transcript, .vc-controls) {
+    background: var(--aw-night);
+  }
+  .vc-vita-scene[data-voice-phase="speaking"] ion-input.vc-input {
+    color: var(--ui-text);
+    --color: var(--ui-text);
+    --placeholder-color: var(--ui-text-secondary);
+    --placeholder-opacity: 1;
+  }
+}
+.voice-modal ion-input.vc-input { font-size: max(1rem, 16px); }

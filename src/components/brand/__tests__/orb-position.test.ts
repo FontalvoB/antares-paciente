@@ -37,3 +37,15 @@ it("ignora una preferencia corrupta y se queda encima del Navbar", () => {
   expect(button.dataset.edge).toBe("right");
   expect(button.style.getPropertyValue("--orb-lift")).toBe("0px");
 });
+
+it("deja libre el anillo de progreso cuando está junto al borde preferido", () => {
+  const button = mount();
+  const ring = document.createElement("div");
+  ring.setAttribute("role", "progressbar");
+  ring.getBoundingClientRect = () => new DOMRect(320, 730, 72, 72);
+  document.querySelector(".patient-screen")!.appendChild(ring);
+  placeOrb(button);
+  const top = 790 + parseFloat(button.style.getPropertyValue("--orb-lift"));
+  const size = parseFloat(button.style.getPropertyValue("--orb-size"));
+  expect(top + size).toBeLessThanOrEqual(730);
+});

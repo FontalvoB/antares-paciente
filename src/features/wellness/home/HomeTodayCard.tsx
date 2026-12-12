@@ -1,6 +1,7 @@
+import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useEffect, useState, type ReactNode } from "react";
 import { IonBadge, IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { arrowForward, chevronForward, flagOutline, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
+import { arrowForward, calendarOutline, chevronForward, flagOutline, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
 import { GlassCard, ProgressRing } from "../../../components/ia";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -127,7 +128,7 @@ export function HomeTodayCard({
     return (
       <GlassCard as="section" className="hm2-hero hm2-hero-state" aria-labelledby="hm2-today-title">
         <div>
-          <h2 id="hm2-today-title">{t("Tu plan de hoy")}</h2>
+          <HomeSectionTitle id="hm2-today-title" icon={calendarOutline}>{t("Tu plan de hoy")}</HomeSectionTitle>
           <p role="status">{statusMessage ?? t("Día del plan no disponible")}</p>
         </div>
         <IonButton fill="clear" size="small" className="hm2-link-button" onClick={onRetry}>{t("Reintentar")}</IonButton>
@@ -158,8 +159,10 @@ export function HomeTodayCard({
 
   return (
     <>
+      <div className="hm2-section-head">
+        <HomeSectionTitle id="hm2-today-title" icon={calendarOutline}>{t("Tu plan de hoy")}</HomeSectionTitle>
+      </div>
       <GlassCard as="section" className="hm2-hero" aria-labelledby="hm2-today-title" data-paused={today.paused || undefined}>
-        <h2 id="hm2-today-title" className="hm2-hero-sr">{t("Tu plan de hoy")}</h2>
         <div className="hm2-hero-chips">
           <div className="hm2-hero-chip-list">
             <IonBadge className="hm2-hero-chip hm2-hero-day">

@@ -187,3 +187,7 @@
 
 /* Anillo de Tu día: extremos planos como el frame (solo en Inicio). */
 .hm2-today .ia-ring circle { stroke-linecap: butt; }
+
+.hm2-section-head .hm2-section-title[data-orb-space] {
+  translate: calc(var(--ui-target) + var(--ui-space-2)) 0;
+}

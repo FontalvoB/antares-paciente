@@ -41,7 +41,7 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   ), el => el.getBoundingClientRect());
   // Los rectángulos del texto dejan libres los huecos a ambos lados de un párrafo.
   const text: DOMRect[] = [];
-  page.querySelectorAll("ion-icon, img, canvas").forEach(el => text.push(el.getBoundingClientRect()));
+  page.querySelectorAll("ion-icon, img, canvas, svg, [role=progressbar], .hm2-hero-ring").forEach(el => text.push(el.getBoundingClientRect()));
   const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {
@@ -77,6 +77,32 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
         }
       }
     }
+  }
+  // Si una fila de Inicio tiene hueco entre el título y su acción,
+  // ceder ese margen al orbe sin cambiar el alto de la fila ni mover la acción.
+  let alongside: HTMLElement | undefined;
+  const previous = page.querySelector<HTMLElement>("[data-orb-space]");
+  if (anchor.edge === "left") {
+    for (const title of Array.from(page.querySelectorAll<HTMLElement>(".hm2-section-head .hm2-section-title"))) {
+      const row = title.parentElement!;
+      const rect = row.getBoundingClientRect();
+      const y = rect.top + (rect.height - minSize) / 2;
+      if (y < top || y > bounds.top || Math.abs(y - target) > score + (title === previous ? minSize : 0)) continue;
+      const end = title.nextElementSibling?.getBoundingClientRect().left ?? rect.right;
+      const shift = minSize + 8;
+      if (shift <= 0 || rect.left + title.offsetWidth + shift + 8 > end) continue;
+      if (controls.some(r => r.right > bounds.left && r.left < bounds.left + minSize
+        && r.bottom > y && r.top < y + minSize)) continue;
+      alongside = title;
+      best = y;
+      edge = "left";
+      diameter = minSize;
+      score = Math.abs(y - target);
+    }
+  }
+  if (previous !== alongside) {
+    previous?.removeAttribute("data-orb-space");
+    alongside?.setAttribute("data-orb-space", "");
   }
   button.dataset.edge = edge;
   button.style.setProperty("--orb-size", diameter + "px");

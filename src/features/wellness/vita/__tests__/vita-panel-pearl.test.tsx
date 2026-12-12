@@ -166,7 +166,7 @@ describe("VitaEntry — Perla Viva del panel", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(top).toBe(500));
     height = 1100;
-    if (movedUp) log.scrollTop = 200;
+    log.scrollTop = movedUp ? 200 : 496;
     fireEvent.scroll(log);
     await act(async () => complete({ reply: "Listo.", threadId: "thread" }));
     await new Promise(resolve => requestAnimationFrame(resolve));

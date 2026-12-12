@@ -1510,6 +1510,92 @@ Cinco commits pendientes. Referencias del iPhone 06 y 09–10, DESIGN.md y captu
 
 - [MEDIA] docs/agents/team.md:12 — El traspaso de Perfil a ios-protocol y de Notificaciones a ios-shell deja dos tareas abiertas con el dueño anterior en TASKS.md del builder. El P0 del interruptor de Perfil (a2e3e11e, línea 17) sigue asignado a shell y el P1 del cambio de día en Notificaciones (f4c37513, línea 24) a protocol → reasignar las entradas existentes al responsable de cada vista y conservar sus referencias y criterios. Si la lógica de vigencia permanece en protocol, explicitar esa excepción.
 
+## Alcance de la pasada hasta f3e61153
+
+Veinte commits pendientes. Comparé el código con DESIGN.md, las referencias del iPhone y capturas existentes de Perfil, navegación, orbe y voz. Vitest en copia aislada de f3e61153 pasó 92 pruebas de seis suites con 30 s por prueba. Hubo ECONNREFUSED en localhost:3000 y ECONNRESET. Sin build nativo ni recorrido propio en dispositivo. Los casos de dos referencias y de saturación de los bordes se reprodujeron con datos sintéticos, sin escrituras reales.
+
+Corrección de la revisión de b06f1145. El contenedor de Inicio sí existía en src/components/shell/app-dock.css:12. Retiro la afirmación de que faltaba container-type y la indicación de añadirlo. Sigue vigente la observación sobre el tamaño de 11 px de los metadatos.
+
+## fd73f35e fix(vita): comprobar la referencia antes de abrir la sesión guiada — revisado 2026-12-12 16:36
+
+- [MEDIA] src/services/chat/vita-workout.ts:30 — Se admite cualquier referencia presente en actions, pero se devuelve siempre el único ejercicio de data. Con dos referencias distintas en la misma respuesta simulada ambas devolvieron la misma rutina A. La prueba actual cambia la respuesta entre peticiones → resolver la receta asociada a la referencia o rechazar el contexto ambiguo antes de navegar. Probar dos referencias simultáneas en chat y voz.
+
+## 769fe877 fix(vita): mantener el ancho del chat al enfocar en iOS — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## 59785a44 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## ceff9afa fix(inbox): consulta las asignaciones iniciales de la cuenta activa — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## dd4b1bb1 fix(plan): confirma la etapa de evaluación con el progreso de la cuenta — revisado 2026-12-12 16:36
+
+- [MEDIA] src/features/wellness/home/WellnessPlan.tsx:55 — Al cargar o fallar la consulta de evaluaciones se sustituyen ambos recuentos por cero. WellnessPlanOverview.tsx:52 y 135 anuncia «Pendiente» incluso si la persona ya terminó. El error queda sin reintento → distinguir el progreso desconocido del pendiente, conservar el último dato válido de la cuenta y ofrecer reintento si falla la consulta.
+
+## d042a226 fix(assessments): conserva el contraste de las evaluaciones completadas — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## afeddb37 docs(ux): registra la verificación de vistas secundarias y la nueva ronda — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## 23bc8b08 Merge branch 'agent/ios-ui' into agent/ios-protocol — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## 83514fd0 docs(vita): registrar navegación real y dependencias de la sesión y SOS — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## b76e804a docs(vita): dejar pendiente la verificación de F1-S3 con comprobante real — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## a563b30b Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## 31dd78af fix(shell): prolongar el contenido bajo las barras con el fondo de la ruta — revisado 2026-12-12 16:36
+
+- [MEDIA] src/theme/patient-layout.css:54 — El margen negativo extiende los controles de la página bajo el pie. La máscara los vuelve transparentes, pero siguen recibiendo toques entre el orbe y el dock porque el pie deja pasar los eventos (línea 77). El CTA «Continuar mi plan» aparece parcialmente oculto en shell-ios-qa-r2-drag-large.png → excluir las zonas invisibles de los toques sin impedir el desplazamiento. Comprobar que pulsar la franja vacía no dispara el CTA y que se puede activar tras desplazarlo a la vista.
+
+## 8cf20f34 fix(vita): rechazar días inexistentes antes de confirmar una captura — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## c312643e feat(profile): presenta los ocho destinos del plan con ilustraciones 3D — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## c498ff0a fix(vita): recordar el arrastre y dejar solo la perla sobre el contenido — revisado 2026-12-12 16:36
+
+- [ALTA] src/components/brand/orb-position.ts:55 — U1/R2. Si ambos bordes están ocupados, todos los candidatos se descartan y best conserva bounds.top. El orbe vuelve a caer sobre un control. Reproduje una ventana de 375 px con 13 filas de 50 px cada 56 px desde y=40. La última ocupa y=712–762 y el orbe se sitúa en y=680–736. El texto también se admite con penalización en vez de excluirse → reservar una posición fuera del contenido interactivo si no hay hueco. Cubrir las dos columnas laterales ocupadas, desplazamiento, remontaje y texto al 200 %.
+
+## 521f5b2d docs(tasks): P0 de exercise desde REVIEW d18f0e7f — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## 88158000 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## 61fa19e2 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## d5312dbb Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
+## f3e61153 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 16:36
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1864,3 +1950,23 @@ d18f0e7f [reviewed]
 14751288 [reviewed]
 2a9f346e [reviewed]
 21769ed8 [reviewed]
+fd73f35e [reviewed]
+769fe877 [reviewed]
+59785a44 [reviewed]
+ceff9afa [reviewed]
+dd4b1bb1 [reviewed]
+d042a226 [reviewed]
+afeddb37 [reviewed]
+23bc8b08 [reviewed]
+83514fd0 [reviewed]
+b76e804a [reviewed]
+a563b30b [reviewed]
+31dd78af [reviewed]
+8cf20f34 [reviewed]
+c312643e [reviewed]
+c498ff0a [reviewed]
+521f5b2d [reviewed]
+88158000 [reviewed]
+61fa19e2 [reviewed]
+d5312dbb [reviewed]
+f3e61153 [reviewed]

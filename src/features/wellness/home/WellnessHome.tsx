@@ -1,4 +1,5 @@
 import { useAssessmentProgress } from "./useAssessmentProgress";
+import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   IonButton,
@@ -547,7 +548,7 @@ export function WellnessHome({
             {showOnboarding ? (
               <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
                 <header className="hm2-onboarding-head">
-                  <h2 id="hm2-onboarding-title">{t("Tu plan de bienestar")}</h2>
+                  <HomeSectionTitle id="hm2-onboarding-title" icon={clipboardOutline}>{t("Tu plan de bienestar")}</HomeSectionTitle>
                 </header>
                 <p>
                   {motor.kind === "unlinked"
