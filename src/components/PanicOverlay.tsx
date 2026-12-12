@@ -1,3 +1,4 @@
+import { VITA_SOS_REVIEW } from "./chat/useVitaSos";
 import { Browser } from "@capacitor/browser";
 import {
   AnimatePresence,
@@ -116,7 +117,7 @@ const EMERGENCY_SERVICES = [
 
 
 export function PanicOverlay() {
-  const { panicOpen, panicEntry, sosActive, closePanic, activateSos, openPanic, user, showToast, flow, screen } =
+  const { panicOpen, panicEntry, sosActive, closePanic, activateSos, openPanic, openPanicReview, user, showToast, flow, screen } =
     useApp();
   const { t, lang } = useI18n();
   const wearable = useWearable();
@@ -283,6 +284,20 @@ export function PanicOverlay() {
     window.addEventListener(SOS_EVENT, onSos);
     return () => window.removeEventListener(SOS_EVENT, onSos);
   }, []);
+
+  // Vita solo solicita la revisión. No redirigir este evento a wellness:sos.
+  useEffect(() => {
+    const review = (event: Event) => {
+      if (!sosTrigger.current.available || !openPanicReview) return;
+      event.preventDefault();
+      if (panicOpen || sosActive) return;
+      setView("confirm");
+      openPanicReview();
+    };
+    window.addEventListener(VITA_SOS_REVIEW, review);
+    return () => window.removeEventListener(VITA_SOS_REVIEW, review);
+  }, [openPanicReview, panicOpen, sosActive]);
+  const reviewing = panicEntry === "protocol" && view === "confirm" && !sosActive;
 
   // Nada puede tapar el SOS: sale de la pantalla completa de un video, cierra
   // el teclado y desactiva la trampa de foco de los overlays Ionic de debajo.
@@ -755,7 +770,7 @@ export function PanicOverlay() {
               <IonButton
                 fill="clear"
                 className="sos-top-close"
-                onClick={inCountdown ? () => resolveCountdown("cancelled") : imOk}
+                onClick={inCountdown ? () => resolveCountdown("cancelled") : reviewing ? closePanic : imOk}
                 aria-label={
                   inCountdown ? t("Cancelar SOS") : sosActive ? t("Estoy bien") : t("Cancelar activación")
                 }
@@ -1308,7 +1323,7 @@ export function PanicOverlay() {
                       <IonButton
                         className="bt sos-act-fam"
                         aria-label={t("No, volver")}
-                        onClick={() => setView("protocol")}
+                        onClick={reviewing ? closePanic : () => setView("protocol")}
                         disabled={activating}
                       >
                         <IonIcon icon={close} slot="start" />

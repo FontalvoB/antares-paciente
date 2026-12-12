@@ -37,7 +37,14 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved,
   const { t } = i18n;
   const [primary, setPrimary] = useState(() => contactFromProfile(user, 1));
   const [secondary, setSecondary] = useState(() => contactFromProfile(user, 2));
-  const [expanded, setExpanded] = useState<string>();
+  const [expanded, setExpandedId] = useState<string>();
+  // Montar cada formulario al abrirlo y mantener su país y borrador al plegar.
+  const [visited, setVisited] = useState<string[]>([]);
+  const setExpanded = (id?: string | string[]) => {
+    if (Array.isArray(id)) return;
+    setExpandedId(id);
+    if (id) setVisited((ids) => ids.includes(id) ? ids : [...ids, id]);
+  };
   const [invalidSlot, setInvalidSlot] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [contactError, setContactError] = useState<string | null>(null);
@@ -158,14 +165,16 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved,
                 </IonItem>
                 <div slot="content">
                   {error && <p role="alert" id={`${prefix}-${id}-error`} className="emergency-contact-error">{t(error)}</p>}
-                  <EmergencyContactFields
-                    prefix={first ? prefix : `${prefix}2`}
-                    value={contact}
-                    onChange={value => { setContactError(null); set(value); }}
-                    disabled={saving}
-                    required={first || filled}
-                    countryLabel={first ? "País del contacto principal" : "País del contacto opcional"}
-                  />
+                  {visited.includes(id) && (
+                    <EmergencyContactFields
+                      prefix={first ? prefix : `${prefix}2`}
+                      value={contact}
+                      onChange={value => { setContactError(null); set(value); }}
+                      disabled={saving}
+                      required={first || filled}
+                      countryLabel={first ? "País del contacto principal" : "País del contacto opcional"}
+                    />
+                  )}
                   {!first && filled && (
                     <IonButton fill="clear" className="emergency-contact-remove" disabled={saving}
                       onClick={() => {

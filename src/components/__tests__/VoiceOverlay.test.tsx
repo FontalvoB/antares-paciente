@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   lang: "es" as "es" | "en",
   stop: null as (() => Promise<void>) | null,
   sdkCallbacks: {} as { onDisconnect?: () => void },
-  app: { voiceOpen: true, voiceMinimized: false, threadId: "thread-a", minimizeVoice: vi.fn(), openVoice: vi.fn(), closeVoice: vi.fn(), showToast: vi.fn(), sendVoiceMessage: vi.fn(), upsertVoiceMessage: vi.fn(), appendChatMessages: vi.fn(), registerVoiceSession: vi.fn(), markVoiceSessionClosed: vi.fn(), refreshChatHistory: vi.fn() },
+  app: { screen: "home", voiceOpen: true, voiceMinimized: false, threadId: "thread-a", minimizeVoice: vi.fn(), openVoice: vi.fn(), closeVoice: vi.fn(), showToast: vi.fn(), sendVoiceMessage: vi.fn(), upsertVoiceMessage: vi.fn(), appendChatMessages: vi.fn(), registerVoiceSession: vi.fn(), markVoiceSessionClosed: vi.fn(), refreshChatHistory: vi.fn() },
   callbacks: {} as Record<string, (...args: any[]) => void>,
   modalDismiss: undefined as undefined | (() => void),
   eleven: {
@@ -82,6 +82,32 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  it("acepta vita:open una vez, valida la pantalla y abre la sesión de voz sin otro toque", async () => {
+    mocks.app.voiceOpen = false;
+    mocks.app.openVoice.mockClear();
+    const view = render(<VoiceOverlay />);
+    const trigger = (screen: string) => window.dispatchEvent(new CustomEvent("vita:open", {
+      cancelable: true, detail: { mode: "voice", autoStart: true, context: { source: "home", screen } },
+    }));
+    act(() => {
+      expect(trigger("another-screen")).toBe(true);
+      expect(trigger("home")).toBe(false);
+      expect(trigger("home")).toBe(false);
+    });
+    expect(mocks.app.openVoice).toHaveBeenCalledOnce();
+    mocks.app.voiceOpen = true;
+    view.rerender(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalledOnce());
+    expect(mocks.session).toHaveBeenCalledWith("es", "thread-a", expect.any(AbortSignal),
+      { moduleContext: { module: "home", summary: {} } });
+    fireEvent.click(screen.getByLabelText("Toca a Vita para colgar"));
+    expect(mocks.app.closeVoice).toHaveBeenCalled();
+    mocks.app.voiceOpen = false;
+    view.rerender(<VoiceOverlay />);
+    view.unmount();
+    expect(trigger("home")).toBe(true);
+  });
 
   it.each([
     ["vita", "en"], ["vita", "es"], ["legacy", "en"], ["legacy", "es"],

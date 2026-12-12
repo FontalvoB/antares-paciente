@@ -203,14 +203,13 @@ export const railCapabilities = (usage: Readonly<Record<string, number>>, items:
 
 /**
  * Rejilla "Disponible" de Explorar (spec AWA-206): lo más usado primero; a
- * igual uso, el orden del registro. SOS siempre visible y fijo al final.
+ * igual uso, el orden del registro. SOS se abre solo desde la navegación central.
  */
 export function sortForGrid(items: readonly Capability[], usage: Readonly<Record<string, number>>): Capability[] {
   const order = new Map(items.map((item, index) => [item.id, index]));
   const available = items.filter((item) => item.status === "available" && item.id !== "sos");
   available.sort((a, b) => (usage[b.id] ?? 0) - (usage[a.id] ?? 0) || order.get(a.id)! - order.get(b.id)!);
-  const sos = items.find((item) => item.id === "sos" && item.status === "available");
-  return sos ? [...available, sos] : available;
+  return available;
 }
 
 /** Destacado editorial: el primer módulo del registro con foto de destacado. */

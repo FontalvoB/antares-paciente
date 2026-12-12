@@ -533,3 +533,10 @@ Modo A. Contrato y flujos en [Perfil y contactos de emergencia](UX_MAP/PERFIL.md
 La app revalida la referencia en el contexto de Ejercicio de la cuenta. Si no está publicada, se puede reintentar o pedir la sesión actual. Al entrar, Ejercicio comprueba fecha, día y receta del Motor antes de mostrar la guía en pausa. Una sesión terminada, una indicación de descanso o una receta distinta impiden el inicio automático.
 
 - [Registro de comidas e historial](UX_MAP/COMIDAS.md) · diario local, foto y límites del contrato remoto.
+### PF · Explorar y SOS · 12/12/2026
+
+Modo A. [frontend] Ver todo abre Explorar. La X permanece accesible durante el desplazamiento y la búsqueda. El catálogo completo se filtra antes de ordenar y buscar. El único acceso SOS está entre las pestañas centrales al cerrar la hoja. Se verificaron en claro y oscuro la apertura, la búsqueda de SOS, el cierre y el recuento de un acceso en la barra. El simulador con datos sintéticos abrió el panel de emergencia. Capturas locales en screenshots/2026-12-12 con prefijos pf-explorar, pf-buscar, pf-cerrar y pf-ios-sos.
+
+### PF · Notificaciones abiertas · 12/12/2026
+
+Modo A. [backend] Cada aviso incluye el momento de envío y su estado de lectura. [frontend] Al llegar la medianoche local o recuperar la vista, el mismo aviso pendiente sale de «Requieren tu acción» y pasa a «Esta semana» o «Anteriores» según la fecha. La hoja permanece abierta y no se modifica la lectura. Los tests mantienen la misma lista de 23:59 a 00:01 y comprueban el temporizador, la visibilidad, el foco y el regreso a la página. Capturas locales en screenshots/2026-12-12 con prefijos pf-2359 y pf-0001.

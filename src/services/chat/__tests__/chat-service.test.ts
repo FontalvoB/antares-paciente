@@ -83,6 +83,18 @@ describe("Vita — POST /api/v1/chat/stream", () => {
     expect(result).toMatchObject({ reply: "Hola, soy Vita.", threadId: "server-thread" });
   });
 
+  it("avisa al recibir JSON en la ruta SSE sin repetir la petición", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ answer: "Completa" }));
+    vi.stubGlobal("fetch", fetch);
+    const onBuffered = vi.fn();
+    const result = await sendChatMessage("Hola", "", "es", [], undefined, {
+      omitThreadId: true, onToken: vi.fn(), onBuffered,
+    });
+    expect(result.answer).toBe("Completa");
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(onBuffered).toHaveBeenCalledOnce();
+  });
+
   it("conserva el error tipado de un turno que se corta después de emitir texto", async () => {
     const fetch = vi.fn().mockResolvedValue(new Response(
       'event: message\ndata: {"type":"token","content":"Hola"}\n\n',

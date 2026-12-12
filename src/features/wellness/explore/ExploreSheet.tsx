@@ -1,3 +1,4 @@
+import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   IonButton,
@@ -6,7 +7,6 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonModal,
   IonPopover,
   IonSearchbar,
   createAnimation,
@@ -15,7 +15,6 @@ import {
 import { motion, type MotionProps } from "framer-motion";
 import {
   chevronForward,
-  close,
   languageOutline,
   mailOutline,
   notificationsOutline,
@@ -88,7 +87,7 @@ function CapabilityTile({ capability, onOpen, onPeek, motionProps }: {
     <motion.li className="xp-tile-cell" {...motionProps} {...press}>
       <IonButton
         fill="clear"
-        className={`xp-tile${capability.id === "sos" ? " is-sos" : ""}`}
+        className="xp-tile"
         aria-label={`${t(capability.label)}. ${detail}`}
         onClick={() => onOpen(capability)}
       >
@@ -150,10 +149,10 @@ function FeatureCard({ capability, notified, onToggleNotify }: {
 /**
  * Explorar (AWA-206, Figma "P2 · 11 · Explorar"): todo lo que la app ofrece,
  * desde el único registro `capabilities.ts`. Buscador con Vita, destacado
- * editorial, rejilla "Disponible" (lo más usado primero, SOS al final), rail
+ * editorial, rejilla "Disponible" (lo más usado primero), rail
  * "Próximamente" con Avisar y "Tu cuenta" (Bandeja, Notificaciones, idioma).
  *
- * Es un `IonModal` de pantalla completa (foco atrapado, Escape y botón atrás
+ * Es una hoja de Ionic (foco atrapado, Escape y botón atrás
  * de Ionic). Con reduced motion abre y cierra con un fundido de 150 ms y los
  * tiles no entran en cascada.
  */
@@ -175,7 +174,7 @@ export function ExploreSheet({
   isOpen: boolean;
   onDismiss: () => void;
   onDidDismiss?: () => void;
-  /** Bandeja y avisos: antes en la cabecera de Inicio (AWA-210 deja solo SOS). */
+  /** Bandeja y avisos: accesibles desde la cuenta. */
   onInbox: () => void;
   onNotifications: () => void;
   notify: readonly CapabilityId[];
@@ -196,11 +195,8 @@ export function ExploreSheet({
   const feature = query.trim() ? null : pickFeature(upcoming);
   const otherUpcoming = upcoming.filter((item) => item !== feature);
   const empty = grid.length === 0 && upcoming.length === 0;
-  const sosTile = grid.find((item) => item.id === "sos");
-  const primary = query.trim() || grid.length <= 8
-    ? grid
-    : [...grid.filter((item) => item.id !== "sos").slice(0, sosTile ? 7 : 8), ...(sosTile ? [sosTile] : [])];
-  const remaining = grid.filter((item) => !primary.includes(item));
+  const primary = query.trim() ? grid : grid.slice(0, 8);
+  const remaining = grid.slice(primary.length);
 
   // Con reduced motion la hoja entera ya se funde en 150 ms: sin cascada.
   const enter = (index: number): MotionProps => reducedMotion
@@ -235,7 +231,8 @@ export function ExploreSheet({
   );
 
   return (
-    <IonModal
+    <PatientSheet
+      heading={t("Explorar")} headingId="xp-title" onRequestClose={onDismiss}
       className="hm2-explore-sheet xp-modal"
       isOpen={isOpen}
       onDidDismiss={() => {
@@ -244,20 +241,12 @@ export function ExploreSheet({
         onDismiss();
         onDidDismiss?.();
       }}
-      aria-labelledby="xp-title"
       enterAnimation={reducedMotion ? fadeIn : undefined}
       leaveAnimation={reducedMotion ? fadeOut : undefined}
     >
-      {/* Controles fuera de la lista (9aee5918); el único SOS es el central del shell (7c38da4b). */}
-      <div className="xp-toolbar">
-        <IonButton className="xp-close" onClick={onDismiss} aria-label={t("Cerrar")}>
-          <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-        </IonButton>
-      </div>
       <IonContent className="xp-content">
         <div className="xp-inner">
           <header className="xp-header">
-            <h1 id="xp-title">{t("Explorar")}</h1>
             <p>{t("Todo lo que puedes hacer en Agentic Wellness")}</p>
           </header>
 
@@ -373,6 +362,6 @@ export function ExploreSheet({
           )}
         </IonPopover>
       </IonContent>
-    </IonModal>
+    </PatientSheet>
   );
 }

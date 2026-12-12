@@ -5,7 +5,8 @@ import { WellnessExercise } from "../exercise/WellnessExercise";
 import { PanicOverlay } from "../../../components/PanicOverlay";
 import { SosLayer } from "../../../components/SosLayer";
 import { SosQuickAccess } from "../../../components/SosQuickAccess";
-import { requestSos } from "../sos/sos-store";
+import { activateSosAlert } from "../../../services/sos/sos-service";
+import { SOS_NOTICE_KEY, requestSos } from "../sos/sos-store";
 
 /**
  * KAN-137: el SOS es un acceso global. Se monta como en el Shell (capa en
@@ -46,6 +47,7 @@ vi.mock("../../../context/AppContext", async () => {
         ...state,
         ...actions,
         chatUnread: false,
+        openPanicReview: () => store.set({ panicOpen: true, panicEntry: "protocol" }),
         openPanic: () => store.set({ panicOpen: true, panicEntry: "countdown", sosActive: false }),
         closePanic: () => store.set({ panicOpen: false, sosActive: false }),
       };
@@ -166,6 +168,36 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
     await nextFrame();
     expect(document.querySelector(".sos-quick-access")).toBeNull();
     expect(document.querySelectorAll(".bnav .ni-center")).toHaveLength(1);
+  });
+
+  it.each(["Cancelar activación", "No, volver"])("Vita espera confirmación y conserva el origen con %s", async label => {
+    vi.useFakeTimers();
+    dialMock.mockClear();
+    vi.mocked(activateSosAlert).mockClear();
+    const origin = document.createElement("ion-modal");
+    document.body.appendChild(origin);
+    try {
+      renderShell();
+      const review = new Event("vita:sos-review", { cancelable: true });
+      act(() => { window.dispatchEvent(review); });
+      expect(review.defaultPrevented).toBe(true);
+      expect(screen.getByLabelText("Sí, activar mi SOS")).toBeTruthy();
+      expect(origin.classList.contains("ion-disable-focus-trap")).toBe(true);
+      await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+      expect(screen.queryByTestId("sos-countdown-seconds")).toBeNull();
+      expect(store.get().panicOpen).toBe(true);
+      fireEvent.click(screen.getByLabelText(label));
+      expect(store.get().panicOpen).toBe(false);
+      expect(origin.isConnected).toBe(true);
+      expect(origin.classList.contains("ion-disable-focus-trap")).toBe(false);
+      expect(dialMock).not.toHaveBeenCalled();
+      expect(activateSosAlert).not.toHaveBeenCalled();
+      expect(localStorage.getItem(SOS_NOTICE_KEY)).toBeNull();
+      fireEvent.click(document.querySelector(".bnav .ni-center")!);
+      expect(screen.getByTestId("sos-countdown-seconds").textContent).toBe("5");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("voz/IA: el evento wellness:sos abre el SOS", async () => {

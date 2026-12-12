@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { PatientSheet } from "../shell/PatientSheet";
+import { useEffect, useMemo, useState } from "react";
 import "./notifications-modal.css";
 import {
   IonBadge,
   IonButton,
   IonContent,
   IonIcon,
-  IonModal,
   IonSkeletonText,
 } from "@ionic/react";
 import {
@@ -15,7 +15,6 @@ import {
   ribbonOutline,
   chatbubbleEllipsesOutline,
   checkmarkDoneOutline,
-  close,
   flameOutline,
   medicalOutline,
   notificationsOutline,
@@ -125,10 +124,33 @@ export function NotificationsModal({
     refresh,
   } = useNotifications();
 
+  // El WebView puede suspender el temporizador mientras la app está en segundo plano.
+  const [dayStart, setDayStart] = useState(() => new Date().setHours(0, 0, 0, 0));
+  useEffect(() => {
+    if (!isOpen) return;
+    let timer: number;
+    const syncDay = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      const midnight = new Date(now).setHours(24, 0, 0, 0);
+      setDayStart(new Date(now).setHours(0, 0, 0, 0));
+      timer = window.setTimeout(syncDay, midnight - now.getTime());
+    };
+    syncDay();
+    document.addEventListener("visibilitychange", syncDay);
+    window.addEventListener("focus", syncDay);
+    window.addEventListener("pageshow", syncDay);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", syncDay);
+      window.removeEventListener("focus", syncDay);
+      window.removeEventListener("pageshow", syncDay);
+    };
+  }, [isOpen]);
+
   const groups = useMemo(() => {
     if (!isOpen) return [];
     const now = new Date();
-    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const weekStart = new Date(dayStart);
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
     const buckets: Record<string, InAppNotification[]> = { [ACTION_GROUP]: [], Hoy: [], "Esta semana": [], Anteriores: [] };
@@ -143,7 +165,7 @@ export function NotificationsModal({
       buckets[key].push(item);
     }
     return Object.entries(buckets).filter(([, items]) => items.length > 0);
-  }, [notifications, isOpen]);
+  }, [notifications, isOpen, dayStart]);
 
   // Con cache previa, un refetch fallido conserva la lista (patrón
   // useMetricsHistory): loading/error a pantalla completa solo sin datos.
@@ -164,37 +186,22 @@ export function NotificationsModal({
   };
 
   return (
-    <IonModal
+    <PatientSheet
       isOpen={isOpen}
+      onRequestClose={onClose}
       onDidDismiss={onDismiss ?? onClose}
       onWillPresent={refresh}
       className="notifications-modal"
-      aria-label={t("Notificaciones")}
+      headingId="nt-sheet-title"
+      heading={<>{t("Notificaciones")}{unreadCount > 0 && (
+        <IonBadge className="nt-count" aria-hidden="true">
+          {unreadCount > 99 ? "99+" : String(unreadCount)}
+        </IonBadge>
+      )}</>}
     >
       <IonContent>
         <div className="nt-sheet">
-          <div className="nt-head">
-            <div className="nt-head-titles">
-              <div className="nt-kicker">{t("Tus avisos de salud")}</div>
-              <h2>
-                {t("Notificaciones")}
-                {unreadCount > 0 && (
-                  <IonBadge className="nt-count" aria-hidden="true">
-                    {unreadCount > 99 ? "99+" : String(unreadCount)}
-                  </IonBadge>
-                )}
-              </h2>
-            </div>
-            <IonButton
-              fill="clear"
-              aria-label={t("Cerrar")}
-              onClick={onClose}
-              className="nt-close"
-            >
-              <IonIcon slot="icon-only" icon={close} />
-            </IonButton>
-          </div>
-
+          <div className="nt-kicker">{t("Tus avisos de salud")}</div>
           {unreadCount > 0 && !showLoading && !showError && (
             <IonButton
               fill="clear"
@@ -256,7 +263,7 @@ export function NotificationsModal({
           )}
         </div>
       </IonContent>
-    </IonModal>
+    </PatientSheet>
   );
 }
 
