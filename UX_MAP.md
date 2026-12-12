@@ -194,6 +194,34 @@ Pasos: 2 toques para registrar la comida de ahora (abrir Nutrición → «Lo com
 | **Sale hacia** | Plan, Historial, Vita, Protocolo (vuelve con el paso hecho). |
 | **Pasos desde el inicio** | 2. |
 
+## Vita acompaña
+
+Modo A. [backend] El plan del día aporta jornada, racha, motivos localizados y sesión. Las recompensas indican pasos pendientes y cierre. [frontend] Nutrición resuelve la comida actual y el agua registrada. Solo el paciente de la cuenta activa puede consultar su día.
+
+### Flujo y contrato
+
+El paciente quiere entender su siguiente paso sin interrumpir lo que hace. [frontend] Antes, el dock mostraba una imagen fija y el aviso genérico se omitía en las pestañas. El nuevo aviso reserva espacio junto al orbe. Se muestra una vez por módulo y día local. Solo se guarda la fecha con la clave opaca de la cuenta. Sin cuenta, durante una llamada o una sesión guiada se conserva la entrada habitual. Con datos parciales se omiten las cifras desconocidas. Si falla la carga sigue disponible el chat con reintento.
+
+```mermaid
+flowchart LR
+  A[Entrar al módulo] --> B{Datos disponibles}
+  B -->|Sí| C[Aviso del día]
+  B -->|No| D[Orbe o compositor]
+  C -->|Cerrar| D
+  C -->|Un toque| E[Chat con borrador editable]
+  D -->|Un toque| E
+  E -->|Enviar| F{Respuesta}
+  F -->|Error| G[Reintentar]
+  G --> F
+  E -->|Cerrar| A
+```
+
+### Tocables
+
+- Inicio, Nutrición, Ejercicio y Perfil comparten el orbe del dock. Abre el chat o restaura la llamada minimizada.
+- Protocolo mantiene su compositor, adjuntar, abrir chat, enviar y voz.
+- En los cinco módulos, tocar el mensaje abre el chat del módulo sin enviar. La cruz lo descarta. El panel permite editar, enviar, detener, reintentar, adjuntar, hablar, consultar sugerencias, confirmar borrado o cerrar y volver.
+
 ## L — Layout y shell
 
 ### 1–2. Dominio y trabajo (modo B)

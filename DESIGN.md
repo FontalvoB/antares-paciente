@@ -96,6 +96,7 @@ ante una duda, gana la que reduzca pasos y ansiedad del usuario.
 - Framer Motion para contenido; transiciones y springs en `src/design/motion.ts` (`reducedFadeTransition`
   como alternativa). CSS con `--motion-*` y bloque `@media (prefers-reduced-motion: reduce)`.
 - Con Reduce Motion: solo fundidos ≤200 ms, sin desplazamientos, sin bucles, sin parallax.
+- Vita puede respirar y flotar en ciclos ambientales de 4 s. Sus transiciones duran hasta 400 ms. Se detiene fuera de vista y con Reduce Motion.
 - Haptics (`@capacitor/haptics`): ligero al completar un paso, éxito al cerrar el día. Nunca en scroll.
 
 ## Modo oscuro

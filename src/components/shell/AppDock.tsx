@@ -1,7 +1,7 @@
 import { useContext, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { IonButton } from "@ionic/react";
-import pearlSrc from "../../assets/home-v2/nav/nav-pearl.webp";
+import { CompanionOrb } from "../brand/CompanionOrb";
 import ringSrc from "../../assets/home-v2/nav/nav-pearl-ring.webp";
 import { PatientFooter } from "../patient-footer";
 import { VitaVoiceCadence } from "../brand/VitaVoicePresence";
@@ -89,6 +89,7 @@ export function AppDock({ current }: { current: Screen }) {
         aria-label={t(
           activeCall ? "Restaurar llamada" : "Abrir conversación con Vita",
         )}
+        aria-description={activeCall ? undefined : t("Vita, tu acompañante. Toca para hablar.")}
         aria-haspopup="dialog"
         aria-expanded={!activeCall && vita.expanded ? "true" : "false"}
         onClick={onVita}
@@ -102,14 +103,7 @@ export function AppDock({ current }: { current: Screen }) {
             height={90}
             draggable={false}
           />
-          <img
-            className="hm2-dock-pearl"
-            src={pearlSrc}
-            alt=""
-            width={120}
-            height={120}
-            draggable={false}
-          />
+          <CompanionOrb paused={vita.expanded || (voiceOpen && !voiceMinimized)} />
         </span>
         <span className="hm2-dock-call-meter" aria-hidden="true">
           <VitaVoiceCadence />

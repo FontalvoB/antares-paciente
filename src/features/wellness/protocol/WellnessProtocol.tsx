@@ -793,8 +793,11 @@ export function WellnessProtocol() {
       {/* Pantalla hija: sin dock de pestañas; Vita vuelve al compositor del pie. */}
       <VitaEntry
         module="protocol"
+        companion={{ unavailable: !ready, chest: chestDone,
+          minutes: remote?.status.state === "active" ? exerciseMinutes : undefined }}
         summary={{
           day: data.day,
+          streakDays: remote?.streak,
           protocolDone: data.protocolDone,
           protocolTotal: total,
           pendingSteps: missing.join(","),
