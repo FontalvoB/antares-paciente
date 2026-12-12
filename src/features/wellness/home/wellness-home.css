@@ -643,3 +643,52 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
 .wh-inbox-content .wh-counter { color: var(--ui-primary-pressed); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wh-inbox-content ion-progress-bar { height: 8px; border-radius: 4px; --background: var(--ui-border); --progress-background: var(--ui-primary); margin: 16px 0 20px; }
 .wh-inbox-content .wh-batteries ion-button { --background: var(--ui-primary); --color: var(--ui-on-primary); min-height: 48px; white-space: normal; }
+
+/* Programa. La insignia distingue el avance incluso sin color. */
+[data-patient-screen="wellness-plan"] .wh-orb-button .vita-companion-orb[data-inline] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+}
+.wh-screen .wh-plan-stages { flex-wrap: wrap; row-gap: var(--ui-space-2); }
+.wh-screen .wh-plan-stages ion-button {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 68px;
+  height: auto;
+  font-size: .75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  --color: var(--ui-text-secondary);
+}
+.wh-screen .wh-plan-stages i {
+  position: relative;
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text-secondary);
+  box-shadow: none;
+}
+.wh-screen .wh-plan-stages .is-done i {
+  border-color: var(--ui-success);
+  background: var(--ui-success-soft);
+  color: var(--ui-success-ink);
+}
+.wh-plan-stages ion-icon.wh-stage-check {
+  position: absolute;
+  inset: auto -5px -5px auto;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--ui-success-ink);
+  color: var(--ui-success-soft);
+  font-size: 14px;
+}
+[data-patient-screen="wellness-plan"] .wh-screen .wh-shortcut {
+  box-shadow: none;
+  border: none;
+  --background: var(--ui-surface);
+}
+[data-patient-screen="wellness-plan"] .wh-shortcut-photo { object-fit: contain; }
+[data-patient-screen="wellness-plan"] .wh-screen .screen-scroll.wh-scroll {
+  padding-bottom: calc(var(--ui-space-6) + var(--app-safe-bottom, 0px));
+}
