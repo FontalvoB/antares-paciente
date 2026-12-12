@@ -190,3 +190,16 @@ El pendiente de estilo de «Privacidad de IA» indicado en la entrada de Nutrici
 - **Aviso sobre el dock:** el toast «Toma guardada» de Suplementos se dibuja sobre el dock (captura `screenshots/2026-12-12/n19/nutrition-suplemento-tomado-large-light.png`). Nutrición usa `app-toast wellness-reminder-toast` arriba, bajo la cabecera.
 - **Propuesta (estructural, pendiente de aprobación):** en Nutrición, la acción rápida «Suplemento» abre el registro de un suplemento *nuevo*. La tarea frecuente es tomar la dosis de hoy. Propongo que abra «Tu rutina de hoy» (Suplementos) y que el alta quede en su «Agregar».
 - **V5 y celebración durante llamada**. Ya se verificó el recorrido autenticado. El integrador debe comprobar en iPhone la llamada real minimizada, amplitud y recuperación de voz, además de la cámara física. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Con la sesión real se abrió la galería y se canceló sin enviar datos. Tras un fallo de carga se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local para vita-agent en `shell-ios-galeria-intento-large.png`.
+
+## 2026-12-12 · integración · Ciclo para TestFlight (25d317ea)
+
+- **Integradas:** todas las ramas `agent/ios-*`: exercise, protocol, shell, assistant, vita (sin pendientes), qa y review. Conflictos solo en BLOCKERS y UX_MAP, resueltos por unión.
+- **Antes de cerrar:** se corrigió el hallazgo ALTA de REVIEW (`b9ef40ec`, contraste de la vista previa de la foto) y los dos MEDIA de Nutrición (`108fced8`).
+- **Comprobaciones en `25d317ea`:**
+  - tsc limpio, lint sin errores, i18n sin faltantes.
+  - **Vitest 2957 de 2957 (366 archivos).**
+  - `npm run sync` en producción: el bundle apunta solo a `erp.agenticwellness.ai`. `release:check` pasa (sin ATS de desarrollo).
+  - Build de dispositivo `BUILD SUCCEEDED`. Instalado y abierto en el iPhone.
+- Después solo entró `ce193978` (`docs/agents/team.md`, reparto de Vita Fase 1) y este registro, ambos sin código.
+- **No entran:** 10 commits nuevos de ios-protocol que llegaron después de la verificación. Van al siguiente ciclo, con sus propias comprobaciones.
+- Sin push: el merge a dev y el push los hace el orquestador.
