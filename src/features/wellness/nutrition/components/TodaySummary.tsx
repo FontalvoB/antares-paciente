@@ -1,10 +1,8 @@
-import type { ReactNode } from "react";
-import { IonIcon, IonSkeletonText } from "@ionic/react";
-import { alertCircleOutline } from "ionicons/icons";
+import { IonSkeletonText } from "@ionic/react";
 import type { DietMacros } from "../diet-plan";
 import type { NutritionFormat } from "../nutrition-format";
 
-const RING_RADIUS = 42;
+const RING_RADIUS = 44;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const MACROS = [
   { key: "proteinG", label: "Proteína", tone: "protein" },
@@ -18,25 +16,28 @@ const ratio = (value: number, goal: number) =>
 interface TodaySummaryProps {
   consumed: DietMacros;
   goal?: DietMacros;
-  /** Energía del menú del día (para comparar con lo consumido). */
-  menuKcal?: number;
   loading: boolean;
   /** Mensaje cuando no hay metas (bloqueado, sin día, etc.). */
   unavailable?: string;
+  /** Línea pequeña del héroe: fase y día del plan (ya localizada). */
+  kicker?: string;
+  /** Meta de fibra del día (g) y fibra medida en fotos/registros manuales. */
+  fiber?: { goal: number; measured?: number };
   fmt: NutritionFormat;
-  /** Metas complementarias (p. ej. fibra) que viven dentro de la tarjeta. */
-  extra?: ReactNode;
 }
 
-/** Resumen del día: anillo de kcal (SVG propio) + barras de macros (solo transform). */
+/**
+ * N9 · Héroe del día: una frase humana («Te quedan 824 kcal»), el anillo como
+ * protagonista y cuatro barras (proteína, carbohidratos, grasas y fibra).
+ */
 export function TodaySummary({
   consumed,
   goal,
-  menuKcal,
   loading,
   unavailable,
+  kicker,
+  fiber,
   fmt,
-  extra,
 }: TodaySummaryProps) {
   const { t, format, energy } = fmt;
   if (loading) {
@@ -46,6 +47,7 @@ export function TodaySummary({
         aria-busy="true"
         aria-label={t("Consultando el plan…")}
       >
+        <IonSkeletonText animated className="wl-diet-hero-skeleton" />
         <IonSkeletonText animated className="wl-diet-ring-skeleton" />
         <div className="wl-diet-macros">
           {MACROS.map(({ key }) => (
@@ -62,31 +64,41 @@ export function TodaySummary({
       </section>
     );
   }
-  const over = Boolean(goal && consumed.kcal > goal.kcal);
+  const kcal = Math.round(consumed.kcal);
+  const remaining = goal ? Math.round(goal.kcal) - kcal : 0;
+  const over = Boolean(goal && remaining < 0);
   const progress = goal ? ratio(consumed.kcal, goal.kcal) : 0;
+  const headline = !goal
+    ? t("{kcal} registradas hoy", { kcal: energy(kcal) })
+    : over
+      ? t("{kcal} por encima de tu meta", { kcal: energy(-remaining) })
+      : remaining === 0
+        ? t("Meta del día cumplida")
+        : t("Te quedan {kcal}", { kcal: energy(remaining) });
   return (
     <section
       className={`wl-glass wl-diet-summary${over ? " is-over" : ""}`}
       aria-labelledby="wl-diet-summary-title"
     >
-      <h2 id="wl-diet-summary-title" className="wl-sr-only">
-        {t("Resumen del día")}
-      </h2>
+      <header className="wl-diet-hero-head">
+        {kicker && <p className="wl-diet-hero-kicker">{kicker}</p>}
+        <h2 id="wl-diet-summary-title" className="wl-diet-hero-title">
+          {headline}
+        </h2>
+      </header>
       <div
         className="wl-diet-ring"
         role="img"
         aria-label={
           goal
             ? t("{consumed} de {goal} kcal consumidas", {
-                consumed: format(Math.round(consumed.kcal)),
+                consumed: format(kcal),
                 goal: format(Math.round(goal.kcal)),
               })
-            : t("{consumed} kcal consumidas", {
-                consumed: format(Math.round(consumed.kcal)),
-              })
+            : t("{consumed} kcal consumidas", { consumed: format(kcal) })
         }
       >
-        <svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle
             className="wl-diet-ring-track"
             cx="50"
@@ -103,7 +115,7 @@ export function TodaySummary({
           />
         </svg>
         <span className="wl-diet-ring-label" aria-hidden="true">
-          <strong>{format(Math.round(consumed.kcal))}</strong>
+          <strong>{format(kcal)}</strong>
           {goal && (
             <small>
               {t("de {goal} kcal", { goal: format(Math.round(goal.kcal)) })}
@@ -111,9 +123,9 @@ export function TodaySummary({
           )}
         </span>
       </div>
-      <div className="wl-diet-macros">
-        {goal ? (
-          MACROS.map(({ key, label, tone }) => (
+      {goal ? (
+        <div className="wl-diet-macros">
+          {MACROS.map(({ key, label, tone }) => (
             <div key={key} className={`wl-diet-macro is-${tone}`}>
               <div className="wl-diet-macro-row">
                 <span>{t(label)}</span>
@@ -132,32 +144,37 @@ export function TodaySummary({
                 />
               </span>
             </div>
-          ))
-        ) : (
-          <p role="status">{unavailable}</p>
-        )}
-      </div>
-      {(goal || menuKcal !== undefined || extra) && (
-        // Pase 2: metas complementarias en una franja bajo anillo y barras.
-        <div className="wl-diet-summary-meta">
-          {goal && (
-            // El anillo ya muestra la meta ("de 2.060 kcal"): solo para lector.
-            <p className="wl-diet-meta wl-sr-only">
-              {t("Meta diaria: {energy}", { energy: energy(goal.kcal) })}
-            </p>
+          ))}
+          {fiber && (
+            // La fibra solo se mide en fotos y registros manuales: sin medición
+            // se muestra la meta, no un 0 engañoso.
+            <div className="wl-diet-macro is-fiber">
+              <div className="wl-diet-macro-row">
+                <span>{t("Fibra")}</span>
+                <span className="wl-num">
+                  {fiber.measured !== undefined
+                    ? t("{value} / {goal} g", {
+                        value: format(Math.round(fiber.measured)),
+                        goal: format(Math.round(fiber.goal)),
+                      })
+                    : t("Meta {goal} g", {
+                        goal: format(Math.round(fiber.goal)),
+                      })}
+                </span>
+              </div>
+              <span className="wl-diet-bar" aria-hidden="true">
+                <span
+                  style={{
+                    transform: `scaleX(${ratio(fiber.measured ?? 0, fiber.goal)})`,
+                  }}
+                />
+              </span>
+            </div>
           )}
-          {menuKcal !== undefined && (
-            <p className="wl-diet-meta">
-              {t("Energía del menú")}: {energy(menuKcal)}
-            </p>
-          )}
-          {extra}
         </div>
-      )}
-      {over && (
-        <p className="wl-diet-over" role="status">
-          <IonIcon icon={alertCircleOutline} aria-hidden="true" />{" "}
-          {t("Por encima de tu objetivo")}
+      ) : (
+        <p className="wl-diet-macros-empty" role="status">
+          {unavailable}
         </p>
       )}
     </section>

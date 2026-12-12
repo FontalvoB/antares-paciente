@@ -10,13 +10,19 @@ vi.mock("../../../context/AppContext", () => ({
   useApp: () => ({ user: null, navigate: vi.fn(), showToast: vi.fn() }),
 }));
 
+vi.mock("@ionic/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ionic/react")>()),
+  IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
+    isOpen ? <div role="dialog">{children}</div> : null,
+}));
+
 vi.mock("../../../components/Screen", () => ({
   Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
 const sessionKey = "wellness.exercise.session.v1";
-const restMessage = "Hoy toca descanso. Mañana volvemos.";
+const restMessage = "Hoy descansas";
 
 function renderExercise() {
   return render(
@@ -48,48 +54,49 @@ describe("WellnessExercise", () => {
   );
   it("muestra las cuatro tarjetas del plan del día", () => {
     const { container } = renderExercise();
-    const cards = container.querySelectorAll(".wx-list > li");
+    const cards = container.querySelectorAll(".ex-items > li");
     expect(cards).toHaveLength(4);
     for (const card of cards) {
-      expect(within(card as HTMLElement).getByRole("heading", { level: 2 })).toBeTruthy();
+      expect(within(card as HTMLElement).getByRole("heading", { level: 3 })).toBeTruthy();
+      expect(within(card as HTMLElement).getByRole("button", { name: "Cómo se hace" }).getAttribute("aria-expanded")).toBe("false");
     }
-    expect(screen.getByText("Empezar sesión")).toBeTruthy();
+    expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
   });
 
   it("muestra un aviso de descanso al indicar dolor 7", () => {
     renderExercise();
-    const label = screen.getByText("Dolor de 0 a 10:");
-    changeIonicControl(label.closest("ion-range")!, { value: 7 });
+    fireEvent.click(screen.getByText("¿Algo te molesta hoy?"));
+    fireEvent(document.querySelector(".ex-check ion-range")!, new CustomEvent("ionInput", { detail: { value: 7 }, bubbles: true }));
 
-    expect(screen.getByRole("status").textContent).toContain("Descansa dos días");
+    expect(document.querySelector(".ex-hero-note")?.textContent).toContain("Descansa dos días");
     expect(screen.getByText(restMessage)).toBeTruthy();
-    expect(screen.queryByText("Empezar sesión")).toBeNull();
+    expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });
 
   it("muestra un aviso de descanso al indicar mareo", () => {
     renderExercise();
-    const toggle = screen.getByText("Mareo");
-    changeIonicControl(toggle, { checked: true });
+    fireEvent.click(screen.getByText("¿Algo te molesta hoy?"));
+    changeIonicControl(screen.getByText("Siento mareo"), { checked: true });
 
-    expect(screen.getByRole("status").textContent).toContain("Hoy no hagas ejercicio");
+    expect(document.querySelector(".ex-hero-note")?.textContent).toContain("Hoy no hagas ejercicio");
     expect(screen.getByText(restMessage)).toBeTruthy();
-    expect(screen.queryByText("Empezar sesión")).toBeNull();
+    expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   });
 
   it("inicia el cronómetro, avanza y registra el ejercicio al terminar", () => {
     renderExercise();
-    fireEvent.click(screen.getByText("Empezar sesión"));
+    fireEvent.click(screen.getByText("Empezar sesión guiada"));
     expect(screen.getByRole("timer").textContent).toMatch(/\d+:\d{2}/);
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
 
     for (const step of [2, 3, 4]) {
-      fireEvent.click(screen.getByText("Siguiente"));
+      fireEvent.click(screen.getByText("Saltar"));
       expect(screen.getByText(`Ejercicio ${step} de 4`)).toBeTruthy();
     }
 
     expect(window.localStorage.getItem("wellness.protocol.v1")).toBeNull();
     fireEvent.click(screen.getByText("Terminar sesión"));
-    expect(screen.getByRole("heading", { name: "Sesión completada" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "¡Sesión hecha!" })).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem("wellness.protocol.v1") ?? "{}")).toEqual({
       [localISODate(new Date())]: ["exercise"],
     });
@@ -107,6 +114,8 @@ describe("WellnessExercise", () => {
       running: true,
     }));
     renderExercise();
+    // La sesión guardada no se abre sola: el héroe ofrece retomarla.
+    fireEvent.click(screen.getByText("Retomar · ejercicio 2 de 4"));
     expect(screen.getByText("Ejercicio 2 de 4")).toBeTruthy();
     expect(within(screen.getByRole("timer")).getByText("0:02")).toBeTruthy();
     expect(screen.getByText("En pausa")).toBeTruthy();
@@ -115,7 +124,9 @@ describe("WellnessExercise", () => {
     act(() => vi.advanceTimersByTime(3000));
     expect(within(screen.getByRole("timer")).getByText("0:00")).toBeTruthy();
     expect(vi.getTimerCount()).toBe(0);
-    fireEvent.click(screen.getByText("Siguiente"));
+    // En cero no avanza solo: la acción principal pasa a «Siguiente ejercicio».
+    expect(screen.getByText("¡Listo!")).toBeTruthy();
+    fireEvent.click(screen.getByText("Siguiente ejercicio"));
     expect(screen.getByText("Ejercicio 3 de 4")).toBeTruthy();
   });
 });
