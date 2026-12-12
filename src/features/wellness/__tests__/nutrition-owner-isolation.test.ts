@@ -12,6 +12,7 @@ import {
   listDietEntries,
   logDietMeal,
   mealsLoggedByDate,
+  measuredTotals,
   readDietDay,
   saveDishChoice,
   savePhotoDraft,
@@ -19,6 +20,7 @@ import {
   updateDietMeal,
   syncConfirmedIntake,
 } from "../nutrition/diet-store";
+import { pickSuggestion } from "../nutrition/diet-message";
 import { localISODate } from "../state/wellness-home-store";
 
 const TOKEN_KEY = "copp_access_token";
@@ -169,4 +171,52 @@ it("relee el acumulado confirmado sin duplicarlo ni perder borradores o mezclar 
   expect(syncConfirmedIntake("a", date, snapshot)).toBe(false);
   expect(syncConfirmedIntake("b", "1999-12-31", snapshot)).toBe(false);
   expect(listDietEntries()).toEqual([]);
+});
+
+it("un día mixto conserva ceros medidos y omite totales y sugerencias sin datos", () => {
+  signIn("a");
+  const snapshot = {
+    todayLocalDate: date,
+    todayTasks: [
+      {
+        taskCode: "nut",
+        content: {
+          nutritionIntakeLogs: [
+            {
+              localDate: date,
+              mealCode: "alm",
+              calories: null,
+              proteinG: null,
+              carbsG: 0,
+              fatG: 5,
+            },
+          ],
+        },
+      },
+    ],
+  } as Parameters<typeof syncConfirmedIntake>[2];
+  syncConfirmedIntake("a", date, snapshot);
+  expect(measuredTotals(listDietEntries(true))).toEqual({ carbsG: 0, fatG: 5 });
+  expect(listDietEntries()[0].values).toMatchObject({
+    kcal: null,
+    proteinG: null,
+  });
+  logDietMeal(today, "breakfast", 0, MEAL, false);
+  const consumed = measuredTotals(listDietEntries(true));
+  expect(consumed).toEqual({ carbsG: 45, fatG: 17 });
+  expect(
+    pickSuggestion({
+      now: today,
+      consumed,
+      goal: { ...MEAL, proteinG: 90 },
+      nextMeal: { id: "dinner", label: "Cena", proteinG: 25 },
+      waterMl: 0,
+      waterGoalMl: null,
+    }),
+  ).toBeNull();
+  const row = snapshot.todayTasks[0].content!.nutritionIntakeLogs![0];
+  row.calories = 0;
+  row.proteinG = 0;
+  syncConfirmedIntake("a", date, snapshot);
+  expect(measuredTotals(listDietEntries(true))).toEqual({ ...MEAL, fatG: 17 });
 });

@@ -13,7 +13,7 @@ export function useNutritionFormat() {
       t("{value} kcal", { value: format(Math.round(value)) });
     const grams = (value: number) => t("{value} g", { value: format(value) });
     const ml = (value: number) => t("{value} ml", { value: format(value) });
-    const macros = ({ proteinG, carbsG, fatG }: DietMacros) =>
+    const macros = ({ proteinG, carbsG, fatG }: Omit<DietMacros, "kcal">) =>
       t("{protein} proteína · {carbs} carbohidratos · {fat} grasas", {
         protein: grams(proteinG),
         carbs: grams(carbsG),

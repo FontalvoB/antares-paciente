@@ -27,12 +27,7 @@ import { readProgramSnapshot } from "../../../services/program/program-service";
 
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
-import {
-  buildDietDay,
-  buildMotorDietDay,
-  sumMacros,
-  swapAlternatives,
-} from "./diet-plan";
+import { buildDietDay, buildMotorDietDay, swapAlternatives } from "./diet-plan";
 import type { DietDish, DietMacros, MealChoices } from "./diet-plan";
 import { parseMealTiming, pickNowMeal } from "./meal-timing";
 import {
@@ -40,6 +35,7 @@ import {
   removeWaterServing,
   deleteDietMeal,
   listDietEntries,
+  measuredTotals,
   syncConfirmedIntake,
   logDietMeal,
   readDietDay,
@@ -290,7 +286,7 @@ function WellnessDietDay({
   const eaten = Object.values(log.eaten).filter(
     (meal): meal is NonNullable<typeof meal> => Boolean(meal),
   );
-  const consumed = sumMacros(eaten.map((meal) => meal.values));
+  const consumed = measuredTotals(eaten);
   const measuredFiber = eaten.flatMap(({ values }) =>
     "fiberG" in values && values.fiberG !== null ? [values.fiberG] : [],
   );
@@ -395,7 +391,8 @@ function WellnessDietDay({
       : undefined;
   const messageId = todayIso + "-" + (suggestion?.kind ?? "plan");
   useEffect(() => {
-    if (message) return vitaBubble.say({ id: messageId, source: "diet", text: message });
+    if (message)
+      return vitaBubble.say({ id: messageId, source: "diet", text: message });
   }, [messageId, message]);
 
   function update(action: () => void) {
@@ -575,12 +572,14 @@ function WellnessDietDay({
                       fiberGoal !== undefined
                         ? {
                             goal: fiberGoal,
-                            measured: measuredFiber.length
-                              ? measuredFiber.reduce(
-                                  (total, value) => total + value,
-                                  0,
-                                )
-                              : undefined,
+                            measured:
+                              measuredFiber.length &&
+                              measuredFiber.length === eaten.length
+                                ? measuredFiber.reduce(
+                                    (total, value) => total + value,
+                                    0,
+                                  )
+                                : undefined,
                           }
                         : undefined
                     }
@@ -910,7 +909,8 @@ function WellnessDietDay({
           kcalGoal:
             targets?.kcal ??
             (legacyPlan ? Math.round(home.plan.kcal) : undefined),
-          kcalLogged: Math.round(consumed.kcal),
+          kcalLogged:
+            consumed.kcal == null ? undefined : Math.round(consumed.kcal),
           mealsLogged: eaten.length,
           mealsTotal: MEAL_IDS.length,
           simplified: plan ? simplified : undefined,

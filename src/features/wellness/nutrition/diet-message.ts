@@ -22,7 +22,7 @@ export type DietSuggestion =
 
 interface SuggestionInput {
   now: Date;
-  consumed: DietMacros;
+  consumed: Partial<DietMacros>;
   goal?: DietMacros;
   /** Siguiente comida del plan sin registrar, con su aporte. */
   nextMeal?: { id: MealId; label: string; proteinG: number };
@@ -32,7 +32,7 @@ interface SuggestionInput {
 
 export function pickSuggestion(input: SuggestionInput): DietSuggestion | null {
   const { goal, nextMeal, consumed } = input;
-  if (goal && nextMeal) {
+  if (goal && nextMeal && consumed.proteinG != null) {
     const gap = Math.round(goal.proteinG - consumed.proteinG);
     if (gap >= PROTEIN_GAP_G && nextMeal.proteinG > 0) {
       return {

@@ -3,6 +3,7 @@ import { IonButton, IonIcon } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cameraOutline, checkmarkCircle, chevronDown } from "ionicons/icons";
 import type { DietMacros, DietMeal } from "../diet-plan";
+import { measuredTotals } from "../diet-store";
 import type { MealLog } from "../diet-store";
 import { REDUCED, SPRING } from "../nutrition-feedback";
 import type { NutritionFormat } from "../nutrition-format";
@@ -71,7 +72,7 @@ export function TodayMealCard({
   const reduced = useReducedMotion();
   const uid = useId();
   const name = t(meal.label);
-  const values: DietMacros = entry?.values ?? meal;
+  const values: Partial<DietMacros> = entry ? measuredTotals([entry]) : meal;
   const confirmedPhoto = entry && "grams" in entry.values ? entry.values : null;
   const summary = entry
     ? entry.values.items?.map((food) => food.name).join(", ")
@@ -128,7 +129,7 @@ export function TodayMealCard({
             {summary && <span className="wl-diet-meal-dish">{summary}</span>}
             <span className="wl-num wl-diet-meal-kcal">
               {summary && " · "}
-              {entry?.missingEnergy ? t("Registrada") : energy(values.kcal)}
+              {values.kcal == null ? t("Registrada") : energy(values.kcal)}
             </span>
           </span>
         </span>
@@ -186,27 +187,29 @@ export function TodayMealCard({
             />
           )}
           <ul className="wl-diet-macro-chips" aria-label={t("Aporte")}>
-            {!entry?.missingEnergy && (
+            {values.kcal != null && (
               <li className="is-kcal">{energy(values.kcal)}</li>
             )}
-            {!entry?.partial && (
-              <>
-                <li>
-                  {t("{value} g proteína", {
-                    value: format(Math.round(values.proteinG)),
-                  })}
-                </li>
-                <li>
-                  {t("{value} g carbohidratos", {
-                    value: format(Math.round(values.carbsG)),
-                  })}
-                </li>
-                <li>
-                  {t("{value} g grasas", {
-                    value: format(Math.round(values.fatG)),
-                  })}
-                </li>
-              </>
+            {values.proteinG != null && (
+              <li>
+                {t("{value} g proteína", {
+                  value: format(Math.round(values.proteinG)),
+                })}
+              </li>
+            )}
+            {values.carbsG != null && (
+              <li>
+                {t("{value} g carbohidratos", {
+                  value: format(Math.round(values.carbsG)),
+                })}
+              </li>
+            )}
+            {values.fatG != null && (
+              <li>
+                {t("{value} g grasas", {
+                  value: format(Math.round(values.fatG)),
+                })}
+              </li>
             )}
           </ul>
           <div className="wl-diet-actions">
