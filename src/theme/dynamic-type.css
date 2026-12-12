@@ -1,0 +1,45 @@
+/* Ionic aplica --ion-dynamic-font al html de WebKit. El tamaño de la raíz
+   sigue a iOS y el cuerpo conserva la familia de la aplicación. */
+@supports (font: -apple-system-body) {
+  html.ios { --ion-dynamic-font: -apple-system-body; }
+}
+
+/* El ancho útil en rem disminuye cuando crece la letra. Consultamos el
+   contenedor de Inicio, no el ancho físico del teléfono. */
+@container (max-width: 20rem) {
+  .hm2-screen .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm2-screen :is(.hm2-quick-label, .hm2-quick-meta) { overflow-wrap: anywhere; }
+  .hm2-screen .hm2-hero-chips { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); }
+  .hm2-screen .hm2-hero-chips > :is(.hm2-remaining-trigger, .hm2-remaining-skeleton) {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .hm2-screen .hm2-hero ion-button.hm2-remaining-trigger {
+    height: auto;
+    max-width: 100%;
+    margin: 0;
+  }
+  .hm2-screen .hm2-remaining-pill {
+    height: auto;
+    padding-block: var(--ui-space-2);
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .hm2-screen .hm2-hero-main { flex-direction: column; align-items: stretch; }
+  .hm2-screen .hm2-hero-ring-col { width: 100%; }
+  .hm2-screen .hm2-hero-ring-caption { max-width: 100%; }
+  .hm2-screen .hm2-hero-ring .hm2-plan-step-count { font-size: min(1.375rem, 26px); }
+  .hm2-screen .hm2-hero .hm2-protocol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); }
+  .hm2-screen .hm2-hero ion-button.hm2-protocol-step { font-size: .75rem; height: auto; }
+  .hm2-screen .hm2-hero ion-button.hm2-hero-cta { font-size: 1rem; line-height: 1.25; }
+}
+@container (max-width: 12rem) {
+  .hm2-screen .hm2-quick { grid-template-columns: 1fr; }
+  .hm2-screen .hm2-quick-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    text-align: start;
+    column-gap: var(--ui-space-3);
+  }
+  .hm2-screen .hm2-quick-art { grid-row: 1 / 3; }
+}
