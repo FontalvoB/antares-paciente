@@ -869,6 +869,114 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - Sin hallazgos.
 
+## Revisión cruzada del 12/12/2026
+
+Corte de la app desde ab94bd46. Integración y Asistente en 4c98c53a, Ejercicio en 3204e4ee, Protocolo en 1f5757f8 y Shell en 35b84bd4. Se cuentan una vez los ancestros compartidos, incluido el traspaso del orbe a Shell. En cada servicio se comparó agent/vita-tools con origin/dev. Revisión estática de cambios y 184 PNG posteriores al informe anterior, incluidas siete capturas de tap/. Sin ejecutar la app ni las suites.
+
+### 8721528a docs(blockers): iPhone instalado y asignaciones del orquestador
+
+Sin hallazgos nuevos.
+
+### 53890dcd test(shell): verificar la nube, el dock y SOS al desplazar Perfil
+
+La prueba cubre el desplazamiento de Perfil. En shell-perfil-200-despues-small-light.png el dock y SOS permanecen visibles.
+
+### f04f853e fix(protocol): respetar la clave española en la etiqueta de nivel
+
+Sin hallazgos nuevos.
+
+### 8fb4ec39 test(protocol): distinguir la acción actual de los paneles inertes
+
+Sin hallazgos nuevos.
+
+### 973dfa18 test(vita): distingue la presentación del siguiente paso en Inicio
+
+Sin hallazgos nuevos.
+
+### af192528 fix(exercise): reconocer la rutina local completada al volver el mismo día
+
+La rama local vuelve a consultar doneDates por fecha. El test desmonta, vuelve a abrir y cambia de día. Resuelve 9c0e5b88 en Ejercicio. La integración aún debe incorporar este commit.
+
+### 88a18c0b fix(shell): mantener el acceso SOS bajo las alertas y hojas de Ionic
+
+- [MEDIA] agent/ios-shell · SosQuickAccess.tsx — Con teclado y una hoja Ionic, el respaldo se oculta incluso si la hoja carece de acceso propio. La prueba solo recupera el botón al cerrar. Esto deja sin cubrir el requisito de SOS visible en hojas completas → incorporar el acceso dentro de las hojas completas que lo necesiten y probar con teclado y foco atrapado, conservando las alertas por encima del pie.
+
+### 0dd71692 style(shell): usar el primario sólido en el CTA compartido y el plan de Inicio
+
+Sin hallazgos nuevos.
+
+### 8f344033 docs(shell): planificar la migración de apariencia y tipografía
+
+Sin hallazgos nuevos.
+
+### b06dd309 Merge branch 'agent/ios-vita' into agent/ios-shell
+
+Sin hallazgos nuevos.
+
+### 8860b2e7 fix(shell): adaptar Inicio al tamaño de texto que iOS aplica a Ionic
+
+En tap/shell-ios-texto200-dark-despues-small.png los cuatro accesos aparecen en una columna y se leen completos.
+
+### acb9bbe5 feat(shell): aplicar tokens oscuros a Inicio, Protocolo, Nutrición y Ejercicio
+
+- [ALTA] agent/ios-shell · src/theme/variables.css, Perfil — La barra recibe los tokens oscuros en todas las rutas, aunque Perfil conserva el lienzo claro. En vita-unified-profile-despues-small-dark.png, «Inicio» usa #b9b6ff sobre #f5f4fa (1,71:1) → aplicar el tema a la barra junto con el fondo que la sostiene o darle una superficie opaca propia. Verificar texto ≥ 4,5:1 y flecha ≥ 3:1.
+- [MEDIA] agent/ios-shell · Protocolo en pantalla pequeña — En shell-sistema-protocolo-despues-small-dark.png el desvanecido sobre la nube de Vita corta el borde inferior de «Empezar sesión». La nube repite el paso ya destacado → omitir esa sugerencia redundante o compactarla y comprobar que el botón completo se ve y se pulsa sin desplazar.
+
+### f5e23296 docs(shell): cerrar la verificación de VitaEntry y conservar el bloqueo de V7
+
+Sin hallazgos nuevos.
+
+### c97a45d3 feat(vita): comparte la perla viva de Inicio con Perfil y el orbe táctil del dock
+
+- [MEDIA] agent/ios-shell · DockVitaOrb y Perfil — Las imágenes vita-unified muestran el orbe en reposo. El test inyecta onLongPress, pero falta evidencia en simulador de toque, pulsación larga, arrastre cancelado y restauración de llamada → grabar estos gestos con el consumidor real, incluida la denegación del micrófono, y comprobar que cada gesto dispara una sola acción.
+
+### 66d72fcd Merge branch 'agent/ios-shell' into agent/ios-vita
+
+Sin hallazgos nuevos.
+
+### 99711c9c perf(vita): reutiliza cálculos del contorno y acota el dibujo de los reflejos
+
+El render reutiliza los ángulos y acota los reflejos. Las capturas estáticas no permiten certificar 60 fps. V7 ya figura en BLOCKERS.
+
+### cf4b31fb docs(vita): traspaso a ios-shell
+
+Sin hallazgos nuevos.
+
+### 4c98c53a docs(agents): team split by file ownership and shared review rules
+
+Sin hallazgos nuevos.
+
+### 3204e4ee Merge branch 'agent/ios-ui' into agent/ios-exercise
+
+Sin hallazgos nuevos.
+
+### 1f5757f8 Merge branch 'agent/ios-ui' into agent/ios-protocol
+
+Sin hallazgos nuevos.
+
+### 164b7d3c Merge branch 'agent/ios-ui' into agent/ios-shell
+
+Sin hallazgos nuevos.
+
+### 35b84bd4 Merge branch 'agent/ios-vita' into agent/ios-shell
+
+Sin hallazgos nuevos.
+
+### 2a73319 ai-service · Contrato de menú de Motor 365
+
+- [BAJA] agent/vita-tools (ai-service) · tests/test_vita_contract.py — El caso de progreso coloca rewards en la raíz de data, mientras GetVitaContextQuery lo devuelve en data.motor365.rewards. El doble tampoco reproduce la sesión como objeto → usar ejemplos serializados por el backend y comprobar las rutas anidadas en la salida de la herramienta.
+
+### a523afba backend · Jornada autorizada y recompensas
+
+- [ALTA] agent/vita-tools (backend) · GetPatientAiContextQuery.cs:46–49 — Con VitaMotorReader registrado, plan siempre queda nulo. Si VitaDayAsync devuelve null porque falta Person, el resumen pierde la prescripción vigente que VitaExtendedRead sí recupera. Esto contradice docs/vita-motor365.md → distinguir la ausencia confirmada de persona del fallo o denegación que ReadAsync convierte en null. Consultar la prescripción solo ante ausencia confirmada y probar los cuatro casos sin relajar autorización.
+
+### Flujos de integración en screenshots/2026-12-12/qa
+
+- [MEDIA] agent/ios-ui · Nutrición, Plan e Historial — 07-plan y 08-historial a 320 y 390 muestran pestañas y fondo vacío. 06-foto-revision sí permite distinguir confianza, cantidades y confirmación → esperar contenido visible o un estado vacío con acción antes de capturar cada pestaña y comprobar el registro al reabrir.
+- [MEDIA] agent/ios-ui · Recorrido de alta y cierre — Desde 17-vitales hasta 26-nav-inicio se ven barras y avisos sin el contenido central en ambas anchuras. No se puede verificar la apertura del cofre ni la persistencia tras recuperar la conexión → sincronizar las capturas con el encabezado y los datos de destino, fallar la prueba si faltan y comparar puntos y pasos antes y después de reentrar.
+
+Las imágenes vacías indican un problema de evidencia. No permiten concluir que la vista permanezca vacía en el dispositivo.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1076,3 +1184,28 @@ f73f5c11 [reviewed]
 ab8d6b6a [reviewed]
 c4cf9888 [reviewed]
 ab94bd46 [reviewed]
+
+8721528a [reviewed]
+53890dcd [reviewed]
+f04f853e [reviewed]
+8fb4ec39 [reviewed]
+973dfa18 [reviewed]
+af192528 [reviewed]
+88a18c0b [reviewed]
+0dd71692 [reviewed]
+8f344033 [reviewed]
+b06dd309 [reviewed]
+8860b2e7 [reviewed]
+acb9bbe5 [reviewed]
+f5e23296 [reviewed]
+c97a45d3 [reviewed]
+66d72fcd [reviewed]
+99711c9c [reviewed]
+cf4b31fb [reviewed]
+4c98c53a [reviewed]
+3204e4ee [reviewed]
+1f5757f8 [reviewed]
+164b7d3c [reviewed]
+35b84bd4 [reviewed]
+2a73319 [reviewed]
+a523afba [reviewed]
