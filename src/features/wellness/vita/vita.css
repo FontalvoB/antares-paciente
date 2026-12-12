@@ -1239,3 +1239,12 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 @media (prefers-reduced-motion: no-preference) {
   .vita-item-row img { animation: vitaHomeReveal 180ms ease-out both; }
 }
+.vita-analysis {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem;
+  color: var(--tx);
+}
+.vita-analysis ion-progress-bar { grid-column: 1 / -1; }

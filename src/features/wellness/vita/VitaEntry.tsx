@@ -498,6 +498,8 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
   // entradas no se pintan como burbujas vacías ni con textos de relleno.
   const visibleMessages = conversation.messages.filter((message) =>
     message.role === "user" ? Boolean(message.text || message.promptKey || message.attachments) : Boolean(message.text || message.actions?.length));
+  const attachmentTurn = [...visibleMessages].reverse().find(message => message.role === "user");
+  const failedAttachment = attachmentTurn?.attachments && attachmentTurn.id === conversation.failedId;
   const consentNotice = conversation.failure === "consent" ? conversation.notice : "";
   // Anuncio único por respuesta completa (el registro no lee fragmentos sueltos).
   const lastReply = conversation.replyId
@@ -834,7 +836,14 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
                   </div>
                 );
               })}
-              {conversation.thinking && (
+              {conversation.thinking && Boolean(attachmentTurn?.attachments) && (
+                <div className="vita-analysis" role="status">
+                  <IonIcon icon={imagesOutline} aria-hidden="true" />
+                  {t("Revisando tus archivos…")}
+                  <IonProgressBar type="indeterminate" />
+                </div>
+              )}
+              {conversation.thinking && !attachmentTurn?.attachments && (
                 <div className="vita-msg vita-msg-bot vita-thinking" aria-hidden="true">
                   <span className="vita-thinking-dots"><i /><i /><i /></span>
                 </div>
@@ -851,6 +860,15 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
                         ? t("Tu último mensaje no se envió. Revisa tu conexión a internet y vuelve a intentarlo.")
                         : conversation.notice}
                     </p>
+                    {Boolean(failedAttachment) && (
+                      <>
+                        <p>{t("Vuelve a adjuntar el archivo o descríbelo en el chat.")}</p>
+                        <IonButton fill="outline" onClick={() => {
+                          if (!text.trim() && attachmentTurn?.text) setText(attachmentTurn.text);
+                          setSheetOpen(true);
+                        }}>{t("Volver a adjuntar")}</IonButton>
+                      </>
+                    )}
                     {conversation.retryable && (
                       <IonButton size="small" fill="outline" className="vita-turn-retry" aria-label={t("Reintentar el último mensaje")} onClick={() => void conversation.retry()}>
                         {t("Reintentar el último mensaje")}
