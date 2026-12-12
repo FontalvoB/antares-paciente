@@ -41,6 +41,12 @@ export default defineConfig(({ mode }) => {
       // codeSplitting se separa por librería (cache por dependencia); "vendor"
       // queda como red de seguridad para el resto de node_modules.
       rolldownOptions: {
+        // En producción los console.log/debug de diagnóstico (push, voz, BLE)
+        // se eliminan del bundle; console.warn/error se conservan.
+        treeshake:
+          mode === "production"
+            ? { manualPureFunctions: ["console.log", "console.debug"] }
+            : undefined,
         output: {
           codeSplitting: {
             groups: [
