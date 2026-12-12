@@ -64,6 +64,21 @@ describe("VitaPearl", () => {
 
   const fallback = <img className="pearl-fallback" src="pearl-home.webp" alt="" />;
 
+  it("el shell pinta solo al cambiar de expresión, sin bucle de JavaScript", () => {
+    const view = (expression: "rest" | "listening", reducedMotion = false) =>
+      <VitaPearl variant="home" size="dock" expression={expression} reducedMotion={reducedMotion} fallback={fallback} />;
+    const { container, rerender } = render(view("rest"));
+    expect(container.querySelectorAll("canvas")).toHaveLength(3);
+    expect(container.querySelector('[data-pearl="live"]')).toBeTruthy();
+    expect(calls.draws).toBe(3);
+    flushFrames(60);
+    expect(calls.draws).toBe(3);
+    rerender(view("listening", true));
+    expect(calls.draws).toBe(6);
+    expect(container.querySelector("[data-moving]")).toBeNull();
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+  });
+
   it("pinta en Canvas y retira el respaldo cuando el lienzo vive", () => {
     const { container } = render(<VitaPearl variant="home" expression="rest" reducedMotion={false} fallback={fallback} />);
     expect(container.querySelector("canvas")).not.toBeNull();

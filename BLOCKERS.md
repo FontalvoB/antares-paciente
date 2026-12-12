@@ -218,3 +218,7 @@ Evidencia parcial en screenshots/2026-12-12/ con datos sintéticos, viewport gra
 Integración pendiente en agent-ex-large con dev y después agent-small e iPhone por el integrador. Comprobar la vuelta de voz al chat, aviso completo con teclado y texto grande, interruptor, confirmación inusual, reintento y caducidad. Salir y volver a abrir Hoy, Inicio, Protocolo, Nutrición y Medicación con el mismo titular y comprobar un solo registro. Probar SOS con dobles de servicio y sin llamadas. Comprobar audio y permisos de micrófono en dispositivo.
 
 Verificación local final de F1: npm run build (tsc -b y Vite) correcto con aviso de tamaño, lint sin errores e i18n sin claves faltantes. Vitest de Vita pasó en dos ejecuciones de 85 y 10 casos, con cobertura solapada de la tarjeta. Segundo intento de conexión a desarrollo a las 15:17 con los mismos resultados.
+
+## 2026-12-12 · shell R9 · rendimiento de las pestañas
+
+Safari Web Inspector en agent-shell-large con cuenta de prueba y la Mac compartida bajo carga. Captura de las series en docs/agents/vita-timeline.svg. El arrastre pasó de 29,2 a 58,0 fps y de 5 a 0 eventos de nivel superior de más de 50 ms. En las cuatro pestañas pasamos de 21,5 a 27,4 fps, con 18 eventos de más de 50 ms frente a 29 antes. El máximo subió a 569,64 ms en RenderingFrame. El intervalo entre cuadros incluye esperas del simulador y no identifica por sí solo la causa. Queda medir las vistas completas con la Mac libre o en el iPhone del integrador antes de certificar 60 fps. Sin datos de la cuenta en la traza.

@@ -48,7 +48,7 @@ export function DockVitaOrb({
     if (button.current) {
       delete button.current.dataset.pressed;
       delete button.current.dataset.dragging;
-      button.current.style.removeProperty("translate");
+      button.current.style.removeProperty("transform");
     }
     if (cancelled) consumed.current = true;
     pearl.current?.release(!cancelled);
@@ -113,7 +113,13 @@ export function DockVitaOrb({
         consumed.current = false;
         origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, time: Date.now() };
         event.currentTarget.setPointerCapture?.(event.pointerId);
-        event.currentTarget.dataset.pressed = "true";
+        const node = event.currentTarget;
+        const box = node.getBoundingClientRect();
+        const area = node.closest(".patient-layout")?.getBoundingClientRect() ?? box;
+        const bottom = node.parentElement!.getBoundingClientRect().bottom;
+        drag.current = { min: area.left - box.left, max: area.right - box.right,
+          top: area.top - box.top, bottom: bottom - box.bottom };
+        node.dataset.pressed = "true";
         light();
         if (hint) setHint(false);
         pearl.current?.press();
@@ -124,27 +130,24 @@ export function DockVitaOrb({
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
         const node = event.currentTarget;
-        if (!drag.current) {
-          if (consumed.current || Math.hypot(dx, dy) <= SLOP) return;
+        const limits = drag.current;
+        if (!limits) return;
+        if (!node.dataset.dragging) {
+          if (Math.hypot(dx, dy) <= SLOP) return;
           consumed.current = true;
-          const box = node.getBoundingClientRect();
-          const area = node.closest(".patient-layout")?.getBoundingClientRect() ?? box;
-          const bottom = node.parentElement!.getBoundingClientRect().bottom;
-          drag.current = { min: area.left - box.left, max: area.right - box.right,
-            top: area.top - box.top, bottom: bottom - box.bottom };
           delete node.dataset.pressed;
           node.dataset.dragging = "true";
         }
-        const limits = drag.current;
-        node.style.translate = Math.max(limits.min, Math.min(dx, limits.max)) + "px " +
-          Math.max(limits.top, Math.min(dy, limits.bottom)) + "px";
+        const x = Math.max(limits.min, Math.min(dx, limits.max));
+        const y = Math.max(limits.top, Math.min(dy, limits.bottom));
+        node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }}
       onPointerUp={event => {
         if (event.pointerId !== origin.current?.id) return;
         // Resolver al soltar permite arrastrar tras una pausa sin abrir el chat.
         const start = origin.current;
         if (!start) return;
-        const moved = drag.current || Math.hypot(event.clientX - start.x, event.clientY - start.y) > SLOP;
+        const moved = consumed.current || Math.hypot(event.clientX - start.x, event.clientY - start.y) > SLOP;
         const held = !moved && onLongPress && Date.now() - start.time >= HOLD_MS;
         if (moved) snapOrb(event.currentTarget, event.clientX, event.clientY);
         finish(Boolean(moved || held));

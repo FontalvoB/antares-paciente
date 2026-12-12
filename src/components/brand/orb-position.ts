@@ -39,16 +39,9 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   const controls = Array.from(page.querySelectorAll(
     "a,button,input,textarea,select,ion-button,ion-item,ion-toggle,ion-input,[role=button],[tabindex],.patient-toolbar"
   ), el => el.getBoundingClientRect());
-  // Los rectángulos del texto dejan libres los huecos a ambos lados de un párrafo.
-  const text: DOMRect[] = [];
-  page.querySelectorAll("ion-icon, img, canvas, svg, [role=progressbar], .hm2-hero-ring").forEach(el => text.push(el.getBoundingClientRect()));
-  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  while (walker.nextNode()) {
-    if (!walker.currentNode.textContent?.trim()) continue;
-    range.selectNodeContents(walker.currentNode);
-    if (range.getClientRects) text.push(...Array.from(range.getClientRects()));
-  }
+  const text = Array.from(page.querySelectorAll(
+    "h1,h2,h3,p,img,[role=progressbar],.hm2-hero-ring"
+  ), el => el.getBoundingClientRect());
   // Mantener el área táctil completa incluso en un borde denso.
   let best = bounds.top;
   let edge = anchor.edge;
@@ -59,7 +52,13 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
     const atEdge = (r: DOMRect) => r.width && r.height && r.right > left - 2 && r.left < left + size + 2;
     const buttons = controls.filter(atEdge);
     const lines = text.filter(atEdge);
-    for (let y = bounds.top; y >= top; y -= 2) {
+    // El punto más cercano de cada hueco es el ancla o el límite de un obstáculo.
+    const candidates = [bounds.top, target, top];
+    for (const rect of [...buttons, ...lines]) {
+      candidates.push(rect.top - size - 2, rect.bottom + 2);
+    }
+    for (const y of candidates) {
+      if (y < top || y > bounds.top) continue;
       const touches = (r: DOMRect) => r.top < y + size + 2 && r.bottom > y - 2;
       if (buttons.some(touches)) continue;
       const cost = Math.abs(target - y) + (side === anchor.edge ? 0 : height + size)

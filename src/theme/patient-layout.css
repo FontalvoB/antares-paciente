@@ -86,8 +86,6 @@ html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
   gap: var(--ui-space-2);
   padding: var(--ui-space-1) max(var(--ui-space-4), calc((100% - 680px) / 2));
   background: var(--ui-canvas);
-  -webkit-backdrop-filter: blur(var(--ui-glass-blur));
-  backdrop-filter: blur(var(--ui-glass-blur));
 }
 @media (prefers-reduced-transparency: reduce) {
   .patient-layout .patient-screen > .patient-toolbar { background: var(--ui-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
