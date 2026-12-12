@@ -328,3 +328,11 @@ reorganizas). Verifica en tu simulador con la cuenta real, claro y oscuro, chico
 - [x] L · shell · R2 Orbe de Vita puro — solo la perla animada (respira, mira, flota), sin contenedor, sombra-caja ni insignia de micrófono; área táctil = la perla; arrastrable con imán a los bordes y recordando su posición; no tapa CTA ni el Navbar
 - [ ] L · shell · R3 Inicio — cada sección con su encabezado con ícono (mismo estilo de íconos en todas) y separación clara entre secciones; contenido y orden igual
 - [ ] L · shell · R4 Hojas estilo iPhone en TODA la app — un único patrón de hoja (IonModal con breakpoints o equivalente): asa visible para arrastrar y cerrar deslizando hacia abajo, botón cerrar visible y con contraste, fondo y modo oscuro correctos. Aplicar a: Accesos (botón de arriba a la izquierda), «Ver todo», Notificaciones, Bandeja y Correo
+- [x] P1b · ux · U7a Contrastar el contador de Bandeja y la etapa Evaluación con la batería inicial de la cuenta. Corregir el contraste de la lista al abrir los cuestionarios.
+## Revisión del usuario · ronda 2 (2026-12-12 15:56) — PERFIL (pasa a ser tuyo; ios-shell conserva cabecera/Navbar/orbe). Lee /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario-r2/README.md
+Carga antes flow-to-ux (rediseño estructural) y las skills del repo ionic-rules, ionic-theme, ionic-components,
+ionic-forms. Imágenes nuevas: estilo 3D realista como «Para ahora» (generar con Codex según STATE.md §2,
+recortar y WebP). Claro y oscuro, tocar todo con la cuenta real, capturas antes/después.
+- [ ] P1b · perfil · R5 Rediseño de Perfil — «Mi plan» pasa de lista a tarjetas con imagen (Evaluaciones, Plan nutricional, Plan de ejercicios, Cambiar objetivo, Año 365…), secciones separadas con encabezado e ícono como el Inicio
+- [ ] P1b · perfil · R6 Contactos de emergencia en acordeón — cada contacto plegable/expandible, formulario dentro del acordeón, validación clara, secciones bien separadas (captura 02)
+- [ ] P1b · perfil · R7 Contraste en oscuro de todas las tarjetas de Perfil (AA ≥ 4.5:1)

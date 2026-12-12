@@ -1,3 +1,4 @@
+import { useAssessmentProgress } from "./useAssessmentProgress";
 import { useEffect, useRef, useState } from "react";
 import { IonButton } from "@ionic/react";
 import { useApp } from "../../../context/AppContext";
@@ -24,6 +25,7 @@ export function WellnessPlan() {
   const data = useWellnessOverview(user.nombre);
   const motor = useMotorDay();
   const account = motorPlanUserId();
+  const { counts } = useAssessmentProgress(account, data);
   const day =
     motor.kind === "ready"
       ? motor.day.today
@@ -50,7 +52,7 @@ export function WellnessPlan() {
   return (
     <WellnessFrame title={t("Tu Plan de Bienestar")}>
       <WellnessPlanOverview
-        data={data}
+        data={{ ...data, ...(counts ?? { batteriesTotal: 0, batteriesCompleted: 0 }) }}
         day={day}
         motorReady={motor.kind === "ready"}
         statusLabel={motorStatus ? t(motorStatus) : undefined}

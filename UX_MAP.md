@@ -526,3 +526,6 @@ Desde chat o voz, tocar una acción abre la pantalla autorizada y deja libre la 
 - [frontend] El gesto de arrastre guarda el borde y la altura relativa de Vita en el dispositivo. Un toque abre voz y una pulsación larga abre chat.
 - [frontend] Accesos, Explorar, Notificaciones y el sobre de Bandeja conservan la ruta de origen. Cerrar con X, fondo o deslizamiento devuelve el foco al origen. La selección de otro destino se ejecuta tras el cierre.
 - [backend] Avisos y mensajes conservan sus estados de carga, vacío y error. Cerrar la hoja no marca avisos como leídos.
+## Perfil · ronda 2 · 12 de diciembre de 2026
+
+Modo A. Contrato y flujos en [Perfil y contactos de emergencia](UX_MAP/PERFIL.md). Se mantienen las rutas, los permisos y la API del perfil.

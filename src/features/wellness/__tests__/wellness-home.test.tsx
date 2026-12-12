@@ -16,6 +16,8 @@ import { WellnessPlan } from "../home/WellnessPlan";
 import { WellnessHome } from "../home/WellnessHome";
 import { AppDock } from "../../../components/shell/AppDock";
 
+const assignments = vi.hoisted(() => vi.fn());
+vi.mock("../../../utils/healthTestsApi", () => ({ fetchMyAssignments: assignments }));
 vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
 import {
@@ -136,7 +138,9 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 let queryClient: QueryClient;
 function render(component: ReactElement) {
   return renderComponent(component, { wrapper: ({ children }) =>
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider> });
+    <QueryClientProvider client={queryClient}>
+      <MotionConfig skipAnimations>{children}</MotionConfig>
+    </QueryClientProvider> });
 }
 const openExplore = () => {
   fireEvent.click(screen.getByText(state.lang === "en" ? "See all" : "Ver todo"));
@@ -248,6 +252,20 @@ describe("WellnessHome (KAN-142)", () => {
     expect(screen.getByText("5/5")).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/5 de 5 pasos.*Abrir protocolo de hoy/));
     expect(state.navigate).toHaveBeenCalledWith("protocol");
+  });
+
+  it("usa las evaluaciones de la cuenta y excluye las asignaciones retiradas", async () => {
+    seedPlan(0);
+    state.motorOwner = "assessment-owner";
+    assignments.mockResolvedValueOnce([
+      ...Array.from({ length: 9 }, () => ({ status: "completed" })),
+      { status: "cancelled" },
+    ]);
+    render(<WellnessHome />);
+    const inbox = openInbox();
+    expect(await inbox.findByText("9 de 9 evaluaciones", {}, { timeout: 30000 })).toBeTruthy();
+    expect(inbox.queryByText("0 de 7")).toBeNull();
+    expect(inbox.queryByText("Continuar cuestionarios")).toBeNull();
   });
 
   it("oculta la tarjeta de cuestionarios al llegar a 7/7", () => {
@@ -472,7 +490,7 @@ describe("Módulos del nuevo Inicio", () => {
       disconnect() {}
     });
     seedPlan(0);
-    const view = render(<MotionConfig skipAnimations><WellnessHome /></MotionConfig>);
+    const view = render(<WellnessHome />);
     const hero = screen.getByRole("region", { name: "Tu plan de hoy" });
     await waitFor(() => expect(callbacks.has(hero)).toBe(true));
     const compass = view.container.querySelector(".hm2-compass")!;
