@@ -108,7 +108,7 @@ function LayoutFrame({
   ref?: Ref<HTMLDivElement>;
 }) {
   const [footer, setFooter] = useState<HTMLElement | null>(null);
-  const { voiceOpen, voiceMinimized, openVoice } = useApp();
+  const { screen: appScreen, voiceOpen, voiceMinimized, openVoice } = useApp();
   const vita = useVitaPanel();
   const pageHasMenu =
     screen === "home" || screen === "wellness-plan" || screen === "prof";
@@ -138,7 +138,7 @@ function LayoutFrame({
               {allowVita && <DockVitaOrb state={vita.state} paused={vita.expanded || (voiceOpen && !voiceMinimized)}
                 expanded={vita.expanded} activeCall={voiceOpen && voiceMinimized}
                 onPress={() => {
-                  const context = { source: guidedModule, screen: guidedModule };
+                  const context = { source: guidedModule, screen: appScreen };
                   if (voiceOpen || !openVita({ mode: "voice", autoStart: true, context })) openVoice();
                 }} onLongPress={vita.open} />}
             </div>

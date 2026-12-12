@@ -56,7 +56,7 @@ type VitaVoiceRequest = {
 openVita({ mode: "voice", autoStart: true, context });
 ```
 
-El shell emite en `window` un `CustomEvent<VitaVoiceRequest>` cancelable llamado `vita:open`, con la solicitud en `detail`. Devuelve `true` si U17 lo acepta. El contexto identifica la vista sin incluir datos clínicos ni texto libre.
+El shell emite en `window` un `CustomEvent<VitaVoiceRequest>` cancelable llamado `vita:open`, con la solicitud en `detail`. Devuelve `true` si U17 lo acepta. El contexto identifica la vista sin incluir datos clínicos ni texto libre. En un flujo guiado, `screen` conserva la pantalla de AppContext (por ejemplo, `home` o `prof`) y `source` identifica el módulo visible (`assessments` o `goal`).
 
 **ios-exercise (U17)** registra un solo receptor al montar su gestor de voz, disponible antes del primer toque, y lo retira al desmontar. Validar la solicitud y llamar a `preventDefault()` sincrónicamente antes de cualquier espera. U17 inicia o recupera la sesión, gestiona permisos y hace que Vita salude primero con el contexto actual. El receptor debe evitar sesiones dobles. Mientras no haya receptor, el shell abre la llamada existente con `openVoice()`. Una llamada minimizada se restaura directamente.
 

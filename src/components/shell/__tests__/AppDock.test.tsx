@@ -13,7 +13,7 @@ const dockCss = readFileSync(
 );
 
 const app = vi.hoisted(() => ({
-  flow: "app", openPanic: vi.fn(),
+  screen: "home", flow: "app", openPanic: vi.fn(),
   navigate: vi.fn(),
   openVoice: vi.fn(),
   goBack: vi.fn(),
@@ -37,6 +37,7 @@ vi.mock("../../../i18n/I18nContext", () => ({
 }));
 
 beforeEach(() => {
+  app.screen = "home";
   app.navigate.mockReset();
   app.openVoice.mockReset();
   app.voiceOpen = false;
@@ -218,6 +219,23 @@ describe("PatientLayout monta el dock una sola vez", () => {
     const panels = container.querySelectorAll("[data-panel-origin]");
     expect(panels).toHaveLength(1);
     expect(panels[0].getAttribute("data-panel-origin")).toBe(module);
+  });
+
+  it.each(["home", "prof"])("pide voz de Evaluaciones desde %s con la pantalla real", origin => {
+    app.screen = origin;
+    const receive = vi.fn((event: Event) => event.preventDefault());
+    window.addEventListener("vita:open", receive);
+    try {
+      render(<PatientLayout guidedModule="assessments"><p>Evaluaciones</p></PatientLayout>);
+      fireEvent.click(screen.getByRole("button", { name: "Hablar con Vita" }));
+      expect(receive).toHaveBeenCalledOnce();
+      expect((receive.mock.calls[0][0] as CustomEvent).detail).toEqual({
+        mode: "voice", autoStart: true, context: { source: "assessments", screen: origin },
+      });
+      expect(app.openVoice).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("vita:open", receive);
+    }
   });
 
   it("no en un módulo guiado aunque la pantalla de fondo sea una pestaña", () => {
