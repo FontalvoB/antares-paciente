@@ -345,8 +345,10 @@ describe("escaneo IA (2.5)", () => {
     vi.mocked(analyzeFoodImage).mockResolvedValue(analysis(0.9));
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Foto"));
-    fireEvent.click(screen.getByText("Capturar"));
-    expect(await screen.findByText("Confianza alta · 90 %")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByText("Capturar"));
+    });
+    expect(screen.getByText("Confianza alta · 90 %")).toBeTruthy();
     // Cada alimento detectado lleva su ícono 3D (arroz → rice.webp).
     const items = screen.getByRole("list", { name: "Alimentos detectados" });
     const icon = items.querySelector("img.wl-diet-item-icon");
@@ -366,8 +368,10 @@ describe("escaneo IA (2.5)", () => {
     vi.mocked(analyzeFoodImage).mockResolvedValue(analysis(0.4));
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Foto"));
-    fireEvent.click(screen.getByText("Capturar"));
-    expect((await screen.findByRole("alert")).textContent).toBe(
+    await act(async () => {
+      fireEvent.click(screen.getByText("Capturar"));
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
       "Confianza baja (40 %). Ingresa los datos o repite la foto.",
     );
     expect(screen.getByLabelText("Buscar alimento")).toBeTruthy();
