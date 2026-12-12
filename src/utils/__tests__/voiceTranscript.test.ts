@@ -75,3 +75,21 @@ it.each([["es", "en"], ["es", "es"], ["en", "es"], ["en", "en"]] as const)(
       .toEqual([hello[lang], question, reply]);
   },
 );
+
+it("resume avisos de silencio consecutivos y respeta preguntas y respuestas útiles", () => {
+  const waiting = msg("bot", "Estoy aquí cuando tengas una pregunta.");
+  const question = msg("user", "¿Mi sesión?");
+  const answer = msg("bot", "Estoy aquí cuando tengas una pregunta. Tu sesión dura 17 minutos.");
+  expect(collapseVoiceTranscript([waiting, msg("bot", "Seguiré aquí esperando tu pregunta."),
+    msg("bot", "Estoy aquí cuando quieras escribir algo."), question, answer]))
+    .toEqual([waiting, question, answer]);
+});
+
+it.each([["es", "Hola, soy Vita."], ["en", "Hey, I'm Vita. What can I help you with today?"]] as const)(
+  "un saludo tardío en %s no sustituye una respuesta útil sin identificador", (lang, greeting) => {
+    const reply = msg("bot", greeting + " Empecemos por tu plan.");
+    const question = msg("user", "¿Mi plan?");
+    expect(collapseVoiceTranscript([msg("bot", greeting), reply, question, msg("bot", greeting)], lang))
+      .toEqual([reply, question]);
+  },
+);

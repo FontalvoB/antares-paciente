@@ -430,6 +430,8 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
       render(<VoiceOverlay />);
       await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
       const say = (message: string, event_id: number) => act(() => mocks.callbacks.onMessage({ message, role: "agent", source: "ai", event_id }));
+      say("...", 0);
+      expect(screen.getByText("Estoy aquí para acompañarte.")).toBeTruthy();
       say(hello[first], 1);
       act(() => mocks.callbacks.onMessage({ message: "¿Mi plan?", role: "user", source: "user", event_id: 2 }));
       say(hello[first === "es" ? "en" : "es"], 3);
@@ -439,6 +441,26 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
       expect(screen.getByText("Respuesta útil")).toBeTruthy();
     },
   );
+
+  it("el eco del saludo no retira la propuesta y una respuesta nueva sí la sustituye", async () => {
+    mocks.eleven.isSpeaking = true;
+    render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const say = (message: string, event_id: number, actions?: unknown[]) =>
+      act(() => mocks.callbacks.onMessage({ role: "agent", source: "ai", message, event_id, actions }));
+    say("Revisa el agua", 10, [{
+      type: "capture_proposal", proposalId: "mock", kind: "record_water", resumen: "Agua",
+      campos: { amountMl: 250 }, requiresAdditionalConfirmation: false, expiresAt: new Date(Date.now() + 60000).toISOString(),
+    }]);
+    expect(screen.getByText("Confirmar")).toBeTruthy();
+    say("Hola, soy Vita.", 11);
+    say("…", 12);
+    expect(screen.getByText("Revisa el agua")).toBeTruthy();
+    expect(screen.getByText("Confirmar")).toBeTruthy();
+    say("Nueva respuesta", 13);
+    expect(screen.queryByText("Confirmar")).toBeNull();
+    expect(screen.getByText("Nueva respuesta")).toBeTruthy();
+  });
 
   it("corrige e interrumpe la misma respuesta por response_id", async () => {
     render(<VoiceOverlay />);

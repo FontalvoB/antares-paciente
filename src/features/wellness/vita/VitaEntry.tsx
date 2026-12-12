@@ -414,6 +414,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(follow);
     observer?.observe(log);
     if (log.lastElementChild) observer?.observe(log.lastElementChild);
+    follow();
     const frame = requestAnimationFrame(follow);
     return () => {
       observer?.disconnect();
@@ -744,8 +745,10 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               // Solo dejamos de seguirla al desplazarnos hacia mensajes anteriores.
               const top = Math.max(0, log.scrollTop);
               if (log.scrollHeight - log.clientHeight - top < 48) followReply.current = true;
-              else if (top < previousTop.current) followReply.current = false;
-              previousTop.current = top;
+              // WebKit ajusta el desplazamiento unos píxeles al sustituir
+              // «Pensando…» por la respuesta. No confundirlo con leer arriba.
+              else if (previousTop.current - top > 8) followReply.current = false;
+              if (!followReply.current || top > previousTop.current) previousTop.current = top;
             }} className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
               <div className="vita-wake-row"><VitaWakeSetting /></div>
               {!voiceMessages.length && !visibleMessages.length && (

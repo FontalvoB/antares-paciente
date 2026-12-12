@@ -14,7 +14,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 
 ## P0 — Revisión (las añade el revisor)
 - [ ] P0 · shell · U1/R2 El orbe puede tapar controles o texto si ambos bordes están ocupados (REVIEW c498ff0a) — reservar un lugar seguro cuando no haya hueco. Reproducir a 375 px con 13 filas de ancho completo de 50 px cada 56 px y verificar que ninguna interseca el orbe al arrastrar, desplazar y volver a entrar, en claro y oscuro y al 200 %.
-- [ ] P0 · exercise · U11 Un saludo repetido sustituye una respuesta útil en el historial de voz (REVIEW d18f0e7f) — en el mismo hilo sin providerResponseId probar «Hola, soy Vita.», «Hola, soy Vita. Empecemos por tu plan.», pregunta y eco del saludo. Conservar la respuesta ampliada y la pregunta sin duplicar el saludo, en español e inglés.
+- [x] P0 · exercise · U11 Un saludo repetido sustituye una respuesta útil en el historial de voz (REVIEW d18f0e7f) — en el mismo hilo sin providerResponseId probar «Hola, soy Vita.», «Hola, soy Vita. Empecemos por tu plan.», pregunta y eco del saludo. Conservar la respuesta ampliada y la pregunta sin duplicar el saludo, en español e inglés.
 - [ ] P0 · shell · U4 Perfil, «Vibración al tocar» tiene 1,88:1 de contraste en oscuro (REVIEW a2e3e11e) — adaptar el indicador de .haptics-switch al fondo activo. Verificar en iOS nativo al menos 3:1 en los dos estados, en claro y oscuro y en ambos tamaños. Referencia shell-ios-qa-u4b-dark-large.png.
 - [ ] P1 · builder · F1-A3 · Nutrición no escucha vita:intake-refresh. El agua o comida confirmada por Vita puede aparecer en Inicio y faltar en Hoy e Historial. (REVIEW 23454ad8) — Leer el registro confirmado de la cuenta y fecha al recibir el evento y al entrar, sin sumar la propuesta. Probar comprobante repetido, cambio de cuenta y conservación de borradores.
 - [x] P0 · nutrition · En la vista previa de una foto apenas se leen «Revisa tu foto» y «Volver a tomar foto» (REVIEW b9ef40ec) — título y acción alcanzan 4,5:1 sobre sus fondos reales en claro y oscuro, en ambos tamaños. Verificar con una foto de galería y comprobar que se puede repetir o descartar. **Hecho (108fced8):** `--wl-on-scene` para el título, el texto y las acciones de la escena; verificado en claro y oscuro con `nutrition-states` foto (vista previa).
@@ -313,13 +313,13 @@ prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo c
 - [x] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
 - [!] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
 - [!] P3b · vita · F1-A3 Lo que Vita registra aparece al instante en Hoy, Inicio, Protocolo, Nutrición y Medicación (refrescar datos tras confirmar), sin duplicados.
-- [~] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
+- [!] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
 
 ## Revisión del usuario 2026-12-12 — CHAT DE VITA (dueño: ios-exercise). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
 - [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
 
 - [x] P0 · vita · U11 · Evitar que iOS amplíe el chat y recorte los mensajes al enfocar el campo de Inicio. Verificado en agent-ex-large.
-- [~] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
+- [x] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
 - [x] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
 - [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
 
