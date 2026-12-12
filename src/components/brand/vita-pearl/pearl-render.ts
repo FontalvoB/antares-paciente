@@ -10,6 +10,7 @@ import { clamp, smooth, type PearlModel } from "./pearl-model";
 export type PearlTone = "light" | "dark";
 
 export interface PearlLayout {
+  floating?: boolean;
   /** Radio del cuerpo respecto al lado menor del lienzo. */
   radius: number;
   /** Centro vertical del cuerpo respecto al alto del lienzo (0..1). */
@@ -284,21 +285,23 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
         ctx.stroke();
       }
 
-      // Sombra de contacto con el suelo
-      const lift = clamp(-m.hop / 0.4, 0, 1);
-      const sw = R * 1.05 * G.sx * (1 - lift * 0.35);
-      const sa = (dark ? 0.45 : 0.2) * (1 - lift * 0.55);
-      ctx.save();
-      ctx.translate(G.cx, G.gy + R * 0.02);
-      ctx.scale(1, 0.16);
-      const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, sw);
-      sg.addColorStop(0, dark ? `rgba(0,0,0,${sa})` : `rgba(48,36,85,${sa})`);
-      sg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(0, 0, sw, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      if (!layout.floating) {
+        // Sombra de contacto con el suelo
+        const lift = clamp(-m.hop / 0.4, 0, 1);
+        const sw = R * 1.05 * G.sx * (1 - lift * 0.35);
+        const sa = (dark ? 0.45 : 0.2) * (1 - lift * 0.55);
+        ctx.save();
+        ctx.translate(G.cx, G.gy + R * 0.02);
+        ctx.scale(1, 0.16);
+        const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, sw);
+        sg.addColorStop(0, dark ? `rgba(0,0,0,${sa})` : `rgba(48,36,85,${sa})`);
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(0, 0, sw, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Ecos de la voz del paciente
       for (const ring of m.rings) {
