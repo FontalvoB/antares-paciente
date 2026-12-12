@@ -475,3 +475,13 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 - En Playwright con datos locales se probó el cambio en caliente de la apariencia en 375 × 812 y 440 × 956. Las capturas están en `screenshots/2026-12-12/shell-sistema-*-despues-*.png`. Inicio, Protocolo, Nutrición y Ejercicio tienen superficies oscuras y acciones con primer plano propio. El menú y el pie siguen la preferencia del sistema.
 - Con raíces de 16, 32 y 47 px se compararon los anchos de texto y contenedor de los accesos rápidos, día, semana, pasos del plan y pie. No se encontraron etiquetas recortadas en esos controles. En el mini dedicado se cambió el tamaño del sistema a `accessibility-large`. El antes y el después están en `screenshots/2026-12-12/tap/shell-ios-texto200-*.png`.
 - Los cuatro proyectos de Playwright comprobaron las dos filas de Perfil al 100 % y 200 % y el bloqueo de los toques en SOS mientras se presenta una alerta. La prueba de alertas verifica de nuevo el destino del toque tras cerrar. Las pruebas de componente cubren también la hoja modal y el teclado.
+
+## VA — Vita de punta a punta
+
+### Tocables
+- Orbe del dock. Tocar abre el panel o restaura la llamada. Mantener pulsado permite dictar sobre la pantalla actual.
+- Dictado. Permiso local → escucha con texto parcial → enviar o cancelar → espera → respuesta hablada y escrita → cerrar o continuar en el chat. Sin permiso se conserva el acceso escrito. Suspender durante SOS y llamadas.
+- Chat. Sugerencias, historial, adjuntos, enviar, detener, reintentar, acciones, borrar con confirmación y cerrar.
+- Voz. Abrir, silenciar, minimizar, restaurar y colgar. La detección opcional en primer plano se suspende durante dictado.
+- El micrófono de Inicio también abre el dictado al mantenerlo pulsado. La pulsación corta mantiene la llamada.
+- La foto viaja por el canal de adjuntos. Si el turno falla se ofrece elegir de nuevo o describir el archivo. El borrador conserva el texto al volver a adjuntar.

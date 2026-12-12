@@ -13,6 +13,7 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [x] P0 · vita · El resumen de Vita pierde la prescripción vigente de usuarios sin persona Motor (REVIEW a523afba) — con lector registrado y ausencia confirmada, get_patient_data y get_my_nutrition_plan muestran el mismo menú vigente. Probar también que bloqueo, denegación y fallo no habilitan el plan anterior. — 0712a500, pruebas de contexto aprobadas.
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [ ] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
 - [x] P0 · exercise · El orbe de Vita rompe cuatro pruebas de SOS en la sesión (REVIEW 839a5d0d) — las cinco pruebas de wellness-sos.test.tsx pasan en la rama integrada, incluidas las de teclado, modal, voz y sesión activa. — f73f5c11 · el mock de framer-motion no exportaba useSpring; 5/5 en la rama integrada
@@ -215,3 +216,11 @@ Traspaso a **ios-shell**. Las casillas se reabren para verificar la integración
 - [x] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [x] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
 - [x] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
+
+## VA — Vita de punta a punta
+- [!] VA · vita-agent · Diagnóstico, contexto Motor 365, catálogo y pruebas
+- [!] VA · vita-agent · Tocar todo en chat y llamada
+- [!] VA · vita-agent · Voz sobre la pantalla actual
+- [!] VA · vita-agent · Recuperar escucha y documentar Hey Vita
+- [!] VA · vita-agent · Presentación y navegación de respuestas
+- [!] VA · vita-agent · Adjuntar foto desde galería, analizar, responder y verificar historial
