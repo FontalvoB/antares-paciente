@@ -55,7 +55,7 @@ import { FOODS, MEAL_IDS } from "./meal-catalog";
 import type { FoodId, MealId } from "./meal-catalog";
 import { readNutritionTab, writeNutritionTab } from "./nutrition-tab";
 import type { NutritionTab } from "./nutrition-tab";
-import { pickSuggestion, dietMessage, offerDietMessage } from "./diet-message";
+import { pickSuggestion, dietMessage } from "./diet-message";
 import {
   hapticError,
   hapticSuccess,
@@ -93,7 +93,7 @@ import {
   useMyNutritionPlan,
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
-import { VitaEntry, useVitaPanel } from "../vita";
+import { VitaEntry, useVitaPanel, vitaBubble } from "../vita";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
@@ -395,7 +395,7 @@ function WellnessDietDay({
       : undefined;
   const messageId = todayIso + "-" + (suggestion?.kind ?? "plan");
   useEffect(() => {
-    if (message) return offerDietMessage(messageId, message);
+    if (message) return vitaBubble.say({ id: messageId, source: "diet", text: message });
   }, [messageId, message]);
 
   function update(action: () => void) {
