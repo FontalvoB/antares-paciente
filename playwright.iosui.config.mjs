@@ -1,0 +1,41 @@
+import { defineConfig } from "playwright/test";
+
+// Capturas de la UI iOS (agente builder): fixture local, sin datos reales.
+// Tamaños de los simuladores dedicados: agent-large (iPhone 18 Pro Max, 440×956)
+// y agent-small (iPhone 13 mini, 375×812). Claro y oscuro.
+//   IOSUI_SHOTS=screenshots/2026-12-11/audit IOSUI_STEPS=home,protocol \
+//   npx playwright test -c playwright.iosui.config.mjs
+const localUrl = "http://127.0.0.1:41763";
+const iphone = (width, height, colorScheme) => ({
+  browserName: "chromium",
+  viewport: { width, height },
+  deviceScaleFactor: 3,
+  hasTouch: true,
+  isMobile: true,
+  colorScheme,
+});
+
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: ["ios-ui-shots.spec.mjs"],
+  timeout: 120_000,
+  expect: { timeout: 10_000 },
+  workers: 2,
+  use: { baseURL: localUrl, trace: "off" },
+  projects: [
+    { name: "large-light", use: iphone(440, 956, "light") },
+    { name: "large-dark", use: iphone(440, 956, "dark") },
+    { name: "small-light", use: iphone(375, 812, "light") },
+    { name: "small-dark", use: iphone(375, 812, "dark") },
+  ],
+  webServer: {
+    command: "npm run dev -- --host 127.0.0.1 --port 41763 --strictPort",
+    url: localUrl,
+    reuseExistingServer: true,
+    env: {
+      VITE_WELLNESS_VITALS_API_ENABLED: "false",
+      VITE_PAID_WELCOME_LINK_ORIGIN: localUrl,
+      VITE_WELLNESS_CONSENT_GATE: "on",
+    },
+  },
+});
