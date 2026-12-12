@@ -11,6 +11,8 @@ export type PearlTone = "light" | "dark";
 
 export interface PearlLayout {
   floating?: boolean;
+  /** En el shell se rasteriza una vez por expresión, con la cara en capas independientes. */
+  faceLayers?: { eyes: CanvasRenderingContext2D; mouth: CanvasRenderingContext2D };
   /** Radio del cuerpo respecto al lado menor del lienzo. */
   radius: number;
   /** Centro vertical del cuerpo respecto al alto del lienzo (0..1). */
@@ -217,7 +219,7 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
     return m.state === "delight" ? 0.18 * fv : 0;
   }
 
-  function drawFace(ctx: Ctx, m: PearlModel, fv: number) {
+  function drawFace(ctx: Ctx, m: PearlModel, fv: number, part?: "eyes" | "mouth") {
     const R = G.R;
     const c = m.cur;
     const gx = c.gazeX;
@@ -238,12 +240,12 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
     const eh = R * 0.15;
     const ex = gx * R * 0.04;
     ctx.globalAlpha = eyesA;
-    for (let s = -1; s <= 1; s += 2) {
+    if (part !== "mouth") for (let s = -1; s <= 1; s += 2) {
       const squeeze = 1 - Math.max(0, gx * s) * 0.25;
       drawEye(ctx, ex + s * spread, 0, ew * squeeze, eh, open, c.eyeSmile);
     }
     ctx.globalAlpha = mouthA;
-    drawMouth(ctx, ex * 1.3, R * 0.2, R * c.mouthW, c.mouthSmile, mouthOpening(m, fv));
+    if (part !== "eyes") drawMouth(ctx, ex * 1.3, R * 0.2, R * c.mouthW, c.mouthSmile, mouthOpening(m, fv));
     ctx.restore();
     ctx.globalAlpha = 1;
   }
@@ -423,7 +425,14 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       ctx.arc(sp2[0], sp2[1], R * 0.12, 0, Math.PI * 2);
       ctx.fill();
 
-      if (fv > 0.01) drawFace(ctx, m, fv);
+      if (layout.faceLayers) {
+        for (const part of ["eyes", "mouth"] as const) {
+          const layer = layout.faceLayers[part];
+          layer.setTransform(dpr, 0, 0, dpr, 0, 0);
+          layer.clearRect(0, 0, W, H);
+          if (fv > 0.01) drawFace(layer, m, fv, part);
+        }
+      } else if (fv > 0.01) drawFace(ctx, m, fv);
       ctx.restore();
 
       // Chispas de logro

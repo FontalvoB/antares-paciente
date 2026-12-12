@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { PatientFooter } from "../../../components/patient-footer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VitaEntry } from "../vita";
+import { VitaBubbleHost } from "../vita/VitaBubbleHost";
 import { WellnessHome } from "../home/WellnessHome";
 import { AppDock } from "../../../components/shell/AppDock";
 
@@ -511,6 +512,7 @@ describe("VitaEntry — aviso proactivo", () => {
       const [footer, setFooter] = useState<HTMLElement | null>(null);
       return (
         <PatientFooter.Provider value={footer}>
+          <VitaBubbleHost key={module} source={module} blocked={false} />
           <VitaEntry module={module} companion={{ meal }} />
           <footer ref={setFooter} />
         </PatientFooter.Provider>
@@ -526,7 +528,7 @@ describe("VitaEntry — aviso proactivo", () => {
     act(() => { vi.advanceTimersByTime(1000); });
     expect(screen.queryByLabelText("Descartar aviso de Vita")).toBeNull();
     diet.rerender(<InFooter module="diet" meal="Almuerzo" />);
-    act(() => { vi.advanceTimersByTime(1000); });
+    act(() => { vi.advanceTimersByTime(1500); });
     fireEvent.click(screen.getByText(/Almuerzo · ¿Vemos el plato de tu plan/));
     expect(screen.getByLabelText("Cerrar Vita")).toBeTruthy();
     expect(sendChatMessage).not.toHaveBeenCalled();

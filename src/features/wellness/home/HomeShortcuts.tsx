@@ -1,5 +1,6 @@
-import { IonBadge, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal } from "@ionic/react";
-import { chevronForward, close, flagOutline, lockClosedOutline, mailOutline, notificationsOutline } from "ionicons/icons";
+import { PatientSheet } from "../../../components/shell/PatientSheet";
+import { IonBadge, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
+import { chevronForward, flagOutline, lockClosedOutline, mailOutline, notificationsOutline } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import tasksArt from "../../../assets/explore/cuestionarios.webp";
 import heartArt from "../../../assets/explore/heart.webp";
@@ -41,15 +42,9 @@ export function HomeShortcuts({
   ] as const;
 
   return (
-    <IonModal className="hm2-shortcuts" aria-labelledby="hm2-shortcuts-title" isOpen={open} onDidDismiss={onDidDismiss}>
-      <div className="hm2-shortcuts-shell">
-        <header className="hm2-shortcuts-toolbar">
-          <h2 id="hm2-shortcuts-title">{t("Accesos")}</h2>
-          <IonButton className="hm2-shortcuts-close" fill="clear" aria-label={t("Cerrar")} onClick={onClose}>
-            <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-          </IonButton>
-        </header>
-        <IonContent className="hm2-shortcuts-content">
+    <PatientSheet className="hm2-shortcuts" heading={t("Accesos")} headingId="hm2-shortcuts-title"
+      isOpen={open} onRequestClose={onClose} onDidDismiss={onDidDismiss}>
+      <IonContent className="hm2-shortcuts-content">
         <div className="hm2-shortcuts-panel">
           <IonButton fill="clear" className="hm2-shortcuts-suggestion" onClick={onAskVita} aria-haspopup="dialog">
             <span className="hm2-shortcuts-pearl" aria-hidden="true"><img src={pearlSrc} alt="" /></span>
@@ -95,8 +90,7 @@ export function HomeShortcuts({
             </IonList>
           </div>
         </div>
-        </IonContent>
-      </div>
-    </IonModal>
+      </IonContent>
+    </PatientSheet>
   );
 }

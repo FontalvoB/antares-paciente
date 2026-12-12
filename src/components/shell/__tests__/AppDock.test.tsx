@@ -28,7 +28,7 @@ const vita = vi.hoisted(() => ({ onPress: vi.fn(() => false), open: vi.fn(() => 
 vi.mock("../../../context/AppContext", () => ({ useApp: () => app }));
 vi.mock("../../../features/wellness/vita", () => ({
   useVitaPanel: () => vita,
-  VitaEntry: () => null,
+  VitaEntry: ({ module }: { module: string }) => <span data-panel-origin={module} />,
 }));
 vi.mock("../../PatientMenu", () => ({ PatientMenu: () => null }));
 vi.mock("../../../i18n/I18nContext", () => ({
@@ -135,6 +135,26 @@ describe("AppDock: barra de pestañas del shell", () => {
     expect(orb.getAttribute("aria-expanded")).toBe("true");
   });
 
+  it("conserva el orbe entre rutas y entrega solo una solicitud al receptor de voz", () => {
+    const requests: unknown[] = [];
+    const receive = (event: Event) => {
+      event.preventDefault();
+      requests.push((event as CustomEvent).detail);
+    };
+    window.addEventListener("vita:open", receive);
+    try {
+      const { rerender } = render(<AppDock current="home" />);
+      const orb = screen.getByRole("button", { name: "Hablar con Vita" });
+      rerender(<AppDock current="wellness-exercise" />);
+      expect(screen.getByRole("button", { name: "Hablar con Vita" })).toBe(orb);
+      fireEvent.click(orb);
+      expect(requests).toEqual([{ mode: "voice", autoStart: true, context: { source: "exercise", screen: "wellness-exercise" } }]);
+      expect(app.openVoice).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("vita:open", receive);
+    }
+  });
+
   it("sin panel montado abre la voz directamente", () => {
     vita.open.mockReturnValue(false);
     render(<AppDock current="prof" />);
@@ -193,6 +213,13 @@ describe("PatientLayout monta el dock una sola vez", () => {
     },
   );
 
+  it.each(["weight", "symptoms"] as const)("monta un único panel contextual en %s", (module) => {
+    const { container } = render(<PatientLayout screen={`wellness-${module}`}><p>página</p></PatientLayout>);
+    const panels = container.querySelectorAll("[data-panel-origin]");
+    expect(panels).toHaveLength(1);
+    expect(panels[0].getAttribute("data-panel-origin")).toBe(module);
+  });
+
   it("no en un módulo guiado aunque la pantalla de fondo sea una pestaña", () => {
     render(
       <PatientLayout screen="home" guidedModule="goal">
@@ -221,7 +248,9 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
     expect(orb.querySelector(".hm2-dock-ring")).toBeNull();
     const pointer = { button: 0, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 };
     fireEvent.pointerDown(orb, pointer);
+    expect(orb.dataset.pressed).toBe("true");
     fireEvent.pointerUp(orb, pointer);
+    expect(orb.dataset.pressed).toBeUndefined();
     fireEvent.click(orb, { detail: 1 });
     expect(onPress).toHaveBeenCalledOnce();
     fireEvent.pointerDown(orb, pointer);
@@ -237,6 +266,8 @@ it("el orbe comparte la perla de Inicio y distingue toque, pulsación larga y de
     fireEvent.pointerDown(orb, pointer);
     act(() => { vi.advanceTimersByTime(550); });
     fireEvent.pointerMove(orb, { ...pointer, clientY: 55 });
+    expect(orb.dataset.pressed).toBeUndefined();
+    expect(orb.style.transform).toContain("translate3d");
     act(() => { vi.advanceTimersByTime(550); });
     fireEvent.pointerUp(orb, pointer);
     fireEvent.click(orb, { detail: 1 });

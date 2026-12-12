@@ -10,10 +10,13 @@ import { requestQuickVoice, useOrbState } from "./quick-store";
  */
 import { useSyncExternalStore } from "react";
 
+import type { VitaBubbleMessage } from "./vita-bubble";
+
 type Listener = () => void;
+type OpenListener = (message?: VitaBubbleMessage) => void;
 let expanded = false;
 const stateListeners = new Set<Listener>();
-const openListeners = new Set<Listener>();
+const openListeners = new Set<OpenListener>();
 
 /** Lo llama `VitaEntry` al abrir o cerrar su panel. */
 export function setVitaPanelExpanded(next: boolean): void {
@@ -23,14 +26,14 @@ export function setVitaPanelExpanded(next: boolean): void {
 }
 
 /** `VitaEntry` (sin orbe propio) se suscribe a las peticiones de apertura. */
-export function onVitaPanelRequest(listener: Listener): () => void {
+export function onVitaPanelRequest(listener: OpenListener): () => void {
   openListeners.add(listener);
   return () => openListeners.delete(listener);
 }
 
 /** Pide abrir el panel montado. `false` si no hay ninguno escuchando. */
-export function requestVitaPanel(): boolean {
-  openListeners.forEach((listener) => listener());
+export function requestVitaPanel(message?: VitaBubbleMessage): boolean {
+  openListeners.forEach((listener) => message ? listener(message) : listener());
   return openListeners.size > 0;
 }
 
@@ -42,6 +45,6 @@ function subscribe(listener: Listener) {
 /** Disparador externo del panel de Vita: `open()` y estado para `aria-expanded`. */
 export function useVitaPanel() {
   const isExpanded = useSyncExternalStore(subscribe, () => expanded, () => false);
-  return { open: requestVitaPanel, expanded: isExpanded, onPress: requestQuickVoice,
-    onLongPress: requestVitaPanel, state: useOrbState() };
+  return { open: () => requestVitaPanel(), expanded: isExpanded, onPress: requestQuickVoice,
+    onLongPress: () => requestVitaPanel(), state: useOrbState() };
 }

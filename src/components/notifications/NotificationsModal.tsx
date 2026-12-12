@@ -1,3 +1,4 @@
+import { PatientSheet } from "../shell/PatientSheet";
 import { useMemo } from "react";
 import "./notifications-modal.css";
 import {
@@ -5,7 +6,6 @@ import {
   IonButton,
   IonContent,
   IonIcon,
-  IonModal,
   IonSkeletonText,
 } from "@ionic/react";
 import {
@@ -15,7 +15,6 @@ import {
   ribbonOutline,
   chatbubbleEllipsesOutline,
   checkmarkDoneOutline,
-  close,
   flameOutline,
   medicalOutline,
   notificationsOutline,
@@ -164,37 +163,22 @@ export function NotificationsModal({
   };
 
   return (
-    <IonModal
+    <PatientSheet
       isOpen={isOpen}
+      onRequestClose={onClose}
       onDidDismiss={onDismiss ?? onClose}
       onWillPresent={refresh}
       className="notifications-modal"
-      aria-label={t("Notificaciones")}
+      headingId="nt-sheet-title"
+      heading={<>{t("Notificaciones")}{unreadCount > 0 && (
+        <IonBadge className="nt-count" aria-hidden="true">
+          {unreadCount > 99 ? "99+" : String(unreadCount)}
+        </IonBadge>
+      )}</>}
     >
       <IonContent>
         <div className="nt-sheet">
-          <div className="nt-head">
-            <div className="nt-head-titles">
-              <div className="nt-kicker">{t("Tus avisos de salud")}</div>
-              <h2>
-                {t("Notificaciones")}
-                {unreadCount > 0 && (
-                  <IonBadge className="nt-count" aria-hidden="true">
-                    {unreadCount > 99 ? "99+" : String(unreadCount)}
-                  </IonBadge>
-                )}
-              </h2>
-            </div>
-            <IonButton
-              fill="clear"
-              aria-label={t("Cerrar")}
-              onClick={onClose}
-              className="nt-close"
-            >
-              <IonIcon slot="icon-only" icon={close} />
-            </IonButton>
-          </div>
-
+          <div className="nt-kicker">{t("Tus avisos de salud")}</div>
           {unreadCount > 0 && !showLoading && !showError && (
             <IonButton
               fill="clear"
@@ -256,7 +240,7 @@ export function NotificationsModal({
           )}
         </div>
       </IonContent>
-    </IonModal>
+    </PatientSheet>
   );
 }
 

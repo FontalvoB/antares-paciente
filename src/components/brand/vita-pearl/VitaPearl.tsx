@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPearlEngine, type PearlEngine, type PearlReaders } from "./pearl-engine";
-import type { VitaPearlExpression } from "./pearl-model";
-import type { PearlLayout, PearlTone } from "./pearl-render";
+import { createPearlModel, type VitaPearlExpression } from "./pearl-model";
+import { createPearlRenderer, type PearlLayout, type PearlTone } from "./pearl-render";
 import "./vita-pearl.css";
 
 export type { VitaPearlExpression } from "./pearl-model";
@@ -39,7 +39,12 @@ function canvas2dAvailable(): boolean {
  * Decorativa (`aria-hidden`): los estados accesibles los dan sus contenedores.
  * Pinta `fallback` mientras sondea o si el lienzo no está disponible o falla.
  */
-export function VitaPearl({
+export function VitaPearl(props: Parameters<typeof AnimatedPearl>[0]) {
+  if (props.variant === "home" && props.size) return <ShellPearl {...props} />;
+  return <AnimatedPearl {...props} />;
+}
+
+function AnimatedPearl({
   expression,
   variant,
   size,
@@ -108,7 +113,7 @@ export function VitaPearl({
     try {
       instance = createPearlEngine({
         canvas,
-        layout: size === "dock" ? { ...LAYOUTS[variant], floating: true } : LAYOUTS[variant],
+        layout: LAYOUTS[variant],
         fps: 60,
         expression: initial.expression,
         reduced: initial.reducedMotion,
@@ -155,6 +160,57 @@ export function VitaPearl({
     <span className={`vita-pearl vita-pearl-${variant}`} data-orb-size={size} data-pearl={mode} data-expression={expression} aria-hidden="true">
       {mode !== "live" && fallback}
       {showCanvas && <canvas ref={canvasRef} className="vita-pearl-canvas" />}
+    </span>
+  );
+}
+
+/** Los tres lienzos conservan el dibujo original. Solo cambian al cambiar de expresión. */
+function ShellPearl({ expression, size, tone = "light", reducedMotion, paused, ref, fallback }: Parameters<typeof AnimatedPearl>[0]) {
+  const root = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+  const moving = !paused && !reducedMotion;
+  useEffect(() => {
+    const layers = root.current?.querySelectorAll("canvas");
+    if (!layers) return;
+    try {
+      const [body, eyes, mouth] = Array.from(layers, layer => layer.getContext("2d"));
+      if (!body || !eyes || !mouth) return;
+      const model = createPearlModel(expression, true, true);
+      if (expression === "rest") {
+        model.cur.face = 1;
+        model.cur.mouthSmile = .55;
+      }
+      const renderer = createPearlRenderer({ ...LAYOUTS.home, floating: size === "dock", faceLayers: { eyes, mouth } });
+      const side = body.canvas.width;
+      renderer.draw(body, model, side, side, 1, tone);
+      setReady(true);
+    } catch {
+      setReady(false);
+    }
+  }, [expression, size, tone]);
+
+  useImperativeHandle(ref, () => {
+    const greet = () => {
+      if (moving) root.current?.animate?.([{ transform: "scale(1)" }, { transform: "translateY(-4%) scale(1.05)" },
+        { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+    };
+    return {
+      greet, celebrate: greet,
+      press() { if (root.current && size !== "dock") root.current.dataset.pressed = "true"; },
+      release() { if (root.current) delete root.current.dataset.pressed; },
+    };
+  }, [moving, size]);
+
+  const pixels = size === "hero" ? 480 : size === "inline" ? 144 : 360;
+  return (
+    <span ref={root} className="vita-pearl vita-pearl-home vita-static-layers" data-orb-size={size}
+      data-pearl={ready ? "live" : "fallback"} data-expression={expression} data-moving={moving || undefined} aria-hidden="true">
+      {!ready && fallback}
+      <span className="vita-float">
+        {["body", "eyes", "mouth"].map(part => (
+          <canvas key={part} className={`vita-pearl-canvas vita-layer-${part}`} width={pixels} height={pixels} />
+        ))}
+      </span>
     </span>
   );
 }

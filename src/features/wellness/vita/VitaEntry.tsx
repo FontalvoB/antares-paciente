@@ -77,7 +77,7 @@ import type { VitaModuleId, VitaModuleSummary } from "./context";
 import { markVitaNudgeShown, readVitaMinimized, shouldShowVitaNudge, writeVitaMinimized } from "./dock";
 import { useVitaConversation } from "./useVitaConversation";
 import { VITA_PROGRESS } from "../../../components/brand/CompanionOrb";
-import { VitaCompanion } from "./VitaCompanion";
+import { vitaBubble, type VitaBubbleMessage } from "./vita-bubble";
 import { companionMessage, type CompanionData } from "./companion";
 import { cachedMotorDay, motorPlanUserId } from "../calendar/motor-plan-api";
 import { VitaNudge, VitaOrb } from "./VitaOrb";
@@ -138,6 +138,8 @@ const MODULE_LABEL: Record<VitaModuleId, string> = {
   assessments: "Cuestionarios de bienestar",
   community: "Comunidad",
   medications: "Medicamentos",
+  weight: "Peso e IMC",
+  symptoms: "Síntomas",
   home: "Inicio",
   protocol: "Protocolo",
   diet: "Dieta",
@@ -157,6 +159,8 @@ const MODULE_PROMPTS: Record<VitaModuleId, readonly string[]> = {
   assessments: [],
   community: [],
   medications: [],
+  weight: [],
+  symptoms: [],
   home: ["¿Qué me conviene priorizar hoy?", "¿Cómo voy con mi plan esta semana?"],
   protocol: ["¿Cómo completo mi protocolo de hoy?", "¿Qué paso me queda pendiente?"],
   diet: ["¿Qué puedo comer hoy según mi plan?", "Dame ideas para mi próxima comida."],
@@ -276,6 +280,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
     return () => controller.abort();
   }, [open, threadId, user?.id, chatHistoryRevision, voiceOpen]);
   const [minimized, setMinimized] = useState(readVitaMinimized);
+  const [proposal, setProposal] = useState<VitaBubbleMessage>();
   const [nudge, setNudge] = useState(false);
   const [panelDraft, setPanelDraft] = useState({ scope: conversation.scope, text: "" });
   const text = panelDraft.scope === conversation.scope ? panelDraft.text : "";
@@ -337,13 +342,18 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
 
   // Los módulos con nube propia no compiten con el aviso genérico.
   const contextual = footer && COMPANION_MODULES.has(module);
-  const allowNudge = !contextual && (docked || footer && homeComposer && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
+  const allowNudge = !contextual && (docked || footer && homeComposer && !target?.querySelector(".app-dock") && !QUIET_NUDGE_MODULES.has(module)) && !minimized && !open;
   const owner = module === "profile" ? motorPlanUserId() : null;
   const profileDay = owner && target ? cachedMotorDay(owner) : undefined;
   const message = contextual && target && namespace && !open && !voiceOpen && !homeText && !minimized
     ? companionMessage(module, profileDay ? { ...summary, streakDays: profileDay.streak, day: profileDay.today } : summary ?? {},
         companion ?? {}, new Date().getHours(), t)
     : "";
+  useEffect(() => {
+    if (!message || !target || !namespace) return;
+    return vitaBubble.say({ id: "companion." + module, source: module, text: message });
+  }, [message, module, target, namespace]);
+
   useEffect(() => {
     if (!allowNudge || !shouldShowVitaNudge(namespace)) return;
     const timer = window.setTimeout(() => {
@@ -445,7 +455,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
 
   useEffect(() => {
     if (docked) return;
-    return onVitaPanelRequest(() => {
+    return onVitaPanelRequest(context => {
+      setProposal(context);
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setOpen(true);
     });
@@ -555,13 +566,6 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
         <QuickVoice key={conversation.scope} busy={busy} send={conversation.send}
           reply={lastReply} onChat={openPanel} />
       )}
-      {target && namespace && message && (
-        <VitaCompanion key={conversation.scope} scope={conversation.scope} message={message}
-          onOpen={() => {
-            opener.current = target.querySelector<HTMLButtonElement>(".hm2-dock-vita") ?? null;
-            if (!text.trim()) setText(t("¿Me explicas este mensaje? «{message}»", { message }));
-            openPanel();
-          }} />)}
       {footer && nudge && !open && <VitaNudge onOpen={openPanel} onDismiss={() => setNudge(false)} />}
       {homeComposer && (
         <form
@@ -652,6 +656,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
           }
         }}
         onDidDismiss={() => {
+          setProposal(undefined);
           setOpen(false);
           setSheetOpen(false);
           onExitVoiceChat?.();
@@ -725,6 +730,16 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
           </header>
 
           <div ref={history} className="vita-panel-history">
+            {proposal && proposal.source === module && (
+              <div className="vita-panel-explore">
+                <p>{proposal.text}</p>
+                {!text.trim() && <IonButton fill="clear" onClick={() => {
+                  setText(proposal.action?.prompt ?? t("¿Me explicas este mensaje? «{message}»", { message: proposal.text }));
+                  setProposal(undefined);
+                  void input.current?.setFocus();
+                }}>{proposal.action?.prompt ?? t("Pregúntale a Vita")}</IonButton>}
+              </div>
+            )}
             {explore && explore.notices.length > 0 && (
               <div className="vita-panel-explore" role="status">
                 {explore.notices.map((notice) => (

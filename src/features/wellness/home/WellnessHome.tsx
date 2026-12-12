@@ -1,4 +1,5 @@
 import { useAssessmentProgress } from "./useAssessmentProgress";
+import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -8,14 +9,13 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonModal,
   IonProgressBar,
   IonRefresher,
   IonRefresherContent,
   type RefresherEventDetail,
 } from "@ionic/react";
 import { motion } from "framer-motion";
-import { clipboardOutline, closeOutline, grid, mailOutline } from "ionicons/icons";
+import { clipboardOutline, grid, mailOutline } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
 import mealArt from "../../../assets/quick-access/quick-meal.webp";
@@ -153,7 +153,7 @@ export function WellnessHome({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [compassOpen, setCompassOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
-  const openVitaAfterExplore = useRef(false);
+  const afterExplore = useRef<(() => void) | null>(null);
   const afterShortcuts = useRef<(() => void) | null>(null);
   const afterCompass = useRef<AppScreen | null>(null);
   const afterRemaining = useRef<(() => void) | null>(null);
@@ -515,9 +515,8 @@ export function WellnessHome({
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
               delay={entrance.cloudDelay}
-            >
-              <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1>
-            </HomeVitaCloud>
+              greeting={greeting}
+            />
           </header>
 
           <VitaEntry
@@ -662,15 +661,10 @@ export function WellnessHome({
 
       {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 
-      <IonModal isOpen={inboxOpen} onDidDismiss={() => setInboxOpen(false)} aria-labelledby="wh-inbox-title" className="wh-inbox-modal">
+      <PatientSheet isOpen={inboxOpen} onRequestClose={() => setInboxOpen(false)}
+        onDidDismiss={() => setInboxOpen(false)} heading={t("Bandeja")} headingId="wh-inbox-title" className="wh-inbox-modal">
         <IonContent>
           <div className="wh-inbox-content">
-            <header className="wh-inbox-heading">
-              <h2 id="wh-inbox-title">{t("Bandeja")}</h2>
-              <IonButton fill="clear" className="wh-modal-close" onClick={() => setInboxOpen(false)} aria-label={t("Cerrar")}>
-                <IonIcon icon={closeOutline} />
-              </IonButton>
-            </header>
             <section className="wh-inbox" aria-labelledby="wh-inbox-title">
               {inboxStatus === "pending" || inboxStatus === "running" ? (
                 <p className="wh-body" role="status">{t("Preparando tu bandeja")}</p>
@@ -741,7 +735,7 @@ export function WellnessHome({
             )}
           </div>
         </IonContent>
-      </IonModal>
+      </PatientSheet>
 
       <ExploreSheet
         items={capabilities}
@@ -749,16 +743,16 @@ export function WellnessHome({
         isOpen={exploreOpen}
         onDismiss={() => setExploreOpen(false)}
         onDidDismiss={() => {
-          if (!openVitaAfterExplore.current) return;
-          openVitaAfterExplore.current = false;
-          askVita();
+          const action = afterExplore.current;
+          afterExplore.current = null;
+          action?.();
         }}
-        onInbox={() => { setExploreOpen(false); setInboxOpen(true); }}
+        onInbox={() => { afterExplore.current = () => setInboxOpen(true); setExploreOpen(false); }}
         onNotifications={() => { setExploreOpen(false); navigate("wellness-notifications"); }}
         notify={explore.notify}
         onOpen={openCapability}
         onToggleNotify={explore.toggleNotify}
-        onAskVita={() => { openVitaAfterExplore.current = true; setExploreOpen(false); }}
+        onAskVita={() => { afterExplore.current = askVita; setExploreOpen(false); }}
       />
 
     </Screen>

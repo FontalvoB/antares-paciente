@@ -24,3 +24,29 @@
   filter: none;
 }
 .vc-vita-scene .vc-orb:has(.vita-pearl[data-pearl="live"])::before { content: none; }
+
+.vita-static-layers[data-pressed] { transform: scale(.92); }
+.vita-float { position: absolute; inset: 0; }
+.vita-static-layers[data-pearl="fallback"] .vita-float { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-static-layers[data-moving] .vita-float { animation: vita-float 4.6s ease-in-out infinite; }
+  .vita-static-layers[data-moving] .vita-layer-eyes {
+    transform-origin: 50% 45%;
+    animation: vita-look 5s ease-in-out infinite;
+  }
+  .vita-static-layers[data-moving][data-expression="speaking"] .vita-layer-mouth {
+    transform-origin: 50% 53%;
+    animation: vita-talk .32s ease-in-out infinite alternate;
+  }
+}
+@keyframes vita-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2%) scale(1.012, 1.035); }
+}
+@keyframes vita-look {
+  0%, 42%, 66%, 92%, 100% { transform: translateX(0) scaleY(1); }
+  48%, 58% { transform: translateX(-1.4%) scaleY(1); }
+  94% { transform: scaleY(.12); }
+  96% { transform: scaleY(1); }
+}
+@keyframes vita-talk { to { transform: scale(.88, 1.4); } }

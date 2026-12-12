@@ -302,3 +302,75 @@
 @media (prefers-reduced-motion: reduce) {
   .hm2-hero-progress .wh-plan-progress-copy ion-progress-bar::part(progress) { transition: none; }
 }
+
+/* El plan del Inicio y su detalle comparten superficies con el modo del sistema. */
+@media (prefers-color-scheme: dark) {
+  [data-patient-screen="home"] .hm2-plan-region,
+  [data-patient-screen="wellness-plan"] .wh-screen {
+    --plan-panel: color-mix(in srgb, var(--ui-surface-raised) 80%, var(--ui-primary-soft));
+    --plan-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 30%, transparent);
+    --plan-chip: color-mix(in srgb, var(--ui-primary-soft) 80%, var(--ui-surface));
+  }
+  .hm2-inner .hm2-plan-region .hm2-hero,
+  [data-patient-screen="wellness-plan"] .wh-screen .wh-plan-card {
+    background: var(--plan-panel);
+    box-shadow: var(--plan-rim);
+    color: var(--ui-text);
+    --hm2-hero-ink: var(--ui-text);
+    --hm2-hero-chip: var(--plan-chip);
+    --hm2-hero-accent: var(--ui-primary-pressed);
+    --hm2-hero-glow: var(--plan-chip);
+  }
+  .hm2-plan-region .hm2-hero .hm2-hero-chip,
+  [data-patient-screen="wellness-plan"] .wh-plan-card .wh-plan-top > :is(h2, span) {
+    background: var(--plan-chip);
+    color: var(--ui-primary-pressed);
+    box-shadow: var(--plan-rim);
+  }
+  .hm2-plan-region .hm2-hero-day ion-icon,
+  .hm2-plan-region .hm2-hero-source,
+  [data-patient-screen="wellness-plan"] .wh-plan-card .wh-plan-objective :is(small, p) {
+    color: var(--ui-text-secondary);
+  }
+  .hm2-plan-region .hm2-hero .hm2-hero-ring,
+  [data-patient-screen="wellness-plan"] .wh-plan-card .wh-mini-ring {
+    --aw-line: var(--ui-border);
+    --aw-iris: var(--ui-primary);
+    --wm-ring-track: var(--ui-border);
+    background: var(--ui-surface);
+    box-shadow: var(--plan-rim);
+    color: var(--ui-primary-pressed);
+  }
+  .hm2-plan-region .hm2-hero .hm2-protocol-label,
+  [data-patient-screen="wellness-plan"] .wh-mini-ring strong,
+  [data-patient-screen="wellness-plan"] .wh-plan-objective h3 { color: var(--ui-text); }
+  .hm2-plan-region .hm2-hero [data-state="todo"] .hm2-protocol-dot,
+  [data-patient-screen="wellness-plan"] .wh-plan-stages ion-button:not(.is-done) i {
+    background: var(--ui-surface);
+    box-shadow: var(--plan-rim);
+  }
+  .hm2-plan-region .hm2-hero ion-button.hm2-hero-cta,
+  [data-patient-screen="wellness-plan"] .wh-plan-card ion-button.wh-continue {
+    --background: var(--ui-primary);
+    --background-activated: var(--ui-primary-pressed);
+    --color: var(--ui-on-primary);
+    --box-shadow: none;
+  }
+  [data-patient-screen="home"] .hm2-hero-progress ion-button.wh-plan-progress,
+  [data-patient-screen="wellness-plan"] .wh-screen ion-button.wh-plan-progress {
+    --background: var(--ui-surface-raised);
+    --box-shadow: var(--plan-rim);
+    --color: var(--ui-text);
+  }
+  :is([data-patient-screen="home"], [data-patient-screen="wellness-plan"]) .wh-plan-progress .wh-bars i {
+    background: var(--ui-primary);
+    box-shadow: none;
+  }
+  :is([data-patient-screen="home"], [data-patient-screen="wellness-plan"]) .wh-plan-progress > ion-icon {
+    color: var(--ui-primary);
+  }
+  :is([data-patient-screen="home"], [data-patient-screen="wellness-plan"]) .wh-plan-progress .wh-plan-progress-copy ion-progress-bar {
+    --background: var(--ui-border);
+    --progress-background: var(--ui-primary-pressed);
+  }
+}
