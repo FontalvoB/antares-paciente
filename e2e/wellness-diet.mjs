@@ -1,138 +1,132 @@
-/** Chromium con sesión y Food AI sintéticos. Ejecutar con Vite en 127.0.0.1:5175. */
-import assert from "node:assert/strict";
-import { chromium, expect } from "playwright/test";
+/**
+ * QA manual · Nutrición (rediseño N1–N16). Chromium con la API sintética de
+ * e2e/fixtures (kan173 + nutrition-states «vacio»), a 390 y 320 px.
+ *
+ * Recorre: Inicio → Nutrición desde la barra → Hoy (resumen, «Ahora», cambiar
+ * plato si el menú trae alternativas, agua, «Lo comí», comida desplegable, foto con IA y confirmación) →
+ * Plan del equipo con íconos de alimentos → Historial → volver a Inicio y
+ * reabrir con el registro conservado. Ver la base y el servidor en
+ * e2e/fixtures/manual-qa.mjs.
+ */
+import { installFixture } from "./fixtures/kan173.mjs";
+import { installNutritionScenario, isoInBogota } from "./fixtures/nutrition-states.mjs";
+import { dismissVita, dock, expect, origin, runWidths } from "./fixtures/manual-qa.mjs";
 
-const origin = process.env.COP_E2E_APP_URL ?? "http://127.0.0.1:5175";
-const id = "11111111-1111-4111-8111-111111111111";
-const token = "x." + Buffer.from(JSON.stringify({
-  sub: id, exp: Math.floor(Date.now() / 1000) + 86400,
-})).toString("base64url") + ".x";
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2kAAAAASUVORK5CYII=",
+  "base64",
+);
 
-const browser = await chromium.launch();
-try {
-  for (const width of [320, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 820 } });
-    const page = await context.newPage();
-    page.setDefaultTimeout(7000);
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.addInitScript((patientId) => {
-      const now = new Date();
-      const date = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, "0"),
-        String(now.getDate()).padStart(2, "0"),
-      ].join("-");
-      localStorage.setItem("antares_lang", "es");
-      localStorage.setItem("wellness.plan.v1", JSON.stringify({
-        name: "Paciente QA", goal: "bajar", startDate: date, createdAt: now.toISOString(),
-        totalDays: 365, kcal: 1660, proteinG: 115, carbsG: 201, fatG: 44, waterMl: 2500,
-        weightKg: 80, vegetarian: true, dairyFree: true,
-      }));
-      localStorage.setItem("wellness.protocol.v1", JSON.stringify({
-        [date]: ["exercise", "vitals", "emotional"],
-      }));
-      localStorage.setItem("copp.ai-disclosure." + patientId, JSON.stringify({
-        version: "2026-11-21-health", acceptedAt: now.toISOString(),
-      }));
-    }, id);
-    await page.route("**/api/**", (route) => {
-      const url = new URL(route.request().url());
-      const reply = (json) => route.fulfill({ json });
-      if (url.pathname === "/api/auth/refresh") return reply({ accessToken: token, expiresIn: 86400 });
-      if (url.pathname === "/api/auth/me") return reply({ id, firstName: "Paciente", lastName: "QA", roles: ["Patient"], permissions: [] });
-      if (url.pathname === "/api/v1/me/patient-profile") {
-        return reply({ patientId: id, firstName: "Paciente", lastName: "QA", documentNumber: "QA", phone: "+12025550101" });
-      }
-      if (url.pathname === "/api/v1/me/context") {
-        return reply({ patient: { id, organizationId: id }, clinics: [] });
-      }
-      if (url.pathname === "/api/v1/me/legal-consents") {
-        return reply({ locale: "es", scopes: [{
-          scope: "food", available: true, accepted: true, disclosureId: "qa", receiptId: "qa",
-          documents: [{ locale: "es", versionId: "qa", content: "Consentimiento de prueba" }],
-        }] });
-      }
-      if (url.pathname === "/api/v1/foodai/analyze") {
-        return reply({
-          analysisId: "test", status: "done", foods: [], summary: null,
-          intake: { calories: 512, proteinG: 26, carbsG: 58, fatG: 20, fiberG: 6 },
-        });
-      }
-      return route.fulfill({ status: 404, json: {} });
-    });
+await runWidths("wellness-diet", async ({ page, context, shot }) => {
+  // 07:30 en Bogotá: la comida de «Ahora» es el desayuno.
+  await page.clock.setFixedTime(new Date(`${isoInBogota(0)}T07:30:00-05:00`));
+  await installFixture(context, origin, "es", { timeZoneId: "America/Bogota" });
+  await installNutritionScenario(page, "vacio");
 
-    await page.goto(origin);
-    await page.locator(".wh-quick").getByRole("button", { name: "Nutrición", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Lo comí", exact: true })).toHaveCount(4);
-    await page.locator("#wl-diet-tab-plan").click();
-    await expect(page.getByText("Vegetariana", { exact: true })).toBeVisible();
-    await expect(page.getByText("Sin lácteos", { exact: true })).toBeVisible();
-    const simplified = page.getByRole("button", { name: "Modo simplificado" });
-    await simplified.click();
-    await expect(simplified).toHaveAttribute("aria-pressed", "true");
-    await simplified.click();
-    await expect(simplified).toHaveAttribute("aria-pressed", "false");
-    const swap = page.getByRole("button", { name: "Cambiar Desayuno", exact: true });
-    const planItem = page.getByRole("listitem").filter({
-      has: page.getByText("Desayuno", { exact: true }),
-    });
-    const originalDish = await planItem.getByRole("heading").innerText();
+  await page.goto(origin);
+  await expect(dock(page)).toBeVisible({ timeout: 60_000 });
+  await dock(page).getByRole("button", { name: "Nutrición", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Nutrición", level: 1 })).toBeVisible();
+  await page.waitForTimeout(1200);
+  await dismissVita(page);
+  const progress = (count) => page.getByText(`${count} de 4 comidas registradas`, { exact: true });
+  await expect(progress(0)).toBeVisible();
+  await shot("01-hoy");
+
+  // «Ahora»: el desayuno con sus alimentos, kcal y proteína; «Lo comí» es la acción principal.
+  const now = page.locator(".wl-diet-now");
+  await expect(now).toContainText("Desayuno");
+  await expect(now).toContainText("Arepa de maíz");
+  await expect(now.getByRole("button", { name: /Lo comí/ })).toBeVisible();
+  await expect(now.getByRole("button", { name: /Foto con IA/ })).toBeVisible();
+  // «Cambiar plato» solo aparece si el catálogo tiene alternativas para esa comida
+  // (el menú sintético no las trae; con la cuenta real se revisa en el simulador).
+  const swap = now.getByRole("button", { name: /Cambiar plato/ });
+  if (await swap.isVisible().catch(() => false)) {
     await swap.click();
-    const alternatives = page.getByRole("dialog", { name: "Cambiar desayuno" });
-    await alternatives.locator(".wl-diet-alternative").first().click();
-    await expect(alternatives).toBeHidden();
-    await expect(planItem.getByRole("heading")).not.toHaveText(originalDish);
-
-    await page.locator("#wl-diet-tab-hoy").click();
-    await page.getByRole("button", { name: "+250 ml de agua" }).click();
-    await expect(page.getByText(/250 de 2[.,]?750 ml/)).toBeVisible();
-
-    const breakfast = page.getByRole("region", { name: "Desayuno" });
-    const ingredients = breakfast.locator("li");
-    const after = await ingredients.allTextContents();
-
-    await breakfast.getByRole("button", { name: "Foto de comida" }).click();
-    await expect(page.getByRole("dialog", { name: "Foto de comida · Desayuno" })).toBeVisible();
-    const modal = page.locator("ion-modal.wl-diet-modal");
-    await expect(modal.getByRole("heading", { name: "Foto de comida · Desayuno" })).toBeVisible();
-    await modal.locator("input[data-gallery-input]").setInputFiles({
-      name: "meal.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2kAAAAASUVORK5CYII=", "base64"),
-    });
-    await modal.getByRole("button", { name: "Usar foto y analizar" }).click();
-    const confirm = page.getByRole("button", { name: "Confirmar registro" });
-    await expect(confirm).toBeEnabled();
-    assert.deepEqual(await ingredients.allTextContents(), after);
-    await expect(page.getByText("0 de 4 comidas registradas", { exact: true })).toBeVisible();
-    await page.getByRole("textbox", { name: "Energía (kcal)" }).fill("525");
-    await confirm.click();
-    await expect(breakfast.getByText("525 kcal", { exact: true })).toBeVisible();
-    await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();
-    await page.getByRole("region", { name: "Almuerzo" }).getByRole("button", { name: "Lo comí" }).click();
-    await expect(page.getByText("2 de 4 comidas registradas")).toBeVisible();
-    assert.equal(await page.evaluate(() => {
-      const scroll = document.querySelector(".wp-scroll");
-      return scroll.scrollWidth > scroll.clientWidth + 1;
-    }), false);
-
-    await page.getByRole("button", { name: "Volver al protocolo" }).click();
-    await expect(page.getByText("4 de 5 pasos")).toBeVisible();
-    await page.getByRole("button", { name: "Abrir mi cofre" }).click();
-    await expect(page.getByText("¡Cofre abierto!")).toBeVisible();
-    await page.getByRole("button", { name: "Seguir" }).click();
-    await expect(page.getByText("5 de 5 pasos")).toBeVisible();
-    await page.locator(".wp-card").filter({ has: page.getByRole("heading", { name: "2. Dieta" }) })
-      .getByRole("button", { name: "Abrir módulo" }).click();
-    await expect(page.getByText("2 de 4 comidas registradas")).toBeVisible();
-    await expect(page.getByText(/250 de 2[.,]?750 ml/)).toBeVisible();
-    assert.deepEqual(errors, []);
-    await context.close();
-    console.log(`PASS dieta ${width}px`);
+    const alternative = page.locator(".wl-diet-alternative:not([aria-checked='true'])").first();
+    await alternative.click();
+    await expect(alternative).toHaveAttribute("aria-checked", "true");
+    await shot("02-cambiar-plato");
+    await page.getByRole("button", { name: "Mantener el actual" }).click();
+    await expect(alternative).toBeHidden();
   }
-} finally {
-  await browser.close();
-}
 
+  // Agua: cada vaso suma 250 ml y queda lleno.
+  const filled = page.locator(".wl-diet-glass.is-filled");
+  const empty = page.locator(".wl-diet-glass:not(.is-filled)").first();
+  await empty.scrollIntoViewIfNeeded();
+  await expect(filled).toHaveCount(0);
+  await empty.click();
+  await expect(filled).toHaveCount(1);
+  await shot("03-agua");
+
+  // «Lo comí» registra el desayuno con los macros del plan.
+  await now.scrollIntoViewIfNeeded();
+  await now.getByRole("button", { name: /Lo comí/ }).click();
+  await expect(progress(1)).toBeVisible();
+
+  // Línea del día: la fila se despliega con alimentos y solo una a la vez.
+  const dinner = page.locator("#wl-meal-card-dinner .wl-diet-meal-toggle");
+  const lunch = page.locator("#wl-meal-card-lunch .wl-diet-meal-toggle");
+  await dinner.scrollIntoViewIfNeeded();
+  await dinner.click();
+  await expect(dinner).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#wl-meal-card-dinner .wl-diet-food-icon").first()).toBeVisible();
+  await shot("04-comida-abierta");
+  await lunch.click();
+  await expect(dinner).toHaveAttribute("aria-expanded", "false");
+  await expect(lunch).toHaveAttribute("aria-expanded", "true");
+
+  // Foto con IA: galería → analizar → revisar y confirmar (nunca registra sin confirmar).
+  await page.locator(".wl-diet-header").scrollIntoViewIfNeeded();
+  await page.locator(".wl-diet-quick-action").filter({ hasText: "Foto" }).first().click();
+  const modal = page.locator("ion-modal.wl-diet-modal");
+  await expect(modal).toBeVisible();
+  await modal.locator("input[data-gallery-input]").setInputFiles({ name: "plato.png", mimeType: "image/png", buffer: PNG });
+  await modal.getByRole("button", { name: "Usar foto y analizar" }).click();
+  // Primer uso de la IA: aviso de privacidad (qué se envía y a quién) con permiso explícito.
+  const disclosure = page.getByRole("button", { name: "Aceptar y continuar", exact: true });
+  await expect(disclosure.or(modal.getByRole("button", { name: "Confirmar registro" }))).toBeVisible();
+  if (await disclosure.isVisible()) {
+    await shot("05-aviso-ia");
+    await page.getByRole("checkbox", { name: /doy mi permiso para usar la IA/ }).click();
+    await disclosure.click();
+  }
+  const confirm = modal.getByRole("button", { name: "Confirmar registro" });
+  await expect(confirm).toBeEnabled();
+  await expect(progress(1)).toBeVisible();
+  await shot("06-foto-revision");
+  await confirm.click();
+  await expect(modal).toBeHidden();
+  await expect(progress(2)).toBeVisible();
+
+  // Plan del equipo: comidas con ícono por alimento y porción.
+  await page.locator(".wl-diet-header").scrollIntoViewIfNeeded();
+  await page.locator("#wl-diet-tab-plan").click();
+  const planMeal = page.locator("ion-accordion.nutrition-plan-meal").first();
+  await expect(planMeal).toBeVisible();
+  if (!(await planMeal.evaluate((el) => el.classList.contains("accordion-expanded")))) {
+    await planMeal.locator("ion-item").click();
+  }
+  await expect(planMeal.locator(".premium-ingredient-icon").first()).toBeVisible();
+  await planMeal.scrollIntoViewIfNeeded();
+  await shot("07-plan");
+
+  await page.locator(".wl-diet-header").scrollIntoViewIfNeeded();
+  await page.locator("#wl-diet-tab-historial").click();
+  await expect(page.locator("#wl-diet-tab-historial")).toHaveClass(/segment-button-checked/);
+  // La foto confirmada queda como registro editable del día.
+  await expect(page.getByText("610 kcal", { exact: true })).toBeVisible();
+  await shot("08-historial");
+
+  // Al volver, Nutrición recuerda la pestaña y el día conserva comidas y agua.
+  await dock(page).getByRole("button", { name: "Inicio", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Para ahora", exact: true })).toBeVisible();
+  await dock(page).getByRole("button", { name: "Nutrición", exact: true }).click();
+  await expect(page.locator("#wl-diet-tab-historial")).toHaveClass(/segment-button-checked/);
+  await page.locator("#wl-diet-tab-hoy").click();
+  await expect(progress(2)).toBeVisible();
+  await expect(filled).toHaveCount(1);
+  return {};
+});

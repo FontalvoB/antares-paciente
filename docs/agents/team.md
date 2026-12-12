@@ -36,3 +36,10 @@ shell lo pide en el BLOCKERS.md de su worktree; no edita archivos de otra área.
    tarea.
 5. Las reglas de siempre: nunca `git push`, nada en main/dev, firma, `.env*` ni App Store Connect; commits pequeños
    con captura antes/después; un área por commit.
+6. **Higiene de la máquina** (decisión del usuario, 2026-12-12; la Mac llegó a carga ~900 con 8 simuladores y
+   procesos huérfanos de 21 h): **al terminar cada tarea** (nunca en medio), cierra lo que TÚ lanzaste para ella y
+   ya no necesitas: `~/.config/agent-kit/cleanup.sh` (lista) y `--kill` (cierra huérfanos y colgados de TU
+   worktree: pruebas, Playwright/Chrome headless, node/vite, xcodebuild, log stream, grabaciones), y apaga con
+   `xcrun simctl shutdown` los simuladores que encendiste y ya no usas. Los procesos de otro agente que sigue
+   trabajando no se tocan nunca, aunque parezcan quietos: los cierra él al terminar. Tampoco procesos del sistema
+   ni apps.

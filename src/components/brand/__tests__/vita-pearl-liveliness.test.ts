@@ -45,20 +45,20 @@ describe("Perla Viva: asomo de Inicio", () => {
   beforeEach(() => { vi.spyOn(Math, "random").mockReturnValue(0.5); });
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it("asoma temprano y alterna con respiración sin rostro, cada pocos segundos", () => {
+  it("conserva la sonrisa entre miradas, cada pocos segundos", () => {
     const model = createPearlModel("rest", false, true);
     const run = trace(model, 20);
     const spans = peeks(run.states);
     expect(spans.length).toBeGreaterThanOrEqual(2);
     expect(spans[0][0]).toBeGreaterThan(1.2);
     expect(spans[0][0]).toBeLessThan(3);
-    // Entre asomos hay reposo de varios segundos, y el rostro se va del todo.
+    // Entre asomos hay reposo de varios segundos, y la cara sigue visible.
     for (let i = 1; i < spans.length; i++) {
       const gap = spans[i][0] - spans[i - 1][1];
       expect(gap).toBeGreaterThan(3.5);
       expect(gap).toBeLessThan(8);
       const between = run.face.slice(Math.round(spans[i - 1][1] * FPS) + 45, Math.round(spans[i][0] * FPS));
-      expect(Math.min(...between)).toBeLessThan(0.05);
+      expect(Math.min(...between)).toBeGreaterThan(0.8);
     }
     // Durante el asomo el rostro se ve y parpadea.
     const [start, end] = spans[0];
@@ -89,7 +89,7 @@ describe("Perla Viva: asomo de Inicio", () => {
     settle(reduced);
     const still = trace(reduced, 12);
     expect(new Set(still.states)).toEqual(new Set(["rest"]));
-    expect(Math.max(...still.face)).toBe(0);
+    expect(new Set(still.face)).toEqual(new Set([1]));
     const calling = createPearlModel("rest", false, true);
     setHeld(calling, "listening");
     expect(trace(calling, 12).states).not.toContain("peek");

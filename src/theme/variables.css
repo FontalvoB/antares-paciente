@@ -127,8 +127,8 @@
   --wm-done: linear-gradient(130deg, #cfb8f0, #a08df3);
   --wm-track: #dce0ff;
   --wm-progress: linear-gradient(90deg, #ebcbd5, #aca6dd);
-  --wm-cta: linear-gradient(105deg, #7a55bd, #4f63c4);
-  --wm-cta-ink: #fff;
+  --wm-cta: var(--ui-primary);
+  --wm-cta-ink: var(--ui-on-primary);
   --wm-shadow: var(--ui-shadow-card);
   --wm-radius-lg: 22px;
   --wm-radius: 18px;
@@ -485,5 +485,104 @@ ion-app {
     --motion-fast: 0ms;
     --motion-base: 0ms;
     --motion-enter: 0ms;
+  }
+}
+
+:root { --ui-night-canvas: #12121e; }
+/* Apariencia de paciente, fase 1. El alcance local evita cambiar el texto
+   sobre fondos claros de las rutas y hojas que aún no usan el contrato. */
+@media (prefers-color-scheme: dark) {
+  :is(.patient-toolbar, .patient-footer, ion-popover.patient-menu,
+      .patient-layout:is([data-patient-screen="home"], [data-patient-screen="protocol"],
+        [data-patient-screen="wellness-diet"], [data-patient-screen="wellness-exercise"])) {
+    color-scheme: dark;
+    /* Texto principal y secundario > 7:1 en las tres superficies.
+       Primario sobre superficie y texto sobre acción > 7:1. */
+    --ui-canvas: var(--ui-night-canvas);
+    --ui-surface: #202032;
+    --ui-surface-raised: #29293e;
+    --ui-surface-sunken: #2c2c42;
+    --ui-text: #f6f5ff;
+    --ui-text-secondary: #c3c1da;
+    --ui-border: #44445d;
+    --ui-border-strong: #9694b5;
+    --ui-primary: #b9b6ff;
+    --ui-primary-pressed: #d6d3ff;
+    --ui-primary-soft: #39365c;
+    --ui-on-primary: #17162e;
+    --ui-focus: var(--ui-primary-pressed);
+    --ui-success: #7ee0bf;
+    --ui-success-soft: #153e37;
+    --ui-success-ink: var(--ui-success);
+    --ui-warning: #ffcc84;
+    --ui-warning-soft: #49351f;
+    --ui-danger: #ffadb3;
+    --ui-danger-soft: #502434;
+    --ui-step-exercise: var(--ui-primary);
+    --ui-step-diet: var(--ui-success);
+    --ui-step-vitals: var(--ui-danger);
+    --ui-step-emotional: var(--ui-warning);
+    --ui-step-chest: #d8b0ff;
+    --ui-data-carbs: #6ed7e6;
+    --ui-data-fat: var(--ui-success);
+    --ui-macro-protein: var(--ui-primary);
+    --ui-macro-carbs: #a99cff;
+    --ui-macro-fat: var(--ui-step-chest);
+    --ui-macro-fiber: var(--ui-primary-pressed);
+    --ui-glass-fill: var(--ui-surface);
+    --ui-glass-border: var(--ui-border);
+    --ui-glass-opaque: var(--ui-surface);
+    --ui-dock-fill: var(--ui-surface);
+    --ui-dock-highlight: inset 0 1px 0 var(--ui-border);
+    --ui-shadow-float: 0 6px 18px rgb(0 0 0 / 25%);
+
+    /* Los alias heredados se resuelven donde nacen. Se vuelven a vincular
+       dentro de este ámbito para que no conserven valores de :root. */
+    --ion-background-color: var(--ui-surface);
+    --ion-text-color: var(--ui-text);
+    --ion-color-primary: var(--ui-primary);
+    --ion-color-primary-contrast: var(--ui-on-primary);
+    --ion-color-primary-rgb: 185, 182, 255;
+    --ion-color-primary-contrast-rgb: 23, 22, 46;
+    --ion-color-primary-shade: var(--ui-primary);
+    --ion-color-primary-tint: var(--ui-primary-pressed);
+    --aw-canvas: var(--ui-canvas);
+    --aw-surface: var(--ui-surface);
+    --aw-surface-2: var(--ui-surface-raised);
+    --aw-line: var(--ui-border);
+    --aw-line-strong: var(--ui-border-strong);
+    --aw-ink: var(--ui-text);
+    --aw-muted: var(--ui-text-secondary);
+    --aw-deep: var(--ui-text);
+    --aw-iris: var(--ui-primary);
+    --aw-iris-ink: var(--ui-primary-pressed);
+    --aw-iris-violet: var(--ui-primary);
+    --aw-iris-soft: var(--ui-primary-soft);
+    --aw-action-gradient: var(--ui-primary);
+    --ia-glass-fill: var(--ui-glass-fill);
+    --ia-glass-border: var(--ui-glass-border);
+    --ia-glass-opaque: var(--ui-glass-opaque);
+    --ia-soft: var(--ui-surface-sunken);
+    --wh-home-canvas: var(--ui-canvas);
+    --wh-home-ink: var(--ui-text);
+    --wh-home-muted: var(--ui-text-secondary);
+    --wm-ink: var(--ui-text);
+    --wm-muted: var(--ui-text-secondary);
+    --wm-line: var(--ui-border);
+    --wm-surface-solid: var(--ui-surface);
+    --wm-cta: var(--ui-primary);
+    --wm-cta-ink: var(--ui-on-primary);
+    --wm-violet: var(--ui-primary);
+    --wm-pill-ink: var(--ui-primary);
+    --wm-pill-bg: var(--ui-primary-soft);
+    --wm-pill-line: var(--ui-border);
+    --wm-icon-ink: var(--ui-primary);
+    --wm-icon-bg: var(--ui-surface-sunken);
+    --tx: var(--ui-text);
+    --mu: var(--ui-text-secondary);
+    --bd: var(--ui-border);
+    --g0: var(--ui-canvas);
+    --g1: var(--ui-surface);
+    color: var(--ui-text);
   }
 }

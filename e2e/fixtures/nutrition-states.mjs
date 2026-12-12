@@ -180,8 +180,24 @@ export async function installNutritionScenario(page, scenario) {
   await page.route("**/api/v1/foodai/analyze**", async (route) => {
     if (state.photoFail) return route.fulfill({ status: 502, json: { message: "upstream" } });
     if (state.photoDelayMs) await new Promise((resolve) => setTimeout(resolve, state.photoDelayMs));
+    // Contrato de POST /api/v1/foodai/analyze (FoodAnalysisResult): dos alimentos
+    // con porción y nutrición, y los totales listos para registrar en `intake`.
+    const food = (name, grams, calories, protein, carbohydrates, fat, fiber) => ({
+      name, nameEn: null, nutritionSource: "usda", confidence: 0.86,
+      boundingBox: { x: 0, y: 0, width: 1, height: 1 }, segmentation: null,
+      portion: { portionSize: "medium", estimatedGrams: grams, minGrams: grams - 30, maxGrams: grams + 30, confidence: 0.8, method: "qa" },
+      nutrition: { calories, protein, carbohydrates, fat, fiber, sugar: null, sodium: null },
+      nutritionRange: null, nutritionStatus: "available", source: "qa", sourceVersion: null, sourceId: null,
+    });
     return route.fulfill({
-      json: { id: "qa-analysis", foods: [{ name: "Pollo con arroz", grams: 350, kcal: 610, protein: 42, carbs: 70, fat: 14 }] },
+      json: {
+        provider: "llm", analysisId: "qa-analysis", status: "completed", modelVersion: "qa",
+        segModelVersion: "qa", classifierVersion: "qa", inferenceTimeMs: 900,
+        foods: [food("Pechuga de pollo", 150, 248, 46, 0, 5, 0), food("Arroz blanco", 200, 362, 7, 80, 1, 1)],
+        summary: { calories: 610, protein: 53, carbohydrates: 80, fat: 6, fiber: 1, sugar: null, sodium: null },
+        summaryRange: null,
+        intake: { calories: 610, proteinG: 53, carbsG: 80, fatG: 6, fiberG: 1 },
+      },
     });
   });
 }

@@ -181,9 +181,9 @@ afterEach(() => {
 describe("Vita se identifica como agente de salud con IA", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  it("lo dice en el hero y en la presentación, en español", () => {
+  it("sin plan vinculado se identifica en el hero y se presenta en español", () => {
     signIn();
-    state.motor = motorDay(3);
+    state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
     expect(screen.getByRole("button", { name: "Abrir Vita, tu agente de salud con IA" })).toBeTruthy();
     expect(screen.getByText("IA")).toBeTruthy();
@@ -194,16 +194,33 @@ describe("Vita se identifica como agente de salud con IA", () => {
     expect(screen.getByRole("heading", { level: 1, name: /^(Buenos días|Buenas tardes|Buenas noches), Ana$/ })).toBeTruthy();
   });
 
-  it("lo dice en el hero y en la presentación, en inglés", () => {
+  it("sin plan vinculado se identifica en el hero y se presenta en inglés", () => {
     state.lang = "en";
     signIn();
-    state.motor = motorDay(3);
+    state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
     expect(screen.getByRole("button", { name: "Open Vita, your AI health agent" })).toBeTruthy();
     expect(screen.getByText("AI")).toBeTruthy();
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("I'm Vita, your AI health agent. How can I help today?")).toBeTruthy();
     expect(document.body.textContent).not.toContain("AI assistant");
+  });
+
+  it.each([
+    ["es", "Tu siguiente paso de hoy es tu sesión de ejercicio.", "Soy Vita"],
+    ["en", "Your next step today is your exercise session.", "I'm Vita"],
+  ] as const)("prioriza el siguiente paso sobre la presentación en %s", (lang, step, intro) => {
+    vi.setSystemTime(new Date(TODAY + "T10:00:00"));
+    state.lang = lang;
+    signIn();
+    state.motor = motorDay(3);
+    render(<WellnessHome />);
+    act(() => vi.advanceTimersByTime(1200));
+    expect(screen.getByText(step)).toBeTruthy();
+    expect(screen.getByText(lang === "es" ? "IA" : "AI")).toBeTruthy();
+    const label = lang === "es" ? "Abrir Vita, tu agente de salud con IA" : "Open Vita, your AI health agent";
+    expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    expect(document.body.textContent).not.toContain(intro);
   });
 
   it("el hero también lo dice sin sesión", () => {

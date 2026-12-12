@@ -24,7 +24,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 - [x] P0 · exercise · El flujo de Saltar concede el paso sin completar ejercicios (REVIEW 8d5fd9fd) — si se omiten todos no se envía el paso ni se otorgan puntos y el resumen parcial refleja solo ejercicios realizados y tiempo activo tras retomar.
 - [x] P0 · exercise · El reintento de sesión usa una marca sin propietario (QA) — separar por cuenta y fecha, ignorar marcas previas sin dueño y verificar con dos cuentas el mismo día que B nunca muestra ni envía el paso de A.
 - [x] P0 · exercise · El cierre acredita ejercicios saltados y minutos planificados (QA) — contar ejercicios realizados y tiempo activo incluso tras retomar, comprobar omisión parcial y total y mantener pendiente el paso si se omitieron todos.
-- [ ] P0 · shell · La nube de Vita desplaza el dock y el SOS al hacer scroll en Perfil (REVIEW 226ca981) — con el SOS de cabecera fuera de vista, la nube ocupa ambas columnas y el dock y SOS comparten la fila inferior sin solaparse en small y large al 100 % y 200 %.
+- [x] P0 · shell · La nube de Vita desplaza el dock y el SOS al hacer scroll en Perfil (REVIEW 226ca981) — con el SOS de cabecera fuera de vista, la nube ocupa ambas columnas y el dock y SOS comparten la fila inferior sin solaparse en small y large al 100 % y 200 %.
 - [x] P0 · exercise · La fusión eliminó los avisos de Vita en Ejercicio (REVIEW 56ad8db6) — probar con avisos habilitados la rutina con duración o motivo real, la sesión activa sin aviso y el cierre con celebración y mensaje si aún corresponde ese día. — 83571be1: la fusión de ios-shell repuso `companion` en los dos VitaEntry de Ejercicio (rutina: minutos/motivo/hecho/desactualizado; cierre: completed); `vita/` idéntico a agent/ios-vita; tsc OK.
 - [x] P0 · protocol · La confirmación manual permite registrar Dieta y Ejercicio con el Motor bloqueado, en error o cargando (REVIEW 09a925c2) — solo unlinked habilita esta excepción; verificar que 409, error y carga no ofrecen confirmar ni envían el paso. — 88349d0e
 - [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
@@ -112,15 +112,26 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P2 · nutrition · N14 Pulido — tabs sin el separador raro entre Plan e Historial; modo oscuro revisado; capturas antes/después large/small claro/oscuro y en iPhone si está conectado — 733b0bcf · oscuro no existe (DESIGN.md), sin roturas; iPhone en N15; screenshots/2026-12-12/n14
 - [x] P2 · nutrition · N15 Tocar todo en Nutrición — inventario de tocables en `UX_MAP.md` §Nutrición «Tocables»; tocar cada uno con AXe en agent-large/agent-small (ideal + vacío/error) y capturar en `screenshots/<fecha>/tap/`; video corto de expandir/llenar agua/sheet; corregir lo que falle la barra; al cerrar, instalar la rama integrada en el iPhone físico — 7681311e · 18 tocables; arreglados calendario gris, vacío sin CTA y «HOY» con plan terminado; tarjeta de Plan → N16; screenshots/2026-12-12/tap (video nutricion-large-540.mov)
 - [x] P2 · nutrition · N16 Plan asignado con la barra de interacción — la tarjeta de comida de Plan (`src/components/nutrition/NutritionPlanTab.tsx`) sigue con lista de texto «ALIMENTOS Y PORCIONES», borde oscuro y sin íconos (visto en N15 con la cuenta real). Los alimentos del plan del equipo llegan como texto libre sin código: resolver ícono por nombre contra el catálogo `FOODS` (respaldo: ilustración de la comida) o pedir `food` por ítem al backend; tarjeta como «Comidas de hoy» (superficie, chevron, chips de macros) — 658adf5d · resuelto por nombre (food-match), sin pedir cambio al backend; screenshots/2026-12-12/n16
+- [ ] P1 · nutrition · N17 Foto de comida de punta a punta (pasada 3, docs/agents/team.md §2) — en agent-large con la cuenta real: `xcrun simctl addmedia` + «elegir de la galería»; revisar permiso, elección, «analizando» (progreso y tiempo esperado), resultado editable con íconos de src/assets/foods, error de análisis con reintento y alternativa manual, sin conexión y cancelar; lo que dependa de la cámara real queda anotado para el iPhone
+- [ ] P1 · nutrition · N18 Registro manual — búsqueda de alimento, campos, validación, confirmar; el registro aparece en Hoy, Historial, Inicio y Protocolo (paso Dieta) y persiste al volver a entrar
+- [ ] P1 · nutrition · N19 Agua y suplementos — vasos, metas y suplementos del día (tomar/omitir) con su efecto en Inicio («Para ahora») y persistencia al volver
+- [ ] P2 · nutrition · N20 Tocar todo otra vez (pasada 3) — cada botón, fila, expandido, sheet, tab y enlace de Nutrición en ideal y en vacío/error; juzgar lo que se vea básico, plano o confuso y convertirlo en tarea; captura small pendiente para el integrador
 
-### Vita viva (transversal · REASIGNADA 2026-12-12 a ios-vita (Codex): este builder ya no la toca; ver «V — Vita acompaña»)
-- [x] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
-- [x] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
-- [x] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
-- [x] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
-- [x] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
-- [x] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
-- [!] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+### Vita viva (transversal · traspaso a ios-shell · ver «V — Vita acompaña»)
+- [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
+  Conservar la respiración de `CompanionOrb.tsx` y `pearl-model.ts`. Medir un ciclo de 4 s y comprobar que el botón no cambia de posición.
+- [ ] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
+  Validar la mirada de `CompanionOrb.tsx` y `pearl-model.ts` con toque, foco centrado y scroll en ambos sentidos.
+- [ ] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
+  Revisar los montajes de `WellnessProtocol.tsx`, `NowMealCard.tsx` y `ExerciseVita.tsx`. Desplazar en el mini y comprobar que CTA, SOS y texto quedan libres.
+- [ ] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
+  Conservar `VITA_PROGRESS` entre `VitaEntry.tsx` y `CompanionOrb.tsx`. Ejecutar `CompanionOrb.test.tsx` y verificar una celebración por paso o cofre.
+- [ ] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
+  Coordinar con ios-assistant las fases de `call-presence.ts` y `VitaPearl.tsx`. Probar amplitud, boca al hablar y reintento tras error en `VitaEntry.tsx`.
+- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
+  Revisar `companion.ts` y `VitaCompanion.tsx`. Probar un motivo breve, su alternativa sin datos y que descartar no abra el chat.
+- [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+  Pendiente real en `pearl-engine.ts` y `pearl-render.ts`. Repetir en el mini F824BF61-9FF0-4C47-93C1-A3D374E6A0F4 sin carga, midiendo rAF y repintados durante 8 s con ambos lienzos visibles y ocultos. Ver `BLOCKERS.md`.
 
 ## P3 — Ejercicio
 
@@ -147,12 +158,12 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## P4 — Resto / global
 
-- [ ] P4 · global · FAB SOS por encima de los overlays — hoy queda sobre el scrim de `IonAlert` (ver `screenshots/2026-12-11/audit/protocol-cofre-abierto-small-light.png`); debe quedar debajo del scrim de alertas/modales
-- [ ] P4 · global · `--wm-cta` sin degradado — el token compartido de CTA (`wellness-plan-surface.css`, vitals, home) pasa a `--ui-primary` sólido
+- [x] P4 · global · FAB SOS por encima de los overlays — el acceso permanece bajo alertas y modales. Solo la emergencia activa toma prioridad.
+- [x] P4 · global · `--wm-cta` sin degradado — el token compartido de CTA (`wellness-plan-surface.css`, vitals, home) pasa a `--ui-primary` sólido
 - [x] P4 · nutrition · Código muerto con emojis — `src/pages/NutritionPage.tsx` no se importa en ningún sitio y usa emojis como íconos: confirmar y retirar — d57df86d · sin importaciones; utilitarios extraídos conservan sus pruebas
-- [ ] P4 · global · Puente Dynamic Type — el WebView no sigue el tamaño de texto de iOS (no hay `-apple-system-body` ni TextZoom); hacer que `html` herede el tamaño del sistema para que los `rem` escalen en el dispositivo; verificar con texto al 200 % en agent-small
-- [ ] P4 · global · Scripts de QA manuales desactualizados — `e2e/wellness-onboarding.mjs` (ya buscaba «Tu día de bienestar», que no existe) y `e2e/wellness-diet.mjs` usan el protocolo antiguo (`.wp-card`, «Abrir mi cofre», diálogo del cofre); no corren en ninguna suite. Actualizar o retirar
-- [ ] P4 · global · Modo oscuro — hoy no existe (las capturas oscuras son idénticas a las claras); planificar como módulo aparte según DESIGN.md
+- [x] P4 · global · Scripts de QA manuales desactualizados — `e2e/wellness-onboarding.mjs` (ya buscaba «Tu día de bienestar», que no existe) y `e2e/wellness-diet.mjs` usan el protocolo antiguo (`.wp-card`, «Abrir mi cofre», diálogo del cofre); no corren en ninguna suite. Actualizar o retirar — 8039080c (scripts) · 2ada8227 (handoffs) · decisión del usuario: actualizar a la app actual; pasan a 390/320 · screenshots/2026-12-12/qa
+- [x] P4 · global · Puente Dynamic Type — Ionic aplica `-apple-system-body`. Inicio redistribuye accesos y plan con texto ampliado. Verificado al 200 % en web y con `accessibility-large` en el iPhone 13 mini dedicado.
+- [x] P4 · global · Modo oscuro — primera fase de tokens para el marco, Inicio, Protocolo, Nutrición y Ejercicio.
 
 ## P3b — Ejercicio: interacción
 
@@ -174,6 +185,8 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## P1b — Protocolo: interacción
 
+- [x] P1b · protocol · Recuperar la identidad de la etiqueta de nivel en el catálogo español. Verificado con las 8 pruebas de catálogo.
+- [x] P1b · protocol · Verificar las acciones disponibles y los paneles inertes en las pruebas de Protocolo. Pasaron los 9 casos de la pantalla.
 - [x] P1b · protocol · Tocar todo y documentar estados y destinos. AXe en Safari del simulador y Playwright con escenarios locales. Evidencia en `screenshots/2026-12-12/tap/`.
 - [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
 - [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
@@ -181,11 +194,23 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## V — Vita acompaña
 
-- [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
-- [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
-- [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
-- [x] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
-- [x] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+Traspaso a **ios-shell**. Las casillas se reabren para verificar la integración. La implementación está en `agent/ios-vita` y pasaron 111 pruebas. Quedan pendientes de verificación nativa V7 y el recorrido autenticado.
+
+- [ ] V · vita · Una misma perla viva en Inicio, dock y Perfil, con toque y pulsación larga para ios-assistant.
+  Prioridad del usuario, implementada en `c97a45d3` y optimizada en `99711c9c`. Comparar la masa con cara de `VitaPearl.tsx` en Inicio, dock y `ProfilePage.tsx` y confirmar que no vuelva el disco con anillo.
+  Con ios-assistant verificar `AppDock.vitaOrb` en `AppDock.tsx` y `DockVitaOrb.tsx` con `onPress`, `onLongPress` y `state` (`idle|listening|thinking|speaking`). Ejecutar `AppDock.test.tsx` y comprobar que mantener pulsado no dispare el toque.
+- [ ] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
+  Conservar la regla de `WellnessHome.tsx` y ejecutar `home-v3-header.test.tsx` en ambos idiomas. El paso del día tiene prioridad y «Soy Vita» aparece sin sugerencia concreta.
+- [ ] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+  Pendiente real en `VitaEntry.tsx`. Con sesión de prueba y micrófono, recorrer Inicio, Protocolo, Nutrición, Ejercicio y Perfil en la app nativa. Safari con datos sintéticos ya se verificó. Ver `BLOCKERS.md`.
+- [ ] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
+  Validar `VitaCompanion.tsx` y `dock.ts` al cambiar de cuenta y módulo. Cerrar, volver el mismo día y probar que el borrador no se envíe solo.
+- [ ] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
+  Comprobar `AppDock.tsx` y `CompanionOrb.tsx` al pasar de Inicio a Protocolo. Tocar, desplazar y repetir con Reducir movimiento.
+- [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
+  Verificar `VitaEntry.tsx` y `VitaPearl.tsx` al completar un paso y minimizar una llamada. Ejecutar `VitaPearl.test.tsx` y `vita-entry.test.tsx`.
+- [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+  Conservar las reglas de `companion.ts`. Ejecutar `companion.test.ts` con meta de agua cumplida, comida actual, sesión pendiente y día cerrado.
 
 ## L — Layout y shell
 
