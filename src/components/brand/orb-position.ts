@@ -41,7 +41,7 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   ), el => el.getBoundingClientRect());
   // Los rectángulos del texto dejan libres los huecos a ambos lados de un párrafo.
   const text: DOMRect[] = [];
-  page.querySelectorAll("ion-icon, img, canvas").forEach(el => text.push(el.getBoundingClientRect()));
+  page.querySelectorAll("ion-icon, img, canvas, svg, [role=progressbar], .hm2-hero-ring").forEach(el => text.push(el.getBoundingClientRect()));
   const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {
