@@ -6,7 +6,7 @@ import { I18nProvider } from "../../../../i18n/I18nContext";
 import { WellnessExercise } from "../WellnessExercise";
 
 const data = vi.hoisted(() => ({
-  account: "A", date: "2026-12-12", submit: vi.fn(), saved: false,
+  account: "A", date: "2026-12-12", say: vi.fn(), dismiss: vi.fn(), submit: vi.fn(), saved: false,
 }));
 
 vi.mock("../../../../context/AppContext", () => ({
@@ -20,7 +20,7 @@ vi.mock("../../WellnessGuidance", () => ({ WellnessGuidance: () => null }));
 vi.mock("../../vita", () => ({
   VitaEntry: ({ companion }: { companion?: { completed?: boolean } }) =>
     companion?.completed ? <div data-testid="celebration" /> : null,
-  useVitaPanel: () => ({}),
+  vitaBubble: { say: (value: unknown) => { data.say(value); return data.dismiss; } },
 }));
 vi.mock("../../calendar/motor-plan-api", async (original) => ({
   ...(await original<typeof import("../../calendar/motor-plan-api")>()),
@@ -144,12 +144,21 @@ it("al volver con mareo conserva el descanso y la entrada a Vita sin sugerir la 
   expect(screen.getByText("Hoy descansas")).toBeTruthy();
   expect(screen.getByText("Descanso de ejercicio")).toBeTruthy();
   expect(screen.getByRole("button", { name: /Descanso, hoy/ })).toBeTruthy();
-  expect(screen.getByText("Pregúntale a Vita")).toBeTruthy();
+  expect(screen.queryByText("Pregúntale a Vita")).toBeNull();
+  expect(document.querySelector(".ex-vita")).toBeNull();
+  expect(data.say).toHaveBeenLastCalledWith(expect.objectContaining({
+    id: "exercise.rest", source: "exercise", text: "Hoy toca descansar.",
+  }));
   expect(screen.queryByText("Sesión suave")).toBeNull();
   expect(screen.queryByText("Empezar sesión guiada")).toBeNull();
   view.unmount();
+  expect(data.dismiss).toHaveBeenCalled();
   open("B");
-  expect(screen.getByText("Sesión suave")).toBeTruthy();
+  expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
+  expect(screen.queryByText("Hoy descansas")).toBeNull();
+  expect(data.say).toHaveBeenLastCalledWith(expect.objectContaining({
+    source: "exercise", id: expect.stringMatching(/^exercise\.(pending|gentle)$/),
+  }));
 });
 
 it("abre la sesión de Vita en pausa solo si coincide la receta del Motor", () => {

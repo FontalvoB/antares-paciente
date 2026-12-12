@@ -27,8 +27,7 @@ import { ExerciseWeek } from "./ExerciseWeek";
 import { ExerciseList } from "./ExerciseList";
 import { ExerciseCheck } from "./ExerciseCheck";
 import { ExerciseRoadmap } from "./ExerciseRoadmap";
-import { ExerciseVita } from "./ExerciseVita";
-import { exerciseVitaReason } from "./exercise-vita";
+import { ExerciseHint } from "./ExerciseHint";
 import { exerciseCheckinKey, hasExerciseConcern } from "./exercise-checkin";
 import { GuidedSession, SessionDone, type SaveState } from "./GuidedSession";
 import { haptics } from "../../../services/haptics";
@@ -36,7 +35,7 @@ import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
 import "./exercise-screen.css";
-import { VitaEntry, useVitaPanel } from "../vita";
+import { VitaEntry } from "../vita";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
 
@@ -114,8 +113,7 @@ function sessionRemaining(session: StoredSession): number {
 
 export function WellnessExercise() {
   const motor = useMotorDay();
-  const vita = useVitaPanel();
-  const { openVoice } = useApp();
+  const { navigate } = useApp();
   if (motor.kind === "legacy") return <ExerciseScreen key="legacy" />;
   const account = motorPlanUserId();
   if (motor.kind === "ready" && motor.day.status.state !== "paused" && motor.day.exercise && account &&
@@ -139,9 +137,10 @@ export function WellnessExercise() {
     <Screen>
       <Scroll className="ex-screen">
         {kind === "loading" ? <ExerciseSkeleton /> : (
-          <ExerciseState kind={kind} onAsk={() => { if (!vita.open()) openVoice(); }} />
+          <ExerciseState kind={kind} onHome={() => navigate("home")} />
         )}
       </Scroll>
+      {kind !== "loading" && kind !== "error" && <ExerciseHint state="unavailable" />}
       <VitaEntry module="exercise" composer={false} summary={{ sessionActive: false,
         ...(motor.kind === "ready" ? { day: motor.day.today } : {}) }} />
     </Screen>
@@ -159,8 +158,7 @@ interface ServerExercise {
 }
 
 function ExerciseScreen({ server }: { server?: ServerExercise }) {
-  const { user, navigate, openVoice, showToast } = useApp();
-  const vita = useVitaPanel();
+  const { user, navigate, showToast } = useApp();
   const { t, lang } = useI18n();
   const today = new Date();
   const date = server?.date ?? localISODate(today);
@@ -515,15 +513,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           )}
         </ExerciseHero>
 
-        <ExerciseVita
-          text={heroState === "rest" ? undefined : exerciseVitaReason({
-            t, lang, why: server?.why, adjust: adjustNote, deload: plan.deload,
-            mobilityDay: letter === "M" || letter === "R", phaseLevel: plan.phaseIndex,
-          })}
-          expanded={vita.expanded}
-          onAsk={() => { if (!vita.open()) openVoice(); }}
-        />
-
         <ExerciseWeek days={week} resting={heroState === "rest"} />
 
         {plan.exercises.length > 0 && (
@@ -540,6 +529,9 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
         <WellnessGuidance kind="exercise" className="ex-guidance" />
       </Scroll>
+      {!server?.stale && (
+        <ExerciseHint state={heroState} gentle={Boolean(adjustNote || plan.deload || letter === "M" || letter === "R")} />
+      )}
       <VitaEntry
         module="exercise"
         companion={{
