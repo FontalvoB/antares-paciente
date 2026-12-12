@@ -57,3 +57,18 @@ it("refleja la fase y la amplitud de la llamada solo en el dock", () => {
     act(() => { setVitaCallPresence(null); });
   }
 });
+
+it("al pausar quita la reacción y deja de seguir toques", () => {
+  const view = (paused: boolean) => (
+    <div className="patient-layout"><CompanionOrb paused={paused} /></div>
+  );
+  const { container, rerender } = render(view(false));
+  const orb = container.querySelector(".vita-companion-orb")!;
+  fireEvent(orb, new CustomEvent(VITA_PROGRESS, { bubbles: true, detail: "diet" }));
+  expect(orb.hasAttribute("data-celebrate")).toBe(true);
+  rerender(view(true));
+  fireEvent.pointerDown(orb);
+  expect(orb.hasAttribute("data-active")).toBe(false);
+  expect(orb.hasAttribute("data-celebrate")).toBe(false);
+  expect(orb.hasAttribute("data-looking")).toBe(false);
+});
