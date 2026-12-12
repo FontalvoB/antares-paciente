@@ -6274,5 +6274,12 @@
   "Trabajas {focus}.": "You work on {focus}.",
   "{done} de 7 hechas": "{done} of 7 done",
   "hecha": "done",
-  "hoy": "today"
+  "hoy": "today",
+  "{sets} series × {reps} reps": "{sets} sets × {reps} reps",
+  "{sets} series × {seconds} s": "{sets} sets × {seconds} s",
+  "Descanso {seconds} s": "Rest {seconds} s",
+  "Deja {rir} repeticiones en reserva: termina cada serie sin llegar al límite.": "Keep {rir} reps in reserve: end each set before your limit.",
+  "Cómo se hace": "How to do it",
+  "Tu ejercicio de hoy": "Today's exercise",
+  "Tus {count} ejercicios": "Your {count} exercises"
 }

@@ -11,7 +11,6 @@ import {
 import {
   arrowBackOutline,
   arrowForwardOutline,
-  barbellOutline,
   checkmarkCircle,
   informationCircleOutline,
   pauseOutline,
@@ -41,13 +40,13 @@ import { ExerciseSkeleton, ExerciseState, OfflineNotice, type ExerciseUnavailabl
 import { patternLetter, sessionKind } from "./exercise-media";
 import { buildExerciseWeek } from "./exercise-week";
 import { ExerciseWeek } from "./ExerciseWeek";
+import { ExerciseList } from "./ExerciseList";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { motorExercisePlan } from "./motor-exercise-plan";
 import "../wellness.css";
 import "./wellness-exercise.css";
 import "./exercise-screen.css";
 import { VitaEntry, useVitaPanel } from "../vita";
-import exerciseArt from "../../../assets/explore/exercise.webp";
 import { checkinHistory, checkinOwner } from "../checkin/checkin-store";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
 
@@ -151,13 +150,6 @@ export function WellnessExercise() {
         ...(motor.kind === "ready" ? { day: motor.day.today } : {}) }} />
     </Screen>
   );
-}
-
-/** Arte del ejercicio con respaldo (AWA-211): si la imagen falla, icono sobre el degradado; nunca un hueco. */
-function ExerciseArt({ className }: { className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <IonIcon className={`wx-art-fallback ${className ?? ""}`.trim()} icon={barbellOutline} aria-hidden="true" />;
-  return <img className={className} src={exerciseArt} alt="" aria-hidden="true" onError={() => setFailed(true)} />;
 }
 
 interface ServerExercise {
@@ -478,6 +470,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
         <ExerciseWeek days={week} />
 
+        {plan.exercises.length > 0 && (
+          <ExerciseList
+            exercises={plan.exercises}
+            minutes={totalMinutes || plan.minutes}
+            fallback={sessionKind(letter)}
+          />
+        )}
+
         <section className="wx-card" aria-labelledby="wx-checkin">
           <h2 id="wx-checkin">{t("Antes de empezar")}</h2>
           <p className="wx-body">
@@ -533,46 +533,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           </p>
         )}
 
-        {plan.exercises.length === 0 ? null : (
-          <>
-            <div className="wx-program-head">
-              <h2>{t("Tu programa")}</h2>
-              <span>{t(plan.exercises.length === 1 ? "1 ejercicio · {minutes} min" : "{count} ejercicios · {minutes} min", {
-                count: number.format(plan.exercises.length),
-                minutes: number.format(totalMinutes || plan.minutes),
-              })}</span>
-            </div>
-            <ol className="wx-list wx-program" aria-label={t("Tu programa")}>
-              {plan.exercises.map((exercise, index) => (
-                <li className="wx-card" key={`${exercise.id}-${index}`}>
-                  <div className="wx-ex-art" aria-hidden="true">
-                    <ExerciseArt />
-                  </div>
-                  <div className="wx-ex-head">
-                    <span className="wx-ex-num" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <h2>
-                      {exercise.name[lang]}
-                    </h2>
-                  </div>
-                  {exercise.description && <p className="wx-body">{exercise.description[lang]}</p>}
-                  {exercise.allottedMinutes !== undefined && (
-                    <p className="wx-dose">{t("{minutes} min", { minutes: number.format(exercise.allottedMinutes) })}</p>
-                  )}
-                  {exercise.dose.minutes === undefined || exercise.allottedMinutes === undefined ? (
-                    <p className="wx-dose">{doseLabel(exercise, t)}</p>
-                  ) : null}
-                  {!!exercise.dose.holdSec && (
-                    <p className="wx-body">{t("Sostén {seconds} s", { seconds: number.format(exercise.dose.holdSec) })}</p>
-                  )}
-                  <ExerciseTechnique exercise={exercise} compact />
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-
         {plan.nextUnlocks.length > 0 && (
           <section className="wx-card" aria-labelledby="wx-unlocks">
             <h2 id="wx-unlocks">{t("Próximos desbloqueos")}</h2>
@@ -606,20 +566,6 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       />
     </Screen>
   );
-}
-
-function doseLabel(
-  exercise: PlannedExercise,
-  t: (key: string, params?: Record<string, string>) => string,
-): string {
-  const { sets, reps, restSec, rir, minutes } = exercise.dose;
-  if (minutes) return t("{minutes} min", { minutes: String(minutes) });
-  return t("{sets} series × {reps} reps · descanso {rest} s · RIR {rir}", {
-    sets: String(sets),
-    reps: String(reps),
-    rest: String(restSec),
-    rir: rir ?? "2-3",
-  });
 }
 
 function ExerciseTechnique({

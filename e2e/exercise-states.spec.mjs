@@ -88,5 +88,19 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
         await shot(page, `${scenario}-${name}`);
       }
     }
+    if (scenario === "fuerza") {
+      await scrollTo(page, ".ex-list");
+      const toggle = page.locator(".ex-item").first().getByRole("button", { name: "Cómo se hace" });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".ex-item .ex-tech")).toHaveCount(1);
+      await expect(page.locator(".ex-item").first().getByText("2 series × 8 reps")).toBeVisible();
+      await shot(page, "fuerza-tecnica");
+    }
+    if (scenario === "pendiente") {
+      // Demo por código: mob, bike, walk y str con sus dos cuadros.
+      await expect(page.locator(".ex-item .ex-demo:not(.is-fallback)")).toHaveCount(4);
+      await expect(page.locator(".ex-item .ex-demo-b").first()).toHaveCSS("display", REDUCED ? "none" : "block");
+    }
   });
 }

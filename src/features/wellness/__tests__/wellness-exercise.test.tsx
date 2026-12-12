@@ -48,10 +48,11 @@ describe("WellnessExercise", () => {
   );
   it("muestra las cuatro tarjetas del plan del día", () => {
     const { container } = renderExercise();
-    const cards = container.querySelectorAll(".wx-list > li");
+    const cards = container.querySelectorAll(".ex-list > li");
     expect(cards).toHaveLength(4);
     for (const card of cards) {
-      expect(within(card as HTMLElement).getByRole("heading", { level: 2 })).toBeTruthy();
+      expect(within(card as HTMLElement).getByRole("heading", { level: 3 })).toBeTruthy();
+      expect(within(card as HTMLElement).getByRole("button", { name: "Cómo se hace" }).getAttribute("aria-expanded")).toBe("false");
     }
     expect(screen.getByText("Empezar sesión guiada")).toBeTruthy();
   });
