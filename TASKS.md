@@ -108,8 +108,8 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [x] P3 · exercise · Migrar a tokens `--ui-*` y texto en `rem` — absorbida por el rediseño (E1–E8)
 
 ### Rediseño de Ejercicio (`docs/agents/modules-north-star.md` §Ejercicio)
-- [ ] P3 · exercise · E0 Mapa UX — sección Ejercicio en `UX_MAP.md` y fixture `exercise-states.mjs`: pendiente, en curso/retomada, hecha, recuperación/movilidad, descarga, pausa por dolor o mareo, sin plan, error, carga
-- [ ] P3 · exercise · E1 Hero de la sesión — imagen del tipo de sesión, nombre humano, «16 min · 4 ejercicios», «Adaptación · semana 6 de 52», insignia de descarga; CTA «Empezar sesión guiada»; un `h1`
+- [x] P3 · exercise · E0 Mapa UX — sección Ejercicio en `UX_MAP.md` y fixture `exercise-states.mjs`: pendiente, en curso/retomada, hecha, recuperación/movilidad, descarga, pausa por dolor o mareo, sin plan, error, carga — 80ddaab5 · capturas antes `screenshots/2026-12-11/exercise/*-antes-*`
+- [x] P3 · exercise · E1 Hero de la sesión — imagen del tipo de sesión, nombre humano, «16 min · 4 ejercicios», «Adaptación · semana 6 de 52», insignia de descarga; CTA «Empezar sesión guiada»; un `h1` — 5b25d30f · capturas `screenshots/2026-12-11/exercise/*-e1-*`
 - [ ] P3 · exercise · E2 Tu semana — L–D con ícono y nombre corto del patrón, hoy resaltado, hechos con check; tocar un día muestra qué toca
 - [ ] P3 · exercise · E3 Los 4 ejercicios — tarjetas con demo por código (`src/assets/exercises/<codigo>-a/-b.webp`, crossfade ~0,8 s en bucle; Reduce Motion solo `-a`; sin par, fallback a `modules/exercise-<tipo>`), tiempo o series×reps, descanso; técnica desplegable en 2–3 líneas
 - [ ] P3 · exercise · E4 Sesión guiada — imagen del ejercicio actual por código (mismo mapa con fallback al tipo de sesión), cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa
