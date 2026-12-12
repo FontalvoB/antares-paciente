@@ -250,7 +250,7 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [x] P1b · dark · D2 Protocolo y «Tu día» (vitales, emocional, cofre, registro) — oscuro completo y probado tocando todo
 - [x] P1b · dark · D3 Nutrición (Hoy, menú, foto de comida, registro manual, agua, suplementos, historial) — oscuro completo y probado
 - [x] P1b · dark · D4 Ejercicio (semana, rutina, sesión en curso, descanso, finalizado) — oscuro completo y probado
-- [ ] P1b · dark · D5 Vita chat y llamada, adjuntos, sheets — oscuro completo y probado (coordinar con vita-agent si toca sus archivos: solo estilos)
+- [x] P1b · dark · D5 Vita chat y llamada, adjuntos, sheets — oscuro completo y probado (coordinar con vita-agent si toca sus archivos: solo estilos)
 - [ ] P1b · dark · D6 Login, onboarding, ajustes, notificaciones, Peso/IMC, mediciones y demás rutas secundarias — oscuro completo
 - [ ] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
 

@@ -502,6 +502,9 @@ ion-app {
       ion-modal.ai-disclosure-modal,
       ion-modal.sp-register,
       ion-modal.ex-check-sheet,
+      ion-modal.vita-panel-modal,
+      ion-modal.voice-modal,
+      body.vita-panel-open ion-app > :is(ion-action-sheet, ion-alert),
       ion-alert.select-alert, ion-popover.select-popover,
       .patient-layout:is([data-patient-screen="home"], [data-patient-screen="protocol"],
         [data-patient-screen="wellness-diet"], [data-patient-screen="wellness-exercise"])) {
@@ -608,6 +611,8 @@ ion-app {
   ion-modal.sp-register,
   .patient-layout[data-patient-screen="wellness-exercise"] .patient-page,
   ion-modal.ex-check-sheet,
+  ion-modal.vita-panel-modal,
+  ion-modal.voice-modal,
   .patient-layout[data-patient-screen="wellness-vitals"] .patient-page {
     --ui-accent-gradient: var(--ui-primary);
     --wellness-bg-start: var(--ui-canvas);

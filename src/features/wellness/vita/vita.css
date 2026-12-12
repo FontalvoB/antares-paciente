@@ -1251,3 +1251,35 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   color: var(--tx);
 }
 .vita-analysis ion-progress-bar { grid-column: 1 / -1; }
+
+@media (prefers-color-scheme: dark) {
+  .vita-live-chip,
+  .patient-layout:not([data-patient-screen="home"], [data-patient-screen="prof"]) .vita-nudge {
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+    box-shadow: none;
+  }
+
+  .vita-msg-user .vita-bubble { color: var(--ui-on-primary); }
+  .vita-live-card-actions ion-button.vita-live-primary,
+  .vita-panel ion-button.vita-panel-send,
+  .vita-msg-user .vita-file-chip,
+  .voice-modal ion-button.vc-use-chat,
+  .voice-modal ion-button.vc-mute[aria-pressed="true"] {
+    --color: var(--ui-on-primary);
+  }
+
+  .voice-modal .overlay-voice { background: var(--ui-canvas); }
+  .voice-modal ion-button.bt-primary {
+    --background: var(--ui-primary);
+    --color: var(--ui-on-primary);
+  }
+
+  body.vita-panel-open ion-app > :is(ion-action-sheet, ion-alert) {
+    --background: var(--ui-surface-raised);
+    --button-background: var(--ui-surface-raised);
+    --button-color: var(--ui-primary);
+    --button-background-activated: var(--ui-primary-soft);
+    --color: var(--ui-text);
+  }
+}
