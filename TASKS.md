@@ -13,12 +13,12 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
-- [ ] P0 · exercise · La sesión de A oculta el inicio de B en el mismo teléfono (REVIEW 5b25d30f) — con A completada y B pendiente el mismo día, B ve Empezar y puede iniciar incluso si existe una marca antigua.
-- [ ] P0 · exercise · Contraste insuficiente en los días fuera del plan (REVIEW 73001652) — verificar al menos 4,5:1 en las letras de la primera y la última semana, también al seleccionar un día fuera del plan.
-- [ ] P0 · exercise · El reintento automático puede enviar a B el ejercicio de A (REVIEW 8d5fd9fd) — simular un fallo en A, abrir B y comprobar cero POST de reintento en B y un único reintento al volver a A.
-- [ ] P0 · exercise · El flujo de Saltar concede el paso sin completar ejercicios (REVIEW 8d5fd9fd) — si se omiten todos no se envía el paso ni se otorgan puntos y el resumen parcial refleja solo ejercicios realizados y tiempo activo tras retomar.
-- [ ] P0 · exercise · El reintento de sesión usa una marca sin propietario (QA) — separar por cuenta y fecha, ignorar marcas previas sin dueño y verificar con dos cuentas el mismo día que B nunca muestra ni envía el paso de A.
-- [ ] P0 · exercise · El cierre acredita ejercicios saltados y minutos planificados (QA) — contar ejercicios realizados y tiempo activo incluso tras retomar, comprobar omisión parcial y total y mantener pendiente el paso si se omitieron todos.
+- [x] P0 · exercise · La sesión de A oculta el inicio de B en el mismo teléfono (REVIEW 5b25d30f) — con A completada y B pendiente el mismo día, B ve Empezar y puede iniciar incluso si existe una marca antigua.
+- [x] P0 · exercise · Contraste insuficiente en los días fuera del plan (REVIEW 73001652) — verificar al menos 4,5:1 en las letras de la primera y la última semana, también al seleccionar un día fuera del plan.
+- [x] P0 · exercise · El reintento automático puede enviar a B el ejercicio de A (REVIEW 8d5fd9fd) — simular un fallo en A, abrir B y comprobar cero POST de reintento en B y un único reintento al volver a A.
+- [x] P0 · exercise · El flujo de Saltar concede el paso sin completar ejercicios (REVIEW 8d5fd9fd) — si se omiten todos no se envía el paso ni se otorgan puntos y el resumen parcial refleja solo ejercicios realizados y tiempo activo tras retomar.
+- [x] P0 · exercise · El reintento de sesión usa una marca sin propietario (QA) — separar por cuenta y fecha, ignorar marcas previas sin dueño y verificar con dos cuentas el mismo día que B nunca muestra ni envía el paso de A.
+- [x] P0 · exercise · El cierre acredita ejercicios saltados y minutos planificados (QA) — contar ejercicios realizados y tiempo activo incluso tras retomar, comprobar omisión parcial y total y mantener pendiente el paso si se omitieron todos.
 - [x] P0 · protocol · La confirmación manual permite registrar Dieta y Ejercicio con el Motor bloqueado, en error o cargando (REVIEW 09a925c2) — solo unlinked habilita esta excepción; verificar que 409, error y carga no ofrecen confirmar ni envían el paso. — 88349d0e
 - [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
 - [x] P0 · protocol · Día cerrado con pasos pendientes oculta el acceso al cierre (REVIEW e87941c7) — con Motor vinculado, check-in registrado y 3/5, la tarjeta permite ver el cierre y ningún paso aparece como acción de ahora. — 09a925c2 · `screenshots/2026-12-11/p0/`
@@ -154,6 +154,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [x] P3b · exercise · Dar respuesta al toque y a la selección de día.
 - [x] P3b · exercise · Mantener el aviso de bienestar al avanzar y evitar el reintento simultáneo al cerrar.
 - [x] P3b · exercise · Evitar que SOS tape la explicación del chequeo y ajustar la semana en pantallas pequeñas.
+- [~] P3b · exercise · Mostrar la demo y el botón al expandir una tarjeta junto al dock.
 
 ## P1b — Protocolo: interacción
 
