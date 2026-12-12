@@ -12,6 +12,10 @@ function useMediaPreference(query: string, fallback: boolean) {
   return useSyncExternalStore(subscribe, () => media?.matches ?? fallback, () => fallback);
 }
 
+export function useSystemDarkMode(): boolean {
+  return useMediaPreference("(prefers-color-scheme: dark)", false);
+}
+
 /** `prefers-reduced-transparency: reduce` → el vidrio debe pintarse opaco. */
 export function useReducedTransparency(): boolean {
   return useMediaPreference("(prefers-reduced-transparency: reduce)", false);
