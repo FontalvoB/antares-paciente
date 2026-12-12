@@ -22,7 +22,8 @@ function VitaActionControls({ action }: { action: VitaAction }) {
   const { navigate, openTests, showToast } = useApp();
   const { t, lang } = useI18n();
   const destination = vitaDestinations[action.destination];
-  const comingSoon = isComingSoonTask(destination.screen?.replace(/^program-/, "") ?? "");
+  const legacyExercise = action.destination === "exercise" && Boolean(action.resourceId);
+  const comingSoon = isComingSoonTask(legacyExercise ? "ejercicio" : destination.screen?.replace(/^program-/, "") ?? "");
   const [proposal, setProposal] = useState<VitaTaskProposal | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -89,7 +90,7 @@ function VitaActionControls({ action }: { action: VitaAction }) {
     try { await readVitaContext(action, context(), false); }
     catch { if (current()) setMessage("Actividad registrada. No pudimos actualizar el programa; vuelve a abrirlo."); }
   });
-  const canRecord = !comingSoon && (action.destination === "podcast" || (action.destination === "exercise" && Boolean(action.resourceId))) && !recorded;
+  const canRecord = !comingSoon && (action.destination === "podcast" || legacyExercise) && !recorded;
   // Transparencia (§8): la acción se rotula como sugerencia, el registro avisa
   // de que pedirá confirmación y el resultado queda como hecho o como aviso.
   return <div className={`vita-action-controls${recorded ? " is-done" : ""}`} data-state={busy ? "checking" : recorded ? "done" : invalid ? "invalid" : "idle"}>
