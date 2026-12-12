@@ -467,3 +467,9 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 [frontend] Ionic aplica `-apple-system-body` a la raíz en WebKit. Con la letra ampliada, Inicio redistribuye los accesos, los datos del plan y sus pasos según el ancho en rem. La navegación conserva su fila y el aviso ocupa el ancho de ambas columnas.
 
 [propuesto] Migrar después el contenido de Perfil, hojas de dominio, flujos de cuenta y pantallas secundarias por grupos. Antes de ampliar el alcance, revisar en cada grupo el contraste de texto y acciones, teclado, errores, contenido parcial y cambio de apariencia sin reiniciar. Las vistas pendientes conservan su paleta clara.
+
+#### Evidencia de la primera fase
+
+- En Playwright con datos locales se probó el cambio en caliente de la apariencia en 375 × 812 y 440 × 956. Las capturas están en `screenshots/2026-12-12/shell-sistema-*-despues-*.png`. Inicio, Protocolo, Nutrición y Ejercicio tienen superficies oscuras y acciones con primer plano propio. El menú y el pie siguen la preferencia del sistema.
+- Con raíces de 16, 32 y 47 px se compararon los anchos de texto y contenedor de los accesos rápidos, día, semana, pasos del plan y pie. No se encontraron etiquetas recortadas en esos controles. En el mini dedicado se cambió el tamaño del sistema a `accessibility-large`. El antes y el después están en `screenshots/2026-12-12/tap/shell-ios-texto200-*.png`.
+- Los cuatro proyectos de Playwright comprobaron las dos filas de Perfil al 100 % y 200 % y el bloqueo de los toques en SOS mientras se presenta una alerta. La prueba de alertas verifica de nuevo el destino del toque tras cerrar. Las pruebas de componente cubren también la hoja modal y el teclado.
