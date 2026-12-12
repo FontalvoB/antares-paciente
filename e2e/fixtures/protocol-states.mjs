@@ -11,6 +11,7 @@
 //   error     el servidor de recompensas falla (500)
 //   lento     las recompensas tardan 6 s (estado de carga)
 
+const USER_ID = "11111111-1111-4111-8111-111111111111";
 const AMOUNTS = { exercise: 10, diet: 10, vitals: 10, emotional: 10, chest: 30 };
 const ALL = ["exercise", "diet", "vitals", "emotional", "chest"];
 const text = (es, en) => ({ es, en });
@@ -97,6 +98,36 @@ export async function installProtocolScenario(page, scenario) {
   });
 
   if (state.fail) return;
+
+  // Lo hecho hoy, para que los pasos muestren su resultado real: comidas en
+  // el diario local de la cuenta y pasos en la API de signos vitales.
+  const meals = state.steps.diet ? (base.meals ?? 3) : 0;
+  await page.addInitScript(
+    ({ key, date, count }) => {
+      const ids = ["breakfast", "lunch", "snack", "dinner"].slice(0, count);
+      const eaten = Object.fromEntries(ids.map((id) => [id, { kcal: 400, loggedAt: `${date}T12:00:00Z` }]));
+      localStorage.setItem(key, JSON.stringify({ simplified: false, days: count ? { [date]: { eaten } } : {} }));
+    },
+    { key: `wellness.diet.v1:${USER_ID}`, date: localDate, count: meals },
+  );
+  if (state.steps.vitals) {
+    await page.addInitScript(
+      ({ key, date }) => {
+        const day = { date, value: 7420, source: "apple", measuredAt: `${date}T12:00:00Z`, timezoneOffset: 300, previous: [] };
+        localStorage.setItem(key, JSON.stringify({ steps: { [date]: day } }));
+      },
+      { key: `wellness.vitals.v1.${USER_ID}`, date: localDate },
+    );
+  }
+  await page.route("**/api/v1/me/vitals", (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const reading = { value: 7420, diastolic: null, source: "apple", sourceChannel: null,
+      measuredAt: new Date().toISOString(), timezoneOffset: 300, device: null, note: null };
+    return route.fulfill({
+      json: { today: localDate, days: state.steps.vitals ? [{ metric: "steps", date: localDate, current: reading, previous: [] }] : [] },
+    });
+  });
+
   await page.route("**/api/v1/people/me/plan", (route) =>
     route.fulfill({
       json: {

@@ -6208,5 +6208,13 @@
   "¿Cómo te sientes?": "¿Cómo te sientes?",
   "Ya lo hice": "Ya lo hice",
   "Sí, ya lo hice": "Sí, ya lo hice",
-  "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.": "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho."
+  "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.": "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.",
+  "{min} min · {n} ejercicios": "{min} min · {n} ejercicios",
+  "{n} de 4 comidas": "{n} de 4 comidas",
+  "{n} pasos": "{n} pasos",
+  "1 medida hoy": "1 medida hoy",
+  "{n} medidas hoy": "{n} medidas hoy",
+  "{result} · +{points} puntos": "{result} · +{points} puntos",
+  "{min} min · 1 ejercicio": "{min} min · 1 ejercicio",
+  "Cofre abierto": "Cofre abierto"
 }

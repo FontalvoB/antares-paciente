@@ -22,6 +22,7 @@ import type { Screen as ScreenId } from "../../../types";
 import { useMotorDay } from "../calendar/useMotorDay";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
+import { stepResults, useTodayLogs } from "./protocol-results";
 import {
   checkinKey,
   checkinOwner,
@@ -112,7 +113,7 @@ type DayDot = {
 };
 
 export function WellnessProtocol() {
-  const { user, navigate, showToast } = useApp();
+  const { user, navigate, showToast, realMode } = useApp();
   const { t, lang } = useI18n();
   const [openRow, setOpenRow] = useState<ProtocolStepId | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -131,6 +132,22 @@ export function WellnessProtocol() {
   const motor = useMotorDay();
   const remote = motor.kind === "ready" ? motor.day : undefined;
   const exerciseMinutes = remote?.exercise?.minutes;
+  const vitalsDone =
+    data.protocol.find((step) => step.id === "vitals")?.done ?? false;
+  const logs = useTodayLogs(
+    checkinOwner(user),
+    Boolean(realMode && user?.id),
+    vitalsDone,
+  );
+  const results = stepResults({
+    t,
+    lang,
+    exercise: remote?.exercise,
+    meals: logs.meals,
+    vitals: logs.vitals,
+    today: logs.today,
+    chestOpen: data.protocol.find((step) => step.id === "chest")?.done,
+  });
   const day = remote?.today ?? (motor.kind === "legacy" ? data.day : null);
   const closed = account
     ? snapshot?.today.closed || remote?.logStatus === "recorded"
@@ -355,7 +372,7 @@ export function WellnessProtocol() {
                     {status.sub && (
                       <p className="pr-status-sub">{status.sub}</p>
                     )}
-                    </div>
+                  </div>
                 </div>
               </section>
             )}
@@ -442,10 +459,20 @@ export function WellnessProtocol() {
                     : locked
                       ? "locked"
                       : "todo";
+                const result = results[step.id];
                 const statusText = step.done
-                  ? earned
-                    ? t("Hecho · +{points} puntos", { points: String(earned) })
-                    : t("Hecho")
+                  ? result
+                    ? earned
+                      ? t("{result} · +{points} puntos", {
+                          result,
+                          points: String(earned),
+                        })
+                      : result
+                    : earned
+                      ? t("Hecho · +{points} puntos", {
+                          points: String(earned),
+                        })
+                      : t("Hecho")
                   : isNext
                     ? t("Ahora")
                     : locked

@@ -42,6 +42,7 @@ async function open(page, baseURL, scenario) {
       });
     });
   }
+  if (process.env.IOSUI_DEBUG) page.on("request", (r) => r.url().includes("/api/") && console.log("REQ", r.method(), new URL(r.url()).pathname));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Para ahora", exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Ver todo", exact: true }).click();
