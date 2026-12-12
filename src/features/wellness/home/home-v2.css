@@ -845,17 +845,6 @@
   box-shadow: var(--hm2-shadow);
 }
 .hm2-community-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline: 2px; }
-.hm2-community-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  color: var(--aw-iris);
-  background: var(--aw-iris-soft);
-  font-size: 16px;
-}
 .hm2-community-head h2 { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -.02em; }
 
 /* Eventos de clubes (primero): ficha de fecha + título, club y hora. */
@@ -1206,12 +1195,6 @@ ion-modal.hm2-sheet {
   min-height: var(--ui-target);
   margin-block-end: var(--ui-space-2);
 }
-.hm2-inner .hm2-section-head h2 {
-  color: var(--ui-text);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
 .hm2-inner .hm2-section-head .hm2-link-button {
   margin-block: 0;
   --color: var(--ui-primary);
@@ -1257,3 +1240,22 @@ ion-modal.hm2-sheet {
 @container (max-width: 23rem) {
   .hm2-inner .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.hm2-inner .hm2-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  margin: 0;
+  font: var(--ui-text-title-l);
+  color: var(--ui-text);
+}
+.hm2-inner .hm2-section-title ion-icon {
+  flex: none;
+  padding: var(--ui-space-2);
+  font-size: 1.25rem;
+  color: var(--ui-primary);
+  background: var(--ui-primary-soft);
+  border-radius: var(--ui-radius-md);
+}
+.hm2-inner .hm2-community { margin-block-start: var(--ui-space-6); }
+.hm2-inner .hm2-community-head { margin-block-end: var(--ui-space-3); }

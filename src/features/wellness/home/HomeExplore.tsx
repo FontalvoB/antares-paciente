@@ -1,6 +1,7 @@
+import { HomeSectionTitle } from "./HomeSectionTitle";
 import { motion, type MotionProps } from "framer-motion";
 import { IonButton, IonIcon } from "@ionic/react";
-import { schoolOutline } from "ionicons/icons";
+import { compassOutline, schoolOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Capability, CapabilityId } from "../explore/capabilities";
 import { NotifyButton } from "../explore/NotifyButton";
@@ -19,7 +20,7 @@ export function HomeExploreRail({ items, notify, onOpen, onToggleNotify, cardMot
   return (
     <section className="hm2-section hm2-section-discovery" aria-labelledby="hm2-explore-title">
       <div className="hm2-section-head">
-        <h2 id="hm2-explore-title">{t("Explora")}</h2>
+        <HomeSectionTitle id="hm2-explore-title" icon={compassOutline}>{t("Explora")}</HomeSectionTitle>
       </div>
       <ul className="hm2-rail" aria-label={t("Módulos para explorar")}>
         {items.map((item, index) => {

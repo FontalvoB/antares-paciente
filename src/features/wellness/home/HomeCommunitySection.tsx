@@ -1,3 +1,4 @@
+import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useId, useState } from "react";
 import { motion, type MotionProps } from "framer-motion";
 import { IonButton, IonChip, IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
@@ -57,8 +58,7 @@ export function HomeCommunitySection({ post, events, onOpenPost, onOpenEvent, on
   return (
     <motion.section className="hm2-community" aria-labelledby="hm2-community-title" {...motionProps}>
       <div className="hm2-community-head">
-        <span className="hm2-community-icon" aria-hidden="true"><IonIcon icon={peopleOutline} /></span>
-        <h2 id="hm2-community-title">{t("Comunidad")}</h2>
+        <HomeSectionTitle id="hm2-community-title" icon={peopleOutline}>{t("Comunidad")}</HomeSectionTitle>
       </div>
 
       {events && events.length > 0 && (

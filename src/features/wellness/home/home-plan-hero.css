@@ -23,17 +23,6 @@
   display: block;
   color: var(--hm2-hero-ink);
 }
-.hm2-screen .hm2-hero .hm2-hero-sr {
-  margin: 0;
-  padding: 0;
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Los chips se apilan si no caben; "Hoy te queda" se queda arriba al final. */
 .hm2-hero-chips {
   display: grid;
