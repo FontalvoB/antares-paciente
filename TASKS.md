@@ -280,7 +280,11 @@ siendo de ios-shell). Contrato: `docs/vita-actions-v2.md` (lo escribe vita-agent
 prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo con la cuenta real
 (`set -a; . ~/.config/agentic-ios/credentials.env; set +a`, nunca imprimirla). NO push.
 
-- [~] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
+- [x] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
 - [ ] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
 - [ ] P3b · vita · F1-A3 Lo que Vita registra aparece al instante en Hoy, Inicio, Protocolo, Nutrición y Medicación (refrescar datos tras confirmar), sin duplicados.
 - [ ] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
+
+## Revisión del usuario 2026-12-12 — CHAT DE VITA (dueño: ios-exercise). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
+
+- [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.

@@ -4,6 +4,7 @@ import { VoiceTextPanel } from "../features/wellness/vita/VitaEntry";
 import { requestVitaPanel } from "../features/wellness/vita/panel-store";
 import { setVitaCallLabel } from "../features/wellness/vita/call-label";
 import { setVitaCallPresence } from "../features/wellness/vita/call-presence";
+import { voiceGreeting } from "../utils/voiceTranscript";
 import { voiceMessage } from "../utils/voiceMessages";
 import type {
   VoiceMessagePayload,
@@ -99,6 +100,7 @@ interface ActiveVoiceSession {
   revoked?: boolean;
   controller: AbortController;
   messages: Map<string, ChatMessage>;
+  greeted?: boolean;
 }
 
 /** Props de la cápsula visual compartida por ambos motores. */
@@ -687,7 +689,11 @@ export function VoiceOverlay() {
       }
     }
     else {
-      setBotLine(message.text);
+      const greeting = voiceGreeting(message);
+      if (!greeting || (greeting === "complete" && !sdkSession!.greeted)) {
+        setBotLine(message.text);
+        if (greeting) sdkSession!.greeted = true;
+      }
       setActions(normalizeVitaActions("actions" in payload ? payload.actions : undefined));
     }
   };
@@ -716,7 +722,7 @@ export function VoiceOverlay() {
     };
     sdkSession!.messages.set(message.id, corrected);
     upsertVoiceMessage(corrected);
-    setBotLine(corrected.text);
+    if (!voiceGreeting(corrected)) setBotLine(corrected.text);
   };
   const interruptVoiceMessage = () => {
     try {

@@ -718,46 +718,17 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   from { opacity: 0; transform: scale(0.6); }
 }
 
-/* AWA-202: cabecera del panel ordenada. «Hey Vita» en su propia fila con
-   padding de 16, aviso legal de una línea desplegable y Explorar como icono. */
+/* La preferencia se desplaza con el historial y no resta altura al teclado. */
+.vita-panel-log > * { flex-shrink: 0; }
 .vita-wake-row:empty { display: none; }
-.vita-wake-row {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--aw-line, rgba(60, 60, 110, 0.12));
-}
 .vita-wake-row ion-toggle {
   width: 100%;
   min-height: 44px;
-  font-size: 15px;
+  font-size: 14px;
+  color: var(--ui-text);
 }
+.vita-panel-note > span { min-width: 0; overflow-wrap: anywhere; }
 .vita-panel-explore { margin: 12px 16px 0; }
-.vita-panel-note > span {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.vita-panel-note.is-open > span { white-space: normal; }
-.vita-panel-note-toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: -6px -4px -6px 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-}
-.vita-panel-note-toggle ion-icon { margin: 0; transition: transform 150ms ease; }
-.vita-panel-note.is-open .vita-panel-note-toggle ion-icon { transform: rotate(180deg); }
-.vita-panel-note-toggle:focus-visible { outline: 2px solid var(--aw-iris-ink); outline-offset: 1px; }
-@media (prefers-reduced-motion: reduce) {
-  .vita-panel-note-toggle ion-icon { transition: none; }
-}
-
 /* P2 · 07 · Vita vivo (AWA-201): estado vacío proactivo en Inicio. */
 .vita-panel-empty.is-live > p { margin-top: 18px; }
 .vita-live { display: grid; justify-items: center; text-align: center; gap: 6px; }
@@ -1089,28 +1060,6 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   .vita-panel ion-button.vita-panel-send {
     margin-inline-start: auto;
   }
-  /* Aviso legal: el texto baja a su propia fila (bajo el icono, el chevron y
-     el SOS) y se lee en dos líneas; el chevron sigue mostrándolo entero. */
-  body.vita-panel-open .vita-panel-note {
-    flex-wrap: wrap;
-    padding-right: 12px;
-  }
-  /* La primera fila (icono + chevron) deja el hueco del SOS a la derecha. */
-  .vita-panel-note-toggle {
-    margin-inline-end: auto;
-  }
-  .vita-panel-note > span {
-    order: 1;
-    flex-basis: 100%;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  .vita-panel-note.is-open > span {
-    display: block;
-  }
   /* El aviso de error apila icono y texto para no gastar una columna. */
   .vita-turn-error {
     grid-template-columns: minmax(0, 1fr);
@@ -1260,7 +1209,10 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
     box-shadow: none;
   }
 
-  .vita-msg-user .vita-bubble { color: var(--ui-on-primary); }
+  .vita-panel-modal .vita-panel .vita-msg-user .vita-bubble,
+  .vita-panel-modal .vita-panel ion-button.vita-panel-send:not(.button-disabled) {
+    color: var(--ui-on-primary);
+  }
   .vita-live-card-actions ion-button.vita-live-primary,
   .vita-panel ion-button.vita-panel-send,
   .vita-msg-user .vita-file-chip,

@@ -511,3 +511,6 @@ La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` 
 - Confirmar solicita el registro una sola vez. Editar devuelve el control a la conversación para corregir los datos. Cancelar descarta la propuesta. La transcripción parcial nunca ejecuta una acción.
 - Mientras se procesa una decisión, los controles quedan bloqueados. Ante un fallo recuperable se reintenta la misma decisión. Si vence, se pide una propuesta nueva.
 - Solo un resultado confirmado muestra el registro como guardado. Deshacer se ofrece únicamente si el servidor lo admite.
+
+### U11 · De llamada a chat
+Al volver al chat, el aviso completo queda visible y la preferencia de escucha se desplaza con el historial. La conversación muestra una bienvenida por hilo, las preguntas y las respuestas sin duplicar fragmentos de apertura. El filtro solo afecta a la presentación.
