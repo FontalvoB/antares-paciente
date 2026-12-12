@@ -853,6 +853,22 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - Sin hallazgos.
 
+## f73f5c11 test(integration): el mock de framer-motion de SOS exporta useSpring (P0 REVIEW 839a5d0d) — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## ab8d6b6a docs(tasks): P0 de SOS en la rama integrada resuelto — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## c4cf9888 docs(blockers): estado de la suite integrada y prueba de identidad de Vita — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
+## ab94bd46 docs(blockers): ítems abiertos fuera del área de Nutrición e integración — revisado 2026-12-12 03:56
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1056,3 +1072,7 @@ a97bb8c4 [reviewed]
 d57df86d [reviewed]
 b804292c [reviewed]
 6be28dba [reviewed]
+f73f5c11 [reviewed]
+ab8d6b6a [reviewed]
+c4cf9888 [reviewed]
+ab94bd46 [reviewed]
