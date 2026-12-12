@@ -1,4 +1,7 @@
 import { useEffect, useRef } from "react";
+import { snapOrb } from "./orb-position";
+import { IonIcon } from "@ionic/react";
+import { mic } from "ionicons/icons";
 import { useI18n } from "../../i18n/I18nContext";
 import { CompanionOrb, type VitaOrbState } from "./CompanionOrb";
 import type { VitaPearlHandle } from "./vita-pearl/VitaPearl";
@@ -19,26 +22,40 @@ export function DockVitaOrb({
 }: DockVitaOrbProps & { paused: boolean; expanded: boolean; activeCall: boolean }) {
   const { t } = useI18n();
   const pearl = useRef<VitaPearlHandle>(null);
-  const hold = useRef<number | undefined>(undefined);
-  const origin = useRef<{ x: number; y: number; id: number } | null>(null);
+  const origin = useRef<{ x: number; y: number; id: number; time: number } | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ bottom: number; min: number; max: number; top: number } | null>(null);
   const consumed = useRef(false);
-  const latest = useRef(onLongPress);
-  latest.current = onLongPress;
 
   function finish(cancelled: boolean) {
-    window.clearTimeout(hold.current);
     if (!origin.current) return;
     origin.current = null;
+    drag.current = null;
+    if (button.current) {
+      delete button.current.dataset.dragging;
+      button.current.style.removeProperty("translate");
+    }
     if (cancelled) consumed.current = true;
     pearl.current?.release(!cancelled);
   }
 
   useEffect(() => {
+    const node = button.current;
+    const page = node?.closest(".patient-layout")?.querySelector(".patient-screen");
+    const settle = () => node?.style.removeProperty("--orb-lift");
+    const changes = new MutationObserver(settle);
+    if (page) changes.observe(page, { childList: true, subtree: true, characterData: true });
+    page?.addEventListener("scroll", settle, true);
+    page?.addEventListener("ionScrollStart", settle);
+    window.addEventListener("resize", settle);
     const cancel = () => finish(true);
     document.addEventListener("visibilitychange", cancel);
     window.addEventListener("blur", cancel);
     return () => {
-      window.clearTimeout(hold.current);
+      changes.disconnect();
+      page?.removeEventListener("scroll", settle, true);
+      page?.removeEventListener("ionScrollStart", settle);
+      window.removeEventListener("resize", settle);
       document.removeEventListener("visibilitychange", cancel);
       window.removeEventListener("blur", cancel);
     };
@@ -48,31 +65,60 @@ export function DockVitaOrb({
   return (
     <button
       type="button"
+      ref={button}
       className="hm2-dock-vita"
-      aria-label={t(activeCall ? "Restaurar llamada" : "Abrir conversación con Vita")}
-      aria-description={activeCall ? undefined : t("Vita, tu acompañante. Toca para hablar.")}
+      onKeyDown={event => {
+        if (event.key === "Enter" && event.shiftKey) {
+          event.preventDefault();
+          onLongPress?.();
+        }
+      }}
+      aria-keyshortcuts="Shift+Enter"
+      aria-label={t(activeCall ? "Restaurar llamada" : "Hablar con Vita")}
+      aria-description={activeCall ? undefined : t("Mantén pulsado para abrir el chat de Vita.")}
       aria-haspopup="dialog"
       aria-expanded={!activeCall && expanded}
       onPointerDown={(event) => {
         if (event.button !== 0 || event.isPrimary === false) return;
         finish(true);
         consumed.current = false;
-        origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, time: Date.now() };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
         pearl.current?.press();
-        if (onLongPress) hold.current = window.setTimeout(() => {
-          if (!origin.current || !latest.current) return;
-          consumed.current = true;
-          latest.current();
-        }, HOLD_MS);
       }}
       onPointerMove={(event) => {
         const start = origin.current;
-        if (start && start.id === event.pointerId &&
-            Math.hypot(start.x - event.clientX, start.y - event.clientY) > SLOP) finish(true);
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        const node = event.currentTarget;
+        if (!drag.current) {
+          if (consumed.current || Math.hypot(dx, dy) <= SLOP) return;
+          consumed.current = true;
+          const box = node.getBoundingClientRect();
+          const area = node.closest(".patient-layout")?.getBoundingClientRect() ?? box;
+          const bottom = node.parentElement!.getBoundingClientRect().bottom;
+          drag.current = { min: area.left - box.left, max: area.right - box.right,
+            top: area.top - box.top, bottom: bottom - box.bottom };
+          node.dataset.dragging = "true";
+        }
+        const limits = drag.current;
+        node.style.translate = Math.max(limits.min, Math.min(dx, limits.max)) + "px " +
+          Math.max(limits.top, Math.min(dy, limits.bottom)) + "px";
       }}
-      onPointerUp={(event) => { if (event.pointerId === origin.current?.id) finish(false); }}
+      onPointerUp={event => {
+        if (event.pointerId !== origin.current?.id) return;
+        // Resolver al soltar permite arrastrar tras una pausa sin abrir el chat.
+        const start = origin.current;
+        if (!start) return;
+        const moved = drag.current || Math.hypot(event.clientX - start.x, event.clientY - start.y) > SLOP;
+        const held = !moved && onLongPress && Date.now() - start.time >= HOLD_MS;
+        if (moved) snapOrb(event.currentTarget, event.clientX, event.clientY);
+        finish(Boolean(moved || held));
+        if (held) onLongPress?.();
+      }}
       onPointerCancel={() => finish(true)}
-      onPointerLeave={() => finish(true)}
+      onLostPointerCapture={() => finish(true)}
       onContextMenu={(event) => { if (onLongPress) event.preventDefault(); }}
       onClick={(event) => {
         const skip = consumed.current && event.detail !== 0;
@@ -83,6 +129,7 @@ export function DockVitaOrb({
       <span className="hm2-dock-vita-art" aria-hidden="true">
         <CompanionOrb ref={pearl} state={state} paused={paused} />
       </span>
+      <IonIcon className="vita-listening" icon={mic} aria-hidden="true" />
       <span className="hm2-dock-call-meter" aria-hidden="true">
         <VitaVoiceCadence />
         Vita

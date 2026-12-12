@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import "./notifications-modal.css";
 import {
   IonBadge,
   IonButton,
@@ -9,6 +10,9 @@ import {
 } from "@ionic/react";
 import {
   calendarOutline,
+  clipboardOutline,
+  listOutline,
+  ribbonOutline,
   chatbubbleEllipsesOutline,
   checkmarkDoneOutline,
   close,
@@ -32,22 +36,7 @@ import { notificationActionLabel, requiresAction, resolveNotificationTarget } fr
 
 import type { InAppNotification } from "../../services/notifications/types";
 
-/**
- * Centro de avisos de salud in-app (Fase 11, tarea 2.3).
- *
- * Cumplimiento Ionic-first (skill `ionic-rules`): el overlay es `IonModal` con
- * `IonContent`, las acciones son `IonButton`, el conteo es `IonBadge` y la
- * carga usa `IonSkeletonText`. Las tarjetas son un componente de dominio
- * (excepción documentada como `PatientCard`/`MealCard`/`PostCard`): bento
- * blanco con borde sutil, punto de no leído e icono temático en pastel.
- *
- * Agrupación temporal: "Hoy" (últimas 24 h) y "Esta semana" (resto).
- * Al tocar un aviso se marca como leído y se navega a su destino clínico
- * (deep-link por prefijo de `type`); "Marcar todas como leídas" vacía el
- * conteo. Todo texto visible pasa por `t()` (skill `i18n-translations`).
- */
-
-
+/** Agrupa por día local y conserva el historial de lectura del servidor. */
 interface IconTheme {
   icon: string;
   tone: string;
@@ -55,6 +44,10 @@ interface IconTheme {
 
 /** Icono temático + tono pastel según el código del aviso. */
 export function themeForNotification(type: string): IconTheme {
+  if (type.startsWith("safety_")) return { icon: shieldCheckmarkOutline, tone: "alert" };
+  if (type.startsWith("health_test") || type.startsWith("assessment")) return { icon: clipboardOutline, tone: "appt" };
+  if (type.includes("protocol")) return { icon: listOutline, tone: "nut" };
+  if (type.startsWith("level") || type.startsWith("rank")) return { icon: ribbonOutline, tone: "streak" };
   if (type === "medication_reminder") return { icon: medicalOutline, tone: "default" };
   if (
     type.startsWith("appointment_video") ||
@@ -142,7 +135,11 @@ export function NotificationsModal({
     for (const item of notifications) {
       const sent = new Date(item.sentAt).getTime();
       // Lo que requiere acción va primero y no se repite en su grupo de fecha.
-      const key = requiresAction(item) ? ACTION_GROUP : sent >= dayStart ? "Hoy" : sent >= weekStart.getTime() ? "Esta semana" : "Anteriores";
+      // El contrato no incluye caducidad. No arrastrar recordatorios de días anteriores.
+      const today = sent >= dayStart && sent <= now.getTime();
+      let key = "Anteriores";
+      if (today) key = requiresAction(item) ? ACTION_GROUP : "Hoy";
+      else if (sent >= weekStart.getTime() && sent < dayStart) key = "Esta semana";
       buckets[key].push(item);
     }
     return Object.entries(buckets).filter(([, items]) => items.length > 0);
@@ -170,9 +167,6 @@ export function NotificationsModal({
     <IonModal
       isOpen={isOpen}
       onDidDismiss={onDismiss ?? onClose}
-      initialBreakpoint={1}
-      breakpoints={[0, 1]}
-      handle
       onWillPresent={refresh}
       className="notifications-modal"
       aria-label={t("Notificaciones")}
@@ -275,11 +269,13 @@ function NotificationCard({
 }) {
   const { t } = useI18n();
   const theme = themeForNotification(item.type);
+  const icon = theme.tone === "default" && /^[⭐🌟]/u.test(item.title) ? ribbonOutline : theme.icon;
   const unread = item.readAt === null;
   const action = notificationActionLabel(item.type);
   const localAchievement = item.id.startsWith("local-achievement:");
-  const title = localAchievement ? item.title : t(item.title);
-  const message = localAchievement ? item.message : t(item.message);
+  const copy = (value: string) => (localAchievement ? value : t(value)).replace(/^[⭐🌟]\uFE0F?\s*/u, "");
+  const title = copy(item.title);
+  const message = copy(item.message);
   return (
     <button
       type="button"
@@ -288,7 +284,7 @@ function NotificationCard({
       aria-label={`${title}. ${formatNotificationTime(item.sentAt, t)}${unread ? `. ${t("Sin leer")}` : ""}`}
     >
       <span className={`nt-ico nt-ico-${theme.tone}`} aria-hidden="true">
-        <IonIcon icon={theme.icon} />
+        <IonIcon icon={icon} />
       </span>
       <span className="nt-body">
         <span className="nt-title-row">

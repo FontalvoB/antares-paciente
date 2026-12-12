@@ -4,12 +4,12 @@ import {
   barbellOutline,
   barChartOutline,
   checkmark,
+  clipboardOutline,
   chevronForward,
   flagOutline,
   leafOutline,
   medkitOutline,
   moonOutline,
-  notificationsOutline,
   peopleOutline,
   restaurantOutline,
   trophyOutline,
@@ -20,7 +20,6 @@ import type { WellnessHomeData } from "../state/wellness-home-store";
 import nutritionPhoto from "../../../assets/home/shortcut-nutrition.webp";
 import medicationsPhoto from "../../../assets/home/shortcut-medications.webp";
 import communityPhoto from "../../../assets/modules/comunidad.webp";
-import sosPhoto from "../../../assets/quick-access/shortcut-sos.webp";
 import { GOAL_LABEL } from "./useWellnessOverview";
 
 /**
@@ -45,35 +44,36 @@ export function WellnessPlanOverview({
   const { t } = useI18n();
   const activityCount = data.protocol.length;
   const completion = activityCount ? data.protocolDone / activityCount : 0;
+  const completed = new Set(data.protocol.filter(step => step.done).map(step => step.id));
   const stages = [
     {
       title: "Evaluación",
-      icon: checkmark,
-      done: data.batteriesCompleted === data.batteriesTotal,
+      icon: clipboardOutline,
+      done: data.batteriesTotal > 0 && data.batteriesCompleted === data.batteriesTotal,
       action: openTests,
     },
     {
       title: "Nutrición",
       icon: restaurantOutline,
-      done: false,
+      done: completed.has("diet"),
       action: () => navigate("wellness-diet"),
     },
     {
       title: "Actividad",
       icon: barbellOutline,
-      done: false,
+      done: completed.has("exercise"),
       action: () => navigate("wellness-exercise"),
     },
     {
       title: "Bienestar",
       icon: moonOutline,
-      done: false,
+      done: completed.has("emotional"),
       action: () => navigate("wellness-checkin"),
     },
     {
       title: "Seguimiento",
       icon: barChartOutline,
-      done: false,
+      done: completed.has("vitals"),
       action: () => navigate("wellness-vitals"),
     },
   ];
@@ -132,12 +132,14 @@ export function WellnessPlanOverview({
             <IonButton
               fill="clear"
               className={stage.done ? "is-done" : ""}
+              aria-description={t(stage.done ? "Completado" : "Pendiente")}
               key={stage.title}
               onClick={stage.action}
             >
               <span>
                 <i>
-                  <IonIcon icon={stage.icon} />
+                  <IonIcon icon={stage.icon} aria-hidden="true" />
+                  {stage.done && <IonIcon className="wh-stage-check" icon={checkmark} aria-hidden="true" />}
                 </i>
                 <span>{t(stage.title)}</span>
               </span>
@@ -199,7 +201,7 @@ export function WellnessProgress({
 }
 
 export function WellnessModules() {
-  const { navigate, openPanic } = useApp();
+  const { navigate } = useApp();
   const { t } = useI18n();
   const modules = [
     {
@@ -226,14 +228,6 @@ export function WellnessModules() {
       image: communityPhoto,
       action: () => navigate("com"),
     },
-    {
-      id: "sos",
-      title: "SOS",
-      copy: "Ayuda y orientación inmediata.",
-      icon: notificationsOutline,
-      image: sosPhoto,
-      action: openPanic,
-    },
   ] as const;
 
   return (
@@ -246,7 +240,6 @@ export function WellnessModules() {
             key={module.id}
             aria-label={t(module.title)}
             aria-description={t(module.copy)}
-            data-sos-access={module.id === "sos" ? true : undefined}
             onClick={module.action}
           >
             <span className="wh-shortcut-content">

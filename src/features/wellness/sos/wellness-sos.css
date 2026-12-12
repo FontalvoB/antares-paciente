@@ -115,3 +115,68 @@ ion-toast.app-toast {
   outline: 3px solid var(--navy);
   outline-offset: 2px;
 }
+
+/* La cuenta vive en el portal de SOS, fuera de la página del paciente. */
+.sos-layer .sos-reference.is-countdown {
+  background: var(--ui-canvas);
+  color: var(--ui-text);
+  --panic: var(--ui-sos);
+}
+.sos-screen.sos-reference.is-countdown .sos-topbar {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border-radius: 0;
+  min-height: auto;
+  padding: 12px 20px 18px;
+  box-shadow: none;
+}
+.sos-reference.is-countdown .sos-topbar::before,
+.sos-reference.is-countdown .sos-topbar::after { content: none; }
+.sos-reference.is-countdown .sos-brand strong,
+.sos-reference.is-countdown .sos-greeting h1 { color: var(--ui-text); }
+.sos-reference.is-countdown .sos-greeting p { color: var(--ui-text-secondary); }
+.sos-reference.is-countdown .sos-top-close { font-size: .875rem; --color: var(--ui-primary-pressed); min-height: 44px; }
+.sos-reference.is-countdown .sos-scroll-body { padding: 20px 16px; }
+.sos-reference.is-countdown .sos-countdown .sos-alert-card {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  padding: 18px 12px;
+  border: none;
+  box-shadow: none;
+  border-radius: var(--ui-radius-md);
+}
+.sos-reference.is-countdown .sos-countdown .sos-live {
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+  font-size: .75rem;
+}
+.sos-reference.is-countdown .sos-countdown .sos-countdown-orb {
+  background: var(--ui-sos);
+  color: var(--ui-on-sos);
+  box-shadow: none;
+}
+.sos-reference.is-countdown .sos-countdown-orb b { color: var(--ui-on-sos); }
+.sos-reference.is-countdown .sos-countdown-orb small { color: var(--ui-on-sos); }
+.sos-reference.is-countdown .sos-countdown .sos-copy h1 { color: var(--ui-text); font: var(--ui-text-title-m); }
+.sos-reference.is-countdown .sos-countdown .sos-copy p { color: var(--ui-text-secondary); font-size: .875rem; line-height: 1.45; }
+.sos-context { display: grid; margin: 16px 0; padding: 0 16px; background: var(--ui-surface); border-radius: var(--ui-radius-md); }
+.sos-context > div { display: grid; position: relative; gap: 4px; padding-inline-start: 38px; padding-block: 16px; }
+.sos-context > div + div { border-top: 1px solid var(--ui-border); }
+.sos-context ion-icon { position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%); font-size: 24px; color: var(--ui-primary); }
+.sos-context dt { color: var(--ui-text-secondary); font: var(--ui-text-label); }
+.sos-context dd { margin: 0; color: var(--ui-text); font-weight: 600; overflow-wrap: anywhere; }
+.sos-reference.is-countdown .sos-action-dock { background: var(--ui-canvas); }
+.sos-reference.is-countdown .sos-action-dock ion-button { min-height: 48px; height: auto; white-space: normal; --box-shadow: none; font-size: .875rem; }
+.sos-reference.is-countdown .sos-action-dock ion-button.sos-act-911 { --background: var(--ui-sos); --color: var(--ui-on-sos); }
+.sos-reference.is-countdown .sos-action-dock ion-button.sos-act-fam { --background: var(--ui-primary-soft); --color: var(--ui-primary-pressed); --border-color: var(--ui-border); }
+.sos-reference.is-countdown .sos-action-dock ion-button.sos-act-ok { --background: var(--ui-surface); --color: var(--ui-text); }
+.sos-screen.sos-reference.is-countdown .sos-action-dock ion-button.sos-act-fam.button-disabled {
+  opacity: 1;
+  --background: var(--ui-surface);
+  --color: var(--ui-text-secondary);
+}
+.sos-reference.is-countdown .sos-actions ion-button.sos-act-fam.button-disabled::part(native) {
+  color: var(--ui-text-secondary);
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+}

@@ -1156,17 +1156,11 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 .vita-quick section div { justify-content: space-between; }
 .vita-quick ion-button { min-height: 44px; white-space: normal; }
 .vita-wake-indicator {
-  position: fixed;
-  top: env(safe-area-inset-top);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  pointer-events: none;
-  font-size: .8125rem;
-  background: var(--wh);
-  color: var(--tx);
-  padding: .25rem .5rem;
-  border-radius: .5rem;
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
  .vita-item-row {
   display: flex;

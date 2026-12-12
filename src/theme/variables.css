@@ -491,9 +491,13 @@ ion-app {
 :root { --ui-night-canvas: #12121e; }
 /* El contenido y los overlays de Ionic heredan la misma paleta del sistema. */
 @media (prefers-color-scheme: dark) {
-  :is(.patient-toolbar, .patient-footer, ion-popover.patient-menu,
+  :is(.patient-footer, ion-popover.patient-menu,
       .app-shell:not(:has(.patient-layout)),
-      .patient-layout:not([data-patient-screen="prof"]),
+      .patient-layout,
+      .sos-reference.is-countdown,
+      ion-modal.xp-modal, ion-popover.xp-peek,
+      ion-modal.notifications-modal, ion-modal.wh-inbox-modal,
+      ion-modal.hm2-shortcuts,
       ion-modal.wc-sheet,
       ion-modal.wl-diet-modal,
       ion-modal.wl-diet-sheet,
@@ -665,7 +669,7 @@ ion-app {
     --ion-placeholder-color: var(--ui-text-secondary);
   }
   .app-shell:not(:has(.patient-layout)),
-  .app-shell:has(.patient-layout:not(.patient-peek, [data-patient-screen="home"], [data-patient-screen="prof"])) {
+  .app-shell:has(.patient-layout:not(.patient-peek, [data-patient-screen="home"])) {
     background-color: var(--ui-night-canvas);
   }
   :is(ion-alert.select-alert, ion-popover.select-popover) {

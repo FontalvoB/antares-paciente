@@ -8,8 +8,9 @@ import { InstantEnterContext, ScreenPeekContext } from "./shell/screen-peek";
 import type { Screen } from "../types";
 import { PatientFooter } from "./patient-footer";
 import { PatientMenu } from "./PatientMenu";
-import { VitaEntry } from "../features/wellness/vita";
-import type { DockVitaOrbProps } from "./brand/DockVitaOrb";
+import { VitaEntry, useVitaPanel } from "../features/wellness/vita";
+import { DockVitaOrb, type DockVitaOrbProps } from "./brand/DockVitaOrb";
+import { SosQuickAccess } from "./SosQuickAccess";
 import { AppDock } from "./shell/AppDock";
 
 type GuidedModule = "assessments" | "goal";
@@ -106,6 +107,8 @@ function LayoutFrame({
   ref?: Ref<HTMLDivElement>;
 }) {
   const [footer, setFooter] = useState<HTMLElement | null>(null);
+  const { voiceOpen, voiceMinimized, openVoice } = useApp();
+  const vita = useVitaPanel();
   const pageHasMenu =
     screen === "home" || screen === "wellness-plan" || screen === "prof";
   const dockScreen = guidedModule ? undefined : screen;
@@ -127,7 +130,16 @@ function LayoutFrame({
           {!guidedModule && !pageHasMenu && <PatientMenu />}
           <div className="patient-page">{children}</div>
         </div>
-        <footer className="patient-footer" ref={setFooter} />
+        <footer className="patient-footer" ref={setFooter}>
+          {guidedModule && (
+            <div className="vita-landing guided-actions">
+              <SosQuickAccess />
+              {allowVita && <DockVitaOrb state={vita.state} paused={vita.expanded || (voiceOpen && !voiceMinimized)}
+                expanded={vita.expanded} activeCall={voiceOpen && voiceMinimized}
+                onPress={() => { if (voiceOpen || !vita.onPress()) openVoice(); }} onLongPress={vita.open} />}
+            </div>
+          )}
+        </footer>
         {guidedModule ? (
           allowVita && <VitaEntry module={guidedModule} />
         ) : (

@@ -188,7 +188,7 @@ export function HomeTodayCard({
           </div>
           {steps ? (
             <div className="hm2-hero-ring-col">
-              <ProgressRing className="hm2-hero-ring" value={ratio(steps)} size={88} stroke={6}
+              <ProgressRing className="hm2-hero-ring" value={ratio(steps)} size={72} stroke={5}
                 label={t("Actividades completadas")} valueText={stepsText}>
                 <IonIcon icon={trophyOutline} />
                 <strong className="hm2-plan-step-count" data-wide={stepsCount.length > 3 || undefined}>{stepsCount}</strong>

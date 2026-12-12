@@ -505,16 +505,19 @@ En agent-shell-large, el orbe del dock abrió el panel correspondiente a Inicio,
 
 La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` recoge las cinco comprobaciones por módulo. En esta versión el panel del chat y el selector de adjuntos de Ionic permanecen claros en modo oscuro. Corresponde a ios-protocol según el reparto actualizado. Ver las capturas locales vita-attach, vita-photos y vita-cancel. El integrador verifica voz real en el iPhone y el diseño en agent-small.
 
-### Vita · Confirmación de registros en chat y llamada
+### Revisión del iPhone · U1 · SOS y Vita
 
+- En las pantallas del paciente la tercera acción de la barra es SOS. Abre la cuenta regresiva existente con Cancelar. El contenido de la página y las hojas dejan de ofrecer botones SOS adicionales. Los recorridos guiados conservan la salida propia y el acceso central solo cuando la cuenta lo permite.
+- Vita flota junto al contenido. Un toque abre la voz y mantener pulsado abre el chat del módulo. Con teclado, Mayús + Intro abre el chat. Si hay una llamada minimizada, se recupera. El micrófono junto al orbe indica la escucha de «Hey Vita».
+- Al arrastrar se suprime el toque. Al soltar se elige el borde y se evita el texto y los controles. Cuando cambia el contenido se vuelve al espacio reservado sobre la barra. Reducir movimiento conserva el rostro sin respiración ni desplazamiento animado.
+- En agent-shell-large con cuenta de prueba se comprobó el centro de la barra en claro y oscuro y el arrastre lento entre bordes. La pulsación larga se resuelve al soltar. AXe agotó el tiempo al repetir el gesto largo. Con Playwright y servicios simulados se comprobó arrastre, chat, cuenta regresiva y Cancelar sin efectuar llamadas. Vite compiló y el escáner de traducciones no encontró claves faltantes. El primer intento de TypeScript y los dos primeros de Vitest agotaron su tiempo en la Mac compartida.
+### Vita · Confirmación de registros en chat y llamada
 - La propuesta presenta el resumen y los datos recibidos. Leerla o abrir la conversación no registra nada.
 - Confirmar solicita el registro una sola vez. Editar devuelve el control a la conversación para corregir los datos. Cancelar descarta la propuesta. La transcripción parcial nunca ejecuta una acción.
 - Mientras se procesa una decisión, los controles quedan bloqueados. Ante un fallo recuperable se reintenta la misma decisión. Si vence, se pide una propuesta nueva.
 - Solo un resultado confirmado muestra el registro como guardado. Deshacer se ofrece únicamente si el servidor lo admite.
-
 ### U11 · De llamada a chat
 Al volver al chat, el aviso completo queda visible y la preferencia de escucha se desplaza con el historial. La conversación muestra una bienvenida por hilo, las preguntas y las respuestas sin duplicar fragmentos de apertura. El filtro solo afecta a la presentación.
-
 ### F1-A2 · Acciones sugeridas
 Desde chat o voz, tocar una acción abre la pantalla autorizada y deja libre la vista. Ejercicio vuelve a consultar al Motor y conserva la decisión de empezar. SOS va primero y solicita la confirmación sin cuenta regresiva. Si el shell no la admite, se indica el acceso manual. Solo la decisión explícita de activar envía el aviso.
 

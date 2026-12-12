@@ -229,8 +229,11 @@ export function WellnessHome({
     const timeout = window.setTimeout(() => setAcknowledgedJob(jobKey), 4500);
     return () => window.clearTimeout(timeout);
   }, [finishedHere, jobKey]);
+  // Excluir únicamente el mensaje de ejemplo recibido con planes de demostración.
   const inbox =
-    paidGeneration?.job.inbox.items ??
+    paidGeneration?.job.inbox.items.filter(({ body }) =>
+      !/^(?:los planes de demostración ya están listos|(?:your |the )?demo plans are ready)[.!]?$/i.test(body.trim())
+    ) ??
     local.job?.inbox.map((item) => {
       const [title, body] = INBOX_COPY[item.id];
       return { ...item, title: t(title), body: t(body) };
@@ -339,7 +342,7 @@ export function WellnessHome({
   }, [canManage, contactName, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
     supplementDoses, supplements.status, t, weight.bmi, weightKg, weightProduct]);
   const capabilities = useMemo(
-    () => withCommunity(withSupplements(CAPABILITIES, supplementDoses === null ? null : { dosesToday: supplementDoses })),
+    () => withCommunity(withSupplements(CAPABILITIES.filter(item => item.id !== "sos"), supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
   );
   const rail = useMemo(() => railCapabilities(explore.usage, capabilities), [explore.usage, capabilities]);
@@ -637,7 +640,6 @@ export function WellnessHome({
         onRemaining={() => afterClosingShortcuts(() => setRemainingOpen(true))}
         onInbox={() => afterClosingShortcuts(() => setInboxOpen(true))}
         onAskVita={() => afterClosingShortcuts(askVita)}
-        onPanic={() => afterClosingShortcuts(openPanic)}
         suggestion={suggestion}
         inboxCount={inbox?.length ?? 0}
       />
@@ -656,63 +658,72 @@ export function WellnessHome({
 
       {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 
-      <IonModal isOpen={inboxOpen} onDidDismiss={() => setInboxOpen(false)} className="wh-detail-modal">
-        <div className="wh-modal-content">
-          <IonButton fill="clear" className="wh-modal-close" onClick={() => setInboxOpen(false)} aria-label={t("Cerrar")}>
-            <IonIcon icon={closeOutline} />
-          </IonButton>
-          <section className="wh-card wh-inbox" aria-labelledby="wh-inbox-title">
-            <div className="wh-card-head">
+      <IonModal isOpen={inboxOpen} onDidDismiss={() => setInboxOpen(false)} aria-labelledby="wh-inbox-title" className="wh-inbox-modal">
+        <IonContent>
+          <div className="wh-inbox-content">
+            <header className="wh-inbox-heading">
               <h2 id="wh-inbox-title">{t("Bandeja")}</h2>
-            </div>
-            {inboxStatus === "pending" || inboxStatus === "running" ? (
-              <p className="wh-body">{t("Preparando tu bandeja")}</p>
-            ) : inboxStatus === "failed" ? (
-              <p className="wh-body">{t("No pudimos preparar tu bandeja")}</p>
-            ) : inbox?.length ? (
-              <IonList lines="full" className="wh-generation-list">
-                {inbox.map((item) => {
-                  const date = toLocalISODate(new Date(item.createdAt));
-                  return (
-                    <IonItem key={item.id}>
-                      <IonLabel className="ion-text-wrap">
-                        <h3>{item.title}</h3>
-                        <p>{item.body}</p>
-                        <time dateTime={item.createdAt}>{formatDateForDisplay(date)}</time>
-                      </IonLabel>
-                    </IonItem>
-                  );
-                })}
-              </IonList>
-            ) : (
-              <p className="wh-body">{t("No tienes mensajes nuevos")}</p>
-            )}
-          </section>
-
-          {data.batteriesCompleted < data.batteriesTotal && (
-            <section className="wh-card wh-batteries" aria-labelledby="wh-batteries-title">
-              <div className="wh-card-head">
-                <h2 id="wh-batteries-title">{t("Cuestionarios de bienestar")}</h2>
-                <span className="wh-counter">
-                  {t("{done} de {total}", {
-                    done: String(data.batteriesCompleted),
-                    total: String(data.batteriesTotal),
-                  })}
-                </span>
-              </div>
-              <p className="wh-body">
-                {t("Complétalos a tu ritmo para personalizar mejor tu plan. No bloquean tu día.")}
-              </p>
-              <div className="wh-progress" aria-hidden="true">
-                <i style={{ width: `${(data.batteriesCompleted / data.batteriesTotal) * 100}%` }} />
-              </div>
-              <IonButton fill="outline" expand="block" className="wh-secondary" onClick={() => { setInboxOpen(false); openTests(); }}>
-                <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
-                {t("Continuar cuestionarios")}
+              <IonButton fill="clear" className="wh-modal-close" onClick={() => setInboxOpen(false)} aria-label={t("Cerrar")}>
+                <IonIcon icon={closeOutline} />
               </IonButton>
+            </header>
+            <section className="wh-inbox" aria-labelledby="wh-inbox-title">
+              {inboxStatus === "pending" || inboxStatus === "running" ? (
+                <p className="wh-body" role="status">{t("Preparando tu bandeja")}</p>
+              ) : inboxStatus === "failed" ? (
+                <p className="wh-body" role="alert">{t("No pudimos preparar tu bandeja")}</p>
+              ) : inbox?.length ? (
+                <IonList lines="full" className="wh-inbox-list">
+                  {inbox.map((item) => {
+                    const date = toLocalISODate(new Date(item.createdAt));
+                    return (
+                      <IonItem key={item.id}>
+                        <IonLabel className="ion-text-wrap">
+                          <h3>{item.title}</h3>
+                          <p>{item.body}</p>
+                          <time dateTime={item.createdAt}>{formatDateForDisplay(date)}</time>
+                        </IonLabel>
+                      </IonItem>
+                    );
+                  })}
+                </IonList>
+              ) : (
+                <div className="wh-inbox-empty">
+                  <IonIcon icon={mailOutline} aria-hidden="true" />
+                  <p>{t("No tienes mensajes nuevos")}</p>
+                  {data.batteriesCompleted >= data.batteriesTotal && (
+                    <IonButton fill="clear" onClick={() => setInboxOpen(false)}>{t("Volver a Inicio")}</IonButton>
+                  )}
+                </div>
+              )}
             </section>
-          )}
-        </div>
+
+            {data.batteriesCompleted < data.batteriesTotal && (
+              <section className="wh-batteries" aria-labelledby="wh-batteries-title">
+                <div className="wh-card-head">
+                  <h2 id="wh-batteries-title">{t("Cuestionarios de bienestar")}</h2>
+                  <span className="wh-counter">
+                    {t("{done} de {total}", {
+                      done: String(data.batteriesCompleted),
+                      total: String(data.batteriesTotal),
+                    })}
+                  </span>
+                </div>
+                <p className="wh-body">
+                  {t("Complétalos a tu ritmo para personalizar mejor tu plan. No bloquean tu día.")}
+                </p>
+                <IonProgressBar
+                  aria-labelledby="wh-batteries-title"
+                  value={Math.max(0, data.batteriesCompleted) / data.batteriesTotal}
+                />
+                <IonButton expand="block" onClick={() => { setInboxOpen(false); openTests(); }}>
+                  <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
+                  {t("Continuar cuestionarios")}
+                </IonButton>
+              </section>
+            )}
+          </div>
+        </IonContent>
       </IonModal>
 
       <ExploreSheet
@@ -730,7 +741,6 @@ export function WellnessHome({
         notify={explore.notify}
         onOpen={openCapability}
         onToggleNotify={explore.toggleNotify}
-        onPanic={() => { setExploreOpen(false); openPanic(); }}
         onAskVita={() => { openVitaAfterExplore.current = true; setExploreOpen(false); }}
       />
 

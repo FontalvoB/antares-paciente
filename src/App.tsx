@@ -33,7 +33,7 @@ import { useKeyboardInset } from "./hooks/useKeyboardInset";
 import { useStatusBarContrast } from "./hooks/useStatusBarContrast";
 import { useTabletLayout } from "./hooks/useTabletLayout";
 import { PanicOverlay } from "./components/PanicOverlay";
-import { SosQuickAccess } from "./components/SosQuickAccess";
+import { SosAccessEnabled } from "./components/patient-footer";
 import { SosLayer } from "./components/SosLayer";
 import { useVitaPanel } from "./features/wellness/vita/panel-store";
 import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
@@ -226,7 +226,7 @@ function Router() {
       onPress: () => { if (voiceOpen || !vita.onPress()) openVoice(); },
       onLongPress: () => {
         if (voiceOpen) openVoice();
-        else if (!vita.onLongPress()) vita.onPress();
+        else vita.onLongPress();
       },
     },
   };
@@ -530,7 +530,9 @@ function Shell() {
           ) : legalAccess.canEnter ? (
             <AccountLegalStatusContext.Provider value={legalAccess.status}>
               <NotificationAnchor.Provider value={setNotificationAnchor}>
-                <Router />
+                <SosAccessEnabled.Provider value={!showingMembershipGate && !awaitingPaidQuestionnaire}>
+                  <Router />
+                </SosAccessEnabled.Provider>
               </NotificationAnchor.Provider>
             </AccountLegalStatusContext.Provider>
           ) : (
@@ -555,9 +557,8 @@ function Shell() {
           // que la key cruda del usuario se repetía (aviso de React).
           <WellnessReminderHost key={`wellness-reminders:${wellnessOwner}`} />
         )}
-        {/* KAN-137: SOS global por encima de modales, teclado, video y sesión. */}
+        {/* KAN-137: Solo la emergencia activa se eleva sobre las demás capas. */}
         <SosLayer>
-          {!showingMembershipGate && !awaitingPaidQuestionnaire && <SosQuickAccess />}
           <PanicOverlay />
         </SosLayer>
       </div>

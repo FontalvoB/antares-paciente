@@ -13,10 +13,17 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · shell · U4 Perfil, «Vibración al tocar» tiene 1,88:1 de contraste en oscuro (REVIEW a2e3e11e) — adaptar el indicador de .haptics-switch al fondo activo. Verificar en iOS nativo al menos 3:1 en los dos estados, en claro y oscuro y en ambos tamaños. Referencia shell-ios-qa-u4b-dark-large.png.
+- [ ] P1 · builder · F1-A3 · Nutrición no escucha vita:intake-refresh. El agua o comida confirmada por Vita puede aparecer en Inicio y faltar en Hoy e Historial. (REVIEW 23454ad8) — Leer el registro confirmado de la cuenta y fecha al recibir el evento y al entrar, sin sumar la propuesta. Probar comprobante repetido, cambio de cuenta y conservación de borradores.
+- [x] P0 · nutrition · En la vista previa de una foto apenas se leen «Revisa tu foto» y «Volver a tomar foto» (REVIEW b9ef40ec) — título y acción alcanzan 4,5:1 sobre sus fondos reales en claro y oscuro, en ambos tamaños. Verificar con una foto de galería y comprobar que se puede repetir o descartar. **Hecho (108fced8):** `--wl-on-scene` para el título, el texto y las acciones de la escena; verificado en claro y oscuro con `nutrition-states` foto (vista previa).
+- [ ] P0 · shell · F1-A2 · Las peticiones SOS por voz y chat emiten vita:sos-review sin receptor en el shell. Solo aparece el aviso de usar el botón manual. (REVIEW 197fb9d3) — Atender el evento en el shell, abrir la revisión por encima de Vita y esperar confirmación explícita. Con dobles, comprobar que tras 10 s no hay llamada ni envío, Cancelar vuelve al origen y el SOS manual mantiene su cuenta atrás.
+- [ ] P0 · shell · U1 · Mantener pulsado el orbe en Peso e IMC o Síntomas no abre el chat. Esas páginas no montan VitaEntry y se descarta el false de requestVitaPanel. (REVIEW 7c38da4b) — Abrir un solo chat de texto con foco y contexto correcto también sin panel local. Probar pulsación larga y Mayús+Enter en ambas rutas y comprobar que el toque corto sigue abriendo voz.
+- [ ] P1 · shell · U3 · La regla de dos columnas de Para ahora no tiene un ancestro con container-type en Inicio. Siguen cuatro columnas y el texto secundario mide 11 px a escala normal. (REVIEW b06f1145) — Definir un contenedor de ancho en Inicio o usar una media query aplicable. Comprobar dos columnas bajo 23 rem, metadatos de al menos 12 px y etiquetas completas al 200 % en ambos temas.
+- [ ] P0 · protocol · U10 · La versión local de Explorar mueve a la cabecera el SOS que U1 elimina. Las capturas u10-final muestran botón y mosaico SOS. U1 también elimina onPanic del llamador. (REVIEW 7c38da4b) — Integrar la barra de cierre sin recuperar xp-sos ni onPanic. Verificar tipos, ausencia de duplicados y acceso al único SOS desde la navegación al cerrar Explorar, con búsqueda activa y en ambos temas.
+- [ ] P1 · protocol · U6 · Si Notificaciones queda abierta al cambiar de día, los avisos de ayer siguen en Requieren tu acción. El cálculo de hoy se memoriza solo por lista y apertura. (REVIEW f4c37513) — Reagrupar al pasar la medianoche local y al volver del segundo plano. Probar 23:59 a 00:01 sin modificar la lista ni reabrir la hoja.
 - [x] P0 · exercise · U11 · Con la app en español, si el SDK saluda primero en inglés se conserva ese saludo y se oculta el español. La llamada en VoiceOverlay.tsx:695 también prioriza el primer saludo. (REVIEW d20f94f6) — Preferir el idioma activo en llamada e historial. Probar ambos órdenes en español e inglés, con una pregunta entre saludos, y conservar cada turno útil sin fragmentos ni duplicados.
 - [x] P1 · exercise · F1-A1 · Una propuesta record_water con resumen «Agua» y solo observedAt pasa parseCapture y habilita Confirmar sin mostrar la cantidad. (REVIEW 6a40b9ee) — Validar los datos esenciales de cada operación antes de confirmar. En chat y voz, sin amountMl solo se puede corregir o cancelar y no se envía la confirmación. Probar también una cantidad válida.
 - [x] P1 · exercise · F1-A2 · Ver sesión guiada descarta guided_workout.ref y solo navega a la portada de Ejercicio. (REVIEW 197fb9d3) — Resolver la referencia de la sesión solicitada desde chat y voz. Probar dos referencias distintas y una no disponible, con recuperación explícita y sin abrir otra rutina.
-- [ ] P0 · nutrition · En la vista previa de una foto apenas se leen «Revisa tu foto» y «Volver a tomar foto» (REVIEW b9ef40ec) — título y acción alcanzan 4,5:1 sobre sus fondos reales en claro y oscuro, en ambos tamaños. Verificar con una foto de galería y comprobar que se puede repetir o descartar.
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [x] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
   Playwright a 375 y 440 px, al entrar y al volver desde Inicio. Texto y flecha pasaron de 1,71:1 a 5,49:1 en oscuro y conservaron 5,49:1 en claro. Capturas locales shell-contraste*. Verificación nativa pequeña delegada al integrador.
@@ -257,7 +264,7 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [x] P1b · dark · D4 Ejercicio (semana, rutina, sesión en curso, descanso, finalizado) — oscuro completo y probado
 - [x] P1b · dark · D5 Vita chat y llamada, adjuntos, sheets — oscuro completo y probado (coordinar con vita-agent si toca sus archivos: solo estilos)
 - [x] P1b · dark · D6 Login, onboarding, ajustes, notificaciones, Peso/IMC, mediciones y demás rutas secundarias — oscuro completo
-- [ ] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
+- [!] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
 
 ## VA — Vita de punta a punta
 - [x] VA · vita-agent · Verificar el login de desarrollo y la sesión al relanzar agent-assist-large.
@@ -275,22 +282,41 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [x] VA · vita-agent · Abrir el panel al elegir texto desde una llamada fallida y comprobar el teclado.
 - [!] VA · vita-agent · Contrastar el menú, las porciones y el ejercicio con el plan del mismo día en dev con cuenta de prueba.
 
-## Fase 1 · Vita que actúa — APP (aprobada por el usuario 2026-12-12; dueño: ios-exercise)
+## Revisión del usuario 2026-12-12 — SHELL (dueño: ios-shell). Capturas y hallazgos: /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario/README.md
 
+Decisión: UN solo SOS, en el centro del Navbar (donde hoy está el orbe), con su cuenta regresiva y Cancelar;
+se quitan el SOS de la cabecera y el SOS suelto junto al dock. El orbe perlado «bueno» sale del dock y pasa a
+ser un compañero flotante y vivo en TODAS las vistas (respira, mira, se acomoda cerca del contenido,
+arrastrable con imán a los bordes, nunca tapa CTA/texto/Navbar; toque = hablar, pulsación larga = chat;
+Reduce Motion = crossfade). Claro y oscuro, agent-large con la cuenta real, tocar todo, capturas antes/después.
+
+- [x] L · shell · U1 Navbar con SOS al centro y orbe flotante vivo en todas las vistas (incluye quitar los otros SOS y que la píldora «Escuchando «Hey Vita»» deje de tapar la cabecera: pasa a ser un estado del orbe flotante)
+- [x] L · shell · U2 Cabecera y espaciado global — botones de cabecera correctos en claro (no círculos oscuros), contenido nunca cortado bajo el Navbar (padding inferior seguro en todas las rutas)
+- [x] L · shell · U3 Inicio organizado — mismas secciones y mismo orden, pero con separación clara entre secciones (títulos, ritmo vertical, agrupación), íconos de un solo estilo y alineados; «Para ahora» y la tarjeta del plan legibles en claro y oscuro
+- [x] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
+## Revisión del usuario 2026-12-12 — VISTAS SECUNDARIAS (dueño: ios-protocol). Capturas y hallazgos: /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario/README.md
+Después de cerrar D7. Sin tocar Navbar, cabecera ni orbe flotante (ios-shell); para el orbe usa el componente
+del orbe perlado de ios-shell. DESIGN.md manda (prohibido emoji como ícono, ✨ para IA, tarjetas
+borde+sombra+radio grande). Claro y oscuro, tocar todo con la cuenta real, capturas antes/después.
+- [x] P1b · ux · U6 Notificaciones — íconos por tipo (sin ⭐), «Requieren tu acción» solo con avisos vigentes (los viejos pasan a Anteriores o caducan), jerarquía y densidad modernas, la cabecera de Inicio no asoma detrás (captura 02)
+- [x] P1b · ux · U7 Bandeja — rediseño con título y jerarquía, sin texto demo, progreso real (0 de 7 = barra vacía), estado vacío con CTA, claro y oscuro (captura 03)
+- [x] P1b · ux · U8 SOS en marcha — sigue el modo del sistema, logo del orbe sin fondo blanco (asset transparente), cabecera legible, sin 👋, aprovechar el espacio con la info útil (contacto, ubicación) (captura 04)
+- [x] P1b · ux · U9 Tu Plan de Bienestar / Programa — orbe perlado correcto (no el viejo deformado), fila de íconos con estado, imágenes no cortadas (captura 05)
+## Fase 1 · Vita que actúa — APP (aprobada por el usuario 2026-12-12; dueño: ios-exercise)
 Durante la Fase 1 eres dueño de la parte de Vita en la app: `src/components/chat/`, `src/services/chat/`,
 `src/utils/vitaActions.ts`, VoiceOverlay y tarjetas de Vita (vita-agent pasa al servidor; el orbe sigue
 siendo de ios-shell). Contrato: `docs/vita-actions-v2.md` (lo escribe vita-agent en F1-S0; hasta entonces
 prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo con la cuenta real
 (`set -a; . ~/.config/agentic-ios/credentials.env; set +a`, nunca imprimirla). NO push.
-
 - [x] P3b · vita · F1-A1 Tarjeta de confirmación de capturas en chat y en la llamada — Confirmar / Editar / Cancelar, estados cargando, error con reintento, vencida; tras confirmar, deshacer si el backend lo permite; accesible y usable por voz.
 - [~] P3b · vita · F1-A2 Acciones nuevas — `navigate` a todos los destinos; `open_sos` abre SOS listo para enviar con un toque (nunca envía solo); `guided_workout` abre la sesión de ejercicio guiada por Vita.
 - [ ] P3b · vita · F1-A3 Lo que Vita registra aparece al instante en Hoy, Inicio, Protocolo, Nutrición y Medicación (refrescar datos tras confirmar), sin duplicados.
 - [ ] P3b · vita · F1-A4 Tocar todo — cada flujo de F1 en agent-large claro y oscuro con la cuenta real contra dev, capturas antes/después; nota para el integrador (agent-small, iPhone).
 
 ## Revisión del usuario 2026-12-12 — CHAT DE VITA (dueño: ios-exercise). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
-
 - [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
 
 - [x] P0 · vita · U11 · Evitar que iOS amplíe el chat y recorte los mensajes al enfocar el campo de Inicio. Verificado en agent-ex-large.
 - [~] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
+- [x] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
+- [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
