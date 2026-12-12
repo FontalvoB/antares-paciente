@@ -51,6 +51,8 @@ interface HistoryTabProps {
   onDelete: (entry: DietEntry) => DietEntry | null;
   onUndo: (entry: DietEntry) => boolean;
   onEdit: (entry: DietEntry, values: PhotoEstimate) => boolean;
+  /** Vacío sin filtro (N15): lleva a Hoy para registrar la primera comida. */
+  onGoToday?: () => void;
   fmt: NutritionFormat;
 }
 
@@ -63,6 +65,7 @@ export function HistoryTab({
   onDelete,
   onUndo,
   onEdit,
+  onGoToday,
   fmt,
 }: HistoryTabProps) {
   const { t, locale, format, energy, macros } = fmt;
@@ -290,13 +293,18 @@ export function HistoryTab({
             })}
           </IonList>
         ) : (
-          <p role="status" className="wl-glass wl-diet-empty">
-            {filter
-              ? t("Sin registros ese día.")
-              : t(
-                  "Aún no tienes registros. Registra tu primera comida en Hoy.",
-                )}
-          </p>
+          <div className="wl-glass wl-diet-empty">
+            <p role="status">
+              {filter
+                ? t("Sin registros ese día.")
+                : t(
+                    "Aún no tienes registros. Registra tu primera comida en Hoy.",
+                  )}
+            </p>
+            {!filter && onGoToday && (
+              <IonButton onClick={onGoToday}>{t("Ir a Hoy")}</IonButton>
+            )}
+          </div>
         )}
         {hasMore && (
           <div ref={sentinel} className="wl-diet-more">

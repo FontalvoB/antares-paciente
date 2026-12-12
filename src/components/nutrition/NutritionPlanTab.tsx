@@ -310,7 +310,8 @@ export function NutritionPlanTab({
             if (duration != null && cycleDay > duration) return null;
             const date = startDate ? new Date(`${startDate.slice(0,10)}T12:00:00Z`) : null;
             if (date) date.setUTCDate(date.getUTCDate() + cycleDay - 1);
-            const today = cycleDay === defaultDay;
+            // Plan terminado: ningún día del ciclo es «hoy» (el último no lo es).
+            const today = !ended && cycleDay === defaultDay;
             const selected = shownDay?.dayNumber === day.dayNumber;
             return <IonButton key={day.dayNumber} fill="clear" className={selected ? 'is-selected' : undefined} aria-pressed={selected} aria-label={date && Number.isFinite(date.getTime()) ? date.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}) : t('Día {day}',{day:String(day.dayNumber)})} onClick={() => setSelection({plan:planKey,day:day.dayNumber!})}>
               <span><small>{today ? t('HOY') : date && Number.isFinite(date.getTime()) ? date.toLocaleDateString(locale,{weekday:'short',timeZone:'UTC'}) : t('Día')}</small><strong>{date && Number.isFinite(date.getTime()) ? date.getUTCDate() : day.dayNumber}</strong></span>

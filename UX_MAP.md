@@ -349,6 +349,32 @@ Pasos: 2 toques para registrar la comida de ahora (abrir Nutrición → «Lo com
 | **Sale hacia** | Plan, Historial, Vita, Protocolo (vuelve con el paso hecho). |
 | **Pasos desde el inicio** | 2. |
 
+### 7. Tocables (N15 · «tocar todo», `docs/agents/interaction-bar.md`)
+
+Cada elemento que responde al dedo, con su respuesta esperada. «AXe» = tocado en agent-large y agent-small
+(`screenshots/2026-12-12/tap/`); «e2e» = cubierto en `e2e/nutrition-states.spec.mjs`.
+
+| # | Tocable | Dónde | Respuesta | Presionado / movimiento | Verificado |
+|---|---|---|---|---|---|
+| 1 | Pestañas Hoy · Plan · Historial | cabecera | cambia de panel (fade + 8 px) | IonSegment (indicador iOS) | AXe · e2e |
+| 2 | «Lo comí» (tarjeta Ahora) | Hoy | registra la comida, háptico de éxito, la tarjeta pasa a la siguiente | IonButton sólido | AXe · e2e |
+| 3 | «Foto con IA» (tarjeta Ahora) | Hoy | abre la captura (cámara / galería) | IonButton clear | AXe |
+| 4 | «Cambiar plato» (tarjeta Ahora) | Hoy | abre la hoja «Cambiar …» a 75 % | IonButton clear | AXe · e2e |
+| 5 | Tarjeta de alternativa | hoja Cambiar | selección (radio) con borde y check; habilita el CTA | escala 0.97 | AXe · e2e |
+| 6 | «Cambiar a este plato» / «Mantener el actual» | pie fijo de la hoja | aplica y cierra / cierra sin cambios | IonButton | AXe · e2e |
+| 7 | Vaso de agua vacío | Agua de hoy | +250 ml, el vaso se llena (240 ms) y hace «pop»; háptico ligero (éxito al cumplir la meta) | escala 0.97 | AXe · e2e |
+| 8 | «Otra cantidad» | Agua de hoy | action sheet con 150/250/350/500 ml | IonButton clear | AXe |
+| 9 | Fichas Foto · Manual · +250 ml · Suplemento | bajo el agua | foto / registro manual / +250 ml (mantener: cantidades) / hoja de suplemento | escala 0.97, todas secundarias | AXe · e2e |
+| 10 | «Ver …» / «Ahora no» | Sugerencia de Vita | lleva a la comida y la abre / descarta | IonButton | AXe |
+| 11 | Fila de comida (toda la fila) | Comidas de hoy | despliega alimentos con ícono, porción y chips (240 ms); una abierta a la vez | escala 0.97, chevron 180° | AXe · e2e |
+| 12 | «Lo comí» / «Foto de comida» / «Revisar registro» | fila desplegada | registra / captura / abre el registro | IonButton sólido + clear | AXe |
+| 13 | «Pregúntale a Vita» | Por qué este plan | abre el panel de Vita con contexto de Nutrición | IonButton clear | AXe · e2e |
+| 14 | Día de la semana | Plan | muestra el menú de ese día | `aria-pressed`, selección sólida | AXe |
+| 15 | «Cambiar» por comida | Plan | misma hoja que #4 | IonButton outline | e2e (vitest) |
+| 16 | Celda del calendario | Historial | filtra la lista a ese día; «Ver todo» lo quita | `aria-pressed` | AXe |
+| 17 | Editar · Eliminar (con deshacer) · «Ver más» | Historial | edición en hoja / borra con toast de deshacer / pagina | IonButton | vitest |
+| 18 | «Reintentar» · «Pregúntale a Vita» | estado de error / sin plan | recarga el día / abre Vita | IonButton | e2e |
+
 ## Vita acompaña
 
 Modo A. [backend] El plan del día aporta jornada, racha, motivos localizados y sesión. Las recompensas indican pasos pendientes y cierre. [frontend] Nutrición resuelve la comida actual y el agua registrada. Solo el paciente de la cuenta activa puede consultar su día.

@@ -1142,6 +1142,19 @@
     0 0 0 3px var(--aw-surface),
     0 0 0 5px var(--aw-iris);
 }
+/* N15: el estilo global de botón deshabilitado pintaba un bloque gris tras las celdas. */
+.wl-diet-scroll .wl-diet-cell:disabled {
+  opacity: 1;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+.wl-diet-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.wl-diet-empty p { margin: 0; }
 .wl-diet-cell:disabled span {
   border: 1px solid var(--aw-line);
   background: transparent;

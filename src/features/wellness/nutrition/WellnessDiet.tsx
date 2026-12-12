@@ -746,6 +746,7 @@ function WellnessDietDay({
                 startDate={home.plan.startDate}
                 entries={history.entries}
                 meals={history.meals}
+                onGoToday={() => setTab("hoy")}
                 fmt={fmt}
                 onDelete={(entry: DietEntry) => {
                   let removed: DietEntry | null = null;
