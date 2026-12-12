@@ -13,6 +13,9 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · builder · PERF Arranque de 6 692 364 B JS/CSS, voz precargada y máximos de 151–194 ms en cuatro arranques web (REVIEW 7b4a79b0) — diferir dependencias secundarias y comparar bytes y tareas largas antes y después sin retrasar el primer uso de Vita.
+- [ ] P0 · builder · PERF Permanecen 8 console.log y 1 console.debug en JS de producción (REVIEW 7b4a79b0) — comprobar la eliminación en dist y App.app/public tras sincronizar, manteniendo avisos y errores.
+- [ ] P0 · builder · PERF Paquete con 79 PNG (26,58 MB), incluidos originales del avatar (REVIEW 7b4a79b0) — verificar referencias y excluir material de trabajo o comprimir sin pérdida visible. Comparar tamaño de App.app y validar avatar y perla.
 - [ ] P0 · shell · U1/R2 El orbe puede tapar controles o texto si ambos bordes están ocupados (REVIEW c498ff0a) — reservar un lugar seguro cuando no haya hueco. Reproducir a 375 px con 13 filas de ancho completo de 50 px cada 56 px y verificar que ninguna interseca el orbe al arrastrar, desplazar y volver a entrar, en claro y oscuro y al 200 %.
 - [x] P0 · exercise · U11 Un saludo repetido sustituye una respuesta útil en el historial de voz (REVIEW d18f0e7f) — en el mismo hilo sin providerResponseId probar «Hola, soy Vita.», «Hola, soy Vita. Empecemos por tu plan.», pregunta y eco del saludo. Conservar la respuesta ampliada y la pregunta sin duplicar el saludo, en español e inglés.
 - [ ] P0 · shell · U4 Perfil, «Vibración al tocar» tiene 1,88:1 de contraste en oscuro (REVIEW a2e3e11e) — adaptar el indicador de .haptics-switch al fondo activo. Verificar en iOS nativo al menos 3:1 en los dos estados, en claro y oscuro y en ambos tamaños. Referencia shell-ios-qa-u4b-dark-large.png.
