@@ -59,7 +59,7 @@ Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo�
 - [x] P1 · protocol · S1 Copy de progreso — «Te falta 1 paso para abrir tu cofre» cuenta los pasos 1–4 y el cofre aparte; cofre bloqueado dice qué falta («Te faltan Emocional y Vitales») — 59e8a727 · `screenshots/2026-12-11/s1/protocol-parcial-despues-small-light.png`
 - [x] P1 · protocol · S2 Verbos que hacen la acción — cada paso pendiente navega a su acción: «Empezar sesión · N min» (Ejercicio), «Registrar comida» (Nutrición), «Medir ahora» (Vitales), caras (Emocional), «Abrir cofre»; «Ya lo hice» solo como secundaria con confirmación donde hoy el paso solo se marca a mano — ac9ae023 · `screenshots/2026-12-11/s2/` (navegar lleva al módulo: `navigate` no admite intención; la tarjeta «Ahora» de cada módulo (N2/E1) hace de acción directa)
 - [x] P1 · protocol · S3 Resultado real del paso hecho — «16 min · 4 ejercicios», «3 de 4 comidas», «7.420 pasos» desde los datos que ya cargan (plan del Motor, logs de nutrición, vitales); «Hecho» solo si no hay dato — f5a97932 · `screenshots/2026-12-11/s3/` (Emocional sigue en «Hecho»: el ánimo no se guarda, decisión pendiente en UX_MAP)
-- [ ] P1 · protocol · S4 Imagen por paso — ilustraciones 3D pastel de `src/assets/modules/` (o `explore` mientras no estén) en la tarjeta «Ahora» y en la línea del día, sustituyen los SVG planos
+- [x] P1 · protocol · S4 Imagen por paso — ilustraciones 3D pastel de `src/assets/modules/` (o `explore` mientras no estén) en la tarjeta «Ahora» y en la línea del día, sustituyen los SVG planos — 2fea5da9 · `screenshots/2026-12-11/s4/`
 - [ ] P1 · protocol · S5 Cabecera completa — nivel con barra al siguiente (`nextLevelAt`, si la API no lo trae: anotar gap) y adherencia de la semana como indicador central; semana con tono amable
 - [ ] P1 · protocol · S6 Vita en contexto — una línea de Vita con el porqué del día (`plan.why[]`, fase, descarga, racha) y «Pregúntale a Vita» que abre el compositor con el contexto del protocolo; aviso legal en una línea con «Ver aviso»
 - [ ] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos
@@ -90,7 +90,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [ ] P2 · nutrition · N2 Tarjeta «Ahora» — comida que toca por `mealTiming` con imagen, plato, kcal y proteína; CTA «Lo comí» (log con macros del plan); secundarias «Foto con IA» y «Cambiar plato»
 - [ ] P2 · nutrition · N3 Línea del día — 4 comidas con hora, imagen, estado y lo registrado; ingredientes plegados
 - [ ] P2 · nutrition · N4 Vita «Por qué este plan» — 2–3 líneas desde `why` y la fase + «Pregúntale a Vita» con contexto
-- [ ] P2 · nutrition · N5 Plan vencido — estado claro con el siguiente paso real (sin endpoint de renovación: explicar y ofrecer Vita)
+- [ ] P2 · nutrition · N5 Plan de 30 días terminado — si hoy > `endDate` de `/me/nutrition-plan`: «Plan de 30 días terminado · tu equipo prepara el siguiente», sin botón de renovar (manual en el ERP); «Hoy» sigue con el menú del motor (`includeMenu`)
 - [ ] P2 · nutrition · N6 Estados, tokens y texto — skeleton, error con reintento, vacío con CTA; `wellness-diet.css` del rediseño sin hex/degradados y en `rem`
 - [ ] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual
 - [ ] P2 · nutrition · N8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real (plan vencido 2026-12-04), iPhone físico si está
@@ -109,11 +109,11 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [ ] P3 · exercise · E0 Mapa UX — sección Ejercicio en `UX_MAP.md` y fixture `exercise-states.mjs`: pendiente, en curso/retomada, hecha, recuperación/movilidad, descarga, pausa por dolor o mareo, sin plan, error, carga
 - [ ] P3 · exercise · E1 Hero de la sesión — imagen del tipo de sesión, nombre humano, «16 min · 4 ejercicios», «Adaptación · semana 6 de 52», insignia de descarga; CTA «Empezar sesión guiada»; un `h1`
 - [ ] P3 · exercise · E2 Tu semana — L–D con ícono y nombre corto del patrón, hoy resaltado, hechos con check; tocar un día muestra qué toca
-- [ ] P3 · exercise · E3 Los 4 ejercicios — tarjetas con imagen/pictograma, tiempo o series×reps, descanso; técnica desplegable en 2–3 líneas
-- [ ] P3 · exercise · E4 Sesión guiada — imagen, cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa
-- [ ] P3 · exercise · E5 «¿Algo te molesta hoy?» — chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan
+- [ ] P3 · exercise · E3 Los 4 ejercicios — tarjetas con demo por código (`src/assets/exercises/<codigo>-a/-b.webp`, crossfade ~0,8 s en bucle; Reduce Motion solo `-a`; sin par, fallback a `modules/exercise-<tipo>`), tiempo o series×reps, descanso; técnica desplegable en 2–3 líneas
+- [ ] P3 · exercise · E4 Sesión guiada — imagen del ejercicio actual por código (mismo mapa con fallback al tipo de sesión), cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa
+- [ ] P3 · exercise · E5 «¿Algo te molesta hoy?» — vía check-in existente `PUT /people/me/logs/{day}`; chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan
 - [ ] P3 · exercise · E6 Desbloqueos y fases — próximos desbloqueos con candado y semana; barra de las 4 fases con la actual
-- [ ] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga); CSS sin hex/degradados y en `rem`
+- [ ] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga, ajustes del motor por sueño/energía/dolor vía `why[]`); CSS sin hex/degradados y en `rem`
 - [ ] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está
 
 ## P4 — Resto / global
