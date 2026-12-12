@@ -457,3 +457,11 @@ En el iPhone 18 Pro Max y en un iPhone 13 mini dedicado se probó una copia temp
 Capturas en `screenshots/2026-12-12/tap/shell-ios-*.png`. Se comprobaron ambas apariencias del sistema en los dos simuladores. La matriz completa por pantalla y apariencia se ejecutó en web. En el mini, al entrar en Protocolo con el aviso de Vita visible, hace falta desplazar la página para ver entero el primer botón. El aviso y el dock quedan fuera del área desplazable.
 
 Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ubicación de SOS no llegó a iniciar su proceso en esa ejecución y pasó por separado. Los límites de la verificación con cuenta de prueba y el caso adicional de Vita figuran en `BLOCKERS.md`.
+
+### L · Apariencia y tamaño de texto · 12/12/2026
+
+[frontend] La apariencia sigue al sistema sin guardar otra preferencia. La primera fase cubre el marco, el menú, Inicio, Protocolo, Nutrición y Ejercicio. Los tokens de texto, acción, foco, superficies y estados cambian juntos. Las imágenes clínicas y los colores del orbe conservan su identidad. El SOS de página queda detrás de alertas y hojas. La emergencia ya iniciada mantiene la prioridad.
+
+[frontend] Ionic aplica `-apple-system-body` a la raíz en WebKit. Con la letra ampliada, Inicio redistribuye los accesos, los datos del plan y sus pasos según el ancho en rem. La navegación conserva su fila y el aviso ocupa el ancho de ambas columnas.
+
+[propuesto] Migrar después el contenido de Perfil, hojas de dominio, flujos de cuenta y pantallas secundarias por grupos. Antes de ampliar el alcance, revisar en cada grupo el contraste de texto y acciones, teclado, errores, contenido parcial y cambio de apariencia sin reiniciar. Las vistas pendientes conservan su paleta clara.
