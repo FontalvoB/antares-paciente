@@ -55,7 +55,7 @@ Mapa y contrato: `UX_MAP.md` §Protocolo. Verificación: escenarios de `e2e/fixt
 ### Segunda pasada del Protocolo (2026-12-11 · `docs/agents/modules-north-star.md` manda)
 Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo»), el paso se completa haciendo la cosa, imagen por paso (`src/assets/modules/`, si no, `src/assets/explore`), Vita explica el porqué. Sin endpoints nuevos.
 
-- [ ] P1 · protocol · S1 Copy de progreso — «Te falta 1 paso para abrir tu cofre» cuenta los pasos 1–4 y el cofre aparte; cofre bloqueado dice qué falta («Te faltan Emocional y Vitales»)
+- [x] P1 · protocol · S1 Copy de progreso — «Te falta 1 paso para abrir tu cofre» cuenta los pasos 1–4 y el cofre aparte; cofre bloqueado dice qué falta («Te faltan Emocional y Vitales») — 59e8a727 · `screenshots/2026-12-11/s1/protocol-parcial-despues-small-light.png`
 - [ ] P1 · protocol · S2 Verbos que hacen la acción — cada paso pendiente navega a su acción: «Empezar sesión · N min» (Ejercicio), «Registrar comida» (Nutrición), «Medir ahora» (Vitales), caras (Emocional), «Abrir cofre»; «Ya lo hice» solo como secundaria con confirmación donde hoy el paso solo se marca a mano
 - [ ] P1 · protocol · S3 Resultado real del paso hecho — «16 min · 4 ejercicios», «3 de 4 comidas», «7.420 pasos» desde los datos que ya cargan (plan del Motor, logs de nutrición, vitales); «Hecho» solo si no hay dato
 - [ ] P1 · protocol · S4 Imagen por paso — ilustraciones 3D pastel de `src/assets/modules/` (o `explore` mientras no estén) en la tarjeta «Ahora» y en la línea del día, sustituyen los SVG planos
