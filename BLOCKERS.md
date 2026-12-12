@@ -90,7 +90,7 @@ En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactiv
 - Siguen fallando 8 pruebas, ninguna de Nutrición:
   - `catalog.test.ts`: el espacio no separable de Protocolo ya está anotado arriba.
   - Las 5 de `wellness-protocol.test.tsx`, también anotadas arriba.
-  - **Nuevo:** 2 de `home-v3-header.test.tsx`. No encuentran «Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?» ni su versión en inglés. Desde `7d8ddf83` (Vita), `WellnessHome.tsx:504` solo muestra la presentación si no hay sugerencia contextual o si la sugerencia es `ask`. El fixture de la prueba recibe otra sugerencia. Lo decide el responsable de Vita: ajustar la prueba a la nueva regla o mantener la identidad «agente de salud con IA» visible siempre en el hero, que es un requisito de cumplimiento. No lo toqué.
+  - **Resuelto por ios-vita**. Las 22 pruebas de `home-v3-header.test.tsx` pasan. Con un paso pendiente se muestra la recomendación. Sin plan vinculado se comprueba la presentación de Vita. En ambos casos Inicio identifica a Vita como agente de salud con IA en español e inglés.
 
 ## 2026-12-12 · builder (Nutrición e integración) · Ítems abiertos fuera de mi área
 

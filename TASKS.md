@@ -120,7 +120,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
 - [x] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
 - [x] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
-- [!] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+- [~] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
 
 ## P3 — Ejercicio
 
@@ -176,6 +176,7 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## V — Vita acompaña
 
+- [x] V · vita · Inicio prioriza una recomendación del día sobre la presentación en español e inglés.
 - [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
 - [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
 - [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
