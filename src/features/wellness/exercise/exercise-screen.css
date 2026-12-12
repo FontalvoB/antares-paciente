@@ -403,7 +403,7 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
   color: var(--ui-text);
   font-weight: 700;
 }
-.ex-week-day.is-out {
+.ex-week-day.is-out .ex-week-icon {
   opacity: 0.5;
 }
 .ex-week-detail {
