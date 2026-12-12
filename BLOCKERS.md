@@ -226,3 +226,7 @@ Safari Web Inspector en agent-shell-large con cuenta de prueba y la Mac comparti
 ## 2026-12-12 · shell R11 · comprobación física
 
 El portal fijo conserva el mismo botón, con 0 pt de variación en las 450 muestras del simulador grande. En Nutrición la variación anterior era de 590 pt. Ver docs/agents/vita-scroll.svg. La pestaña Ejercicio mostró el consentimiento pendiente y no se modificó. devicectl detecta el iPhone de Pipe, pero en este worktree solo hay Debug-iphonesimulator. Falta repetir el scroll en las cuatro vistas con la compilación firmada del integrador. No se modificó la firma ni se instaló una versión distinta en el teléfono.
+
+## 2026-12-12 · shell R13 · validación en el teléfono
+
+Capturas lado a lado en docs/agents/vita-plan-ios.png desde el WebView de agent-shell-large con la cuenta de prueba y la apariencia de iOS. Las dos capturas en claro con y sin el bloque oscuro tienen idénticos píxeles RGBA (1212 × 1572). Se preservaron los datos de la cuenta y la disposición de Inicio. Falta repetir en el iPhone con la versión firmada del integrador por el mismo límite de R11.
