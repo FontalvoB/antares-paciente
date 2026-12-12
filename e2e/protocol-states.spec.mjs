@@ -93,6 +93,15 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await page.keyboard.press("Escape");
     }
     if (scenario === "racha") {
+      // nextLevelAt: 4.210 de 5.000 puntos → faltan 790 para el nivel 5.
+      await scrollTo(page, ".pr-level");
+      await expect(page.locator(".pr-level")).toContainText("Faltan 790 puntos para el nivel 5");
+      await shot(page, "nivel");
+    }
+    if (scenario === "mantenimiento") {
+      await expect(page.locator(".pr-level")).toHaveCount(0);
+    }
+    if (scenario === "racha") {
       await scrollTo(page, ".pr-vita");
       await shot(page, "vita");
       await scrollTo(page, ".pr-legal");

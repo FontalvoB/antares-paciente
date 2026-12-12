@@ -6256,5 +6256,7 @@
   "Tu menú llega con tu plan": "Your menu comes with your plan",
   "Cuando tu equipo active tu plan, aquí verás qué comer en cada momento. Mientras tanto, Vita te orienta.": "Once your team activates your plan, you'll see what to eat at each moment here. Meanwhile, Vita can guide you.",
   "Plan en revisión": "Plan under review",
-  "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Your team is reviewing your plan. Come back later to see your menu."
+  "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Your team is reviewing your plan. Come back later to see your menu.",
+  "Faltan {points} puntos para el nivel {level}": "{points} points to level {level}",
+  "Progreso hacia el nivel {level}": "Progress to level {level}"
 }

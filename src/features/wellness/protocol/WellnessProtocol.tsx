@@ -738,6 +738,28 @@ export function WellnessProtocol() {
                   </dd>
                 </div>
               </dl>
+              {ready &&
+                "nextLevelAt" in data &&
+                typeof data.nextLevelAt === "number" &&
+                data.nextLevelAt > data.points && (
+                  <div className="pr-level">
+                    <p className="pr-level-head">
+                      {t("Faltan {points} puntos para el nivel {level}", {
+                        points: (data.nextLevelAt - data.points).toLocaleString(
+                          lang.startsWith("es") ? "es-CO" : lang,
+                        ),
+                        level: String(data.level + 1),
+                      })}
+                    </p>
+                    <IonProgressBar
+                      className="pr-level-bar"
+                      value={Math.min(1, data.points / data.nextLevelAt)}
+                      aria-label={t("Progreso hacia el nivel {level}", {
+                        level: String(data.level + 1),
+                      })}
+                    />
+                  </div>
+                )}
 
               {week && (
                 <ol className="pr-week" aria-label={t("Tu semana")}>

@@ -6256,5 +6256,7 @@
   "Tu menú llega con tu plan": "Tu menú llega con tu plan",
   "Cuando tu equipo active tu plan, aquí verás qué comer en cada momento. Mientras tanto, Vita te orienta.": "Cuando tu equipo active tu plan, aquí verás qué comer en cada momento. Mientras tanto, Vita te orienta.",
   "Plan en revisión": "Plan en revisión",
-  "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú."
+  "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.",
+  "Faltan {points} puntos para el nivel {level}": "Faltan {points} puntos para el nivel {level}",
+  "Progreso hacia el nivel {level}": "Progreso hacia el nivel {level}"
 }

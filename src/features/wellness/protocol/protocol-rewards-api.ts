@@ -19,6 +19,8 @@ export interface ProtocolRewards {
   legacyBalance: number;
   level: number;
   levelName: string;
+  /** Puntos con los que se llega al siguiente nivel; null/ausente en el nivel máximo. */
+  nextLevelAt?: number | null;
   streak: number;
   longestStreak: number;
   history: ProtocolRewardDay[];
