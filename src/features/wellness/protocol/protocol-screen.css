@@ -573,6 +573,7 @@ ion-button.pr-link-btn ion-icon {
   font-size: 0.875rem;
 }
 .pr-steps {
+  --pr-art-size: min(3rem, 14vw);
   margin: 0;
   padding: var(--ui-space-1) 0;
   list-style: none;
@@ -588,7 +589,7 @@ ion-button.pr-link-btn ion-icon {
   content: "";
   position: absolute;
   top: -0.75rem;
-  left: calc(var(--ui-space-4) + 1.5rem - 1px);
+  left: calc(var(--ui-space-4) + var(--pr-art-size) / 2 - 1px);
   width: 2px;
   height: 1.5rem;
   background: var(--ui-border);
@@ -618,8 +619,8 @@ button.pr-step-row {
   display: grid;
   place-items: center;
   flex: none;
-  width: 3rem;
-  height: 3rem;
+  width: var(--pr-art-size);
+  height: var(--pr-art-size);
   border-radius: 50%;
   background: color-mix(in srgb, var(--step-c) 12%, var(--ui-surface));
   color: var(--step-c);
@@ -700,7 +701,7 @@ button.pr-step-row {
 .pr-step-chevron {
   flex: none;
   color: var(--ui-text-secondary);
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 6vw);
 }
 .pr-step-details {
   padding: 0 var(--ui-space-4) var(--ui-space-3) var(--ui-space-4);
@@ -785,9 +786,10 @@ button.pr-step-row {
   flex: none;
   width: 3rem;
   height: 3rem;
-  margin: -0.25rem 0 0 -0.25rem;
-  object-fit: cover;
-  transform: scale(1.6);
+  margin: 0;
+  object-fit: contain;
+  aspect-ratio: 1;
+  overflow: hidden;
 }
 .pr-vita-copy {
   min-width: 0;
@@ -944,11 +946,33 @@ button.pr-step-row {
   --progress-background: var(--focus-c);
   margin-top: var(--ui-space-2);
 }
+.pr-screen :is(button.pr-step-row, .pr-why-toggle, .pr-legal-toggle, ion-button) {
+  transition:
+    transform var(--motion-micro) var(--motion-ease-out),
+    background-color var(--motion-micro) var(--motion-ease-out);
+}
+.pr-screen :is(button.pr-step-row, .pr-why-toggle, .pr-legal-toggle):active {
+  background: var(--ui-pressed-overlay);
+}
+.pr-screen ion-button {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+}
+.pr-screen ion-button::part(native) {
+  padding-block: var(--ui-space-2);
+}
+.pr-screen :is(.pr-step-text, .pr-focus-body, .pr-vita-copy, .pr-lock, ion-button) {
+  overflow-wrap: anywhere;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .pr-screen :is(button.pr-step-row, .pr-why-toggle, .pr-legal-toggle, ion-button):active {
+    transform: scale(0.97);
+  }
   .pr-step-ico.is-new .pr-step-badge, .pr-reward, .pr-focus.is-chest img {
     animation: pr-pop var(--motion-enter) var(--motion-ease-out);
   }
-  .pr-ring-value, .pr-count {
+  .pr-ring-value, .pr-count, .pr-vita, .pr-confirm {
     animation: pr-enter var(--motion-enter) var(--motion-ease-out);
   }
 }

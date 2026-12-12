@@ -122,17 +122,17 @@ flowchart TD
 |---|---|
 | **Trabajo que resuelve** | «Quiero saber qué me falta hoy, hacerlo y marcarlo en un toque». |
 | **Llega desde** | Inicio (anillo de pasos, «Continuar mi plan»), Explorar, notificación de recordatorio del protocolo. |
-| **Acción primaria** | Una, según el estado: «Marcar como hecho» del paso de ahora · «Abrir mi cofre» · «Cerrar el día». |
-| **Acciones secundarias** | Ir al módulo del paso (Ejercicio/Nutrición/Vitales) · «Hice la versión reducida» (solo Ejercicio) · elegir estado de ánimo (es la acción del paso Emocional) · ver por qué importa (bajo demanda) · desplegar otro paso de la lista. |
+| **Acción primaria** | En «Ahora», empezar sesión, registrar comida, medir, elegir ánimo o abrir el cofre. Con el cofre abierto se ofrece cerrar el día. |
+| **Acciones secundarias** | Desplegar un paso, consultar el motivo, abrir un registro hecho, confirmar o cancelar «Ya lo hice» cuando corresponda, preguntar a Vita y consultar el aviso. |
 | **Datos (por prioridad)** | 1. Siempre: anillo de 5 segmentos con «3 de 5», una frase de estado («Te falta 1 paso: Emocional»), tarjeta «Ahora» con ilustración del paso. · 2. Visible secundario: día del plan, racha, puntos, semana (7 días), lista «Tu día» en orden del plan. · 3. Bajo demanda: por qué importa + consejo, descripción de pasos no actuales. · Oculto: ids, fechas ISO, montos internos. |
 | **Endpoints** | Lectura: `GET /api/v1/people/me/protocol-rewards`, `GET /api/v1/people/me/plan` `[backend]` · Escritura: `POST …/protocol-rewards/steps`, `POST …/protocol-rewards/close` `[backend]`. |
 | **Capa de datos** | `useWellnessOverview` + `useProtocolRewards` + `useMotorDay` (reales). Escenarios Playwright en `e2e/fixtures/protocol-states.mjs`. |
-| **Estados de datos** | Cargando: skeleton del anillo y de la tarjeta «Ahora». · Error: aviso con ícono, qué pasó, qué hacer y «Reintentar»; la lista queda visible pero sin acciones. · Parcial: anillo parcial + paso de ahora. · Ideal/completo: ver estados de dominio. |
-| **Estados de dominio** | SinEmpezar: «Empieza tu día con Ejercicio». · EnCurso: «Te faltan N pasos» + siguiente. · CofreListo: tarjeta del cofre con ilustración y «Abrir mi cofre». · DíaCompleto: tarjeta de cierre «Día completo» + «Cerrar el día». · Cerrado: «Día cerrado. Vuelve mañana» + «Ver cierre del día» (si aplica). |
-| **Permisos** | Deshabilitar con razón: pasos con el día cerrado («El día ya está cerrado»); cofre bloqueado («Se abre con los 4 pasos» + lista de faltantes). |
+| **Estados de datos** | Esqueleto durante la carga. Si no hay datos al fallar, aparece «Reintentar». Si hay una copia disponible, se conserva la lista y se desactivan las acciones que requieren confirmación. |
+| **Estados de dominio** | SinEmpezar: «Empieza tu día con Ejercicio». · EnCurso: «Te faltan N pasos» + siguiente. · CofreListo: tarjeta del cofre con ilustración y «Abrir cofre». · DíaCompleto: tarjeta de cierre «Día completo» + «Cerrar el día». · Cerrado: «Día cerrado. Vuelve mañana» + «Ver cierre del día» (si aplica). |
+| **Permisos** | El cofre bloqueado indica los pasos pendientes. Con el día cerrado se pueden consultar los resultados y acceder al cierre cuando está disponible. |
 | **Errores de negocio** | ver §1. |
 | **Sale hacia** | Módulo del paso; check-in del día; vuelve a Inicio con la barra común. |
-| **Pasos desde el inicio** | 2 para marcar el paso actual. |
+| **Pasos desde el inicio** | Dos toques para entrar en el módulo del paso actual o elegir el ánimo. Completar la actividad depende del módulo. |
 
 ---
 

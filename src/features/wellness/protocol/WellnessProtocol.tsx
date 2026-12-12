@@ -186,13 +186,20 @@ export function WellnessProtocol() {
     [data],
   );
   const vitaPanel = useVitaPanel();
-  const vitaText = vitaReason({
-    t,
-    lang,
-    why: remote?.why,
-    deload: remote?.exercise?.deload,
-    streak: data.streakDays,
-  });
+  const vitaText = closed
+    ? t("Tu día quedó guardado. Nos vemos mañana.")
+    : chestDone
+      ? t("¡Cinco pasos completos! ¿Repasamos tu día?")
+      : chestUnlocked
+        ? t("Tu cofre está listo")
+        : vitaReason({
+            t,
+            lang,
+            why: remote?.why,
+            deload: remote?.exercise?.deload,
+            streak: data.streakDays,
+            remaining: missing.length,
+          });
   // Día cerrado: ya no hay «paso de ahora», aunque queden pasos sin hacer.
   const nextStepId = closed
     ? null
@@ -1301,27 +1308,26 @@ function vitaReason({
   why,
   deload,
   streak,
+  remaining,
 }: {
   t: (key: string, params?: Record<string, string>) => string;
   lang: string;
   why?: { es: string; en: string }[];
   deload?: boolean;
   streak: number;
+  remaining: number;
 }): string {
   const first = why?.find((item) => item?.es || item?.en);
   if (first)
     return lang.startsWith("es") ? first.es || first.en : first.en || first.es;
-  if (deload)
-    return t(
-      "Esta semana es de descarga: entrenas más suave para que tu cuerpo asimile lo trabajado.",
-    );
+  if (deload) return t("Semana de descarga. Hoy toca bajar el ritmo.");
   if (streak >= 3)
     return t("Llevas {days} días seguidos. Hoy sigues sumando a tu racha.", {
       days: String(streak),
     });
-  return t(
-    "Cada paso de hoy suma a tu constancia. Empieza por el que tengas más a mano.",
-  );
+  if (remaining === 1) return t("Te falta 1 paso para abrir tu cofre");
+  if (remaining < 4) return t("Elige el siguiente paso a tu ritmo.");
+  return t("Empieza por el paso que te resulte más fácil.");
 }
 
 /** Línea de Vita con el porqué del día y la entrada al chat con este contexto. */
@@ -1374,11 +1380,13 @@ function LegalLine() {
           {open ? t("Ocultar aviso") : t("Ver aviso")}
         </button>
       </p>
-      <p id="pr-legal-full" hidden={!open}>
-        {t(
-          "Consulta a un profesional de la salud para recibir orientación personal.",
-        )}
-      </p>
+      <Reveal id="pr-legal-full" open={open}>
+        <p>
+          {t(
+            "Consulta a un profesional de la salud para recibir orientación personal.",
+          )}
+        </p>
+      </Reveal>
     </div>
   );
 }
