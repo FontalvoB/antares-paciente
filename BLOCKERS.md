@@ -257,3 +257,7 @@ Capturas lado a lado en docs/agents/vita-plan-ios.png desde el WebView de agent-
 Muestreo de los píxeles del indicador y del carril en las capturas de agent-shell-large. Oscuro activo de 1,88 a 9,41 y apagado 9,10. Claro activo 6,00 y apagado 6,54. Restaurado al valor original y comprobado tras relanzar. Falta la misma medición en agent-small, reservado al integrador. La web no incluye este interruptor nativo.
 
 Actualización U17 con R12 integrado. Al activar el orbe de Ejercicio desde el Inspector, el panel tardó 105 ms y el primer estado de habla 1703 ms. Cierre correcto. Queda la verificación física indicada arriba.
+
+## 2026-12-12 · ios-shell U1/R2 · Posición del globo al integrar U16
+
+En agent-ex-large, Ejercicio con una sesión a medias muestra una única propuesta «¿Retomamos donde quedaste?» y ninguna sección duplicada. El globo del shell se superpone a parte de la primera fila bajo «Tus 4 ejercicios». Revisar la reserva de espacio en ios-shell U1/R2. Capturas locales screenshots/2026-12-12/exercise-u16-integrado-large-{light,dark}.png. Pendiente el tamaño pequeño para el integrador.

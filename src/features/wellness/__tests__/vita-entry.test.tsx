@@ -530,7 +530,7 @@ describe("VitaEntry — aviso proactivo", () => {
     expect(screen.queryByLabelText("Descartar aviso de Vita")).toBeNull();
     diet.rerender(<InFooter module="diet" meal="Almuerzo" />);
     act(() => { vi.advanceTimersByTime(1500); });
-    fireEvent.click(screen.getByText(/Almuerzo · ¿Vemos el plato de tu plan/));
+    fireEvent.click(screen.getByRole("button", { name: /Almuerzo · ¿Vemos el plato de tu plan/ }));
     expect(screen.getByLabelText("Cerrar Vita")).toBeTruthy();
     expect(sendChatMessage).not.toHaveBeenCalled();
   });
