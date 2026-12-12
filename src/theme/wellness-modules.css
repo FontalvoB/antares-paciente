@@ -336,3 +336,27 @@ body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current 
 .wy-screen .wy-header { padding-block: 16px; }
 .wy-screen .wy-metrics > div { padding: 12px; background: linear-gradient(145deg,#f6f3fa,#ebe8f6); }
 .wy-screen .wy-metrics dd { margin-top: 5px; font-size: 22px; }
+
+@media (prefers-color-scheme: dark) {
+  .app-shell:not(:has(.patient-layout)) ion-input.auth-input {
+    --background: var(--ui-surface);
+    --color: var(--ui-text);
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+  }
+  .app-shell .auth-perla .auth-body-login ion-button.auth-submit {
+    --color: var(--ui-on-primary);
+    --box-shadow: none;
+  }
+  .app-shell .auth-perla .auth-body-login .auth-submit-arrow {
+    color: var(--ui-on-primary);
+    background: var(--ui-primary-pressed);
+  }
+  .auth .auth-remember ion-checkbox,
+  .wellness-privacy .wellness-privacy-consent ion-checkbox { --checkmark-color: var(--ui-on-primary); }
+  .app-shell .ht-page .ht-hero ion-button.ht-hero-back {
+    --background: var(--ui-surface-raised);
+    --color: var(--ui-primary);
+    background: var(--ui-surface-raised);
+  }
+}
