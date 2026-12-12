@@ -161,6 +161,34 @@
   font-size: 0.875rem;
   line-height: 1.45;
 }
+/* N13: el aviso legal es una sola nota pequeña con ícono, al pie del contenido. */
+.wl-diet-scroll .wl-diet-notice {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 16px 4px 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.wl-diet-notice ion-icon {
+  flex: none;
+  margin-top: 1px;
+  font-size: 0.95rem;
+}
+/* N13: contenido en revisión, dentro de «Por qué este plan». */
+.wl-diet-why-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--aw-muted) !important;
+  font-size: 0.8125rem !important;
+}
+.wl-diet-why-review ion-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 1rem;
+  color: var(--ui-warning);
+}
 
 .wl-diet-meta {
   margin: 0;

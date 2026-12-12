@@ -1,5 +1,5 @@
 import { IonButton, IonIcon } from "@ionic/react";
-import { chevronForward } from "ionicons/icons";
+import { chevronForward, timeOutline } from "ionicons/icons";
 import pearlSrc from "../../../../assets/home-v2/pearl-home.webp";
 import type { NutritionFormat } from "../nutrition-format";
 
@@ -9,6 +9,8 @@ interface VitaWhyProps {
   /** Metas del día para explicar el reparto cuando no hay `why`. */
   goal?: { kcal: number; proteinG: number };
   expanded: boolean;
+  /** Parte del contenido sigue en revisión profesional (N13): nota con ícono. */
+  reviewNote?: string;
   onAsk: () => void;
   fmt: NutritionFormat;
 }
@@ -21,6 +23,7 @@ export function VitaWhy({
   reasons,
   goal,
   expanded,
+  reviewNote,
   onAsk,
   fmt,
 }: VitaWhyProps) {
@@ -37,7 +40,7 @@ export function VitaWhy({
       ),
     );
   }
-  if (!lines.length) return null;
+  if (!lines.length && !reviewNote) return null;
   return (
     <section className="wl-diet-why" aria-labelledby="wl-diet-why-title">
       <img className="wl-diet-why-pearl" src={pearlSrc} alt="" />
@@ -46,6 +49,12 @@ export function VitaWhy({
         {lines.map((line) => (
           <p key={line}>{line}</p>
         ))}
+        {reviewNote && (
+          <p className="wl-diet-why-review" role="status">
+            <IonIcon icon={timeOutline} aria-hidden="true" />
+            <span>{reviewNote}</span>
+          </p>
+        )}
         <IonButton
           fill="clear"
           size="small"

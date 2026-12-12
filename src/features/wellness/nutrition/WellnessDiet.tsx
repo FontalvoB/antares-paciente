@@ -263,6 +263,10 @@ function WellnessDietDay({
   const measuredFiber = eaten.flatMap(({ values }) =>
     "fiberG" in values && values.fiberG !== null ? [values.fiberG] : [],
   );
+  // N13: catálogo en revisión → nota con ícono dentro de «Por qué este plan».
+  const catalogInReview =
+    motor.kind === "ready" &&
+    !!motor.day.unavailableContent?.includes("food-catalog");
   // N9: fase y día del plan en una línea pequeña del héroe.
   const phaseLabel = phaseName
     ? lang === "en"
@@ -454,10 +458,6 @@ function WellnessDietDay({
             {planEnded && tab !== "historial" && <PlanEndedNotice fmt={fmt} />}
             {tab === "hoy" && (
               <>
-                {motor.kind === "ready" &&
-                  motor.day.unavailableContent?.includes("food-catalog") && (
-                    <p role="status">{t(CONTENT_REVIEW_NOTICE)}</p>
-                  )}
                 {localEffects?.nutrition.blockCuts && (
                   <p className="wl-glass">
                     {t(
@@ -651,11 +651,14 @@ function WellnessDietDay({
                     ))}
                   </section>
                 )}
-                {plan && (
+                {(plan || catalogInReview) && (
                   <VitaWhy
                     reasons={whyLines}
                     goal={goal}
                     expanded={vitaPanel.expanded}
+                    reviewNote={
+                      catalogInReview ? t(CONTENT_REVIEW_NOTICE) : undefined
+                    }
                     onAsk={() => vitaPanel.open()}
                     fmt={fmt}
                   />
@@ -759,7 +762,12 @@ function WellnessDietDay({
             )}
           </motion.div>
           {/* Pase 2: el aviso legal va al pie como nota; no ocupa el primer pliegue. */}
-          <WellnessGuidance kind="diet" className="wl-diet-notice" />
+          <WellnessGuidance
+            kind="diet"
+            className="wl-diet-notice"
+            icon
+            pendingAsGeneral
+          />
         </div>
       </Scroll>
 
@@ -800,7 +808,9 @@ function WellnessDietDay({
         module="diet"
         companion={{
           meal: nowMeal ? t(nowMeal.label) : undefined,
-          water: log.waterMl, goal: waterGoal, reason: whyLines[0],
+          water: log.waterMl,
+          goal: waterGoal,
+          reason: whyLines[0],
           unavailable: motor.kind === "loading" || motor.kind === "error",
         }}
         composer={false}

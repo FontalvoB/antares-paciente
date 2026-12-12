@@ -1,4 +1,5 @@
-import { IonNote } from "@ionic/react";
+import { IonIcon, IonNote } from "@ionic/react";
+import { informationCircleOutline } from "ionicons/icons";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/I18nContext";
 import { apiFetch } from "../../utils/apiClient";
@@ -18,9 +19,18 @@ interface ReviewNotices {
 export function WellnessGuidance({
   kind,
   className,
+  icon = false,
+  pendingAsGeneral = false,
 }: {
   kind: keyof typeof notices;
   className?: string;
+  /** Nota de una línea con ícono de información (Nutrición, N13). */
+  icon?: boolean;
+  /**
+   * Con la revisión pendiente o sin red, muestra el aviso general en vez de
+   * la línea suelta «pendiente de revisión» (Nutrición, N13).
+   */
+  pendingAsGeneral?: boolean;
 }) {
   const { lang, t } = useI18n();
   const account = motorPlanUserId();
@@ -61,11 +71,13 @@ export function WellnessGuidance({
   const review = received?.account === account ? received?.notices : undefined;
   const text = !account || review?.state === "baseline" ? t(notices[kind])
     : review?.state === "approved" && review.notices?.[kind] ? review.notices[kind][lang]
-      : t("Aviso de bienestar pendiente de revisión.");
+      : pendingAsGeneral ? t(notices[kind])
+        : t("Aviso de bienestar pendiente de revisión.");
 
   return (
     <IonNote role="note" color="dark" className={className} style={{ display: "block" }}>
-      {text}
+      {icon && <IonIcon icon={informationCircleOutline} aria-hidden="true" />}
+      {icon ? <span>{text}</span> : text}
     </IonNote>
   );
 }

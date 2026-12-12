@@ -97,6 +97,12 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();
       await scrollTo(page, ".wl-diet-why");
       await expect(page.locator(".wl-diet-why")).toContainText("Hoy entrenas");
+      // N13: aviso legal en una línea pequeña con ícono; nunca la línea suelta de «pendiente».
+      await scrollTo(page, ".wl-diet-notice");
+      await expect(page.locator(".wl-diet-notice ion-icon")).toHaveCount(1);
+      await expect(page.locator(".wl-diet-notice")).not.toContainText("pendiente de revisión");
+      await shot(page, "parcial-pie");
+      await scrollTo(page, ".wl-diet-why");
       await page.locator(".wl-diet-why").getByRole("button", { name: "Pregúntale a Vita" }).click();
       await expect(page.getByRole("dialog").first()).toBeVisible();
       await shot(page, "parcial-vita");
