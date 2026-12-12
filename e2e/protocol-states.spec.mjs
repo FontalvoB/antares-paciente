@@ -108,6 +108,10 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
     if (["bloqueado", "pausa", "mantenimiento"].includes(scenario)) {
       await expect(page.locator(".pr-plan-notice")).toBeVisible();
     }
+    if (scenario === "bloqueado") {
+      // Sin excepción manual: Dieta solo se cumple desde su módulo.
+      await expect(page.locator(".pr-focus").getByRole("button", { name: "Ya lo hice" })).toHaveCount(0);
+    }
     if (scenario === "descarga") {
       await expect(page.locator(".pr-vita-text")).toContainText("descarga");
     }

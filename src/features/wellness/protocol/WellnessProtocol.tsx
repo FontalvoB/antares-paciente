@@ -85,8 +85,9 @@ const STEP_META: Record<
 
 /**
  * Pregunta de «Ya lo hice» para los pasos que hoy no se completan solos:
- * Vitales siempre; Ejercicio y Dieta cuando la cuenta suma recompensas pero
- * no tiene el plan del Motor vinculado (sus módulos solo guardan en local).
+ * Vitales siempre; Ejercicio y Dieta solo cuando la cuenta suma recompensas
+ * y el Motor responde que no hay plan vinculado (404): sus módulos guardan en
+ * local. Con el Motor bloqueado, en error o cargando no hay excepción.
  */
 const MANUAL_QUESTION: Partial<Record<ProtocolStepId, string>> = {
   exercise: "¿Ya hiciste tu sesión de ejercicio hoy? Se cuenta como hecho.",
@@ -189,7 +190,7 @@ export function WellnessProtocol() {
     : (data.protocol.find((step) => step.id !== "chest" && !step.done)?.id ??
       (chestUnlocked && !chestDone ? "chest" : null));
   const manualSteps = new Set<ProtocolStepId>(
-    account && motor.kind !== "ready"
+    account && motor.kind === "unlinked"
       ? ["vitals", "exercise", "diet"]
       : ["vitals"],
   );
