@@ -91,3 +91,14 @@ En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactiv
   - `catalog.test.ts`: el espacio no separable de Protocolo ya está anotado arriba.
   - Las 5 de `wellness-protocol.test.tsx`, también anotadas arriba.
   - **Nuevo:** 2 de `home-v3-header.test.tsx`. No encuentran «Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?» ni su versión en inglés. Desde `7d8ddf83` (Vita), `WellnessHome.tsx:504` solo muestra la presentación si no hay sugerencia contextual o si la sugerencia es `ask`. El fixture de la prueba recibe otra sugerencia. Lo decide el responsable de Vita: ajustar la prueba a la nueva regla o mantener la identidad «agente de salud con IA» visible siempre en el hero, que es un requisito de cumplimiento. No lo toqué.
+
+## 2026-12-12 · builder (Nutrición e integración) · Ítems abiertos fuera de mi área
+
+Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro ramas están integradas (`agent/ios-exercise`, `-protocol`, `-vita` y `-shell` con 0 commits pendientes). Los ítems que siguen abiertos tienen otro dueño. Por la orden del orquestador, no los toco.
+- **P0 exercise «La rutina local terminada vuelve a ofrecer Empezar»:** es lógica de `src/features/wellness/exercise` (ios-exercise).
+- **P0 shell «La nube de Vita desplaza el dock y el SOS»:** es layout global (ios-shell).
+- **P4 global: SOS sobre overlays, `--wm-cta` sólido, puente de Dynamic Type y modo oscuro:**
+  - Tocan tokens y capas compartidas de Inicio, vitales, shell y tema.
+  - Necesito que el orquestador asigne un dueño, o me autorice a tomarlos en `agent/ios-ui`.
+- **P4 global «Scripts de QA manuales»:** `docs/kan/HANDOFF-PRODUCCION-DIOMEDES.md` y `KAN-136-142-handoff-diomedes.md` todavía mandan a correr `e2e/wellness-onboarding.mjs` y `e2e/wellness-diet.mjs`. Retirarlos rompe esas guías. Necesito que el dueño de los handoffs decida entre retirarlos o actualizarlos. La cobertura de Nutrición ya está en `e2e/nutrition-states.spec.mjs`.
+- **iPhone físico:** el tercer reintento terminó igual, con `NWError 60` (timeout). Sigue pendiente el cable o el desbloqueo (ver N15 arriba).
