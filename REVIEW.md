@@ -977,6 +977,57 @@ Sin hallazgos nuevos.
 
 Las imágenes vacías indican un problema de evidencia. No permiten concluir que la vista permanezca vacía en el dispositivo.
 
+## Alcance de la pasada hasta b7ac2a3a
+
+Revisión de diffs, capturas y resultados del builder. Los cinco archivos JavaScript modificados pasan node --check. No se ejecutaron Playwright, el build ni el simulador en esta pasada.
+
+## a55f1e71 fix(nutrition): el pie de «Revisar registro» no deja ver los campos a 320 pt — revisado 2026-12-12 12:30
+
+- [BAJA] src/features/wellness/nutrition/wellness-diet.css:1366 — El corte del degradado duplica los 12 px del relleno y sigue usando el alias legado. Si cambia solo el relleno, puede volver a verse el formulario bajo «Repetir foto» → compartir var(--ui-space-3) entre ambos y usar var(--ui-surface).
+
+## 8039080c test(e2e): los scripts de QA manual recorren la app actual — revisado 2026-12-12 12:30
+
+- [MEDIA] e2e/wellness-diet.mjs:45 — «Cambiar plato» se omite en ambos anchos. La avena del fixture cambia los carbohidratos de 52 a 70 g, por encima de los 13 g permitidos por swapAlternatives. Además, el selector de la línea 47 excluye la opción al marcarla, así que nunca podrá verificar aria-checked=true en ella → preparar una alternativa válida, localizarla por nombre estable, exigir el botón, aplicar el cambio y comprobar el plato al regresar.
+- [MEDIA] e2e/wellness-onboarding.mjs:228 — El destino de Ejercicio acepta cualquier primer h1, incluido el de Nutrición si el toque no navega → exigir la pantalla de Ejercicio activa y la sesión hecha antes de guardar 24-nav-ejercicio.
+- [MEDIA] e2e/wellness-onboarding.mjs:123 — La respuesta inmediata y homeMs dejan sin comprobar el estado de preparación y la llegada de mensajes con fecha que cubría la versión anterior → añadir un caso de generación pendiente con respuesta controlada, esperar su resolución y abrir la bandeja desde Inicio para verificar los mensajes.
+- [MEDIA] e2e/wellness-sos.mjs:76 — El recorrido comprueba los resultados de auditoría y el número de avisos, pero dejó de exigir la pantalla de cancelación y la cantidad de contactos. Una llamada atribuida a otra pantalla también pasa → comparar los pares resultado/pantalla para Ejercicio y Nutrición y verificar los contactos del aviso con un perfil sintético completo.
+
+## 2ada8227 docs(qa): handoffs con el recorrido y los pasos de QA actuales — revisado 2026-12-12 12:30
+
+- [BAJA] docs/kan/HANDOFF-PRODUCCION-DIOMEDES.md:154 — El recorrido dirige a la cabecera para encontrar SOS en Inicio. En 14-inicio-320.png y 14-inicio-390.png aparece junto al dock → corregir también la línea 8 y distinguir Inicio de la sesión guiada.
+
+## 7003bba8 docs(tasks): P4 scripts de QA hecha; hallazgos para exercise y shell — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 3f975b30 docs(tasks): Nutrición pasada 3 (N17–N20) según team.md — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 3cc046c1 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## fa1a12d9 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 26896a98 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 12:30
+
+- [MEDIA] e2e/wellness-sos.mjs:92 — La resolución del conflicto cierra la hoja con el método interno dismiss(). Si la X queda tapada, el script aún puede pasar aunque el usuario no consiga volver al SOS de cabecera. Las capturas disponibles en qa/sos/03-modal de 320 y 390 muestran el acceso flotante anterior → pulsar el botón de cierre visible, verificar que la cabecera recibe el toque y regenerar ambas evidencias con la rama integrada.
+
+## 48919b1a docs(agents): machine hygiene rule with cleanup script — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## 454f8c6a docs(qa): el SOS queda bajo las hojas de Ionic (regla de ios-shell) — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
+## b7ac2a3a docs(agents): cleanup only at the end of each task, own processes only — revisado 2026-12-12 12:30
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1209,3 +1260,15 @@ cf4b31fb [reviewed]
 35b84bd4 [reviewed]
 2a73319 [reviewed]
 a523afba [reviewed]
+
+a55f1e71 [reviewed]
+8039080c [reviewed]
+2ada8227 [reviewed]
+7003bba8 [reviewed]
+3f975b30 [reviewed]
+3cc046c1 [reviewed]
+fa1a12d9 [reviewed]
+26896a98 [reviewed]
+48919b1a [reviewed]
+454f8c6a [reviewed]
+b7ac2a3a [reviewed]
