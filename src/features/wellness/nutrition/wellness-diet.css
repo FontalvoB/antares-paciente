@@ -227,24 +227,53 @@
 }
 
 /* ---------- Resumen: anillo + macros ---------- */
+/* N9 · Héroe del día: frase humana arriba, anillo protagonista y cuatro
+   barras (proteína, carbohidratos, grasas, fibra) en rejilla 2×2. */
 .wl-diet-summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
+  justify-items: center;
+  gap: 14px;
+}
+.wl-diet-hero-head {
+  justify-self: stretch;
+  display: grid;
+  gap: 2px;
+}
+.wl-diet-hero-kicker {
+  margin: 0;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.wl-diet-summary .wl-diet-hero-title {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.wl-diet-summary.is-over .wl-diet-hero-title {
+  color: var(--nd-warning);
 }
 .wl-diet-ring {
   position: relative;
-  width: 100px;
-  height: 100px;
+  /* Crece con el texto, pero nunca más que la tarjeta. */
+  inline-size: min(9rem, 100%);
+  aspect-ratio: 1;
 }
-.wl-diet-ring svg { width: 100%; height: 100%; }
 .wl-diet-ring svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
   transform: rotate(-90deg);
 }
 .wl-diet-ring circle {
   fill: none;
-  stroke-width: 10;
+  stroke-width: 9;
 }
 .wl-diet-ring-track {
   stroke: var(--nd-track);
@@ -259,7 +288,7 @@
 }
 .wl-diet-ring-label {
   position: absolute;
-  inset: 0;
+  inset: 14%;
   display: grid;
   place-content: center;
   text-align: center;
@@ -267,36 +296,28 @@
 }
 .wl-diet-ring-label strong {
   color: var(--aw-ink);
-  font-size: 1.25rem;
-  line-height: 1.1;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
 }
 .wl-diet-ring-label small {
   display: block;
-  /* A 14 px «de 1.600 kcal» no cabe en el hueco del anillo: parte en dos líneas. */
-  max-inline-size: 7ch;
-  margin-inline: auto;
   color: var(--aw-muted);
-  font-size: 0.875rem;
-  line-height: 1.2;
+  font-size: 0.8125rem;
+  line-height: 1.25;
   text-wrap: balance;
 }
 .wl-diet-macros {
+  justify-self: stretch;
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 12px 20px;
 }
-/* Pase 2: meta diaria, energía del menú y fibra en una franja de ancho
-   completo bajo anillo y barras (el anillo ya no queda descolgado). */
-.wl-diet-summary-meta {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--aw-line);
-}
-.wl-diet-summary-meta > .wl-diet-meta {
+.wl-diet-macros-empty {
+  justify-self: stretch;
   margin: 0;
-  line-height: 1.35;
+  color: var(--aw-muted);
+  text-align: center;
 }
 .wl-diet-macro-row {
   display: flex;
@@ -312,8 +333,8 @@
 }
 .wl-diet-bar {
   display: block;
-  height: 4px;
-  margin-top: 4px;
+  height: 6px;
+  margin-top: 6px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--nd-track);
@@ -334,21 +355,17 @@
 .wl-diet-macro.is-fat .wl-diet-bar span {
   background: var(--nd-fat);
 }
-.wl-diet-over {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 8px 12px;
+.wl-diet-macro.is-fiber .wl-diet-bar span {
+  background: var(--nd-fiber, var(--nd-success));
+}
+.wl-diet-hero-skeleton {
+  justify-self: stretch;
+  height: 2rem;
   border-radius: var(--nd-radius-md);
-  background: var(--nd-warning-bg);
-  color: var(--nd-warning) !important;
-  font-weight: 600;
 }
 .wl-diet-ring-skeleton {
-  width: 100px;
-  height: 100px;
+  width: 9rem;
+  height: 9rem;
   border-radius: 50%;
 }
 .wl-diet-macro-skeleton {
@@ -1872,7 +1889,6 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   font-size: 1rem;
   line-height: 1.45;
 }
-.wl-diet-why p.wl-diet-why-phase { color: var(--ui-text-secondary); font-size: 0.9375rem; }
 .wl-diet-scroll ion-button.wl-diet-why-ask {
   --padding-start: 0;
   --padding-end: 0;

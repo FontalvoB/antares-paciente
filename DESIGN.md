@@ -78,7 +78,7 @@ ante una duda, gana la que reduzca pasos y ansiedad del usuario.
 - Legado (no usar en CSS nuevo; migrar cuando se toque la pantalla): `--aw-*`, `--ia-*`, `--wellness-*`
   (mismo archivo, líneas 9–265).
 - Estilos por módulo: `src/features/wellness/protocol/wellness-protocol.css`,
-  `src/features/wellness/nutrition/wellness-diet.css`, `src/features/wellness/exercise/wellness-exercise.css`,
+  `src/features/wellness/nutrition/wellness-diet.css`, `src/features/wellness/exercise/exercise-screen.css`,
   base en `src/theme/ui-base.css`, `src/theme/global.css` (enorme: no añadir más ahí).
 - Ionic: `setupIonicReact({ mode: 'ios' })`; variables `--ion-*` mapeadas a `--ui-*`.
 - Cero hex sueltos en componentes. Un valor nuevo → token nuevo en `variables.css` con comentario de contraste.

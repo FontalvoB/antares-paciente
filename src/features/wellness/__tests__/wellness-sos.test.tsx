@@ -79,7 +79,7 @@ vi.mock("@ionic/react", async () => {
     IonActionSheet: () => null, IonBadge: element("span"), IonButton: element("button"), IonCard: element("article"),
     IonCardContent: element("div"), IonIcon: element("span"), IonItem: element("div"), IonLabel: element("div"),
     IonList: element("div"), IonNote: element("aside"), IonSegment: element("div"), IonSegmentButton: element("button"),
-    IonProgressBar: element("progress"), IonRange: element("div"), IonToggle: element("div"),
+    IonProgressBar: element("progress"), IonRange: element("div"), IonToggle: element("div"), IonModal: () => null,
   };
 });
 // Animaciones fuera del alcance: evitan AbortError de WAAPI en happy-dom.
@@ -131,7 +131,7 @@ afterEach(() => {
 describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
   it("el SOS de la barra abre la cuenta regresiva sin cerrar la sesión", async () => {
     renderShell();
-    fireEvent.click(screen.getByText("Empezar sesión"));
+    fireEvent.click(screen.getByText("Empezar sesión guiada"));
     expect(screen.getByText("Ejercicio 1 de 4")).toBeTruthy();
 
     const navSos = document.querySelector(".bnav .ni-center");
