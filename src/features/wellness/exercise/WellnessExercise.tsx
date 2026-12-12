@@ -406,7 +406,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             onHome={() => navigate("home")}
           />
         </Scroll>
-        <VitaEntry module="exercise" composer={false} summary={{ sessionActive: false }} />
+        <VitaEntry module="exercise" companion={{ completed: true }} composer={false} summary={{ sessionActive: false }} />
       </Screen>
     );
   }
@@ -516,6 +516,12 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       </Scroll>
       <VitaEntry
         module="exercise"
+        companion={{
+          minutes: heroState === "pending" ? totalMinutes || plan.minutes : undefined,
+          reason: heroState === "rest" ? restNote : server?.why?.[0]?.[lang],
+          completed: heroState === "done",
+          unavailable: server?.stale,
+        }}
         composer={false}
         summary={{
           day: plan.day,

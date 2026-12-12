@@ -1125,6 +1125,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 /* Nube dentro del pie flexible que reserva el shell. */
 .patient-footer > .vita-companion {
   flex: none;
+  grid-column: 1 / -1;
   width: min(100%, var(--ui-dock-max-w));
   margin-bottom: var(--ui-space-6);
   position: relative;
@@ -1134,10 +1135,6 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
   box-shadow: var(--ui-shadow-float);
-}
-body:has(.sos-quick-access) .patient-footer > .vita-companion {
-  width: min(calc(100% - 64px), var(--ui-dock-max-w));
-  margin-left: max(0px, calc((100% - var(--ui-dock-max-w)) / 2));
 }
 .patient-footer:has(.app-dock) .vita-companion::after {
   content: "";
