@@ -32,11 +32,10 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
     // El hueco reservado al pie no depende de la posición del scroll.
     button.dataset.edge = anchor.edge;
     button.style.removeProperty("--orb-lift");
-    rail.style.removeProperty("--bubble-lift");
     return;
   }
   const bounds = rail.getBoundingClientRect();
-  const size = rail.offsetHeight || button.offsetHeight;
+  const size = button.offsetHeight;
   if (!size) {
     button.dataset.edge = anchor.edge;
     return;
@@ -79,6 +78,5 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   }
   button.dataset.edge = edge;
   button.style.setProperty("--orb-size", size + "px");
-  rail.style.setProperty("--bubble-lift", (best - bounds.top) + "px");
   button.style.setProperty("--orb-lift", (best - bounds.top) + "px");
 }
