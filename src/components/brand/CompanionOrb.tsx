@@ -62,10 +62,14 @@ export function CompanionOrb({ paused = false }: { paused?: boolean }) {
     };
     const follow = (event: Event) => {
       if (!(event.target instanceof Element)) return;
-      const point = event instanceof PointerEvent ? event : event.target.getBoundingClientRect();
-      const box = element.getBoundingClientRect();
-      const dx = point.x - box.x - box.width / 2;
-      const dy = point.y - box.y - box.height / 2;
+      const center = (node: Element) => {
+        const box = node.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      };
+      const point = event instanceof PointerEvent ? event : center(event.target);
+      const origin = center(element);
+      const dx = point.x - origin.x;
+      const dy = point.y - origin.y;
       const distance = Math.max(1, Math.hypot(dx, dy));
       look(dx / distance, dy / distance);
     };
