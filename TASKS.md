@@ -170,7 +170,10 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## P3b — Ejercicio: interacción
 
-- [~] P3b · exercise · Segunda pasada completa de interacción y persistencia según team.md. Pantalla chica pendiente para el integrador en agent-small.
+- [x] P3b · exercise · Segunda pasada de interacción y persistencia en el simulador grande. Pantalla chica pendiente para el integrador en `agent-small`.
+  - App iOS con cuenta de prueba. Los siete días responden y el chequeo persiste al salir y volver. Se restableció el chequeo inicial y se comprobó la sesión pausada.
+  - Safari en el mismo simulador con API simulada. Se probaron las cuatro tarjetas, técnica, pausa, salida, reanudación, saltos, cierre completo y parcial, Vita, plan ausente y reintentos de carga y guardado. Sin cámara ni galería en Ejercicio.
+  - Al completar la rutina, Inicio y Protocolo mostraron 1/5, la semana pasó de 2 a 3 sesiones, los puntos de 1.045 a 1.055 y la racha se mantuvo en 6. Al volver no se ofreció iniciar otra sesión. Capturas locales en `screenshots/2026-12-12/tap/exercise-iosqa-*` y `exercise-segunda-*`.
 - [x] P3b · exercise · Evitar que Vita y la semana sigan anunciando una rutina cuando el chequeo indica descanso.
 - [x] P3b · exercise · Separar el estado del día del foco de la sesión al explorar la semana.
 - [x] P3b · exercise · Distinguir en el chequeo los ajustes y el descanso con señales visuales accesibles.
