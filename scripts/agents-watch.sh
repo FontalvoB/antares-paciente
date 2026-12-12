@@ -11,7 +11,7 @@
 set -uo pipefail
 
 ONCE=0; [[ "${1:-}" == "--once" ]] && ONCE=1
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="${WATCH_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 RUNTIME="$ROOT/.agents/runtime"
 TASKS="$ROOT/TASKS.md"
 BLOCKERS="$ROOT/BLOCKERS.md"
@@ -19,14 +19,16 @@ STATE="$RUNTIME/continuations.json"
 INTERVAL="${WATCH_INTERVAL:-600}"
 MAX_CONT="${WATCH_MAX_CONTINUATIONS:-3}"
 REVIEW_EVERY="${WATCH_REVIEW_EVERY:-5}"
-BRANCH="agent/ios-ui"
+BRANCH="${WATCH_BRANCH:-agent/ios-ui}"
+BUILDER_AGENT="${WATCH_BUILDER:-ios-builder}"
+TASK_FILTER="${WATCH_TASK_FILTER:-.}"   # regex: solo tareas de este builder
 mkdir -p "$RUNTIME"
 echo $$ > "$RUNTIME/watch.pid"
 log() { printf '%s [watch] %s\n' "$(date '+%F %T')" "$*" | tee -a "$RUNTIME/watch.log"; }
 
 # Texto "real" de un markdown: sin bloques ``` ni comentarios <!-- --> (ahí viven los ejemplos de formato).
 md_body() { awk '/^```/{f=!f; next} /<!--/{c=1} !f && !c {print} /-->/{c=0}' "$1" 2>/dev/null; }
-first_open_task() { md_body "$TASKS" | grep -m1 -E '^- \[ \] ' | sed 's/^- \[ \] //'; }
+first_open_task() { md_body "$TASKS" | grep -E '^- \[ \] ' | grep -m1 -E "$TASK_FILTER" | sed 's/^- \[ \] //'; }
 open_blockers() { md_body "$BLOCKERS" | grep -c -E '^- Estado: ABIERTO\s*$' || true; }
 agent_status() {
   herdr agent get "$1" 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['agent']['agent_status'])" 2>/dev/null || echo gone
@@ -59,7 +61,7 @@ tick() {
   local last head n rstatus
   last=$(state_get last_review_head); head=$(git -C "$ROOT" rev-parse "$BRANCH")
   n=$(git -C "$ROOT" rev-list --count "$last..$head" 2>/dev/null || echo 0)
-  if (( n >= REVIEW_EVERY )); then
+  if (( REVIEW_EVERY > 0 && n >= REVIEW_EVERY )); then
     rstatus=$(agent_status ios-reviewer)
     # herdr a veces deja a Codex en "working" tras el aviso de actualización aunque esté esperando:
     # si en pantalla no hay "esc to interrupt", está libre.
@@ -84,11 +86,11 @@ tick() {
 
   # 2) Builder.
   local bstatus task blockers known count
-  bstatus=$(agent_status ios-builder)
-  if [[ "$bstatus" == gone ]]; then log "ios-builder no existe: nada que hacer"; return; fi
+  bstatus=$(agent_status "$BUILDER_AGENT")
+  if [[ "$bstatus" == gone ]]; then log "$BUILDER_AGENT no existe: nada que hacer"; return; fi
   if [[ "$bstatus" == working ]]; then
     # Espera corta por si está a punto de quedar inactivo (no bloquea el ciclo más de 30 s).
-    herdr agent wait ios-builder --timeout 30000 >/dev/null 2>&1 && bstatus=$(agent_status ios-builder)
+    herdr agent wait "$BUILDER_AGENT" --timeout 30000 >/dev/null 2>&1 && bstatus=$(agent_status "$BUILDER_AGENT")
   fi
   task=$(first_open_task)
   log "builder=$bstatus · primera tarea abierta: ${task:-<ninguna>}"
@@ -102,7 +104,7 @@ tick() {
     # primera tarea abierta cambia, se vuelve a empujar.
     state_set known_blockers "$blockers"; state_set frozen_task "$task"
     log "BLOCKERS.md tiene un bloqueo ABIERTO nuevo ($known → $blockers): no se insiste con '$task'"
-    herdr agent read ios-builder --source recent-unwrapped --lines 20 >>"$RUNTIME/watch.log" 2>&1
+    herdr agent read "$BUILDER_AGENT" --source recent-unwrapped --lines 20 >>"$RUNTIME/watch.log" 2>&1
     return
   fi
   if [[ "$(state_get frozen_task)" == "$task" ]]; then
@@ -110,7 +112,7 @@ tick() {
     return
   fi
   if [[ "$bstatus" == blocked ]]; then
-    log "builder bloqueado en un diálogo de aprobación: requiere a un humano (herdr agent read ios-builder)"
+    log "builder bloqueado en un diálogo de aprobación: requiere a un humano (herdr agent read "$BUILDER_AGENT")"
     return
   fi
 
@@ -122,7 +124,7 @@ tick() {
         printf '\n## %s · watcher · %s\n' "$(date '+%F %R')" "$task"
         printf -- '- Qué intenté: %s continuaciones automáticas sin que la tarea avanzara.\n' "$MAX_CONT"
         printf -- '- Por qué no puedo seguir: el builder se detiene una y otra vez en esta tarea.\n'
-        printf -- '- Qué necesito de un humano: revisar `herdr agent read ios-builder` y decidir.\n'
+        printf -- '- Qué necesito de un humano: revisar `herdr agent read "$BUILDER_AGENT"` y decidir.\n'
         printf -- '- Estado: ABIERTO\n'
       } >> "$BLOCKERS"
       state_set gave_up "$task"; state_set known_blockers "$(open_blockers)"
@@ -130,7 +132,7 @@ tick() {
     fi
     return
   fi
-  if herdr agent prompt ios-builder "$(cat "$ROOT/prompts/continue.txt")" >/dev/null 2>&1; then
+  if herdr agent prompt "$BUILDER_AGENT" "$(cat "$ROOT/prompts/continue.txt")" >/dev/null 2>&1; then
     state_set count $((count + 1)); log "continue.txt enviado ($((count + 1))/$MAX_CONT) para: $task"
   else
     log "no se pudo enviar continue.txt"
