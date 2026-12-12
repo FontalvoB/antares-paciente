@@ -382,3 +382,13 @@
 @keyframes wv-saved {
   from { opacity: 0; transform: translateY(var(--ui-space-2)); }
 }
+
+@media (prefers-color-scheme: dark) {
+  .wv-detail .wv-chart { background: var(--ui-surface-sunken); }
+  .wv-scroll .wv-metric.is-selected { --background: var(--ui-primary-soft); }
+  .wv-scroll :is(ion-input, ion-select) {
+    --color: var(--ui-text);
+    --border-color: var(--ui-border-strong);
+    --placeholder-color: var(--ui-text-secondary);
+  }
+}

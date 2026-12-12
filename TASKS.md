@@ -235,6 +235,26 @@ Traspaso integrado en **ios-shell**. Verificación de la integración en UX_MAP.
 - [x] P1c · protocol · Comprobar Emocional, cofre, cierre, Inicio y persistencia de puntos y racha.
 
 Verificación con datos simulados el 12 de diciembre. Ejercicio y Dieta ya estaban hechos. El registro de 72 lpm, Emocional y el cofre llevaron el día de 2/5 a 5/5 y de 20 a 70 puntos. Tras cerrar el día y recargar en navegador, Inicio y Protocolo mostraron una racha de un día. La API conserva la finalización de Emocional y sus puntos, sin almacenar la cara elegida. Capturas locales en `screenshots/2026-12-12/tap/protocol-{qa,recorrido}-*`. Queda para el integrador la comprobación y captura en `agent-small`.
+
+## Modo oscuro de las demás vistas (encargo del usuario 2026-12-12; dueño: ios-protocol)
+
+Regla: la app sigue el modo del iPhone (`prefers-color-scheme`); sin interruptor propio. Solo tokens de
+`src/theme/variables.css` (nada de colores fijos); se pueden AÑADIR valores al bloque oscuro sin renombrar
+ni tocar los de claro. Inicio, Perfil, dock, header, SOS y orbe son de ios-shell: no se tocan. En cada
+vista: «tocar todo» (cada botón, fila, sheet, tab, input, teclado, alerta, vacío, error, carga) en
+agent-large con la cuenta real (`set -a; . ~/.config/agentic-ios/credentials.env; set +a`, nunca
+imprimirla), alternando `xcrun simctl ui <udid> appearance dark|light`; contraste AA (texto ≥ 4.5:1),
+sin fondos blancos sueltos, imágenes/íconos 3D legibles, sin parpadeo al cambiar de modo con la app
+abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vista.
+
+- [x] P1b · dark · D1 Auditoría — recorrer todas las rutas en oscuro, listar en UX_MAP/DARK.md cada vista con defectos (captura) y ordenar por gravedad
+- [x] P1b · dark · D2 Protocolo y «Tu día» (vitales, emocional, cofre, registro) — oscuro completo y probado tocando todo
+- [x] P1b · dark · D3 Nutrición (Hoy, menú, foto de comida, registro manual, agua, suplementos, historial) — oscuro completo y probado
+- [ ] P1b · dark · D4 Ejercicio (semana, rutina, sesión en curso, descanso, finalizado) — oscuro completo y probado
+- [ ] P1b · dark · D5 Vita chat y llamada, adjuntos, sheets — oscuro completo y probado (coordinar con vita-agent si toca sus archivos: solo estilos)
+- [ ] P1b · dark · D6 Login, onboarding, ajustes, notificaciones, Peso/IMC, mediciones y demás rutas secundarias — oscuro completo
+- [ ] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
+
 ## VA — Vita de punta a punta
 - [x] VA · vita-agent · Diagnóstico, contexto Motor 365, catálogo y pruebas
 - [!] VA · vita-agent · Tocar todo en chat y llamada

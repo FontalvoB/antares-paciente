@@ -466,3 +466,44 @@ ion-button.sp-save {
 .sp-safety-inline ion-icon { flex: none; margin-top: 1px; font-size: 16px; color: var(--aw-iris, #5052d4); }
 ion-button.sp-save { margin: 0; }
 ion-button.sp-save.button-disabled::part(native) { background: var(--aw-action-gradient, #5052d4); color: #fff; opacity: 0.7; }
+
+@media (prefers-color-scheme: dark) {
+  .patient-stage > .patient-layout:is([data-patient-screen="wellness-supplements"], [data-patient-screen="wellness-supplements-new"]),
+  .patient-stage > .patient-layout:is([data-patient-screen="wellness-supplements"], [data-patient-screen="wellness-supplements-new"]) > .patient-screen {
+    background: var(--ui-canvas);
+  }
+  .app-shell:has(.patient-stage):has(.patient-layout:not(.patient-peek):is([data-patient-screen="wellness-supplements"], [data-patient-screen="wellness-supplements-new"])) {
+    background: var(--ui-night-canvas);
+  }
+  .hm2-supplements-page, .hm2-supplement-register-page, .sp-register {
+    --sp-glass: var(--ui-surface);
+    --sp-glass-strong: var(--ui-surface-raised);
+    --sp-glass-border: var(--ui-border);
+    --sp-shadow: none;
+    --sp-iris-soft: var(--ui-primary-soft);
+    --sp-success-soft: var(--ui-success-soft);
+    --sp-rose: var(--ui-danger);
+    --sp-rose-soft: var(--ui-danger-soft);
+    --ia-aura-fill: var(--ui-primary-soft);
+    --ia-selected-fill: var(--ui-primary-soft);
+  }
+  .hm2-supplements-page :is(.sp-hero, .sp-steps, .sp-safety, .sp-dose.is-omitted, .sp-welcome-art),
+  .sp-time input, .sp-day.is-current.is-today .sp-day-dot {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    box-shadow: none;
+  }
+  .sp-day.is-current.is-today .sp-day-dot { outline: var(--ui-focus-width) solid var(--ui-primary); }
+  .sp-day.is-future .sp-day-dot { color: var(--ui-text-secondary); }
+  .sp-day.is-taken .sp-day-dot { color: var(--ui-on-primary); }
+  .sp-group.is-morning .sp-group-icon { color: var(--ui-warning); background: var(--ui-warning-soft); }
+  .sp-group.is-afternoon .sp-group-icon { color: var(--ui-success); background: var(--ui-success-soft); }
+  .sp-group.is-night .sp-group-icon { color: var(--ui-primary); background: var(--ui-primary-soft); }
+  .hm2-supplements-page ion-button:is(.sp-take, .sp-cta), ion-button.sp-save {
+    --background-activated: var(--ui-primary-pressed);
+    --color: var(--ui-on-primary);
+    --box-shadow: none;
+  }
+  .sp-dose-row .sp-units ion-chip.ia-chip[aria-checked="false"] { --background: var(--ui-surface); }
+  .sp-form ion-chip.ia-chip[aria-checked="true"] { --color: var(--ui-on-primary); --background: var(--ui-primary); }
+}
