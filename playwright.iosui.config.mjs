@@ -17,7 +17,7 @@ const iphone = (width, height, colorScheme) => ({
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: ["ios-ui-shots.spec.mjs", "protocol-states.spec.mjs"],
+  testMatch: ["ios-ui-shots.spec.mjs", "protocol-states.spec.mjs", "exercise-states.spec.mjs"],
   timeout: 120_000,
   expect: { timeout: 10_000 },
   workers: 2,

@@ -122,3 +122,134 @@ Pasos desde Inicio para marcar el paso siguiente: **2** (abrir protocolo → Mar
 | **Errores de negocio** | ver §1. |
 | **Sale hacia** | Módulo del paso; check-in del día; vuelve a Inicio con la barra común. |
 | **Pasos desde el inicio** | 2 para marcar el paso actual. |
+
+---
+
+## Ejercicio
+
+> Modo A (backend existe). Fuente: `GET /api/v1/people/me/plan` (`exercise`, `why[]`, `today`, `status`) y
+> `GET /api/v1/people/me/protocol-rewards` (`today.steps.exercise`, `history`). Norte: `docs/agents/modules-north-star.md` §Ejercicio.
+
+### 1. Dominio
+
+#### Entidades
+
+| Entidad | Campos visibles para el usuario | Campos técnicos (ocultos) | Origen |
+|---|---|---|---|
+| Sesión de hoy | tipo humano («Cardio suave»), minutos, nº de ejercicios, fase y semana («Adaptación · semana 6 de 52»), descarga | `type` (letra del patrón), `level`, `phase.level` | `[backend]` `plan.exercise` |
+| Ejercicio del día | nombre, demo de 2 cuadros, tiempo o series × reps, descanso, técnica (pasos, respiración, errores, más fácil / más difícil) | `id` (código del catálogo: `mob`, `bike`…), `lowImpact`, `strength.repsInReserve` | `[backend]` `plan.exercise.items[]` + demos `[frontend]` `src/assets/exercises/<id>-a/-b.webp` |
+| Semana del patrón | L–D: ícono + nombre corto del tipo de día, hoy, hecho | letra del patrón por día | `[inferido]` `PATTERN[objetivo][(día−1) % 7]` del catálogo local, validado contra `plan.exercise.type` de hoy; hechos de `rewards.history[].steps.exercise` `[backend]` |
+| Fase | 4 fases con la actual: Adaptación 1–8, Construcción 9–20, Intensificación 21–36, Consolidación 37–52 | `phase.level` | `[backend]` nombre/nivel + rangos `[frontend]` `PHASES` |
+| Próximo desbloqueo | nombre + «semana 7» con candado | `id` | `[backend]` `plan.exercise.nextUnlocks[]` |
+| Porqué del día | 1 frase de Vita | — | `[backend]` `plan.why[]` (sueño, energía, dolor, racha) |
+| Chequeo «¿Algo te molesta hoy?» | dolor 0–10, fatiga, mareo | fecha y día del plan | `[frontend]` guardado en el teléfono por cuenta y día; se envía con el cierre del día `PUT /api/v1/people/{personId}/logs/{day}` (`pain`, `sym[]`) `[backend]` |
+| Sesión guiada | ejercicio N de 4, cronómetro, siguiente, en pausa | `endAt`, huella de la receta | `[frontend]` localStorage `wellness.exercise.session.v1.<cuenta>` |
+| Paso Ejercicio del protocolo | hecho / pendiente | — | `[backend]` `POST /api/v1/people/me/protocol-rewards/steps` `{ step: "exercise" }` |
+
+#### Máquina de estados de la sesión del día
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendiente
+    Pendiente --> Ajustada: chequeo con fatiga o dolor 4–6
+    Ajustada --> EnCurso: Empezar sesión guiada
+    Pendiente --> EnCurso: Empezar sesión guiada
+    Pendiente --> PausaHoy: chequeo con dolor ≥ 7 o mareo
+    EnCurso --> EnPausa: Pausar
+    EnPausa --> EnCurso: Continuar
+    EnCurso --> EnCurso: Siguiente / Saltar
+    EnCurso --> Retomable: Salir (se guarda en el teléfono)
+    Retomable --> EnCurso: Retomar sesión
+    EnCurso --> Hecha: termina el 4.º ejercicio → POST step=exercise
+    PausaHoy --> [*]
+    Hecha --> [*]
+```
+
+Estados del plan que se superponen `[frontend]` `useMotorDay`: `loading`, `error` (sin día guardado), `locked` (409, revisión),
+`unlinked` (404, sin plan), `ready` + `stale` (sin conexión), `paused`. El tipo del día puede ser de recuperación o movilidad
+(R/M): es una sesión suave, no un descanso.
+
+#### Roles y permisos
+Un solo rol (persona del programa). Reglas `[backend]`: el motor decide tipo, ejercicios, dosis y desbloqueos; la app no
+desbloquea ni sustituye ejercicios. Reglas locales `[frontend]` `adaptationFor`: mareo o dolor ≥ 7 → sin ejercicio hoy;
+dolor 4–6 con algún ejercicio de impacto → sin sesión (no se inicia un subconjunto); fatiga → hasta 3 min menos y una serie menos.
+
+#### Errores de negocio
+| Situación | Copy: qué pasó | Copy: qué hacer |
+|---|---|---|
+| No carga el plan | «No pudimos cargar tu sesión» | «Revisa tu conexión y vuelve a intentarlo» + Reintentar |
+| Sin plan vinculado (404) | «Aún no tienes un plan de ejercicio» | «Tu equipo lo activa al empezar el programa» + Pregúntale a Vita |
+| Plan en revisión (409) | «Tu plan está en revisión» | «Tu equipo lo está revisando. Puedes moverte suave a tu ritmo» + Pregúntale a Vita |
+| Falla al guardar el paso | «No pudimos guardar el paso» | toast + reintento automático al volver a la pantalla |
+| Mareo o dolor ≥ 7 | «Hoy descansas» + porqué sin lenguaje médico | «Cambiar respuesta» · Pregúntale a Vita |
+
+#### Glosario dominio → usuario
+| Interno | Para el usuario |
+|---|---|
+| `type` C/F/M/P/L/J/R/K/H | Cardio suave, Cuerpo completo, Movilidad, Empuje, Piernas, Tirón, Recuperación activa, Core + cardio, Intervalos + fuerza |
+| deload | semana de descarga («entrenas más suave para asimilar») |
+| level / phase | fase («Adaptación») y semana («semana 6 de 52») |
+| RIR | «deja 2–3 repeticiones en reserva» (solo dentro de la técnica) |
+| pain / sym | «¿Algo te molesta hoy?» (dolor, cansancio, mareo) |
+
+### 2. Actores y trabajos
+| Trabajo | Frecuencia | Importancia |
+|---|---|---|
+| Saber qué sesión toca hoy y empezarla | diaria | alta |
+| Seguir la sesión sin pensar (qué hago ahora, cuánto falta, qué sigue) | diaria | alta |
+| Que el paso Ejercicio quede hecho al terminar | diaria | alta |
+| Avisar si algo molesta y que la sesión se ajuste | ocasional | alta |
+| Ver la semana y qué toca otro día | semanal | media |
+| Sentir progreso: fase, semana, próximos ejercicios | semanal | media |
+
+### 3. Flujo principal
+
+```mermaid
+flowchart TD
+    A[Protocolo / dock: Ejercicio] --> B[Hero: Cardio suave · 15 min · 4 ejercicios]
+    B -->|opcional: ¿Algo te molesta hoy?| C{Respuesta}
+    C -->|nada / fatiga / dolor leve| B
+    C -->|dolor ≥ 7 o mareo| P[Hoy descansas + porqué]
+    B -->|Empezar sesión guiada| S[Sesión: imagen, cronómetro, Siguiente: …]
+    S -->|Pausar / Continuar / Saltar| S
+    S -->|Salir| R[Hero: Retomar sesión · ejercicio 2 de 4]
+    R --> S
+    S -->|termina el 4.º| D[Celebración breve → POST step=exercise]
+    D --> E[Hero: Sesión hecha · 15 min · 4 ejercicios]
+```
+Pasos desde Ejercicio para empezar: **1** (Empezar sesión guiada). El chequeo no bloquea.
+
+### 4. Diagnóstico de la pantalla actual (antes del rediseño)
+- El chequeo de dolor/fatiga/mareo va primero y con un slider de 0–10 sin valor anunciado: se lee como formulario clínico.
+- Dos CTAs compiten («Empezar sesión» y «Con Vita») y el héroe usa una sola imagen genérica para todo tipo de sesión.
+- Todos los ejercicios llevan la misma imagen; no hay demo del movimiento ni descanso visible.
+- No hay semana ni progreso de fase; los desbloqueos son una lista plana sin sentido de logro.
+- La sesión guiada no muestra la imagen del ejercicio, ni «Siguiente: …», ni el SOS; al salir no queda claro cómo retomar.
+- Al terminar: pantalla de texto sin celebración; «hecha» no se ve al volver (el héroe sigue invitando a empezar).
+- Sin estados de carga/error/sin plan propios (spinner y una frase).
+
+### 5. Propuestas y decisiones pendientes
+- **No estructural (se implementa):** rediseño de la pantalla con el contrato de §6. Endpoints, reglas del motor y navegación no cambian.
+- **Inferido:** la semana L–D se calcula con el patrón del catálogo local (el plan solo trae el tipo de hoy). Si el patrón
+  no coincide con el tipo de hoy, solo se muestra hoy. `[propuesto]` exponer `plan.exercise.week[]` en el backend.
+- **Decisión pendiente:** el chequeo del día se guarda en el teléfono y se envía con el cierre del día; no existe un endpoint
+  para registrar solo el dolor/mareo antes de la sesión. `[propuesto]` `PATCH /people/me/logs/{day}` parcial.
+
+### 6. Contrato de pantalla
+
+#### Pantalla: Ejercicio — `screen = "exercise"`
+
+| Campo | Contenido |
+|---|---|
+| **Trabajo que resuelve** | «Quiero saber qué me toca hoy, hacerlo guiado y que cuente». |
+| **Llega desde** | Protocolo (paso Ejercicio), dock, Inicio. |
+| **Acción primaria** | Una según el estado: «Empezar sesión guiada» · «Retomar sesión» · (hecha) ninguna, solo resumen · (pausa) ninguna. |
+| **Acciones secundarias** | «¿Algo te molesta hoy?» (chip) · tocar un día de la semana · desplegar técnica · «Pregúntale a Vita». |
+| **Datos (por prioridad)** | 1. Siempre: tipo de sesión con imagen, «15 min · 4 ejercicios», fase y semana, CTA. · 2. Visible secundario: semana L–D, los 4 ejercicios con demo y dosis, línea de Vita. · 3. Bajo demanda: técnica, qué toca otro día, aviso legal. · Abajo: próximos desbloqueos y barra de fases. · Oculto: códigos, `level`, RIR como sigla. |
+| **Endpoints** | Lectura: `GET /api/v1/people/me/plan`, `GET /api/v1/people/me/protocol-rewards` `[backend]` · Escritura: `POST …/protocol-rewards/steps` `[backend]`; el chequeo viaja con `PUT /people/{personId}/logs/{day}` del cierre. |
+| **Capa de datos** | `useMotorDay` + `useProtocolRewards` + `motorExercisePlan`. Escenarios Playwright en `e2e/fixtures/exercise-states.mjs` (`e2e/exercise-states.spec.mjs`). |
+| **Estados de datos** | Cargando: skeleton del héroe y de la lista. · Error: ícono, qué pasó, «Reintentar». · Sin plan / en revisión: explicación + Vita. · Sin conexión: aviso «Ves la última sesión guardada». |
+| **Estados de dominio** | Pendiente · Ajustada (porqué del ajuste) · En curso / Retomable · Hecha («Sesión hecha · 15 min · 4 ejercicios») · Recuperación/Movilidad (mismo flujo, copy suave) · Descarga (insignia) · Pausa por dolor o mareo («Hoy descansas»). |
+| **Permisos** | Sin sesión con mareo o dolor ≥ 7; el CTA desaparece y se explica. |
+| **Sale hacia** | Sesión guiada (pantalla completa) → vuelve aquí; Protocolo; Vita (hoja). |
+| **Pasos desde el inicio** | 1 para empezar la sesión. |
