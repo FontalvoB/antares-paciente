@@ -255,6 +255,28 @@
 .wl-diet-tabs ion-segment-button.segment-button-checked {
   font-weight: 650;
 }
+/* N14: sin el separador vertical de iOS entre pestañas no elegidas, y la
+   etiqueta envuelve en vez de cortarse («Hist…») con texto grande. */
+.wl-diet-tabs ion-segment-button {
+  --border-width: 0;
+  --padding-start: 6px;
+  --padding-end: 6px;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+}
+.wl-diet-tabs ion-segment-button::before {
+  display: none;
+}
+.wl-diet-tabs ion-label {
+  /* Como el control segmentado de iOS: el tipo crece con el texto grande,
+     pero con tope (20 px) para que «Historial» quepa entero. */
+  font-size: min(0.875rem, 20px);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.2;
+}
 
 /* ---------- Resumen: anillo + macros ---------- */
 /* N9 · Héroe del día: frase humana arriba, anillo protagonista y cuatro
