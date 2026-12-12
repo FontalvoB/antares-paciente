@@ -1,3 +1,4 @@
+import { CompanionOrb } from "../../../../components/brand/CompanionOrb";
 import { IonButton, IonIcon } from "@ionic/react";
 import { cameraOutline, refreshOutline } from "ionicons/icons";
 import type { DietMeal } from "../diet-plan";
@@ -46,6 +47,7 @@ export function NowMealCard({
       <div className="wl-diet-now-body">
         <div className="wl-diet-now-copy">
           <p className="wl-diet-now-eyebrow">
+            <CompanionOrb inline />
             {t("Ahora")} · <span className="wl-num">{time}</span>
           </p>
           <h2 id="wl-diet-now-title">{label}</h2>

@@ -504,13 +504,13 @@ describe("VitaEntry — aviso proactivo", () => {
     expect(screen.queryByText("Estoy aquí si quieres repasar tu día conmigo.")).toBeNull();
   });
 
-  it("no flota sobre Perfil ni otras pantallas de ajustes, sí sobre una tarea", () => {
+  it("reserva la nube para una tarea con datos y no envía al abrirla", () => {
     vi.useFakeTimers();
-    function InFooter({ module }: { module: ComponentProps<typeof VitaEntry>["module"] }) {
+    function InFooter({ module, meal }: { module: ComponentProps<typeof VitaEntry>["module"]; meal?: string }) {
       const [footer, setFooter] = useState<HTMLElement | null>(null);
       return (
         <PatientFooter.Provider value={footer}>
-          <VitaEntry module={module} />
+          <VitaEntry module={module} companion={{ meal }} />
           <footer ref={setFooter} />
         </PatientFooter.Provider>
       );
@@ -521,8 +521,13 @@ describe("VitaEntry — aviso proactivo", () => {
       expect(screen.queryByText("Estoy aquí si quieres repasar tu día conmigo.")).toBeNull();
       view.unmount();
     }
-    render(<InFooter module="diet" />);
+    const diet = render(<InFooter module="diet" />);
     act(() => { vi.advanceTimersByTime(1000); });
-    expect(screen.getByText("Estoy aquí si quieres repasar tu día conmigo.")).toBeTruthy();
+    expect(screen.queryByLabelText("Descartar aviso de Vita")).toBeNull();
+    diet.rerender(<InFooter module="diet" meal="Almuerzo" />);
+    act(() => { vi.advanceTimersByTime(1000); });
+    fireEvent.click(screen.getByText(/Almuerzo · ¿Vemos el plato de tu plan/));
+    expect(screen.getByLabelText("Cerrar Vita")).toBeTruthy();
+    expect(sendChatMessage).not.toHaveBeenCalled();
   });
 });

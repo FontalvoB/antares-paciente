@@ -108,13 +108,13 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [ ] P2 · nutrition · N15 Tocar todo en Nutrición — inventario de tocables en `UX_MAP.md` §Nutrición «Tocables»; tocar cada uno con AXe en agent-large/agent-small (ideal + vacío/error) y capturar en `screenshots/<fecha>/tap/`; video corto de expandir/llenar agua/sheet; corregir lo que falle la barra; al cerrar, instalar la rama integrada en el iPhone físico
 
 ### Vita viva (transversal · REASIGNADA 2026-12-12 a ios-vita (Codex): este builder ya no la toca; ver «V — Vita acompaña»)
-- [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
-- [ ] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
-- [ ] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
-- [ ] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
-- [ ] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
-- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
-- [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+- [x] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
+- [x] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
+- [x] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
+- [x] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
+- [x] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
+- [x] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
+- [!] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
 
 ## P3 — Ejercicio
 
@@ -170,11 +170,11 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 
 ## V — Vita acompaña
 
-- [~] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
-- [~] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
-- [~] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
-- [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
-- [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
+- [!] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+- [x] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
+- [x] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
+- [x] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
+- [x] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
 
 ## L — Layout y shell
 

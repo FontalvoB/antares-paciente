@@ -53,3 +53,21 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 ## 2026-12-12 · P3b · exercise · Verificación transversal
 
 En la ejecución de seis archivos de pruebas pasaron 46 de 47 casos, incluidos todos los de Ejercicio. Falló la identidad en español de `src/i18n/__tests__/catalog.test.ts:62`. La clave `{level} · {name}` de Protocolo ya contenía un espacio no separable en su valor en `aadb3efc`. El responsable de Protocolo debe revisar el catálogo compartido. El escáner de traducciones no encontró claves ausentes.
+
+## 2026-12-12 · V · Vita · Prueba de todos los controles en iOS
+
+- Resueltos los bloqueos iniciales de Git y CoreSimulator. En el simulador de Vita se recorrieron con AXe Inicio, Nutrición, Ejercicio, Perfil y Protocolo en Safari con datos sintéticos. Capturas locales en `screenshots/2026-12-12/vita-ios-*`.
+- La sesión reiniciada no recibió las dos variables de la cuenta de prueba. Falta validar la conversación autenticada y la llamada con micrófono en la app nativa. El iPhone 13 mini asignado estaba en uso por Ejercicio. Falta medir cuadros en ese dispositivo cuando quede libre.
+- La primera ejecución general de Vitest se interrumpió tras varios fallos de PanicOverlay. El registro mostró un TypeError en imOk al leer catch y varias pruebas superaron los cinco segundos. En la repetición aislada, con un trabajador y tiempo máximo de 60 segundos, pasaron las 56 pruebas de PanicOverlay. También pasaron las 43 de Vita, AppDock y VoiceOrb. La suite general quedó incompleta.
+
+## 2026-12-12 · Vita V7 · Rendimiento en iPhone 13 mini
+
+El simulador compartido asignado F824BF61-9FF0-4C47-93C1-A3D374E6A0F4 sigue arrancado como agent-ex-small. No se interrumpió la sesión de Ejercicio. Para cerrar V7 falta que quede libre y medir allí los cuadros de la animación con movimiento normal.
+
+En Chromium se verificó que el orbe se detiene al ocultarse, se reactiva al volver y queda sin animaciones al reducir movimiento. El botón se mantuvo fijo durante el ciclo. Conserva el nombre accesible «Abrir conversación con Vita» y la descripción «Vita, tu acompañante. Toca para hablar.». El recorrido en navegador a 375 × 812 con movimiento reducido no acredita rendimiento nativo. En Safari del simulador grande se verificó la tarjeta de Nutrición con datos de prueba.
+
+### Verificación cruzada del montaje de Vita
+
+Las cinco pruebas fallidas de `wellness-protocol.test.tsx` se reprodujeron también en una copia de `aa3a4e99` anterior al montaje. Revisar con el responsable de Protocolo el texto del cofre, el CTA principal, las coincidencias múltiples de «Ya lo hice» y «Abrir cofre», y el estado de «Por qué importa». No se cambió el flujo de Protocolo.
+
+Las 26 pruebas de VitaEntry pasaron tras actualizar el caso de la nube. Vitest agotó el tiempo de arranque de los otros dos archivos en esa ejecución. En ejecuciones independientes pasaron las 6 de los mensajes contextuales y las 3 de CompanionOrb.

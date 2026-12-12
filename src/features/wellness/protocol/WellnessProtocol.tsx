@@ -1,3 +1,4 @@
+import { CompanionOrb } from "../../../components/brand/CompanionOrb";
 import {
   useEffect,
   useMemo,
@@ -928,6 +929,7 @@ function FocusCard(props: {
         />
         <div className="pr-focus-body">
           <p className="pr-eyebrow">
+            <CompanionOrb inline />
             {props.closed ? t("Hasta mañana") : t("Cierre del día")}
           </p>
           <h2 id="pr-focus-title" className="pr-focus-title">
@@ -972,6 +974,7 @@ function FocusCard(props: {
       <div className="pr-focus-top">
         <div className="pr-focus-body">
           <p className="pr-eyebrow">
+            <CompanionOrb inline />
             {isChest
               ? t("Tu recompensa")
               : t("Ahora · Paso {n} de {total}", {
