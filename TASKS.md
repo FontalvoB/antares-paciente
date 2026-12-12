@@ -65,16 +65,7 @@ Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo�
 - [x] P1 · protocol · S5 Cabecera completa — nivel con barra al siguiente (`nextLevelAt`, si la API no lo trae: anotar gap) y adherencia de la semana como indicador central; semana con tono amable — ca7cd7e7 · `screenshots/2026-12-11/s5/` (barra de nivel pendiente de `nextLevelAt`, ver BLOCKERS)
 - [x] P1 · protocol · S6 Vita en contexto — una línea de Vita con el porqué del día (`plan.why[]`, fase, descarga, racha) y «Pregúntale a Vita» que abre el compositor con el contexto del protocolo; aviso legal en una línea con «Ver aviso» — 7dd6996b · `screenshots/2026-12-11/s6/`
 - [x] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos — 58df9d15 · `screenshots/2026-12-11/s7/`
-- [ ] P1 · protocol · S8 Verificación — agent-large y agent-small con la cuenta (día 40), texto 200 %, iPhone físico si está disponible; capturas antes/después
-
-### Vita viva (transversal, antes de Nutrición · `docs/agents/modules-north-star.md` §Vita viva)
-- [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
-- [ ] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
-- [ ] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
-- [ ] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
-- [ ] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
-- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
-- [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+- [x] P1 · protocol · S8 Verificación — agent-large y agent-small con la cuenta (día 40), texto 200 %, iPhone físico si está disponible; capturas antes/después — 2f66012c · agent-large con la cuenta real (día 40, 3/5, racha 6, 4.025 pts, nivel 4, why[] del motor) `screenshots/2026-12-11/s8/protocol-real-*`; pantalla chica y texto 200 % con fixtures (`s8/*text200*`); iPhone físico no conectado (devicectl no lo lista)
 
 ## P2 — Nutrición
 
@@ -97,7 +88,18 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [ ] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual
 - [ ] P2 · nutrition · N8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real (plan vencido 2026-12-04), iPhone físico si está
 
+### Vita viva (transversal, después de Nutrición por reparto del 2026-12-11 · `docs/agents/modules-north-star.md` §Vita viva)
+- [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md
+- [ ] P1 · vita · V2 Mira — los ojos siguen el último toque y el foco; con scroll miran hacia el contenido
+- [ ] P1 · vita · V3 Sigue — resorte que se acomoda cerca de la tarjeta «Ahora» y del dock; nunca tapa CTA, SOS ni texto
+- [ ] P1 · vita · V4 Reacciona — squash al tocar, salto y partículas del color del paso al completar, celebración del cofre, parpadeo en inactividad
+- [ ] P1 · vita · V5 Estados de IA — escuchando (amplitud), pensando, hablando, error con reintento
+- [ ] P1 · vita · V6 Habla en contexto — burbuja corta y descartable con el porqué (`why[]`) o el siguiente paso; nunca modal
+- [ ] P1 · vita · V7 Accesibilidad y rendimiento — Reduce Motion solo crossfade, pausa en segundo plano/fuera de vista, 60 fps en agent-small, etiqueta «Vita, tu acompañante. Toca para hablar»
+
 ## P3 — Ejercicio
+
+> **Reparto 2026-12-11 (orquestador)**: P3 lo hace el builder `ios-exercise` en la rama `agent/ios-exercise`. Este builder no toca P3 ni `src/features/wellness/exercise/`.
 
 Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-audita en detalle al empezar el módulo.
 
