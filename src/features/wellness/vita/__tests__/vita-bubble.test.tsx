@@ -46,3 +46,21 @@ it("espera al cierre de la llamada y permite cancelar y deslizar sin abrir el pa
   fireEvent.pointerUp(bubble, { clientX: 130 });
   expect(container.querySelector(".vita-speech")).toBeNull();
 });
+
+it.each(["Hoy → Historial", "cambio de agua", "inicio de sesión de ejercicio"])(
+  "retira la propuesta visible sin repetir el aviso al cambiar de contexto (%s)", change => {
+    const source = change.startsWith("inicio") ? "exercise" : "diet";
+    const { container, rerender } = render(<VitaBubbleHost source={source} blocked={false} />);
+    const previous = vitaBubble.say({ ...message, source });
+    const cancel = vitaBubble.say({ ...message, source });
+    tick();
+    act(previous);
+    expect(container.querySelector(".vita-speech")).toBeTruthy();
+    if (source === "exercise") rerender(<VitaBubbleHost source={source} blocked />);
+    act(cancel);
+    rerender(<VitaBubbleHost source={source} blocked={false} />);
+    vitaBubble.say({ ...message, source, id: "later" });
+    tick();
+    expect(container.querySelector(".vita-speech")).toBeNull();
+  },
+);
