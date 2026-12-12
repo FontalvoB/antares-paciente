@@ -34,6 +34,7 @@ interface PerlaOrbProps {
    * Por defecto la orbe tiene personalidad: salta, se inclina y guiña.
    */
   calm?: boolean;
+  paused?: boolean;
   /** Texto accesible. Sin él, la orbe es decorativa (`aria-hidden`). */
   label?: string;
   className?: string;
@@ -71,6 +72,7 @@ export function PerlaOrb({
   level,
   label,
   calm = false,
+  paused = false,
   className,
   style,
 }: PerlaOrbProps) {
@@ -90,7 +92,7 @@ export function PerlaOrb({
   // aparte para que los ojos nunca pasen demasiado tiempo abiertos.
   useEffect(() => {
     const orb = root.current;
-    if (!orb || !showLayers) return;
+    if (!orb || paused || !showLayers) return;
     const timers = new Set<number>();
     let stopped = false;
     let blinking = false;
@@ -180,13 +182,13 @@ export function PerlaOrb({
       orb.removeAttribute("data-eyes");
       orb.removeAttribute("data-wink");
     };
-  }, [showLayers, lively]);
+  }, [showLayers, lively, paused]);
 
   // Nivel de audio → variable CSS por frame, suavizado (ataque rápido, caída
   // lenta) para que la orbe respire con la voz sin temblar ni re-renderizar.
   useEffect(() => {
     const orb = root.current;
-    if (!orb || !level || reduced) return;
+    if (!orb || !level || reduced || paused) return;
     let frame = 0;
     let smooth = 0;
     const tick = () => {
@@ -206,7 +208,7 @@ export function PerlaOrb({
       cancelAnimationFrame(frame);
       orb.style.removeProperty("--perla-level");
     };
-  }, [level, reduced]);
+  }, [level, reduced, paused]);
 
   const classes = [
     "perla-orb",
