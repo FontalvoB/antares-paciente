@@ -743,3 +743,26 @@ button.pr-step-row {
     margin-inline: auto;
   }
 }
+
+/* «Ya lo hice»: confirmación en línea, sin diálogo. */
+.pr-confirm {
+  margin-top: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+}
+.pr-confirm p {
+  margin: 0 0 var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.pr-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  align-items: center;
+}
+.pr-focus ion-button.pr-link-btn {
+  align-self: center;
+}

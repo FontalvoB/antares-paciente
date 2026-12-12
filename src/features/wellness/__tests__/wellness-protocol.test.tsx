@@ -102,39 +102,41 @@ describe("WellnessProtocol (rediseño)", () => {
     ).toBeTruthy();
   });
 
-  it("una sola acción principal, que nombra el paso de ahora", () => {
+  it("una sola acción principal, cuyo verbo lleva a la acción del paso", () => {
     render(<WellnessProtocol />);
     const primary = () =>
       document.querySelectorAll("ion-button.pr-primary-btn");
     expect(primary()).toHaveLength(1);
-    expect(primary()[0].getAttribute("aria-label")).toBe(
-      "Marcar como hecho: Ejercicio",
-    );
+    expect(primary()[0].textContent).toBe("Empezar sesión");
     expect(screen.getByText("Ahora · Paso 1 de 5")).toBeTruthy();
-
+    expect(screen.queryByText(/Marcar como hecho|Abrir módulo/)).toBeNull();
     fireEvent.click(primary()[0]);
-    expect(doneCount("1 de 5 pasos")).toBe(true);
-    expect(state.toast).toHaveBeenCalledWith("+10 puntos", "ok");
-    expect(primary()).toHaveLength(1);
-    expect(primary()[0].getAttribute("aria-label")).toBe(
-      "Marcar como hecho: Dieta",
-    );
-    expect(screen.getByText("Te faltan 3 pasos para abrir tu cofre")).toBeTruthy();
-    expect(screen.getByRole("status", { name: "" }).textContent).toMatch(
-      /Ejercicio hecho\. Te faltan 3 pasos para abrir tu cofre\./,
-    );
-  });
-
-  it("la versión reducida del ejercicio también cuenta", () => {
-    render(<WellnessProtocol />);
-    fireEvent.click(screen.getByText("Hice la versión reducida"));
-    expect(doneCount("1 de 5 pasos")).toBe(true);
-  });
-
-  it("lleva al módulo del paso desde la tarjeta de ahora", () => {
-    render(<WellnessProtocol />);
-    fireEvent.click(screen.getByText("Ir a Ejercicio"));
     expect(state.navigate).toHaveBeenCalledWith("wellness-exercise");
+    // Navegar no completa el paso: se completa haciendo la sesión.
+    expect(doneCount("0 de 5 pasos")).toBe(true);
+  });
+
+  it("cada paso pendiente lleva su verbo en la línea del día", () => {
+    render(<WellnessProtocol />);
+    fireEvent.click(row("Dieta"));
+    fireEvent.click(screen.getByText("Registrar comida"));
+    expect(state.navigate).toHaveBeenCalledWith("wellness-diet");
+  });
+
+  it("vitales se confirma a mano con «Ya lo hice», nunca de un toque", () => {
+    saveProtocolHistory({ [TODAY()]: ["exercise", "diet"] });
+    render(<WellnessProtocol />);
+    const primary = document.querySelector("ion-button.pr-primary-btn");
+    expect(primary?.textContent).toBe("Medir ahora");
+    fireEvent.click(screen.getByText("Ya lo hice"));
+    expect(doneCount("2 de 5 pasos")).toBe(true);
+    fireEvent.click(screen.getByText("Sí, ya lo hice"));
+    expect(doneCount("3 de 5 pasos")).toBe(true);
+    expect(state.toast).toHaveBeenCalledWith("+10 puntos", "ok");
+    expect(screen.getByText("Te falta 1 paso para abrir tu cofre")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "" }).textContent).toMatch(
+      /Vitales hecho\. Te falta 1 paso para abrir tu cofre\./,
+    );
   });
 
   it("explica por qué importa el paso solo cuando se pide", () => {
@@ -160,12 +162,12 @@ describe("WellnessProtocol (rediseño)", () => {
     expect(screen.getAllByText("Tu cofre está listo").length).toBeGreaterThan(
       0,
     );
-    fireEvent.click(screen.getByText("Abrir mi cofre"));
+    fireEvent.click(screen.getByText("Abrir cofre"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(doneCount("5 de 5 pasos")).toBe(true);
     expect(screen.getByText(/puntos del cofre/)).toBeTruthy();
     expect(screen.getByText("Cofre abierto hoy. Vuelve mañana.")).toBeTruthy();
-    expect(screen.queryByText("Abrir mi cofre")).toBeNull();
+    expect(screen.queryByText("Abrir cofre")).toBeNull();
   });
 
   it("celebra el día completo cuando están los 5 pasos", () => {

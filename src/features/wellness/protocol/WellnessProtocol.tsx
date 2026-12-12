@@ -80,6 +80,25 @@ const STEP_META: Record<
   },
 };
 
+/** Pasos que hoy solo se cumplen a mano: «Ya lo hice» como secundaria. */
+const MANUAL_STEPS: ReadonlySet<ProtocolStepId> = new Set(["vitals"]);
+
+/** El verbo dice lo que pasa al tocar (docs/agents/modules-north-star.md). */
+function stepVerb(
+  id: ProtocolStepId,
+  t: (key: string, params?: Record<string, string>) => string,
+  minutes?: number,
+): string {
+  if (id === "exercise")
+    return minutes
+      ? t("Empezar sesión · {min} min", { min: String(minutes) })
+      : t("Empezar sesión");
+  if (id === "diet") return t("Registrar comida");
+  if (id === "vitals") return t("Medir ahora");
+  if (id === "chest") return t("Abrir cofre");
+  return t("¿Cómo te sientes?");
+}
+
 const MOODS: readonly { id: Mood; label: string }[] = [
   { id: "good", label: "Bien" },
   { id: "ok", label: "Normal" },
@@ -111,6 +130,7 @@ export function WellnessProtocol() {
   const chestUnlocked = data.protocolDone >= 4;
   const motor = useMotorDay();
   const remote = motor.kind === "ready" ? motor.day : undefined;
+  const exerciseMinutes = remote?.exercise?.minutes;
   const day = remote?.today ?? (motor.kind === "legacy" ? data.day : null);
   const closed = account
     ? snapshot?.today.closed || remote?.logStatus === "recorded"
@@ -335,8 +355,7 @@ export function WellnessProtocol() {
                     {status.sub && (
                       <p className="pr-status-sub">{status.sub}</p>
                     )}
-                    <span className="wl-sr-only">{doneText}</span>
-                  </div>
+                    </div>
                 </div>
               </section>
             )}
@@ -393,6 +412,7 @@ export function WellnessProtocol() {
                 }
                 onClose={() => void close()}
                 busy={busy}
+                minutes={exerciseMinutes}
               />
             )}
           </>
@@ -505,22 +525,26 @@ export function WellnessProtocol() {
                           </>
                         )}
                         <div className="pr-step-actions">
-                          {!step.done &&
-                            !locked &&
-                            !isChest &&
-                            step.id !== "emotional" && (
-                              <IonButton
-                                fill="outline"
-                                className="pr-secondary-btn"
-                                disabled={actionsDisabled}
-                                aria-label={t("Marcar como hecho: {step}", {
-                                  step: t(step.label),
-                                })}
-                                onClick={() => void complete(step.id)}
-                              >
-                                {t("Marcar como hecho")}
-                              </IonButton>
-                            )}
+                          {!step.done && meta.module && (
+                            <IonButton
+                              fill="outline"
+                              className="pr-secondary-btn"
+                              onClick={() => navigate(meta.module!)}
+                            >
+                              {stepVerb(step.id, t, exerciseMinutes)}
+                              <IonIcon
+                                slot="end"
+                                icon={arrowForward}
+                                aria-hidden="true"
+                              />
+                            </IonButton>
+                          )}
+                          {!step.done && MANUAL_STEPS.has(step.id) && (
+                            <ManualDone
+                              disabled={actionsDisabled}
+                              onConfirm={() => void complete(step.id)}
+                            />
+                          )}
                           {step.id === "emotional" && !step.done && (
                             <MoodPicker
                               mood={mood}
@@ -533,7 +557,7 @@ export function WellnessProtocol() {
                               }}
                             />
                           )}
-                          {meta.module && (
+                          {step.done && meta.module && (
                             <IonButton
                               fill="clear"
                               className="pr-link-btn"
@@ -670,6 +694,7 @@ function FocusCard(props: {
   showClose: boolean;
   onClose: () => void;
   busy: boolean;
+  minutes?: number;
 }) {
   const { t } = useI18n();
   const { nextStepId: id } = props;
@@ -763,41 +788,23 @@ function FocusCard(props: {
         <IonButton
           expand="block"
           className="pr-primary-btn"
-          disabled={props.disabled}
-          aria-label={
-            isChest
-              ? undefined
-              : t("Marcar como hecho: {step}", { step: props.stepLabel })
+          disabled={isChest ? props.disabled : false}
+          onClick={() =>
+            meta.module ? props.onModule(meta.module) : props.onComplete(id)
           }
-          onClick={() => props.onComplete(id)}
         >
-          {isChest ? t("Abrir mi cofre") : t("Marcar como hecho")}
+          {stepVerb(id, t, props.minutes)}
+          {meta.module && (
+            <IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
+          )}
         </IonButton>
       )}
 
-      {(id === "exercise" || meta.module) && (
-        <div className="pr-focus-secondary">
-          {id === "exercise" && (
-            <IonButton
-              fill="clear"
-              className="pr-link-btn"
-              disabled={props.disabled}
-              onClick={() => props.onComplete("exercise")}
-            >
-              {t("Hice la versión reducida")}
-            </IonButton>
-          )}
-          {meta.module && (
-            <IonButton
-              fill="clear"
-              className="pr-link-btn"
-              onClick={() => props.onModule(meta.module!)}
-            >
-              {t(meta.moduleLabel!)}
-              <IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
-            </IonButton>
-          )}
-        </div>
+      {MANUAL_STEPS.has(id) && (
+        <ManualDone
+          disabled={props.disabled}
+          onConfirm={() => props.onComplete(id)}
+        />
       )}
 
       <button
@@ -818,6 +825,54 @@ function FocusCard(props: {
         <StepWhy id={id} />
       </div>
     </section>
+  );
+}
+
+/** «Ya lo hice» con confirmación en línea: nunca es la acción principal. */
+function ManualDone({
+  disabled,
+  onConfirm,
+}: {
+  disabled: boolean;
+  onConfirm: () => void;
+}) {
+  const { t } = useI18n();
+  const [asking, setAsking] = useState(false);
+  if (!asking)
+    return (
+      <IonButton
+        fill="clear"
+        className="pr-link-btn"
+        disabled={disabled}
+        onClick={() => setAsking(true)}
+      >
+        {t("Ya lo hice")}
+      </IonButton>
+    );
+  return (
+    <div className="pr-confirm" role="group" aria-label={t("Ya lo hice")}>
+      <p>{t("¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.")}</p>
+      <div className="pr-confirm-actions">
+        <IonButton
+          fill="outline"
+          className="pr-secondary-btn"
+          disabled={disabled}
+          onClick={() => {
+            setAsking(false);
+            onConfirm();
+          }}
+        >
+          {t("Sí, ya lo hice")}
+        </IonButton>
+        <IonButton
+          fill="clear"
+          className="pr-link-btn"
+          onClick={() => setAsking(false)}
+        >
+          {t("Cancelar")}
+        </IonButton>
+      </div>
+    </div>
   );
 }
 

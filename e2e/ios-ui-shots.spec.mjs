@@ -102,26 +102,8 @@ test("protocol", async ({ page }) => {
     await row.click();
     await shot(page, "protocol", "fila-abierta");
   }
-  // Acción principal de la tarjeta «Ahora» (o la cara en el paso emocional).
-  const advance = async () => {
-    const mood = page.locator(".pr-focus .pr-mood").first();
-    if (await mood.isVisible().catch(() => false)) await mood.click();
-    else await page.locator(".pr-focus ion-button.pr-primary-btn").first().click();
-    await page.waitForTimeout(900);
-  };
-  for (let i = 0; i < 2; i += 1) await advance();
-  await scroll(page, -2000);
-  await shot(page, "protocol", "parcial");
-  // Los pasos restantes: el cofre queda listo (sin pulsarlo aún).
-  const chest = page.getByRole("button", { name: "Abrir mi cofre" });
-  for (let i = 0; i < 4 && !(await chest.isVisible().catch(() => false)); i += 1) await advance();
-  await expect(chest).toBeEnabled();
-  await scroll(page, -2000);
-  await shot(page, "protocol", "cofre-listo", { full: true });
-  await chest.click();
-  await expect(page.getByText(/puntos del cofre/)).toBeVisible();
-  await shot(page, "protocol", "cofre-abierto");
-  await shot(page, "protocol", "dia-completo", { full: true });
+  // Los demás estados (parcial, cofre, día completo…) salen de
+  // protocol-states.spec.mjs con su fixture.
 });
 
 test("protocol-error", async ({ page }) => {

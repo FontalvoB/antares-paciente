@@ -84,7 +84,7 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await shot(page, "parcial-tras-emocional");
     }
     if (scenario === "cofre") {
-      await page.getByRole("button", { name: "Abrir mi cofre" }).click();
+      await page.getByRole("button", { name: "Abrir cofre" }).click();
       await expect(page.getByText("+30 puntos del cofre")).toBeVisible();
       await scrollTo(page, ".pr-header");
       await shot(page, "cofre-abierto");

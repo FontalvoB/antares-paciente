@@ -6201,5 +6201,12 @@
   "{step} hecho. Te faltan {n} pasos para abrir tu cofre.": "{step} hecho. Te faltan {n} pasos para abrir tu cofre.",
   "Te falta 1 paso para abrir tu cofre": "Te falta 1 paso para abrir tu cofre",
   "Te faltan {n} pasos para abrir tu cofre": "Te faltan {n} pasos para abrir tu cofre",
-  "Se abre cuando completes los 4 pasos del día.": "Se abre cuando completes los 4 pasos del día."
+  "Se abre cuando completes los 4 pasos del día.": "Se abre cuando completes los 4 pasos del día.",
+  "Empezar sesión · {min} min": "Empezar sesión · {min} min",
+  "Medir ahora": "Medir ahora",
+  "Abrir cofre": "Abrir cofre",
+  "¿Cómo te sientes?": "¿Cómo te sientes?",
+  "Ya lo hice": "Ya lo hice",
+  "Sí, ya lo hice": "Sí, ya lo hice",
+  "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.": "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho."
 }

@@ -6201,5 +6201,12 @@
   "{step} hecho. Te faltan {n} pasos para abrir tu cofre.": "{step} done. {n} steps left to open your chest.",
   "Te falta 1 paso para abrir tu cofre": "1 step left to open your chest",
   "Te faltan {n} pasos para abrir tu cofre": "{n} steps left to open your chest",
-  "Se abre cuando completes los 4 pasos del día.": "It opens when you complete today’s 4 steps."
+  "Se abre cuando completes los 4 pasos del día.": "It opens when you complete today’s 4 steps.",
+  "Empezar sesión · {min} min": "Start session · {min} min",
+  "Medir ahora": "Measure now",
+  "Abrir cofre": "Open chest",
+  "¿Cómo te sientes?": "How are you feeling?",
+  "Ya lo hice": "I already did it",
+  "Sí, ya lo hice": "Yes, I did it",
+  "¿Ya mediste tus signos vitales hoy? Se cuenta como hecho.": "Did you already measure your vitals today? It will count as done."
 }

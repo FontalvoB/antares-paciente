@@ -95,6 +95,7 @@ const copy = {
     network:
       "No pudimos conectarnos. Revisa tu conexión a internet e inténtalo de nuevo.",
     mark: "Marcar como hecho",
+    start: "Empezar sesión",
     next: "Siguiente",
     exercise: "Ejercicio",
     now: "4 por registrar ahora",
@@ -108,6 +109,7 @@ const copy = {
     network:
       "We couldn’t connect. Check your internet connection and try again.",
     mark: "Mark as done",
+    start: "Start session",
     next: "Next",
     exercise: "Exercise",
     now: "4 to log now",
@@ -255,19 +257,11 @@ for (const lang of ["es", "en"]) {
 
     // Protocolo: un solo CTA sólido, el del siguiente paso, con nombre propio.
     await page.evaluate(() => window.__uxApp.navigate("protocol"));
-    const marks = page.getByRole("button", {
-      name: new RegExp(`^${c.mark}: `),
-    });
-    await expect(marks).toHaveCount(4);
-    const solid = await marks.evaluateAll((buttons) =>
-      buttons
-        .filter((b) => (b.getRootNode().host ?? b.closest("ion-button") ?? b).fill !== "outline")
-        .map((b) => b.getAttribute("aria-label")),
-    );
-    assert.deepEqual(solid, [`${c.mark}: ${c.exercise}`]);
-    await expect(
-      page.locator('[aria-current="step"]').getByText(c.next, { exact: true }),
-    ).toBeVisible();
+    // Un solo CTA principal (tarjeta «Ahora») y su verbo dice lo que pasa.
+    const primary = page.locator("ion-button.pr-primary-btn");
+    await expect(primary).toHaveCount(1);
+    await expect(primary).toHaveText(new RegExp(`^${c.start}`));
+    await expect(page.getByText(c.mark)).toHaveCount(0);
     await noOverflow(page);
     await shot(page, `protocolo-${lang}-${width}`);
     // El aviso de Vita, si aparece, se retira al desplazar el contenido.
@@ -277,7 +271,7 @@ for (const lang of ["es", "en"]) {
       () => false,
     );
     await page
-      .locator(".wp-protocol-scroll")
+      .locator(".pr-screen")
       .evaluate((el) => el.scrollTo(0, 480));
     if (nudgeShown) await expect(nudge).toHaveCount(0);
     await shot(page, `protocolo-scroll-${lang}-${width}`);

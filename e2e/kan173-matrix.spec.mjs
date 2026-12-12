@@ -472,16 +472,14 @@ for (const scenario of scenarios) {
         t("{day} de {total} días", { day: 1, total: 365 }),
       );
       await button("Continuar mi plan").click();
-      await expect(button("Cofre bloqueado")).toBeDisabled();
+      // Cofre bloqueado: nombra los pasos que faltan.
+      await expect(page.locator(".pr-step.is-locked")).toBeVisible();
       await cancelSOS(page, ui);
 
-      const card = (label) =>
-        page
-          .locator(".wp-card")
-          .filter({ has: page.getByRole("heading", { name: label }) });
-      await card(t("Ejercicio"))
-        .getByRole("button", { name: t("Abrir módulo"), exact: true })
-        .click();
+      // Tarjeta «Ahora»: el verbo lleva a la acción del paso.
+      const now = (name) =>
+        page.locator(".pr-focus").getByRole("button", { name });
+      await now(new RegExp(`^${t("Empezar sesión")}`)).click();
       await expect(heading("Datos sensibles")).toBeVisible();
       await expect(button("Continuar")).toBeDisabled();
       await by(
@@ -499,9 +497,7 @@ for (const scenario of scenarios) {
       await expect(heading("Sesión completada")).toBeVisible();
       await ui.back("Volver al protocolo");
 
-      await card(t("Dieta"))
-        .getByRole("button", { name: t("Abrir módulo"), exact: true })
-        .click();
+      await now(t("Registrar comida")).click();
       await expect(heading("Nutrición")).toBeVisible();
       await cancelSOS(page, ui);
       await by("region", "Desayuno")
@@ -512,7 +508,7 @@ for (const scenario of scenarios) {
         .toEqual(["exercise", "diet"]);
       await ui.back("Volver al protocolo");
 
-      await button("Abrir signos vitales").click();
+      await now(t("Medir ahora")).click();
       await expect(heading("Signos vitales")).toBeFocused();
       await cancelSOS(page, ui);
       const history = by("region", "Historial");
@@ -548,27 +544,18 @@ for (const scenario of scenarios) {
       }
       await page.context().setOffline(false);
       await ui.back("Volver al protocolo");
-      await page
-        .getByRole("button", {
-          name: new RegExp(`^${t("Marcar como hecho")}: `),
-        })
-        .first()
-        .click();
+      // Vitales solo se marca a mano: «Ya lo hice» con confirmación.
+      await page.locator(".pr-focus").getByRole("button", { name: t("Ya lo hice") }).click();
+      await now(t("Sí, ya lo hice")).click();
       await expect(
         text("{done} de {total} pasos", { done: 3, total: 5 }),
       ).toBeVisible();
-      await page
-        .getByRole("button", {
-          name: new RegExp(`^${t("Marcar como hecho")}: `),
-        })
-        .first()
-        .click();
+      // Emocional: tocar una cara completa el paso.
+      await now(t("Bien")).click();
       await expect(
         text("{done} de {total} pasos", { done: 4, total: 5 }),
       ).toBeVisible();
-      await button("Abrir mi cofre").click();
-      await expect(text("¡Cofre abierto!")).toBeVisible();
-      await button("Seguir").click();
+      await button("Abrir cofre").click();
       await expect(text("Cofre abierto hoy. Vuelve mañana.")).toBeVisible();
       await button("Cerrar el día").click();
       const form = by("form", "Registro de hoy");
@@ -667,7 +654,7 @@ for (const scenario of scenarios) {
       await expect(
         text("{done} de {total} pasos", { done: 0, total: 5 }),
       ).toBeVisible();
-      await expect(button("Cofre bloqueado")).toBeDisabled();
+      await expect(page.locator(".pr-step.is-locked")).toBeVisible();
       await ui.back("Volver al inicio");
       // Vuelve a la pantalla del plan, que conserva el menú de cabecera.
       await button("Más opciones").click();
