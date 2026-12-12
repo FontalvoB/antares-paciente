@@ -1,0 +1,47 @@
+.vita-companion-orb, .vita-breath {
+  display: inline-grid;
+  place-items: center;
+  pointer-events: none;
+}
+.vita-companion-orb {
+  position: absolute;
+  inset: 0;
+  color: var(--ui-primary);
+}
+.vita-companion-orb[data-compact] { position: relative; }
+.vita-companion-orb .perla-sm { --perla-box: calc(46 * var(--hm2-unit, 1px)); }
+.vita-companion-orb[data-compact] .perla-sm { --perla-box: 32px; }
+.vita-companion-orb .perla-orb.is-idle .perla-frame { animation: none; }
+.vita-companion-orb:not([data-active]) * { animation: none !important; }
+.vita-companion-orb[data-celebrate="diet"] { color: var(--ui-step-diet); }
+.vita-companion-orb[data-celebrate="chest"] { color: var(--ui-step-chest); }
+.vita-companion-orb[data-celebrate="emotional"] { color: var(--ui-step-emotional); }
+.vita-companion-orb[data-celebrate="vitals"] { color: var(--ui-step-vitals); }
+.vita-companion-orb i {
+  position: absolute;
+  background: currentColor;
+  border-radius: 50%;
+  width: var(--ui-space-1);
+  height: var(--ui-space-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vita-companion-orb .perla-layers [data-layer^="eyes-"] {
+    transform: translate(var(--look-x, 0%), var(--look-y, 0%));
+    transition: transform var(--motion-micro) var(--motion-ease-out), opacity 60ms;
+  }
+  .vita-companion-orb .perla-orb { transition: transform var(--motion-micro) var(--motion-ease-out); }
+  :is(.hm2-dock-vita, .vita-home-history):active .vita-companion-orb .perla-orb {
+    transform: scale(1.08, .85);
+  }
+  .vita-companion-orb[data-celebrate] .perla-orb { animation: vita-joy 380ms ease-out; }
+  .vita-companion-orb[data-celebrate] .perla-layers [data-layer="eyes-open"] { opacity: 0; }
+  .vita-companion-orb[data-celebrate] .perla-layers [data-layer="eyes-closed"] { opacity: 1; }
+  .vita-companion-orb .perla-volume { animation: vita-glint 4s ease-in-out infinite; }
+}
+@keyframes vita-joy {
+  30% { transform: translateY(-7px) scale(.95, 1.06); }
+  75% { transform: scale(1.06, .94); }
+}
+@keyframes vita-glint {
+  50% { transform: rotate(16deg); opacity: .78; }
+}
