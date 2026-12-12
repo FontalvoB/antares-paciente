@@ -285,3 +285,14 @@ borde+sombra+radio grande). Claro y oscuro, tocar todo con la cuenta real, captu
 - [x] P1b · ux · U8 SOS en marcha — sigue el modo del sistema, logo del orbe sin fondo blanco (asset transparente), cabecera legible, sin 👋, aprovechar el espacio con la info útil (contacto, ubicación) (captura 04)
 - [x] P1b · ux · U9 Tu Plan de Bienestar / Programa — orbe perlado correcto (no el viejo deformado), fila de íconos con estado, imágenes no cortadas (captura 05)
 - [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
+- [x] P1b · ux · U7a Contrastar el contador de Bandeja y la etapa Evaluación con la batería inicial de la cuenta. Corregir el contraste de la lista al abrir los cuestionarios.
+
+## Revisión del usuario · ronda 2 (2026-12-12 15:56) — PERFIL (pasa a ser tuyo; ios-shell conserva cabecera/Navbar/orbe). Lee /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario-r2/README.md
+
+Carga antes flow-to-ux (rediseño estructural) y las skills del repo ionic-rules, ionic-theme, ionic-components,
+ionic-forms. Imágenes nuevas: estilo 3D realista como «Para ahora» (generar con Codex según STATE.md §2,
+recortar y WebP). Claro y oscuro, tocar todo con la cuenta real, capturas antes/después.
+
+- [ ] P1b · perfil · R5 Rediseño de Perfil — «Mi plan» pasa de lista a tarjetas con imagen (Evaluaciones, Plan nutricional, Plan de ejercicios, Cambiar objetivo, Año 365…), secciones separadas con encabezado e ícono como el Inicio
+- [ ] P1b · perfil · R6 Contactos de emergencia en acordeón — cada contacto plegable/expandible, formulario dentro del acordeón, validación clara, secciones bien separadas (captura 02)
+- [ ] P1b · perfil · R7 Contraste en oscuro de todas las tarjetas de Perfil (AA ≥ 4.5:1)
