@@ -76,17 +76,28 @@ Un solo rol (persona del programa). Reglas `[backend]`: un paso no se puede marc
 
 ```mermaid
 flowchart TD
-    A[Inicio: anillo de 5 pasos] -->|toca un paso o 'Continuar mi plan'| B[Protocolo: ¿qué hago ahora?]
-    B --> C{¿Qué estado?}
-    C -->|En curso| D[Tarjeta 'Ahora': paso siguiente]
-    D -->|Marcar como hecho| E[POST …/steps] --> F[Háptica + anillo avanza + siguiente paso]
-    D -->|Ir al módulo| G[Ejercicio / Nutrición / Vitales] -->|volver| B
-    C -->|Cofre listo| H[Tarjeta 'Tu cofre está listo'] -->|Abrir mi cofre| I[POST step=chest] --> J[Recompensa en la tarjeta]
-    C -->|Día completo| K[Tarjeta de cierre] -->|Cerrar el día| L[POST …/close o check-in]
-    C -->|Error| M[Aviso + Reintentar]
-    E -.falla.-> N[Toast: no pudimos guardar] --> D
+    A[Inicio o Explorar] --> B[Protocolo diario]
+    B --> C[Ahora]
+    B --> D[Tu día]
+    D --> E[Resumen y Por qué]
+    E --> F[Acción del paso]
+    C --> F
+    F --> G[Ejercicio, Nutrición o Signos vitales]
+    F --> H[Elegir ánimo]
+    G --> I[Progreso confirmado]
+    H --> I
+    I --> J{Cuatro pasos hechos}
+    J -->|Sí| K[Abrir cofre y cerrar el día]
+    J -->|No| C
 ```
-Pasos desde Inicio para marcar el paso siguiente: **2** (abrir protocolo → Marcar como hecho).
+
+### Tocables
+
+- Ahora y Tu día comparten la acción del paso. Ejercicio abre la sesión, Dieta abre Nutrición y Medir ahora abre Signos vitales. Las filas hechas permiten consultar el módulo cuando existe.
+- Una fila abierta a la vez. Por qué muestra el motivo y un consejo. El cofre bloqueado informa de los requisitos, el listo permite abrirlo y el abierto permite ir al cierre desde Ahora.
+- Bien, Normal y Bajo registran el paso en un toque. Ya lo hice permite confirmar o cancelar en Vitales y en Ejercicio o Dieta sin plan vinculado.
+- Pregúntale a Vita abre el diálogo. Ver aviso y Ocultar aviso controlan el texto legal. Reintentar vuelve a pedir las recompensas.
+- El diario local aporta comidas y agua. La confirmación del paso y los puntos siguen dependiendo del estado del protocolo.
 
 ### 4. Diagnóstico de la pantalla actual (antes del rediseño)
 - No responde en 3 segundos «qué hago ahora y por qué»: el resumen dice «Tu día de bienestar» y puntos, no qué falta ni qué sigue.

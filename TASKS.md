@@ -148,3 +148,10 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [~] P3b · exercise · Abrir el detalle desde toda la tarjeta y empezar con el movimiento elegido.
 - [~] P3b · exercise · Animar el cronómetro, el progreso, la técnica y el cierre de sesión.
 - [~] P3b · exercise · Dar respuesta al toque y a la selección de día.
+
+## P1b — Protocolo: interacción
+
+- [~] P1b · protocol · Tocar todo y documentar estados y destinos.
+- [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
+- [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
+- [~] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.
