@@ -100,7 +100,8 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
                             if let result {
                                 self.notifyListeners("dictation", data: ["text": result.bestTranscription.formattedString])
                             }
-                            if result?.isFinal == true || error != nil { self.finish("renew") }
+                            if error != nil { self.finish("unavailable") }
+                            else if result?.isFinal == true { self.finish("renew") }
                             return
                         }
                         let words = result?.bestTranscription.formattedString.lowercased() ?? ""
@@ -111,7 +112,8 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
                         } else if error != nil { self.finish("unavailable") }
                     }
                 }
-                if !dictating { self.notifyListeners("wakeListening", data: [:]) }
+                if dictating { self.notifyListeners("dictation", data: ["ready": true]) }
+                else { self.notifyListeners("wakeListening", data: [:]) }
                 DispatchQueue.main.asyncAfter(deadline: .now() + (dictating ? 20 : 50)) {
                     if generation == self.generation { self.finish("renew") }
                 }
