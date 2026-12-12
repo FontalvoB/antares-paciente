@@ -489,10 +489,11 @@ ion-app {
 }
 
 :root { --ui-night-canvas: #12121e; }
-/* Apariencia de paciente, fase 1. El alcance local evita cambiar el texto
-   sobre fondos claros de las rutas y hojas que aún no usan el contrato. */
+/* El contenido y los overlays de Ionic heredan la misma paleta del sistema. */
 @media (prefers-color-scheme: dark) {
   :is(.patient-toolbar, .patient-footer, ion-popover.patient-menu,
+      .patient-layout[data-patient-screen="wellness-vitals"],
+      ion-alert.select-alert, ion-popover.select-popover,
       .patient-layout:is([data-patient-screen="home"], [data-patient-screen="protocol"],
         [data-patient-screen="wellness-diet"], [data-patient-screen="wellness-exercise"])) {
     color-scheme: dark;
@@ -583,6 +584,69 @@ ion-app {
     --bd: var(--ui-border);
     --g0: var(--ui-canvas);
     --g1: var(--ui-surface);
+    color: var(--ui-text);
+  }
+
+  /* Los alias se calculan en la página para no afectar al marco de navegación. */
+  .patient-layout[data-patient-screen="wellness-vitals"] .patient-page {
+    --ui-accent-gradient: var(--ui-primary);
+    --wellness-bg-start: var(--ui-canvas);
+    --wellness-bg-end: var(--ui-canvas);
+    --wellness-surface: var(--ui-surface);
+    --wellness-border: var(--ui-border);
+    --wellness-navy: var(--ui-text);
+    --wellness-primary: var(--ui-primary);
+    --wellness-action: var(--ui-primary);
+    --wellness-accent: var(--ui-primary-soft);
+    --wellness-muted: var(--ui-text-secondary);
+    --wellness-error: var(--ui-danger);
+    --wellness-error-bg: var(--ui-danger-soft);
+    --wellness-success: var(--ui-success);
+    --wellness-success-bg: var(--ui-success-soft);
+    --wellness-warning: var(--ui-warning);
+    --wellness-warning-bg: var(--ui-warning-soft);
+    --wh-home-tint: var(--ui-surface-sunken);
+    --wh-home-line: var(--ui-border);
+    --wh-home-white: var(--ui-surface);
+    --wh-home-accent: var(--ui-primary);
+    --wm-canvas: var(--ui-canvas);
+    --wm-backdrop: none;
+    --wm-accent: var(--ui-primary);
+    --wm-card: var(--ui-surface);
+    --wm-surface: var(--ui-surface);
+    --wm-tile: var(--ui-surface-sunken);
+    --wm-ring: var(--ui-primary);
+    --wm-ring-track: var(--ui-border);
+    --wm-stage-line: var(--ui-border);
+    --wm-stage-ink: var(--ui-primary);
+    --wm-track: var(--ui-surface-sunken);
+    --wm-progress: var(--ui-primary);
+    --wm-done: var(--ui-success-soft);
+    --wm-shadow: none;
+    --wh: var(--ui-surface);
+    --teal: var(--ui-success);
+    --teal-d: var(--ui-success);
+    --teal-l: var(--ui-success-soft);
+    --ion-color-dark: var(--ui-text-secondary);
+    --ion-color-danger: var(--ui-danger);
+    --ion-item-background: var(--ui-surface);
+    --ion-placeholder-color: var(--ui-text-secondary);
+  }
+  .app-shell:has(.patient-layout[data-patient-screen="wellness-vitals"]:not(.patient-peek)) {
+    background-color: var(--ui-night-canvas);
+  }
+  :is(ion-alert.select-alert, ion-popover.select-popover) {
+    --background: var(--ui-surface-raised);
+    --ion-item-background: var(--ui-surface-raised);
+    --ion-item-color: var(--ui-text);
+    --ion-color-secondary: var(--ui-primary);
+    --navy: var(--ui-text);
+    --brand-navy: var(--ui-text);
+    --brand-navy-deep: var(--ui-text);
+  }
+  ion-popover.select-popover :is(ion-item, ion-radio, ion-label) {
+    --color: var(--ui-text);
+    --color-checked: var(--ui-primary);
     color: var(--ui-text);
   }
 }
