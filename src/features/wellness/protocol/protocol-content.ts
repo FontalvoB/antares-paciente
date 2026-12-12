@@ -14,25 +14,28 @@ export interface ProtocolStepContent {
   tip: string;
 }
 
-export const PROTOCOL_STEP_CONTENT: Record<ProtocolStepId, ProtocolStepContent> = {
+export const PROTOCOL_STEP_CONTENT: Record<
+  ProtocolStepId,
+  ProtocolStepContent
+> = {
   exercise: {
-    why: "Moverte cada día, aunque sea poco, ayuda a sostener tu energía y tu ánimo. La constancia cuenta más que la intensidad.",
-    tip: "Si hoy tienes poco tiempo, la versión reducida también suma a tu día.",
+    why: "Moverte un poco cada día crea hábito.",
+    tip: "Si tienes poco tiempo, elige la sesión corta.",
   },
   diet: {
-    why: "Seguir tu plan de comidas te da estructura y te ahorra decisiones de último momento. El agua acompaña todo el día.",
-    tip: "Deja una botella de agua a la vista: así es más fácil recordarla.",
+    why: "Planear tus comidas te ahorra decisiones.",
+    tip: "Deja agua a la vista para recordar beber.",
   },
   vitals: {
-    why: "Registrar tus signos con regularidad te deja ver cómo cambian con el tiempo y facilita conversar con tu equipo de salud.",
-    tip: "Tómalos a la misma hora y en reposo para que puedas compararlos.",
+    why: "Tus registros muestran cambios con el tiempo.",
+    tip: "Compara medidas tomadas a la misma hora.",
   },
   emotional: {
-    why: "Ponerle nombre a cómo te sientes te ayuda a notar patrones y a pedir apoyo cuando lo necesites.",
-    tip: "No hay respuestas correctas: responde según cómo estés ahora.",
+    why: "Nombrar tu ánimo te ayuda a notar patrones.",
+    tip: "Elige cómo te sientes en este momento.",
   },
   chest: {
-    why: "El cofre reconoce que completaste tu día. Celebra la constancia, no la perfección.",
-    tip: "Si un día no lo abres, mañana es una nueva oportunidad.",
+    why: "El cofre reconoce tu constancia de hoy.",
+    tip: "Mañana tendrás otra oportunidad.",
   },
 };

@@ -1,7 +1,16 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { IonButton, IonIcon, IonProgressBar } from "@ionic/react";
 import {
   arrowForward,
+  bulbOutline,
+  waterOutline,
+  informationCircleOutline,
   barbellOutline,
   checkmark,
   chevronForward,
@@ -56,26 +65,25 @@ const STEP_META: Record<
 > = {
   exercise: {
     icon: barbellOutline,
-    description:
-      "Muévete con la sesión de hoy. Si hoy toca una versión suave, también cuenta.",
+    description: "Haz la sesión de hoy a tu ritmo.",
     module: "wellness-exercise",
     moduleLabel: "Ir a Ejercicio",
   },
   diet: {
     icon: restaurantOutline,
-    description: "Sigue tu plan de comidas y registra el agua del día.",
+    description: "Registra tu próxima comida.",
     module: "wellness-diet",
     moduleLabel: "Ir a Nutrición",
   },
   vitals: {
     icon: heartOutline,
-    description: "Registra tus signos vitales de hoy, si te los tomaste.",
+    description: "Anota tus medidas de hoy.",
     module: "wellness-vitals",
     moduleLabel: "Ir a Signos vitales",
   },
   emotional: {
     icon: happyOutline,
-    description: "Un chequeo corto de cómo te sientes. Sin juicios.",
+    description: "Elige la cara que refleja tu ánimo.",
   },
   chest: {
     icon: giftOutline,
@@ -127,7 +135,7 @@ export function WellnessProtocol() {
   const { user, navigate, showToast, realMode } = useApp();
   const { t, lang } = useI18n();
   const [openRow, setOpenRow] = useState<ProtocolStepId | null>(null);
-  const [whyOpen, setWhyOpen] = useState(false);
+  const [rowWhy, setRowWhy] = useState(false);
   const [justCompleted, setJustCompleted] = useState<ProtocolStepId>();
   const [chestXp, setChestXp] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -151,6 +159,7 @@ export function WellnessProtocol() {
     checkinOwner(user),
     Boolean(realMode && user?.id),
     vitalsDone,
+    data.plan.startDate,
   );
   const results = stepResults({
     t,
@@ -239,7 +248,7 @@ export function WellnessProtocol() {
         if (!updated.receipt?.created) return;
         setJustCompleted(id);
         setOpenRow(null);
-        setWhyOpen(false);
+        setRowWhy(false);
         announceDone(id, data.protocolDone + 1);
         const points = updated.receipt.amount;
         if (id === "chest") {
@@ -269,7 +278,7 @@ export function WellnessProtocol() {
     }
     setJustCompleted(id);
     setOpenRow(null);
-    setWhyOpen(false);
+    setRowWhy(false);
     announceDone(id, data.protocolDone + 1);
     if (id === "chest") {
       haptics.success();
@@ -347,6 +356,38 @@ export function WellnessProtocol() {
   });
   const stepIndex = (id: ProtocolStepId) =>
     data.protocol.findIndex((step) => step.id === id) + 1;
+  const summary = (id: ProtocolStepId) => {
+    if (id === "diet") {
+      return (
+        <div className="pr-meals">
+          <div className="pr-meal-count">
+            <IonIcon icon={restaurantOutline} aria-hidden="true" />
+            {t("{n} de 4 comidas", { n: String(logs.meals) })}
+          </div>
+          <div className="pr-water">
+            <IonIcon icon={waterOutline} aria-hidden="true" />
+            {t("{ml} ml de agua", { ml: String(logs.waterMl ?? 0) })}
+          </div>
+          <div className="pr-segments" aria-hidden="true">
+            {[0, 1, 2, 3].map((index) => (
+              <span
+                key={index}
+                className={index < logs.meals ? "is-filled" : ""}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    }
+    if (id === "exercise" && results.exercise)
+      return (
+        <p className="pr-session">
+          <IonIcon icon={barbellOutline} aria-hidden="true" />
+          {results.exercise}
+        </p>
+      );
+    return null;
+  };
   const actionsDisabled = !ready || busy || Boolean(closed) || unavailable;
 
   return (
@@ -444,8 +485,7 @@ export function WellnessProtocol() {
                 stepLabel={nextStepId ? label(nextStepId) : ""}
                 disabled={actionsDisabled}
                 mood={mood}
-                whyOpen={whyOpen}
-                onWhy={() => setWhyOpen((value) => !value)}
+                summary={nextStepId && summary(nextStepId)}
                 onMood={(value) => {
                   setMood(value);
                   haptics.selection();
@@ -487,7 +527,7 @@ export function WellnessProtocol() {
                 const isChest = step.id === "chest";
                 const locked = isChest && !chestUnlocked && !step.done;
                 const isNext = step.id === nextStepId;
-                const expanded = !isNext && openRow === step.id;
+                const expanded = openRow === step.id;
                 const detailsId = `pr-step-${step.id}`;
                 const earned = account
                   ? snapshot?.today.steps[step.id]
@@ -561,29 +601,29 @@ export function WellnessProtocol() {
                     className={`pr-step is-${state}`}
                     aria-current={isNext ? "step" : undefined}
                   >
-                    {isNext ? (
-                      <div className="pr-step-row">{head}</div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="pr-step-row"
-                        aria-expanded={expanded}
-                        aria-controls={detailsId}
-                        onClick={() => setOpenRow(expanded ? null : step.id)}
-                      >
-                        {head}
-                        <IonIcon
-                          icon={chevronDown}
-                          className={`pr-step-chevron${expanded ? " is-open" : ""}`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    )}
-                    {!isNext && (
+                    <button
+                      type="button"
+                      className="pr-step-row"
+                      aria-expanded={expanded}
+                      aria-controls={detailsId}
+                      onClick={() => {
+                        setRowWhy(false);
+                        setOpenRow(expanded ? null : step.id);
+                      }}
+                    >
+                      {head}
+                      <IonIcon
+                        icon={chevronDown}
+                        className={`pr-step-chevron${expanded ? " is-open" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <Reveal id={detailsId} open={expanded}>
                       <div
                         className="pr-step-details"
-                        id={detailsId}
-                        hidden={!expanded}
+                        style={
+                          { "--focus-c": stepColor(step.id) } as CSSProperties
+                        }
                       >
                         {locked ? (
                           <p className="pr-note">
@@ -595,19 +635,25 @@ export function WellnessProtocol() {
                           </p>
                         ) : (
                           <>
-                            {!step.done && (
-                              <p className="pr-step-desc">
-                                {t(meta.description)}
-                              </p>
-                            )}
-                            <StepWhy id={step.id} />
+                            {!closed &&
+                              !step.done &&
+                              step.id !== "emotional" && (
+                                <p className="pr-step-desc">
+                                  {t(meta.description)}
+                                </p>
+                              )}
+                            {(step.id !== "diet" ||
+                              !step.done ||
+                              logs.meals > 0 ||
+                              logs.waterMl > 0) &&
+                              summary(step.id)}
                           </>
                         )}
                         <div className="pr-step-actions">
-                          {!step.done && meta.module && (
+                          {!closed && !step.done && meta.module && (
                             <IonButton
-                              fill="outline"
-                              className="pr-secondary-btn"
+                              expand="block"
+                              className="pr-primary-btn"
                               onClick={() => navigate(meta.module!)}
                             >
                               {stepVerb(step.id, t, exerciseMinutes)}
@@ -618,14 +664,17 @@ export function WellnessProtocol() {
                               />
                             </IonButton>
                           )}
-                          {!step.done && manualSteps.has(step.id) && (
-                            <ManualDone
-                              question={t(MANUAL_QUESTION[step.id] ?? "")}
-                              disabled={actionsDisabled}
-                              onConfirm={() => void complete(step.id)}
-                            />
-                          )}
-                          {step.id === "emotional" && !step.done && (
+                          {!closed &&
+                            !step.done &&
+                            manualSteps.has(step.id) && (
+                              <ManualDone
+                                key={String(expanded)}
+                                question={t(MANUAL_QUESTION[step.id] ?? "")}
+                                disabled={actionsDisabled}
+                                onConfirm={() => void complete(step.id)}
+                              />
+                            )}
+                          {!closed && step.id === "emotional" && !step.done && (
                             <MoodPicker
                               mood={mood}
                               disabled={actionsDisabled}
@@ -651,9 +700,27 @@ export function WellnessProtocol() {
                               />
                             </IonButton>
                           )}
+                          {isNext && isChest && (
+                            <IonButton
+                              expand="block"
+                              className="pr-primary-btn"
+                              disabled={actionsDisabled}
+                              onClick={() => void complete("chest")}
+                            >
+                              {t("Abrir cofre")}
+                            </IonButton>
+                          )}
                         </div>
+                        {!locked && (
+                          <StepWhy
+                            id={step.id}
+                            panelId={detailsId + "-why"}
+                            open={expanded && rowWhy}
+                            toggle={() => setRowWhy((value) => !value)}
+                          />
+                        )}
                       </div>
-                    )}
+                    </Reveal>
                   </li>
                 );
               })}
@@ -817,8 +884,7 @@ function FocusCard(props: {
   stepLabel: string;
   disabled: boolean;
   mood: Mood | null;
-  whyOpen: boolean;
-  onWhy: () => void;
+  summary: React.ReactNode;
   onMood: (mood: Mood) => void;
   onComplete: (id: ProtocolStepId) => void;
   onModule: (screen: ScreenId) => void;
@@ -831,6 +897,7 @@ function FocusCard(props: {
 }) {
   const { t } = useI18n();
   const { nextStepId: id } = props;
+  const [whyOpen, setWhyOpen] = useState(false);
 
   // Día completo o cerrado: cierre con el cofre abierto.
   if (!id) {
@@ -913,6 +980,7 @@ function FocusCard(props: {
         />
       </div>
 
+      {props.summary}
       {id === "emotional" ? (
         <MoodPicker
           mood={props.mood}
@@ -944,23 +1012,13 @@ function FocusCard(props: {
         />
       )}
 
-      <button
-        type="button"
-        className="pr-why-toggle"
-        aria-expanded={props.whyOpen}
-        aria-controls="pr-focus-why"
-        onClick={props.onWhy}
-      >
-        {t("¿Por qué importa?")}
-        <IonIcon
-          icon={chevronDown}
-          className={props.whyOpen ? "is-open" : undefined}
-          aria-hidden="true"
-        />
-      </button>
-      <div id="pr-focus-why" hidden={!props.whyOpen}>
-        <StepWhy id={id} />
-      </div>
+      <StepWhy
+        id={id}
+        panelId="pr-focus-why"
+        open={whyOpen}
+        toggle={() => setWhyOpen((value) => !value)}
+        focus
+      />
     </section>
   );
 }
@@ -1052,18 +1110,88 @@ function MoodPicker({
   );
 }
 
-/** Por qué importa el paso y un consejo práctico (contenido estático local). */
-function StepWhy({ id }: { id: ProtocolStepId }) {
+function Reveal({
+  id,
+  open,
+  children,
+}: {
+  id: string;
+  open: boolean;
+  children: React.ReactNode;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = panel.current;
+    if (!open || !node) return;
+    // Espera a que la fila anterior se cierre antes de medir el espacio libre.
+    let active = true;
+    const transitions = node.getAnimations().map((item) => item.finished);
+    void Promise.allSettled(transitions).then(() => {
+      if (!active || node.closest("[inert]")) return;
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      node.scrollIntoView({
+        block: "nearest",
+        behavior: reduced ? "instant" : "smooth",
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [open]);
+
+  return (
+    <div ref={panel} id={id} className="pr-reveal" inert={!open}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function StepWhy({
+  id,
+  panelId,
+  open,
+  toggle,
+  focus,
+}: {
+  id: ProtocolStepId;
+  panelId: string;
+  open: boolean;
+  toggle: () => void;
+  focus?: boolean;
+}) {
   const { t } = useI18n();
   const content = PROTOCOL_STEP_CONTENT[id];
   return (
-    <div className="pr-why">
-      <p className="pr-why-text">{t(content.why)}</p>
-      <p className="pr-why-tip">
-        <span className="pr-why-tip-label">{t("Consejo")}</span>
-        {t(content.tip)}
-      </p>
-    </div>
+    <>
+      <button
+        type="button"
+        className="pr-why-toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={toggle}
+      >
+        {focus ? t("¿Por qué importa?") : t("Por qué")}
+        <IonIcon
+          icon={chevronDown}
+          className={open ? "is-open" : undefined}
+          aria-hidden="true"
+        />
+      </button>
+      <Reveal id={panelId} open={open}>
+        <div className="pr-why">
+          <p className="pr-why-text">
+            <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+            {t(content.why)}
+          </p>
+          <p className="pr-why-tip">
+            <IonIcon icon={bulbOutline} aria-hidden="true" />
+            {t(content.tip)}
+          </p>
+        </div>
+      </Reveal>
+    </>
   );
 }
 

@@ -142,6 +142,6 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 ## P1b — Protocolo: interacción
 
 - [~] P1b · protocol · Tocar todo y documentar estados y destinos.
-- [ ] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
-- [ ] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
+- [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
+- [~] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
 - [ ] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.

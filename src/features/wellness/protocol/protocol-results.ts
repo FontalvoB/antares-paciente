@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { MotorDay } from "../calendar/motor-plan-api";
-import { mealsLoggedByDate } from "../nutrition/diet-store";
+import { readDietDay } from "../nutrition/diet-store";
 import {
   localISODate,
   type ProtocolStepId,
@@ -66,13 +66,16 @@ export function useTodayLogs(
   owner: string,
   server: boolean,
   vitalsDone: boolean,
+  startDate: string,
 ) {
-  const today = localISODate(new Date());
+  const now = new Date();
+  const today = localISODate(now);
   const [remote, setRemote] = useState<{
     owner: string;
     vitals: Vitals;
   } | null>(null);
-  const meals = mealsLoggedByDate()[today] ?? 0;
+  const { eaten, waterMl } = readDietDay(now, startDate);
+  const meals = Object.values(eaten ?? {}).filter(Boolean).length;
 
   useEffect(() => {
     if (!server || !vitalsApiEnabled || !vitalsDone || !owner) return;
@@ -95,5 +98,5 @@ export function useTodayLogs(
       vitals = undefined;
     }
   }
-  return { today, meals, vitals };
+  return { today, meals, waterMl, vitals };
 }
