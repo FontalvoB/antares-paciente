@@ -138,3 +138,11 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [ ] P4 · global · Puente Dynamic Type — el WebView no sigue el tamaño de texto de iOS (no hay `-apple-system-body` ni TextZoom); hacer que `html` herede el tamaño del sistema para que los `rem` escalen en el dispositivo; verificar con texto al 200 % en agent-small
 - [ ] P4 · global · Scripts de QA manuales desactualizados — `e2e/wellness-onboarding.mjs` (ya buscaba «Tu día de bienestar», que no existe) y `e2e/wellness-diet.mjs` usan el protocolo antiguo (`.wp-card`, «Abrir mi cofre», diálogo del cofre); no corren en ninguna suite. Actualizar o retirar
 - [ ] P4 · global · Modo oscuro — hoy no existe (las capturas oscuras son idénticas a las claras); planificar como módulo aparte según DESIGN.md
+
+## V — Vita acompaña
+
+- [~] V · vita · Tocar todo en los cinco módulos, con datos y sin ellos.
+- [~] V · vita · Aviso contextual por cuenta y módulo, cerrar hoy y abrir un borrador editable.
+- [~] V · vita · Orbe del dock y Protocolo con respiración, mirada, seguimiento y respuesta al toque.
+- [ ] V · vita · Celebrar avances y reflejar la actividad del chat y la voz.
+- [ ] V · vita · Recordatorios según hora, comida, agua y sesión pendiente.
