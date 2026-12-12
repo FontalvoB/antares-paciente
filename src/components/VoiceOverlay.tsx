@@ -126,6 +126,18 @@ interface VoiceShellProps {
  * WhatsApp/ChatGPT). Orb reactivo a la fase, estado con punto pulsante,
  * transcripción en tarjeta glass y controles circulares grandes (mute +
  * colgar) con regreso claro al chat de texto. Solo presentación. */
+// El reloj solo existe en la llamada minimizada. Cada segundo cambia el
+// texto del contador sin reconciliar la escena, los controles ni el SDK.
+function CallClock({ start }: { start: number | null }) {
+  const [seconds, setSeconds] = useState(() => start ? Math.floor((Date.now() - start) / 1000) : 0);
+  useEffect(() => {
+    const origin = start ?? Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - origin) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [start]);
+  return <>{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</>;
+}
+
 function VoiceShell({
   active,
   micLevel,
@@ -212,22 +224,10 @@ function VoiceShell({
   }, [inBackground, elevenPresence, phase, muted]);
   // Cronómetro de la llamada: arranca al abrir la voz y sobrevive a minimizar.
   const callStart = useRef<number | null>(null);
-  const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    if (!voiceOpen) {
-      callStart.current = null;
-      setElapsed(0);
-      return;
-    }
-    if (callStart.current === null) callStart.current = Date.now();
-    const id = window.setInterval(() => {
-      setElapsed(
-        Math.floor((Date.now() - (callStart.current ?? Date.now())) / 1000),
-      );
-    }, 1000);
-    return () => window.clearInterval(id);
+    if (!voiceOpen) callStart.current = null;
+    else callStart.current ??= Date.now();
   }, [voiceOpen]);
-  const callClock = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   const orbClass = `voice-orb vc-orb is-${phase}`;
   const submitText = (event: React.FormEvent) => {
     event.preventDefault();
@@ -375,7 +375,7 @@ function VoiceShell({
                   role="timer"
                   aria-label={t("Duración de la llamada")}
                 >
-                  {callClock}
+                  <CallClock start={callStart.current} />
                 </span>
               </span>
             </span>
@@ -1271,14 +1271,21 @@ function ElevenVoiceBody({
   // cierre obsoleto del hook de la conversación.
   const elevenRef = useRef(eleven);
   elevenRef.current = eleven;
-  const readAgentLevel = useCallback(
-    () =>
-      readAgentOutputLevel(
+  const readInput = useCallback(() => elevenRef.current.getInputVolume(), []);
+  // La escena y el medidor comparten la muestra. No consultar el analizador
+  // de frecuencias dos veces en el mismo cuadro.
+  const sample = useRef({ at: -Infinity, value: 0 });
+  const readAgentLevel = useCallback(() => {
+    const now = performance.now();
+    if (now - sample.current.at >= 1000 / 60) {
+      sample.current.at = now;
+      sample.current.value = readAgentOutputLevel(
         elevenRef.current.getOutputVolume,
         elevenRef.current.getOutputByteFrequencyData,
-      ),
-    [],
-  );
+      );
+    }
+    return sample.current.value;
+  }, []);
 
   const label =
     phase === "connecting" ? t("Conectando con Vita…")
@@ -1296,7 +1303,7 @@ function ElevenVoiceBody({
       // acompana la cadencia de la voz aunque la amplitud bruta sea baja.
       micLevel={micLevel}
       getOutputVolume={readAgentLevel}
-      getInputVolume={() => elevenRef.current.getInputVolume()}
+      getInputVolume={readInput}
       phase={phase}
       statusLabel={label}
       transcriptLine={eleven.isSpeaking ? botLine : userLine}
