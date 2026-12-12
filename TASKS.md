@@ -159,7 +159,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [~] P3b · exercise · Segunda pasada completa de interacción y persistencia según team.md. Pantalla chica pendiente para el integrador en agent-small.
 - [~] P3b · exercise · Evitar que Vita y la semana sigan anunciando una rutina cuando el chequeo indica descanso.
 - [x] P3b · exercise · Separar el estado del día del foco de la sesión al explorar la semana.
-- [ ] P3b · exercise · Distinguir en el chequeo los ajustes y el descanso con señales visuales accesibles.
+- [x] P3b · exercise · Distinguir en el chequeo los ajustes y el descanso con señales visuales accesibles.
 - [ ] P3b · exercise · Aclarar el guardado del cierre y evitar prometer sincronización en modo local.
 - [x] P3b · exercise · Tocar todo en la rutina, chequeo, semana, sesión, cierre y estados alternativos.
 - [x] P3b · exercise · Contener los dos cuadros y corregir el fundido de la demo.

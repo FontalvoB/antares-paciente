@@ -485,7 +485,12 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           onStart={resumeSession}
         >
           {heroState !== "done" && (
-            <ExerciseCheck check={checkin} effect={checkEffect} onChange={updateCheckin} />
+            <ExerciseCheck
+              check={checkin}
+              effect={checkEffect}
+              resting={heroState === "rest"}
+              onChange={updateCheckin}
+            />
           )}
         </ExerciseHero>
 
