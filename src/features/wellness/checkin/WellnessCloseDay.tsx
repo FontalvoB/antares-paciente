@@ -32,6 +32,7 @@ import {
 } from "../vitals/unit-prefs";
 import type { UnitPrefs } from "../vitals/unit-prefs";
 import { parseNumberInput, RANGES } from "../domain/draft";
+import { closeDayPrefill, readExerciseCheckin } from "../exercise/exercise-checkin";
 import {
   loadPlanSnapshot,
   localISODate,
@@ -163,6 +164,18 @@ export function WellnessCloseDay() {
     refresh();
     return unsubscribe;
   }, [scope]);
+
+  // Lo que la persona contó en Ejercicio («¿Algo te molesta hoy?») llega
+  // prellenado: dolor y síntomas viajan al Motor con este cierre.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || motor.kind === "loading" || !date || record || serverRecorded) return;
+    prefilled.current = true;
+    const prefill = closeDayPrefill(readExerciseCheckin(account, date, remote?.today));
+    if (!prefill) return;
+    setDraft((current) => current.pain === undefined && current.symptoms.length === 0 && !current.none
+      ? { ...current, pain: prefill.pain, symptoms: prefill.symptoms } : current);
+  }, [motor.kind, date, record, serverRecorded, account, remote?.today]);
 
   useEffect(() => {
     const hint = takeCloseDayFocus();

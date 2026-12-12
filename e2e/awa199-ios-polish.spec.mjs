@@ -242,10 +242,10 @@ test("AWA199-01 Nutrición: cabecera sin franja muerta y subtítulo legible", as
   await openNutrition(page);
   await settled(page);
   await shot(page, "nutrition-today");
-  // La meta de fibra vive dentro de la tarjeta de resumen, no suelta debajo.
-  const fiber = page.getByText(/^Fiber goal:/);
+  // La fibra vive dentro del héroe del día (N9: 4.ª barra), no suelta debajo.
+  const fiber = page.locator(".wl-diet-summary .wl-diet-macro.is-fiber");
   await expect(fiber).toBeVisible();
-  expect(await fiber.evaluate((el) => Boolean(el.closest(".wl-diet-summary")))).toBe(true);
+  await expect(fiber).toContainText("Fiber");
   // Al final del scroll la sugerencia de Vita no queda bajo el compositor.
   for (const gap of await clearOfComposer(page, ".wl-diet-panel > :last-child, .wl-diet-vita")) {
     expect(gap).toBeGreaterThanOrEqual(12);

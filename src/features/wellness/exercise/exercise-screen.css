@@ -1,0 +1,1134 @@
+/* =====================================================================
+   Ejercicio · rediseño 2026-12 (UX_MAP.md §Ejercicio).
+   Responde en 3 segundos «qué sesión me toca y cómo la empiezo»: héroe
+   con el tipo de sesión y una sola acción, la semana, los 4 ejercicios
+   con su demo y, abajo, desbloqueos y fases. Solo tokens --ui-* /
+   --motion-* y rem.
+   ===================================================================== */
+
+.ex-screen.ex-screen {
+  --ex-gutter: var(--ui-space-4);
+  --ex-c: var(--ui-step-exercise);
+  background: var(--ui-canvas);
+  padding-bottom: calc(var(--ui-dock-space) + var(--ui-space-6) + env(safe-area-inset-bottom));
+}
+
+/* Héroe de la sesión ---------------------------------------------------- */
+.ex-hero {
+  margin: var(--ui-space-2) var(--ex-gutter) var(--ui-space-5);
+  padding: var(--ui-space-5) var(--ui-space-4) var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--ex-c) 7%, var(--ui-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ex-c) 30%, transparent);
+  animation: ex-enter var(--motion-enter) var(--motion-ease-out);
+}
+.ex-hero.is-done {
+  --ex-c: var(--ui-success);
+}
+.ex-hero.is-rest {
+  --ex-c: var(--ui-warning);
+}
+.ex-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+}
+.ex-hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+.ex-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ex-hero.is-done .ex-eyebrow {
+  color: var(--ui-success);
+}
+.ex-eyebrow ion-icon {
+  font-size: 1.125rem;
+}
+.ex-hero-title {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.ex-hero-summary {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-text);
+  font-family: var(--ui-font-numeric);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ex-hero-phase {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ex-hero-art {
+  flex: none;
+  width: 6rem;
+  height: 6rem;
+  max-width: 112px;
+  max-height: 112px;
+  margin: calc(var(--ui-space-2) * -1) calc(var(--ui-space-2) * -1) 0 0;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--ex-c) 22%, transparent));
+}
+.ex-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin: var(--ui-space-3) 0 0;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ex-hero-note {
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-text);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-hero > .ex-primary {
+  --ex-primary-mt: var(--ui-space-4);
+}
+.ex-hero-adjust {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ex-hero-adjust ion-icon {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--ui-primary);
+  font-size: 1.125rem;
+}
+
+/* «¿Algo te molesta hoy?»: chip opcional y hoja ------------------------- */
+.ex-check-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: none;
+  color: var(--ui-primary);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.ex-check-chip.is-answered {
+  justify-content: flex-start;
+  border-radius: var(--ui-radius-md);
+  text-align: left;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.ex-check-chip.is-answered ion-icon {
+  color: var(--ui-primary);
+}
+.ex-check-chip ion-icon {
+  flex: none;
+  font-size: 1.125rem;
+}
+.ex-check-chip:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+.ex-check-sheet {
+  --height: auto;
+}
+.ex-check {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-6) var(--ui-space-5) calc(var(--ui-space-5) + env(safe-area-inset-bottom));
+  background: var(--ui-surface);
+}
+.ex-check h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.ex-check-intro {
+  margin: calc(var(--ui-space-3) * -1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-check-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ex-check-label strong {
+  color: var(--ui-primary);
+  font-variant-numeric: tabular-nums;
+}
+.ex-check ion-range {
+  --bar-background: var(--ui-surface-sunken);
+  --bar-background-active: var(--ui-primary);
+  --knob-size: 28px;
+  --height: 44px;
+  padding: 0;
+}
+.ex-check-end {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.ex-check-toggle {
+  --track-background-checked: var(--ui-primary);
+  min-height: 44px;
+  color: var(--ui-text);
+  font-size: 1rem;
+}
+.ex-check-effect {
+  margin: 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-primary-soft);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* Botones: CTA sólido con radio del sistema (DESIGN.md). Doble clase para
+   ganar a los estilos heredados de `.wx-scroll` mientras convivan. */
+:is(.ex-screen, .ex-check-sheet) ion-button.ex-primary.ex-primary {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --background-focused: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  /* Con texto grande la etiqueta pasa a dos líneas: el alto sigue al texto. */
+  height: auto;
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
+  white-space: normal;
+  min-height: 52px;
+  /* El margen de contexto llega por variable: esta regla es más específica. */
+  margin: var(--ex-primary-mt, 0) 0 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ex-screen ion-button.ex-secondary.ex-secondary {
+  --border-radius: var(--ui-radius-sm);
+  --border-color: var(--ui-border-strong);
+  --border-width: 1px;
+  --background: var(--ui-surface);
+  --color: var(--ui-primary);
+  /* Con texto grande la etiqueta pasa a dos líneas: el alto sigue al texto. */
+  height: auto;
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
+  white-space: normal;
+  min-height: 48px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+}
+.ex-screen ion-button.ex-link.ex-link {
+  --color: var(--ui-primary);
+  --padding-start: var(--ui-space-2);
+  --padding-end: var(--ui-space-2);
+  min-height: 44px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:is(ion-button.ex-primary, ion-button.ex-secondary, ion-button.ex-link)::part(native):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+
+/* Secciones ----------------------------------------------------------- */
+.ex-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ex-gutter);
+  padding: 0 var(--ui-space-1) var(--ui-space-2);
+}
+.ex-section-head h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.ex-section-head span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Tu semana ------------------------------------------------------------ */
+.ex-week {
+  margin-bottom: var(--ui-space-6);
+}
+.ex-week-card {
+  margin: 0 var(--ex-gutter);
+  padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.ex-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(max(44px, 2.5rem), 1fr));
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.ex-week-day {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--ui-space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--ui-space-1) 0 var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: var(--ui-text-secondary);
+  font: inherit;
+  transition: background-color var(--motion-base) var(--motion-ease-out);
+}
+.ex-week-day.is-selected {
+  background: var(--ui-primary-soft);
+}
+.ex-week-day:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: calc(var(--ui-focus-offset) * -1);
+}
+.ex-week-letter {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.ex-week-day.is-today .ex-week-letter {
+  color: var(--ui-primary);
+}
+.ex-week-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+  font-size: 1.125rem;
+}
+.ex-week-day.is-today .ex-week-icon {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+.ex-week-day.is-done .ex-week-icon {
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+}
+.ex-week-check {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--ui-success);
+  color: var(--ui-on-primary);
+  font-size: 0.75rem;
+  box-shadow: 0 0 0 2px var(--ui-surface);
+}
+.ex-week-name {
+  max-width: 100%;
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.ex-week-day.is-today .ex-week-name {
+  color: var(--ui-text);
+  font-weight: 700;
+}
+.ex-week-day.is-out {
+  opacity: 0.5;
+}
+.ex-week-detail {
+  margin: var(--ui-space-3) var(--ui-space-2) 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.ex-week-detail strong {
+  display: block;
+  color: var(--ui-text);
+  font-weight: 700;
+}
+
+/* Los 4 ejercicios ----------------------------------------------------- */
+.ex-exercises {
+  margin-bottom: var(--ui-space-6);
+}
+.ex-items {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ex-gutter);
+  padding: 0;
+  list-style: none;
+}
+.ex-item {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.ex-item-main {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.ex-item-copy {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.ex-item-name {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.ex-item-dose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+}
+.ex-item-dose ion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  --background: var(--ui-surface-sunken);
+  --color: var(--ui-text);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+.ex-item-dose ion-icon {
+  flex: none;
+  color: var(--ui-primary);
+}
+.ex-item .ex-tech-toggle::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ui-space-3));
+  cursor: pointer;
+}
+.ex-disclosure {
+  overflow: hidden;
+}
+.ex-item .ex-primary {
+  --ex-primary-mt: var(--ui-space-3);
+}
+.ex-detail-demo {
+  width: min(100%, 17rem, 31vh);
+  margin: var(--ui-space-2) auto 0;
+}
+.ex-tech-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-height: 44px;
+  margin: 0 0 calc(var(--ui-space-2) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-primary);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.ex-tech-toggle:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  border-radius: var(--ui-radius-sm);
+}
+.ex-tech-toggle ion-icon {
+  transition: transform var(--motion-enter) var(--motion-ease-out);
+}
+.ex-tech-toggle ion-icon.is-open {
+  transform: rotate(180deg);
+}
+.ex-tech {
+  margin-top: var(--ui-space-2);
+  padding-top: var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.ex-tech ol {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.ex-tech li,
+.ex-variants strong {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  font-size: 1rem;
+  color: var(--ui-text);
+}
+.ex-tech ion-icon {
+  flex: none;
+  font-size: 1.375rem;
+  color: var(--ui-primary);
+}
+.ex-tech p {
+  margin: var(--ui-space-3) 0 0;
+}
+.ex-tech strong {
+  color: var(--ui-text);
+}
+.ex-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-3);
+}
+.ex-variants > div {
+  padding: var(--ui-space-3);
+  background: var(--ui-primary-soft);
+  border-radius: var(--ui-radius-md);
+}
+.ex-variants strong {
+  margin-bottom: var(--ui-space-1);
+  flex-wrap: wrap;
+}
+
+/* Demo de 2 cuadros: fundido a → b en bucle; con Reduce Motion, solo a. */
+.ex-demo {
+  position: relative;
+  aspect-ratio: 1;
+  isolation: isolate;
+  contain: paint;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+}
+.ex-demo img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ex-demo.is-fallback img {
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+/* Ambos WebP tienen transparencia. El cuadro saliente también debe desaparecer. */
+.ex-demo-b {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ex-demo:not(.ex-unlock-demo) .ex-demo-a,
+  .ex-demo:not(.ex-unlock-demo) .ex-demo-b {
+    animation: ex-demo-swap 2s ease-in-out infinite alternate;
+  }
+  .ex-demo:not(.ex-unlock-demo) .ex-demo-a {
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes ex-demo-swap {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-demo-b {
+    display: none;
+    animation: none;
+  }
+}
+.ex-item-demo {
+  width: 5.5rem;
+  max-width: 104px;
+  max-height: 104px;
+}
+
+/* Sesión guiada --------------------------------------------------------- */
+.ex-session {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ex-gutter);
+}
+.ex-session-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ex-screen ion-button.ex-session-exit {
+  --color: var(--ui-text);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  font-size: 1.5rem;
+}
+.ex-session-progress {
+  flex: 1;
+  min-width: 0;
+}
+.ex-session-count {
+  margin: 0 0 var(--ui-space-1);
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ex-session-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-session-steps li {
+  height: 0.375rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface-sunken);
+}
+.ex-session-steps li.is-done {
+  background: var(--ui-success);
+}
+.ex-session-steps li.is-current {
+  background: var(--ui-primary);
+}
+.ex-session-stage {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  animation: ex-enter var(--motion-enter) var(--motion-ease-out);
+}
+.ex-session-stage .pg-ring {
+  max-width: min(60vw, 29vh);
+  max-height: min(60vw, 29vh);
+  border-radius: 50%;
+  background: var(--ui-surface);
+}
+.ex-session-stage .pg-ring > svg {
+  width: 100%;
+  height: 100%;
+}
+.ex-session-demo {
+  width: 78%;
+  background: transparent;
+}
+.ex-session-name {
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ex-session-dose {
+  margin: var(--ui-space-1) 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 1rem;
+}
+.ex-countdown {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-1);
+}
+.ex-countdown strong {
+  color: var(--ui-text);
+  font-family: var(--ui-font-numeric);
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.ex-countdown.is-paused strong {
+  color: var(--ui-text-secondary);
+}
+.ex-countdown.is-ended strong {
+  color: var(--ui-success);
+}
+.ex-countdown span {
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.ex-countdown b {
+  display: block;
+  font-weight: inherit;
+}
+.ex-session-next {
+  margin: 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-size: 1rem;
+  text-align: center;
+}
+.ex-session-next span {
+  color: var(--ui-text-secondary);
+  font-weight: 700;
+}
+.ex-session-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--ui-space-2);
+}
+.ex-session-tech {
+  padding: 0 var(--ui-space-1);
+}
+.ex-guidance {
+  margin: var(--ui-space-5) var(--ex-gutter) 0;
+}
+
+/* Celebración al terminar ----------------------------------------------- */
+.ex-done {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-6) var(--ex-gutter) 0;
+  padding: var(--ui-space-6) var(--ui-space-5) var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--ui-success) 7%, var(--ui-surface));
+  text-align: center;
+}
+.ex-done > ion-button {
+  width: 100%;
+}
+.ex-done > ion-button.ex-primary {
+  --ex-primary-mt: var(--ui-space-3);
+}
+.ex-done-badge {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--ui-success);
+  color: var(--ui-on-primary);
+  font-size: 2.75rem;
+  animation: ex-pop var(--motion-enter) var(--motion-ease-out);
+}
+.ex-done-title {
+  margin: var(--ui-space-3) 0 0;
+  color: var(--ui-text);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ex-done-summary {
+  margin: 0;
+  color: var(--ui-text);
+  font-family: var(--ui-font-numeric);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ex-done-save {
+  margin: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ex-done-save.is-saved {
+  color: var(--ui-success);
+  font-weight: 700;
+}
+@keyframes ex-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Tu camino: fases y desbloqueos ---------------------------------------- */
+.ex-roadmap {
+  margin-bottom: var(--ui-space-6);
+}
+.ex-roadmap-card {
+  margin: 0 var(--ex-gutter);
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.ex-phases {
+  display: grid;
+  /* 4 columnas; con texto grande pasan a 2 para que los nombres no se partan. */
+  grid-template-columns: repeat(auto-fit, minmax(5em, 1fr));
+  font-size: 0.75rem;
+  gap: var(--ui-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-phase {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+.ex-phase-track {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface-sunken);
+}
+.ex-phase-fill {
+  display: block;
+  width: calc(var(--fill) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-success);
+}
+.ex-phase.is-current .ex-phase-fill {
+  background: var(--ui-primary);
+}
+.ex-phase-name {
+  margin-top: var(--ui-space-1);
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.ex-phase.is-current .ex-phase-name {
+  color: var(--ui-text);
+  font-weight: 700;
+}
+.ex-phase-weeks {
+  color: var(--ui-text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.ex-unlocks-title {
+  margin: var(--ui-space-5) 0 var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.ex-unlocks {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-unlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+.ex-unlock-art {
+  position: relative;
+  flex: none;
+}
+.ex-unlock-demo {
+  width: 3.5rem;
+  height: 3.5rem;
+  max-width: 64px;
+  max-height: 64px;
+  border-radius: var(--ui-radius-sm);
+}
+.ex-unlock-demo img {
+  opacity: 0.55;
+  filter: saturate(0.3);
+}
+.ex-unlock-demo .ex-demo-b {
+  display: none;
+}
+.ex-unlock-lock {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--ui-text);
+  color: var(--ui-surface);
+  font-size: 0.75rem;
+  box-shadow: 0 0 0 2px var(--ui-surface);
+}
+.ex-unlock-copy {
+  display: grid;
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.ex-unlock-copy strong {
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ex-unlock-copy span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.ex-unlock-week {
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Vita: el porqué del día ---------------------------------------------- */
+.ex-vita {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-3);
+  margin: 0 var(--ui-space-5) var(--ui-space-6);
+}
+.ex-vita-pearl {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  object-fit: cover;
+  transform: scale(1.6);
+}
+.ex-vita-copy {
+  min-width: 0;
+}
+.ex-vita-text {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-screen ion-button.ex-vita-ask {
+  --padding-start: 0;
+}
+
+/* Aviso sin conexión ---------------------------------------------------- */
+.ex-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-2) var(--ex-gutter) 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ex-notice ion-icon {
+  flex: none;
+  margin-top: 0.125rem;
+  font-size: 1.125rem;
+}
+
+/* Estados sin sesión: carga, error, sin plan ---------------------------- */
+.ex-skeleton {
+  display: grid;
+  gap: var(--ui-space-4);
+  margin: var(--ui-space-2) var(--ex-gutter);
+}
+.ex-skel {
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface-sunken);
+}
+.ex-skel-hero {
+  height: 15rem;
+  border-radius: var(--ui-radius-xl);
+}
+.ex-skel-week {
+  height: 5.5rem;
+}
+.ex-skel-card {
+  height: 6.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ex-skel {
+    animation: ex-pulse 1.4s var(--motion-ease-standard) infinite alternate;
+  }
+}
+.ex-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-6) var(--ex-gutter) 0;
+  padding: var(--ui-space-6) var(--ui-space-5) var(--ui-space-4);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  text-align: center;
+}
+.ex-state-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: 1.75rem;
+}
+.ex-state-title {
+  margin: var(--ui-space-2) 0 0;
+  color: var(--ui-text);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ex-state-text {
+  margin: 0 0 var(--ui-space-3);
+  color: var(--ui-text-secondary);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.ex-state ion-button.ex-primary {
+  width: 100%;
+}
+
+/* Movimiento: solo opacidad y desplazamiento corto; Reduce Motion lo deja en fundido. */
+@keyframes ex-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ex-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes ex-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-hero,
+  .ex-session-stage,
+  .ex-done-badge {
+    animation: ex-fade 0.15s linear;
+  }
+}
+
+.ex-week-detail > span {
+  display: block;
+}
+:is(.ex-screen, .ex-check-sheet) :is(ion-button, button, .ex-item) {
+  transition: transform var(--motion-micro) var(--motion-ease-out),
+    background-color var(--motion-micro) var(--motion-ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ex-screen, .ex-check-sheet) ion-button:active,
+  .ex-screen :is(.ex-check-chip, .ex-week-day, .ex-session-tech button):active,
+  .ex-item:has(.ex-tech-toggle:active) {
+    transform: scale(0.97);
+  }
+  .ex-week-detail > span,
+  .ex-session-next,
+  .ex-done-summary {
+    animation: ex-enter var(--motion-enter) var(--motion-ease-out);
+  }
+  .ex-countdown b {
+    animation: ex-tick var(--motion-base) var(--motion-ease-out);
+  }
+  .ex-done-badge {
+    position: relative;
+  }
+  .ex-done-badge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--ui-success);
+    border-radius: inherit;
+    animation: ex-ripple calc(var(--motion-enter) + var(--motion-micro)) ease-out forwards;
+  }
+}
+@keyframes ex-tick {
+  from { transform: translateY(-0.05em); opacity: 0.75; }
+}
+@keyframes ex-ripple {
+  to { transform: scale(1.45); opacity: 0; }
+}

@@ -13,6 +13,8 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · exercise · El reintento de sesión usa una marca sin propietario (QA) — separar por cuenta y fecha, ignorar marcas previas sin dueño y verificar con dos cuentas el mismo día que B nunca muestra ni envía el paso de A.
+- [ ] P0 · exercise · El cierre acredita ejercicios saltados y minutos planificados (QA) — contar ejercicios realizados y tiempo activo incluso tras retomar, comprobar omisión parcial y total y mantener pendiente el paso si se omitieron todos.
 - [x] P0 · protocol · La confirmación manual permite registrar Dieta y Ejercicio con el Motor bloqueado, en error o cargando (REVIEW 09a925c2) — solo unlinked habilita esta excepción; verificar que 409, error y carga no ofrecen confirmar ni envían el paso. — 88349d0e
 - [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
 - [x] P0 · protocol · Día cerrado con pasos pendientes oculta el acceso al cierre (REVIEW e87941c7) — con Motor vinculado, check-in registrado y 3/5, la tarjeta permite ver el cierre y ningún paso aparece como acción de ahora. — 09a925c2 · `screenshots/2026-12-11/p0/`
@@ -120,15 +122,15 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [x] P3 · exercise · Migrar a tokens `--ui-*` y texto en `rem` — absorbida por el rediseño (E1–E8)
 
 ### Rediseño de Ejercicio (`docs/agents/modules-north-star.md` §Ejercicio)
-- [ ] P3 · exercise · E0 Mapa UX — sección Ejercicio en `UX_MAP.md` y fixture `exercise-states.mjs`: pendiente, en curso/retomada, hecha, recuperación/movilidad, descarga, pausa por dolor o mareo, sin plan, error, carga
-- [ ] P3 · exercise · E1 Hero de la sesión — imagen del tipo de sesión, nombre humano, «16 min · 4 ejercicios», «Adaptación · semana 6 de 52», insignia de descarga; CTA «Empezar sesión guiada»; un `h1`
-- [ ] P3 · exercise · E2 Tu semana — L–D con ícono y nombre corto del patrón, hoy resaltado, hechos con check; tocar un día muestra qué toca
-- [ ] P3 · exercise · E3 Los 4 ejercicios — tarjetas con demo por código (`src/assets/exercises/<codigo>-a/-b.webp`, crossfade ~0,8 s en bucle; Reduce Motion solo `-a`; sin par, fallback a `modules/exercise-<tipo>`), tiempo o series×reps, descanso; técnica desplegable en 2–3 líneas
-- [ ] P3 · exercise · E4 Sesión guiada — imagen del ejercicio actual por código (mismo mapa con fallback al tipo de sesión), cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa
-- [ ] P3 · exercise · E5 «¿Algo te molesta hoy?» — vía check-in existente `PUT /people/me/logs/{day}`; chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan
-- [ ] P3 · exercise · E6 Desbloqueos y fases — próximos desbloqueos con candado y semana; barra de las 4 fases con la actual
-- [ ] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga, ajustes del motor por sueño/energía/dolor vía `why[]`); CSS sin hex/degradados y en `rem`
-- [ ] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está
+- [x] P3 · exercise · E0 Mapa UX — sección Ejercicio en `UX_MAP.md` y fixture `exercise-states.mjs`: pendiente, en curso/retomada, hecha, recuperación/movilidad, descarga, pausa por dolor o mareo, sin plan, error, carga — 80ddaab5 · capturas antes `screenshots/2026-12-11/exercise/*-antes-*`
+- [x] P3 · exercise · E1 Hero de la sesión — imagen del tipo de sesión, nombre humano, «16 min · 4 ejercicios», «Adaptación · semana 6 de 52», insignia de descarga; CTA «Empezar sesión guiada»; un `h1` — 5b25d30f · capturas `screenshots/2026-12-11/exercise/*-e1-*`
+- [x] P3 · exercise · E2 Tu semana — L–D con ícono y nombre corto del patrón, hoy resaltado, hechos con check; tocar un día muestra qué toca — 73001652 · capturas `screenshots/2026-12-11/exercise/*-e2-*`
+- [x] P3 · exercise · E3 Los 4 ejercicios — tarjetas con demo por código (`src/assets/exercises/<codigo>-a/-b.webp`, crossfade ~0,8 s en bucle; Reduce Motion solo `-a`; sin par, fallback a `modules/exercise-<tipo>`), tiempo o series×reps, descanso; técnica desplegable en 2–3 líneas — db60e0d2 · capturas `screenshots/2026-12-11/exercise/*-e3-*` (también con Reduce Motion)
+- [x] P3 · exercise · E4 Sesión guiada — imagen del ejercicio actual por código (mismo mapa con fallback al tipo de sesión), cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa — 8d5fd9fd · capturas `screenshots/2026-12-11/exercise/*-e4-*`
+- [x] P3 · exercise · E5 «¿Algo te molesta hoy?» — vía check-in existente `PUT /people/me/logs/{day}`; chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan — 6e3c9c98 · capturas `screenshots/2026-12-11/exercise/*-e5-*` (prellena el cierre del día; el envío viaja con el cierre)
+- [x] P3 · exercise · E6 Desbloqueos y fases — próximos desbloqueos con candado y semana; barra de las 4 fases con la actual — 4dd2632d · capturas `screenshots/2026-12-11/exercise/*-progreso-e6-*`
+- [x] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga, ajustes del motor por sueño/energía/dolor vía `why[]`); CSS sin hex/degradados y en `rem` — 6acd4304 · capturas `screenshots/2026-12-11/exercise/*-e7-*`
+- [x] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está — 048c7473 · fixtures 48/48 (large/small × claro/oscuro) y 200 % en small (`screenshots/2026-12-12/exercise/`); simulador con la cuenta real en `screenshots/2026-12-12/exercise-sim/` (el 12-12 la cuenta va en el día 41, Movilidad de 17 min: el día 40 de cardio suave fue el 11-12); iPhone físico instalado y lanzado. La app no tiene modo oscuro (pendiente global), así que oscuro se ve igual que claro
 
 ## P4 — Resto / global
 
@@ -154,3 +156,18 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [~] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [~] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
 - [~] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
+
+## P3b — Ejercicio: interacción
+
+- [~] P3b · exercise · Tocar todo en la rutina, chequeo, semana, sesión, cierre y estados alternativos.
+- [~] P3b · exercise · Contener los dos cuadros y corregir el fundido de la demo.
+- [~] P3b · exercise · Abrir el detalle desde toda la tarjeta y empezar con el movimiento elegido.
+- [~] P3b · exercise · Animar el cronómetro, el progreso, la técnica y el cierre de sesión.
+- [~] P3b · exercise · Dar respuesta al toque y a la selección de día.
+
+## P1b — Protocolo: interacción
+
+- [~] P1b · protocol · Tocar todo y documentar estados y destinos.
+- [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
+- [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
+- [~] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.
