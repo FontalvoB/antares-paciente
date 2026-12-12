@@ -23,6 +23,7 @@ import { useMotorDay } from "../calendar/useMotorDay";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
 import { stepResults, useTodayLogs } from "./protocol-results";
+import { isPhotoArt, stepArt } from "./step-art";
 import {
   checkinKey,
   checkinOwner,
@@ -37,12 +38,7 @@ import {
 } from "../state/wellness-home-store";
 import { VitaEntry } from "../vita";
 import { PROTOCOL_STEP_CONTENT } from "./protocol-content";
-import {
-  MoodFace,
-  ProtocolIllustration,
-  stepColor,
-  type Mood,
-} from "./ProtocolIllustration";
+import { MoodFace, stepColor, type Mood } from "./step-visuals";
 import { StepRing } from "./StepRing";
 import "../wellness.css";
 import "./protocol-screen.css";
@@ -132,6 +128,8 @@ export function WellnessProtocol() {
   const motor = useMotorDay();
   const remote = motor.kind === "ready" ? motor.day : undefined;
   const exerciseMinutes = remote?.exercise?.minutes;
+  const artFor = (id: ProtocolStepId) =>
+    stepArt(id, { exerciseType: remote?.exercise?.type, open: chestDone });
   const vitalsDone =
     data.protocol.find((step) => step.id === "vitals")?.done ?? false;
   const logs = useTodayLogs(
@@ -430,6 +428,7 @@ export function WellnessProtocol() {
                 onClose={() => void close()}
                 busy={busy}
                 minutes={exerciseMinutes}
+                art={nextStepId ? artFor(nextStepId) : undefined}
               />
             )}
           </>
@@ -460,6 +459,7 @@ export function WellnessProtocol() {
                       ? "locked"
                       : "todo";
                 const result = results[step.id];
+                const art = artFor(step.id);
                 const statusText = step.done
                   ? result
                     ? earned
@@ -481,21 +481,36 @@ export function WellnessProtocol() {
                 const head = (
                   <>
                     <span
-                      className={`pr-step-ico${justCompleted === step.id ? " is-new" : ""}`}
+                      className={`pr-step-ico${art && !locked ? " has-art" : ""}${justCompleted === step.id ? " is-new" : ""}`}
                       style={
                         { "--step-c": stepColor(step.id) } as CSSProperties
                       }
                       aria-hidden="true"
                     >
-                      <IonIcon
-                        icon={
-                          step.done
-                            ? checkmark
-                            : locked
-                              ? lockClosedOutline
-                              : meta.icon
-                        }
-                      />
+                      {art && !locked ? (
+                        <>
+                          <img
+                            src={art}
+                            alt=""
+                            data-photo={isPhotoArt(art) || undefined}
+                          />
+                          {step.done && (
+                            <span className="pr-step-badge">
+                              <IonIcon icon={checkmark} />
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <IonIcon
+                          icon={
+                            step.done
+                              ? checkmark
+                              : locked
+                                ? lockClosedOutline
+                                : meta.icon
+                          }
+                        />
+                      )}
                     </span>
                     <span className="pr-step-text">
                       <span className="pr-step-title">{t(step.label)}</span>
@@ -722,6 +737,7 @@ function FocusCard(props: {
   onClose: () => void;
   busy: boolean;
   minutes?: number;
+  art?: string;
 }) {
   const { t } = useI18n();
   const { nextStepId: id } = props;
@@ -733,11 +749,10 @@ function FocusCard(props: {
         className="pr-focus is-complete"
         aria-labelledby="pr-focus-title"
       >
-        <ProtocolIllustration
-          step="chest"
-          open
-          size={88}
-          className="pr-focus-art"
+        <img
+          src={stepArt("chest", { open: true })}
+          alt=""
+          className="pr-focus-art pr-focus-img"
         />
         <div className="pr-focus-body">
           <p className="pr-eyebrow">
@@ -801,7 +816,12 @@ function FocusCard(props: {
               : t(meta.description)}
           </p>
         </div>
-        <ProtocolIllustration step={id} size={88} className="pr-focus-art" />
+        <img
+          src={props.art ?? stepArt(id)}
+          alt=""
+          className="pr-focus-art pr-focus-img"
+          data-photo={isPhotoArt(props.art ?? stepArt(id)) || undefined}
+        />
       </div>
 
       {id === "emotional" ? (

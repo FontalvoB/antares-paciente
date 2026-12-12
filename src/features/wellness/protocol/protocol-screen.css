@@ -546,7 +546,7 @@ ion-button.pr-link-btn ion-icon {
   content: "";
   position: absolute;
   top: -0.75rem;
-  left: calc(var(--ui-space-4) + 1.25rem - 1px);
+  left: calc(var(--ui-space-4) + 1.5rem - 1px);
   width: 2px;
   height: 1.5rem;
   background: var(--ui-border);
@@ -576,8 +576,8 @@ button.pr-step-row {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
   background: color-mix(in srgb, var(--step-c) 12%, var(--ui-surface));
   color: var(--step-c);
@@ -594,6 +594,47 @@ button.pr-step-row {
 .pr-step.is-locked .pr-step-ico {
   background: var(--ui-surface-sunken);
   color: var(--ui-text-secondary);
+}
+/* Con ilustración: la imagen llena el círculo y el check va como insignia. */
+.pr-step-ico.has-art,
+.pr-step.is-done .pr-step-ico.has-art {
+  background: color-mix(in srgb, var(--step-c) 10%, var(--ui-surface));
+}
+.pr-step.is-done .pr-step-ico.has-art {
+  box-shadow: inset 0 0 0 2px var(--step-c);
+}
+.pr-step-ico.has-art img {
+  width: 100%;
+  height: 100%;
+  padding: 0.125rem;
+  border-radius: 50%;
+  object-fit: contain;
+}
+/* Fotos con fondo (explore/vitals): recortadas en círculo, sin borde blanco. */
+.pr-step-ico.has-art img[data-photo],
+.pr-focus-img[data-photo] {
+  padding: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: none;
+}
+.pr-step-badge {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--step-c);
+  color: var(--ui-on-primary);
+  font-size: 0.75rem;
+  box-shadow: 0 0 0 2px var(--ui-surface);
+}
+.pr-focus-img {
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--focus-c) 25%, transparent));
 }
 .pr-step-ico.is-new {
   animation: pr-pop var(--motion-enter) var(--motion-ease-out);
@@ -665,46 +706,6 @@ button.pr-step-row {
   font-size: 0.75rem;
   line-height: 1.4;
   text-align: center;
-}
-
-/* Ilustraciones (ProtocolIllustration.tsx) ---------------------------- */
-.pi-bg {
-  fill: color-mix(in srgb, var(--pi-c) 14%, var(--ui-surface));
-}
-.pi-soft {
-  fill: color-mix(in srgb, var(--pi-c) 40%, var(--ui-surface));
-}
-.pi-main {
-  fill: var(--pi-c);
-}
-.pi-accent {
-  fill: var(--ui-step-vitals);
-}
-.pi-white {
-  fill: var(--ui-surface);
-}
-.pi-outline {
-  stroke: var(--pi-c);
-  stroke-width: 2;
-}
-.pi-line,
-.pi-white-line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3;
-}
-.pi-line {
-  stroke: var(--pi-c);
-}
-.pi-white-line {
-  stroke: var(--ui-surface);
-}
-.pi-thin {
-  stroke-width: 2.5;
-}
-.pi-thick {
-  stroke-width: 4;
 }
 
 /* Movimiento: solo opacidad y escala; Reduce Motion lo deja en fundido. */

@@ -32,4 +32,9 @@ Solo bloqueos reales que necesitan a un humano. Formato:
   - `step-emotional.webp` — chequeo emocional (p. ej. una carita/sol suave o un corazón con nube, sin rostro humano).
   - `step-chest.webp` — el cofre del día, cerrado; y si se puede `step-chest-open.webp`, abierto con brillo.
 - **Mientras tanto**: Ejercicio usa `modules/exercise-*`, Dieta `modules/meal-*` según la hora, Vitales `explore/vitals.webp`; Emocional y Cofre siguen con el SVG propio.
+- **Estado**: RESUELTO (2026-12-11, commit 54b0d1f0: `step-emotional.webp`, `step-chest.webp`, `step-chest-open.webp` en `src/assets/modules/`).
+
+## 2026-12-11 · P1 protocol S4 · pedido de asset (no bloquea)
+- **Qué falta**: `src/assets/modules/step-vitals.webp` con fondo transparente (misma familia 3D pastel), p. ej. un reloj con pulso o un corazón con línea de ritmo.
+- **Mientras tanto**: se usa `explore/vitals.webp` (foto con fondo) recortada en círculo.
 - **Estado**: ABIERTO (pedido al orquestador).

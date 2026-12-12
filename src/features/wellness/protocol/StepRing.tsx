@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ProtocolStepId } from "../state/wellness-home-store";
-import { stepColor } from "./ProtocolIllustration";
+import { stepColor } from "./step-visuals";
 
 /**
  * Anillo del día: un segmento por paso, en el orden del plan, pintado con el
@@ -39,7 +39,12 @@ export function StepRing({
       aria-valuetext={valueText}
       style={{ width: size, height: size }}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden="true"
+      >
         <g transform={`rotate(-90 ${c} ${c})`}>
           {steps.map((step, index) => (
             <circle
