@@ -180,14 +180,25 @@
   box-shadow: none;
 }
 .hm2-hero .hm2-protocol-dot ion-icon { font-size: 20px; }
+/* Cada paso con su color (--ui-step-*, igual que en la pantalla del protocolo). */
 .hm2-hero [data-state="done"] > .hm2-protocol-step .hm2-protocol-dot {
-  background: var(--aw-iris);
-  color: var(--aw-surface);
+  background: var(--step-c, var(--ui-primary));
+  color: var(--ui-on-primary);
 }
 .hm2-hero [data-state="next"] > .hm2-protocol-step .hm2-protocol-dot {
-  background: var(--aw-surface);
-  color: var(--aw-iris);
-  box-shadow: 0 0 0 1.5px var(--aw-iris);
+  background: var(--ui-surface);
+  color: var(--step-c, var(--ui-primary));
+  box-shadow: 0 0 0 2px var(--step-c, var(--ui-primary));
+}
+.hm2-hero [data-state="todo"] > .hm2-protocol-step .hm2-protocol-dot {
+  color: var(--step-c, var(--ui-primary));
+}
+.hm2-hero .hm2-protocol-next {
+  margin: var(--ui-space-2) 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ui-text);
 }
 .hm2-hero [data-state="todo"] > .hm2-protocol-step { --color: var(--aw-muted); }
 .hm2-hero .hm2-protocol-step:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
