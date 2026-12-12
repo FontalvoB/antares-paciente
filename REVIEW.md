@@ -1477,6 +1477,31 @@ Cinco commits pendientes. Contrasté las referencias 01, 07 y 08 del iPhone con 
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 14751288
+
+Cinco commits pendientes. Referencias del iPhone 06 y 09–10, DESIGN.md y capturas previas de Explorar y Vita. La integración 715bff69 conserva el cierre independiente, elimina el SOS de la hoja y mantiene el filtro del mosaico de SOS de Inicio. La captura previa u10-final no representa esa resolución. Comprobaciones directas con entradas sintéticas sobre voiceTranscript.ts y vita-capture.ts. El saludo localizado sustituye al extranjero en el caso simple y record_water bloquea la fecha sin cantidad y admite 250 ml. Sin build, suite completa ni captura propia del integrado.
+
+## 9aee5918 fix(explore): unifica las novedades y separa los controles de la lista — revisado 2026-12-12 16:01
+
+- Sin hallazgos.
+
+## d18f0e7f fix(vita): priorizar el idioma activo en la llamada y su historial — revisado 2026-12-12 16:01
+
+- [ALTA] src/utils/voiceTranscript.ts:51 — U11 pierde contenido del historial. En un hilo y sesión sin providerResponseId, «Hola, soy Vita.» seguido de «Hola, soy Vita. Empecemos por tu plan.» sustituye el saludo por el texto ampliado en la línea 66. Después de una pregunta, otro «Hola, soy Vita.» sobrescribe ese mismo índice. Reproduje que desaparece «Empecemos por tu plan.» → sustituir solo un saludo completo reconocido y conservar el turno útil cuando la posición ya contiene una respuesta. Cubrir ambos idiomas y respuestas sin identificador.
+- [MEDIA] src/components/VoiceOverlay.tsx:699 — Aunque la llamada descarta un saludo repetido, ejecuta setActions con las acciones del eco. Si llega sin acciones tras una propuesta, borra los controles de confirmación mientras se mantiene el texto anterior → actualizar texto y acciones juntos solo al aceptar el turno. Probar una propuesta seguida de un saludo descartado y luego una respuesta nueva.
+
+## 5e21de41 fix(vita): impedir confirmaciones sin datos esenciales en voz y chat — revisado 2026-12-12 16:01
+
+- [MEDIA] src/services/chat/vita-capture.ts:57 — La validación de localDate acepta días inexistentes. Reproduje que hasCaptureDetails devuelve true para close_day tanto con 2026-02-29 como con 2026-02-31 porque Date.parse normaliza las fechas → validar los componentes del calendario y bloquear la confirmación de fechas imposibles en tarjeta y servicio. Cubrir también el 29 de febrero de un año bisiesto.
+
+## 715bff69 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 16:01
+
+- Sin hallazgos.
+
+## 14751288 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 16:01
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1824,3 +1849,8 @@ e6eb7ea7 [reviewed]
 e1531c74 [reviewed]
 870591cc [reviewed]
 4f72462e [reviewed]
+9aee5918 [reviewed]
+d18f0e7f [reviewed]
+5e21de41 [reviewed]
+715bff69 [reviewed]
+14751288 [reviewed]
