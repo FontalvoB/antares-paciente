@@ -62,6 +62,16 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
     await shot(page, scenario);
     await scrollTo(page, ".wl-diet-meals");
     await shot(page, `${scenario}-dia`);
+    if (scenario === "parcial") {
+      // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
+      await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();
+      await scrollTo(page, ".wl-diet-why");
+      await expect(page.locator(".wl-diet-why")).toContainText("Hoy entrenas");
+      await page.locator(".wl-diet-why").getByRole("button", { name: "Pregúntale a Vita" }).click();
+      await expect(page.getByRole("dialog").first()).toBeVisible();
+      await shot(page, "parcial-vita");
+      await page.keyboard.press("Escape");
+    }
     if (scenario === "foto" || scenario === "foto-fallida") {
       await scrollTo(page, ".wl-diet-header");
       const photo = page.getByRole("button", { name: /Foto/ }).first();

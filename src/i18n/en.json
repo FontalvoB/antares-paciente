@@ -6243,5 +6243,8 @@
   "Revisar foto": "Review photo",
   "Foto con IA": "AI photo",
   "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.": "Offline: AI photo comes back when you reconnect. «I ate it» still saves.",
-  "Ahora: {meal}": "Now: {meal}"
+  "Ahora: {meal}": "Now: {meal}",
+  "Por qué este plan": "Why this plan",
+  "Fase del plan: {phase}": "Plan phase: {phase}",
+  "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.": "Your menu spreads {kcal} kcal over 4 meals, with {protein} g of protein to look after your muscle."
 }

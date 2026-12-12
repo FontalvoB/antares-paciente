@@ -6243,5 +6243,8 @@
   "Revisar foto": "Revisar foto",
   "Foto con IA": "Foto con IA",
   "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.": "Sin conexión: la foto con IA vuelve al reconectar. «Lo comí» se guarda igual.",
-  "Ahora: {meal}": "Ahora: {meal}"
+  "Ahora: {meal}": "Ahora: {meal}",
+  "Por qué este plan": "Por qué este plan",
+  "Fase del plan: {phase}": "Fase del plan: {phase}",
+  "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.": "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo."
 }

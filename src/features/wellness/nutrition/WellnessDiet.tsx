@@ -68,6 +68,7 @@ import { WaterCard } from "./components/WaterCard";
 import { VitaSuggestion } from "./components/VitaSuggestion";
 import { TodayMealCard } from "./components/TodayMealCard";
 import { NowMealCard } from "./components/NowMealCard";
+import { VitaWhy } from "./components/VitaWhy";
 import { SwapSheet } from "./components/SwapSheet";
 import { CaptureFlow } from "./components/CaptureFlow";
 import type { CapturePhase } from "./components/CaptureFlow";
@@ -83,7 +84,7 @@ import {
   useMyNutritionPlan,
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
-import { VitaEntry } from "../vita";
+import { VitaEntry, useVitaPanel } from "../vita";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
@@ -171,6 +172,12 @@ function WellnessDietDay({
   const [captureOpen, setCaptureOpen] = useState(false);
   const [waterMenu, setWaterMenu] = useState(false);
   const [swapNow, setSwapNow] = useState<MealId | null>(null);
+  const vitaPanel = useVitaPanel();
+  const motorDay = motor.kind === "ready" ? motor.day : undefined;
+  const whyLines = (motorDay?.why ?? []).map((line) =>
+    lang === "en" ? line.en : line.es,
+  );
+  const phaseName = motorDay?.exercise?.phase.name;
   const [celebrated, setCelebrated] = useState<MealId | null>(null);
   const [dismissed, setDismissed] = useState(() =>
     isSuggestionDismissed(todayIso),
@@ -597,6 +604,22 @@ function WellnessDietDay({
                     />
                   ))}
                 </section>
+                {plan && (
+                  <VitaWhy
+                    reasons={whyLines}
+                    phase={
+                      phaseName
+                        ? lang === "en"
+                          ? phaseName.en
+                          : phaseName.es
+                        : undefined
+                    }
+                    goal={goal}
+                    expanded={vitaPanel.expanded}
+                    onAsk={() => vitaPanel.open()}
+                    fmt={fmt}
+                  />
+                )}
               </>
             )}
 
