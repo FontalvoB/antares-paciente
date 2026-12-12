@@ -279,7 +279,7 @@ export function ProfilePage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
                   delay: reduce ? 0 : 0.12,
-                  duration: reduce ? 0 : 0.45,
+                  duration: reduce ? 0 : 0.32,
                 }}
               >
                 <IonButton
@@ -289,17 +289,17 @@ export function ProfilePage() {
                   expand="block"
                   onClick={() => setAvatarOpen(true)}
                 >
-                  <span className="pf-avatar-copy">
-                    <strong>{t("Personaliza tu avatar")}</strong>
-                    <span className="pf-feature-description">
-                      {t("Haz que tu experiencia sea única.")}
+                  <span className="pf-avatar-content">
+                    <span className="pf-avatar-orb"><CompanionOrb size="profile" /></span>
+                    <span className="pf-avatar-copy">
+                      <strong>{t("Personaliza tu avatar")}</strong>
+                      <span className="pf-feature-description">
+                        {t("Haz que tu experiencia sea única.")}
+                      </span>
                     </span>
-                  </span>
-                  {/* Agentic Wellness: el banner muestra la orbe perla-iris
-                      (la presencia de Vita); sin retratos de personas. */}
-                  <span className="pf-avatar-orb"><CompanionOrb size="profile" /></span>
-                  <span className="pf-avatar-next">
-                    <IonIcon icon={chevronForward} aria-hidden="true" />
+                    <span className="pf-avatar-next">
+                      <IonIcon icon={chevronForward} aria-hidden="true" />
+                    </span>
                   </span>
                 </IonButton>
               </motion.div>

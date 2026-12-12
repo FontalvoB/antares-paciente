@@ -493,7 +493,7 @@ ion-app {
 @media (prefers-color-scheme: dark) {
   :is(.patient-footer, ion-popover.patient-menu,
       .app-shell:not(:has(.patient-layout)),
-      .patient-layout:not([data-patient-screen="prof"]),
+      .patient-layout,
       ion-modal.wc-sheet,
       ion-modal.wl-diet-modal,
       ion-modal.wl-diet-sheet,
@@ -665,7 +665,7 @@ ion-app {
     --ion-placeholder-color: var(--ui-text-secondary);
   }
   .app-shell:not(:has(.patient-layout)),
-  .app-shell:has(.patient-layout:not(.patient-peek, [data-patient-screen="home"], [data-patient-screen="prof"])) {
+  .app-shell:has(.patient-layout:not(.patient-peek, [data-patient-screen="home"])) {
     background-color: var(--ui-night-canvas);
   }
   :is(ion-alert.select-alert, ion-popover.select-popover) {
