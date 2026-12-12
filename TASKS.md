@@ -47,30 +47,64 @@ Mapa y contrato: `UX_MAP.md` §Protocolo. Verificación: escenarios de `e2e/fixt
 - [x] P1 · protocol · R3 Pantalla nueva — anillo de 5 segmentos con «N de 5», frase de estado («Te falta 1 paso: Emocional»), racha compasiva, puntos y semana de 7 días; tarjeta «Ahora» con ilustración y una sola acción primaria por estado (paso, cofre, cierre, cerrado); Emocional con caras como acción; «Por qué importa» bajo demanda; lista «Tu día» en orden del plan con camino visual; sin `IonAlert` del cofre — e87941c7 · real: `screenshots/2026-12-11/protocol-real-despues-large-light.png`
 - [x] P1 · protocol · R4 Carga y error — skeleton del anillo y de «Ahora»; error con ícono, explicación y «Reintentar»; capturas de ambos — e87941c7 (sin datos del servidor no se muestra un 0/5 inventado)
 - [x] P1 · protocol · R5 Feedback — háptica ligera al marcar un paso y de éxito al abrir el cofre/cerrar el día; anuncio `aria-live` «Ejercicio hecho. Te falta 1 paso»; Reduce Motion sin desplazamientos — e87941c7
-- [ ] P1 · protocol · R6 CSS limpio — el protocolo usa solo `--ui-*`/`--motion-*` y `rem`; reglas antiguas de `wellness-protocol.css` que ya no usa nadie, eliminadas (diet/vitals siguen intactos)
-- [ ] P1 · protocol · R7 Entrada desde Inicio — el paso de ahora se nombra en texto y los pasos usan el color/ícono de su paso; el FAB SOS no tapa «Actividades completadas» en small
-- [ ] P1 · protocol · R8 Verificación real y regresión — simulador agent-large y agent-small con la cuenta (día 40), claro/oscuro, texto grande; capturas `protocol-*-despues-*`
+- [x] P1 · protocol · R6 CSS limpio — el protocolo usa solo `--ui-*`/`--motion-*` y `rem`; reglas antiguas de `wellness-protocol.css` que ya no usa nadie, eliminadas (diet/vitals siguen intactos) — 8c0dd4af
+- [x] P1 · protocol · R7 Entrada desde Inicio — el paso de ahora se nombra en texto y los pasos usan el color/ícono de su paso; el FAB SOS no tapa «Actividades completadas» en small — 7b3ca0be · `screenshots/2026-12-11/home-protocolo-despues-large-light.png` (el FAB es fijo y global: su solape pasa a P4 · FAB SOS)
+- [x] P1 · protocol · R8 Verificación real y regresión — absorbida por la segunda pasada (S8)
 
+
+### Segunda pasada del Protocolo (2026-12-11 · `docs/agents/modules-north-star.md` manda)
+Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo»), el paso se completa haciendo la cosa, imagen por paso (`src/assets/modules/`, si no, `src/assets/explore`), Vita explica el porqué. Sin endpoints nuevos.
+
+- [ ] P1 · protocol · S1 Copy de progreso — «Te falta 1 paso para abrir tu cofre» cuenta los pasos 1–4 y el cofre aparte; cofre bloqueado dice qué falta («Te faltan Emocional y Vitales»)
+- [ ] P1 · protocol · S2 Verbos que hacen la acción — cada paso pendiente navega a su acción: «Empezar sesión · N min» (Ejercicio), «Registrar comida» (Nutrición), «Medir ahora» (Vitales), caras (Emocional), «Abrir cofre»; «Ya lo hice» solo como secundaria con confirmación donde hoy el paso solo se marca a mano
+- [ ] P1 · protocol · S3 Resultado real del paso hecho — «16 min · 4 ejercicios», «3 de 4 comidas», «7.420 pasos» desde los datos que ya cargan (plan del Motor, logs de nutrición, vitales); «Hecho» solo si no hay dato
+- [ ] P1 · protocol · S4 Imagen por paso — ilustraciones 3D pastel de `src/assets/modules/` (o `explore` mientras no estén) en la tarjeta «Ahora» y en la línea del día, sustituyen los SVG planos
+- [ ] P1 · protocol · S5 Cabecera completa — nivel con barra al siguiente (`nextLevelAt`, si la API no lo trae: anotar gap) y adherencia de la semana como indicador central; semana con tono amable
+- [ ] P1 · protocol · S6 Vita en contexto — una línea de Vita con el porqué del día (`plan.why[]`, fase, descarga, racha) y «Pregúntale a Vita» que abre el compositor con el contexto del protocolo; aviso legal en una línea con «Ver aviso»
+- [ ] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos
+- [ ] P1 · protocol · S8 Verificación — agent-large y agent-small con la cuenta (día 40), texto 200 %, iPhone físico si está disponible; capturas antes/después
 
 ## P2 — Nutrición
 
 Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-audita en detalle al empezar el módulo.
 
-- [ ] P2 · nutrition · Re-auditoría detallada — capturas de Hoy/Plan/Historial/registro con foto/manual (incluye Historial, que la primera pasada no capturó) y tareas concretas añadidas aquí
-- [ ] P2 · nutrition · CTA sin gradiente — «Ver desayuno» de la sugerencia de Vita y demás CTA con `--ui-primary` sólido y radio del sistema
-- [ ] P2 · nutrition · Texto que escala — `wellness-diet.css` en `rem`/`--ui-text-*`; texto 200 % en small sin cortes
-- [ ] P2 · nutrition · Migrar a tokens `--ui-*` — `wellness-diet.css` (32 hex, 155 tokens legado, 19 degradados) sin hex ni legado
-- [ ] P2 · nutrition · Estados completos — vacío con CTA, carga con skeleton y error con reintento en Hoy, Plan e Historial
+- [x] P2 · nutrition · Re-auditoría detallada — absorbida por el rediseño (N1–N8)
+- [x] P2 · nutrition · CTA sin gradiente — absorbida por el rediseño (N1–N8)
+- [x] P2 · nutrition · Texto que escala — absorbida por el rediseño (N1–N8)
+- [x] P2 · nutrition · Migrar a tokens `--ui-*` — absorbida por el rediseño (N1–N8)
+- [x] P2 · nutrition · Estados completos — absorbida por el rediseño (N1–N8)
+
+### Rediseño de Nutrición (`docs/agents/modules-north-star.md` §Nutrición)
+- [ ] P2 · nutrition · N0 Mapa UX — sección Nutrición en `UX_MAP.md` (entidades, estados, plan vencido) y fixture `nutrition-states.mjs`: sin comidas, a medias, todas, agua completa, plan vencido, sin plan, foto analizando/fallida, error, carga, sin conexión
+- [ ] P2 · nutrition · N1 Resumen del día — anillo de kcal contra la meta, 3 barras de macros con color, agua como vasos tocables (+250 ml con log «agua»)
+- [ ] P2 · nutrition · N2 Tarjeta «Ahora» — comida que toca por `mealTiming` con imagen, plato, kcal y proteína; CTA «Lo comí» (log con macros del plan); secundarias «Foto con IA» y «Cambiar plato»
+- [ ] P2 · nutrition · N3 Línea del día — 4 comidas con hora, imagen, estado y lo registrado; ingredientes plegados
+- [ ] P2 · nutrition · N4 Vita «Por qué este plan» — 2–3 líneas desde `why` y la fase + «Pregúntale a Vita» con contexto
+- [ ] P2 · nutrition · N5 Plan vencido — estado claro con el siguiente paso real (sin endpoint de renovación: explicar y ofrecer Vita)
+- [ ] P2 · nutrition · N6 Estados, tokens y texto — skeleton, error con reintento, vacío con CTA; `wellness-diet.css` del rediseño sin hex/degradados y en `rem`
+- [ ] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual
+- [ ] P2 · nutrition · N8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real (plan vencido 2026-12-04), iPhone físico si está
 
 ## P3 — Ejercicio
 
 Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-audita en detalle al empezar el módulo.
 
-- [ ] P3 · exercise · Re-auditoría detallada — sesión guiada, chequeo previo, resumen post-sesión y `src/pages/program/Exercise*`; tareas concretas añadidas aquí
-- [ ] P3 · exercise · Un `h1` por pantalla — hoy la pantalla abre con «Semana 1 · Marcha suave» sin título; título «Ejercicio» + subtítulo
-- [ ] P3 · exercise · CTA y héroe sin gradiente — «Empezar sesión» sólido con radio del sistema; héroe sin degradado azul-morado
-- [ ] P3 · exercise · Chequeo previo accesible — el deslizador de dolor anuncia valor y rango a VoiceOver y tiene etiqueta visible; interruptores ≥ 44 pt con etiqueta asociada
-- [ ] P3 · exercise · Migrar a tokens `--ui-*` y texto en `rem` — `wellness-exercise.css` sin hex ni legado; texto 200 % en small sin cortes
+- [x] P3 · exercise · Re-auditoría detallada — absorbida por el rediseño (E1–E8)
+- [x] P3 · exercise · Un `h1` por pantalla — absorbida por el rediseño (E1–E8)
+- [x] P3 · exercise · CTA y héroe sin gradiente — absorbida por el rediseño (E1–E8)
+- [x] P3 · exercise · Chequeo previo accesible — absorbida por el rediseño (E1–E8)
+- [x] P3 · exercise · Migrar a tokens `--ui-*` y texto en `rem` — absorbida por el rediseño (E1–E8)
+
+### Rediseño de Ejercicio (`docs/agents/modules-north-star.md` §Ejercicio)
+- [ ] P3 · exercise · E0 Mapa UX — sección Ejercicio en `UX_MAP.md` y fixture `exercise-states.mjs`: pendiente, en curso/retomada, hecha, recuperación/movilidad, descarga, pausa por dolor o mareo, sin plan, error, carga
+- [ ] P3 · exercise · E1 Hero de la sesión — imagen del tipo de sesión, nombre humano, «16 min · 4 ejercicios», «Adaptación · semana 6 de 52», insignia de descarga; CTA «Empezar sesión guiada»; un `h1`
+- [ ] P3 · exercise · E2 Tu semana — L–D con ícono y nombre corto del patrón, hoy resaltado, hechos con check; tocar un día muestra qué toca
+- [ ] P3 · exercise · E3 Los 4 ejercicios — tarjetas con imagen/pictograma, tiempo o series×reps, descanso; técnica desplegable en 2–3 líneas
+- [ ] P3 · exercise · E4 Sesión guiada — imagen, cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa
+- [ ] P3 · exercise · E5 «¿Algo te molesta hoy?» — chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan
+- [ ] P3 · exercise · E6 Desbloqueos y fases — próximos desbloqueos con candado y semana; barra de las 4 fases con la actual
+- [ ] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga); CSS sin hex/degradados y en `rem`
+- [ ] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está
 
 ## P4 — Resto / global
 
