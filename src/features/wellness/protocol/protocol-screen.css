@@ -757,6 +757,36 @@ button.pr-step-row {
   border-radius: 4px;
 }
 
+/* Estado del plan: una franja informativa, no un error. */
+.pr-plan-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-3) var(--pr-gutter) var(--ui-space-4);
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.pr-plan-notice p {
+  margin: 0;
+}
+.pr-plan-notice ion-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 1.25rem;
+  color: var(--ui-text-secondary);
+}
+.pr-plan-notice.is-offline ion-icon,
+.pr-plan-notice.is-locked ion-icon {
+  color: var(--ui-warning);
+}
+.pr-plan-notice.is-maint ion-icon {
+  color: var(--ui-success);
+}
+
 /* Vita en contexto: el porqué del día, sin tarjeta propia. */
 .pr-vita {
   display: flex;

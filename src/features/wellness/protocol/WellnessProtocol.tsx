@@ -11,7 +11,9 @@ import {
   giftOutline,
   happyOutline,
   heartOutline,
+  leafOutline,
   lockClosedOutline,
+  pauseCircleOutline,
   restaurantOutline,
   ribbonOutline,
   starOutline,
@@ -21,7 +23,8 @@ import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
 import { haptics } from "../../../services/haptics";
 import type { Screen as ScreenId } from "../../../types";
-import { useMotorDay } from "../calendar/useMotorDay";
+import { CONTENT_REVIEW_NOTICE, useMotorDay } from "../calendar/useMotorDay";
+import { MOTOR_PLAN_STATE } from "../calendar/motor-plan-api";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
 import { stepResults, useTodayLogs } from "./protocol-results";
@@ -364,6 +367,8 @@ export function WellnessProtocol() {
             )}
           </p>
         </header>
+
+        {account && <PlanNotice motor={motor} />}
 
         <div className="wl-sr-only" aria-live="polite" role="status">
           {announcement}
@@ -1219,6 +1224,64 @@ function LegalLine() {
         {t(
           "Consulta a un profesional de la salud para recibir orientación personal.",
         )}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Estado del plan del Motor que cambia cómo se lee el día: bloqueado, en
+ * pausa, en mantenimiento o sin conexión (día guardado). Sin estado especial,
+ * no pinta nada. Los pasos siguen disponibles en todos los casos.
+ */
+function PlanNotice({ motor }: { motor: ReturnType<typeof useMotorDay> }) {
+  const { t } = useI18n();
+  const notice =
+    motor.kind === "locked"
+      ? {
+          tone: "locked",
+          icon: lockClosedOutline,
+          title: t(
+            motor.contentReview
+              ? CONTENT_REVIEW_NOTICE
+              : MOTOR_PLAN_STATE.locked,
+          ),
+          text: t(
+            "Tu equipo lo está revisando. Puedes seguir con los pasos de hoy.",
+          ),
+        }
+      : motor.kind === "ready" && motor.stale
+        ? {
+            tone: "offline",
+            icon: cloudOfflineOutline,
+            title: t("Sin conexión"),
+            text: t(
+              "Ves el último plan guardado. Se actualiza solo al volver la conexión.",
+            ),
+          }
+        : motor.kind === "ready" && motor.day.status.state === "paused"
+          ? {
+              tone: "paused",
+              icon: pauseCircleOutline,
+              title: t(MOTOR_PLAN_STATE.paused),
+              text: t(
+                "Tu equipo pausó el plan por ahora. Tus pasos de hoy siguen sumando.",
+              ),
+            }
+          : motor.kind === "ready" && motor.day.status.state === "maint"
+            ? {
+                tone: "maint",
+                icon: leafOutline,
+                title: t(MOTOR_PLAN_STATE.maint),
+                text: t("Ahora el plan sostiene lo que ya lograste."),
+              }
+            : null;
+  if (!notice) return null;
+  return (
+    <div className={`pr-plan-notice is-${notice.tone}`} role="status">
+      <IonIcon icon={notice.icon} aria-hidden="true" />
+      <p>
+        <strong>{notice.title}</strong> {notice.text}
       </p>
     </div>
   );

@@ -55,6 +55,12 @@ const SCENARIOS = {
   error: { fail: true },
   // P0 del revisor: Motor con check-in registrado y 3/5 (día cerrado a medias).
   "cerrado-parcial": { today: 40, steps: ["exercise", "diet", "vitals"], closed: false, logRecorded: true, streak: 0, balance: 1045, history: [] },
+  // S7: estados del plan.
+  bloqueado: { today: 40, steps: ["exercise"], closed: false, locked: true, streak: 2, balance: 1045, history: [] },
+  pausa: { today: 40, steps: [], closed: false, planState: "paused", streak: 0, balance: 1045, history: [] },
+  mantenimiento: { today: 365, steps: ["exercise", "diet"], closed: false, planState: "maint", streak: 30, balance: 9800, history: [] },
+  descarga: { today: 28, steps: [], closed: false, deload: true, streak: 4, balance: 2100, history: [] },
+  "sin-conexion": { today: 40, steps: ["exercise"], closed: false, streak: 2, balance: 1045, history: [] },
   // P0 del revisor: recompensas activas pero sin plan del Motor (404).
   "sin-motor": { today: 1, steps: ["exercise"], closed: false, unlinked: true, streak: 0, balance: 10, history: [] },
   lento: { today: 40, steps: ["exercise"], closed: false, streak: 0, balance: 1015, history: [], delayMs: 6000 },
@@ -133,6 +139,11 @@ export async function installProtocolScenario(page, scenario) {
     });
   });
 
+  if (state.locked) {
+    await page.route("**/api/v1/people/me/plan**", (route) =>
+      route.fulfill({ status: 409, json: { code: "plan_locked", message: "locked" } }));
+    return;
+  }
   if (state.unlinked) {
     await page.route("**/api/v1/people/me/plan**", (route) => route.fulfill({ status: 404, json: {} }));
     return;
@@ -144,7 +155,7 @@ export async function installProtocolScenario(page, scenario) {
         todayLocalDate: localDate,
         timeZoneId: "America/Bogota",
         startDate: isoInBogota(1 - state.today),
-        status: { state: "active" },
+        status: { state: state.planState ?? "active" },
         real: true,
         streak: state.streak,
         logStatus: state.closed || state.logRecorded ? "recorded" : "open",
@@ -153,7 +164,7 @@ export async function installProtocolScenario(page, scenario) {
         params_version: 1,
         sync: { personId: "22222222-2222-4222-8222-222222222222", logs: [], events: [] },
         exercise: {
-          type: "cardio", name, week: Math.ceil(state.today / 7), level: 1, minutes: 20, deload: false,
+          type: "cardio", name, week: Math.ceil(state.today / 7), level: 1, minutes: state.deload ? 15 : 20, deload: Boolean(state.deload),
           phase: { name, level: 1 }, nextUnlocks: [],
           items: [{ id: "qa-walk", minutes: 20, lowImpact: true, description: name, guide: { es: technique, en: technique }, strength: null }],
         },

@@ -99,6 +99,18 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await page.getByRole("button", { name: "Ver aviso" }).click();
       await shot(page, "aviso");
     }
+    if (scenario === "sin-conexion") {
+      await page.context().setOffline(true);
+      await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+      await expect(page.locator(".pr-plan-notice.is-offline")).toBeVisible();
+      await shot(page, "sin-conexion-aviso");
+    }
+    if (["bloqueado", "pausa", "mantenimiento"].includes(scenario)) {
+      await expect(page.locator(".pr-plan-notice")).toBeVisible();
+    }
+    if (scenario === "descarga") {
+      await expect(page.locator(".pr-vita-text")).toContainText("descarga");
+    }
     if (scenario === "cerrado-parcial") {
       await expect(page.locator(".pr-focus ion-button.pr-primary-btn")).toHaveText(/Ver cierre del día/);
       await expect(page.locator(".pr-step.is-next")).toHaveCount(0);

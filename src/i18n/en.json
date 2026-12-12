@@ -6227,5 +6227,9 @@
   "Información general de bienestar.": "General wellness information.",
   "Ver aviso": "View notice",
   "Ocultar aviso": "Hide notice",
-  "Consulta a un profesional de la salud para recibir orientación personal.": "Talk to a health professional for personal guidance."
+  "Consulta a un profesional de la salud para recibir orientación personal.": "Talk to a health professional for personal guidance.",
+  "Tu equipo lo está revisando. Puedes seguir con los pasos de hoy.": "Your team is reviewing it. You can keep going with today's steps.",
+  "Ves el último plan guardado. Se actualiza solo al volver la conexión.": "You're seeing the last saved plan. It updates on its own when you're back online.",
+  "Tu equipo pausó el plan por ahora. Tus pasos de hoy siguen sumando.": "Your team paused the plan for now. Today's steps still count.",
+  "Ahora el plan sostiene lo que ya lograste.": "Now the plan helps you keep what you've achieved."
 }
