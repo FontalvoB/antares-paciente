@@ -171,3 +171,25 @@ test("shell · la nube deja una fila compartida para el dock y SOS", async ({ pa
     expect(dock.y + dock.height).toBeLessThanOrEqual(page.viewportSize().height - IOS_INSETS.bottom);
   }
 });
+
+test("shell · una alerta bloquea el SOS de la página hasta cerrarse", async ({ page }) => {
+  const sos = page.locator(".patient-dock-sos");
+  await expect(sos).toBeVisible();
+  await page.evaluate(async () => {
+    const alert = document.createElement("ion-alert");
+    alert.header = "Prueba";
+    alert.buttons = ["Cerrar"];
+    document.querySelector("ion-app").append(alert);
+    await alert.present();
+  });
+  await expect(page.locator("ion-alert")).toBeVisible();
+  await shot(page, "shell", "alerta");
+  await expect(page.locator(".sos-layer .sos-quick-access")).toHaveCount(0);
+  const hit = () => sos.evaluate(button => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(await hit()).toBe(false);
+  await page.getByRole("button", { name: "Cerrar", exact: true }).tap({ timeout: 45000 });
+  await expect.poll(hit).toBe(true);
+});

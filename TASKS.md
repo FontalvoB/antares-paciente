@@ -147,8 +147,8 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## P4 — Resto / global
 
-- [~] P4 · global · FAB SOS por encima de los overlays — hoy queda sobre el scrim de `IonAlert` (ver `screenshots/2026-12-11/audit/protocol-cofre-abierto-small-light.png`); debe quedar debajo del scrim de alertas/modales
-- [ ] P4 · global · `--wm-cta` sin degradado — el token compartido de CTA (`wellness-plan-surface.css`, vitals, home) pasa a `--ui-primary` sólido
+- [x] P4 · global · FAB SOS por encima de los overlays — el acceso permanece bajo alertas y modales. Solo la emergencia activa toma prioridad.
+- [~] P4 · global · `--wm-cta` sin degradado — el token compartido de CTA (`wellness-plan-surface.css`, vitals, home) pasa a `--ui-primary` sólido
 - [x] P4 · nutrition · Código muerto con emojis — `src/pages/NutritionPage.tsx` no se importa en ningún sitio y usa emojis como íconos: confirmar y retirar — d57df86d · sin importaciones; utilitarios extraídos conservan sus pruebas
 - [ ] P4 · global · Puente Dynamic Type — el WebView no sigue el tamaño de texto de iOS (no hay `-apple-system-body` ni TextZoom); hacer que `html` herede el tamaño del sistema para que los `rem` escalen en el dispositivo; verificar con texto al 200 % en agent-small
 - [ ] P4 · global · Scripts de QA manuales desactualizados — `e2e/wellness-onboarding.mjs` (ya buscaba «Tu día de bienestar», que no existe) y `e2e/wellness-diet.mjs` usan el protocolo antiguo (`.wp-card`, «Abrir mi cofre», diálogo del cofre); no corren en ninguna suite. Actualizar o retirar

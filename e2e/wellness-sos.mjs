@@ -100,7 +100,7 @@ try {
     assert.equal((await audit(page))[0].screen, "wellness-exercise");
     assert.deepEqual(await notices(page), []);
 
-    // 3) Modal abierto (salir de la sesión → protocolo → dieta → foto): el acceso flotante queda encima.
+    // 3) Modal abierto (salir de la sesión → protocolo → dieta → foto): el acceso queda bajo la hoja.
     await page.getByRole("button", { name: "Salir de la sesión" }).click();
     await page.locator(".wh-quick").getByRole("button", { name: "Nutrición", exact: true }).click().catch(async () => {
       await page.getByRole("button", { name: "Inicio" }).click();
@@ -110,14 +110,14 @@ try {
     await page.getByRole("region", { name: "Desayuno" }).getByRole("button", { name: "Foto de comida" }).click();
     await expect(page.locator("ion-modal.wl-diet-modal")).toBeVisible();
     const quick = page.locator(".sos-layer .sos-quick-access");
-    await expect(quick).toBeVisible();
-    await assertOnTop(page, quick, "SOS flotante sobre el modal");
+    await expect(quick).toHaveCount(0);
     await page.screenshot({ path: join(shots, `sos-modal-${width}.png`) });
 
     // 4) Sin cancelar: a los 5 s se abre la llamada al 911 y se registra el aviso local.
-    await quick.click();
+    await page.locator("ion-modal.wl-diet-modal").evaluate(el => el.dismiss());
+    await page.locator(".patient-sos").click();
     await expect(page.locator(".sos-countdown")).toBeVisible();
-    await assertOnTop(page, page.getByRole("button", { name: "Cancelar SOS" }).last(), "Cuenta regresiva sobre el modal");
+    await assertOnTop(page, page.getByRole("button", { name: "Cancelar SOS" }).last(), "Cuenta regresiva al cerrar el modal");
     await expect(page.locator(".sos-countdown")).toHaveCount(0, { timeout: 8000 });
     await expect(page.getByRole("tab", { name: "Mi equipo" })).toBeVisible();
     const results = (await audit(page)).map((entry) => entry.result);
