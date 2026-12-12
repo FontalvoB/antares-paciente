@@ -78,8 +78,10 @@ export async function installProtocolScenario(page, scenario) {
     today: { localDate, steps: state.steps, bonus: state.closed ? 20 : 0, closed: state.closed },
     balance: state.balance,
     legacyBalance: 0,
-    level: 2,
-    levelName: "Brote",
+    // Niveles como la API real (2026-12-12: 4.025 puntos → nivel 4 «Disciplinado», nextLevelAt 5000).
+    level: state.balance >= 9000 ? 5 : state.balance >= 4000 ? 4 : 2,
+    levelName: state.balance >= 9000 ? "Constante" : state.balance >= 4000 ? "Disciplinado" : "Brote",
+    nextLevelAt: state.balance >= 9000 ? null : state.balance >= 4000 ? 5000 : 2000,
     streak: state.streak,
     longestStreak: Math.max(state.streak, 9),
     history: state.history,

@@ -1,4 +1,5 @@
 import { IonButton } from "@ionic/react";
+import pearlSrc from "../../../../assets/home-v2/pearl-home.webp";
 import type { DietSuggestion } from "../nutrition-suggestion";
 import type { NutritionFormat } from "../nutrition-format";
 
@@ -32,7 +33,7 @@ export function VitaSuggestion({
         });
   return (
     <aside className="wl-diet-vita" aria-labelledby="wl-diet-vita-title">
-      <span className="wl-diet-vita-orb" aria-hidden="true" />
+      <img className="wl-diet-vita-orb" src={pearlSrc} alt="" />
       <div>
         <h2 id="wl-diet-vita-title" className="wl-diet-vita-title">
           {t("Sugerencia de Vita")}

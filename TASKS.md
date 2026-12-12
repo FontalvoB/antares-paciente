@@ -86,9 +86,17 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-
 - [x] P2 · nutrition · N3 Línea del día — 4 comidas con hora, imagen, estado y lo registrado; ingredientes plegados — 1b8b9232 · `screenshots/2026-12-11/n3/`
 - [x] P2 · nutrition · N4 Vita «Por qué este plan» — 2–3 líneas desde `why` y la fase + «Pregúntale a Vita» con contexto — 1b0a123e · `screenshots/2026-12-11/n4/`
 - [x] P2 · nutrition · N5 Plan de 30 días terminado — si hoy > `endDate` de `/me/nutrition-plan`: «Plan de 30 días terminado · tu equipo prepara el siguiente», sin botón de renovar (manual en el ERP); «Hoy» sigue con el menú del motor (`includeMenu`) — cfa50507 · `screenshots/2026-12-11/n5/`
-- [ ] P2 · nutrition · N6 Estados, tokens y texto — skeleton, error con reintento, vacío con CTA; `wellness-diet.css` del rediseño sin hex/degradados y en `rem`
-- [ ] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual
+- [x] P2 · nutrition · N6 Estados, tokens y texto — skeleton, error con reintento, vacío con CTA; `wellness-diet.css` del rediseño sin hex/degradados y en `rem` — a9b279e0 · `screenshots/2026-12-11/n6/` (rem: tipografía nueva en rem y espaciado con tokens `--ui-space-*`; el resto heredado de `wellness-diet.css` sigue en px. Quedan sin token los `mask` funcionales y los íconos de comida de Plan, que van en N7)
+- [x] P2 · nutrition · N7 Plan e Historial — se quedan como pestañas secundarias con el mismo lenguaje visual — ed884710 · `screenshots/2026-12-11/n7/`
 - [ ] P2 · nutrition · N8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real (plan vencido 2026-12-04), iPhone físico si está
+
+<!-- Pase 2 de Nutrición, pedido del usuario vía orquestador (2026-12-12): antes de Vita viva. -->
+- [ ] P2 · nutrition · N9 Héroe del día — frase humana grande («Te quedan 824 kcal»), anillo más grande y protagonista, fase y día en una línea pequeña; quitar el pie «Energía del menú · Meta de fibra»; la fibra pasa a 4.ª barra o dato del héroe
+- [ ] P2 · nutrition · N10 Íconos 3D de macros — proteína/carbohidratos/grasas con íconos de `src/assets/foods/` (pollo, arroz, aguacate); colores de barra con tokens relacionados
+- [ ] P2 · nutrition · N11 Comida desplegable — tap (≤ 300 ms) muestra alimentos con ícono 3D por código, porción humana («2 huevos», «1 arepa», «150 g») y kcal; quitar la línea de macros repetida bajo «Comidas de hoy»; alternativas discretas («o tofu») si el plan las trae; «Cambiar» solo con endpoint real
+- [ ] P2 · nutrition · N12 Agua premium — vasos con ícono propio y llenado animado (≤ 300 ms, Reduce Motion sin animación), háptico ligero si Capacitor Haptics está instalado
+- [ ] P2 · nutrition · N13 Aviso de revisión — quitar la línea suelta «Aviso de bienestar pendiente de revisión.»; si hay contenido pendiente, nota con ícono dentro de «Por qué este plan» (`CONTENT_REVIEW_NOTICE`)
+- [ ] P2 · nutrition · N14 Pulido — tabs sin el separador raro entre Plan e Historial; modo oscuro revisado; capturas antes/después large/small claro/oscuro y en iPhone si está conectado
 
 ### Vita viva (transversal, después de Nutrición por reparto del 2026-12-11 · `docs/agents/modules-north-star.md` §Vita viva)
 - [ ] P1 · vita · V1 Respira — escala 1→1.04 en ~4 s, brillo iridiscente que se desplaza y flotación con deriva (Framer Motion, solo transform/opacity); excepción del loop ambiental anotada en DESIGN.md

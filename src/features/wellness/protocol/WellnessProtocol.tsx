@@ -28,7 +28,7 @@ import { MOTOR_PLAN_STATE } from "../calendar/motor-plan-api";
 import { useWellnessOverview } from "../home/useWellnessOverview";
 import { closeProtocolDay, submitProtocolStep } from "./protocol-rewards-api";
 import { stepResults, useTodayLogs } from "./protocol-results";
-import { isPhotoArt, stepArt } from "./step-art";
+import { stepArt } from "./step-art";
 import {
   checkinKey,
   checkinOwner,
@@ -530,11 +530,7 @@ export function WellnessProtocol() {
                     >
                       {art && !locked ? (
                         <>
-                          <img
-                            src={art}
-                            alt=""
-                            data-photo={isPhotoArt(art) || undefined}
-                          />
+                          <img src={art} alt="" />
                           {step.done && (
                             <span className="pr-step-badge">
                               <IonIcon icon={checkmark} />
@@ -742,6 +738,28 @@ export function WellnessProtocol() {
                   </dd>
                 </div>
               </dl>
+              {ready &&
+                "nextLevelAt" in data &&
+                typeof data.nextLevelAt === "number" &&
+                data.nextLevelAt > data.points && (
+                  <div className="pr-level">
+                    <p className="pr-level-head">
+                      {t("Faltan {points} puntos para el nivel {level}", {
+                        points: (data.nextLevelAt - data.points).toLocaleString(
+                          lang.startsWith("es") ? "es-CO" : lang,
+                        ),
+                        level: String(data.level + 1),
+                      })}
+                    </p>
+                    <IonProgressBar
+                      className="pr-level-bar"
+                      value={Math.min(1, data.points / data.nextLevelAt)}
+                      aria-label={t("Progreso hacia el nivel {level}", {
+                        level: String(data.level + 1),
+                      })}
+                    />
+                  </div>
+                )}
 
               {week && (
                 <ol className="pr-week" aria-label={t("Tu semana")}>
@@ -892,7 +910,6 @@ function FocusCard(props: {
           src={props.art ?? stepArt(id)}
           alt=""
           className="pr-focus-art pr-focus-img"
-          data-photo={isPhotoArt(props.art ?? stepArt(id)) || undefined}
         />
       </div>
 

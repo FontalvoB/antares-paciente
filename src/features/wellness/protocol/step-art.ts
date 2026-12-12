@@ -5,10 +5,10 @@ import breakfast from "../../../assets/modules/meal-breakfast.webp";
 import dinner from "../../../assets/modules/meal-dinner.webp";
 import lunch from "../../../assets/modules/meal-lunch.webp";
 import snack from "../../../assets/modules/meal-snack.webp";
-import vitals from "../../../assets/explore/vitals.webp";
 import chestOpen from "../../../assets/modules/step-chest-open.webp";
 import chest from "../../../assets/modules/step-chest.webp";
 import emotional from "../../../assets/modules/step-emotional.webp";
+import vitals from "../../../assets/modules/step-vitals.webp";
 import type { ProtocolStepId } from "../state/wellness-home-store";
 
 /** Familia de la sesión de hoy según su tipo (patrones C/K/H, M/R, F/P/L/J). */
@@ -29,7 +29,7 @@ export function mealArt(hour: number): string {
   return dinner;
 }
 
-/** Ilustración 3D de cada paso (`src/assets/modules`, `explore`). */
+/** Ilustración 3D de cada paso (`src/assets/modules`). */
 export function stepArt(
   id: ProtocolStepId,
   context: { exerciseType?: string; hour?: number; open?: boolean } = {},
@@ -39,9 +39,4 @@ export function stepArt(
   if (id === "vitals") return vitals;
   if (id === "emotional") return emotional;
   return context.open ? chestOpen : chest;
-}
-
-/** Imágenes con fondo propio (no recortadas): la UI las muestra en círculo. */
-export function isPhotoArt(src: string): boolean {
-  return src === vitals;
 }

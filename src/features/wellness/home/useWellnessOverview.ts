@@ -25,6 +25,7 @@ export function useWellnessOverview(name: string) {
     streakDays: snapshot?.streak ?? 0,
     level: snapshot?.level ?? 1,
     levelName: snapshot?.levelName,
+    nextLevelAt: snapshot?.nextLevelAt ?? null,
     adherencePct: snapshot ? weeklyRewardAdherence(snapshot) ?? local.adherencePct : local.adherencePct,
   };
 }

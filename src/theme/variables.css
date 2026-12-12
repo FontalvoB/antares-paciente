@@ -369,6 +369,12 @@ ion-app {
   --ui-step-emotional: #94570f; /* 5.8:1 */
   --ui-step-chest: #6b3fc6; /* 6.7:1 */
 
+  /* Series de datos de Nutrición (barras de macros, agua). ≥ 3:1 sobre #ffffff. */
+  --ui-data-carbs: #1a8ea2; /* 3.9:1 */
+  --ui-data-fat: #2f9e68; /* 3.4:1 */
+  /* Fondo del visor de cámara (contenido multimedia, siempre oscuro). */
+  --ui-surface-media: #16132e;
+
   /* Vidrio y scrims. */
   --ui-glass-fill: rgba(255, 255, 255, 0.72);
   --ui-glass-border: rgba(255, 255, 255, 0.92);

@@ -37,15 +37,15 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 ## 2026-12-11 · P1 protocol S4 · pedido de asset (no bloquea)
 - **Qué falta**: `src/assets/modules/step-vitals.webp` con fondo transparente (misma familia 3D pastel), p. ej. un reloj con pulso o un corazón con línea de ritmo.
 - **Mientras tanto**: se usa `explore/vitals.webp` (foto con fondo) recortada en círculo.
-- **Estado**: ABIERTO (pedido al orquestador).
+- **Estado**: RESUELTO (2026-12-12, asset en 9ef71bc6; el paso Vitales lo usa y se retiró el recorte en círculo).
 
 ## 2026-12-11 · P1 protocol S5 · gap de API (no bloquea)
 - **Qué falta**: `GET /api/v1/people/me/protocol-rewards` no trae `nextLevelAt` (solo `level` y `levelName`). El `xp.nextLevelAt` de `/program/me/snapshot` es de otro sistema de puntos y no cuadra con `balance`.
 - **Mientras tanto**: «Tu constancia» muestra nivel («2 · Brote») sin barra hacia el siguiente; la adherencia de 7 días es la cifra central.
 - **Qué se necesita**: que el backend agregue `nextLevelAt` (puntos del siguiente nivel) a `protocol-rewards`; la barra se añade sin más cambios de diseño.
-- **Estado**: ABIERTO (decisión de backend).
+- **Estado**: RESUELTO (2026-12-12): la API real sí trae `nextLevelAt` (verificado por el orquestador: 5000 con balance 4025, nivel 4 «Disciplinado»); faltaba en el tipo. «Tu constancia» muestra la barra hacia el siguiente nivel.
 
 ## 2026-12-11 · P3 exercise E3 · pedido de asset (no bloquea)
 - **Qué falta**: segundo cuadro con movimiento visible para `walk`, `ellip` y `hill` (hoy `-a` y `-b` son casi iguales: el fundido no muestra nada). `bike-b` está encuadrado más arriba/a la derecha que `bike-a`: el fundido «salta»; regenerarlo con el mismo encuadre y la pierna en la otra fase del pedaleo.
 - **Mientras tanto**: se muestran tal cual (la tarjeta y la sesión guiada funcionan; solo se pierde la sensación de movimiento). `rdl-b`, `drow`, `step-b` y `press-b` se ven aceptables.
-- **Estado**: ABIERTO (pedido al orquestador).
+- **Estado**: RESUELTO (2026-12-12): el orquestador renovó en `agent/ios-ui` los cuadros de `walk` (paso corto → zancada, misma vista lateral) y de `ellip`, `hill` y `bike` con encuadre fijo; integrados en `agent/ios-exercise`. `bike` se mueve poco, pero ya no salta.

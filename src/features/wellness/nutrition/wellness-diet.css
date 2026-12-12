@@ -12,14 +12,14 @@
 .wl-diet-scroll.wl-pv {
   /* Macros: proteína = acento; carbos y grasas según el diseño Figma 80:1132. */
   --nd-protein: var(--aw-iris);
-  --nd-carbs: #1a9fb5;
-  --nd-fat: #2f9e68;
+  --nd-carbs: var(--ui-data-carbs);
+  --nd-fat: var(--ui-data-fat);
   --nd-track: var(--aw-line);
   /* Semánticos de TOKENS (color.light.success/warning*), AA sobre su fondo. */
-  --nd-success: #1f6b5a;
-  --nd-success-bg: #e3f7ef;
-  --nd-warning: #7a4e0e;
-  --nd-warning-bg: #fdf3e1;
+  --nd-success: var(--ui-success);
+  --nd-success-bg: var(--ui-success-soft);
+  --nd-warning: var(--ui-warning);
+  --nd-warning-bg: var(--ui-warning-soft);
   --nd-glass: rgba(255, 255, 255, 0.82);
   --nd-glass-edge: rgba(255, 255, 255, 0.9);
   --nd-shadow:
@@ -54,10 +54,7 @@
     #000 calc(100% - 24px),
     transparent
   );
-  background:
-    radial-gradient(60% 40% at 100% 0%, #9b83f324, transparent 70%),
-    radial-gradient(55% 35% at 0% 100%, #67e8f91a, transparent 70%),
-    var(--aw-canvas);
+  background: var(--ui-canvas);
 }
 
 .wl-sr-only {
@@ -419,21 +416,14 @@
   grid-template-columns: 48px minmax(0, 1fr);
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--aw-iris-glow);
-  border-radius: 22px;
-  background: linear-gradient(135deg, #ede6ff, #dcd0ff);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-primary-soft);
 }
 .wl-diet-vita-orb {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #fff 0 12%,
-    var(--aw-iris-glow) 45%,
-    var(--aw-iris) 100%
-  );
-  box-shadow: 0 6px 16px rgba(80, 82, 212, 0.25);
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  transform: scale(1.5);
 }
 .wl-diet-body .wl-diet-vita-title {
   font-size: 0.875rem;
@@ -1122,15 +1112,15 @@
 /* Acción destructiva: fila completa, con icono y color semántico. */
 .wl-diet-dialog-actions .wl-diet-discard {
   flex-basis: 100%;
-  --color: var(--wellness-error, #b42318);
+  --color: var(--ui-danger);
   font-size: 0.9375rem;
   font-weight: 600;
 }
 .wl-diet-notice-alert {
   padding: 10px 12px;
   border-radius: var(--nd-radius-md, 16px);
-  background: #fdf3e1;
-  color: #7a4e0e !important;
+  background: var(--ui-warning-soft);
+  color: var(--ui-warning) !important;
 }
 .wl-diet-dialog [role="status"] {
   display: flex;
@@ -1162,7 +1152,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--nd-radius-lg, 28px);
-  background: linear-gradient(180deg, #2b2552, #121029);
+  background: var(--ui-surface-media);
 }
 .wl-diet-scan-stage img {
   width: 100%;
@@ -1189,8 +1179,8 @@
   top: 14%;
   height: 2px;
   border-radius: 1px;
-  background: #bff4fb;
-  box-shadow: 0 0 14px 6px rgba(34, 184, 207, 0.5);
+  background: color-mix(in srgb, var(--ui-data-carbs) 30%, var(--ui-surface));
+  box-shadow: 0 0 14px 6px color-mix(in srgb, var(--ui-data-carbs) 50%, transparent);
   animation: wl-diet-sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite
     alternate;
 }
@@ -1226,7 +1216,7 @@
   transition: opacity var(--nd-base, 200ms) linear;
 }
 .wl-diet-scan-steps li.is-done {
-  background: #22b8cf;
+  background: var(--ui-data-carbs);
 }
 .wl-diet-scan-steps li.is-active {
   background: rgba(34, 184, 207, 0.6);
@@ -1388,7 +1378,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--aw-iris) 22%, transparent);
 }
 .wl-diet-fields ion-input.ion-invalid.ion-touched {
-  border-color: var(--wellness-error, #b42318);
+  border-color: var(--ui-danger);
 }
 /* ion-input usa estilos scoped: ::part no llega a la ayuda; se apunta directo. */
 .wl-diet-fields ion-input::part(supporting-text),
@@ -1487,8 +1477,29 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-body .premium-plan .nutrition-plan-menu {
   margin-top: 20px;
 }
+/* N7: el ciclo del plan con el mismo lenguaje que «Tu constancia» de Protocolo. */
+.wl-diet-body .nutrition-plan-cycle {
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius-md);
+}
+.wl-diet-body .nutrition-plan-cycle span {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.wl-diet-body .nutrition-plan-cycle strong {
+  color: var(--ui-text);
+  font-size: 1rem;
+}
+.wl-diet-body .nutrition-plan-cycle ion-progress-bar {
+  height: 0.375rem;
+  border-radius: var(--ui-radius-pill);
+  --background: color-mix(in srgb, var(--ui-step-diet) 15%, transparent);
+  --progress-background: var(--ui-step-diet);
+}
 .wl-diet-body .nutrition-plan-cycle p {
-  color: var(--wh);
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
 }
 .wl-diet-body .premium-days ion-button.is-selected::part(native) {
   color: var(--wh);
@@ -1541,20 +1552,29 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   display: grid;
   gap: 10px;
 }
+/* N7: cada comida con su ilustración, igual que la línea del día de «Hoy». */
 .wl-diet-body .premium-plan .nutrition-plan-meal-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: url("../../../assets/home-v2/food.webp") center / 46px no-repeat,
-    linear-gradient(140deg, #fff3e2, #ffe6ec);
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0;
+  background: url("../../../assets/home-v2/food.webp") center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgb(18 16 41 / 12%));
   font-size: 0;
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="des"] {
+  background-image: url("../../../assets/modules/meal-breakfast.webp");
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="alm"] {
+  background-image: url("../../../assets/modules/meal-lunch.webp");
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="mer"] {
+  background-image: url("../../../assets/modules/meal-snack.webp");
+}
+.wl-diet-body .premium-plan .nutrition-plan-meal-icon[data-meal="cen"] {
+  background-image: url("../../../assets/modules/meal-dinner.webp");
 }
 .wl-diet-body .premium-plan .nutrition-plan-meal-icon ion-icon {
   display: none;
-}
-.wl-diet-body .premium-plan .accordion-expanded .nutrition-plan-meal-icon {
-  background: url("../../../assets/home-v2/food.webp") center / 46px no-repeat,
-    linear-gradient(140deg, #ecebfb, #e4f1fb);
 }
 .wl-diet-body .premium-plan .nutrition-plan-meal-head p {
   font-size: 0.8125rem;
@@ -1892,4 +1912,66 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   color: var(--ui-text-secondary);
   font-size: 0.9375rem;
   line-height: 1.4;
+}
+
+/* ---------- N6 · CTA sólidas y estados sin menú ---------- */
+/* Gana a la CTA con degradado de wellness-plan-surface (0,5,1) en todo Nutrición. */
+.wl-diet-scroll.wl-pv
+  ion-button:not([fill]):not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --background-focused: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+}
+.wl-diet-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-6) var(--ui-space-5) var(--ui-space-5);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  text-align: center;
+}
+.wl-diet-state > ion-icon {
+  color: var(--ui-primary);
+  font-size: 2rem;
+}
+.wl-diet-state h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.wl-diet-state p {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.wl-diet-scroll ion-button.wl-diet-state-primary {
+  width: 100%;
+  min-height: 52px;
+  margin: var(--ui-space-2) 0 0;
+  --border-radius: var(--ui-radius-sm);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+/* Aviso de cámara dentro de la captura de Nutrición: texto y acción legibles (AA). */
+.wl-diet-modal .nut-cam-error {
+  border-color: color-mix(in srgb, var(--ui-warning) 35%, transparent);
+  background: var(--ui-warning-soft);
+  color: var(--ui-warning);
+  font-size: 0.875rem;
+}
+.wl-diet-modal.is-dark .nut-cam-error ion-button[fill="outline"],
+.wl-diet-modal .nut-cam-error ion-button {
+  --color: var(--ui-warning);
+  --border-color: var(--ui-warning);
+  --background: transparent;
+  min-height: 44px;
 }

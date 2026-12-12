@@ -6336,5 +6336,13 @@
   "Plan de 30 días terminado": "30-day plan finished",
   "Último menú del plan": "Last menu of the plan",
   "Terminado": "Finished",
-  "Tu equipo prepara el siguiente. Mientras tanto, sigues con tu menú diario.": "Your team is preparing the next one. Meanwhile, you keep your daily menu."
+  "Tu equipo prepara el siguiente. Mientras tanto, sigues con tu menú diario.": "Your team is preparing the next one. Meanwhile, you keep your daily menu.",
+  "No pudimos cargar tu menú de hoy": "We couldn't load today's menu",
+  "Revisa tu conexión e inténtalo de nuevo. El agua se sigue guardando.": "Check your connection and try again. Water still saves.",
+  "Tu menú llega con tu plan": "Your menu comes with your plan",
+  "Cuando tu equipo active tu plan, aquí verás qué comer en cada momento. Mientras tanto, Vita te orienta.": "Once your team activates your plan, you'll see what to eat at each moment here. Meanwhile, Vita can guide you.",
+  "Plan en revisión": "Plan under review",
+  "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Your team is reviewing your plan. Come back later to see your menu.",
+  "Faltan {points} puntos para el nivel {level}": "{points} points to level {level}",
+  "Progreso hacia el nivel {level}": "Progress to level {level}"
 }

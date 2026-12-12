@@ -147,6 +147,23 @@
   margin-top: var(--ui-space-2);
   border-radius: 999px;
 }
+/* Hacia el siguiente nivel (nextLevelAt de protocol-rewards). */
+.pr-level {
+  margin-top: var(--ui-space-3);
+}
+.pr-level-head {
+  margin: 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.pr-level-bar {
+  --background: var(--ui-surface-sunken);
+  --progress-background: var(--ui-step-chest);
+  height: 0.375rem;
+  margin-top: var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+}
 .pr-stat-ico.is-level {
   color: var(--ui-step-chest);
 }
@@ -643,14 +660,6 @@ button.pr-step-row {
   padding: 0.125rem;
   border-radius: 50%;
   object-fit: contain;
-}
-/* Fotos con fondo (explore/vitals): recortadas en círculo, sin borde blanco. */
-.pr-step-ico.has-art img[data-photo],
-.pr-focus-img[data-photo] {
-  padding: 0;
-  border-radius: 50%;
-  object-fit: cover;
-  filter: none;
 }
 .pr-step-badge {
   position: absolute;

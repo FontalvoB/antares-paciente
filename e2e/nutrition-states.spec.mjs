@@ -77,8 +77,23 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       const photo = page.getByRole("button", { name: /Foto/ }).first();
       if (await photo.isVisible().catch(() => false)) {
         await photo.click();
+        // Chromium no tiene cámara: espera el aviso (o el visor listo) antes de capturar.
+        await page.locator(".nut-cam-error, .nut-cam-idle").first().waitFor({ timeout: 10_000 }).catch(() => {});
         await shot(page, `${scenario}-captura`);
       }
+    }
+    if (scenario === "parcial" && process.env.IOSUI_TABS) {
+      // N7: pestañas secundarias con el mismo lenguaje visual.
+      await scrollTo(page, ".wl-diet-header");
+      await page.locator("#wl-diet-tab-plan").click();
+      await page.waitForTimeout(600);
+      await shot(page, "parcial-plan");
+      await scrollTo(page, ".nutrition-plan-meals, .wl-diet-plan-meals");
+      await shot(page, "parcial-plan-comidas");
+      await scrollTo(page, ".wl-diet-header");
+      await page.locator("#wl-diet-tab-historial").click();
+      await page.waitForTimeout(600);
+      await shot(page, "parcial-historial");
     }
     if (scenario === "vencido") {
       await scrollTo(page, ".wl-diet-header");
