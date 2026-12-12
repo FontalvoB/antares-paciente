@@ -257,12 +257,17 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [ ] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
 
 ## VA — Vita de punta a punta
+- [x] VA · vita-agent · Verificar el login de desarrollo y la sesión al relanzar agent-assist-large.
+- [x] VA · vita-agent · Mantener a la vista la respuesta de una foto cuando cambia la altura del chat, respetando la lectura de mensajes anteriores.
+- [x] VA · vita-agent · MEDIA REVIEW 1db17096 — «Usar chat de texto» (VoiceOverlay.tsx:857) cierra la llamada e ignora el false de requestVitaPanel(); en Peso e IMC (HomeActionPage sin VitaEntry, App.tsx:226) el usuario queda sin chat ni llamada — debe abrir el chat o mantener la llamada con aviso.
+  Corregido junto con P1. Chromium a 440 × 956 con datos sintéticos confirmó un único chat, foco en el campo y ninguna llamada visible en Inicio y Peso e IMC, con y sin reconocimiento. Capturas locales en screenshots/2026-12-12/vita-peso-chat-{antes,despues}-large-light.png.
+- [x] P1 · vita-agent · «Usar chat de texto» solo cierra la llamada en Peso e IMC (REVIEW d5355df5) — desde Inicio y Peso e IMC, simular llamada fallida con y sin reconocimiento disponible. La acción abre un único chat con foco en el campo, sin reactivar la voz, incluso sin panel local registrado.
 - [x] VA · vita-agent · Diagnóstico, contexto Motor 365, catálogo y pruebas
 - [!] VA · vita-agent · Tocar todo en chat y llamada
 - [!] VA · vita-agent · Voz sobre la pantalla actual
 - [!] VA · vita-agent · Recuperar escucha y documentar Hey Vita
 - [!] VA · vita-agent · Presentación y navegación de respuestas
-- [!] VA · vita-agent · Adjuntar foto desde galería, analizar, responder y verificar historial
+- [x] VA · vita-agent · Adjuntar foto desde galería, analizar, responder y verificar historial
 - [x] VA · vita-agent · Probar con datos locales en agent-assist-large la galería, la respuesta, el historial al reabrir el panel y la denegación de voz.
 - [x] VA · vita-agent · Abrir el panel al elegir texto desde una llamada fallida y comprobar el teclado.
 - [!] VA · vita-agent · Contrastar el menú, las porciones y el ejercicio con el plan del mismo día en dev con cuenta de prueba.

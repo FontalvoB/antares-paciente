@@ -213,7 +213,12 @@ function ChatPearl({ expression, reducedMotion, tone }: {
   );
 }
 
-function VitaPanel({ module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean }) {
+/** Pantallas sin compositor propio conservan la conversación al salir de voz. */
+export function VoiceTextPanel({ onDismiss }: { onDismiss: () => void }) {
+  return <VitaPanel module="home" docked={false} onExitVoiceChat={onDismiss} />;
+}
+
+function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; onExitVoiceChat?: () => void }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
   const app = useApp();
@@ -232,7 +237,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
   const namespace = conversation.namespace;
   // Sin hilo: el adjunto queda sin atar y el backend deriva el hilo del JWT.
   const draft = useVitaAttachmentDraft("", conversation.scope);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(onExitVoiceChat));
   // AWA-202: el aviso legal se muestra en una línea y se despliega a petición.
   const [noteOpen, setNoteOpen] = useState(false);
   // «Ahora no» oculta la propuesta mientras el panel siga abierto.
@@ -395,6 +400,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
   // desplaza tras pintar para incluir la tarjeta de error y su botón.
   const logRef = useRef<HTMLDivElement>(null);
   const followReply = useRef(true);
+  const previousTop = useRef(0);
   const lastRole = conversation.messages.at(-1)?.role;
   const lastText = conversation.messages.at(-1)?.text.length ?? 0;
   useEffect(() => {
@@ -402,9 +408,20 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
     if (!open) followReply.current = true;
     if (!open || !log || !(conversation.messages.length || voiceMessages.length)) return;
     if (lastRole === "user") followReply.current = true;
-    if (!followReply.current) return;
-    const frame = requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
-    return () => cancelAnimationFrame(frame);
+    const follow = () => {
+      if (!followReply.current) return;
+      log.scrollTop = log.scrollHeight;
+      previousTop.current = log.scrollTop;
+    };
+    // El teclado, el borrador y las imágenes pueden cambiar de alto tras pintar.
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(follow);
+    observer?.observe(log);
+    if (log.lastElementChild) observer?.observe(log.lastElementChild);
+    const frame = requestAnimationFrame(follow);
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [open, conversation.messages.length, conversation.pending, conversation.failure, lastRole, lastText, voiceMessages.length]);
 
   const openPanel = () => {
@@ -639,6 +656,7 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
         onDidDismiss={() => {
           setOpen(false);
           setSheetOpen(false);
+          onExitVoiceChat?.();
           homePanelAction.current = null;
           if (openExploreAfterDismiss.current) {
             openExploreAfterDismiss.current = false;
@@ -736,7 +754,12 @@ function VitaPanel({ module, summary, companion, explore, live, docked = true, h
             </p>
 
             <div ref={logRef} onScroll={({ currentTarget: log }) => {
-              followReply.current = log.scrollHeight - log.clientHeight - log.scrollTop < 48;
+              // Un evento pendiente puede llegar cuando la respuesta ya creció.
+              // Solo dejamos de seguirla al desplazarnos hacia mensajes anteriores.
+              const top = Math.max(0, log.scrollTop);
+              if (log.scrollHeight - log.clientHeight - top < 48) followReply.current = true;
+              else if (top < previousTop.current) followReply.current = false;
+              previousTop.current = top;
             }} className="vita-panel-log" role="log" aria-live={conversation.pending ? "off" : "polite"} aria-busy={conversation.pending} aria-label={t("Conversación con Vita")}>
               {!voiceMessages.length && !visibleMessages.length && (
                 <div className={`vita-panel-empty${live ? " is-live" : ""}`}>

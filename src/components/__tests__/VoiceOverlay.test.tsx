@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
 import { consentFailure, requireLegalConsent, verifyLegalConsent, withdrawLegalConsent } from "../../utils/legalConsents";
 
+vi.mock("../../features/wellness/vita/VitaEntry", () => ({
+  VoiceTextPanel: ({ onDismiss }: { onDismiss: () => void }) =>
+    <button onClick={onDismiss}>Cerrar panel temporal</button>,
+}));
+
 const mocks = vi.hoisted(() => ({
   lang: "es" as "es" | "en",
   stop: null as (() => Promise<void>) | null,
@@ -220,7 +225,20 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(document.documentElement.style.getPropertyValue("--vita-voice-energy")).toBe("");
   });
 
-  it("abre el chat de texto cuando no se puede iniciar la llamada", async () => {
+  it.each([true, false])("abre y descarta un solo chat sin panel local (reconocimiento %s)", async supported => {
+    mocks.speech.supported = supported;
+    mocks.session.mockResolvedValue(null);
+    const { rerender } = render(<VoiceOverlay />);
+    fireEvent.click(await screen.findByText("Usar chat de texto"));
+    mocks.app.voiceOpen = false;
+    rerender(<VoiceOverlay />);
+    fireEvent.click(screen.getByText("Cerrar panel temporal"));
+    expect(screen.queryByText("Cerrar panel temporal")).toBeNull();
+    expect(mocks.speech.startListening).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("abre el chat local cuando falla la llamada (reconocimiento %s)", async supported => {
+    mocks.speech.supported = supported;
     mocks.session.mockResolvedValue(null);
     const openChat = vi.fn();
     const unsubscribe = onVitaPanelRequest(openChat);
