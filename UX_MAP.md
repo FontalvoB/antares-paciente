@@ -219,7 +219,7 @@ flowchart LR
 ### Tocables
 
 - Inicio, Nutrición, Ejercicio y Perfil comparten el orbe del dock. Abre el chat o restaura la llamada minimizada.
-- Protocolo mantiene su compositor, adjuntar, abrir chat, enviar y voz.
+- Protocolo comparte el orbe del dock y conserva su acceso contextual «Pregúntale a Vita».
 - En los cinco módulos, tocar el mensaje abre el chat del módulo sin enviar. La cruz lo descarta. El panel permite editar, enviar, detener, reintentar, adjuntar, hablar, consultar sugerencias, confirmar borrado o cerrar y volver.
 
 ## L — Layout y shell

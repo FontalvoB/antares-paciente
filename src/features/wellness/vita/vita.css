@@ -1122,21 +1122,11 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   }
 }
 
-/* El acompañante reserva su propio espacio dentro de Screen. */
-.vita-companion-slot { display: contents; }
-.vita-companion-slot > .vita-companion {
+/* Nube dentro del pie flexible que reserva el shell. */
+.patient-footer > .vita-companion {
   flex: none;
-  width: min(calc(100% - 2 * var(--ui-space-4)), var(--ui-dock-max-w));
-  margin-block: var(--ui-space-2);
-}
-.patient-layout:has(.app-dock):not(:has(.vita-home-composer)) .vita-companion {
-  margin-bottom: calc(var(--hm2-dock-space, var(--ui-dock-space)) + var(--ui-space-4));
-}
-body:has(.sos-quick-access) .vita-companion-slot > .vita-companion {
-  width: min(calc(100% - var(--ui-dock-space)), var(--ui-dock-max-w));
-  margin-left: max(var(--ui-space-4), calc((100% - var(--ui-dock-max-w)) / 2));
-}
-.vita-companion {
+  width: min(100%, var(--ui-dock-max-w));
+  margin-bottom: var(--ui-space-6);
   position: relative;
   display: flex;
   align-items: center;
@@ -1145,7 +1135,11 @@ body:has(.sos-quick-access) .vita-companion-slot > .vita-companion {
   background: var(--ui-surface);
   box-shadow: var(--ui-shadow-float);
 }
-.patient-layout:has(.app-dock) .vita-companion::after {
+body:has(.sos-quick-access) .patient-footer > .vita-companion {
+  width: min(calc(100% - 64px), var(--ui-dock-max-w));
+  margin-left: max(0px, calc((100% - var(--ui-dock-max-w)) / 2));
+}
+.patient-footer:has(.app-dock) .vita-companion::after {
   content: "";
   position: absolute;
   top: 100%;
@@ -1178,7 +1172,17 @@ body:has(.sos-quick-access) .vita-companion-slot > .vita-companion {
   text-align: start;
   white-space: normal;
 }
-.vita-companion-message span { flex: 1; overflow-wrap: anywhere; }
+.vita-companion-message span {
+  flex: 1;
+  line-height: 1.35;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.vita-companion-message strong {
+  display: block;
+  font-size: .8125rem;
+  margin-bottom: var(--ui-space-1);
+}
 .vita-companion-message :is(strong, ion-icon) { color: var(--ui-primary); }
 .vita-companion ion-button.ion-focused { outline: var(--ui-focus-width) solid var(--ui-focus); }
 @media (prefers-reduced-motion: no-preference) {
