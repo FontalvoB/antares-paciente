@@ -504,3 +504,10 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 En agent-shell-large, el orbe del dock abrió el panel correspondiente a Inicio, Protocolo, Nutrición, Ejercicio y Perfil. Para cada módulo se comprobó el identificador del panel, se desplegó y plegó la nota de información y se editó un borrador de prueba. Al cerrar y reabrir el panel se recuperó el mismo texto. Se retiró el borrador sin enviar nada y se comprobó el regreso al módulo. En Perfil se abrió Fotos y al cancelar se recuperó el chat sin adjuntos.
 
 La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` recoge las cinco comprobaciones por módulo. En esta versión el panel del chat y el selector de adjuntos de Ionic permanecen claros en modo oscuro. Corresponde a ios-protocol según el reparto actualizado. Ver las capturas locales vita-attach, vita-photos y vita-cancel. El integrador verifica voz real en el iPhone y el diseño en agent-small.
+
+### Vita · Confirmación de registros en chat y llamada
+
+- La propuesta presenta el resumen y los datos recibidos. Leerla o abrir la conversación no registra nada.
+- Confirmar solicita el registro una sola vez. Editar devuelve el control a la conversación para corregir los datos. Cancelar descarta la propuesta. La transcripción parcial nunca ejecuta una acción.
+- Mientras se procesa una decisión, los controles quedan bloqueados. Ante un fallo recuperable se reintenta la misma decisión. Si vence, se pide una propuesta nueva.
+- Solo un resultado confirmado muestra el registro como guardado. Deshacer se ofrece únicamente si el servidor lo admite.

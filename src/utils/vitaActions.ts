@@ -1,8 +1,10 @@
+import { parseCapture, type CaptureAction } from "../services/chat/vita-capture";
 import { canShowChatAction } from "./chatNutritionVisibility";
 import type { NavigationTarget } from "../types";
 
 export type VitaDestination = "program" | "nutrition" | "assessments" | "podcast" | "exercise" | "progress";
-export interface VitaAction {
+export type VitaAction = VitaResourceAction | CaptureAction;
+export interface VitaResourceAction {
   type: "navigate";
   destination: VitaDestination;
   resourceId?: string;
@@ -28,10 +30,17 @@ export const vitaDestinations: Record<VitaDestination, { screen?: NavigationTarg
   progress: { screen: "wellness-vitals", label: "Progreso" },
 };
 
-/** BACK v1: solo navegación; nunca URLs, escrituras o herramientas de citas. */
+/** Solo acciones estructuradas. Nunca interpretar el texto del asistente. */
 export function normalizeVitaActions(raw: unknown): VitaAction[] {
   if (!Array.isArray(raw)) return [];
-  return raw.flatMap(item => {
+  const seen = new Set<string>();
+  return raw.flatMap<VitaAction>(item => {
+    if (item?.type === "capture_proposal") {
+      const proposal = parseCapture(item);
+      if (!proposal || seen.has(proposal.proposalId)) return [];
+      seen.add(proposal.proposalId);
+      return [proposal];
+    }
     if (!item || typeof item !== "object" || item.type !== "navigate"
       || !Object.hasOwn(vitaDestinations, item.destination)
       || typeof item.localDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item.localDate)

@@ -7,6 +7,7 @@
  * los 30 s sin uso para no contaminar una apertura de voz posterior desde
  * otro sitio.
  */
+import { normalizeVitaActions } from "../../utils/vitaActions";
 import { sendChatMessage } from "./chat-service";
 import type { ChatModuleContext } from "./types";
 
@@ -41,5 +42,6 @@ export function clearVitaVoiceOrigin(): void {
 export async function sendVitaVoiceTurn(text: string, language: "es" | "en", moduleContext: ChatModuleContext) {
   const result = await sendChatMessage(text, "", language, [], undefined, { moduleContext, omitThreadId: true });
   const answer = (result.answer ?? result.reply ?? "").trim();
-  return answer ? { text: answer } : null;
+  const actions = normalizeVitaActions(result.actions);
+  return answer ? { text: answer, ...(actions.length ? { actions } : {}) } : null;
 }

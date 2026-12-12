@@ -842,7 +842,10 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
                       {isUser
                         ? (message.text || message.promptKey) && <p>{message.text || t(message.promptKey!)}</p>
                         : message.text && <VitaAnswer streaming={streaming} text={chatTextForDisplay(message.text)} />}
-                      {message.actions?.length ? <VitaActions actions={message.actions} /> : null}
+                      {message.actions?.length ? <VitaActions actions={message.actions} onEdit={() => {
+                        if (!text.trim()) setText(t("Quiero corregir el registro de Vita.") + " ");
+                        void input.current?.setFocus();
+                      }} /> : null}
                     </div>
                     {failed ? (
                       <span className="vita-msg-meta vita-msg-unsent">

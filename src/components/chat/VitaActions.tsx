@@ -9,16 +9,26 @@ import { ApiError } from "../../utils/apiClient";
 import { queryClient } from "../../utils/queryClient";
 import { toLocalISODate } from "../../utils/dates";
 import { normalizeVitaActions, vitaDestinations } from "../../utils/vitaActions";
-import type { VitaAction } from "../../utils/vitaActions";
+import type { VitaResourceAction, VitaAction } from "../../utils/vitaActions";
+import { VitaCapture } from "./VitaCapture";
 import { confirmVitaCompletion, prepareVitaCompletion, readVitaContext } from "../../services/chat/vita-service";
 import type { VitaTaskProposal } from "../../services/chat/vita-service";
 
-export function VitaActions({ actions }: { actions: VitaAction[] }) {
-  return normalizeVitaActions(actions).filter(action => action.localDate === toLocalISODate()).map(action =>
-    <VitaActionControls key={`${action.destination}:${action.resourceId ?? ""}:${action.resourceVersion}`} action={action} />);
+export function VitaActions({ actions, onEdit, channel = "chat" }: {
+  actions: VitaAction[];
+  onEdit?: () => void;
+  channel?: "chat" | "voice";
+}) {
+  return normalizeVitaActions(actions).map(action => {
+    if (action.type === "capture_proposal") {
+      return <VitaCapture key={action.proposalId} action={action} channel={channel} onEdit={onEdit} />;
+    }
+    if (action.localDate !== toLocalISODate()) return null;
+    return <VitaActionControls key={`${action.destination}:${action.resourceId ?? ""}:${action.resourceVersion}`} action={action} />;
+  });
 }
 
-function VitaActionControls({ action }: { action: VitaAction }) {
+function VitaActionControls({ action }: { action: VitaResourceAction }) {
   const { navigate, openTests, showToast } = useApp();
   const { t, lang } = useI18n();
   const destination = vitaDestinations[action.destination];
@@ -61,7 +71,7 @@ function VitaActionControls({ action }: { action: VitaAction }) {
     const result = await readVitaContext(action, context());
     if (!current()) return false;
     if (result.status !== "ok" || result.resourceVersion !== action.resourceVersion || result.localDate !== action.localDate
-      || !normalizeVitaActions(result.actions).some(currentAction => currentAction.destination === action.destination && currentAction.resourceId === action.resourceId)) throw new Error("VITA_STALE");
+      || !normalizeVitaActions(result.actions).some(currentAction => currentAction.type === "navigate" && currentAction.destination === action.destination && currentAction.resourceId === action.resourceId)) throw new Error("VITA_STALE");
     return true;
   };
   const open = () => {
