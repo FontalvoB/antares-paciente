@@ -28,7 +28,7 @@ const vita = vi.hoisted(() => ({ onPress: vi.fn(() => false), open: vi.fn(() => 
 vi.mock("../../../context/AppContext", () => ({ useApp: () => app }));
 vi.mock("../../../features/wellness/vita", () => ({
   useVitaPanel: () => vita,
-  VitaEntry: () => null,
+  VitaEntry: ({ module }: { module: string }) => <span data-panel-origin={module} />,
 }));
 vi.mock("../../PatientMenu", () => ({ PatientMenu: () => null }));
 vi.mock("../../../i18n/I18nContext", () => ({
@@ -212,6 +212,13 @@ describe("PatientLayout monta el dock una sola vez", () => {
       expect(app.openVoice).toHaveBeenCalledOnce();
     },
   );
+
+  it.each(["weight", "symptoms"] as const)("monta un único panel contextual en %s", (module) => {
+    const { container } = render(<PatientLayout screen={`wellness-${module}`}><p>página</p></PatientLayout>);
+    const panels = container.querySelectorAll("[data-panel-origin]");
+    expect(panels).toHaveLength(1);
+    expect(panels[0].getAttribute("data-panel-origin")).toBe(module);
+  });
 
   it("no en un módulo guiado aunque la pantalla de fondo sea una pestaña", () => {
     render(
