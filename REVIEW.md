@@ -1123,6 +1123,30 @@ Se revisaron los cambios de cada commit y las resoluciones de integración. Se c
 
 - Sin hallazgos.
 
+## Revisión de las cuatro ramas después de 27831238
+
+Ejercicio llegó a 4a6bbc94 y Asistente a 89496a26, incluido el informe de integración b2e3f6fc. Protocolo (47cef80e) y Shell (eee236c7) ya estaban cubiertos. Pasaron 56 pruebas de VoiceOverlay y AppDock en una copia temporal de 89496a26. Se revisaron 19 capturas nuevas de Vita. La secuencia vita-voz-chat confirma el teclado desde Inicio. El caso sin panel se comprobó en aislamiento, sin ejecutar el simulador ni el build completo.
+
+## 4a6bbc94 docs(exercise): registrar segunda pasada de interacción y persistencia en iOS — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## b2e3f6fc docs(blockers): ciclo de integración con assistant; suite completa en verde — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## d5355df5 fix(vita): abrir el chat al elegir texto si falla la llamada — revisado 2026-12-12 13:32
+
+- [MEDIA] agent/ios-assistant · src/components/VoiceOverlay.tsx:857 — «Usar chat de texto» cierra la llamada e ignora el false de requestVitaPanel(). En Peso e IMC, el orbe abre voz precisamente porque HomeActionPage no monta VitaEntry (App.tsx:226). Al ejecutar switchToChat sin receptor solo se llamó a closeVoice. Con el receptor que instala la prueba sí se abrió el chat → si falta receptor, abrir un panel de texto disponible y transferir el foco al compositor. Probar ambos estados de disponibilidad de voz desde Peso e IMC y conservar el caso de Inicio. P1 en TASKS.md de Vita.
+
+## ccb6b610 style(vita): usar el tamaño de icono del sistema en los controles del chat — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
+## 89496a26 docs(vita): registrar pruebas de servicios y recorridos en el simulador grande — revisado 2026-12-12 13:32
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1390,3 +1414,9 @@ df28eebd [reviewed]
 b6c632c7 [reviewed]
 f00e3b83 [reviewed]
 27831238 [reviewed]
+
+4a6bbc94 [reviewed]
+b2e3f6fc [reviewed]
+d5355df5 [reviewed]
+ccb6b610 [reviewed]
+89496a26 [reviewed]
