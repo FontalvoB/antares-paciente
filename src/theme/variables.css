@@ -473,6 +473,7 @@ ion-app {
   ); /* degradado del pie flotante sobre el contenido */
   --ui-dock-max-w: 560px; /* tablet: el dock no se estira */
   --ui-dock-item-h: 56px;
+  --ui-orb-target: calc(2 * var(--ui-target));
   --ui-dock-item-radius: 24px;
   --ui-dock-indicator-w: 48px; /* pastilla del destino activo */
   --ui-dock-indicator-h: 28px;

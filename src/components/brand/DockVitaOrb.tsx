@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { IonToast } from "@ionic/react";
+import { light } from "../../services/haptics";
+import { useEffect, useRef, useState } from "react";
 import { placeOrb, snapOrb } from "./orb-position";
 import { useI18n } from "../../i18n/I18nContext";
 import { CompanionOrb, type VitaOrbState } from "./CompanionOrb";
@@ -23,12 +25,28 @@ export function DockVitaOrb({
   const button = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ bottom: number; min: number; max: number; top: number } | null>(null);
   const consumed = useRef(false);
+  const [hint, setHint] = useState(false);
+
+  useEffect(() => {
+    const node = button.current;
+    if (paused || activeCall || !node?.closest('.patient-layout[data-patient-screen="home"]:not([inert])')) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const key = "vita.orb.hint.v1";
+        if (localStorage.getItem(key) || document.hidden || document.querySelector("ion-modal.show-modal")) return;
+        localStorage.setItem(key, "1");
+        setHint(true);
+      } catch { /* Sin persistencia no repetir la pista en cada visita. */ }
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [paused, activeCall]);
 
   function finish(cancelled: boolean) {
     if (!origin.current) return;
     origin.current = null;
     drag.current = null;
     if (button.current) {
+      delete button.current.dataset.pressed;
       delete button.current.dataset.dragging;
       button.current.style.removeProperty("translate");
     }
@@ -73,6 +91,7 @@ export function DockVitaOrb({
   useEffect(() => { if (paused) finish(true); }, [paused]);
 
   return (
+    <>
     <button
       type="button"
       ref={button}
@@ -94,6 +113,9 @@ export function DockVitaOrb({
         consumed.current = false;
         origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, time: Date.now() };
         event.currentTarget.setPointerCapture?.(event.pointerId);
+        event.currentTarget.dataset.pressed = "true";
+        light();
+        if (hint) setHint(false);
         pearl.current?.press();
       }}
       onPointerMove={(event) => {
@@ -110,6 +132,7 @@ export function DockVitaOrb({
           const bottom = node.parentElement!.getBoundingClientRect().bottom;
           drag.current = { min: area.left - box.left, max: area.right - box.right,
             top: area.top - box.top, bottom: bottom - box.bottom };
+          delete node.dataset.pressed;
           node.dataset.dragging = "true";
         }
         const limits = drag.current;
@@ -140,5 +163,10 @@ export function DockVitaOrb({
         <CompanionOrb ref={pearl} state={state} paused={paused} />
       </span>
     </button>
+    {hint && <IonToast isOpen position="top" duration={6000}
+      message={t("Toca a Vita para hablar o arrástrala a otro borde.")}
+      buttons={[{ text: t("Entendido"), role: "cancel" }]}
+      onDidDismiss={() => setHint(false)} />}
+    </>
   );
 }

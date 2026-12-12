@@ -130,7 +130,7 @@
 .vita-landing {
   position: relative;
   flex: none;
-  height: var(--ui-dock-item-h);
+  height: var(--ui-orb-target);
   width: min(100%, var(--ui-dock-max-w));
   margin-inline: auto;
   z-index: var(--ui-z-dock);
@@ -144,16 +144,16 @@
   pointer-events: auto;
   touch-action: none;
   top: var(--orb-lift, 0px);
-  left: calc(100% - var(--orb-size, var(--ui-dock-item-h)));
-  width: var(--orb-size, var(--ui-dock-item-h));
-  height: var(--orb-size, var(--ui-dock-item-h));
+  left: calc(100% - var(--orb-size, var(--ui-orb-target)));
+  width: var(--orb-size, var(--ui-orb-target));
+  height: var(--orb-size, var(--ui-orb-target));
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   appearance: none;
   box-shadow: none;
-  clip-path: circle(48%);
+  clip-path: circle(50%);
   cursor: grab;
   transition: translate var(--motion-base) var(--motion-ease-out);
   -webkit-tap-highlight-color: transparent;
@@ -162,20 +162,21 @@
 .vita-landing .hm2-dock-vita[data-edge="left"] { left: 0; }
 .vita-landing .hm2-dock-vita[data-dragging] { transition: none; cursor: grabbing; }
 .hm2-dock-vita-art { position: relative; display: block; width: 100%; height: 100%; }
+.hm2-dock-vita[data-pressed] .hm2-dock-vita-art { transform: scale(.92); }
 .hm2-dock-vita:focus-visible { clip-path: none; }
 .hm2-dock-vita:focus-visible, .app-dock .dock-sos.ion-focused {
   outline: var(--ui-focus-width) solid var(--ui-focus);
   outline-offset: var(--ui-focus-offset);
 }
 .patient-footer:has(> .app-dock) > :is(.vita-companion, .vita-nudge) {
-  width: min(calc(100% - var(--ui-dock-h)), calc(var(--ui-dock-max-w) - var(--ui-dock-h)));
-  margin: 0 auto calc(-1 * var(--ui-dock-item-h));
-  min-height: var(--ui-dock-item-h);
-  translate: calc(-.5 * var(--ui-dock-h)) 0;
+  width: min(calc(100% - var(--ui-orb-target)), calc(var(--ui-dock-max-w) - var(--ui-orb-target)));
+  margin: 0 auto calc(-1 * var(--ui-orb-target));
+  min-height: var(--ui-orb-target);
+  translate: calc(-.5 * var(--ui-orb-target)) 0;
   order: -1;
 }
 .patient-footer:has([data-edge="left"]) > :is(.vita-companion, .vita-nudge) {
-  translate: calc(.5 * var(--ui-dock-h)) 0;
+  translate: calc(.5 * var(--ui-orb-target)) 0;
 }
 .patient-footer:has(> .app-dock) > .vita-companion::after { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -187,7 +188,3 @@
 
 /* Anillo de Tu día: extremos planos como el frame (solo en Inicio). */
 .hm2-today .ia-ring circle { stroke-linecap: butt; }
-
-.hm2-section-head .hm2-section-title[data-orb-space] {
-  translate: calc(var(--ui-target) + var(--ui-space-2)) 0;
-}

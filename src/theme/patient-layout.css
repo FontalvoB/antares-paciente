@@ -40,10 +40,10 @@
   --shell-head: 0px;
 }
 html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
-  --shell-foot: calc(var(--ui-dock-h) + var(--ui-dock-item-h) + var(--ui-space-3));
+  --shell-foot: calc(var(--ui-dock-h) + var(--ui-orb-target) + var(--ui-space-3));
 }
 .patient-layout:has(> .patient-footer > .guided-actions:not(:empty)) {
-  --shell-foot: var(--ui-dock-item-h);
+  --shell-foot: var(--ui-orb-target);
 }
 .patient-screen:has(> .patient-toolbar) { --shell-head: var(--ui-space-6); }
 .patient-layout .patient-screen > .patient-toolbar {
