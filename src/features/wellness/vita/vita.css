@@ -1241,3 +1241,9 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   --border-color: var(--ui-danger);
   min-height: 44px;
 }
+
+/* El campo de Inicio también debe alcanzar 16 px para no ampliar el
+   WebView al enfocar en iOS. Mantener el zoom manual y el texto ampliado. */
+form.vita-home-composer.vita-home-composer-inline ion-input.vita-home-input {
+  font-size: max(1rem, 16px);
+}

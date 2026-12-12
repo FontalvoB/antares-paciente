@@ -291,3 +291,6 @@ prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo c
 ## Revisión del usuario 2026-12-12 — CHAT DE VITA (dueño: ios-exercise). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
 
 - [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
+
+- [x] P0 · vita · U11 · Evitar que iOS amplíe el chat y recorte los mensajes al enfocar el campo de Inicio. Verificado en agent-ex-large.
+- [~] P0 · vita · U11 · Corregir el contraste del texto durante la respuesta de voz en oscuro y evitar transcripciones de solo puntos.
