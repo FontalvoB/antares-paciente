@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // AWA-216: el panel de Vita usa la misma Perla Viva de Inicio y voz, siguiendo
 // el estado real del chat; sin lienzo pinta la Perla estática, no el orbe con rostro.
 const state = vi.hoisted(() => ({
+  panelRenders: 0,
   props: [] as Record<string, unknown>[],
   reducedMotion: false,
   chat: [] as Record<string, unknown>[],
@@ -26,7 +27,10 @@ vi.mock("../../../../components/brand/PerlaOrb", () => ({
   PerlaOrb: () => <span data-testid="legacy-perla" />,
 }));
 vi.mock("../../../../hooks/useMotionPrefs", () => ({
-  useMotionPrefs: () => ({ reducedMotion: state.reducedMotion, transition: () => ({}) }),
+  useMotionPrefs: () => {
+    state.panelRenders++;
+    return { reducedMotion: state.reducedMotion, transition: () => ({}) };
+  },
 }));
 vi.mock("../../../../context/AppContext", () => ({
   useApp: () => ({
@@ -115,9 +119,15 @@ describe("VitaEntry — Perla Viva del panel", () => {
     expect(header()).toBeTruthy();
     expect(welcome()).toBeTruthy();
     state.props = [];
+    state.panelRenders = 0;
     for (const key of "Hola Vita") fireEvent.change(input, { target: { value: input.value + key } });
     expect(input.value).toBe("Hola Vita");
     expect(state.props).toHaveLength(0);
+    expect(state.panelRenders).toBe(0);
+    fireEvent.click(dialog.getByLabelText("Cerrar Vita"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-vita-module="home"] .vita-entry-trigger')!);
+    expect((screen.getByLabelText("Escribe un mensaje…") as HTMLTextAreaElement).value).toBe("Hola Vita");
   });
 
   it("pinta la Perla nueva en la cabecera y en la bienvenida, sin el orbe con rostro", () => {

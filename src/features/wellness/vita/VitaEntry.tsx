@@ -20,10 +20,10 @@ import { QuickVoice } from "./QuickVoice";
  * que devuelve el foco al disparador. La voz reutiliza el agente global
  * (`openVoice`); el texto y las imágenes, el servicio de chat existente.
  */
-import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { PatientFooter } from "../../../components/patient-footer";
-import type { CSSProperties, ChangeEvent, FormEvent, KeyboardEvent } from "react";
+import type { CSSProperties, ChangeEvent, FormEvent, KeyboardEvent, ReactNode, Ref } from "react";
 import {
   IonActionSheet,
   IonAlert,
@@ -278,6 +278,88 @@ const TextTurn = memo(function TextTurn({
   );
 });
 
+// Vive en el panel para sobrevivir al cierre del modal. Solo el campo y la
+// sugerencia se suscriben. Cambiar de cuenta o módulo crea otro borrador.
+function createPanelDraft(scope: string) {
+  let value = "";
+  const listeners = new Set<() => void>();
+  return {
+    scope,
+    read: () => value,
+    empty: () => !value.trim(),
+    write(next: string) {
+      if (value === next) return;
+      value = next;
+      listeners.forEach(notify => notify());
+    },
+    subscribe(notify: () => void) {
+      listeners.add(notify);
+      return () => { listeners.delete(notify); };
+    },
+  };
+}
+
+type PanelDraft = ReturnType<typeof createPanelDraft>;
+
+function WhenDraftEmpty({ draft, children }: { draft: PanelDraft; children: ReactNode }) {
+  return useSyncExternalStore(draft.subscribe, draft.empty) ? children : null;
+}
+
+function PanelComposer({ input, draft, preview, pending, busy, hasFiles, submit, stop }: {
+  input: Ref<HTMLIonTextareaElement>;
+  draft: PanelDraft;
+  preview: string | null;
+  pending: boolean;
+  busy: boolean;
+  hasFiles: boolean;
+  submit: () => Promise<void>;
+  stop: () => void;
+}) {
+  const { t } = useI18n();
+  const text = useSyncExternalStore(draft.subscribe, draft.read);
+  const onComposerKey = (event: KeyboardEvent<HTMLIonTextareaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void submit();
+    }
+  };
+
+  return (
+    <>
+      <IonTextarea
+        ref={input}
+        rows={1}
+        autoGrow
+        enterkeyhint="send"
+        className="vita-panel-input"
+        aria-label={t("Escribe un mensaje…")}
+        placeholder={t("Escribe un mensaje…")}
+        value={preview === null ? text : preview || t("Te escucho…")}
+        onIonInput={(event) => draft.write(event.detail.value ?? "")}
+        onKeyDown={onComposerKey}
+      />
+      {pending ? (
+        <IonButton
+          className="vita-panel-send vita-panel-stop"
+          aria-label={t("Detener respuesta")}
+          onClick={stop}
+        >
+          <IonIcon slot="icon-only" icon={stopIcon} aria-hidden="true" />
+        </IonButton>
+      ) : (
+        <IonButton
+          className="vita-panel-send"
+          aria-label={t("Enviar")}
+          disabled={busy || (!text.trim() && !hasFiles)}
+          onClick={() => void submit()}
+        >
+          <IonIcon slot="icon-only" icon={sendIcon} aria-hidden="true" />
+        </IonButton>
+      )}
+    </>
+  );
+}
+
 function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; onExitVoiceChat?: () => void }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
@@ -339,9 +421,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const [minimized, setMinimized] = useState(readVitaMinimized);
   const [proposal, setProposal] = useState<VitaBubbleMessage>();
   const [nudge, setNudge] = useState(false);
-  const [panelDraft, setPanelDraft] = useState({ scope: conversation.scope, text: "" });
-  const text = panelDraft.scope === conversation.scope ? panelDraft.text : "";
-  const setText = (value: string) => setPanelDraft({ scope: conversation.scope, text: value });
+  const panelDraft = useMemo(() => createPanelDraft(conversation.scope), [conversation.scope]);
   const [homeDraft, setHomeDraft] = useState({ scope: conversation.scope, text: "" });
   const [sheetOpen, setSheetOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -524,17 +604,18 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   }, [docked, open]);
   useEffect(() => () => { if (!docked) setVitaPanelExpanded(false); }, [docked]);
 
-  const submit = async (value = text, promptKey?: string) => {
+  const submit = async (value = panelDraft.read(), promptKey?: string) => {
     if (busy) return;
     const message = value.trim() || (draft.files.length ? t("Ayúdame a entender estos archivos.") : "");
     if (!message) return;
+    const selectedPrompt = value === panelDraft.read() ? undefined : promptKey;
     const files = draft.take();
     if (!files) return;
-    setText("");
+    panelDraft.write("");
     setStoppedId(null);
     // El foco vuelve al campo: el botón de enviar queda deshabilitado tras enviar.
     void input.current?.setFocus?.();
-    await conversation.send({ text: message, attachments: files, promptKey: value === text ? undefined : promptKey });
+    await conversation.send({ text: message, attachments: files, promptKey: selectedPrompt });
   };
 
   const submitFromHome = (event: FormEvent<HTMLFormElement>) => {
@@ -569,13 +650,6 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
     if (file && !busy) void draft.attach(() => file);
   };
 
-  const onComposerKey = (event: KeyboardEvent<HTMLIonTextareaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      void submit();
-    }
-  };
-
   // El historial restaurado no conserva el texto libre (privacidad): esas
   // entradas no se pintan como burbujas vacías ni con textos de relleno.
   const visibleMessages = useMemo(() => conversation.messages.filter((message) =>
@@ -593,11 +667,9 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const clock = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }), [locale]);
   const closeAfterAction = useCallback(() => setOpen(false), []);
   const editAction = useCallback(() => {
-    setPanelDraft(old => old.scope === conversation.scope && old.text.trim() ? old : {
-      scope: conversation.scope, text: t("Quiero corregir el registro de Vita.") + " ",
-    });
+    if (panelDraft.empty()) panelDraft.write(t("Quiero corregir el registro de Vita.") + " ");
     void input.current?.setFocus();
-  }, [conversation.scope, t]);
+  }, [panelDraft, t]);
 
   // Ventana de altura variable. Conserva un turno visible al sustituir una
   // página para que ni la carga de imágenes ni el teclado cambien el ancla.
@@ -652,8 +724,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
       disabled={busy || draft.files.length >= VITA_ATTACHMENT_LIMIT}
       onClick={(event) => {
         openHomePanel("attach", ionButtonFocusTarget(event.currentTarget));
-        if (homeText.trim() && !text.trim()) {
-          setText(homeText);
+        if (homeText.trim() && panelDraft.empty()) {
+          panelDraft.write(homeText);
           setHomeText("");
         }
       }}
@@ -750,7 +822,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
             // Ionic devuelve el foco a este botón al cerrar el selector.
             if (attachmentButton.current) ionButtonFocusTarget(attachmentButton.current).focus();
             setSheetOpen(true);
-          } else if (!action && (text.trim() || explore?.notices.length)) {
+          } else if (!action && (!panelDraft.empty() || explore?.notices.length)) {
             // Permite revisar el borrador sin que el teclado de iOS cubra el panel.
             document.getElementById(titleId)?.focus();
           } else if (!action) {
@@ -835,11 +907,13 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
             {proposal && proposal.source === module && (
               <div className="vita-panel-explore">
                 <p>{proposal.text}</p>
-                {!text.trim() && <IonButton fill="clear" onClick={() => {
-                  setText(proposal.action?.prompt ?? t("¿Me explicas este mensaje? «{message}»", { message: proposal.text }));
-                  setProposal(undefined);
-                  void input.current?.setFocus();
-                }}>{proposal.action?.prompt ?? t("Pregúntale a Vita")}</IonButton>}
+                <WhenDraftEmpty draft={panelDraft}>
+                  <IonButton fill="clear" onClick={() => {
+                    panelDraft.write(proposal.action?.prompt ?? t("¿Me explicas este mensaje? «{message}»", { message: proposal.text }));
+                    setProposal(undefined);
+                    void input.current?.setFocus();
+                  }}>{proposal.action?.prompt ?? t("Pregúntale a Vita")}</IonButton>
+                </WhenDraftEmpty>
               </div>
             )}
             {explore && explore.notices.length > 0 && (
@@ -979,7 +1053,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
                       <>
                         <p>{t("Vuelve a adjuntar el archivo o descríbelo en el chat.")}</p>
                         <IonButton fill="outline" onClick={() => {
-                          if (!text.trim() && attachmentTurn?.text) setText(attachmentTurn.text);
+                          if (panelDraft.empty() && attachmentTurn?.text) panelDraft.write(attachmentTurn.text);
                           setSheetOpen(true);
                         }}>{t("Volver a adjuntar")}</IonButton>
                       </>
@@ -1064,36 +1138,17 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
             >
               <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
             </IonButton>
-            <IonTextarea
-              ref={input}
-              rows={1}
-              autoGrow
-              enterkeyhint="send"
-              className="vita-panel-input"
-              aria-label={t("Escribe un mensaje…")}
-              placeholder={t("Escribe un mensaje…")}
-              value={dictation.preview === null ? text : dictation.preview || t("Te escucho…")}
-              onIonInput={(event) => setText(event.detail.value ?? "")}
-              onKeyDown={onComposerKey}
+            <PanelComposer
+              key={panelDraft.scope}
+              input={input}
+              draft={panelDraft}
+              preview={dictation.preview}
+              pending={conversation.pending}
+              busy={busy}
+              hasFiles={Boolean(draft.files.length)}
+              submit={submit}
+              stop={stop}
             />
-            {conversation.pending ? (
-              <IonButton
-                className="vita-panel-send vita-panel-stop"
-                aria-label={t("Detener respuesta")}
-                onClick={stop}
-              >
-                <IonIcon slot="icon-only" icon={stopIcon} aria-hidden="true" />
-              </IonButton>
-            ) : (
-              <IonButton
-                className="vita-panel-send"
-                aria-label={t("Enviar")}
-                disabled={busy || (!text.trim() && !draft.files.length)}
-                onClick={() => void submit()}
-              >
-                <IonIcon slot="icon-only" icon={sendIcon} aria-hidden="true" />
-              </IonButton>
-            )}
           </div>
         </section>
 

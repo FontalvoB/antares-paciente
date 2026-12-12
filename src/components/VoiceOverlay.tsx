@@ -455,7 +455,10 @@ export function VoiceOverlay() {
   useLayoutEffect(() => {
     const listener = (event: Event) => receive.current(event);
     window.addEventListener("vita:open", listener);
-    return () => window.removeEventListener("vita:open", listener);
+    return () => {
+      window.removeEventListener("vita:open", listener);
+      clearVitaVoiceOrigin();
+    };
   }, []);
   useEffect(() => {
     if (!voiceOpen) {
