@@ -149,3 +149,12 @@ Comportamientos (Framer Motion con springs y `transform`/`opacity`; nada que pro
 Excepción a «animaciones > 400 ms» de DESIGN.md: el ciclo ambiental de Vita (respirar y flotar) es un loop decorativo, no una transición de UI. Sus transiciones de estado siguen ≤ 400 ms. Anota la excepción en DESIGN.md.
 
 Orden: termina el módulo en curso y luego haz «Vita viva» como tarea transversal (un commit por comportamiento), antes de Nutrición.
+
+## Datos verificados en el backend (origin/dev, 2026-12-11)
+- **Menú de hoy**: sale de `GET /api/v1/people/me/plan?includeMenu=true` (`mealPlan`: 4 franjas con opciones, ingredientes y gramos). El motor 365 lo recalcula cada día con las metas actuales y nunca vence. Esta es la fuente de «Hoy» en Nutrición (`WellnessDiet.tsx` ya usa `useMotorDay({ includeMenu: true })`).
+- **`/api/v1/me/nutrition-plan`** es la prescripción de 30 días del equipo. Después de `endDate` el backend la sigue sirviendo con `status: "Active"` y `currentDay` fijo en 30, mientras que `/api/v1/me/nutrition-plan/status` ya no la da por activa.
+  - En la app: si hoy > `endDate`, mostrarla como «Plan de 30 días terminado · tu equipo prepara el siguiente», sin presentarla como vigente. El plan de hoy sigue funcionando con el motor.
+  - La renovación es manual desde el ERP; la app no puede pedirla. No inventes un botón de renovar.
+- **Cierre del día / check-in**: `PUT /api/v1/people/me/logs/{day}` con `{ adh, sleep, energy, pain, sym[], w?, waist?, ex }`. Es lo que activa las reglas del motor: sueño < 5.5 h o energía ≤ 2 → ejercicio más suave; dolor ≥ 4 → bajo impacto; dolor ≥ 7 → pausa de 2 días; mareo → sin ejercicio; adherencia < 0.6 dos días → menú simplificado; racha 7/14 → progresión.
+  - Vita debe explicar estos cambios al día siguiente («Hoy tu sesión es más suave porque dormiste poco»), usando `why[]`.
+- **Ejercicios**: el catálogo del motor tiene 26 códigos sin `mediaId`. Las demos de 2 cuadros llegan a `src/assets/exercises/<codigo>-a.webp` y `-b.webp`. Alterna a→b con crossfade de unos 0,8 s en bucle (con Reduce Motion: solo el cuadro a). Si falta el par, usa el fallback por categoría (`modules/exercise-cardio|strength|mobility`).
