@@ -16,6 +16,7 @@ export interface PearlLayout {
   centerY: number;
   /** Escala del rostro: en Inicio la Perla es pequeña y el rostro debe leerse. */
   faceScale?: number;
+  contourPoints?: number;
 }
 
 interface Geometry {
@@ -35,7 +36,6 @@ interface Geometry {
 type Hsl = readonly number[];
 type Ctx = CanvasRenderingContext2D;
 
-const N = 72;
 const RIM = [[200, 90, 80], [285, 85, 82], [330, 85, 84], [45, 90, 84], [165, 75, 78], [200, 90, 80]] as const;
 const AMPS = [0, 0, 0.032, 0.022, 0.014, 0.008];
 const INK = "rgba(42,30,78,.86)";
@@ -51,7 +51,16 @@ export interface PearlRenderer {
 }
 
 export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
-  const pts: [number, number][] = Array.from({ length: N }, () => [0, 0]);
+  // El contorno pequeño necesita menos curvas. Sus ángulos no cambian entre cuadros.
+  const count = layout.contourPoints ?? 72;
+  const pts: [number, number][] = Array.from({ length: count }, () => [0, 0]);
+  const circle = pts.map((_, i) => {
+    const angle = i * 2 * Math.PI / count;
+    const y = Math.sin(angle);
+    return { angle, x: Math.cos(angle), y, base: y > 0 ? y ** 5 : 0, voice: Math.cos(2 * angle) };
+  });
+  const amplitude = new Float64Array(AMPS.length);
+  const phase = new Float64Array(AMPS.length);
   const G: Geometry = { W: 0, H: 0, R: 0, cx: 0, gy: 0, yb: 0, sx: 1, sy: 1, ox: 0, oy: 0, tilt: 0 };
 
   function computeShape(m: PearlModel) {
@@ -62,22 +71,24 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
     const wob = rm ? 0.5 : c.wob;
     const flat = c.flat;
     const think = m.state === "thinking" && !rm ? smooth(m.stateT / 0.8) : 0;
-    for (let i = 0; i < N; i++) {
-      const th = (i / N) * Math.PI * 2;
+    // El ruido de cada armónico es común a todos los puntos del cuadro.
+    for (let k = 2; k <= 5; k++) {
+      const noise = rm ? (k === 2 ? 0.6 : k === 3 ? -0.4 : 0.3) : noiseK(k, t);
+      amplitude[k] = wob * AMPS[k] * noise;
+      phase[k] = rm ? k : t * (0.18 + k * 0.05);
+    }
+    for (let i = 0; i < count; i++) {
+      const { angle, x, y, base, voice } = circle[i];
       let r = 1;
-      for (let k = 2; k <= 5; k++) {
-        const n = rm ? (k === 2 ? 0.6 : k === 3 ? -0.4 : 0.3) : noiseK(k, t);
-        r += wob * AMPS[k] * n * Math.sin(k * th + (rm ? k : t * (0.18 + k * 0.05)));
-      }
+      for (let k = 2; k <= 5; k++) r += amplitude[k] * Math.sin(k * angle + phase[k]);
       if (!rm) {
-        r += think * 0.04 * Math.sin(3 * th - m.t * 1.1);
-        r += m.envSpk * 0.06 * (0.55 + 0.45 * Math.cos(2 * th));
-        r += m.env * 0.035 * Math.sin(7 * th + m.t * 7) + m.env * 0.03;
+        if (think) r += think * 0.04 * Math.sin(3 * angle - m.t * 1.1);
+        r += m.envSpk * 0.06 * (0.55 + 0.45 * voice);
+        if (m.env) r += m.env * 0.035 * Math.sin(7 * angle + m.t * 7) + m.env * 0.03;
       }
-      const s = Math.sin(th);
-      if (s > 0) r *= 1 - flat * Math.pow(s, 5);
-      pts[i][0] = Math.cos(th) * r;
-      pts[i][1] = s * r;
+      r *= 1 - flat * base;
+      pts[i][0] = x * r;
+      pts[i][1] = y * r;
     }
     // Inclinación sobre la base, cizalla y aplastamiento anclado al suelo.
     const yb = 1 - flat * 0.55;
@@ -325,7 +336,7 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
         pg.addColorStop(0.55, hsla(m.pig[p], 0.32));
         pg.addColorStop(1, hsla(m.pig[p], 0));
         ctx.fillStyle = pg;
-        ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
+        ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
       }
       // Pensando: chispas que orbitan por dentro
       if (m.state === "thinking" && !rm) {
@@ -351,7 +362,7 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
         fg.addColorStop(0, `rgba(255,255,255,${(0.42 * fv).toFixed(3)})`);
         fg.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = fg;
-        ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
+        ctx.fillRect(fc[0] - R * 0.62, fc[1] - R * 0.62, R * 1.24, R * 1.24);
       }
       // Sombreado de volumen
       const vg = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.3, R * 0.35, cx, cy + R * 0.05, R * 1.12);
@@ -361,8 +372,11 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       ctx.fillStyle = vg;
       ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
       // Borde iridiscente (mitad interior del trazo, por el recorte)
-      ctx.beginPath();
-      tracePath(ctx, 1, 0, 0);
+      // fillRect conserva la ruta del cuerpo. Solo las chispas la reemplazan.
+      if (m.state === "thinking" && !rm) {
+        ctx.beginPath();
+        tracePath(ctx, 1, 0, 0);
+      }
       let rim: CanvasGradient;
       const rot = (rm ? 0 : m.noiseT * 0.25) + (m.haloC[0] / 360) * Math.PI * 2;
       if (typeof ctx.createConicGradient === "function") {

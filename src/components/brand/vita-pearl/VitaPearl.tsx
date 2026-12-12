@@ -20,7 +20,7 @@ export interface VitaPearlHandle {
 type Variant = "home" | "voice";
 
 const LAYOUTS: Record<Variant, PearlLayout> = {
-  home: { radius: 0.3, centerY: 0.48, faceScale: 1.18 },
+  home: { radius: 0.3, centerY: 0.48, faceScale: 1.18, contourPoints: 36 },
   voice: { radius: 0.3, centerY: 0.5 },
 };
 
