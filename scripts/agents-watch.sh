@@ -61,6 +61,11 @@ tick() {
   n=$(git -C "$ROOT" rev-list --count "$last..$head" 2>/dev/null || echo 0)
   if (( n >= REVIEW_EVERY )); then
     rstatus=$(agent_status ios-reviewer)
+    # herdr a veces deja a Codex en "working" tras el aviso de actualización aunque esté esperando:
+    # si en pantalla no hay "esc to interrupt", está libre.
+    if [[ "$rstatus" == working ]] && ! herdr agent read ios-reviewer --source visible --lines 12 2>/dev/null | grep -q "esc to interrupt"; then
+      rstatus=idle
+    fi
     if [[ "$rstatus" =~ ^(idle|done)$ ]]; then
       local msg="Hay $n commits nuevos en $BRANCH. Revisa los que no estén marcados [reviewed] siguiendo prompts/ios-reviewer.txt (TASKS.md del builder: $ROOT/TASKS.md)."
       local rpane
