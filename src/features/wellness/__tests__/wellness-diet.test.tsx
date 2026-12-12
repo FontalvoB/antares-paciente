@@ -140,11 +140,13 @@ describe("WellnessDiet", () => {
 
   it("suma agua por fecha y la recupera al volver a la pantalla", () => {
     const view = render(<WellnessDiet />);
-    fireEvent.click(screen.getByText("+250 ml"));
-    fireEvent.click(screen.getByText("+250 ml"));
+    // Vasos de 250 ml: tocar uno vacío suma un vaso.
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 1: añadir 250 ml" }));
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 2: añadir 250 ml" }));
     view.unmount();
     render(<WellnessDiet />);
-    expect(screen.getByText(/500 de 2[.,]?500 ml/)).toBeTruthy();
+    expect(screen.getByText("0,5 de 2,5 L")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Vaso 2: tomado" }).getAttribute("aria-pressed")).toBe("true");
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
     expect(readDietDay(tomorrow, date).waterMl).toBe(0);

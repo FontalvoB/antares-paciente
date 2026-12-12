@@ -231,7 +231,10 @@ function WellnessDietDay({
     ? plan?.meals.find(({ id }) => id === capture.meal)
     : undefined;
   // Lectura directa del diario: `update` re-renderiza tras cada escritura.
-  const history = tab === "historial" ? { entries: listDietEntries(), meals: mealsLoggedByDate() } : null;
+  const history =
+    tab === "historial"
+      ? { entries: listDietEntries(), meals: mealsLoggedByDate() }
+      : null;
   const suggestion =
     dismissed || !plan
       ? null
@@ -436,6 +439,15 @@ function WellnessDietDay({
                     )
                   }
                 />
+                {/* N1: el agua vive en el resumen del día, como vasos tocables. */}
+                <WaterCard
+                  waterMl={log.waterMl}
+                  goalMl={waterGoal}
+                  menuOpen={waterMenu}
+                  onMenuOpenChange={setWaterMenu}
+                  onAdd={addWater}
+                  fmt={fmt}
+                />
                 <QuickActions
                   online={online}
                   photoDisabled={!nextPending}
@@ -451,7 +463,9 @@ function WellnessDietDay({
                   }
                   onWater={() => addWater(250)}
                   onWaterMenu={() => setWaterMenu(true)}
-                  {...(medicationAccess.canManage ? { onSupplement: () => setSupplementOpen(true) } : {})}
+                  {...(medicationAccess.canManage
+                    ? { onSupplement: () => setSupplementOpen(true) }
+                    : {})}
                 />
                 {!nextPending && plan && (
                   <p className="wl-diet-meta" role="status">
@@ -521,15 +535,6 @@ function WellnessDietDay({
                     />
                   ))}
                 </section>
-                {/* P2 · 01: el agua se suma desde +250 ml; su detalle va tras las comidas. */}
-                <WaterCard
-                  waterMl={log.waterMl}
-                  goalMl={waterGoal}
-                  menuOpen={waterMenu}
-                  onMenuOpenChange={setWaterMenu}
-                  onAdd={addWater}
-                  fmt={fmt}
-                />
               </>
             )}
 
@@ -659,7 +664,9 @@ function WellnessDietDay({
           onSaved={() => {
             setSupplementOpen(false);
             showToast(t("Suplemento guardado"), "ok");
-            void queryClient.invalidateQueries({ queryKey: ["medications", "workspace", medicationAccess.owner] });
+            void queryClient.invalidateQueries({
+              queryKey: ["medications", "workspace", medicationAccess.owner],
+            });
           }}
         />
       )}

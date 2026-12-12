@@ -6231,5 +6231,12 @@
   "Tu equipo lo está revisando. Puedes seguir con los pasos de hoy.": "Your team is reviewing it. You can keep going with today's steps.",
   "Ves el último plan guardado. Se actualiza solo al volver la conexión.": "You're seeing the last saved plan. It updates on its own when you're back online.",
   "Tu equipo pausó el plan por ahora. Tus pasos de hoy siguen sumando.": "Your team paused the plan for now. Today's steps still count.",
-  "Ahora el plan sostiene lo que ya lograste.": "Now the plan helps you keep what you've achieved."
+  "Ahora el plan sostiene lo que ya lograste.": "Now the plan helps you keep what you've achieved.",
+  "{amount} de {goal} L": "{amount} of {goal} L",
+  "{amount} L": "{amount} L",
+  "Vasos de agua de 250 ml": "250 ml glasses of water",
+  "Vaso {n}: tomado": "Glass {n}: done",
+  "Vaso {n}: añadir 250 ml": "Glass {n}: add 250 ml",
+  "Meta de agua cumplida.": "Water goal reached.",
+  "Toca un vaso para sumar 250 ml.": "Tap a glass to add 250 ml."
 }

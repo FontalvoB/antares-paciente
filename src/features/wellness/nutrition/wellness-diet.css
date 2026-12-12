@@ -241,6 +241,7 @@
   width: 100px;
   height: 100px;
 }
+.wl-diet-ring svg { width: 100%; height: 100%; }
 .wl-diet-ring svg {
   transform: rotate(-90deg);
 }
@@ -269,7 +270,7 @@
 }
 .wl-diet-ring-label strong {
   color: var(--aw-ink);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   line-height: 1.1;
 }
 .wl-diet-ring-label small {
@@ -471,13 +472,61 @@
 .wl-diet-water ion-button[fill="clear"] {
   --color: var(--aw-iris-ink);
 }
-.wl-diet-scroll.wl-pv .wl-diet-water ion-progress-bar {
-  height: 6px;
-  margin-top: 8px;
-  border-radius: 999px;
-  --background: var(--nd-track);
-  --progress-background: var(--nd-carbs);
+.wl-diet-water-amount {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 1rem;
+  font-weight: 700;
 }
+/* Vasos de 250 ml: 6 por fila, cada uno con toque de 44 pt. */
+.wl-diet-glasses {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-diet-glass {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--nd-carbs);
+  cursor: pointer;
+}
+.wl-diet-scroll .wl-diet-glass:disabled { cursor: default; opacity: 1; background: transparent; box-shadow: none; }
+.wl-diet-glass:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 1px; }
+.wl-glass-icon { width: 1.5rem; height: 1.75rem; overflow: visible; }
+.wl-glass-shape {
+  fill: color-mix(in srgb, var(--nd-carbs) 8%, transparent);
+  stroke: var(--nd-carbs);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.wl-glass-fill {
+  fill: var(--nd-carbs);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+.wl-glass-fill.is-filled { transform: scaleY(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .wl-glass-fill { transition: transform var(--motion-base, 240ms) ease-out; }
+}
+.wl-diet-water-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+}
+.wl-diet-water-foot .wl-diet-meta { margin: 0; }
 
 /* ---------- Comidas de hoy ---------- */
 .wl-diet-meals {
