@@ -317,3 +317,13 @@ prepara la UI con mocks). DESIGN.md manda; 5 estados; claro/oscuro; tocar todo c
 - [x] P3b · vita · P0 U11 Chat y llamada de Vita — sin saludos duplicados ni burbujas cortadas («¿En qué…»), aviso legible (no truncado), interruptor «Hey Vita» sin robar la cabecera; la conversación por voz muestra los turnos limpios. HACER ANTES DE F1-A2.
 - [x] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
 - [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
+
+## Revisión del usuario · ronda 2 (2026-12-12 15:56) — SHELL. Lee /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario-r2/README.md
+
+Carga antes las skills del repo: ionic-rules, ionic-theme, ionic-overlays, ionic-responsive (y flow-to-ux si
+reorganizas). Verifica en tu simulador con la cuenta real, claro y oscuro, chico y grande, tocando todo.
+
+- [x] L · shell · R1 Cabecera y Navbar integrados — el contenido corre por debajo de cabecera y Navbar con el MISMO fondo de la pantalla (material translúcido/blur del sistema o degradado al fondo), sin bandas ni cortes duros al hacer scroll, en todas las rutas y en claro/oscuro (captura 01)
+- [ ] L · shell · R2 Orbe de Vita puro — solo la perla animada (respira, mira, flota), sin contenedor, sombra-caja ni insignia de micrófono; área táctil = la perla; arrastrable con imán a los bordes y recordando su posición; no tapa CTA ni el Navbar
+- [ ] L · shell · R3 Inicio — cada sección con su encabezado con ícono (mismo estilo de íconos en todas) y separación clara entre secciones; contenido y orden igual
+- [ ] L · shell · R4 Hojas estilo iPhone en TODA la app — un único patrón de hoja (IonModal con breakpoints o equivalente): asa visible para arrastrar y cerrar deslizando hacia abajo, botón cerrar visible y con contraste, fondo y modo oscuro correctos. Aplicar a: Accesos (botón de arriba a la izquierda), «Ver todo», Notificaciones, Bandeja y Correo
