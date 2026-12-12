@@ -351,6 +351,7 @@ ion-app {
   ); /* solo CTA principal */
   --ui-success: #2e7d6b;
   --ui-success-soft: #e6f4ef;
+  --ui-success-ink: #1f6556; /* texto sobre --ui-success-soft (6:1) */
   /* El ámbar de marca da 3.3:1 sobre blanco; se oscurece para texto AA. */
   --ui-warning: color-mix(in srgb, #b7791f 70%, #1e1b4b);
   --ui-warning-soft: #fdf3e1;
@@ -376,7 +377,7 @@ ion-app {
      cada macro la dan los íconos 3D; los valores van en texto). */
   --ui-macro-protein: var(--ui-primary);
   --ui-macro-carbs: #7466e0;
-  --ui-macro-fat: #9d8ff0;
+  --ui-macro-fat: #8d5bc9; /* 3,7:1 contra la pista --ui-border */
   --ui-macro-fiber: var(--ui-primary-pressed);
   /* Fondo del visor de cámara (contenido multimedia, siempre oscuro). */
   --ui-surface-media: #16132e;

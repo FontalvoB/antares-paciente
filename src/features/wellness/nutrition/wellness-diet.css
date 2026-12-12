@@ -1022,7 +1022,7 @@
 }
 .wl-diet-diff-chip.is-protein {
   background: var(--ui-success-soft);
-  color: var(--ui-success);
+  color: var(--ui-success-ink); /* 6:1; --ui-success daba 4,35:1 */
 }
 .wl-diet-foods.is-compact {
   gap: 4px;
