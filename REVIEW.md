@@ -1256,6 +1256,42 @@ Seguimiento del P0 b9ef40ec, ya abierto en TASKS.md del builder. En 1ce98893 las
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 25d317ea
+
+Revisión de ocho commits, incluidas dos integraciones. Contraste calculado sobre los colores declarados, sin simulador ni build nativo. Vitest sobre 25d317ea en copia aislada. En la primera ejecución pasaron 19 de 22 pruebas y fallaron tres de Nutrición con el límite predeterminado de 5 s. Al repetir useMotionPrefs y nutrition-experience con 30 s por prueba pasaron las 22.
+
+## 33ef0f7a fix(dark): adapta la sesión y la hoja de molestias de ejercicio al sistema — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 706db8ba fix(dark): aplica la paleta de Vita al chat, adjuntos y llamada — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 7bea0d3d fix(dark): comparte la paleta del sistema con las rutas secundarias y sus modales — revisado 2026-12-12 14:17
+
+- [MEDIA] src/theme/variables.css:495 — En modo oscuro la nueva paleta alcanza el acceso. Durante el envío, «Ingresando…» conserva el blanco de global.css:34613 sobre el fondo de global.css:36251, ahora #b9b6ff (1,88:1). Activación también fija blanco en global.css:36478 → usar var(--ui-on-primary) en el texto de espera y la flecha de ambos formularios. Verificar con respuesta demorada y contraste de texto ≥ 4,5:1 en ambas apariencias.
+
+## eb36547c fix(community): sigue la apariencia del sistema durante la sesión — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 7be5a0c8 fix(dark): recupera el contraste del plan y su progreso — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 108fced8 fix(nutrition): contraste de la vista previa de la foto y acciones sin comida pendiente — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## bdd2da3f Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
+## 25d317ea Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 14:17
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1554,3 +1590,11 @@ b4fc172d [reviewed]
 16f9a076 [reviewed]
 6897f1ff [reviewed]
 772ee516 [reviewed]
+33ef0f7a [reviewed]
+706db8ba [reviewed]
+7bea0d3d [reviewed]
+eb36547c [reviewed]
+7be5a0c8 [reviewed]
+108fced8 [reviewed]
+bdd2da3f [reviewed]
+25d317ea [reviewed]
