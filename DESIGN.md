@@ -21,7 +21,54 @@ cercano, sin promesas de resultados ni lenguaje clínico (diagnóstico, tratamie
 
 ## Apps de referencia
 
-<!-- DEJAR VACÍO PARA EL DUEÑO DEL PRODUCTO -->
+Se toma el **principio**, nunca la estética ni los assets. Cada módulo tiene sus referencias principales;
+ante una duda, gana la que reduzca pasos y ansiedad del usuario.
+
+### Protocolo (hábitos diarios, el plan de 365 días)
+
+| App | Qué tomar | Qué NO copiar |
+|---|---|---|
+| **Apple Fitness / Salud** (anillos) | Progreso del día de un vistazo, cierre del día con celebración sobria + haptic, resúmenes semanales | Métricas sin explicación |
+| **Gentler Streak** | Tono compasivo: el descanso cuenta, sin castigar rachas rotas; gráficos con personalidad propia | Ilustraciones copiadas |
+| **Oura** | Un "puntaje del día" con explicación en una frase y qué hacer hoy; detalle bajo demanda | Densidad de datos en el home |
+| **Headspace / Calm** | Cada paso del protocolo explica *por qué* importa en 1–2 líneas; contenido corto y cálido | Ilustraciones infantiles, fondos de gradiente |
+| **Noom** | Cambio de hábito por lecciones cortas diarias y progreso por etapas | Gamificación ruidosa, presión |
+| **Finch / Streaks** | Marcar un hábito en 1 toque; feedback inmediato y satisfactorio | Mascotas o tono infantil |
+| **Duolingo** | Siguiente paso siempre evidente ("qué sigue hoy") y camino visible del plan | Racha como castigo, notificaciones culposas |
+
+### Nutrición (plan, registro con foto, historial)
+
+| App | Qué tomar | Qué NO copiar |
+|---|---|---|
+| **Yazio / Lifesum** | Resumen del día limpio (meta, consumido, restante), comidas por momento del día, plantillas de plato | Muros de paywall a mitad del flujo |
+| **Cronometer** | Detalle nutricional serio y confiable, pero bajo demanda | Tablas densas como vista principal |
+| **Nourish** | Plan guiado por un profesional, lenguaje sin culpa | — |
+| **Foto → resultado** (apps de calorías por IA) | Foto → resultado editable en segundos, con confianza visible y corrección fácil | Prometer precisión clínica |
+| **Wolt / Rappi** | Fotografía de comida grande y apetitosa, tarjetas sin bordes; formatos locales es-CO y confianza LATAM | Banners y promos, saturación del home |
+
+### Ejercicio (rutina Motor 365, guía, chequeo previo)
+
+| App | Qué tomar | Qué NO copiar |
+|---|---|---|
+| **Nike Training Club** | Sesión guiada paso a paso: ejercicio actual grande, siguiente visible, temporizador claro, video corto | Estética deportiva agresiva |
+| **Fitbod** | Adaptar la sesión al estado del día (tiempo, equipo, energía) y sustituir un ejercicio sin romper el plan | Jerga de gimnasio |
+| **ASICS Studio / Ladder** | Audio + guía visual sincronizados; la sesión se sigue sin mirar la pantalla todo el tiempo | Comunidad / ranking como foco |
+| **Apple Fitness+** | Resumen post-sesión con lo logrado y una celebración breve | — |
+
+### Datos, vitales e IA (Vita)
+
+| App | Qué tomar | Qué NO copiar |
+|---|---|---|
+| **Whoop** | Recuperación/esfuerzo traducidos a una recomendación concreta del día | Paleta negra genérica, jerga atlética |
+| **Welltory / Bearable** | Correlaciones explicadas en lenguaje simple ("duermes mejor los días que caminas") | Gráficos que el usuario tenga que interpretar solo |
+| **Perplexity / ChatGPT** | Respuestas con tarjetas y chips de siguiente paso; "pensando" discreto; voz de primera clase | Home solo de chat |
+| **Nubank / Revolut** | Onboarding corto y progresivo; cifras tabulares protagonistas; confianza visual | Exceso de widgets |
+
+### Transversales
+- **Apple HIG / Liquid Glass**: materiales de barra nativos, SF Symbols, Dynamic Type, sheets con detents, haptics sutiles.
+- **Airbnb**: jerarquía tipográfica, transiciones lista → detalle con continuidad, modo oscuro cuidado.
+- **Linear**: precisión y consistencia de tokens (no su estética oscura).
+- Dirección completa del estudio: `~/.config/agent-kit/DESIGN.base.md` §2–§10 (lo que no defina este archivo).
 
 ## Tokens
 
