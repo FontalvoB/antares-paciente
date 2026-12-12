@@ -140,9 +140,10 @@ flowchart TD
 
 ### Tocables
 
+- [frontend] El cierre muestra el tiempo activo sin las pausas ni la espera tras el cero. La marca de reintento pertenece a la cuenta y la fecha del plan. Las marcas antiguas sin propietario se ignoran.
 - [frontend] Hoy permite empezar o retomar en un toque. El chequeo abre dolor, poca energía, mareo y Listo. Cada día de la semana cambia el detalle. Vita abre la conversación. Los desbloqueos futuros son informativos.
 - [frontend] Tocar la imagen, nombre o «Cómo se hace» abre un solo detalle en la lista. Muestra demo, carga, descanso, tres claves disponibles, respiración y variantes del catálogo. Otro toque lo cierra. En dos toques se inicia la sesión desde la tarjeta. Se recorren los ejercicios en orden circular para conservarlos todos. Si ya hay progreso se ofrece retomar en su posición. Una sesión hecha solo admite consulta. En descanso no se inicia.
-- [frontend] En sesión se puede pausar, continuar, consultar la técnica, saltar, avanzar al llegar a cero, salir y retomar. SOS y el orbe pertenecen al shell. Terminar registra el paso [backend]. En el cierre se puede reintentar el guardado, volver al protocolo o ir al inicio.
+- [frontend] En sesión se puede pausar, continuar, consultar la técnica, saltar, avanzar al llegar a cero, salir y retomar. SOS y el orbe pertenecen al shell. Al confirmar al menos un movimiento con el reloj en cero, terminar registra el paso [backend]. Si se omiten todos, la sesión queda pendiente y se ofrece volver a empezar. En el cierre se puede reintentar el guardado, volver al protocolo o ir al inicio.
 - [frontend] Si falla la carga, reintentar. Sin plan, preguntar a Vita.
 
 
@@ -162,7 +163,7 @@ flowchart TD
 | Próximo desbloqueo | nombre + «semana 7» con candado | `id` | `[backend]` `plan.exercise.nextUnlocks[]` |
 | Porqué del día | 1 frase de Vita | — | `[backend]` `plan.why[]` (sueño, energía, dolor, racha) |
 | Chequeo «¿Algo te molesta hoy?» | dolor 0–10, fatiga, mareo | fecha y día del plan | `[frontend]` guardado en el teléfono por cuenta y día; se envía con el cierre del día `PUT /api/v1/people/{personId}/logs/{day}` (`pain`, `sym[]`) `[backend]` |
-| Sesión guiada | ejercicio N de 4, cronómetro, siguiente, en pausa | `endAt`, huella de la receta | `[frontend]` localStorage `wellness.exercise.session.v1.<cuenta>` |
+| Sesión guiada | ejercicio N de 4, cronómetro, siguiente, en pausa | `endAt`, tiempo activo acumulado, movimientos completados, posición inicial, huella de la receta | `[frontend]` localStorage `wellness.exercise.session.v1.<cuenta>` |
 | Paso Ejercicio del protocolo | hecho / pendiente | — | `[backend]` `POST /api/v1/people/me/protocol-rewards/steps` `{ step: "exercise" }` |
 
 #### Máquina de estados de la sesión del día
@@ -179,7 +180,8 @@ stateDiagram-v2
     EnCurso --> EnCurso: Siguiente / Saltar
     EnCurso --> Retomable: Salir (se guarda en el teléfono)
     Retomable --> EnCurso: Retomar sesión
-    EnCurso --> Hecha: termina el 4.º ejercicio → POST step=exercise
+    EnCurso --> Hecha: cierre con al menos un ejercicio completado → POST step=exercise
+    EnCurso --> Pendiente: todos omitidos, sin registro
     PausaHoy --> [*]
     Hecha --> [*]
 ```
@@ -235,7 +237,8 @@ flowchart TD
     T -->|Empezar o retomar| S
     S -->|Salir| R[Hero: Retomar sesión · ejercicio 2 de 4]
     R --> S
-    S -->|termina el 4.º| D[Celebración breve → POST step=exercise]
+    S -->|cierre con ejercicios completados| D[Resumen y celebración → POST step=exercise]
+    S -->|todos omitidos| O[Pendiente sin puntos] -->|Intentar de nuevo| B
     D --> E[Hero: Sesión hecha · 15 min · 4 ejercicios]
 ```
 Pasos desde Ejercicio para empezar: **1** (Empezar sesión guiada). El chequeo no bloquea.

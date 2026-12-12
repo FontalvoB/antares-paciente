@@ -59,6 +59,9 @@ interface StoredSession {
   day?: number;
   fingerprint?: string;
   startIndex?: number;
+  completed?: boolean[];
+  activeSeconds?: number;
+  duration?: number;
   index: number;
   remaining: number;
   endAt: number | null;
@@ -202,7 +205,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   const [remaining, setRemaining] = useState(() =>
     session ? sessionRemaining(session) : 0,
   );
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState<{ count: number; seconds: number }>();
   const [save, setSave] = useState<SaveState>("saving");
   const [points, setPoints] = useState<number>();
   // La sesión guardada no se abre sola: el héroe ofrece retomarla.
@@ -280,6 +283,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       fingerprint: server?.fingerprint,
       startIndex: first,
       index: 0,
+      duration,
       remaining: duration,
       endAt: Date.now() + duration * 1000,
       paused: false,
@@ -316,16 +320,26 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
   };
 
   const nextExercise = () => {
-    if (!session) return;
+    if (!session || !currentExercise) return;
+    // El tiempo activo excluye las pausas y la espera con el reloj en cero.
+    // Solo confirmar después de llegar a cero acredita el movimiento.
+    const left = sessionRemaining(session);
+    const elapsed = Math.max(0, (session.duration ?? durationFor(currentExercise)) - left);
+    const activeSeconds = (session.activeSeconds ?? 0) + elapsed;
+    const completed = [...(session.completed ?? [])];
+    completed[session.index] = left === 0;
     const nextIndex = session.index + 1;
     if (nextIndex >= plan.exercises.length) {
-      finishSession();
+      finishSession(completed.filter(Boolean).length, activeSeconds);
       return;
     }
     const duration = durationFor(sequence[nextIndex]);
     const next = {
       ...session,
       index: nextIndex,
+      duration,
+      completed,
+      activeSeconds,
       remaining: duration,
       endAt: Date.now() + duration * 1000,
       paused: false,
@@ -348,13 +362,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
     );
   };
 
-  const finishSession = () => {
-    const result = server ? null : completeProtocolStep("exercise", parseLocalDate(date) ?? today);
-    if (pendingKey) write(pendingKey, true);
+  const finishSession = (count: number, seconds: number) => {
     remove(sessionKey);
     setSession(null);
     setActive(false);
-    setFinished(true);
+    setFinished({ count, seconds });
+    if (count === 0) return;
+    const result = server ? null : completeProtocolStep("exercise", parseLocalDate(date) ?? today);
+    if (pendingKey) write(pendingKey, true);
     haptics.success();
     if (server) submitStep();
     else setSave(result?.completed === false ? "saved" : "local");
@@ -380,8 +395,10 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       <Screen>
         <Scroll className="ex-screen">
           <SessionDone
-            minutes={totalMinutes || plan.minutes}
-            count={plan.exercises.length}
+            seconds={finished.seconds}
+            count={finished.count}
+            total={plan.exercises.length}
+            onRestart={() => setFinished(undefined)}
             save={save}
             points={points}
             onRetry={submitStep}
@@ -403,7 +420,8 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             exercises={sequence}
             index={session.index}
             remaining={remaining}
-            duration={durationFor(currentExercise)}
+            duration={session.duration ?? durationFor(currentExercise)}
+            completed={session.completed}
             paused={session.paused}
             fallback={sessionKind(letter)}
             onTogglePause={togglePause}

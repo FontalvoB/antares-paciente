@@ -107,6 +107,7 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await shot(page, "fuerza-tecnica");
     }
     if (scenario === "pendiente") {
+      await page.clock.install();
       // Demo por código: mob, bike, walk y str con sus dos cuadros.
       await expect(page.locator(".ex-item .ex-demo:not(.is-fallback)")).toHaveCount(4);
       await expect(page.locator(".ex-item .ex-demo-b").first()).toHaveCSS("display", REDUCED ? "none" : "block");
@@ -120,7 +121,12 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await page.getByRole("button", { name: "Pausar" }).click();
       await expect(page.locator(".ex-countdown span")).toHaveText("En pausa");
       await shot(page, "sesion-pausa");
-      for (let step = 0; step < 3; step++) await page.getByRole("button", { name: "Saltar" }).click();
+      await page.getByRole("button", { name: "Continuar" }).click();
+      for (const minutes of [3, 5, 5]) {
+        await page.clock.fastForward(minutes * 60_000);
+        await page.getByRole("button", { name: "Siguiente ejercicio" }).click();
+      }
+      await page.clock.fastForward(120_000);
       await expect(page.getByText("Último ejercicio de hoy")).toBeVisible();
       await page.getByRole("button", { name: "Terminar sesión" }).click();
       await expect(page.getByRole("heading", { name: "¡Sesión hecha!" })).toBeVisible();
