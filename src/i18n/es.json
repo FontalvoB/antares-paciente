@@ -6344,5 +6344,10 @@
   "Plan en revisión": "Plan en revisión",
   "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.",
   "Faltan {points} puntos para el nivel {level}": "Faltan {points} puntos para el nivel {level}",
-  "Progreso hacia el nivel {level}": "Progreso hacia el nivel {level}"
+  "Progreso hacia el nivel {level}": "Progreso hacia el nivel {level}",
+  "{kcal} registradas hoy": "{kcal} registradas hoy",
+  "{kcal} por encima de tu meta": "{kcal} por encima de tu meta",
+  "Meta del día cumplida": "Meta del día cumplida",
+  "Te quedan {kcal}": "Te quedan {kcal}",
+  "Meta {goal} g": "Meta {goal} g"
 }

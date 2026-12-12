@@ -6,8 +6,6 @@ import type { NutritionFormat } from "../nutrition-format";
 interface VitaWhyProps {
   /** Frases del motor (`why[]`) ya localizadas; se muestran hasta dos. */
   reasons: string[];
-  /** Fase del plan, si el motor la trae. */
-  phase?: string;
   /** Metas del día para explicar el reparto cuando no hay `why`. */
   goal?: { kcal: number; proteinG: number };
   expanded: boolean;
@@ -17,11 +15,10 @@ interface VitaWhyProps {
 
 /**
  * Vita · «Por qué este plan» (N4): 2–3 líneas en lenguaje llano con el porqué
- * del menú de hoy y la fase, y la entrada a Vita con el contexto de Nutrición.
+ * del menú de hoy (la fase vive en el héroe, N9) y la entrada a Vita con el contexto de Nutrición.
  */
 export function VitaWhy({
   reasons,
-  phase,
   goal,
   expanded,
   onAsk,
@@ -49,11 +46,6 @@ export function VitaWhy({
         {lines.map((line) => (
           <p key={line}>{line}</p>
         ))}
-        {phase && (
-          <p className="wl-diet-why-phase">
-            {t("Fase del plan: {phase}", { phase })}
-          </p>
-        )}
         <IonButton
           fill="clear"
           size="small"
