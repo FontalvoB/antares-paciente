@@ -361,6 +361,14 @@ ion-app {
   --ui-on-sos: #ffffff;
   --ui-focus: #5052d4; /* anillo 2 px + offset 2 px */
 
+  /* Identidad de los pasos del protocolo (ícono, segmento del anillo,
+     ilustración). Todos ≥ 4.5:1 sobre #ffffff para usarse también en texto. */
+  --ui-step-exercise: var(--ui-primary); /* 6.0:1 */
+  --ui-step-diet: var(--ui-success); /* 4.9:1 */
+  --ui-step-vitals: #b4285a; /* 6.2:1 */
+  --ui-step-emotional: #94570f; /* 5.8:1 */
+  --ui-step-chest: #6b3fc6; /* 6.7:1 */
+
   /* Vidrio y scrims. */
   --ui-glass-fill: rgba(255, 255, 255, 0.72);
   --ui-glass-border: rgba(255, 255, 255, 0.92);
