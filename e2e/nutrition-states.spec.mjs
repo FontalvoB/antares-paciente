@@ -10,11 +10,6 @@ import { installNutritionScenario, isoInBogota, NUTRITION_SCENARIOS } from "./fi
 const SHOTS = process.env.IOSUI_SHOTS;
 const TAG = process.env.IOSUI_TAG ? `-${process.env.IOSUI_TAG}` : "";
 const TEXT200 = process.env.IOSUI_TEXT === "200";
-// PNG de 1×1: el análisis lo responde el fixture, no la imagen.
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2kAAAAASUVORK5CYII=",
-  "base64",
-);
 const ONLY = process.env.IOSUI_SCENARIOS?.split(",");
 const IOS_INSETS = { top: 59, bottom: 34, left: 0, right: 0 };
 
@@ -103,20 +98,14 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await shot(page, `${scenario}-agua`);
     }
     if (scenario === "parcial") {
-      // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
+      // La tarjeta «Ahora» lleva la acción y el shell presenta la sugerencia.
       await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();
-      await scrollTo(page, ".wl-diet-why");
-      await expect(page.locator(".wl-diet-why")).toContainText("Hoy entrenas");
+      await expect(page.locator(".wl-diet-why,.wl-diet-vita")).toHaveCount(0);
       // N13: aviso legal en una línea pequeña con ícono; nunca la línea suelta de «pendiente».
       await scrollTo(page, ".wl-diet-notice");
       await expect(page.locator(".wl-diet-notice ion-icon")).toHaveCount(1);
       await expect(page.locator(".wl-diet-notice")).not.toContainText("pendiente de revisión");
       await shot(page, "parcial-pie");
-      await scrollTo(page, ".wl-diet-why");
-      await page.locator(".wl-diet-why").getByRole("button", { name: "Pregúntale a Vita" }).click();
-      await expect(page.getByRole("dialog").first()).toBeVisible();
-      await shot(page, "parcial-vita");
-      await page.keyboard.press("Escape");
       // N11: la fila se despliega con alimentos (ícono 3D + porción) y solo una a la vez.
       const dinner = page.locator("#wl-meal-card-dinner .wl-diet-meal-toggle");
       const breakfast = page.locator("#wl-meal-card-breakfast .wl-diet-meal-toggle");
@@ -149,7 +138,7 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
         await expect(modal).toBeVisible();
         await page.locator(".nut-cam-error, .nut-cam-idle, .nut-cam").first().waitFor({ timeout: 10_000 }).catch(() => {});
         await shot(page, `${scenario}-captura`);
-        await modal.locator("input[data-gallery-input]").setInputFiles({ name: "plato.png", mimeType: "image/png", buffer: PNG });
+        await modal.locator("input[data-gallery-input]").setInputFiles("src/assets/nutrition/daily-breakfast.jpg");
         await expect(modal.getByText("Revisa tu foto")).toBeVisible();
         await shot(page, `${scenario}-vista-previa`);
         await modal.getByRole("button", { name: "Usar foto y analizar" }).click();
@@ -170,7 +159,7 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
           await shot(page, "foto-resultado");
         } else {
           // Error del análisis: explica, deja el registro manual y permite repetir la foto.
-          await expect(next).toContainText("Puedes ingresar los datos");
+          await expect(next).toContainText("Busca o escribe lo que comiste");
           await expect(modal.getByLabel("Buscar alimento")).toBeVisible();
           await shot(page, "foto-fallida-error");
           await modal.getByRole("button", { name: "Repetir foto" }).click();
@@ -237,14 +226,14 @@ if (!ONLY || ONLY.includes("manual")) {
     const meal = title.split("·").pop()?.trim() ?? "";
     expect(meal).not.toBe("");
 
-    // Confirmar vacío no registra: marca los campos obligatorios.
+    // Sin alimentos, la hoja explica cómo empezar y no muestra números vacíos.
     await modal.getByRole("button", { name: "Confirmar registro" }).click();
-    await expect(modal.locator("ion-input.ion-invalid").first()).toBeVisible();
+    await expect(modal.locator(".meal-help[role=alert]")).toBeVisible();
     await expect(page.getByText("0 de 4 comidas registradas")).toBeAttached();
 
     // Buscar «arroz»: el resultado y el alimento añadido llevan su ícono 3D.
     await modal.getByLabel("Buscar alimento").locator("input").fill("arroz");
-    const result = modal.getByRole("list", { name: "Resultados" }).getByRole("button").first();
+    const result = modal.getByRole("list", { name: "Resultados" }).locator("ion-button.wl-diet-search-result").first();
     await expect(result.locator("img.wl-diet-result-icon")).toBeVisible();
     await shot(page, "manual-busqueda");
     await result.click();
@@ -263,6 +252,9 @@ if (!ONLY || ONLY.includes("manual")) {
     await scrollTo(page, ".wl-diet-header");
     await page.locator("#wl-diet-tab-historial").click();
     await expect(page.locator(".wl-diet-history, .wl-diet-body").getByText(meal, { exact: false }).first()).toBeVisible();
+    const food = page.locator(".wl-diet-entry-body").filter({hasText:/Arroz/}).first();
+    await expect(food).toContainText("100 g");
+    await food.scrollIntoViewIfNeeded();
     await shot(page, "manual-historial");
 
     // Inicio y Protocolo: el paso Dieta queda hecho (lo confirma el backend del fixture).

@@ -179,3 +179,60 @@
   background: none;
   filter: none;
 }
+
+/* Al hablar, el fondo se mantiene nocturno en ambos temas. En oscuro,
+   --aw-surface es una superficie oscura y deja de servir como tinta. */
+@media (prefers-color-scheme: dark) {
+  .vc-vita-scene[data-voice-phase="speaking"] :is(.vc-brand, .vc-status, .vc-transcript, .vc-controls) {
+    color: var(--ui-text);
+  }
+  .vc-vita-scene[data-voice-phase="speaking"] .vc-brand > span {
+    color: var(--ui-text-secondary);
+  }
+  .vc-vita-scene[data-voice-phase="speaking"] :is(.vc-status, .vc-transcript, .vc-controls) {
+    background: var(--aw-night);
+  }
+  .vc-vita-scene[data-voice-phase="speaking"] ion-input.vc-input {
+    color: var(--ui-text);
+    --color: var(--ui-text);
+    --placeholder-color: var(--ui-text-secondary);
+    --placeholder-opacity: 1;
+  }
+}
+.voice-modal ion-input.vc-input { font-size: max(1rem, 16px); }
+
+/* U17. El gesto de la perla abre una conversación breve sobre la pantalla
+   actual. La llamada desde el botón de voz conserva la vista completa. */
+ion-modal.voice-modal.vc-hands-free {
+  --height: min(60dvh, 32rem);
+  --max-width: 100%;
+  --border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  --backdrop-opacity: .18;
+}
+.vc-hands-free .overlay-voice.vc-vita-scene {
+  --vc-orb-size: clamp(72px, 13dvh, 124px);
+  padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+}
+.vc-hands-free .vc-shell { overflow-y: auto; gap: .5rem; }
+.vc-hands-free .vc-center { gap: .5rem; min-height: min-content; }
+.vc-hands-free .vc-transcript { max-height: 5.5em; overflow-y: auto; }
+.vc-hands-free .vc-touch-end {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  height: 100%;
+  --border-radius: 50%;
+}
+.vc-preparing {
+  position: fixed;
+  z-index: 1000;
+  inset: auto 1rem calc(6rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}

@@ -51,8 +51,8 @@ export function normalizeVitaActions(raw: unknown): VitaAction[] {
       seen.add("sos");
       return [{ type: "open_sos", motivo: item.motivo }];
     }
-    if (item.type === "guided_workout" && typeof item.ref === "string" && item.ref.trim() && !seen.has("workout")) {
-      seen.add("workout");
+    if (item.type === "guided_workout" && typeof item.ref === "string" && item.ref.trim() && !seen.has("workout:" + item.ref)) {
+      seen.add("workout:" + item.ref);
       return [{ type: "guided_workout", ref: item.ref }];
     }
     if (item?.type === "capture_proposal") {
@@ -64,7 +64,7 @@ export function normalizeVitaActions(raw: unknown): VitaAction[] {
     if (item.type !== "navigate" || typeof item.destination !== "string") return [];
     const legacy = Object.hasOwn(vitaDestinations, item.destination)
       ? vitaDestinations[item.destination as VitaDestination] : undefined;
-    if (!("localDate" in item || "resourceVersion" in item || "resourceId" in item)) {
+    if (!("localDate" in item || "resourceVersion" in item) && item.resourceId == null) {
       const target = legacy?.screen ?? item.destination;
       if (!Object.hasOwn(vitaScreens, target) || seen.has(target) || !canShowChatAction(target, vitaScreens[target as Screen])) return [];
       seen.add(target);

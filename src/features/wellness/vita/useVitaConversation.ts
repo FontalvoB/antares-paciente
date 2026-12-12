@@ -108,6 +108,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     return visibleHistory(namespace, module);
   });
   const [pending, setPending] = useState(false);
+  const [buffered, setBuffered] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState("");
@@ -162,6 +163,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
     const botMessage: VitaLiveMessage = { id: crypto.randomUUID(), role: "bot", text: "", at: new Date().toISOString() };
     const turn = { controller, botId: botMessage.id };
     request.current = turn;
+    setBuffered(false);
     setPending(true);
     setThinking(true);
     setNotice("");
@@ -172,9 +174,23 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
       ...(promptKey ? { promptKey } : {}),
       ...(attachments.length ? { attachments: attachments.length } : {}),
     };
-    commit([...messagesRef.current, userMessage]);
+    const sent = [...messagesRef.current, userMessage];
+    // El primer render no espera serialización ni escritura en localStorage.
+    display(sent);
     const isCurrent = () => request.current === turn && !controller.signal.aborted && scopeRef.current === sourceScope;
-    const withoutDraft = () => messagesRef.current.filter((message) => message.id !== turn.botId);
+    let frame = 0;
+    let backup = 0;
+    let started = false;
+    const cancelFrame = () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(backup);
+      frame = backup = 0;
+    };
+    const publish = () => {
+      cancelFrame();
+      if (isCurrent()) display([...sent, { ...botMessage }]);
+    };
+    controller.signal.addEventListener("abort", cancelFrame, { once: true });
     try {
       const result = await sendChatMessage(
         value, "", lang,
@@ -183,19 +199,28 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
         {
           moduleContext: buildVitaModuleContext(module, summaryRef.current),
           omitThreadId: true,
+          onBuffered: () => { if (isCurrent()) setBuffered(true); },
           onToken: (token) => {
             if (!isCurrent()) return;
             botMessage.text += token;
-            if (!botMessage.text.trim()) return;
-            setThinking(false);
-            display([...withoutDraft(), { ...botMessage }]);
+            if (!started) {
+              if (!botMessage.text.trim()) return;
+              started = true;
+              setThinking(false);
+              publish();
+            } else if (!frame) {
+              frame = requestAnimationFrame(publish);
+              // WKWebView puede retrasar los cuadros durante un gesto o al
+              // desplegar el teclado. Límite de espera del siguiente fragmento.
+              backup = window.setTimeout(publish, 100);
+            }
           },
         },
       );
       if (!isCurrent()) return false;
       const answer = result?.answer?.trim() || result?.reply?.trim();
       if (!answer) throw new ApiError({ code: "CHAT_EMPTY_RESPONSE", message: CHAT_UNAVAILABLE_MESSAGE });
-      commit([...withoutDraft(), {
+      commit([...sent, {
         ...botMessage, text: answer,
         actions: normalizeVitaActions(result.actions),
       }]);
@@ -208,15 +233,17 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
       setFailure(kind);
       if (kind === "consent") {
         // Sin autorización no hay turno: se retira el mensaje y se explica.
-        commit(withoutDraft().filter((message) => message.id !== userMessage.id));
+        commit(sent.slice(0, -1));
         setNotice(t(legalConsentMessage(cause)));
       } else {
-        display(withoutDraft());
+        display(sent);
         setUnsentIds((ids) => [...ids, userMessage.id]);
         setNotice(t(CHAT_UNAVAILABLE_MESSAGE));
       }
       return false;
     } finally {
+      cancelFrame();
+      controller.signal.removeEventListener("abort", cancelFrame);
       if (request.current === turn) {
         request.current = null;
         setPending(false);
@@ -262,7 +289,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
   }, [cancel, display, namespace, module]);
 
   return {
-    messages, thinking, pending, error, notice, replyId, failedId, unsentIds, failure, retryable,
+    messages, thinking, buffered, pending, error, notice, replyId, failedId, unsentIds, failure, retryable,
     send, retry, cancel, clear, scope, namespace,
   };
 }

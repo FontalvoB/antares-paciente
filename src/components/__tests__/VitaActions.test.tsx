@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { currentVitaWorkout, setVitaWorkout } from "../../services/chat/vita-workout";
 import { VitaActions } from "../chat/VitaActions";
 import { ApiError } from "../../utils/apiClient";
 import { toLocalISODate } from "../../utils/dates";
@@ -43,9 +44,25 @@ describe("acciones Vita y confirmación de actividad", () => {
     mocks.invalidate.mockClear(); mocks.navigate.mockClear(); mocks.toast.mockClear();
     vi.mocked(isComingSoonTask).mockImplementation(() => false);
   });
-  afterEach(cleanup);
+  afterEach(() => { cleanup(); setVitaWorkout(null); });
 
-  it("prioriza SOS y abre el Motor sin ejecutar la referencia ni registrar actividad", () => {
+  const workout = (ref: string, id: string) => ({
+    status: "ok", localDate: toLocalISODate(), actions: [{ type: "guided_workout", ref }],
+    data: { todayLocalDate: toLocalISODate(), state: "active", day: 40, exercise: { items: [{ id, minutes: 5 }] } },
+  });
+
+  it.each(["chat", "voice"] as const)("revalida la referencia de %s y permite recuperar una sesión vencida", async channel => {
+    mocks.api.mockResolvedValueOnce(workout("otra", "B")).mockResolvedValueOnce(workout("actual", "A"));
+    render(<VitaActions channel={channel} actions={[{ type: "guided_workout", ref: "actual" }]} />);
+    await act(async () => fireEvent.click(screen.getByText("Ver sesión guiada")));
+    expect(mocks.navigate).not.toHaveBeenCalled();
+    expect(currentVitaWorkout()).toBeNull();
+    await act(async () => fireEvent.click(screen.getByText("Reintentar")));
+    expect(currentVitaWorkout()?.fingerprint).toContain('"A"');
+    expect(mocks.navigate).toHaveBeenCalledWith("wellness-exercise");
+  });
+
+  it("prioriza SOS y abre el Motor sin ejecutar la referencia ni registrar actividad", async () => {
     const leave = vi.fn();
     const sos = vi.fn();
     window.addEventListener("vita:sos-review", sos, { once: true });
@@ -59,12 +76,14 @@ describe("acciones Vita y confirmación de actividad", () => {
     expect(sos).toHaveBeenCalledOnce();
     expect(leave).not.toHaveBeenCalled();
     expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining("botón SOS"), "warn");
-    fireEvent.click(screen.getByText("Ver sesión guiada"));
+    mocks.api.mockResolvedValueOnce(workout("https://external.invalid", "B"));
+    await act(async () => fireEvent.click(screen.getByText("Ver sesión guiada")));
+    expect(currentVitaWorkout()?.fingerprint).toContain('"B"');
     expect(mocks.navigate).toHaveBeenCalledWith("wellness-exercise");
     fireEvent.click(screen.getByText("Medicamentos"));
     expect(mocks.navigate).toHaveBeenCalledWith("medications");
     expect(leave).toHaveBeenCalledTimes(2);
-    expect(mocks.api).not.toHaveBeenCalled();
+    expect(mocks.api).toHaveBeenCalledExactlyOnceWith("/api/v1/vita/me/context?scope=exercise", expect.objectContaining({ cache: "no-store" }));
   });
 
   it.each([['podcast', 'Podcast'], ['exercise', 'Ejercicios']] as const)('bloquea la navegación y el registro de %s', async (destination, label) => {

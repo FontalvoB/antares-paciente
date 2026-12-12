@@ -28,9 +28,9 @@ export type ExerciseUnavailable = "error" | "unlinked" | "locked" | "review" | "
 
 /**
  * Cuando no hay sesión que mostrar: qué pasó y qué hacer, siempre con una
- * acción (reintentar o hablar con Vita). Nunca un spinner ni una frase suelta.
+ * acción (reintentar o volver al inicio). Nunca un spinner ni una frase suelta.
  */
-export function ExerciseState({ kind, onAsk }: { kind: ExerciseUnavailable; onAsk: () => void }) {
+export function ExerciseState({ kind, onHome }: { kind: ExerciseUnavailable; onHome: () => void }) {
   const { t } = useI18n();
   const content = {
     error: {
@@ -41,7 +41,7 @@ export function ExerciseState({ kind, onAsk }: { kind: ExerciseUnavailable; onAs
     unlinked: {
       icon: calendarOutline,
       title: t("Aún no tienes un plan de ejercicio"),
-      text: t("Tu equipo lo activa al empezar el programa. Mientras tanto, Vita puede sugerirte cómo moverte hoy."),
+      text: t("Tu equipo lo activa al empezar el programa."),
     },
     locked: {
       icon: lockClosedOutline,
@@ -81,8 +81,8 @@ export function ExerciseState({ kind, onAsk }: { kind: ExerciseUnavailable; onAs
           {t("Reintentar")}
         </IonButton>
       ) : (
-        <IonButton fill="clear" className="ex-link" aria-haspopup="dialog" onClick={onAsk}>
-          {t("Pregúntale a Vita")}
+        <IonButton fill="clear" className="ex-link" onClick={onHome}>
+          {t("Volver a Inicio")}
           <IonIcon slot="end" icon={chevronForward} aria-hidden="true" />
         </IonButton>
       )}

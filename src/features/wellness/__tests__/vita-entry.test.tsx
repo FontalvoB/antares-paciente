@@ -388,6 +388,7 @@ describe("VitaEntry — panel", () => {
     act(() => emit("Hola, "));
     expect(screen.getByText("Hola,", { exact: true })).toBeTruthy();
     act(() => emit("soy Vita"));
+    await act(async () => { await new Promise(resolve => requestAnimationFrame(resolve)); });
     expect(screen.getByText("Hola, soy Vita")).toBeTruthy();
     await act(async () => complete({ reply: "Hola, soy Vita.", threadId: "thread" }));
     expect(screen.getByText("Hola, soy Vita.")).toBeTruthy();
@@ -529,7 +530,7 @@ describe("VitaEntry — aviso proactivo", () => {
     expect(screen.queryByLabelText("Descartar aviso de Vita")).toBeNull();
     diet.rerender(<InFooter module="diet" meal="Almuerzo" />);
     act(() => { vi.advanceTimersByTime(1500); });
-    fireEvent.click(screen.getByText(/^Almuerzo · ¿Vemos el plato de tu plan/));
+    fireEvent.click(screen.getByRole("button", { name: /Almuerzo · ¿Vemos el plato de tu plan/ }));
     expect(screen.getByLabelText("Cerrar Vita")).toBeTruthy();
     expect(sendChatMessage).not.toHaveBeenCalled();
   });

@@ -3,13 +3,9 @@
  * Se deriva solo de los datos del día y ofrece acciones nutricionales soportadas
  * (ver la comida pendiente o sumar agua). Nunca suplementos, dosis ni diagnósticos.
  */
+import type { NutritionFormat } from "./nutrition-format";
 import type { DietMacros } from "./diet-plan";
 import type { MealId } from "./meal-catalog";
-import { dietStorageKey, LEGACY_DIET_KEY } from "./diet-store";
-
-const DISMISS_PREFIX = "wellness.diet.suggestion.dismissed";
-/** Descarte por propietario (misma identidad que el diario). */
-const dismissKey = () => dietStorageKey().replace(LEGACY_DIET_KEY, DISMISS_PREFIX);
 const PROTEIN_GAP_G = 15;
 const WATER_GAP_RATIO = 0.5;
 const WATER_AFTER_HOUR = 14;
@@ -59,19 +55,24 @@ export function pickSuggestion(input: SuggestionInput): DietSuggestion | null {
   return null;
 }
 
-/** La sugerencia descartada no vuelve el mismo día. */
-export function isSuggestionDismissed(date: string) {
-  try {
-    return localStorage.getItem(dismissKey()) === date;
-  } catch {
-    return false;
-  }
-}
+export function dietMessage(
+  suggestion: DietSuggestion | null,
+  fmt: NutritionFormat,
+  reason?: string,
+) {
+  if (!suggestion) return reason;
+  const { t, format, ml } = fmt;
 
-export function dismissSuggestion(date: string) {
-  try {
-    localStorage.setItem(dismissKey(), date);
-  } catch {
-    // Sin almacenamiento: el descarte dura lo que dure la pantalla.
-  }
+  return suggestion.kind === "protein"
+    ? t(
+        "Te faltan {gap} g de proteína hoy. Tu {meal} del plan aporta {protein} g.",
+        {
+          gap: format(suggestion.gapG),
+          meal: t(suggestion.mealLabel).toLowerCase(),
+          protein: format(suggestion.mealProteinG),
+        },
+      )
+    : t("Llevas menos de la mitad del agua de hoy. Te faltan {amount}.", {
+        amount: ml(suggestion.remainingMl),
+      });
 }

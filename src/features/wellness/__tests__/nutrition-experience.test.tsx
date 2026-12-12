@@ -18,6 +18,7 @@ import { Haptics } from "@capacitor/haptics";
 import { MotionConfig } from "framer-motion";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
 import {
+  dietStorageKey,
   listDietEntries,
   logDietMeal,
   readDietDay,
@@ -28,12 +29,28 @@ import type { FoodAnalysisResult } from "../../../utils/foodAiApi";
 
 // Estas pruebas comprueban interacciones, no la ejecución de Web Animations.
 function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
-  return renderWithTestingLibrary(<MotionConfig skipAnimations>{ui}</MotionConfig>);
+  return renderWithTestingLibrary(
+    <MotionConfig skipAnimations>{ui}</MotionConfig>,
+  );
 }
 
 // AWA-209: la ficha Suplemento depende del módulo de medicamentos (fuera de estas pruebas).
+const { say, cancelBubble } = vi.hoisted(() => {
+  const cancelBubble = vi.fn();
+  return { say: vi.fn(() => cancelBubble), cancelBubble };
+});
+vi.mock("../vita", async (original) => ({
+  ...(await original<object>()),
+  vitaBubble: { say },
+}));
 vi.mock("../../../hooks/useMedicationCapabilities", () => ({
-  useMedicationCapabilities: () => ({ owner: null, enabled: false, canManage: false, canSnooze: false, isLoading: false }),
+  useMedicationCapabilities: () => ({
+    owner: null,
+    enabled: false,
+    canManage: false,
+    canSnooze: false,
+    isLoading: false,
+  }),
 }));
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-query")>()),
@@ -82,6 +99,7 @@ vi.mock("@capacitor/haptics", () => ({
 type Button = { text: string; handler?: () => void };
 vi.mock("@ionic/react", async (original) => ({
   ...(await original<object>()),
+  IonProgressBar: ({value}:{value:number}) => <progress value={value} />,
   IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <div role="dialog">{children}</div> : null,
   IonActionSheet: ({
@@ -280,25 +298,17 @@ describe("Hoy (2.2)", () => {
     expect(screen.getByText("Manual").closest("button")!.disabled).toBe(false);
   });
 
-  it("muestra una sola sugerencia de Vita basada en datos, sin suplementos, y se puede descartar", () => {
+  it("retira los dos bloques en línea y cancela el mensaje de Vita al salir", () => {
     const view = render(<WellnessDiet />);
-    const card = screen.getByRole("complementary", {
-      name: "Sugerencia de Vita",
-    });
-    expect(card.textContent).toMatch(/Te faltan \d+ g de proteína hoy/);
-    expect(card.textContent).not.toMatch(/creatina|suplement|dosis/i);
-    expect(
-      screen.getAllByRole("complementary", { name: "Sugerencia de Vita" }),
-    ).toHaveLength(1);
-    fireEvent.click(within(card).getByText("Ahora no"));
-    expect(
-      screen.queryByRole("complementary", { name: "Sugerencia de Vita" }),
-    ).toBeNull();
+    expect(document.querySelector(".wl-diet-vita,.wl-diet-why")).toBeNull();
+    expect(say).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "diet",
+        text: expect.stringMatching(/proteína/),
+      }),
+    );
     view.unmount();
-    render(<WellnessDiet />);
-    expect(
-      screen.queryByRole("complementary", { name: "Sugerencia de Vita" }),
-    ).toBeNull();
+    expect(cancelBubble).toHaveBeenCalled();
   });
 });
 
@@ -335,8 +345,10 @@ describe("escaneo IA (2.5)", () => {
     vi.mocked(analyzeFoodImage).mockResolvedValue(analysis(0.9));
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Foto"));
-    fireEvent.click(screen.getByText("Capturar"));
-    expect(await screen.findByText("Confianza alta · 90 %")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByText("Capturar"));
+    });
+    expect(screen.getByText("Confianza alta · 90 %")).toBeTruthy();
     // Cada alimento detectado lleva su ícono 3D (arroz → rice.webp).
     const items = screen.getByRole("list", { name: "Alimentos detectados" });
     const icon = items.querySelector("img.wl-diet-item-icon");
@@ -346,15 +358,20 @@ describe("escaneo IA (2.5)", () => {
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("273");
     expect(readDietDay(today, date).eaten.breakfast).toBeUndefined();
     fireEvent.click(screen.getByText("Confirmar registro"));
-    expect(readDietDay(today, date).eaten.breakfast?.values.kcal).toBe(273);
+    expect(readDietDay(today, date).eaten.breakfast?.values).toMatchObject({
+      kcal: 273,
+      items: [{ name: "Arroz", amount: 210, unit: "g", values: { kcal: 273 } }],
+    });
   });
 
   it("confianza baja lleva al registro manual sin guardar borrador", async () => {
     vi.mocked(analyzeFoodImage).mockResolvedValue(analysis(0.4));
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Foto"));
-    fireEvent.click(screen.getByText("Capturar"));
-    expect((await screen.findByRole("alert")).textContent).toBe(
+    await act(async () => {
+      fireEvent.click(screen.getByText("Capturar"));
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
       "Confianza baja (40 %). Ingresa los datos o repite la foto.",
     );
     expect(screen.getByLabelText("Buscar alimento")).toBeTruthy();
@@ -390,6 +407,14 @@ describe("registro manual (2.6)", () => {
     expect(readDietDay(today, date).pending.breakfast?.kcal).toBe("143");
     fireEvent.click(screen.getByText("Confirmar registro"));
     expect(readDietDay(today, date).eaten.breakfast?.values).toMatchObject({
+      items: [
+        {
+          name: "Huevo",
+          unit: "unit",
+          amount: 2,
+          values: { grams: 100, kcal: 143 },
+        },
+      ],
       kcal: 143,
       grams: 100,
       fiberG: null,
@@ -399,6 +424,16 @@ describe("registro manual (2.6)", () => {
   it("valida en línea y no registra con campos obligatorios vacíos", () => {
     render(<WellnessDiet />);
     fireEvent.click(screen.getByText("Manual"));
+    fireEvent.click(screen.getByText("Confirmar registro"));
+    expect(
+      document.querySelector('ion-input[label="Energía (kcal)"]'),
+    ).toBeNull();
+    ionEvent(
+      document.querySelector("ion-searchbar")!,
+      "ionInput",
+      "Sopa de casa",
+    );
+    fireEvent.click(screen.getByText("Añadir «Sopa de casa» a mano"));
     fireEvent.click(screen.getByText("Confirmar registro"));
     const kcal = document.querySelector('ion-input[label="Energía (kcal)"]')!;
     expect(kcal.className).toContain("ion-invalid");
@@ -436,6 +471,8 @@ describe("historial (2.4)", () => {
     expect(readDietDay(today, date).eaten.lunch?.values.kcal).toBe(640);
 
     fireEvent.click(screen.getAllByLabelText(/^Eliminar Almuerzo/)[0]);
+    expect(readDietDay(today, date).eaten.lunch).toBeTruthy();
+    fireEvent.click(screen.getByText("Eliminar registro"));
     expect(readDietDay(today, date).eaten.lunch).toBeUndefined();
     const toast = screen.getByLabelText("toast");
     expect(toast.textContent).toContain("Registro de almuerzo eliminado.");
@@ -443,21 +480,19 @@ describe("historial (2.4)", () => {
     expect(readDietDay(today, date).eaten.lunch?.values.kcal).toBe(640);
   });
 
-  // 320 escrituras reales en localStorage: margen para la suite completa en paralelo.
   it("pagina localmente más de 300 registros", () => {
-    const start = new Date(today);
-    start.setDate(today.getDate() - 79);
-    for (let index = 0; index < 80; index++) {
-      const day = new Date(start);
-      day.setDate(start.getDate() + index);
-      for (const id of ["breakfast", "lunch", "snack", "dinner"] as const)
-        logDietMeal(day, id, 0, MEAL, false);
-    }
+    const days = Object.fromEntries(Array.from({length:80}, (_,index) => {
+      const day = new Date(today);
+      day.setDate(today.getDate() - index);
+      const eaten = Object.fromEntries(["breakfast","lunch","snack","dinner"].map(id => [id,{values:MEAL}]));
+      return [localISODate(day), {eaten,choices:{},pending:{},waterMl:0}];
+    }));
+    localStorage.setItem(dietStorageKey(), JSON.stringify({days,simplified:false}));
     expect(listDietEntries()).toHaveLength(320);
     setUrl("?tab=historial");
     render(<WellnessDiet />);
     expect(screen.getAllByLabelText(/^Eliminar /)).toHaveLength(30);
     fireEvent.click(screen.getByText("Ver más registros (30 de 320)"));
     expect(screen.getAllByLabelText(/^Eliminar /)).toHaveLength(60);
-  }, 20_000);
+  });
 });

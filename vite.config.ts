@@ -1,5 +1,13 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { rmSync } from "node:fs";
+import { resolve } from "node:path";
+
+// Material de trabajo dentro de public/ que la app nunca carga. Vite copia
+// public/ entero, así que sin esto viaja en dist y en el App.app de iOS:
+// fuentes de Blender, scripts y capturas de diagnóstico del avatar (~114 MB)
+// y el audio de QA. Siguen en el repositorio y en el servidor de desarrollo.
+const PUBLIC_WORK_FILES = ["models/avatar/sources", "qa"];
 
 export default defineConfig(({ mode }) => {
   // Variables VITE_* del entorno (`.env`, `.env.local`). Los targets del proxy
@@ -13,9 +21,23 @@ export default defineConfig(({ mode }) => {
   ).replace(/\/+$/, "");
   const gatewayWsTarget = gatewayTarget.replace(/^http/, "ws");
 
+  let publicOutDir = resolve("dist");
+
   return {
     plugins: [
       react(),
+      {
+        name: "drop-public-work-files",
+        apply: "build",
+        configResolved(config) {
+          publicOutDir = resolve(config.root, config.build.outDir);
+        },
+        closeBundle() {
+          for (const entry of PUBLIC_WORK_FILES) {
+            rmSync(resolve(publicOutDir, entry), { recursive: true, force: true });
+          }
+        },
+      },
       {
         name: "ios-release-target",
         apply: "build",
@@ -41,6 +63,12 @@ export default defineConfig(({ mode }) => {
       // codeSplitting se separa por librería (cache por dependencia); "vendor"
       // queda como red de seguridad para el resto de node_modules.
       rolldownOptions: {
+        // En producción los console.log/debug de diagnóstico (push, voz, BLE)
+        // se eliminan del bundle; console.warn/error se conservan.
+        treeshake:
+          mode === "production"
+            ? { manualPureFunctions: ["console.log", "console.debug"] }
+            : undefined,
         output: {
           codeSplitting: {
             groups: [

@@ -7,7 +7,7 @@
  */
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useEffect, useState } from "react";
-import { IonChip, IonToast } from "@ionic/react";
+import { IonChip, IonToast, IonSkeletonText, IonButton } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
@@ -23,6 +23,8 @@ import {
   useMotorDay,
 } from "../calendar/useMotorDay";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
+import { readProgramSnapshot } from "../../../services/program/program-service";
+
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
 import {
@@ -38,8 +40,8 @@ import {
   removeWaterServing,
   deleteDietMeal,
   listDietEntries,
+  syncConfirmedIntake,
   logDietMeal,
-  mealsLoggedByDate,
   readDietDay,
   readDietPlanDetails,
   restoreDietMeal,
@@ -53,11 +55,7 @@ import { FOODS, MEAL_IDS } from "./meal-catalog";
 import type { FoodId, MealId } from "./meal-catalog";
 import { readNutritionTab, writeNutritionTab } from "./nutrition-tab";
 import type { NutritionTab } from "./nutrition-tab";
-import {
-  dismissSuggestion,
-  isSuggestionDismissed,
-  pickSuggestion,
-} from "./nutrition-suggestion";
+import { pickSuggestion, dietMessage } from "./diet-message";
 import {
   hapticError,
   hapticSuccess,
@@ -70,18 +68,21 @@ import { NutritionTabs } from "./components/NutritionTabs";
 import { TodaySummary } from "./components/TodaySummary";
 import { QuickActions } from "./components/QuickActions";
 import { WaterCard } from "./components/WaterCard";
-import { VitaSuggestion } from "./components/VitaSuggestion";
+import { IonIcon } from "@ionic/react";
+import { timeOutline } from "ionicons/icons";
 import { TodayMealCard } from "./components/TodayMealCard";
 import { NowMealCard } from "./components/NowMealCard";
 import { DietStateCard } from "./components/DietStateCard";
 import { PlanEndedNotice } from "./components/PlanEndedNotice";
 import { nutritionPlanEnded } from "./plan-ended";
-import { VitaWhy } from "./components/VitaWhy";
+
 import { SwapSheet } from "./components/SwapSheet";
 import { CaptureFlow } from "./components/CaptureFlow";
 import type { CapturePhase } from "./components/CaptureFlow";
 import { PlanTab } from "./components/PlanTab";
 import type { DayPlan } from "./components/PlanTab";
+import { catalogDraft } from "./manual-entry";
+import { parsePhoto } from "./photo-draft";
 import { HistoryTab } from "./components/HistoryTab";
 import "../wellness.css";
 import "../protocol/wellness-protocol.css";
@@ -92,7 +93,7 @@ import {
   useMyNutritionPlan,
   type UseMyNutritionPlanResult,
 } from "../../../hooks/useMyNutritionPlan";
-import { VitaEntry, useVitaPanel } from "../vita";
+import { VitaEntry, useVitaPanel, vitaBubble } from "../vita";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
@@ -180,6 +181,39 @@ function WellnessDietDay({
   const prefs = serverMenu ?? localPrefs;
   const [log, setLog] = useState(() => readDietDay(today, home.plan.startDate));
   const [saveError, setSaveError] = useState(false);
+  const accountId = motorPlanUserId();
+  // El emisor se carga bajo demanda con la captura de Vita.
+  const VITA_INTAKE_REFRESH = "vita:intake-refresh";
+  useEffect(() => {
+    if (!accountId) return;
+    let request: AbortController | undefined;
+    const refresh = () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const { signal } = controller;
+      void readProgramSnapshot({ expectedUserId: accountId, signal }).then(
+        (snapshot) => {
+          if (signal.aborted || motorPlanUserId() !== accountId) return;
+          try {
+            if (syncConfirmedIntake(accountId, todayIso, snapshot))
+              setLog(readDietDay(today, home.plan.startDate));
+          } catch {
+            setSaveError(true);
+          }
+        },
+        () => {
+          /* Sin red se conserva el diario de la cuenta. */
+        },
+      );
+    };
+    window.addEventListener(VITA_INTAKE_REFRESH, refresh);
+    refresh();
+    return () => {
+      request?.abort();
+      window.removeEventListener(VITA_INTAKE_REFRESH, refresh);
+    };
+  }, [accountId, todayIso, today, home.plan.startDate]);
   const [capture, setCapture] = useState<CaptureState | null>(null);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [waterMenu, setWaterMenu] = useState(false);
@@ -193,10 +227,6 @@ function WellnessDietDay({
   );
   const phaseName = motorDay?.exercise?.phase.name;
   const [celebrated, setCelebrated] = useState<MealId | null>(null);
-  const [dismissed, setDismissed] = useState(() =>
-    isSuggestionDismissed(todayIso),
-  );
-
   const setTab = (next: NutritionTab) => setTabState(next);
   useEffect(() => {
     writeNutritionTab(tab);
@@ -300,6 +330,20 @@ function WellnessDietDay({
     const [h, m] = time.split(":").map(Number);
     return nowMinutes > h * 60 + m + 60;
   };
+  const ingredients = (dish: DietDish) =>
+    dish.ingredients.map(({ id, name, grams }) => {
+      const known = Object.hasOwn(FOODS, id);
+      const line = known
+        ? catalogDraft({ food: id as FoodId, amount: grams, unit: "g" }, lang)
+        : undefined;
+      return {
+        name: name ? (lang === "en" ? name.en : name.es) : (line?.name ?? id),
+        code: line?.code,
+        amount: grams,
+        unit: "g" as const,
+        values: line ? parsePhoto(line.values) : null,
+      };
+    });
   const dishName = (dish: DietDish) =>
     dish.ingredients
       .map(({ id, name }) =>
@@ -310,12 +354,25 @@ function WellnessDietDay({
     ? plan?.meals.find(({ id }) => id === capture.meal)
     : undefined;
   // Lectura directa del diario: `update` re-renderiza tras cada escritura.
-  const history =
-    tab === "historial"
-      ? { entries: listDietEntries(), meals: mealsLoggedByDate() }
-      : null;
+  const [, retryHistory] = useState(0);
+  let history;
+  if (tab === "historial") {
+    try {
+      const entries = listDietEntries(true).sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          MEAL_IDS.indexOf(a.id) - MEAL_IDS.indexOf(b.id),
+      );
+      const meals: Record<string, number> = {};
+      for (const entry of entries)
+        meals[entry.date] = (meals[entry.date] ?? 0) + 1;
+      history = { entries, meals };
+    } catch {
+      history = null;
+    }
+  }
   const suggestion =
-    dismissed || !plan
+    tab !== "hoy" || !plan
       ? null
       : pickSuggestion({
           now: new Date(),
@@ -331,6 +388,15 @@ function WellnessDietDay({
           waterMl: log.waterMl,
           waterGoalMl: waterGoal,
         });
+
+  const message =
+    tab === "hoy" && plan
+      ? dietMessage(suggestion, fmt, whyLines[0])
+      : undefined;
+  const messageId = todayIso + "-" + (suggestion?.kind ?? "plan");
+  useEffect(() => {
+    if (message) return vitaBubble.say({ id: messageId, source: "diet", text: message });
+  }, [messageId, message]);
 
   function update(action: () => void) {
     try {
@@ -357,6 +423,7 @@ function WellnessDietDay({
     if (saved) {
       hapticSuccess();
       setCelebrated(id);
+      showToast(t("Comida registrada"), "ok");
     }
     if (saved && account && motor.kind === "ready") {
       void submitProtocolStep(account, motor.day.todayLocalDate, "diet").catch(
@@ -388,7 +455,10 @@ function WellnessDietDay({
   }
 
   // Cada suma de agua se puede deshacer (un toque de más no queda para siempre).
-  const [waterUndo, setWaterUndo] = useState<{ ml: number; key: number } | null>(null);
+  const [waterUndo, setWaterUndo] = useState<{
+    ml: number;
+    key: number;
+  } | null>(null);
   const addWater = (ml: number) => {
     const saved = update(() => addWaterServing(today, ml));
     if (saved) setWaterUndo({ ml, key: Date.now() });
@@ -420,16 +490,6 @@ function WellnessDietDay({
     )?.meals.find((meal) => meal.id === id);
     return kept?.option === option;
   }
-
-  const focusMeal = (id: MealId) => {
-    setOpenMeal(id);
-    const card = document.getElementById(`wl-meal-card-${id}`);
-    card?.scrollIntoView?.({
-      behavior: reduced ? "auto" : "smooth",
-      block: "center",
-    });
-    card?.focus({ preventScroll: true });
-  };
 
   const transition = reduced ? REDUCED : SPRING.default;
   const dateLabel = today.toLocaleDateString(
@@ -538,6 +598,7 @@ function WellnessDietDay({
                     fmt={fmt}
                     onEat={() =>
                       recordMeal(nowMeal.id, nowMeal.option, {
+                        items: ingredients(nowMeal),
                         kcal: nowMeal.kcal,
                         proteinG: nowMeal.proteinG,
                         carbsG: nowMeal.carbsG,
@@ -593,22 +654,6 @@ function WellnessDietDay({
                     )}
                   </p>
                 )}
-                {suggestion && (
-                  <VitaSuggestion
-                    suggestion={suggestion}
-                    fmt={fmt}
-                    onAccept={() =>
-                      suggestion.kind === "protein"
-                        ? focusMeal(suggestion.meal)
-                        : addWater(250)
-                    }
-                    onDismiss={() => {
-                      dismissSuggestion(todayIso);
-                      setDismissed(true);
-                    }}
-                  />
-                )}
-
                 {/* N8: sin menú no hay comidas que listar; el estado lo explica arriba. */}
                 {plan && (
                   <section
@@ -650,6 +695,7 @@ function WellnessDietDay({
                         fmt={fmt}
                         onEat={() =>
                           recordMeal(meal.id, meal.option, {
+                            items: ingredients(meal),
                             kcal: meal.kcal,
                             proteinG: meal.proteinG,
                             carbsG: meal.carbsG,
@@ -661,17 +707,11 @@ function WellnessDietDay({
                     ))}
                   </section>
                 )}
-                {(plan || catalogInReview) && (
-                  <VitaWhy
-                    reasons={whyLines}
-                    goal={goal}
-                    expanded={vitaPanel.expanded}
-                    reviewNote={
-                      catalogInReview ? t(CONTENT_REVIEW_NOTICE) : undefined
-                    }
-                    onAsk={() => vitaPanel.open()}
-                    fmt={fmt}
-                  />
+                {catalogInReview && (
+                  <p className="wl-diet-why-review" role="status">
+                    <IonIcon icon={timeOutline} aria-hidden="true" />
+                    <span>{t(CONTENT_REVIEW_NOTICE)}</span>
+                  </p>
                 )}
               </>
             )}
@@ -750,27 +790,44 @@ function WellnessDietDay({
                 </PlanTab>
               ))}
 
-            {tab === "historial" && history && (
-              <HistoryTab
-                today={today}
-                startDate={home.plan.startDate}
-                entries={history.entries}
-                meals={history.meals}
-                onGoToday={() => setTab("hoy")}
-                fmt={fmt}
-                onDelete={(entry: DietEntry) => {
-                  let removed: DietEntry | null = null;
-                  update(() => {
-                    removed = deleteDietMeal(entry.date, entry.id, demo);
-                  });
-                  return removed;
-                }}
-                onUndo={(entry) => update(() => restoreDietMeal(entry, demo))}
-                onEdit={(entry, values: PhotoEstimate) =>
-                  update(() => updateDietMeal(entry.date, entry.id, values))
-                }
-              />
-            )}
+            {tab === "historial" &&
+              (motor.kind === "loading" ? (
+                <div aria-busy="true" className="meal-loading">
+                  <IonSkeletonText animated />
+                  <IonSkeletonText animated />
+                </div>
+              ) : !history ? (
+                <div className="wl-diet-empty" role="alert">
+                  <p>{t("No pudimos leer el historial.")}</p>
+                  <IonButton onClick={() => retryHistory((i) => i + 1)}>
+                    {t("Reintentar")}
+                  </IonButton>
+                </div>
+              ) : (
+                <HistoryTab
+                  today={today}
+                  startDate={home.plan.startDate}
+                  entries={history.entries}
+                  meals={history.meals}
+                  targetKcal={targets?.kcal ?? legacyPlan?.total.kcal}
+                  onGoToday={() => {
+                    setTab("hoy");
+                    if (quickMeal) openCapture(quickMeal.id, "manual");
+                  }}
+                  fmt={fmt}
+                  onDelete={(entry: DietEntry) => {
+                    let removed: DietEntry | null = null;
+                    update(() => {
+                      removed = deleteDietMeal(entry.date, entry.id, demo);
+                    });
+                    return removed;
+                  }}
+                  onUndo={(entry) => update(() => restoreDietMeal(entry, demo))}
+                  onEdit={(entry, values: PhotoEstimate) =>
+                    update(() => updateDietMeal(entry.date, entry.id, values))
+                  }
+                />
+              ))}
           </motion.div>
           {/* Pase 2: el aviso legal va al pie como nota; no ocupa el primer pliegue. */}
           <WellnessGuidance

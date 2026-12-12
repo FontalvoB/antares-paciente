@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // AWA-216: el panel de Vita usa la misma Perla Viva de Inicio y voz, siguiendo
 // el estado real del chat; sin lienzo pinta la Perla estática, no el orbe con rostro.
 const state = vi.hoisted(() => ({
+  panelRenders: 0,
   props: [] as Record<string, unknown>[],
   reducedMotion: false,
   chat: [] as Record<string, unknown>[],
@@ -26,7 +27,10 @@ vi.mock("../../../../components/brand/PerlaOrb", () => ({
   PerlaOrb: () => <span data-testid="legacy-perla" />,
 }));
 vi.mock("../../../../hooks/useMotionPrefs", () => ({
-  useMotionPrefs: () => ({ reducedMotion: state.reducedMotion, transition: () => ({}) }),
+  useMotionPrefs: () => {
+    state.panelRenders++;
+    return { reducedMotion: state.reducedMotion, transition: () => ({}) };
+  },
 }));
 vi.mock("../../../../context/AppContext", () => ({
   useApp: () => ({
@@ -109,6 +113,23 @@ describe("VitaEntry — Perla Viva del panel", () => {
   });
   afterEach(cleanup);
 
+  it("PERF aísla ambas perlas del borrador de nueve caracteres", () => {
+    const dialog = openPanel();
+    const input = dialog.getByLabelText("Escribe un mensaje…") as HTMLTextAreaElement;
+    expect(header()).toBeTruthy();
+    expect(welcome()).toBeTruthy();
+    state.props = [];
+    state.panelRenders = 0;
+    for (const key of "Hola Vita") fireEvent.change(input, { target: { value: input.value + key } });
+    expect(input.value).toBe("Hola Vita");
+    expect(state.props).toHaveLength(0);
+    expect(state.panelRenders).toBe(0);
+    fireEvent.click(dialog.getByLabelText("Cerrar Vita"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-vita-module="home"] .vita-entry-trigger')!);
+    expect((screen.getByLabelText("Escribe un mensaje…") as HTMLTextAreaElement).value).toBe("Hola Vita");
+  });
+
   it("pinta la Perla nueva en la cabecera y en la bienvenida, sin el orbe con rostro", () => {
     const dialog = openPanel();
     expect(dialog.getByText("Buenas tardes")).toBeTruthy();
@@ -166,7 +187,7 @@ describe("VitaEntry — Perla Viva del panel", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(top).toBe(500));
     height = 1100;
-    if (movedUp) log.scrollTop = 200;
+    log.scrollTop = movedUp ? 200 : 496;
     fireEvent.scroll(log);
     await act(async () => complete({ reply: "Listo.", threadId: "thread" }));
     await new Promise(resolve => requestAnimationFrame(resolve));
@@ -231,4 +252,52 @@ describe("VitaEntry — Perla Viva del panel", () => {
     expect(dialog.getByText("¿Por dónde empiezo?")).toBeTruthy();
     expect(document.querySelectorAll(".vita-msg-voice .vita-msg-time")).toHaveLength(0);
   });
+
+  it("U14 mide 64 turnos, ocho pulsaciones y una ráfaga de 32 fragmentos", async () => {
+    state.chat = Array.from({ length: 64 }, (_, i) => ({
+      id: "v" + i, role: i % 2 ? "user" : "bot", text: "Turno " + i,
+      threadId: "thread", channel: "voice", status: "final",
+    }));
+    let emit!: (token: string) => void;
+    let finish!: (value: Awaited<ReturnType<typeof sendChatMessage>>) => void;
+    vi.mocked(sendChatMessage).mockImplementationOnce((_m, _id, _lang, _files, _signal, options) => {
+      emit = options!.onToken!;
+      return new Promise(resolve => { finish = resolve; });
+    });
+    const spy = vi.spyOn(await import("../../../../components/ChatRichText"), "ChatRichText");
+    try {
+      const dialog = openPanel();
+      const input = dialog.getByLabelText("Escribe un mensaje…") as HTMLTextAreaElement;
+      const mounted = document.querySelectorAll(".vita-msg-voice").length;
+      spy.mockClear();
+      const timings: number[] = [];
+      for (let i = 1; i <= 8; i++) {
+        const start = performance.now();
+        fireEvent.change(input, { target: { value: "a".repeat(i) } });
+        timings.push(performance.now() - start);
+      }
+      const typing = spy.mock.calls.length;
+      const start = performance.now();
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(document.querySelector(".vita-thinking")).toBeTruthy();
+      const indicator = performance.now() - start;
+      expect(input.value).toBe("");
+      fireEvent.change(input, { target: { value: "Siguiente pregunta" } });
+      spy.mockClear();
+      for (let i = 0; i < 32; i++) act(() => emit("uno "));
+      const renders = spy.mock.calls.length;
+      await act(async () => finish({ reply: "Listo.", threadId: "thread" }));
+      expect(input.value).toBe("Siguiente pregunta");
+      console.info("VITA_BENCH", JSON.stringify({ mounted, typing, renders, indicator, timings }));
+      expect(mounted).toBe(50);
+      expect(typing).toBe(0);
+      expect(renders).toBeLessThanOrEqual(2);
+      fireEvent.click(dialog.getByText("Mensajes anteriores"));
+      expect(dialog.getByText("Turno 0")).toBeTruthy();
+      fireEvent.click(dialog.getByText("Mensajes siguientes"));
+      expect(dialog.getByText("Listo.")).toBeTruthy();
+    } finally {
+      spy.mockRestore();
+    }
+  }, 120000);
 });

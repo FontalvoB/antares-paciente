@@ -113,3 +113,16 @@ it.each(["chat", "voice"] as const)("con mililitros en %s muestra la cantidad y 
   await screen.findByText("Registro guardado");
   expect(mock.api).toHaveBeenCalledOnce();
 });
+
+it.each(["2026-02-29", "2026-02-31", "2026-04-31", "2024-02-29"])("valida el calendario de %s en tarjeta y servicio", async localDate => {
+  const { confirmCapture } = await import("../../../services/chat/vita-capture");
+  const p = { ...proposal(), kind: "close_day" as const, campos: { localDate } };
+  render(<VitaActions actions={[p]} />);
+  if (localDate === "2024-02-29") {
+    expect(screen.getByText("Confirmar")).toBeTruthy();
+  } else {
+    expect(screen.queryByText("Confirmar")).toBeNull();
+    expect(await confirmCapture(p, false, { owner: "a", signal: new AbortController().signal, language: "es" }, "chat")).toBe("blocked");
+    expect(mock.api).not.toHaveBeenCalled();
+  }
+});

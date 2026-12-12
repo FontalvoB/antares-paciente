@@ -18,6 +18,7 @@ export function useVitaVoiceEnergy(
     let frame = 0;
     let lastTime = -Infinity;
     let energy = 0;
+    let previous = "";
     let painted: HTMLElement | null = null;
     const clear = (node: HTMLElement | null) => node?.style.removeProperty("--vita-voice-energy");
     const tick = (time: number) => {
@@ -31,14 +32,26 @@ export function useVitaVoiceEnergy(
         if (painted !== surface) {
           clear(painted);
           painted = surface;
+          previous = "";
         }
-        painted.style.setProperty("--vita-voice-energy", energy.toFixed(3));
+        const next = energy.toFixed(2);
+        if (next !== previous) {
+          painted.style.setProperty("--vita-voice-energy", next);
+          previous = next;
+        }
         lastTime = time;
       }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    const visibility = () => {
+      cancelAnimationFrame(frame);
+      if (!document.hidden) frame = requestAnimationFrame(tick);
+      else if (shareWithApp) publishVitaCallLevel(0);
+    };
+    document.addEventListener("visibilitychange", visibility);
+    if (!document.hidden) frame = requestAnimationFrame(tick);
     return () => {
+      document.removeEventListener("visibilitychange", visibility);
       cancelAnimationFrame(frame);
       clear(painted);
       // Cada turno abre su propio muestreo: el nivel anterior no se filtra.

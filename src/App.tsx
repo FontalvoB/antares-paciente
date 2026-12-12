@@ -36,7 +36,6 @@ import { PanicOverlay } from "./components/PanicOverlay";
 import { SosAccessEnabled } from "./components/patient-footer";
 import { SosLayer } from "./components/SosLayer";
 import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
-import { VoiceOverlay } from "./components/VoiceOverlay";
 import { VitaWelcome } from "./components/VitaWelcome";
 import { ToastHost } from "./components/ToastHost";
 import { NotificationBannerHost } from "./components/notifications/NotificationBannerHost";
@@ -64,9 +63,7 @@ import { TestsPage } from "./pages/TestsPage";
 import { WellnessPlan } from "./features/wellness/home/WellnessPlan";
 import { WellnessHome } from "./features/wellness/home/WellnessHome";
 import { WellnessProtocol } from "./features/wellness/protocol/WellnessProtocol";
-import { WellnessDiet } from "./features/wellness/nutrition/WellnessDiet";
 import { WellnessGoalPage } from "./features/wellness/goal/WellnessGoalPage";
-import { WellnessExercise } from "./features/wellness/exercise/WellnessExercise";
 import { WellnessCloseDay } from "./features/wellness/checkin/WellnessCloseDay";
 import {
   SensitiveDataScreen,
@@ -94,7 +91,6 @@ import {
   checkinOwner,
   syncMotorCheckins,
 } from "./features/wellness/checkin/checkin-store";
-import { ProfilePage } from "./pages/ProfilePage";
 // Pantallas secundarias pesadas (Comunidad con GraphQL/medios, Medicamentos
 // con cámara/OCR, Año 365 con gráficas): se cargan bajo demanda para aligerar
 // el bundle de arranque. Ningún otro módulo las importa de forma estática.
@@ -111,6 +107,21 @@ const WellnessYearPage = lazy(() =>
     default: m.WellnessYearPage,
   })),
 );
+// Arranque (PERF 7b4a79b0): Nutrición, Ejercicio, Perfil y la capa de voz
+// (SDK de ElevenLabs) salen del bundle inicial. Se precargan en reposo al
+// entrar a la app, así el primer toque no espera el chunk.
+const loadWellnessDiet = () => import("./features/wellness/nutrition/WellnessDiet");
+const loadWellnessExercise = () => import("./features/wellness/exercise/WellnessExercise");
+const loadProfilePage = () => import("./pages/ProfilePage");
+const loadVoiceOverlay = () => import("./components/VoiceOverlay");
+const WellnessDiet = lazy(() => loadWellnessDiet().then((m) => ({ default: m.WellnessDiet })));
+const WellnessExercise = lazy(() =>
+  loadWellnessExercise().then((m) => ({ default: m.WellnessExercise })),
+);
+const ProfilePage = lazy(() => loadProfilePage().then((m) => ({ default: m.ProfilePage })));
+const VoiceOverlay = lazy(() => loadVoiceOverlay().then((m) => ({ default: m.VoiceOverlay })));
+const deferredModules = [loadVoiceOverlay, loadWellnessDiet, loadWellnessExercise, loadProfilePage];
+
 // AWA-204: demo interna de los componentes base IA-native. Solo con
 // herramientas de dev (`?motion-demo`); en producción Rollup elimina el chunk.
 const MotionDemoPage = __DEV_TOOLS__
@@ -439,6 +450,18 @@ function Shell() {
     return () => window.removeEventListener("online", sync);
   }, [flow, appReady, motorAccount]);
 
+  useEffect(() => {
+    if (flow !== "app" || !appReady) return;
+    const prefetch = () => deferredModules.forEach((load) => void load().catch(() => undefined));
+    const idle = window.requestIdleCallback;
+    if (idle) {
+      const id = idle(prefetch, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(prefetch, 800);
+    return () => window.clearTimeout(id);
+  }, [flow, appReady]);
+
   // Inset global del teclado virtual (una sola instancia para toda la app).
   useKeyboardInset();
   // Hora/batería legibles: iconos de la barra de estado según el fondo real.
@@ -527,7 +550,11 @@ function Shell() {
             <AccountLegalPrompt access={legalAccess} />
           )}
         </div>
-        {!showingLinkFlow && appReady && <VoiceOverlay />}
+        {!showingLinkFlow && appReady && (
+          <Suspense fallback={null}>
+            <VoiceOverlay />
+          </Suspense>
+        )}
         {!showingLinkFlow &&
           appReady &&
           !authLoading &&

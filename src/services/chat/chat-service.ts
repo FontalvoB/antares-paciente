@@ -118,8 +118,10 @@ export async function sendChatMessage(
   await requireLegalConsent("chat", language, signal);
   try {
     const webFetch = (globalThis as typeof globalThis & { CapacitorWebFetch?: typeof fetch }).CapacitorWebFetch;
-    const result = options?.onToken && !attachmentIds?.length && (!Capacitor.isNativePlatform() || webFetch)
-      ? await streamVitaTurn(webFetch ?? fetch, body, omitThread ? "" : threadId, expectedUserId, options.onToken, signal)
+    const stream = options?.onToken && !attachmentIds?.length && (!Capacitor.isNativePlatform() || webFetch);
+    if (!stream) options?.onBuffered?.();
+    const result = stream && options?.onToken
+      ? await streamVitaTurn(webFetch ?? fetch, body, omitThread ? "" : threadId, expectedUserId, options.onToken, signal, options.onBuffered)
       // El endpoint JSON admite attachmentIds y funciona con el HTTP nativo sin SSE.
       : await apiFetch<ChatResult>(CHAT_PATH, {
         method: "POST",
@@ -143,6 +145,7 @@ async function streamVitaTurn(
   owner: string | null,
   onToken: (token: string) => void,
   callerSignal?: AbortSignal,
+  onBuffered?: () => void,
 ): Promise<ChatResult> {
   const deadline = AbortSignal.timeout(65_000);
   const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
@@ -177,7 +180,17 @@ async function streamVitaTurn(
       await response.body?.cancel();
       throw consent ?? new ApiError({ status: response.status, message: CHAT_UNAVAILABLE_MESSAGE });
     }
-    if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
+    // Algunos gateways responden JSON al mismo POST. No reenviar un turno
+    // que pudo haberse procesado ya, ni siquiera si el SSE se interrumpe.
+    const contentType = response.headers.get("content-type")?.toLowerCase();
+    if (contentType?.includes("application/json")) {
+      onBuffered?.();
+      const result = await response.json() as ChatResult;
+      signal.throwIfAborted();
+      assertLegalConsentOwner(owner);
+      return result;
+    }
+    if (!response.body || !contentType?.includes("text/event-stream")) {
       await response.body?.cancel();
       throw new ApiError({ code: "CHAT_STREAM_INVALID", message: CHAT_UNAVAILABLE_MESSAGE });
     }

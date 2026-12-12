@@ -210,27 +210,72 @@ El evento wellness:sos de PanicOverlay inicia una cuenta de cinco segundos que a
 ## 2026-12-12 · F1-A3 · ios-builder y vita-agent
 Tras un comprobante válido, Vita invalida programa (incluye home-intake), plan nutricional y consultas del dominio, y solicita la recarga del Motor y Protocolo. WellnessDietDay guarda readDietDay en estado local y no consume los registros de nutritionIntakeLogs que usa Inicio. Para que Hoy e Historial reflejen el mismo dato, ios-builder debe integrar la lectura del día ante el evento window vita:intake-refresh y al volver a entrar. Conservar los borradores y no sumar las cantidades de la propuesta. No edité Nutrición por la división de áreas. El contrato tampoco especifica un comprobante público para la confirmación verbal hecha en servidor. Vita-agent debe exponer la señal de éxito para actualizar también ese caso sin interpretar la transcripción.
 
-## 2026-12-12 · F1-A4 · Verificación en desarrollo
-No hay conexión al gateway de desarrollo. GET /health en localhost y 127.0.0.1, puerto 5080, rechazado (curl 7). En 10.50.30.99:5080 agotó el plazo (curl 28). Las dos variables de la cuenta de prueba no están disponibles en esta sesión. No cargué archivos de entorno ni usé producción. La rama local backend-vita-tools consultada llega a 60334031 (contrato). Para verificar hacen falta dev accesible, el servicio de confirmación habilitado y sesión de prueba en desarrollo.
+## 2026-12-12 · F1-A4 · Prueba en agent-ex-large con el backend de desarrollo
 
-Evidencia parcial en screenshots/2026-12-12/ con datos sintéticos, viewport grande en Chromium, claro y oscuro. Prefijos vita-f1-chat, vita-f1-voice, vita-f1-u11 y vita-acciones. Se probaron la navegación y el evento de revisión con receptor simulado, sin activar SOS real. Las capturas no prueban la llamada del proveedor ni persistencia en la cuenta.
+Corregida la dirección de desarrollo. El build normal apunta a https://erp.agenticwellness.ai. El acceso de prueba respondió HTTP 200. Se verificó la sesión en el simulador dedicado sin imprimir datos de acceso. Se aceptó el aviso de IA solo en esa cuenta con autorización del usuario. El gateway local no es un requisito.
 
-Integración pendiente en agent-ex-large con dev y después agent-small e iPhone por el integrador. Comprobar la vuelta de voz al chat, aviso completo con teclado y texto grande, interruptor, confirmación inusual, reintento y caducidad. Salir y volver a abrir Hoy, Inicio, Protocolo, Nutrición y Medicación con el mismo titular y comprobar un solo registro. Probar SOS con dobles de servicio y sin llamadas. Comprobar audio y permisos de micrófono en dispositivo.
+- F1-A2. La consulta de ejercicio devolvió un botón «Ejercicios» en el segundo intento. Al tocarlo abrió Movilidad, 17 minutos y cuatro ejercicios, día 41. Retomar conservó el primero en pausa a 3:30. Se salió sin terminarlo. La consulta directa de contexto sin versión para exercise y day devolvió HTTP 200, estado empty. No llegó guided_workout. Revalidación probada con dos referencias y una no disponible en pruebas locales. Se necesita una referencia publicada en las acciones del contexto de ejercicio o el mecanismo documentado por vita-agent para resolverla.
+- F1-A2. Las solicitudes de Medicamentos y de información sobre SOS devolvieron texto sin acciones. No se activó ninguna alerta. En 59785a44 falta el receptor del shell para vita:sos-review.
+- F1-A3. Al solicitar una propuesta de 250 ml sin guardarla, el asistente indicó que no podía registrar datos. El POST autenticado a /api/v1/vita/me/capture/confirm sin propuesta y con confirmed=false devolvió HTTP 404. No se confirmó ni se generó un registro. Falta probar F1-S3 con una propuesta válida y comprobar persistencia tras salir y volver. La actualización por comprobante se cubre localmente.
+- F1-A4. La llamada llegó a escucha y respuesta. Al volver se mostró la transcripción. Capturas del simulador en screenshots/2026-12-12/ con prefijos vita-agua, vita-ejercicio, vita-guia, vita-medicamentos, vita-sos, vita-voz y vita-foco. Pendientes para el integrador agent-small e iPhone, permisos y entrada de audio física, y confirmación real tras habilitar las acciones. Usar dobles para comprobar el envío de SOS.
 
+## 2026-12-12 · Nutrición N-R1 y N-R2 · Alimentos por registro remoto
+
+En backend-vita-tools, ProgramController.cs recibe LogNutritionRequest y UpdateNutritionIntakeRequest. NutritionIntakePayload (NutritionDtos.cs) acepta calories, proteinG, carbsG, fatG, fiberG, waterMl, source y foodAnalysisId. No hay descripción ni alimentos. NutritionIntakeLogDto de ProgramProgressDtos.cs tampoco devuelve alimentos. Falta el equivalente de intake.items[] por comida con nombre, cantidad, unidad, gramos y kcal, proteína, carbohidratos, grasa y fibra por alimento. Se necesita que vita-agent coordine el contrato de escritura, lectura y los registros hechos por Vita. No se añaden propiedades a la API. El diario local de esta pantalla permite conservar datos en el dispositivo, pero no recuperar nombres de registros remotos sin esos campos.
+Actualización de F1-A4 tras la corrección de U11 (7077d313). En agent-ex-large oscuro se comprobó el texto de escucha, el contraste al hablar y la vuelta a Inicio al colgar. Evidencia en vita-voz-escucha-despues-large-dark.png y vita-voz-despues-large-dark.png. El acceso rápido del orbe pidió permiso de reconocimiento de voz de Apple. Se dejó sin responder porque la autorización recibida cubre el aviso de IA de la cuenta de prueba. La transcripción se vio en la pasada anterior. Queda repetir el historial tras reiniciar con el último build y completar ambos modos cuando F1-S3 entregue propuestas, referencias y acciones. Las pruebas locales cubren el eco del saludo en español e inglés, la conservación de controles y el rechazo de fechas imposibles.
+
+## 2026-12-12 · U14 y U15 · Presupuesto de 50 ms en iOS
+
+Probé ambos builds en agent-ex-large con el Inspector Web de Safari. En U14 aparecieron el turno y el indicador en 37 ms con 50 elementos montados. U15 conectó, habló y colgó sin un segundo toque de inicio. La Mac compartida tuvo picos de carga de 998. Los intervalos entre cuadros continúan superando 50 ms y el WebKit del simulador no expone longtask a PerformanceObserver. No se puede certificar la ausencia de tareas largas con estos datos. Repetir con la Mac libre o con el iPhone del integrador en la línea de tiempo de Safari, incluyendo el teclado. Resultados y método en docs/agents/evidence/u14-2026-12-12.md y u15-2026-12-12.md. El build web pasó. El primer tsc -b agotó 28 minutos y requiere repetición.
+
+## 2026-12-12 · U17 · Primer audio y prueba física
+
+Dos llamadas de prueba desde Ejercicio pasaron al estado de habla a los 2579 y 1952 ms. El objetivo es menos de 1500 ms hasta el primer sonido en iPhone. Hace falta repetir con el gesto R12 integrado, micrófono autorizado y audio real para medir el primer sonido, comprobar el saludo contextual, interrumpir a Vita y probar el envío al soltar. Ver docs/agents/evidence/u17-2026-12-12.md.
+
+## 2026-12-12 · Traspaso de Nutrición: ios-builder → ios-protocol
+
+No quedan cambios de Nutrición sin commitear en `agent/ios-ui` (último commit de Nutrición: `108fced8`). Pendiente para ios-protocol:
+- **F1-A3** (TASKS P1, REVIEW 23454ad8): Nutrición no escucha `vita:intake-refresh`. Lo que Vita confirma aparece en Inicio pero no en Hoy ni en Historial.
+- **REVIEW MEDIA (1ab05177)**: después de un registro manual, la fila de Hoy muestra los platos del plan («Pechuga de pollo, Arroz · 130 kcal») aunque solo se registró arroz. Debe mostrar solo lo confirmado.
+- **REVIEW BAJA**: `.wl-diet-search-result` está duplicado en `wellness-diet.css`; pasar a tokens `--ui-*`.
+- **N20** «Tocar todo otra vez (pasada 3)»: falta la captura en pantalla chica.
+- El aviso de privacidad de IA sigue solo en claro en modo oscuro (ver la nota de dark mode de `108fced8`).
+- «Tomar foto» con cámara real: falta probarla en el iPhone.
+- Los e2e de Nutrición están en `e2e/nutrition-states.mjs` (fixtures `e2e/fixtures/kan173.mjs` con `localDate`). Todos pasan en large-light.
+## 2026-12-12 17:06 · P0 · review · Rendimiento iOS
+- Intenté iniciar SafariDriver con perfilado automático en agent-review-perf, iOS 27. No encontró host compatible. Reintenté por UDID y MobileSafari agotó 75 s al abrir. El simulador está apagado.
+- Falta una sesión de Safari inspeccionable y el identificador de la compilación instalada para cotejar el iPhone con el paquete local. No cambié permisos de automatización.
+- PERF-2026-12-12.md contiene las pruebas web y la comparación de artefactos. Repetir en Web Inspector al disponer de la sesión y comparar tras los cambios de los dueños.
 Verificación local final de F1: npm run build (tsc -b y Vite) correcto con aviso de tamaño, lint sin errores e i18n sin claves faltantes. Vitest de Vita pasó en dos ejecuciones de 85 y 10 casos, con cobertura solapada de la tarjeta. Segundo intento de conexión a desarrollo a las 15:17 con los mismos resultados.
-
 ## 2026-12-12 · shell R9 · rendimiento de las pestañas
-
 Safari Web Inspector en agent-shell-large con cuenta de prueba y la Mac compartida bajo carga. Captura de las series en docs/agents/vita-timeline.svg. El arrastre pasó de 29,2 a 58,0 fps y de 5 a 0 eventos de nivel superior de más de 50 ms. En las cuatro pestañas pasamos de 21,5 a 27,4 fps, con 18 eventos de más de 50 ms frente a 29 antes. El máximo subió a 569,64 ms en RenderingFrame. El intervalo entre cuadros incluye esperas del simulador y no identifica por sí solo la causa. Queda medir las vistas completas con la Mac libre o en el iPhone del integrador antes de certificar 60 fps. Sin datos de la cuenta en la traza.
-
 ## 2026-12-12 · shell R11 · comprobación física
-
 El portal fijo conserva el mismo botón, con 0 pt de variación en las 450 muestras del simulador grande. En Nutrición la variación anterior era de 590 pt. Ver docs/agents/vita-scroll.svg. La pestaña Ejercicio mostró el consentimiento pendiente y no se modificó. devicectl detecta el iPhone de Pipe, pero en este worktree solo hay Debug-iphonesimulator. Falta repetir el scroll en las cuatro vistas con la compilación firmada del integrador. No se modificó la firma ni se instaló una versión distinta en el teléfono.
-
 ## 2026-12-12 · shell R13 · validación en el teléfono
-
 Capturas lado a lado en docs/agents/vita-plan-ios.png desde el WebView de agent-shell-large con la cuenta de prueba y la apariencia de iOS. Las dos capturas en claro con y sin el bloque oscuro tienen idénticos píxeles RGBA (1212 × 1572). Se preservaron los datos de la cuenta y la disposición de Inicio. Falta repetir en el iPhone con la versión firmada del integrador por el mismo límite de R11.
-
 ## 2026-12-12 · shell U4 · falta el tamaño pequeño nativo
-
 Muestreo de los píxeles del indicador y del carril en las capturas de agent-shell-large. Oscuro activo de 1,88 a 9,41 y apagado 9,10. Claro activo 6,00 y apagado 6,54. Restaurado al valor original y comprobado tras relanzar. Falta la misma medición en agent-small, reservado al integrador. La web no incluye este interruptor nativo.
+
+## 2026-12-12 18:5x · Ciclo de integración 08cdef02 (ios-builder)
+
+- Integradas shell (14), protocol (11), exercise (10), profile (4) y review. Conflictos de código:
+  - `WellnessHome.tsx`: se conservan las importaciones de las dos ramas.
+  - `VitaActions.test.tsx`: el SOS ya no sale de la pantalla (shell) y la sesión guiada consulta el contexto (exercise). Se esperan 2 salidas y 1 llamada; 17/17 en verde.
+  - `NotificationsModal.tsx`: `PatientSheet` (shell) junto con `useEffect`/`useState` (profile).
+  - La unión de es/en.json dejó 16 claves duplicadas con el mismo valor; se quitaron en 08cdef02.
+- tsc 0, lint 0, i18n Missing 0. Suite completa en curso.
+- Build de dispositivo OK. **Instalación en el iPhone fallida: CoreDeviceError 4016 (teléfono bloqueado).** Hay que reinstalar con el teléfono desbloqueado. El App.app está en `ios/DerivedData-agent/Build/Products/Debug-iphoneos/App.app` (08cdef02).
+- El arranque anterior (26f0475d) se instaló, pero no abrió: CoreDeviceError 10002, probablemente por el bloqueo.
+## 2026-12-12 · Nutrición N-R1 y N-R4 · Cierre de la pasada de ios-protocol
+- N-R1. El diario del dispositivo guarda alimentos, porciones y nutrientes por cuenta en el registro manual, el catálogo y la foto. La lectura de Vita se actualiza desde el registro confirmado de la fecha. El contrato de ingesta revisado en backend-vita-tools sigue sin aceptar ni devolver alimentos. Para mostrar nombres de Vita se necesita el campo de ítems descrito en «Alimentos por registro remoto». El historial indica cuándo falta el detalle. Se avisó al orquestador. La API permanece intacta.
+- N-R4. Se compiló, instaló y abrió la app en agent-pro-large, 836C22B4-7BED-4E4E-AC0B-40A350FB9C92. Se importaron daily-breakfast.jpg y ejercicio.jpg con simctl addmedia. AXe no logró pasar de Inicio a Nutrición. Fallaron tap, tap --tap-style physical y touch --down --up con «Timed out creating the simulator remote automation session». También se obtuvo «No translation object returned for simulator». Tras apagar y volver a arrancar solo este simulador, el fallo continuó. Hace falta repetir el recorrido nativo con la automatización disponible o en un iPhone de prueba. No se envió una imagen de la cuenta a la IA ni se alteraron permisos o consentimientos.
+- Evidencia local en screenshots/2026-12-12/comidas/. Las capturas de la captura, vista previa, escaneo, resultado, corrección, confirmación, reapertura, falta de red y foto sin comida proceden del navegador. Las fotos son archivos reales y el análisis es un doble de prueba, por lo que los alimentos de la respuesta no identifican el contenido de la foto. El integrador conserva la verificación de pantalla pequeña.
+Actualización U17 con R12 integrado. Al activar el orbe de Ejercicio desde el Inspector, el panel tardó 105 ms y el primer estado de habla 1703 ms. Cierre correcto. Queda la verificación física indicada arriba.
+## 2026-12-12 · ios-shell U1/R2 · Posición del globo al integrar U16
+En agent-ex-large, Ejercicio con una sesión a medias muestra una única propuesta «¿Retomamos donde quedaste?» y ninguna sección duplicada. El globo del shell se superpone a parte de la primera fila bajo «Tus 4 ejercicios». Revisar la reserva de espacio en ios-shell U1/R2. Capturas locales screenshots/2026-12-12/exercise-u16-integrado-large-{light,dark}.png. Pendiente el tamaño pequeño para el integrador.
+## 2026-12-12 · PF · Verificación nativa de PERF, U10 y U6
+- Se implementaron los tres cambios en agent/ios-profile. Pasaron 55 pruebas específicas, lint, i18n y las ejecuciones independientes de TypeScript y Vite. La repetición final de npm run build se interrumpió después de 20 minutos en TypeScript.
+- Se probó con datos sintéticos en Chromium y Safari del simulador asignado. Las capturas claras y oscuras están en screenshots/2026-12-12/pf-*. Los recorridos se automatizaron desde el DOM. El cruce de medianoche con lista estable se verificó con reloj simulado. La prueba visual por sí sola puede reagrupar por una recarga de datos.
+- cap sync ios terminó. Con dos trabajos simultáneos Xcode seguía en CreateBuildDescription al cabo de 20 minutos. Interrumpí el proceso, que devolvió 75 y BUILD INTERRUPTED. No se generó una app instalable. No se verificó la interacción física con AXe en Capacitor.
+- Se necesita una ventana con menor carga de la Mac para completar la compilación y repetir los recorridos nativos en 43E3A111-FBD9-4B39-A353-CEF1ABBC5B28. No hay evidencia suficiente para asegurar que hayan desaparecido las tareas largas.
+- Estado: ABIERTO

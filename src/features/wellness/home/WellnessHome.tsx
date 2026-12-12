@@ -1,3 +1,4 @@
+import { useAssessmentProgress } from "./useAssessmentProgress";
 import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -145,6 +146,8 @@ export function WellnessHome({
   const callLabel = useVitaCallLabel();
   const entrance = useHomeEntrance();
   const [inboxOpen, setInboxOpen] = useState(false);
+  const assessments = useAssessmentProgress(planOwner, data, inboxOpen);
+  const { batteriesCompleted = 0, batteriesTotal = 0 } = assessments.counts ?? {};
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -686,21 +689,34 @@ export function WellnessHome({
                 <div className="wh-inbox-empty">
                   <IonIcon icon={mailOutline} aria-hidden="true" />
                   <p>{t("No tienes mensajes nuevos")}</p>
-                  {data.batteriesCompleted >= data.batteriesTotal && (
+                  {batteriesTotal > 0 && batteriesCompleted === batteriesTotal && planOwner && (
+                    <p>{t("{completed} de {total} evaluaciones", {
+                      completed: String(batteriesCompleted), total: String(batteriesTotal),
+                    })}</p>
+                  )}
+                  {batteriesCompleted >= batteriesTotal && (
                     <IonButton fill="clear" onClick={() => setInboxOpen(false)}>{t("Volver a Inicio")}</IonButton>
                   )}
                 </div>
               )}
             </section>
 
-            {data.batteriesCompleted < data.batteriesTotal && (
+            {assessments.loading && <IonProgressBar type="indeterminate" aria-label={t("Cargando…")} />}
+            {assessments.error && (
+              <section className="wh-batteries">
+                <h2>{t("Cuestionarios de bienestar")}</h2>
+                <p role="alert">{t("No se pudo cargar la lista.")}</p>
+                <IonButton expand="block" onClick={() => void assessments.retry()}>{t("Reintentar")}</IonButton>
+              </section>
+            )}
+            {batteriesCompleted < batteriesTotal && (
               <section className="wh-batteries" aria-labelledby="wh-batteries-title">
                 <div className="wh-card-head">
                   <h2 id="wh-batteries-title">{t("Cuestionarios de bienestar")}</h2>
                   <span className="wh-counter">
                     {t("{done} de {total}", {
-                      done: String(data.batteriesCompleted),
-                      total: String(data.batteriesTotal),
+                      done: String(batteriesCompleted),
+                      total: String(batteriesTotal),
                     })}
                   </span>
                 </div>
@@ -709,7 +725,7 @@ export function WellnessHome({
                 </p>
                 <IonProgressBar
                   aria-labelledby="wh-batteries-title"
-                  value={Math.max(0, data.batteriesCompleted) / data.batteriesTotal}
+                  value={Math.max(0, batteriesCompleted) / batteriesTotal}
                 />
                 <IonButton expand="block" onClick={() => { setInboxOpen(false); openTests(); }}>
                   <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />

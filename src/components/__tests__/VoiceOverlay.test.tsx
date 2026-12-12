@@ -1,5 +1,6 @@
 import { onVitaPanelRequest } from "../../features/wellness/vita/panel-store";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { readVitaVoiceOrigin } from "../../services/chat/vita-origin";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
 import { consentFailure, requireLegalConsent, verifyLegalConsent, withdrawLegalConsent } from "../../utils/legalConsents";
@@ -13,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   lang: "es" as "es" | "en",
   stop: null as (() => Promise<void>) | null,
   sdkCallbacks: {} as { onDisconnect?: () => void },
-  app: { voiceOpen: true, voiceMinimized: false, threadId: "thread-a", minimizeVoice: vi.fn(), openVoice: vi.fn(), closeVoice: vi.fn(), showToast: vi.fn(), sendVoiceMessage: vi.fn(), upsertVoiceMessage: vi.fn(), appendChatMessages: vi.fn(), registerVoiceSession: vi.fn(), markVoiceSessionClosed: vi.fn(), refreshChatHistory: vi.fn() },
+  app: { screen: "home", voiceOpen: true, voiceMinimized: false, threadId: "thread-a", minimizeVoice: vi.fn(), openVoice: vi.fn(), closeVoice: vi.fn(), showToast: vi.fn(), sendVoiceMessage: vi.fn(), upsertVoiceMessage: vi.fn(), appendChatMessages: vi.fn(), registerVoiceSession: vi.fn(), markVoiceSessionClosed: vi.fn(), refreshChatHistory: vi.fn() },
   callbacks: {} as Record<string, (...args: any[]) => void>,
   modalDismiss: undefined as undefined | (() => void),
   eleven: {
@@ -82,6 +83,31 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  it("acepta vita:open una vez, valida la pantalla y abre la sesión de voz sin otro toque", async () => {
+    mocks.app.voiceOpen = false;
+    mocks.app.openVoice.mockClear();
+    const view = render(<VoiceOverlay />);
+    const trigger = (screen: string) => window.dispatchEvent(new CustomEvent("vita:open", {
+      cancelable: true, detail: { mode: "voice", autoStart: true, context: { source: "home", screen } },
+    }));
+    act(() => {
+      expect(trigger("another-screen")).toBe(true);
+      expect(trigger("home")).toBe(false);
+      expect(trigger("home")).toBe(false);
+    });
+    expect(mocks.app.openVoice).toHaveBeenCalledOnce();
+    mocks.app.voiceOpen = true;
+    view.rerender(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalledOnce(), { timeout: 10000 });
+    expect(mocks.session).toHaveBeenCalledWith("es", "thread-a", expect.any(AbortSignal),
+      { moduleContext: { module: "home", summary: {} } });
+    fireEvent.click(screen.getByLabelText("Toca a Vita para colgar"));
+    expect(mocks.app.closeVoice).toHaveBeenCalled();
+    view.unmount();
+    expect(readVitaVoiceOrigin()).toBeNull();
+    expect(trigger("home")).toBe(true);
+  });
 
   it.each([
     ["vita", "en"], ["vita", "es"], ["legacy", "en"], ["legacy", "es"],
@@ -430,6 +456,8 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
       render(<VoiceOverlay />);
       await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
       const say = (message: string, event_id: number) => act(() => mocks.callbacks.onMessage({ message, role: "agent", source: "ai", event_id }));
+      say("...", 0);
+      expect(screen.getByText("Estoy aquí para acompañarte.")).toBeTruthy();
       say(hello[first], 1);
       act(() => mocks.callbacks.onMessage({ message: "¿Mi plan?", role: "user", source: "user", event_id: 2 }));
       say(hello[first === "es" ? "en" : "es"], 3);
@@ -439,6 +467,26 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
       expect(screen.getByText("Respuesta útil")).toBeTruthy();
     },
   );
+
+  it("el eco del saludo no retira la propuesta y una respuesta nueva sí la sustituye", async () => {
+    mocks.eleven.isSpeaking = true;
+    render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const say = (message: string, event_id: number, actions?: unknown[]) =>
+      act(() => mocks.callbacks.onMessage({ role: "agent", source: "ai", message, event_id, actions }));
+    say("Revisa el agua", 10, [{
+      type: "capture_proposal", proposalId: "mock", kind: "record_water", resumen: "Agua",
+      campos: { amountMl: 250 }, requiresAdditionalConfirmation: false, expiresAt: new Date(Date.now() + 60000).toISOString(),
+    }]);
+    expect(screen.getByText("Confirmar")).toBeTruthy();
+    say("Hola, soy Vita.", 11);
+    say("…", 12);
+    expect(screen.getByText("Revisa el agua")).toBeTruthy();
+    expect(screen.getByText("Confirmar")).toBeTruthy();
+    say("Nueva respuesta", 13);
+    expect(screen.queryByText("Confirmar")).toBeNull();
+    expect(screen.getByText("Nueva respuesta")).toBeTruthy();
+  });
 
   it("corrige e interrumpe la misma respuesta por response_id", async () => {
     render(<VoiceOverlay />);

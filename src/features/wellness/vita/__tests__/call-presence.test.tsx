@@ -73,6 +73,19 @@ describe("Presencia de la llamada minimizada", () => {
     expect(readVitaCallLevel()).toBe(0);
   });
 
+  it("no reescribe energía idéntica ni actualiza React durante el silencio", () => {
+    const scene = document.createElement("div");
+    const paint = vi.spyOn(scene.style, "setProperty");
+    const read = vi.fn(() => 0);
+    const render = vi.fn(() => useVitaVoiceEnergy({ current: scene }, true, read));
+    renderHook(render);
+    const initial = render.mock.calls.length;
+    flush(60);
+    expect(read).toHaveBeenCalledTimes(60);
+    expect(paint).toHaveBeenCalledTimes(1);
+    expect(render).toHaveBeenCalledTimes(initial);
+  });
+
   it("a pantalla completa no comparte nada con Inicio", () => {
     const scene = document.createElement("div");
     const read = vi.fn(() => 0.8);
