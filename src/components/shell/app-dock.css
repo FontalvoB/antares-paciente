@@ -144,13 +144,16 @@
   pointer-events: auto;
   touch-action: none;
   top: var(--orb-lift, 0px);
-  left: calc(100% - var(--ui-dock-item-h));
-  width: var(--ui-dock-item-h);
-  height: var(--ui-dock-item-h);
+  left: calc(100% - var(--orb-size, var(--ui-dock-item-h)));
+  width: var(--orb-size, var(--ui-dock-item-h));
+  height: var(--orb-size, var(--ui-dock-item-h));
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
+  appearance: none;
+  box-shadow: none;
+  clip-path: circle(48%);
   cursor: grab;
   transition: translate var(--motion-base) var(--motion-ease-out);
   -webkit-tap-highlight-color: transparent;
@@ -159,20 +162,10 @@
 .vita-landing .hm2-dock-vita[data-edge="left"] { left: 0; }
 .vita-landing .hm2-dock-vita[data-dragging] { transition: none; cursor: grabbing; }
 .hm2-dock-vita-art { position: relative; display: block; width: 100%; height: 100%; }
+.hm2-dock-vita:focus-visible { clip-path: none; }
 .hm2-dock-vita:focus-visible, .app-dock .dock-sos.ion-focused {
   outline: var(--ui-focus-width) solid var(--ui-focus);
   outline-offset: var(--ui-focus-offset);
-}
-.vita-listening { display: none; }
-.app-shell:has(.vita-wake-indicator) .vita-listening {
-  display: block;
-  position: absolute;
-  right: 0;
-  bottom: var(--ui-space-1);
-  padding: var(--ui-space-1);
-  color: var(--ui-on-primary);
-  background: var(--ui-primary);
-  border-radius: 50%;
 }
 .patient-footer:has(> .app-dock) > :is(.vita-companion, .vita-nudge) {
   width: min(calc(100% - var(--ui-dock-h)), calc(var(--ui-dock-max-w) - var(--ui-dock-h)));
@@ -185,13 +178,6 @@
   translate: calc(.5 * var(--ui-dock-h)) 0;
 }
 .patient-footer:has(> .app-dock) > .vita-companion::after { display: none; }
-html[data-vita-minimized-phase] .vita-landing .hm2-dock-call-meter {
-  top: auto;
-  bottom: 0;
-  color: var(--ui-text);
-  background: var(--ui-surface);
-  border-radius: var(--ui-radius-pill);
-}
 @media (prefers-reduced-motion: reduce) {
   .vita-landing .hm2-dock-vita { transition: opacity var(--motion-micro); }
 }

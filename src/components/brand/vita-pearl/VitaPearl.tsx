@@ -108,7 +108,7 @@ export function VitaPearl({
     try {
       instance = createPearlEngine({
         canvas,
-        layout: LAYOUTS[variant],
+        layout: size === "dock" ? { ...LAYOUTS[variant], floating: true } : LAYOUTS[variant],
         fps: 60,
         expression: initial.expression,
         reduced: initial.reducedMotion,
@@ -132,7 +132,7 @@ export function VitaPearl({
       instance.destroy();
       if (engine.current === instance) engine.current = null;
     };
-  }, [showCanvas, variant]);
+  }, [showCanvas, variant, size]);
 
   useEffect(() => {
     engine.current?.update({ expression, reduced: reducedMotion, tone, paused });

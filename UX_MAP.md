@@ -520,3 +520,9 @@ La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` 
 Al volver al chat, el aviso completo queda visible y la preferencia de escucha se desplaza con el historial. La conversación muestra una bienvenida por hilo, las preguntas y las respuestas sin duplicar fragmentos de apertura. El filtro solo afecta a la presentación.
 ### F1-A2 · Acciones sugeridas
 Desde chat o voz, tocar una acción abre la pantalla autorizada y deja libre la vista. Ejercicio vuelve a consultar al Motor y conserva la decisión de empezar. SOS va primero y solicita la confirmación sin cuenta regresiva. Si el shell no la admite, se indica el acceso manual. Solo la decisión explícita de activar envía el aviso.
+
+### Ronda 2 · Marco y hojas del paciente (modo A)
+- [frontend] La ruta conserva el desplazamiento bajo las barras. Al final de la lista, la última acción se puede llevar por encima del Navbar. El teclado libera el espacio inferior.
+- [frontend] El gesto de arrastre guarda el borde y la altura relativa de Vita en el dispositivo. Un toque abre voz y una pulsación larga abre chat.
+- [frontend] Accesos, Explorar, Notificaciones y el sobre de Bandeja conservan la ruta de origen. Cerrar con X, fondo o deslizamiento devuelve el foco al origen. La selección de otro destino se ejecuta tras el cierre.
+- [backend] Avisos y mensajes conservan sus estados de carga, vacío y error. Cerrar la hoja no marca avisos como leídos.
