@@ -1028,6 +1028,101 @@ Revisión de diffs, capturas y resultados del builder. Los cinco archivos JavaSc
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 27831238
+
+Se revisaron los cambios de cada commit y las resoluciones de integración. Se comprobaron la sintaxis de los 28 archivos TypeScript modificados y de la matriz de Playwright, la lectura de ambos JSON y el registro de voz en aislamiento. Se inspeccionaron capturas del equipo. En shell-contraste0-despues-{small,large}-dark.png, Inicio en Perfil alcanza 5,49:1 (#5052d4 sobre #f5f4fa), lo que resuelve el contraste señalado en acb9bbe5. No se ejecutaron el build, las suites completas ni el dictado en dispositivo.
+
+## 379af0b5 fix(protocol): acreditar Vitales al guardar y reintentar sin duplicar mediciones — revisado 2026-12-12 13:03
+
+- [MEDIA] e2e/wellness-onboarding.mjs:180 — Tras guardar el peso, creditVitals acredita el tercer paso y «Ahora» pasa a Emocional. El recorrido manual todavía espera «Ya lo hice», por lo que se detiene antes del cofre en la ruta de éxito → esperar la acreditación como en kan173-matrix.spec.mjs:550–557 y comprobar 3/5 al regresar. Actualizar también el paso 7 del handoff.
+- [MEDIA] src/features/wellness/vitals/WellnessVitals.tsx:176 — Si falla solo la acreditación, el primer cambio de campo o de métrica borra el reintento mediante editCapture y clearFeedback. La medición ya quedó registrada → separar el paso pendiente del estado del formulario, conservarlo por cuenta y día y probar que se puede reintentar tras cambiar de métrica sin reenviar la medición.
+
+## 47cef80e fix(protocol): conservar los puntos del cofre y mostrar la misma racha que Inicio — revisado 2026-12-12 13:03
+
+- [MEDIA] src/features/wellness/protocol/WellnessProtocol.tsx:491 — Con cuenta, el cofre ya recupera sus puntos. En modo local, chestXp vuelve a cero al remontar aunque el historial conserve el cofre abierto. La condición de la línea 939 oculta el importe → reconstruir el crédito local de la fecha a partir del historial y la regla de puntos local. Probar cierre y reapertura sin sumar dos veces.
+
+## 9e974ee9 style(exercise): separar el estado semanal del foco de cada sesión — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## d982c785 style(exercise): distinguir el descanso de los ajustes del chequeo — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## e2d945d6 fix(exercise): distinguir el guardado local del envío al Motor — revisado 2026-12-12 13:03
+
+- [BAJA] src/features/wellness/exercise/GuidedSession.tsx:172 — «Guardado» deja al icono del teléfono, oculto para VoiceOver, como única indicación del destino local → usar «Guardado en este dispositivo» en ambos idiomas sin prometer sincronización.
+
+## ed767ee0 feat(vita): dictar y escuchar sobre la pantalla actual y recuperar la escucha local — revisado 2026-12-12 13:03
+
+- [MEDIA] src/features/wellness/vita/quick-store.ts:17 — El último panel registrado sustituye al anterior. Si se monta un segundo panel para la vista previa de volver y se cancela el gesto, su limpieza borra el receptor. En la prueba aislada, registrar A, registrar B, desmontar B y llamar a requestQuickVoice devolvió false sin invocar A → excluir los paneles bajo ScreenPeekContext del registro y probar la cancelación con el panel original aún montado.
+- [MEDIA] src/features/wellness/vita/QuickVoice.tsx:89 — «Enviar» queda disponible durante la escucha y el texto reconocido se pinta en un párrafo sin edición. Si el dictado cambia una cifra, la única corrección es cerrar y empezar de nuevo → ofrecer un campo editable al detener la escucha y enviar únicamente el texto revisado. Cubrir el cambio de una cifra antes del envío.
+- [BAJA] src/features/wellness/vita/vita.css:1194 — El diálogo y el indicador de escucha introducen --wh, --tx y --pur en estilos nuevos. Estos alias no siguen necesariamente el tema del módulo al montar el modal fuera de la página → usar los tokens de superficie, texto y acción --ui-* y comprobar el contraste en el portal de Ionic.
+
+## 05889056 Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 690ac3b3 feat(vita): ilustrar las listas del catálogo y conservar la posición de lectura — revisado 2026-12-12 13:03
+
+- [MEDIA] src/utils/vitaActions.ts:28 — La acción «Progreso» abre wellness-vitals, dedicada a mediciones. Cuando la respuesta trata de racha, puntos o cofre, la pantalla de destino carece de esos datos → dirigir el progreso del programa a Protocolo y reservar «Signos vitales» para mediciones. Añadir una prueba de navegación desde una respuesta sobre recompensas.
+
+## a72883f4 fix(vita): indicar análisis y permitir volver a adjuntar tras un error — revisado 2026-12-12 13:03
+
+- [BAJA] src/features/wellness/vita/VitaEntry.tsx:501 — Cada actualización de texto o token crea e invierte una copia de todo el historial visible para buscar el último mensaje del usuario → usar findLast o recorrer desde el final sin copiar el arreglo.
+
+## 072c8a74 feat(shell): exponer los estados y gestos del orbe de Vita desde PatientLayout — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## e7481c4d fix(vita): distinguir enlaces del Motor de tareas de ejercicio anteriores — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 2a4bac81 Merge branch 'agent/ios-shell' into agent/ios-assistant — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 2962b8ed docs(vita): registrar evidencias y pruebas pendientes en dispositivo — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 1f486571 docs(shell): registrar el recorrido de Vita, Inicio y Perfil y las pruebas pendientes — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 7b94772b fix(exercise): respetar el descanso en la semana y el mensaje de Vita — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## eee236c7 fix(shell): mantener legible el enlace Inicio en la cabecera de Perfil — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## df28eebd docs(blockers): ciclo de integración con exercise, protocol, shell y vita — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 5304f584 docs(blockers): iPhone sin instalar en este ciclo (4016) — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 0513a807 Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## b6c632c7 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## f00e3b83 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
+## 27831238 Merge branch 'agent/ios-assistant' into agent/ios-ui — revisado 2026-12-12 13:03
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1272,3 +1367,26 @@ fa1a12d9 [reviewed]
 48919b1a [reviewed]
 454f8c6a [reviewed]
 b7ac2a3a [reviewed]
+
+379af0b5 [reviewed]
+47cef80e [reviewed]
+9e974ee9 [reviewed]
+d982c785 [reviewed]
+e2d945d6 [reviewed]
+ed767ee0 [reviewed]
+05889056 [reviewed]
+690ac3b3 [reviewed]
+a72883f4 [reviewed]
+072c8a74 [reviewed]
+e7481c4d [reviewed]
+2a4bac81 [reviewed]
+2962b8ed [reviewed]
+1f486571 [reviewed]
+7b94772b [reviewed]
+eee236c7 [reviewed]
+df28eebd [reviewed]
+5304f584 [reviewed]
+0513a807 [reviewed]
+b6c632c7 [reviewed]
+f00e3b83 [reviewed]
+27831238 [reviewed]
