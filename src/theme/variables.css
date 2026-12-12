@@ -495,6 +495,7 @@ ion-app {
       .app-shell:not(:has(.patient-layout)),
       .patient-layout:not([data-patient-screen="prof"]),
       .sos-reference.is-countdown,
+      ion-modal.xp-modal, ion-popover.xp-peek,
       ion-modal.notifications-modal, ion-modal.wh-inbox-modal,
       ion-modal.wc-sheet,
       ion-modal.wl-diet-modal,

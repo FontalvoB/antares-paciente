@@ -13,6 +13,8 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · protocol · U10 · La versión local de Explorar mueve a la cabecera el SOS que U1 elimina. Las capturas u10-final muestran botón y mosaico SOS. U1 también elimina onPanic del llamador. (REVIEW 7c38da4b) — Integrar la barra de cierre sin recuperar xp-sos ni onPanic. Verificar tipos, ausencia de duplicados y acceso al único SOS desde la navegación al cerrar Explorar, con búsqueda activa y en ambos temas.
+- [ ] P1 · protocol · U6 · Si Notificaciones queda abierta al cambiar de día, los avisos de ayer siguen en Requieren tu acción. El cálculo de hoy se memoriza solo por lista y apertura. (REVIEW f4c37513) — Reagrupar al pasar la medianoche local y al volver del segundo plano. Probar 23:59 a 00:01 sin modificar la lista ni reabrir la hoja.
 - [ ] P0 · nutrition · En la vista previa de una foto apenas se leen «Revisa tu foto» y «Volver a tomar foto» (REVIEW b9ef40ec) — título y acción alcanzan 4,5:1 sobre sus fondos reales en claro y oscuro, en ambos tamaños. Verificar con una foto de galería y comprobar que se puede repetir o descartar.
 - [x] P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
 - [x] P0 · shell · En Perfil oscuro el enlace Inicio pierde contraste sobre la cabecera clara (REVIEW acb9bbe5) — medir al menos 4,5:1 para Inicio y 3:1 para la flecha en ambos temas y tamaños, también al volver desde Inicio.
@@ -282,4 +284,4 @@ borde+sombra+radio grande). Claro y oscuro, tocar todo con la cuenta real, captu
 - [x] P1b · ux · U7 Bandeja — rediseño con título y jerarquía, sin texto demo, progreso real (0 de 7 = barra vacía), estado vacío con CTA, claro y oscuro (captura 03)
 - [x] P1b · ux · U8 SOS en marcha — sigue el modo del sistema, logo del orbe sin fondo blanco (asset transparente), cabecera legible, sin 👋, aprovechar el espacio con la info útil (contacto, ubicación) (captura 04)
 - [x] P1b · ux · U9 Tu Plan de Bienestar / Programa — orbe perlado correcto (no el viejo deformado), fila de íconos con estado, imágenes no cortadas (captura 05)
-- [ ] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)
+- [x] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)

@@ -20,7 +20,8 @@ import {
   mailOutline,
   medkit,
   notificationsOutline,
-  sparkles,
+  chatbubbleOutline,
+  searchOutline,
 } from "ionicons/icons";
 import { LanguageToggle } from "../../../components/LanguageToggle";
 import { durations, seconds } from "../../../design/motion";
@@ -125,31 +126,25 @@ function UpcomingCard({ capability, notified, onToggleNotify, onPeek, motionProp
   );
 }
 
-/** Destacado editorial con foto. Si falla, el resto de Explorar sigue visible. */
-function FeatureCard({ capability, notified, onOpen, onToggleNotify }: {
+/** El aviso sigue disponible si falla la foto. */
+function FeatureCard({ capability, notified, onToggleNotify }: {
   capability: Capability;
   notified: boolean;
-  onOpen: (capability: Capability) => void;
   onToggleNotify: (id: CapabilityId) => void;
 }) {
   const { t } = useI18n();
   const [broken, setBroken] = useState(false);
-  if (broken || !capability.feature) return null;
-  const upcoming = capability.status === "upcoming";
   return (
-    <section className="xp-feature" aria-labelledby="xp-feature-title">
-      <img className="xp-feature-photo" src={capability.feature.photo} alt="" decoding="async" draggable={false} onError={() => setBroken(true)} />
-      <div className="xp-feature-copy">
-        <span className="xp-feature-badge">{upcoming ? t("Próximamente") : t("Nuevo")}</span>
-        <h2 id="xp-feature-title">{t(capability.description)}</h2>
-        <p>{t(capability.title)}</p>
-      </div>
-      {upcoming ? (
-        <NotifyButton capability={capability} notified={notified} onToggle={onToggleNotify} className="xp-feature-notify" />
-      ) : (
-        <IonButton fill="clear" className="xp-feature-hit" aria-label={`${t(capability.title)}. ${t(capability.description)}`} onClick={() => onOpen(capability)} />
+    <article className="xp-feature" aria-labelledby="xp-feature-title">
+      {!broken && capability.feature && (
+        <img className="xp-feature-photo" src={capability.feature.photo} alt="" decoding="async" draggable={false} onError={() => setBroken(true)} />
       )}
-    </section>
+      <div className="xp-feature-copy">
+        <h3 id="xp-feature-title">{t(capability.title)}</h3>
+        <p>{t(capability.description)}</p>
+      </div>
+      <NotifyButton capability={capability} notified={notified} onToggle={onToggleNotify} className="xp-feature-notify" />
+    </article>
   );
 }
 
@@ -201,7 +196,8 @@ export function ExploreSheet({
     () => matchCapabilities(items.filter((item) => item.status === "upcoming"), query, t),
     [items, query, t],
   );
-  const feature = query ? null : pickFeature(items);
+  const feature = query.trim() ? null : pickFeature(upcoming);
+  const otherUpcoming = upcoming.filter((item) => item !== feature);
   const empty = grid.length === 0 && upcoming.length === 0;
   const sosTile = grid.find((item) => item.id === "sos");
   const primary = query.trim() || grid.length <= 8
@@ -255,18 +251,17 @@ export function ExploreSheet({
       enterAnimation={reducedMotion ? fadeIn : undefined}
       leaveAnimation={reducedMotion ? fadeOut : undefined}
     >
-      <IonContent className="xp-content" fullscreen>
+      <div className="xp-toolbar">
+        <IonButton className="xp-close" onClick={onDismiss} aria-label={t("Cerrar")}>
+          <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
+        </IonButton>
+        <IonButton className="xp-sos" data-sos-access onClick={onPanic} aria-label={t("Abrir SOS de emergencia")}>
+          <IonIcon slot="start" icon={medkit} aria-hidden="true" />
+          SOS
+        </IonButton>
+      </div>
+      <IonContent className="xp-content">
         <div className="xp-inner">
-          <div className="xp-toolbar">
-            <IonButton className="xp-close" onClick={onDismiss} aria-label={t("Cerrar")}>
-              <IonIcon slot="icon-only" icon={close} aria-hidden="true" />
-            </IonButton>
-            <IonButton className="xp-sos" data-sos-access onClick={onPanic} aria-label={t("Abrir SOS de emergencia")}>
-              <IonIcon slot="start" icon={medkit} aria-hidden="true" />
-              SOS
-            </IonButton>
-          </div>
-
           <header className="xp-header">
             <h1 id="xp-title">{t("Explorar")}</h1>
             <p>{t("Todo lo que puedes hacer en Agentic Wellness")}</p>
@@ -275,7 +270,7 @@ export function ExploreSheet({
           <IonSearchbar
             className="xp-search"
             value={query}
-            searchIcon={sparkles}
+            searchIcon={searchOutline}
             placeholder={t("Busca o pregúntale a Vita")}
             aria-label={t("Busca o pregúntale a Vita")}
             showCancelButton="never"
@@ -286,21 +281,11 @@ export function ExploreSheet({
             }}
           />
 
-          {feature && (
-            <FeatureCard
-              key={feature.id}
-              capability={feature}
-              notified={notify.includes(feature.id)}
-              onOpen={open}
-              onToggleNotify={onToggleNotify}
-            />
-          )}
-
           {empty ? (
             <div className="xp-empty" role="status">
               <p>{t("No encontramos «{query}» en Explorar.", { query: query.trim() })}</p>
               <IonButton shape="round" className="xp-ask" onClick={onAskVita}>
-                <IonIcon slot="start" icon={sparkles} aria-hidden="true" />
+                <IonIcon slot="start" icon={chatbubbleOutline} aria-hidden="true" />
                 {t("Pregúntale a Vita")}
               </IonButton>
             </div>
@@ -308,18 +293,30 @@ export function ExploreSheet({
             <>
               {primary.length > 0 && section("xp-available", t("Disponible"), tiles(primary))}
               {upcoming.length > 0 && section("xp-upcoming", t("Próximamente"), (
-                <ul className="xp-soon-rail">
-                  {upcoming.map((capability, index) => (
-                    <UpcomingCard
-                      key={capability.id}
-                      capability={capability}
-                      notified={notify.includes(capability.id)}
+                <>
+                  {feature && (
+                    <FeatureCard
+                      key={feature.id}
+                      capability={feature}
+                      notified={notify.includes(feature.id)}
                       onToggleNotify={onToggleNotify}
-                      onPeek={openPeek}
-                      motionProps={enter(primary.length + index)}
                     />
-                  ))}
-                </ul>
+                  )}
+                  {otherUpcoming.length > 0 && (
+                    <ul className="xp-soon-rail">
+                      {otherUpcoming.map((capability, index) => (
+                        <UpcomingCard
+                          key={capability.id}
+                          capability={capability}
+                          notified={notify.includes(capability.id)}
+                          onToggleNotify={onToggleNotify}
+                          onPeek={openPeek}
+                          motionProps={enter(primary.length + index)}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </>
               ))}
               {remaining.length > 0 && section("xp-more", t("Más opciones"), tiles(remaining, primary.length + upcoming.length))}
             </>
