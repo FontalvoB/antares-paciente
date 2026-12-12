@@ -246,7 +246,7 @@ imprimirla), alternando `xcrun simctl ui <udid> appearance dark|light`; contrast
 sin fondos blancos sueltos, imágenes/íconos 3D legibles, sin parpadeo al cambiar de modo con la app
 abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vista.
 
-- [~] P1b · dark · D1 Auditoría — recorrer todas las rutas en oscuro, listar en UX_MAP/DARK.md cada vista con defectos (captura) y ordenar por gravedad
+- [x] P1b · dark · D1 Auditoría — recorrer todas las rutas en oscuro, listar en UX_MAP/DARK.md cada vista con defectos (captura) y ordenar por gravedad
 - [ ] P1b · dark · D2 Protocolo y «Tu día» (vitales, emocional, cofre, registro) — oscuro completo y probado tocando todo
 - [ ] P1b · dark · D3 Nutrición (Hoy, menú, foto de comida, registro manual, agua, suplementos, historial) — oscuro completo y probado
 - [ ] P1b · dark · D4 Ejercicio (semana, rutina, sesión en curso, descanso, finalizado) — oscuro completo y probado
