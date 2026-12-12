@@ -19,10 +19,6 @@ import {
   updateDietMeal,
   syncConfirmedIntake,
 } from "../nutrition/diet-store";
-import {
-  dismissSuggestion,
-  isSuggestionDismissed,
-} from "../nutrition/nutrition-suggestion";
 import { localISODate } from "../state/wellness-home-store";
 
 const TOKEN_KEY = "copp_access_token";
@@ -65,7 +61,6 @@ describe("aislamiento por propietario", () => {
     });
     saveDishChoice(today, "dinner", 1);
     setDietSimplified(true);
-    dismissSuggestion(date);
 
     signIn("paciente-b");
     const day = readDietDay(today, date);
@@ -76,7 +71,6 @@ describe("aislamiento por propietario", () => {
     expect(day.manualSimple).toBe(false);
     expect(listDietEntries()).toEqual([]);
     expect(mealsLoggedByDate()).toEqual({});
-    expect(isSuggestionDismissed(date)).toBe(false);
   });
 
   it("cuenta B no modifica ni borra datos de A", () => {

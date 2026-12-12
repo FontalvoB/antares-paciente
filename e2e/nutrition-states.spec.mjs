@@ -105,18 +105,12 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
     if (scenario === "parcial") {
       // N2: la tarjeta «Ahora» lleva la CTA; N4: Vita explica el plan y abre el panel.
       await expect(page.locator(".wl-diet-now").getByRole("button", { name: /Lo comí/ })).toBeVisible();
-      await scrollTo(page, ".wl-diet-why");
-      await expect(page.locator(".wl-diet-why")).toContainText("Hoy entrenas");
+      await expect(page.locator(".wl-diet-why,.wl-diet-vita")).toHaveCount(0);
       // N13: aviso legal en una línea pequeña con ícono; nunca la línea suelta de «pendiente».
       await scrollTo(page, ".wl-diet-notice");
       await expect(page.locator(".wl-diet-notice ion-icon")).toHaveCount(1);
       await expect(page.locator(".wl-diet-notice")).not.toContainText("pendiente de revisión");
       await shot(page, "parcial-pie");
-      await scrollTo(page, ".wl-diet-why");
-      await page.locator(".wl-diet-why").getByRole("button", { name: "Pregúntale a Vita" }).click();
-      await expect(page.getByRole("dialog").first()).toBeVisible();
-      await shot(page, "parcial-vita");
-      await page.keyboard.press("Escape");
       // N11: la fila se despliega con alimentos (ícono 3D + porción) y solo una a la vez.
       const dinner = page.locator("#wl-meal-card-dinner .wl-diet-meal-toggle");
       const breakfast = page.locator("#wl-meal-card-breakfast .wl-diet-meal-toggle");

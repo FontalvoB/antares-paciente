@@ -32,6 +32,14 @@ function render(ui: Parameters<typeof renderWithTestingLibrary>[0]) {
 }
 
 // AWA-209: la ficha Suplemento depende del módulo de medicamentos (fuera de estas pruebas).
+const { say, cancelBubble } = vi.hoisted(() => {
+  const cancelBubble = vi.fn();
+  return { say: vi.fn(() => cancelBubble), cancelBubble };
+});
+vi.mock("../vita", async (original) => ({
+  ...(await original<object>()),
+  vitaBubble: { say },
+}));
 vi.mock("../../../hooks/useMedicationCapabilities", () => ({
   useMedicationCapabilities: () => ({ owner: null, enabled: false, canManage: false, canSnooze: false, isLoading: false }),
 }));
@@ -280,25 +288,17 @@ describe("Hoy (2.2)", () => {
     expect(screen.getByText("Manual").closest("button")!.disabled).toBe(false);
   });
 
-  it("muestra una sola sugerencia de Vita basada en datos, sin suplementos, y se puede descartar", () => {
+  it("retira los dos bloques en línea y cancela el mensaje de Vita al salir", () => {
     const view = render(<WellnessDiet />);
-    const card = screen.getByRole("complementary", {
-      name: "Sugerencia de Vita",
-    });
-    expect(card.textContent).toMatch(/Te faltan \d+ g de proteína hoy/);
-    expect(card.textContent).not.toMatch(/creatina|suplement|dosis/i);
-    expect(
-      screen.getAllByRole("complementary", { name: "Sugerencia de Vita" }),
-    ).toHaveLength(1);
-    fireEvent.click(within(card).getByText("Ahora no"));
-    expect(
-      screen.queryByRole("complementary", { name: "Sugerencia de Vita" }),
-    ).toBeNull();
+    expect(document.querySelector(".wl-diet-vita,.wl-diet-why")).toBeNull();
+    expect(say).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "diet",
+        text: expect.stringMatching(/proteína/),
+      }),
+    );
     view.unmount();
-    render(<WellnessDiet />);
-    expect(
-      screen.queryByRole("complementary", { name: "Sugerencia de Vita" }),
-    ).toBeNull();
+    expect(cancelBubble).toHaveBeenCalled();
   });
 });
 

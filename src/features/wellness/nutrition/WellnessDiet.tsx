@@ -56,11 +56,7 @@ import { FOODS, MEAL_IDS } from "./meal-catalog";
 import type { FoodId, MealId } from "./meal-catalog";
 import { readNutritionTab, writeNutritionTab } from "./nutrition-tab";
 import type { NutritionTab } from "./nutrition-tab";
-import {
-  dismissSuggestion,
-  isSuggestionDismissed,
-  pickSuggestion,
-} from "./nutrition-suggestion";
+import { pickSuggestion, dietMessage, offerDietMessage } from "./diet-message";
 import {
   hapticError,
   hapticSuccess,
@@ -73,13 +69,14 @@ import { NutritionTabs } from "./components/NutritionTabs";
 import { TodaySummary } from "./components/TodaySummary";
 import { QuickActions } from "./components/QuickActions";
 import { WaterCard } from "./components/WaterCard";
-import { VitaSuggestion } from "./components/VitaSuggestion";
+import { IonIcon } from "@ionic/react";
+import { timeOutline } from "ionicons/icons";
 import { TodayMealCard } from "./components/TodayMealCard";
 import { NowMealCard } from "./components/NowMealCard";
 import { DietStateCard } from "./components/DietStateCard";
 import { PlanEndedNotice } from "./components/PlanEndedNotice";
 import { nutritionPlanEnded } from "./plan-ended";
-import { VitaWhy } from "./components/VitaWhy";
+
 import { SwapSheet } from "./components/SwapSheet";
 import { CaptureFlow } from "./components/CaptureFlow";
 import type { CapturePhase } from "./components/CaptureFlow";
@@ -231,10 +228,6 @@ function WellnessDietDay({
   );
   const phaseName = motorDay?.exercise?.phase.name;
   const [celebrated, setCelebrated] = useState<MealId | null>(null);
-  const [dismissed, setDismissed] = useState(() =>
-    isSuggestionDismissed(todayIso),
-  );
-
   const setTab = (next: NutritionTab) => setTabState(next);
   useEffect(() => {
     writeNutritionTab(tab);
@@ -367,7 +360,7 @@ function WellnessDietDay({
       ? { entries: listDietEntries(), meals: mealsLoggedByDate() }
       : null;
   const suggestion =
-    dismissed || !plan
+    tab !== "hoy" || !plan
       ? null
       : pickSuggestion({
           now: new Date(),
@@ -383,6 +376,15 @@ function WellnessDietDay({
           waterMl: log.waterMl,
           waterGoalMl: waterGoal,
         });
+
+  const message =
+    tab === "hoy" && plan
+      ? dietMessage(suggestion, fmt, whyLines[0])
+      : undefined;
+  const messageId = todayIso + "-" + (suggestion?.kind ?? "plan");
+  useEffect(() => {
+    if (message) return offerDietMessage(messageId, message);
+  }, [messageId, message]);
 
   function update(action: () => void) {
     try {
@@ -472,16 +474,6 @@ function WellnessDietDay({
     )?.meals.find((meal) => meal.id === id);
     return kept?.option === option;
   }
-
-  const focusMeal = (id: MealId) => {
-    setOpenMeal(id);
-    const card = document.getElementById(`wl-meal-card-${id}`);
-    card?.scrollIntoView?.({
-      behavior: reduced ? "auto" : "smooth",
-      block: "center",
-    });
-    card?.focus({ preventScroll: true });
-  };
 
   const transition = reduced ? REDUCED : SPRING.default;
   const dateLabel = today.toLocaleDateString(
@@ -646,22 +638,6 @@ function WellnessDietDay({
                     )}
                   </p>
                 )}
-                {suggestion && (
-                  <VitaSuggestion
-                    suggestion={suggestion}
-                    fmt={fmt}
-                    onAccept={() =>
-                      suggestion.kind === "protein"
-                        ? focusMeal(suggestion.meal)
-                        : addWater(250)
-                    }
-                    onDismiss={() => {
-                      dismissSuggestion(todayIso);
-                      setDismissed(true);
-                    }}
-                  />
-                )}
-
                 {/* N8: sin menú no hay comidas que listar; el estado lo explica arriba. */}
                 {plan && (
                   <section
@@ -715,17 +691,11 @@ function WellnessDietDay({
                     ))}
                   </section>
                 )}
-                {(plan || catalogInReview) && (
-                  <VitaWhy
-                    reasons={whyLines}
-                    goal={goal}
-                    expanded={vitaPanel.expanded}
-                    reviewNote={
-                      catalogInReview ? t(CONTENT_REVIEW_NOTICE) : undefined
-                    }
-                    onAsk={() => vitaPanel.open()}
-                    fmt={fmt}
-                  />
+                {catalogInReview && (
+                  <p className="wl-diet-why-review" role="status">
+                    <IonIcon icon={timeOutline} aria-hidden="true" />
+                    <span>{t(CONTENT_REVIEW_NOTICE)}</span>
+                  </p>
                 )}
               </>
             )}
