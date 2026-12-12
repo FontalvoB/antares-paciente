@@ -872,10 +872,22 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
   font-size: 1.5rem;
 }
 .ex-done-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
   margin: 0;
   color: var(--ui-text-secondary);
   font-size: 0.9375rem;
   line-height: 1.4;
+}
+.ex-done-save ion-icon {
+  flex: none;
+  font-size: 1.25rem;
+}
+.ex-done-save.is-failed {
+  color: var(--ui-text);
+  text-align: start;
 }
 .ex-done-save.is-saved {
   color: var(--ui-success);

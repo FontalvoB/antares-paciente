@@ -3,7 +3,11 @@ import { IonButton, IonIcon } from "@ionic/react";
 import {
   arrowForward,
   checkmark,
+  checkmarkCircleOutline,
   chevronDown,
+  cloudOfflineOutline,
+  cloudUploadOutline,
+  phonePortraitOutline,
   close,
   pause,
   play,
@@ -165,7 +169,13 @@ export function SessionDone(props: {
       ? t("Paso Ejercicio completado · +{points} puntos", { points: number.format(props.points) })
       : t("Paso Ejercicio completado"),
     failed: t("No pudimos guardar el paso. Tu sesión quedó en el teléfono."),
-    local: t("Guardado en el teléfono. Se sincronizará cuando tengas conexión."),
+    local: t("Guardado"),
+  }[props.save];
+  const saveIcon = {
+    saving: cloudUploadOutline,
+    saved: checkmarkCircleOutline,
+    failed: cloudOfflineOutline,
+    local: phonePortraitOutline,
   }[props.save];
   return (
     <section className={empty ? "ex-done is-empty" : "ex-done"} aria-labelledby="ex-done-title">
@@ -185,7 +195,12 @@ export function SessionDone(props: {
           <dd>{clock(props.seconds)}</dd>
         </div>
       </dl>
-      {!empty && <p className={`ex-done-save is-${props.save}`} role="status">{saveText}</p>}
+      {!empty && (
+        <p className={`ex-done-save is-${props.save}`} role="status">
+          <IonIcon icon={saveIcon} aria-hidden="true" />
+          {saveText}
+        </p>
+      )}
       {!empty && props.save === "failed" && (
         <IonButton fill="clear" className="ex-link" onClick={props.onRetry}>
           <IonIcon slot="start" icon={refreshOutline} aria-hidden="true" />
