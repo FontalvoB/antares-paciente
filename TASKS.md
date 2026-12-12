@@ -13,7 +13,7 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
-- [ ] P0 · shell · U2 El botón de Vita queda en 42 px táctiles junto a un encabezado estrecho (REVIEW 12e6ab92) — recortar solo el arte y comprobar al menos 44 × 44 px efectivos a 375 × 812, foco visible y acceso a «Ver todo» en ambos modos.
+- [x] P0 · shell · U2 El botón de Vita queda en 42 px táctiles junto a un encabezado estrecho (REVIEW 12e6ab92) — recortar solo el arte y comprobar al menos 44 × 44 px efectivos a 375 × 812, foco visible y acceso a «Ver todo» en ambos modos.
 - [ ] P0 · shell · PERF En 62 s sin interacción HomeVitaCloud y VitaPearl renderizan 7 veces cada uno, 5 de cabecera por el padre (REVIEW 7b4a79b0) — distinguir cambios visibles y actualizaciones redundantes, comparar commits durante un minuto y composición de dock y hojas en Safari antes de variar efectos.
 - [!] P0 · shell · U4 Perfil, «Vibración al tocar» tiene 1,88:1 de contraste en oscuro (REVIEW a2e3e11e) — adaptar el indicador de .haptics-switch al fondo activo. Verificar en iOS nativo al menos 3:1 en los dos estados, en claro y oscuro y en ambos tamaños. Referencia shell-ios-qa-u4b-dark-large.png.
 - [ ] P1 · builder · F1-A3 · Nutrición no escucha vita:intake-refresh. El agua o comida confirmada por Vita puede aparecer en Inicio y faltar en Hoy e Historial. (REVIEW 23454ad8) — Leer el registro confirmado de la cuenta y fecha al recibir el evento y al entrar, sin sumar la propuesta. Probar comprobante repetido, cambio de cuenta y conservación de borradores.
@@ -295,7 +295,7 @@ Reduce Motion = crossfade). Claro y oscuro, agent-large con la cuenta real, toca
 - [x] L · shell · U1 Navbar con SOS al centro y orbe flotante vivo en todas las vistas (incluye quitar los otros SOS y que la píldora «Escuchando «Hey Vita»» deje de tapar la cabecera: pasa a ser un estado del orbe flotante)
 - [x] L · shell · U2 Cabecera y espaciado global — botones de cabecera correctos en claro (no círculos oscuros), contenido nunca cortado bajo el Navbar (padding inferior seguro en todas las rutas)
 - [x] L · shell · U3 Inicio organizado — mismas secciones y mismo orden, pero con separación clara entre secciones (títulos, ritmo vertical, agrupación), íconos de un solo estilo y alineados; «Para ahora» y la tarjeta del plan legibles en claro y oscuro
-- [!] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
+- [x] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
 ## Revisión del usuario 2026-12-12 — VISTAS SECUNDARIAS (dueño: ios-protocol). Capturas y hallazgos: /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario/README.md
 Después de cerrar D7. Sin tocar Navbar, cabecera ni orbe flotante (ios-shell); para el orbe usa el componente
 del orbe perlado de ios-shell. DESIGN.md manda (prohibido emoji como ícono, ✨ para IA, tarjetas
