@@ -204,6 +204,25 @@
   box-shadow: var(--wm-shadow);
 }
 
+@media (prefers-color-scheme: dark) {
+  .ht-page.mood-list .ht-list-card,
+  .ht-page.mood-list .ht-confirm-panel {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    box-shadow: none;
+  }
+  .ht-page.mood-list .ht-list-title { color: var(--ui-text); }
+  .ht-page.mood-list .ht-list-sub { color: var(--ui-text-secondary); font-size: .8125rem; }
+  .ht-page.mood-list .ht-list-badge { background: var(--ui-primary-soft); color: var(--ui-primary-pressed); }
+  .ht-page.mood-list .ht-list-badge.ok { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+  .ht-page.mood-list .ht-hero ion-button.ht-skip {
+    --background: var(--ui-primary-soft);
+    --color: var(--ui-primary-pressed);
+    --border-color: var(--ui-border);
+    min-height: 44px;
+  }
+}
+
 /* Las superficies auxiliares también aparecen encima de otros módulos. */
 ion-modal.vita-panel-modal { --background: var(--wm-canvas); }
 .medications-capture-modal { --background: var(--wm-canvas); }
