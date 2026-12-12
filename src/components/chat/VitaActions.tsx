@@ -35,9 +35,9 @@ export function VitaActions({ actions, onEdit, onNavigate, channel = "chat" }: {
       return <div className="vita-action-controls" key={action.type + target}>
         {sos && <p>{t("Revisa el aviso y confirma si quieres enviarlo.")}</p>}
         <IonButton fill="outline" className={sos ? "vita-sos-review" : undefined} onClick={() => {
+          if (sos) return reviewSos();
           onNavigate?.();
-          if (sos) reviewSos();
-          else navigate(target);
+          navigate(target);
         }}>{t(label)}</IonButton>
       </div>;
     }

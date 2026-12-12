@@ -197,6 +197,7 @@ interface AppState {
   markTest: (id: number) => void;
   showToast: (message: string, kind?: ToastKind) => void;
   openPanic: () => void;
+  openPanicReview: () => void;
   closePanic: () => void;
   activateSos: () => void;
   openVoice: () => void;
@@ -1574,9 +1575,14 @@ export function AppProvider({
       markTest: (id) =>
         setTestsDone((prev) => (prev.includes(id) ? prev : [...prev, id])),
       openPanic: () => {
-        // KAN-137: cada apertura empieza por la cuenta regresiva de 5 s.
+        // Solo el acceso manual empieza por la cuenta regresiva.
         setPanicEntry("countdown");
         setSosActive(false);
+        setPanicOpen(true);
+      },
+      openPanicReview: () => {
+        if (panicOpen || sosActive) return;
+        setPanicEntry("protocol");
         setPanicOpen(true);
       },
       closePanic: () => {
