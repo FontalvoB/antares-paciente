@@ -82,6 +82,8 @@ import { CaptureFlow } from "./components/CaptureFlow";
 import type { CapturePhase } from "./components/CaptureFlow";
 import { PlanTab } from "./components/PlanTab";
 import type { DayPlan } from "./components/PlanTab";
+import { catalogDraft } from "./manual-entry";
+import { parsePhoto } from "./photo-draft";
 import { HistoryTab } from "./components/HistoryTab";
 import "../wellness.css";
 import "../protocol/wellness-protocol.css";
@@ -300,6 +302,20 @@ function WellnessDietDay({
     const [h, m] = time.split(":").map(Number);
     return nowMinutes > h * 60 + m + 60;
   };
+  const ingredients = (dish: DietDish) =>
+    dish.ingredients.map(({ id, name, grams }) => {
+      const known = Object.hasOwn(FOODS, id);
+      const line = known
+        ? catalogDraft({ food: id as FoodId, amount: grams, unit: "g" }, lang)
+        : undefined;
+      return {
+        name: name ? (lang === "en" ? name.en : name.es) : (line?.name ?? id),
+        code: line?.code,
+        amount: grams,
+        unit: "g" as const,
+        values: line ? parsePhoto(line.values) : null,
+      };
+    });
   const dishName = (dish: DietDish) =>
     dish.ingredients
       .map(({ id, name }) =>
@@ -538,6 +554,7 @@ function WellnessDietDay({
                     fmt={fmt}
                     onEat={() =>
                       recordMeal(nowMeal.id, nowMeal.option, {
+                        items: ingredients(nowMeal),
                         kcal: nowMeal.kcal,
                         proteinG: nowMeal.proteinG,
                         carbsG: nowMeal.carbsG,
@@ -650,6 +667,7 @@ function WellnessDietDay({
                         fmt={fmt}
                         onEat={() =>
                           recordMeal(meal.id, meal.option, {
+                            items: ingredients(meal),
                             kcal: meal.kcal,
                             proteinG: meal.proteinG,
                             carbsG: meal.carbsG,

@@ -24,7 +24,9 @@ export const LEGACY_DIET_KEY = "wellness.diet.v1";
  */
 export function dietStorageKey(token: string | null = getAccessToken()) {
   const owner = sessionUserId(token);
-  return owner ? `${LEGACY_DIET_KEY}:${encodeURIComponent(owner)}` : LEGACY_DIET_KEY;
+  return owner
+    ? `${LEGACY_DIET_KEY}:${encodeURIComponent(owner)}`
+    : LEGACY_DIET_KEY;
 }
 
 /** Cantidades de agua ofrecidas al mantener pulsado (+250 es la acción directa). */
@@ -37,10 +39,26 @@ export interface PhotoEstimate extends DietMacros {
   fiberG: number | null;
 }
 
-export type PhotoDraft = Record<keyof PhotoEstimate, string>;
+export type MacroDraft = Record<keyof PhotoEstimate, string>;
+export interface FoodDraft {
+  name: string;
+  code?: string;
+  unit: "unit" | "g";
+  amount: number;
+  values: MacroDraft;
+}
+
+export interface LoggedFood extends Omit<FoodDraft, "values"> {
+  /** El Motor puede aportar gramos sin desglosar los nutrientes por ingrediente. */
+  values: PhotoEstimate | null;
+}
+export type PhotoDraft = MacroDraft & { items?: FoodDraft[] };
+export type MealValues = (DietMacros | PhotoEstimate) & {
+  items?: LoggedFood[];
+};
 
 export interface MealLog {
-  values: DietMacros | PhotoEstimate;
+  values: MealValues;
   /** Momento del registro (ISO). Ausente en registros previos al refresh. */
   loggedAt?: string;
 }
