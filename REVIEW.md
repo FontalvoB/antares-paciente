@@ -806,6 +806,53 @@ Los ALTA se copian también al inicio de `TASKS.md` (sección P0).
 
 - Sin hallazgos.
 
+## 7681311e fix(nutrition): N15 «tocar todo» en Nutrición — revisado 2026-12-12 03:27
+
+- [MEDIA] src/components/nutrition/NutritionPlanTab.tsx:320 — La tira ya omite HOY en planes terminados, pero al elegir otra fecha aparece «Volver al menú de hoy» para regresar al último menú histórico → usar «Volver al último menú» con traducción cuando ended sea verdadero y probar la selección y el retorno.
+- [BAJA] UX_MAP.md:360 — El inventario marca «Lo comí» y los vasos como probados con AXe, aunque el informe del commit excluye esas escrituras en la cuenta real → distinguir la inspección visual de la activación comprobada con datos de prueba.
+
+## d404d5d7 docs(tasks): N15 hecha, N16 abierta — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## af3cef8c docs(blockers): iPhone físico bloqueado para instalar la rama integrada — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## 658adf5d feat(nutrition): N16 plan asignado con íconos de alimentos y la barra de interacción — revisado 2026-12-12 03:27
+
+- [MEDIA] src/features/wellness/nutrition/wellness-diet.css:2349 — Cada acordeón de comida combina borde, sombra y radio fijo de 22 px, combinación prohibida por DESIGN.md → conservar la superficie con un radio del sistema, retirar la sombra y reservar el borde para el estado expandido.
+- [MEDIA] src/features/wellness/nutrition/food-match.ts:24 — La regla de res asigna el ícono de carne bovina a «Lomo de cerdo» y «Carne de cerdo» → comprobar la especie antes de los términos genéricos y usar el ícono neutro para cortes ambiguos o sin recurso propio. Añadir ambos casos a las pruebas.
+- [BAJA] e2e/nutrition-states.spec.mjs:146 — El selector también coincide con el span genérico, por lo que la prueba pasa aunque fallen todas las imágenes → exigir una imagen cargada con naturalWidth positivo para huevo y comprobar el respaldo genérico para gelatina.
+
+## 9bd627c5 docs(tasks): N16 hecha — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## df73b50e fix(nutrition): contraste de grasas y de «más/menos proteína» (P0 REVIEW d64285b3, e0821dc4) — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## b5ecc3f6 fix(nutrition): la fila de comida conserva el nombre al 200 % en 320–375 pt (P0 REVIEW e0821dc4) — revisado 2026-12-12 03:27
+
+- [MEDIA] e2e/nutrition-states.spec.mjs:72 — El umbral de 90 px solo comprueba el título. Las capturas de parcial al 200 % en 320 y 375 px muestran nombre y hora, pero el límite de dos líneas aún oculta las kcal del desayuno → limitar solo el plato, dejar la energía en una línea independiente y comprobar que su rectángulo queda dentro del área visible.
+
+## a97bb8c4 docs(tasks): P0 de Nutrición resueltos (contraste y fila al 200 %) — revisado 2026-12-12 03:27
+
+- [BAJA] TASKS.md:20 — Se cierra el P0 con las kcal como criterio de lectura pese al recorte visible en p0/nutrition-parcial-dia-texto200-small-light-text200.png → mantener pendiente ese criterio hasta verificar la cifra en ambas anchuras.
+
+## d57df86d chore(nutrition): retirar NutritionPage sin uso (P4) — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## b804292c docs(tasks): P4 NutritionPage retirada — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
+## 6be28dba docs(blockers): reintento de instalación en el iPhone (timeout) — revisado 2026-12-12 03:27
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -998,3 +1045,14 @@ cda5f4ec [reviewed]
 47ff860f [reviewed]
 733b0bcf [reviewed]
 045eb28c [reviewed]
+7681311e [reviewed]
+d404d5d7 [reviewed]
+af3cef8c [reviewed]
+658adf5d [reviewed]
+9bd627c5 [reviewed]
+df73b50e [reviewed]
+b5ecc3f6 [reviewed]
+a97bb8c4 [reviewed]
+d57df86d [reviewed]
+b804292c [reviewed]
+6be28dba [reviewed]
