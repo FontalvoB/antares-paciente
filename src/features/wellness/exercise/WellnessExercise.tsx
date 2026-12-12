@@ -474,7 +474,12 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       </Scroll>
       <VitaEntry
         module="exercise"
-        companion={{ minutes: plan.minutes, reason: server?.why?.[0]?.[lang], unavailable: server?.stale }}
+        companion={{
+          minutes: heroState === "pending" ? totalMinutes || plan.minutes : undefined,
+          reason: heroState === "rest" ? restNote : server?.why?.[0]?.[lang],
+          completed: heroState === "done",
+          unavailable: server?.stale,
+        }}
         composer={false}
         summary={{
           day: plan.day,
