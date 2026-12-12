@@ -96,36 +96,31 @@ test("protocol", async ({ page }) => {
   await openProtocol(page);
   await shot(page, "protocol", "hoy");
   await shot(page, "protocol", "hoy-completo", { full: true });
-  // Fila compacta desplegada.
-  const row = page.locator(".wp-row-toggle").first();
+  // Fila de un paso pendiente desplegada.
+  const row = page.locator(".pr-step.is-todo button.pr-step-row").first();
   if (await row.isVisible().catch(() => false)) {
     await row.click();
     await shot(page, "protocol", "fila-abierta");
   }
-  // Progreso parcial: marcar el siguiente paso dos veces.
-  for (let i = 0; i < 2; i += 1) {
-    const next = page.locator("li.is-next ion-button.wp-primary").first();
-    if (!(await next.isVisible().catch(() => false))) break;
-    await next.click();
+  // Acción principal de la tarjeta «Ahora» (o la cara en el paso emocional).
+  const advance = async () => {
+    const mood = page.locator(".pr-focus .pr-mood").first();
+    if (await mood.isVisible().catch(() => false)) await mood.click();
+    else await page.locator(".pr-focus ion-button.pr-primary-btn").first().click();
     await page.waitForTimeout(900);
-  }
+  };
+  for (let i = 0; i < 2; i += 1) await advance();
   await scroll(page, -2000);
   await shot(page, "protocol", "parcial");
   // Los pasos restantes: el cofre queda listo (sin pulsarlo aún).
   const chest = page.getByRole("button", { name: "Abrir mi cofre" });
-  for (let i = 0; i < 4 && !(await chest.isEnabled().catch(() => false)); i += 1) {
-    await page.locator("li.is-next ion-button.wp-primary").first().click();
-    await page.waitForTimeout(900);
-  }
+  for (let i = 0; i < 4 && !(await chest.isVisible().catch(() => false)); i += 1) await advance();
   await expect(chest).toBeEnabled();
   await scroll(page, -2000);
   await shot(page, "protocol", "cofre-listo", { full: true });
   await chest.click();
-  const alert = page.locator("ion-alert");
-  await expect(alert).toBeVisible();
+  await expect(page.getByText(/puntos del cofre/)).toBeVisible();
   await shot(page, "protocol", "cofre-abierto");
-  await alert.getByRole("button").first().click();
-  await page.waitForTimeout(600);
   await shot(page, "protocol", "dia-completo", { full: true });
 });
 

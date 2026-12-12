@@ -1,0 +1,93 @@
+// Capturas del Protocolo en cada estado del UX_MAP (fixture local, sin datos
+// reales). Misma convención de nombres que ios-ui-shots.spec.mjs:
+//   protocol-<escenario>[-<vista>][-<tag>]-<large|small>-<light|dark>[-text200].png
+// IOSUI_SCENARIOS limita los escenarios (coma); por defecto, todos.
+import { mkdirSync } from "node:fs";
+import { expect, test } from "playwright/test";
+import { installFixture } from "./fixtures/kan173.mjs";
+import { installProtocolScenario, PROTOCOL_SCENARIOS } from "./fixtures/protocol-states.mjs";
+
+const SHOTS = process.env.IOSUI_SHOTS;
+const TAG = process.env.IOSUI_TAG ? `-${process.env.IOSUI_TAG}` : "";
+const TEXT200 = process.env.IOSUI_TEXT === "200";
+const ONLY = process.env.IOSUI_SCENARIOS?.split(",");
+const IOS_INSETS = { top: 59, bottom: 34, left: 0, right: 0 };
+
+test.use({ locale: "es-CO", timezoneId: "America/Bogota", actionTimeout: 8_000 });
+
+async function shot(page, name) {
+  await page.waitForTimeout(500);
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  const [size, scheme] = test.info().project.name.split("-");
+  await page.screenshot({ path: `${SHOTS}/protocol-${name}${TAG}-${size}-${scheme}${TEXT200 ? "-text200" : ""}.png` });
+}
+
+async function scrollTo(page, selector) {
+  await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(300);
+}
+
+async function open(page, baseURL, scenario) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: IOS_INSETS });
+  await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota" });
+  await installProtocolScenario(page, scenario);
+  if (TEXT200) {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = "html { font-size: 200% !important; }";
+        document.head.append(style);
+      });
+    });
+  }
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Para ahora", exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Ver todo", exact: true }).click();
+  await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
+  await page.waitForTimeout(1200);
+  // Cierra la burbuja de Vita para que no tape el contenido de la captura.
+  const bubble = page.getByRole("button", { name: "Descartar aviso de Vita" });
+  if (await bubble.isVisible().catch(() => false)) await bubble.click();
+}
+
+for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.includes(name))) {
+  test(`protocolo · ${scenario}`, async ({ page, baseURL }) => {
+    await open(page, baseURL, scenario);
+    if (scenario === "lento") {
+      await expect(page.getByRole("status", { name: "Cargando tu protocolo" })).toBeVisible();
+      await shot(page, scenario);
+      return;
+    }
+    await page.waitForTimeout(800);
+    await shot(page, scenario);
+    if (scenario === "error") return;
+    await scrollTo(page, ".pr-day");
+    await shot(page, `${scenario}-lista`);
+    await scrollTo(page, ".pr-streak");
+    await shot(page, `${scenario}-constancia`);
+
+    if (scenario === "parcial") {
+      // Fila hecha desplegada + porqué del paso actual.
+      await scrollTo(page, ".pr-day");
+      await page.locator(".pr-step.is-done button.pr-step-row").nth(1).click();
+      await shot(page, "parcial-fila");
+      await scrollTo(page, ".pr-focus");
+      await page.getByRole("button", { name: "¿Por qué importa?" }).click();
+      await shot(page, "parcial-porque");
+      // Elegir el estado de ánimo completa el paso: el cofre queda listo.
+      await page.locator(".pr-focus").getByRole("button", { name: "Bien" }).click();
+      await expect(page.getByRole("heading", { name: "Tu cofre está listo" }).first()).toBeVisible();
+      await scrollTo(page, ".pr-header");
+      await shot(page, "parcial-tras-emocional");
+    }
+    if (scenario === "cofre") {
+      await page.getByRole("button", { name: "Abrir mi cofre" }).click();
+      await expect(page.getByText("+30 puntos del cofre")).toBeVisible();
+      await scrollTo(page, ".pr-header");
+      await shot(page, "cofre-abierto");
+    }
+  });
+}
