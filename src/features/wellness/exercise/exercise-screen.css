@@ -514,6 +514,9 @@
 /* Demo de 2 cuadros: fundido a → b en bucle; con Reduce Motion, solo a. */
 .ex-demo {
   position: relative;
+  aspect-ratio: 1;
+  isolation: isolate;
+  contain: paint;
   display: block;
   flex: none;
   overflow: hidden;
@@ -521,6 +524,7 @@
   background: var(--ui-surface-sunken);
 }
 .ex-demo img {
+  display: block;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -532,9 +536,18 @@
   width: 76%;
   height: 76%;
 }
+/* Ambos WebP tienen transparencia. El cuadro saliente también debe desaparecer. */
 .ex-demo-b {
   opacity: 0;
-  animation: ex-demo-swap 2s var(--motion-ease-standard) infinite alternate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ex-demo:not(.ex-unlock-demo) .ex-demo-a,
+  .ex-demo:not(.ex-unlock-demo) .ex-demo-b {
+    animation: ex-demo-swap 2s ease-in-out infinite alternate;
+  }
+  .ex-demo:not(.ex-unlock-demo) .ex-demo-a {
+    animation-direction: alternate-reverse;
+  }
 }
 @keyframes ex-demo-swap {
   0%,
@@ -554,7 +567,6 @@
 }
 .ex-item-demo {
   width: 5.5rem;
-  height: 5.5rem;
   max-width: 104px;
   max-height: 104px;
 }

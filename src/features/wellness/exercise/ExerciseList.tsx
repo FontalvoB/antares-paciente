@@ -13,8 +13,8 @@ import { exerciseDemo, exerciseKind, sessionArt, type SessionKind } from "./exer
  */
 export function ExerciseDemo({ id, fallback, className }: { id: string; fallback?: SessionKind; className?: string }) {
   const demo = exerciseDemo(id);
-  const [failed, setFailed] = useState(false);
-  if (!demo || failed) {
+  const [failed, setFailed] = useState<string>();
+  if (!demo || failed === id) {
     return (
       <span className={`ex-demo is-fallback ${className ?? ""}`.trim()} aria-hidden="true">
         <img src={sessionArt(fallback ?? exerciseKind(id))} alt="" />
@@ -23,8 +23,8 @@ export function ExerciseDemo({ id, fallback, className }: { id: string; fallback
   }
   return (
     <span className={`ex-demo ${className ?? ""}`.trim()} aria-hidden="true">
-      <img className="ex-demo-a" src={demo.a} alt="" onError={() => setFailed(true)} />
-      <img className="ex-demo-b" src={demo.b} alt="" />
+      <img className="ex-demo-a" src={demo.a} alt="" onError={() => setFailed(id)} />
+      <img className="ex-demo-b" src={demo.b} alt="" onError={() => setFailed(id)} />
     </span>
   );
 }
