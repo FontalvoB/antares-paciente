@@ -1,0 +1,79 @@
+// Capturas de Nutrición en cada estado del UX_MAP (fixture local, sin datos
+// reales). Misma convención de nombres que protocol-states.spec.mjs:
+//   nutrition-<escenario>[-<vista>][-<tag>]-<large|small>-<light|dark>[-text200].png
+// IOSUI_SCENARIOS limita los escenarios (coma); por defecto, todos.
+import { mkdirSync } from "node:fs";
+import { expect, test } from "playwright/test";
+import { installFixture } from "./fixtures/kan173.mjs";
+import { installNutritionScenario, NUTRITION_SCENARIOS } from "./fixtures/nutrition-states.mjs";
+
+const SHOTS = process.env.IOSUI_SHOTS;
+const TAG = process.env.IOSUI_TAG ? `-${process.env.IOSUI_TAG}` : "";
+const TEXT200 = process.env.IOSUI_TEXT === "200";
+const ONLY = process.env.IOSUI_SCENARIOS?.split(",");
+const IOS_INSETS = { top: 59, bottom: 34, left: 0, right: 0 };
+
+test.use({ locale: "es-CO", timezoneId: "America/Bogota", actionTimeout: 8_000 });
+
+async function shot(page, name) {
+  await page.waitForTimeout(500);
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  const [size, scheme] = test.info().project.name.split("-");
+  await page.screenshot({ path: `${SHOTS}/nutrition-${name}${TAG}-${size}-${scheme}${TEXT200 ? "-text200" : ""}.png` });
+}
+
+async function scrollTo(page, selector) {
+  await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(300);
+}
+
+async function open(page, baseURL, scenario) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: IOS_INSETS });
+  await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota" });
+  await installNutritionScenario(page, scenario);
+  if (TEXT200) {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = "html { font-size: 200% !important; }";
+        document.head.append(style);
+      });
+    });
+  }
+  if (process.env.IOSUI_DEBUG) page.on("request", (r) => r.url().includes("/api/") && console.log("REQ", r.method(), new URL(r.url()).pathname));
+  await page.goto("/");
+  await expect(page.locator(".hm2-dock")).toBeVisible({ timeout: 20_000 });
+  await page.locator(".hm2-dock").getByRole("button", { name: "Nutrición" }).click();
+  await expect(page.getByRole("heading", { name: "Nutrición", level: 1 })).toBeVisible();
+  await page.waitForTimeout(scenario === "lento" ? 300 : 1200);
+  const bubble = page.getByRole("button", { name: "Descartar aviso de Vita" });
+  if (await bubble.isVisible().catch(() => false)) await bubble.click();
+}
+
+for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includes(name))) {
+  test(`nutrición · ${scenario}`, async ({ page, baseURL }) => {
+    await open(page, baseURL, scenario);
+    if (scenario === "sin-conexion") {
+      await page.context().setOffline(true);
+      await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+    }
+    await shot(page, scenario);
+    await scrollTo(page, ".wl-diet-meals");
+    await shot(page, `${scenario}-dia`);
+    if (scenario === "foto" || scenario === "foto-fallida") {
+      await scrollTo(page, ".wl-diet-header");
+      const photo = page.getByRole("button", { name: /Foto/ }).first();
+      if (await photo.isVisible().catch(() => false)) {
+        await photo.click();
+        await shot(page, `${scenario}-captura`);
+      }
+    }
+    if (scenario === "vencido") {
+      await scrollTo(page, ".wl-diet-header");
+      await page.locator("#wl-diet-tab-plan").click();
+      await shot(page, "vencido-plan");
+    }
+  });
+}

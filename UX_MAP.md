@@ -4,7 +4,7 @@
 > Última actualización: 2026-12-11 · Fuente: rama `agent/ios-ui` (después de 83718121)
 > **Modo:** A (backend existe) para Protocolo. Etiquetas de origen: `[backend]` `[frontend]` `[inferido]` `[propuesto]`
 
-Módulos mapeados: **Protocolo** (este archivo, §1–§6). Nutrición y Ejercicio se añaden al empezar cada uno.
+Módulos mapeados: **Protocolo** y **Nutrición** (Modo A). Ejercicio lo mapea el builder `ios-exercise` en su rama.
 
 ---
 
@@ -122,3 +122,74 @@ Pasos desde Inicio para marcar el paso siguiente: **2** (abrir protocolo → Mar
 | **Errores de negocio** | ver §1. |
 | **Sale hacia** | Módulo del paso; check-in del día; vuelve a Inicio con la barra común. |
 | **Pasos desde el inicio** | 2 para marcar el paso actual. |
+
+---
+
+## Nutrición
+
+> Modo A. Fuente: `WellnessDiet.tsx` y servicios en `agent/ios-ui` (2026-12-11), `docs/agents/modules-north-star.md` §Nutrición y §Datos verificados.
+
+### 1. Dominio
+
+| Entidad | Origen | Campos que ve la persona | Técnicos (ocultos) |
+|---|---|---|---|
+| Menú de hoy | `GET /api/v1/people/me/plan?includeMenu=true` → `mealPlan` `[backend]` | 4 franjas (desayuno, almuerzo, merienda, cena) con 1–n platos: nombre, ingredientes y gramos, kcal y macros | `food`, `option.id`, `targetKcal` |
+| Metas del día | `plan.nutrition` `[backend]` | kcal, proteína, carbohidratos, grasa, fibra, agua (ml) | — |
+| Por qué del día | `plan.why[]` `[backend]` | 1–3 frases («Hoy entrenas: más carbohidrato para rendir») | — |
+| Plan de 30 días del equipo | `GET /api/v1/me/nutrition-plan` (+ `/status`) `[backend]` | nombre, día N de 30, fechas, metas, `mealTiming` («07:00, 12:00, 15:30, 19:00») | `id`, `revision` |
+| Registro de comida | diario local `wellness.diet.v1:<cuenta>` + `program/nutrition/log` (des/alm/mer/cen) `[backend]`/`[frontend]` | qué comió, hora, kcal y macros | `option` |
+| Agua | mismo diario + log «agua» `[frontend]`/`[backend]` | ml del día contra la meta | — |
+| Foto con IA | `POST /api/v1/foodai/analyze` `[backend]` | borrador editable (alimentos, gramos, macros) que solo se registra al confirmar | `analysis.id` |
+
+**Máquinas de estado**
+- Comida: `pendiente → registrada` («Lo comí», foto confirmada o manual) · `registrada → editada/borrada` (Historial, con deshacer) · `pendiente → borrador de foto → registrada`.
+- Plan de 30 días: `activo (hoy ≤ endDate) → terminado (hoy > endDate)`. El backend sigue diciendo `status: "Active"` con `currentDay` fijo en 30 tras `endDate`; `/status` devuelve `expired`. **La app decide por `endDate`** `[backend, verificado]`. La renovación es manual en el ERP: sin botón de renovar.
+- Paso «Dieta» del protocolo: se completa al registrar una comida con el Motor vinculado (`submitProtocolStep`).
+
+**Errores de negocio**: plan del Motor bloqueado (409, o revisión de contenido), sin plan (404), análisis de foto fallido, guardado fallido, sin conexión (la foto se deshabilita; el registro manual y «Lo comí» funcionan en local).
+
+### 2. Actores y trabajos
+Paciente: 1) «registrar lo que comí en un toque» (varias veces al día) · 2) «saber qué me toca comer ahora» · 3) «sumar agua» · 4) «entender por qué mi plan es así» · 5) «cambiar un plato que no me gusta» · 6) «corregir un registro».
+
+### 3. Flujo principal
+```mermaid
+flowchart LR
+  A[Inicio / dock Nutrición] --> B[Hoy: tarjeta Ahora con la comida que toca]
+  B -->|Lo comí| C[Registrada · anillo y macros suben · paso Dieta hecho]
+  B -->|Foto con IA| D[Cámara] --> E[Analizando] --> F[Borrador editable] -->|Confirmar| C
+  E -->|falla| G[Aviso + registro manual]
+  B -->|Cambiar plato| H[Opciones de la franja] --> B
+  B --> I[Vasos de agua +250 ml]
+```
+Pasos: 2 toques para registrar la comida de ahora (abrir Nutrición → «Lo comí»).
+
+### 4. Diagnóstico de la pantalla actual (capturas `screenshots/2026-12-11/n0/*-antes-*`)
+- No hay tarjeta «Ahora»: la comida que toca está en la lista; arriba hay acciones genéricas (Foto, Manual, +250 ml) sin decir de qué comida.
+- La sugerencia de Vita y «Lo comí»/«Registrar» usan CTA con degradado (PROHIBIDO en DESIGN).
+- Todas las comidas usan la misma ilustración de ensalada; existen `meal-breakfast/lunch/snack/dinner.webp`.
+- Plan vencido se ve como vigente («Día 30»), sin decir que terminó.
+- Sin plan del Motor: anillo con «0» y «Día del plan no disponible», sin qué hacer; el agua queda sin meta ni vasos.
+- El agua es un «+250 ml» suelto y una tarjeta al final, no vasos tocables.
+- El porqué del plan (`why[]`) no aparece en Nutrición.
+
+### 5. Propuestas y decisiones pendientes
+- No estructurales (se implementan): tarjeta «Ahora», línea del día con imágenes por comida, vasos de agua, línea de Vita con `why[]`, estado «Plan de 30 días terminado», estados vacío/error con salida.
+- Pendiente del backend: no hay endpoint para pedir renovación del plan de 30 días (se explica y se ofrece Vita).
+
+### 6. Contrato de pantalla
+
+#### Pantalla: Nutrición · Hoy — `screen = "wellness-diet"`, pestaña `hoy`
+
+| Campo | Contenido |
+|---|---|
+| **Trabajo que resuelve** | «Registrar lo que como en un toque y saber qué me toca ahora». |
+| **Llega desde** | Dock, Inicio («Para ahora» › Comida, paso Dieta del Protocolo), Explorar. |
+| **Acción primaria** | «Lo comí» sobre la comida de ahora (por hora del día y lo ya registrado). |
+| **Acciones secundarias** | «Foto con IA», «Cambiar plato», vasos de agua (+250 ml), registrar otra comida de la línea, «Pregúntale a Vita». |
+| **Datos (por prioridad)** | 1. Anillo de kcal contra la meta y 3 macros. 2. Tarjeta «Ahora» (imagen, plato, kcal, proteína). 3. Línea del día (4 comidas con hora, estado y lo registrado). 4. Agua en vasos. 5. Vita: por qué este plan. Bajo demanda: ingredientes y gramos. |
+| **Endpoints** | Lectura: `GET /people/me/plan?includeMenu=true`, `GET /me/nutrition-plan`. Escritura: `program/nutrition/log`, `POST …/protocol-rewards/steps`, `POST /foodai/analyze`. |
+| **Capa de datos** | `useMotorDay({ includeMenu: true })`, `useMyNutritionPlan`, `diet-store`. Escenarios en `e2e/fixtures/nutrition-states.mjs`. |
+| **Estados de datos** | Cargando: skeleton del resumen y de la tarjeta. · Error: qué pasó + «Reintentar»; el registro manual sigue disponible. · Vacío (sin plan): explica que el plan llega con el equipo y ofrece registrar manual y Vita. |
+| **Estados de dominio** | Ninguna comida · a medias · todas registradas («Día de comidas completo») · agua completa · plan de 30 días terminado. |
+| **Sale hacia** | Plan, Historial, Vita, Protocolo (vuelve con el paso hecho). |
+| **Pasos desde el inicio** | 2. |
