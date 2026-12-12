@@ -119,7 +119,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 - [x] P3 · exercise · E4 Sesión guiada — imagen del ejercicio actual por código (mismo mapa con fallback al tipo de sesión), cronómetro grande, «Siguiente: …», pausar, saltar, SOS visible; al terminar, celebración breve y el paso se completa — 8d5fd9fd · capturas `screenshots/2026-12-11/exercise/*-e4-*`
 - [x] P3 · exercise · E5 «¿Algo te molesta hoy?» — vía check-in existente `PUT /people/me/logs/{day}`; chequeo de dolor/fatiga/mareo como chip opcional (no primero), accesible (valor y rango anunciados, ≥ 44 pt); el ajuste se explica sin lenguaje médico; dolor ≥ 7 o mareo pausan — 6e3c9c98 · capturas `screenshots/2026-12-11/exercise/*-e5-*` (prellena el cierre del día; el envío viaja con el cierre)
 - [x] P3 · exercise · E6 Desbloqueos y fases — próximos desbloqueos con candado y semana; barra de las 4 fases con la actual — 4dd2632d · capturas `screenshots/2026-12-11/exercise/*-progreso-e6-*`
-- [ ] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga, ajustes del motor por sueño/energía/dolor vía `why[]`); CSS sin hex/degradados y en `rem`
+- [x] P3 · exercise · E7 Vita, tokens y texto — línea de Vita con el porqué (fase, descarga, ajustes del motor por sueño/energía/dolor vía `why[]`); CSS sin hex/degradados y en `rem` — 6acd4304 · capturas `screenshots/2026-12-11/exercise/*-e7-*`
 - [ ] P3 · exercise · E8 Verificación — fixtures en large/small/200 %, simulador con la cuenta real, iPhone físico si está
 
 ## P4 — Resto / global
