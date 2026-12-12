@@ -67,6 +67,8 @@ Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo�
 - [x] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos — 58df9d15 · `screenshots/2026-12-11/s7/`
 - [x] P1 · protocol · S8 Verificación — agent-large y agent-small con la cuenta (día 40), texto 200 %, iPhone físico si está disponible; capturas antes/después — 2f66012c · agent-large con la cuenta real (día 40, 3/5, racha 6, 4.025 pts, nivel 4, why[] del motor) `screenshots/2026-12-11/s8/protocol-real-*`; pantalla chica y texto 200 % con fixtures (`s8/*text200*`); iPhone físico no conectado (devicectl no lo lista)
 
+- [x] P1 · home · Pedido directo: íconos 3D y etiquetas de una palabra en «Para ahora» — 08ca636f · `screenshots/2026-12-11/quick/`
+
 ## P2 — Nutrición
 
 Auditoría inicial (capturas `screenshots/2026-12-11/audit/nutrition-*`): se re-audita en detalle al empezar el módulo.
