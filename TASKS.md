@@ -255,7 +255,7 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [x] P1b · dark · D4 Ejercicio (semana, rutina, sesión en curso, descanso, finalizado) — oscuro completo y probado
 - [x] P1b · dark · D5 Vita chat y llamada, adjuntos, sheets — oscuro completo y probado (coordinar con vita-agent si toca sus archivos: solo estilos)
 - [x] P1b · dark · D6 Login, onboarding, ajustes, notificaciones, Peso/IMC, mediciones y demás rutas secundarias — oscuro completo
-- [ ] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
+- [!] P1b · dark · D7 Pasada final — cambiar el modo del sistema con la app abierta en cada vista, Dynamic Type 200 %, capturas finales y nota para el integrador (agent-small y iPhone físico)
 
 ## VA — Vita de punta a punta
 - [x] VA · vita-agent · Verificar el login de desarrollo y la sesión al relanzar agent-assist-large.
@@ -286,3 +286,12 @@ Reduce Motion = crossfade). Claro y oscuro, agent-large con la cuenta real, toca
 - [x] L · shell · U3 Inicio organizado — mismas secciones y mismo orden, pero con separación clara entre secciones (títulos, ritmo vertical, agrupación), íconos de un solo estilo y alineados; «Para ahora» y la tarjeta del plan legibles en claro y oscuro
 - [x] L · shell · U4 Perfil — tarjeta de avatar con el orbe anclado, lista completa visible, claro y oscuro (captura 01)
 - [ ] L · shell · U5 Hoja «Accesos» — sigue el modo del sistema, la X no se monta sobre el título, íconos de un solo estilo (captura 07)
+## Revisión del usuario 2026-12-12 — VISTAS SECUNDARIAS (dueño: ios-protocol). Capturas y hallazgos: /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario/README.md
+Después de cerrar D7. Sin tocar Navbar, cabecera ni orbe flotante (ios-shell); para el orbe usa el componente
+del orbe perlado de ios-shell. DESIGN.md manda (prohibido emoji como ícono, ✨ para IA, tarjetas
+borde+sombra+radio grande). Claro y oscuro, tocar todo con la cuenta real, capturas antes/después.
+- [x] P1b · ux · U6 Notificaciones — íconos por tipo (sin ⭐), «Requieren tu acción» solo con avisos vigentes (los viejos pasan a Anteriores o caducan), jerarquía y densidad modernas, la cabecera de Inicio no asoma detrás (captura 02)
+- [x] P1b · ux · U7 Bandeja — rediseño con título y jerarquía, sin texto demo, progreso real (0 de 7 = barra vacía), estado vacío con CTA, claro y oscuro (captura 03)
+- [x] P1b · ux · U8 SOS en marcha — sigue el modo del sistema, logo del orbe sin fondo blanco (asset transparente), cabecera legible, sin 👋, aprovechar el espacio con la info útil (contacto, ubicación) (captura 04)
+- [x] P1b · ux · U9 Tu Plan de Bienestar / Programa — orbe perlado correcto (no el viejo deformado), fila de íconos con estado, imágenes no cortadas (captura 05)
+- [ ] P1b · ux · U10 Explorar — sigue el modo del sistema, sin ✨, sin duplicar Próximamente/Podcast, jerarquía clara (captura 06)

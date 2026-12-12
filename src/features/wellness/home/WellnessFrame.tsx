@@ -1,3 +1,4 @@
+import { CompanionOrb } from "../../../components/brand/CompanionOrb";
 import { useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonModal } from "@ionic/react";
 import { closeOutline, sparklesOutline } from "ionicons/icons";
@@ -31,7 +32,7 @@ export function WellnessFrame({ children, inbox, homeComposer, compact = false, 
           <PatientMenu onInbox={inbox ? () => setInboxOpen(true) : undefined} />
           <div className={homeComposer ? "wh-home-hero" : undefined}>
             <div className="wh-welcome">
-              <button type="button" className="wh-orb-button" onClick={askVita} aria-label={compact || homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}><PerlaOrb size="md" expressive className="wh-orb-perla" /></button>
+              <button type="button" className="wh-orb-button" onClick={askVita} aria-label={compact || homeComposer ? t("Abrir conversación con Vita") : t("Hablar con Vita")} aria-haspopup="dialog" aria-expanded={vita.expanded ? "true" : "false"}>{title ? <CompanionOrb inline /> : <PerlaOrb size="md" expressive className="wh-orb-perla" />}</button>
               <div className="wh-bubble">
                 <p>{homeComposer && <strong className="wh-home-vita-name">{t("Vita")}</strong>}{t("Tu Agente de Bienestar IA")}</p>
                 <h1>{title ?? (name ? t("¡Hola, {name}!", { name }) : t("¡Hola!"))}</h1>

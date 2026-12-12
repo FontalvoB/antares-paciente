@@ -30005,7 +30005,7 @@ ion-button.vc-btn:active {
 .sos-reference .sos-brand {
   gap: 8px;
 }
-.sos-reference .sos-brand img {
+.sos-reference .sos-brand > img {
   width: 44px;
   height: 44px;
   padding: 2px;
@@ -30287,7 +30287,7 @@ ion-button.vc-btn:active {
   .sos-reference .sos-brand strong {
     font-size: 14px;
   }
-  .sos-reference .sos-brand img {
+  .sos-reference .sos-brand > img {
     width: 37px;
     height: 37px;
   }

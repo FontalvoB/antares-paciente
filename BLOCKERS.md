@@ -172,6 +172,14 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 - **Captura:** `screenshots/2026-12-12/n17/08-elegida.png` y `14-resultado.png` (agent-large, oscuro).
 - **Qué necesito:** que ios-shell agregue `ion-modal.wl-diet-modal` (y el modal del aviso de IA) al selector que define los tokens oscuros. Es su archivo y su área (tokens y tema). No lo toqué.
 
+## 2026-12-12 · ios-protocol · D7 · Cobertura nativa de D2–D6
+
+La cuenta de prueba solicita consentimiento para datos sensibles al abrir Signos vitales y Ejercicio. Se abrió el aviso en los dos modos y se dejó sin aceptar. La autorización, los registros, el cofre, la sesión guiada y el análisis de fotos se ejercitaron con datos locales. La prueba de voz llegó al estado sin conexión. No se inició una llamada real ni se subió una imagen de la galería al servicio.
+
+La verificación exhaustiva en iOS requiere una cuenta de pruebas con los consentimientos ya gestionados y datos de prueba para los estados que no ofrece la cuenta actual. Se necesita también una sesión de voz de prueba disponible para validar los controles en llamada. El recorrido alternando modos en 22 destinos y la ampliación al 200 % se completaron en navegador. La categoría de accesibilidad del simulador se comprobó aparte. Ver `UX_MAP/DARK.md` para el alcance y las capturas. La pantalla pequeña y el dispositivo físico corresponden al integrador.
+
+El pendiente de estilo de «Privacidad de IA» indicado en la entrada de Nutrición quedó cubierto por el selector `ion-modal.ai-disclosure-modal` en la paleta del sistema. Se verificó con las capturas locales `voice-d5-large-dark.png` y `voice-d5-large-light.png`.
+
 ## 2026-12-12 · integración · Cerrado: iPhone `CoreDeviceError 4016`
 
 - **Resuelto.** El orquestador instaló y abrió en el iPhone el build integrado `27831238` (13:05) con el teléfono desbloqueado. Desde el próximo ciclo, la instalación con `devicectl` se hace apenas termina el build.

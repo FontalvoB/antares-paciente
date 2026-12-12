@@ -494,6 +494,8 @@ ion-app {
   :is(.patient-footer, ion-popover.patient-menu,
       .app-shell:not(:has(.patient-layout)),
       .patient-layout,
+      .sos-reference.is-countdown,
+      ion-modal.notifications-modal, ion-modal.wh-inbox-modal,
       ion-modal.wc-sheet,
       ion-modal.wl-diet-modal,
       ion-modal.wl-diet-sheet,

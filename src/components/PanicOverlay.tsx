@@ -751,7 +751,7 @@ export function PanicOverlay() {
           >
             <header className="sos-topbar">
               <BrandWordmark className="sos-brand" calm />
-              <div className="sos-greeting"><h1>{t('Hola, {nombre} 👋', { nombre: user.nombre || t('Persona') })}</h1><p>{t('Tu salud es nuestra prioridad')}</p></div>
+              <div className="sos-greeting"><h1>{t('Hola, {nombre}', { nombre: user.nombre || t('Persona') })}</h1><p>{t('Tu salud es nuestra prioridad')}</p></div>
               <IonButton
                 fill="clear"
                 className="sos-top-close"
@@ -839,6 +839,20 @@ export function PanicOverlay() {
                         </p>
                       </div>
                     </section>
+                    <dl className="sos-context">
+                      <div>
+                        <dt><IonIcon icon={people} aria-hidden="true" />{t("Contacto de emergencia")}</dt>
+                        <dd>{manualContacts.length
+                          ? manualContacts.map(contact => contact.name).join(", ")
+                          : t("No hay contactos de emergencia para avisar.")}</dd>
+                      </div>
+                      <div>
+                        <dt><IonIcon icon={location} aria-hidden="true" />{t("Ubicación GPS")}</dt>
+                        <dd>{detectedCountry
+                          ? [emergencyRouting.city?.name, countryLabel].filter(Boolean).join(", ")
+                          : locationStatus === "locating" ? t("Buscando servicios según tu ubicación…") : t("Sin ubicación")}</dd>
+                      </div>
+                    </dl>
                   </div>
                   <footer className="sos-action-dock">
                     <div className="sos-actions">

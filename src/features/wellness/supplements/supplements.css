@@ -487,12 +487,21 @@ ion-button.sp-save.button-disabled::part(native) { background: var(--aw-action-g
     --ia-aura-fill: var(--ui-primary-soft);
     --ia-selected-fill: var(--ui-primary-soft);
   }
-  .hm2-supplements-page :is(.sp-hero, .sp-steps, .sp-safety, .sp-dose.is-omitted, .sp-welcome-art),
+  .hm2-supplements-page :is(.sp-hero, .sp-steps, .sp-safety, .sp-dose.is-omitted, .sp-welcome),
   .sp-time input, .sp-day.is-current.is-today .sp-day-dot {
     background: var(--ui-surface);
     border-color: var(--ui-border);
     box-shadow: none;
   }
+  .hm2-supplements-page .sp-welcome-art {
+    background: var(--ui-primary-soft);
+    box-shadow: none;
+  }
+  .hm2-supplements-page .sp-skeleton {
+    background-image: linear-gradient(90deg, var(--ui-surface) 25%, var(--ui-surface-raised) 50%, var(--ui-surface) 75%);
+  }
+  .hm2-supplements-page ion-button.sp-take ion-spinner,
+  ion-button.sp-save.button-disabled::part(native) { color: var(--ui-on-primary); }
   .sp-day.is-current.is-today .sp-day-dot { outline: var(--ui-focus-width) solid var(--ui-primary); }
   .sp-day.is-future .sp-day-dot { color: var(--ui-text-secondary); }
   .sp-day.is-taken .sp-day-dot { color: var(--ui-on-primary); }

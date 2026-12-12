@@ -612,3 +612,83 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
   ion-modal.wh-detail-modal { --background: var(--ui-canvas); }
   .wh-detail-modal .wh-modal-content { color: var(--ui-text); }
 }
+
+.wh-inbox-modal ion-content { --background: var(--ui-canvas); }
+.wh-inbox-content {
+  display: grid;
+  gap: 20px;
+  margin-inline: auto;
+  max-width: 42rem;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);
+  color: var(--ui-text);
+}
+.wh-inbox-heading { display: flex; align-items: center; justify-content: space-between; }
+.wh-inbox-heading h2 { font: var(--ui-text-title-l); font-weight: 750; font-size: 1.75rem; margin: 0; }
+.wh-inbox-heading .wh-modal-close { --background: var(--ui-surface-sunken); --color: var(--ui-text); --border-radius: 50%; }
+.wh-inbox-list, .wh-inbox-empty, .wh-inbox-content .wh-batteries {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
+.wh-inbox-list ion-item { --background: transparent; --color: var(--ui-text); --border-color: var(--ui-border); --padding-top: 8px; --padding-bottom: 8px; }
+.wh-inbox-list ion-label h3 { font-size: 1rem; font-weight: 700; }
+.wh-inbox-list ion-label p, .wh-inbox-content .wh-body { color: var(--ui-text-secondary); font-size: .9375rem; line-height: 1.5; }
+.wh-inbox-list time { display: block; margin-top: 6px; color: var(--ui-text-secondary); font: var(--ui-text-label); }
+.wh-inbox-empty { text-align: center; padding: 24px 16px; }
+.wh-inbox-empty p { margin: 12px 0 0; font-weight: 600; }
+.wh-inbox-empty ion-icon { padding: 14px; font-size: 1.75rem; background: var(--ui-primary-soft); color: var(--ui-primary); border-radius: 50%; }
+.wh-inbox-content .wh-batteries { padding: 18px; }
+.wh-inbox-content .wh-card-head { flex-wrap: wrap; }
+.wh-inbox-content .wh-card-head h2 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.wh-inbox-content .wh-counter { color: var(--ui-primary-pressed); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wh-inbox-content ion-progress-bar { height: 8px; border-radius: 4px; --background: var(--ui-border); --progress-background: var(--ui-primary); margin: 16px 0 20px; }
+.wh-inbox-content .wh-batteries ion-button { --background: var(--ui-primary); --color: var(--ui-on-primary); min-height: 48px; white-space: normal; }
+
+/* Programa. La insignia distingue el avance incluso sin color. */
+[data-patient-screen="wellness-plan"] .wh-orb-button .vita-companion-orb[data-inline] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+}
+.wh-screen .wh-plan-stages { flex-wrap: wrap; row-gap: var(--ui-space-2); }
+.wh-screen .wh-plan-stages ion-button {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 68px;
+  height: auto;
+  font-size: .75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  --color: var(--ui-text-secondary);
+}
+.wh-screen .wh-plan-stages i {
+  position: relative;
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text-secondary);
+  box-shadow: none;
+}
+.wh-screen .wh-plan-stages .is-done i {
+  border-color: var(--ui-success);
+  background: var(--ui-success-soft);
+  color: var(--ui-success-ink);
+}
+.wh-plan-stages ion-icon.wh-stage-check {
+  position: absolute;
+  inset: auto -5px -5px auto;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--ui-success-ink);
+  color: var(--ui-success-soft);
+  font-size: 14px;
+}
+[data-patient-screen="wellness-plan"] .wh-screen .wh-shortcut {
+  box-shadow: none;
+  border: none;
+  --background: var(--ui-surface);
+}
+[data-patient-screen="wellness-plan"] .wh-shortcut-photo { object-fit: contain; }
+[data-patient-screen="wellness-plan"] .wh-screen .screen-scroll.wh-scroll {
+  padding-bottom: calc(var(--ui-space-6) + var(--app-safe-bottom, 0px));
+}

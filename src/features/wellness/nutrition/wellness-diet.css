@@ -2557,6 +2557,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   .wl-diet-modal .food-photo-actions ion-button.food-photo-cancel {
     --color: var(--ui-text-secondary);
   }
+  .wl-diet-modal .food-photo-heading .food-photo-brand { color: var(--ui-success); }
   .wl-diet-modal .food-photo-heading h3 { color: var(--ui-text); }
   .wl-diet-modal .food-photo-caption {
     color: var(--ui-text);
@@ -2565,7 +2566,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
     border-radius: var(--ui-radius-sm);
   }
 
-  .wl-diet-modal .nut-cam {
+  .wl-diet-modal :is(.nut-cam, .nut-cam-busy) {
     --wh: var(--ui-text);
     --bd: var(--ui-text-secondary);
     --cosmos: var(--ui-canvas);
