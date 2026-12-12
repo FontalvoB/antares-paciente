@@ -19,6 +19,9 @@
   padding: var(--ui-space-6) var(--ui-space-4) var(--ui-space-2);
   background: transparent;
 }
+.patient-layout > .patient-footer:has(> .app-dock):has(> :is(.vita-companion, .vita-nudge)) {
+  padding-top: var(--ui-space-2);
+}
 .patient-footer > .app-dock {
   order: 1;
   width: 100%;
@@ -27,11 +30,17 @@
   margin-bottom: var(--ui-space-6);
 }
 .kb-open .patient-layout > .patient-footer:has(> .app-dock) { display: none; }
+@media (max-height: 500px) {
+  .patient-layout > .patient-footer:has(> .app-dock):has(> :is(.vita-companion, .vita-nudge)) {
+    padding-top: var(--ui-space-6);
+  }
+  .patient-footer:has(> .app-dock) > :is(.vita-companion, .vita-nudge) { display: none; }
+}
 
 /* El orbe se eleva 22 pt desde la barra. El mismo espacio sirve en todas
    las rutas, sin recalcular la altura al cambiar de pestaña. */
 .patient-layout .app-dock { --hm2-unit: 1px; }
-.patient-layout:has(> .patient-footer > .app-dock) .screen-scroll:is(.pr-screen, .pf-scroll, .wl-diet-scroll, .wx-scroll) {
+.patient-layout:has(> .patient-footer > .app-dock) .screen-scroll:is(.pr-screen, .pf-scroll, .wl-diet-scroll, .ex-screen) {
   padding-bottom: var(--ui-space-4);
   scroll-padding-bottom: var(--ui-space-4);
 }
