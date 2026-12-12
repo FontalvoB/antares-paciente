@@ -6258,5 +6258,10 @@
   "Plan en revisión": "Plan under review",
   "Tu equipo está revisando tu plan. Vuelve más tarde para ver tu menú.": "Your team is reviewing your plan. Come back later to see your menu.",
   "Faltan {points} puntos para el nivel {level}": "{points} points to level {level}",
-  "Progreso hacia el nivel {level}": "Progress to level {level}"
+  "Progreso hacia el nivel {level}": "Progress to level {level}",
+  "{kcal} registradas hoy": "{kcal} logged today",
+  "{kcal} por encima de tu meta": "{kcal} over your goal",
+  "Meta del día cumplida": "Today's goal reached",
+  "Te quedan {kcal}": "{kcal} left",
+  "Meta {goal} g": "Goal {goal} g"
 }

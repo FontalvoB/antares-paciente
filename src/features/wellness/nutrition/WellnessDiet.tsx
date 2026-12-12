@@ -146,7 +146,7 @@ function WellnessDietDay({
   const queryClient = useQueryClient();
   const [supplementOpen, setSupplementOpen] = useState(false);
   const fmt = useNutritionFormat();
-  const { t, lang, energy, grams, macros, format } = fmt;
+  const { t, lang, energy, macros, format } = fmt;
   const online = useOnline();
   const reduced = useReducedMotion();
   const todayIso = localISODate(today);
@@ -261,6 +261,18 @@ function WellnessDietDay({
   const measuredFiber = eaten.flatMap(({ values }) =>
     "fiberG" in values && values.fiberG !== null ? [values.fiberG] : [],
   );
+  // N9: fase y día del plan en una línea pequeña del héroe.
+  const phaseLabel = phaseName
+    ? lang === "en"
+      ? phaseName.en
+      : phaseName.es
+    : undefined;
+  const heroKicker =
+    displayDay != null
+      ? [phaseLabel, t("Día {day}", { day: format(displayDay) })]
+          .filter(Boolean)
+          .join(" · ")
+      : phaseLabel;
   const nextPending = plan?.meals.find((meal) => !log.eaten[meal.id]);
   // N2: la comida que toca según el horario del plan (o el horario por defecto).
   const mealTimes = parseMealTiming(assigned?.plan?.mealTiming);
@@ -416,7 +428,7 @@ function WellnessDietDay({
           <h1 className="wl-diet-title">{t("Nutrición")}</h1>
           <p className="wl-diet-subtitle">
             <span className="wl-diet-date">{dateLabel}</span>
-            {heroDay != null && (
+            {heroDay != null && tab !== "hoy" && (
               <> · {t("Día {day}", { day: format(heroDay) })}</>
             )}
           </p>
@@ -475,7 +487,6 @@ function WellnessDietDay({
                   <TodaySummary
                     consumed={consumed}
                     goal={goal}
-                    menuKcal={plan?.total.kcal}
                     loading={motor.kind === "loading"}
                     unavailable={
                       motor.kind === "locked"
@@ -486,31 +497,21 @@ function WellnessDietDay({
                           )
                         : t("Día del plan no disponible")
                     }
-                    fmt={fmt}
-                    // AWA-199: la meta de fibra vive dentro de la tarjeta de resumen.
-                    extra={
-                      fiberGoal !== undefined && (
-                        <p className="wl-diet-meta">
-                          {t("Meta de fibra: {fiber}", {
-                            fiber: grams(fiberGoal),
-                          })}
-                          {measuredFiber.length > 0 && (
-                            <>
-                              {" "}
-                              ·{" "}
-                              {t("Fibra registrada: {fiber}", {
-                                fiber: grams(
-                                  measuredFiber.reduce(
-                                    (total, value) => total + value,
-                                    0,
-                                  ),
-                                ),
-                              })}
-                            </>
-                          )}
-                        </p>
-                      )
+                    kicker={heroKicker}
+                    fiber={
+                      fiberGoal !== undefined
+                        ? {
+                            goal: fiberGoal,
+                            measured: measuredFiber.length
+                              ? measuredFiber.reduce(
+                                  (total, value) => total + value,
+                                  0,
+                                )
+                              : undefined,
+                          }
+                        : undefined
                     }
+                    fmt={fmt}
                   />
                 )}
                 {nowMeal && plan && (
@@ -649,13 +650,6 @@ function WellnessDietDay({
                 {plan && (
                   <VitaWhy
                     reasons={whyLines}
-                    phase={
-                      phaseName
-                        ? lang === "en"
-                          ? phaseName.en
-                          : phaseName.es
-                        : undefined
-                    }
                     goal={goal}
                     expanded={vitaPanel.expanded}
                     onAsk={() => vitaPanel.open()}

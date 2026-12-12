@@ -90,7 +90,9 @@ describe("WellnessDiet", () => {
   it("persiste el cambio de plato desde Plan y mantiene la meta calórica", () => {
     const view = render(<WellnessDiet />);
     const original = breakfast().getByRole("list", { hidden: true }).textContent;
-    const goal = screen.getByText(/^Meta diaria:/).textContent;
+    const ringGoal = () =>
+      screen.getByRole("img", { name: /kcal consumidas/ }).getAttribute("aria-label");
+    const goal = ringGoal();
     view.unmount();
 
     window.history.replaceState(null, "", "/?tab=plan");
@@ -106,7 +108,7 @@ describe("WellnessDiet", () => {
     render(<WellnessDiet />);
     const changed = breakfast().getByRole("list", { hidden: true }).textContent;
     expect(changed).not.toBe(original);
-    expect(screen.getByText(/^Meta diaria:/).textContent).toBe(goal);
+    expect(ringGoal()).toBe(goal);
   });
 
   it("guarda la foto como borrador y solo aplica el registro al confirmar la edición", async () => {
