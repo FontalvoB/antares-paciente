@@ -163,6 +163,8 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 
 ## 2026-12-12 · nutrition → ios-shell · Las hojas de Nutrición no reciben los tokens oscuros
 
+- **Resuelto en parte (12/12):** ios-protocol aplicó el modo oscuro a las hojas de Nutrición en `1ce98893`. El contraste de la vista previa de la foto (REVIEW de `b9ef40ec`, ALTA) lo corrigió Nutrición con un token propio de la escena (`--wl-on-scene`), verificado en claro y en oscuro. Falta el aviso «Privacidad de IA», que sigue solo en claro.
+
 - **Qué pasa:** en modo oscuro, los tokens de `variables.css` (`@media (prefers-color-scheme: dark)`, `acb9bbe5`) solo se aplican dentro de `.patient-layout[data-patient-screen="wellness-diet"]`. Las hojas `ion-modal.wl-diet-modal` se montan fuera de ese contenedor, en `ion-app`, y quedan con los tokens claros:
   - «Revisar registro» y «Registro manual» se ven blancas sobre la pantalla oscura.
   - En «Foto de comida», la vista previa mezcla fondo oscuro con el título «Revisa tu foto» en azul marino (casi invisible) y el botón «Volver a tomar foto» queda con texto blanco sobre blanco.

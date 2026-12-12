@@ -568,7 +568,7 @@ function WellnessDietDay({
                 {(plan || medicationAccess.canManage) && (
                   <QuickActions
                     online={online}
-                    photoDisabled={!quickMeal}
+                    noPendingMeal={!quickMeal}
                     onPhoto={() =>
                       quickMeal &&
                       openCapture(

@@ -151,6 +151,7 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
         await shot(page, `${scenario}-captura`);
         await modal.locator("input[data-gallery-input]").setInputFiles({ name: "plato.png", mimeType: "image/png", buffer: PNG });
         await expect(modal.getByText("Revisa tu foto")).toBeVisible();
+        await shot(page, `${scenario}-vista-previa`);
         await modal.getByRole("button", { name: "Usar foto y analizar" }).click();
         const disclosure = page.getByRole("button", { name: "Aceptar y continuar", exact: true });
         const next = scenario === "foto" ? modal.getByRole("list", { name: "Alimentos detectados" }) : modal.getByRole("alert");
@@ -179,7 +180,8 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       // Cancelar no registra nada.
       await modal.getByRole("button", { name: "Cerrar" }).first().click();
       await expect(modal).toBeHidden();
-      await expect(page.getByText(/^1 de 4 comidas registradas|^0 de 4 comidas registradas/)).toBeVisible();
+      // Los tres escenarios parten del desayuno registrado: cancelar lo conserva.
+      await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();
     }
     if (scenario === "parcial" && process.env.IOSUI_TABS) {
       // N7: pestañas secundarias con el mismo lenguaje visual.
@@ -202,6 +204,13 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await page.locator("#wl-diet-tab-historial").click();
       await page.waitForTimeout(600);
       await shot(page, "parcial-historial");
+    }
+    if (scenario === "completo") {
+      // REVIEW 1ab05177: sin comida pendiente, Foto y Manual se desactivan (se corrige en Historial).
+      await scrollTo(page, ".wl-diet-header");
+      for (const label of ["Foto", "Manual"]) {
+        await expect(page.locator(".wl-diet-quick-action").filter({ hasText: label }).first()).toBeDisabled();
+      }
     }
     if (scenario === "vencido") {
       await scrollTo(page, ".wl-diet-header");
