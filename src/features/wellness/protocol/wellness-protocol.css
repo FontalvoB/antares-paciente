@@ -35,13 +35,13 @@ ion-button.wp-back {
   --color: var(--wh);
   --padding-start: 0;
   --padding-end: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   flex: none;
 }
 
 .wp-eyebrow {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--wellness-on-dark-muted);
@@ -50,7 +50,7 @@ ion-button.wp-back {
 .wp-title {
   margin: 2px 0 0;
   font-family: "Space Grotesk", "Inter", sans-serif;
-  font-size: 21px;
+  font-size: 1.3125rem;
   line-height: 1.2;
   color: var(--wh);
 }
@@ -69,7 +69,7 @@ ion-button.wp-back {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   color: var(--wellness-on-dark-muted);
 }
 
@@ -126,7 +126,7 @@ ion-button.wp-back {
 }
 
 .wp-step-ico ion-icon {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--teal);
 }
 
@@ -142,19 +142,19 @@ ion-button.wp-back {
 .wp-step-body h2 {
   margin: 0;
   font-family: "Space Grotesk", "Inter", sans-serif;
-  font-size: 15.5px;
+  font-size: 0.9688rem;
   color: var(--ink);
 }
 
 .wp-step-body p {
   margin: 3px 0 0;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   line-height: 1.45;
   color: var(--mu);
 }
 
 .wp-done {
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   font-weight: 700;
   color: var(--teal-d);
   background: var(--wh);
@@ -170,7 +170,7 @@ ion-button.wp-back {
   margin: 10px 0 0;
   padding: 10px;
   border-radius: 11px;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   line-height: 1.45;
 }
 
@@ -185,7 +185,7 @@ ion-button.wp-back {
 
 .wp-moods-label {
   display: block;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 6px;
@@ -203,7 +203,7 @@ ion-button.wp-back {
   border: 1.5px solid var(--bd);
   background: var(--wh);
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -244,7 +244,7 @@ ion-button.wp-back {
   align-items: center;
   gap: 6px;
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--teal-d);
 }
@@ -261,26 +261,26 @@ ion-button.wp-back {
 }
 
 .wp-day-complete ion-icon {
-  font-size: 28px;
+  font-size: 1.75rem;
   flex: none;
 }
 
 .wp-day-complete strong {
   display: block;
   font-family: "Space Grotesk", "Inter", sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .wp-day-complete p {
   margin: 2px 0 0;
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   line-height: 1.4;
   color: var(--wellness-on-dark-muted);
 }
 
 .wp-legal {
   margin: 14px 20px 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--mu);
   text-align: center;
 }
@@ -303,7 +303,7 @@ ion-button.wp-back {
   max-width: 42%;
   padding: 6px 10px;
   border-radius: 20px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.25;
   white-space: normal;
   text-align: center;
@@ -397,7 +397,7 @@ ion-button.wp-back {
   border-radius: 50%;
   background: var(--wm-done);
   color: var(--wm-cta-ink);
-  font-size: 30px;
+  font-size: 1.875rem;
 }
 .wp-protocol-scroll .wp-day-complete strong {
   font-family: "Inter", sans-serif;
@@ -416,7 +416,7 @@ ion-button.wp-back {
 .wp-protocol-scroll .wp-hero ~ .wp-card p {
   margin: 0 0 4px;
   color: var(--wm-ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -450,7 +450,7 @@ ion-button.wp-back {
 .wp-p2-title {
   margin: 0;
   color: var(--wm-ink);
-  font-size: clamp(26px, 7.4vw, 30px);
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -458,7 +458,7 @@ ion-button.wp-back {
 .wp-p2-date {
   margin: 6px 0 0;
   color: var(--wm-muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .wp-summary {
   display: flex;
@@ -477,14 +477,14 @@ ion-button.wp-back {
 .wp-summary-ring strong {
   display: block;
   color: var(--wm-ink);
-  font-size: 22px;
+  font-size: min(1.375rem, 28px);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .wp-summary-ring span {
   color: var(--wm-muted);
-  font-size: 13px;
+  font-size: min(0.8125rem, 16px);
 }
 .wp-summary-body {
   min-width: 0;
@@ -497,13 +497,13 @@ ion-button.wp-back {
   border-radius: 999px;
   background: var(--wm-pill-bg);
   color: var(--wm-pill-ink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .wp-protocol-scroll .wp-summary .wp-title {
   margin: 2px 0 0;
   color: var(--wm-ink);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -513,7 +513,7 @@ ion-button.wp-back {
   gap: 6px;
   margin: 0;
   color: var(--wm-ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .wp-summary .wp-points ion-icon {
@@ -537,11 +537,11 @@ ion-button.wp-back {
 .wp-next-eyebrow {
   margin: 0 0 2px;
   color: var(--aw-iris-ink, #4338ca);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .wp-steps-p2 > li.is-next .wp-step-body h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .wp-steps-p2 > li.wp-card.is-row {
   margin: 0;
@@ -600,13 +600,13 @@ ion-button.wp-back {
 }
 .wp-row-title {
   color: var(--wm-ink);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
 }
 .wp-row-status {
   overflow: hidden;
   color: var(--wm-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -615,7 +615,7 @@ ion-button.wp-back {
   display: grid;
   place-items: center;
   width: 28px;
-  font-size: 22px;
+  font-size: 1.375rem;
   color: var(--wm-muted);
 }
 .wp-card.is-done .wp-row-end {
@@ -623,7 +623,7 @@ ion-button.wp-back {
 }
 .wp-card.is-locked .wp-row-end {
   color: #b45309;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .wp-steps-p2 > li.is-row .wp-step-details {
   padding: 0 14px 14px;
@@ -631,7 +631,7 @@ ion-button.wp-back {
 .wp-row-desc {
   margin: 0 0 10px;
   color: var(--wm-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .wp-protocol-scroll .wp-status {
   margin: 0 16px 14px;
@@ -649,7 +649,7 @@ ion-button.wp-back {
   grid-column: auto;
   margin: 0;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 0.875rem;
   white-space: normal;
 }
 .wp-steps-p2 > li.is-next .wp-actions > ion-button.wp-secondary:only-of-type,
@@ -685,4 +685,12 @@ ion-button.wp-back {
   --background: var(--ui-surface);
   --color: var(--ui-primary);
   min-height: 48px;
+}
+
+/* Ionic fija el texto de ion-button en px: aquí sigue al tamaño de texto. */
+.wp-protocol-scroll ion-button.wp-primary {
+  font-size: 1.0625rem;
+}
+.wp-protocol-scroll ion-button.wp-secondary {
+  font-size: 0.9375rem;
 }
