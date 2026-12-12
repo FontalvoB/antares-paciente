@@ -502,7 +502,7 @@ ion-app {
       ion-modal.ex-check-sheet,
       ion-modal.vita-panel-modal,
       ion-modal.voice-modal,
-      ion-modal.wh-detail-modal, ion-modal.medications-capture-modal,
+      ion-modal.wh-detail-modal, ion-modal:is(.medications-capture-modal, .medications-entry-modal, .medications-date-modal, .medications-reminder-modal),
       body.vita-panel-open ion-app > :is(ion-action-sheet, ion-alert),
       ion-alert.select-alert, ion-popover.select-popover) {
     color-scheme: dark;
@@ -605,7 +605,7 @@ ion-app {
   ion-modal.ex-check-sheet,
   ion-modal.vita-panel-modal,
   ion-modal.voice-modal,
-  ion-modal.wh-detail-modal, ion-modal.medications-capture-modal,
+  ion-modal.wh-detail-modal, ion-modal:is(.medications-capture-modal, .medications-entry-modal, .medications-date-modal, .medications-reminder-modal),
   .app-shell:not(:has(.patient-layout)),
   .patient-layout:not([data-patient-screen="home"], [data-patient-screen="prof"], [data-patient-screen="protocol"]) .patient-page {
     --ui-accent-gradient: var(--ui-primary);

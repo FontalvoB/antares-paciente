@@ -2517,6 +2517,11 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 }
 
 @media (prefers-color-scheme: dark) {
+  .wl-diet-body .premium-days ion-button:not(.is-selected) {
+    --background: var(--ui-surface);
+    --background-activated: var(--ui-primary-soft);
+    --color: var(--ui-text-secondary);
+  }
   .wl-diet-body .premium-days ion-button.is-selected :is(strong, small),
   .wl-diet-body .premium-days ion-button.is-selected::part(native) {
     color: var(--ui-on-primary);

@@ -568,3 +568,16 @@
     transition: none;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  :is(.onb-page, .journey-setup) .wl-wizard {
+    --pur: var(--ui-primary);
+    --pur-d: var(--ui-primary);
+    --pur-l: var(--ui-primary-soft);
+    --org-d: var(--ui-warning);
+    --org-l: var(--ui-warning-soft);
+  }
+  .wl-wizard .wl-step-head .wl-step-icon { background: var(--ui-surface); }
+  .wl-wizard .wl-progress { background: var(--ui-border); }
+  .wl-wizard ion-button.cta-pill { --color: var(--ui-on-primary); }
+}

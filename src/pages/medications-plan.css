@@ -283,3 +283,30 @@
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
+
+@media (prefers-color-scheme: dark) {
+  .medications-page ion-button.medications-effect-cta {
+    --background: var(--ui-primary);
+    --color: var(--ui-on-primary);
+  }
+  .medications-capture-modal .medications-capture-dose span { color: var(--ui-text-secondary); }
+  .medications-capture-modal .medications-capture-icon { color: var(--ui-on-primary); }
+  .medications-entry-modal .medications-entry-content::part(background) { background: var(--ui-canvas); }
+  .medications-entry-modal ion-header {
+    background: var(--ui-surface);
+    color: var(--ui-text);
+  }
+  .medications-entry-modal ion-toolbar,
+  .medications-entry-modal ion-toolbar ion-button { --color: var(--ui-text); }
+  .medications-entry-modal .medications-entry-panel {
+    --entry-color: var(--ui-primary);
+    --entry-ink: var(--ui-primary);
+    --entry-tint: var(--ui-primary-soft);
+    --entry-field: var(--ui-surface-sunken);
+    --entry-stroke: var(--ui-border);
+  }
+  .medications-entry-modal .medications-entry-footer ion-button {
+    --background: var(--ui-primary);
+    --color: var(--ui-on-primary);
+  }
+}
