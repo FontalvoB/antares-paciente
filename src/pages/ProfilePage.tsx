@@ -166,6 +166,33 @@ export function ProfilePage() {
   const aiDisclosureAccepted = aiDisclosureAcceptedForAccount();
   const locale = lang === "en" ? "en-US" : "es-ES";
   const reduce = useReducedMotion();
+  const planGrid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const grid = planGrid.current;
+    if (!grid) return;
+    // La precarga nativa puede alcanzar hasta la última fila.
+    // Espera a que cada imagen entre en la zona visible de Perfil.
+    const images = grid.querySelectorAll<HTMLImageElement>("img[data-src]");
+    const load = (image: HTMLImageElement) => {
+      image.src = image.dataset.src!;
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      images.forEach(load);
+      return;
+    }
+    // El dock se superpone a la última fila en pantallas grandes.
+    const dockSpace = getComputedStyle(grid).getPropertyValue("--ui-dock-space").trim();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        load(entry.target as HTMLImageElement);
+      }
+    }, { rootMargin: dockSpace ? `0px 0px -${dockSpace} 0px` : "0px" });
+    images.forEach((image) => observer.observe(image));
+    return () => observer.disconnect();
+  }, []);
+
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
@@ -318,7 +345,7 @@ export function ProfilePage() {
                     <p>{t("Tu salud en equilibrio, todos los días.")}</p>
                   </div>
                 </div>
-                <div className="pf-plan-grid">
+                <div className="pf-plan-grid" ref={planGrid}>
                   {[
                     {
                       image: assessmentsArt,
@@ -380,7 +407,15 @@ export function ProfilePage() {
                       aria-description={t(item.sub)}
                     >
                       <span className="pf-plan-tile-body">
-                        <img src={item.image} alt="" width={80} height={80} draggable={false} />
+                        <img
+                          data-src={item.image}
+                          alt=""
+                          width={80}
+                          height={80}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                        />
                         <span>{t(item.title)}</span>
                       </span>
                     </IonButton>

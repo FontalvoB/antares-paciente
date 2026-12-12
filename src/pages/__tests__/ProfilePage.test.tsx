@@ -173,7 +173,7 @@ describe("ProfilePage v5.1", () => {
     expect(screen.getByLabelText("Mi Avatar")).toBeTruthy();
     expect(screen.getByText("Cuenta y preferencias")).toBeTruthy();
     const plan = screen.getByRole("region", { name: "Mi plan" });
-    expect(plan.querySelectorAll("ion-button img[alt='']")).toHaveLength(8);
+    expect(plan.querySelectorAll("ion-button img[alt=''][loading=lazy][decoding=async][width='80'][height='80']")).toHaveLength(8);
     expect(screen.queryByText("Evaluaciones pendientes")).toBeNull();
     fireEvent.click(screen.getByText("Evaluaciones de bienestar"));
     expect(openTestsMock).toHaveBeenCalledOnce();
@@ -271,10 +271,19 @@ describe("ProfilePage v5.1", () => {
     expect(container.querySelector(".mascot")).toBeNull();
   });
 
+  function expandContact(value: string) {
+    fireEvent(
+      document.querySelector(".pf-emergency ion-accordion-group")!,
+      new CustomEvent("ionChange", { detail: { value } }),
+    );
+  }
+
   it("valida el segundo contacto en su propio acordeón y permite quitar el borrador", async () => {
     const { container } = renderPage();
     const panels = container.querySelectorAll(".pf-emergency ion-accordion");
     expect(panels).toHaveLength(2);
+    expect(container.querySelector(".pf-emergency ion-input")).toBeNull();
+    expandContact("secondary");
     fireEvent(
       document.getElementById("pf-emg2-name")!,
       new CustomEvent("ionInput", { detail: { value: "Respaldo" } }),
@@ -290,6 +299,7 @@ describe("ProfilePage v5.1", () => {
   it("edita el contacto de emergencia y refresca el perfil tras guardar", async () => {
     renderPage();
 
+    expandContact("primary");
     const emailInput = document.getElementById("pf-emg-mail");
     expect(emailInput).toBeTruthy();
     fireEvent(
@@ -313,6 +323,7 @@ describe("ProfilePage v5.1", () => {
   it("no guarda un correo suelto sin nombre ni teléfono del contacto", async () => {
     renderPage();
 
+    expandContact("primary");
     fireEvent(
       document.getElementById("pf-emg-name")!,
       new CustomEvent("ionInput", { detail: { value: "" } }),
