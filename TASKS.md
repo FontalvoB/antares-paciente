@@ -13,6 +13,7 @@ Prioridad: `P0` = hallazgo alto del revisor / app rota · `P1` = Protocolo · `P
 Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (salvo P0).
 
 ## P0 — Revisión (las añade el revisor)
+- [ ] P0 · protocol · La confirmación manual permite registrar Dieta y Ejercicio con el Motor bloqueado, en error o cargando (REVIEW 09a925c2) — solo unlinked habilita esta excepción; verificar que 409, error y carga no ofrecen confirmar ni envían el paso.
 - [x] P0 · protocol · Dieta bloquea el cofre en cuentas con recompensas sin Motor vinculado (REVIEW ac9ae023) — con motor unlinked y recompensas disponibles se puede confirmar Dieta, guardar el paso y avanzar al cofre. — 09a925c2 · `screenshots/2026-12-11/p0/`
 - [x] P0 · protocol · Día cerrado con pasos pendientes oculta el acceso al cierre (REVIEW e87941c7) — con Motor vinculado, check-in registrado y 3/5, la tarjeta permite ver el cierre y ningún paso aparece como acción de ahora. — 09a925c2 · `screenshots/2026-12-11/p0/`
 
@@ -63,7 +64,7 @@ Reglas: el verbo dice lo que pasa (sin «Marcar como hecho» ni «Abrir módulo�
 - [x] P1 · protocol · S4 Imagen por paso — ilustraciones 3D pastel de `src/assets/modules/` (o `explore` mientras no estén) en la tarjeta «Ahora» y en la línea del día, sustituyen los SVG planos — 2fea5da9 · `screenshots/2026-12-11/s4/`
 - [x] P1 · protocol · S5 Cabecera completa — nivel con barra al siguiente (`nextLevelAt`, si la API no lo trae: anotar gap) y adherencia de la semana como indicador central; semana con tono amable — ca7cd7e7 · `screenshots/2026-12-11/s5/` (barra de nivel pendiente de `nextLevelAt`, ver BLOCKERS)
 - [x] P1 · protocol · S6 Vita en contexto — una línea de Vita con el porqué del día (`plan.why[]`, fase, descarga, racha) y «Pregúntale a Vita» que abre el compositor con el contexto del protocolo; aviso legal en una línea con «Ver aviso» — 7dd6996b · `screenshots/2026-12-11/s6/`
-- [ ] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos
+- [x] P1 · protocol · S7 Estados que faltan — plan bloqueado (`status.state`), descarga y sin conexión en el fixture; capturas de todos — 58df9d15 · `screenshots/2026-12-11/s7/`
 - [ ] P1 · protocol · S8 Verificación — agent-large y agent-small con la cuenta (día 40), texto 200 %, iPhone físico si está disponible; capturas antes/después
 
 ### Vita viva (transversal, antes de Nutrición · `docs/agents/modules-north-star.md` §Vita viva)
