@@ -1453,6 +1453,30 @@ Seis commits pendientes. Revisé las integraciones y contrasté U4 con la captur
 
 - Sin hallazgos.
 
+## Alcance de la pasada hasta 4f72462e
+
+Cinco commits pendientes. Contrasté las referencias 01, 07 y 08 del iPhone con las capturas de ios-shell de Accesos e Inicio en claro y oscuro y de Perfil en oscuro. El cierre queda junto al título de la hoja y «Hoy te queda» usa una ilustración. El candado corrige el icono de Privacidad de IA. La tarea a2e3e11e de contraste del interruptor sigue abierta. No ejecuté build ni pruebas interactivas en esta ronda.
+
+## fd2dd8bb fix(home): separar el cierre de Accesos y unificar sus ilustraciones — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## e6eb7ea7 fix(profile): identificar Privacidad de IA con un candado — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## e1531c74 style(home): compactar el resumen del plan y acercar los pasos al título — revisado 2026-12-12 15:50
+
+- [BAJA] src/features/wellness/home/home-plan-hero.css:121 — El nuevo diámetro de 72 px se repite en el anillo, el esqueleto (línea 289) y HomeTodayCard.tsx:191. Al cambiarlo por separado pueden desalinearse el gráfico y la reserva de espacio durante la carga → definir el diámetro una sola vez y compartirlo entre el gráfico, el estado sin datos y el esqueleto mediante una variable CSS.
+
+## 870591cc docs(tasks): P0 de shell desde REVIEW a2e3e11e — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
+## 4f72462e Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 15:50
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -1795,3 +1819,8 @@ a20537ba [reviewed]
 7a510114 [reviewed]
 ad3b3b54 [reviewed]
 3faeed00 [reviewed]
+fd2dd8bb [reviewed]
+e6eb7ea7 [reviewed]
+e1531c74 [reviewed]
+870591cc [reviewed]
+4f72462e [reviewed]
