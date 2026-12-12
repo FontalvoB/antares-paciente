@@ -41,3 +41,5 @@ Two-frame 3D demonstrations for the 26 exercises of the Motor 365 catalog. The a
 | `str` | Estiramientos suaves | Gentle stretching | `str-a.webp`, `str-b.webp` |
 | `breath` | Respiración diafragmática | Diaphragmatic breathing | `breath-a.webp`, `breath-b.webp` |
 | `bal` | Equilibrio con apoyo | Supported balance | `bal-a.webp`, `bal-b.webp` |
+
+- 2026-12-12: `ellip-a/b`, `hill-a/b`, `bike-a/b` regenerados con la herramienta de imágenes de Codex (mismo personaje de referencia, encuadre fijo entre cuadros).
