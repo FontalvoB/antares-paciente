@@ -83,3 +83,11 @@ En la prueba adicional de Vita pasaron 29 de 30 casos. El caso de aviso proactiv
 - La rama integrada (`agent/ios-ui` con exercise, protocol, vita y shell al día; bundle production → `erp.agenticwellness.ai`) compila. `xcodebuild` contra «iPhone de Pipe» (00008120-000419A02ED1A01E) se detuvo con: *iPhone de Pipe needs to be unlocked to enable development services*.
 - Necesito: desbloquear el iPhone (y dejarlo desbloqueado unos minutos). Luego basta `xcrun devicectl device install app --device 00008120-000419A02ED1A01E ios/DerivedData-agent/Build/Products/Debug-iphoneos/App.app` y `xcrun devicectl device process launch --device 00008120-000419A02ED1A01E ai.agenticwellness.app`. No se tocó la firma.
 - Reintento después de N16, los P0 y la P4 (rama en `b804292c`, merges al día): `npm run sync` y el build genérico `generic/platform=iOS` terminaron bien. `devicectl` lista el teléfono como *available (paired)*, pero la instalación falla con `Network.NWError error 60 - Operation timed out`. Probablemente sigue bloqueado o con la conexión inalámbrica caída. Necesito conectarlo por cable o desbloquearlo y repetir los dos comandos de arriba. El `App.app` ya incluye estos cambios.
+
+## 2026-12-12 · integración · Suite completa en `agent/ios-ui` (ab8d6b6a)
+
+- Pasaron 2926 de 2934 pruebas. El SOS de la sesión ya pasa 5/5 (`f73f5c11`): solo faltaba `useSpring` en el mock de framer-motion.
+- Siguen fallando 8 pruebas, ninguna de Nutrición:
+  - `catalog.test.ts`: el espacio no separable de Protocolo ya está anotado arriba.
+  - Las 5 de `wellness-protocol.test.tsx`, también anotadas arriba.
+  - **Nuevo:** 2 de `home-v3-header.test.tsx`. No encuentran «Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?» ni su versión en inglés. Desde `7d8ddf83` (Vita), `WellnessHome.tsx:504` solo muestra la presentación si no hay sugerencia contextual o si la sugerencia es `ask`. El fixture de la prueba recibe otra sugerencia. Lo decide el responsable de Vita: ajustar la prueba a la nueva regla o mantener la identidad «agente de salud con IA» visible siempre en el hero, que es un requisito de cumplimiento. No lo toqué.
