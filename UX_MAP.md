@@ -403,6 +403,8 @@ flowchart LR
 - Protocolo comparte el orbe del dock y conserva su acceso contextual «Pregúntale a Vita».
 - En los cinco módulos, tocar el mensaje abre el chat del módulo sin enviar. La cruz lo descarta. El panel permite editar, enviar, detener, reintentar, adjuntar, hablar, consultar sugerencias, confirmar borrado o cerrar y volver.
 
+En Inicio, la nube muestra primero la sugerencia del día. Si solo hay una invitación genérica a preguntar, Vita se presenta en la primera visita de la cuenta en esa pestaña. Tras descartar una sugerencia, la presentación no la reemplaza. El distintivo de IA y el nombre accesible siguen identificando a Vita.
+
 ### Presencia del orbe
 
 [frontend] En reposo, Vita respira con una deriva lateral suave. El área táctil queda fija. El foco, los toques y el desplazamiento orientan la mirada sin mover el botón. En Protocolo y Nutrición se reserva un espacio dentro de la tarjeta «Ahora». Ejercicio reutiliza la ilustración de la explicación de la sesión. Al desplazar, el orbe de la tarjeta se retrasa ligeramente y el del dock sigue la dirección del contenido. Solo el del dock celebra. Durante una llamada, la fase de voz tiene prioridad sobre el movimiento ambiental. En segundo plano, fuera del área visible o con Reducir movimiento, se interrumpe el ciclo. La imagen base sigue disponible si las capas de expresión fallan.
