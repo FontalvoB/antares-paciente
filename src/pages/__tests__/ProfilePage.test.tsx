@@ -271,6 +271,22 @@ describe("ProfilePage v5.1", () => {
     expect(container.querySelector(".mascot")).toBeNull();
   });
 
+  it("valida el segundo contacto en su propio acordeón y permite quitar el borrador", async () => {
+    const { container } = renderPage();
+    const panels = container.querySelectorAll(".pf-emergency ion-accordion");
+    expect(panels).toHaveLength(2);
+    fireEvent(
+      document.getElementById("pf-emg2-name")!,
+      new CustomEvent("ionInput", { detail: { value: "Respaldo" } }),
+    );
+    fireEvent.click(screen.getByText("Guardar contacto de emergencia"));
+    expect(panels[1].querySelector('[role="alert"]')?.textContent).toContain("segundo contacto");
+    expect(profileMock.update).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Quitar contacto opcional"));
+    expect(panels[1].querySelector('[role="alert"]')).toBeNull();
+    expect(screen.getByText("Añadir contacto opcional")).toBeTruthy();
+  });
+
   it("edita el contacto de emergencia y refresca el perfil tras guardar", async () => {
     renderPage();
 

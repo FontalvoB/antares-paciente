@@ -63,3 +63,127 @@
   .pf-plan-tile img { transition: transform 160ms ease-out; }
   .pf-plan-tile:active img { transform: scale(.94); }
 }
+
+.pf-emergency-note {
+  color: var(--ui-text-secondary);
+  font-size: .875rem;
+  line-height: 1.45;
+  margin: 0 0 var(--ui-space-3);
+}
+.pf-emergency ion-accordion-group { display: grid; gap: var(--ui-space-2); }
+.pf-emergency ion-accordion {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+}
+.pf-emergency ion-item[slot="header"] {
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+  --min-height: 72px;
+  --padding-start: var(--ui-space-4);
+}
+.pf-emergency ion-item[slot="header"] ion-icon {
+  color: var(--ui-primary);
+  font-size: 1.375rem;
+}
+.pf-emergency ion-item[slot="header"] ion-icon[slot="start"] { margin-inline-end: var(--ui-space-3); }
+.pf-emergency ion-item ion-label h3 { font-size: 1rem; font-weight: 650; color: var(--ui-text); }
+.pf-emergency ion-item ion-label p { color: var(--ui-text-secondary); font-size: .875rem; overflow-wrap: anywhere; }
+.pf-emergency [slot="content"] { padding: var(--ui-space-2) var(--ui-space-4); }
+.pf-emergency .emergency-contact-error {
+  padding: var(--ui-space-3);
+  margin: 0 0 var(--ui-space-4);
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+  border-radius: var(--ui-radius-sm);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+.pf-emergency ion-button.emergency-contact-remove {
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  --color: var(--ui-danger);
+}
+.pf-emergency > ion-button { margin-top: var(--ui-space-3); }
+
+/* Los campos Ionic pintan su propio fondo dentro del control. */
+.pf-screen.pf-reference .pf-account .field > label {
+  color: var(--ui-text);
+  font-size: .875rem;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.pf-screen.pf-reference .pf-account :is(ion-input, ion-select).fld {
+  min-height: 48px;
+  color: var(--ui-text);
+  --color: var(--ui-text);
+  background: var(--ui-surface);
+  --background: var(--ui-surface);
+  --placeholder-color: var(--ui-text-secondary);
+  --placeholder-opacity: 1;
+  --highlight-color-focused: var(--ui-focus);
+  border-color: var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  --border-radius: var(--ui-radius-sm);
+}
+.pf-screen.pf-reference .pf-account :is(ion-input, ion-select).fld.has-focus {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+  box-shadow: none;
+}
+.pf-screen .pf-emergency .emergency-contact-field-hint {
+  font-size: .8125rem;
+  line-height: 1.4;
+  color: var(--ui-text-secondary);
+}
+.pf-screen.pf-reference .pf-account ion-button {
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  --box-shadow: none;
+}
+.pf-screen.pf-reference .pf-account .bt-primary {
+  --background: var(--ui-primary);
+  --color: var(--ui-on-primary);
+}
+.pf-screen.pf-reference .pf-account .bt-primary.button-disabled {
+  opacity: 1;
+  --background: var(--ui-surface-sunken);
+  --color: var(--ui-text-secondary);
+}
+.pf-screen.pf-reference .pf-account .bt-ghost {
+  --background: var(--ui-surface);
+  --color: var(--ui-primary-pressed);
+}
+.pf-screen.pf-reference .pf-account .pf-menu-icon.mint {
+  background: var(--ui-success-soft);
+  color: var(--ui-success-ink);
+}
+.pf-screen.pf-reference .pf-account .pf-language {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+}
+.pf-screen.pf-reference .pf-overview .pf-identity {
+  background: var(--ui-surface);
+  border: none;
+  border-radius: var(--ui-radius-md);
+  box-shadow: none;
+}
+.pf-screen.pf-reference .pf-identity::after { content: none; }
+.pf-screen.pf-reference .pf-identity .pf-monogram {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+  border: none;
+  box-shadow: none;
+}
+.pf-screen.pf-reference .pf-identity .pf-person h2 { color: var(--ui-text); overflow-wrap: anywhere; }
+.pf-screen.pf-reference .pf-identity :is(.pf-patient-label, .pf-city, .pf-doc, .pf-doc span) {
+  color: var(--ui-text-secondary);
+  font-size: .8125rem;
+}
+.pf-screen.pf-reference .pf-account ion-button.button-disabled::part(native) {
+  color: var(--ui-text-secondary);
+  background: var(--ui-surface-sunken);
+}
