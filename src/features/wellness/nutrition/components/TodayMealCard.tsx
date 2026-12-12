@@ -172,7 +172,7 @@ export function TodayMealCard({
               ))}
 
               <p>
-                {t("Registro confirmado")}
+                <span>{t("Registro confirmado")}</span>
                 {confirmedPhoto && confirmedPhoto.grams !== null && (
                   <> · {grams(confirmedPhoto.grams)}</>
                 )}
