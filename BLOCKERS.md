@@ -273,3 +273,9 @@ Muestreo de los píxeles del indicador y del carril en las capturas de agent-she
 Actualización U17 con R12 integrado. Al activar el orbe de Ejercicio desde el Inspector, el panel tardó 105 ms y el primer estado de habla 1703 ms. Cierre correcto. Queda la verificación física indicada arriba.
 ## 2026-12-12 · ios-shell U1/R2 · Posición del globo al integrar U16
 En agent-ex-large, Ejercicio con una sesión a medias muestra una única propuesta «¿Retomamos donde quedaste?» y ninguna sección duplicada. El globo del shell se superpone a parte de la primera fila bajo «Tus 4 ejercicios». Revisar la reserva de espacio en ios-shell U1/R2. Capturas locales screenshots/2026-12-12/exercise-u16-integrado-large-{light,dark}.png. Pendiente el tamaño pequeño para el integrador.
+## 2026-12-12 · PF · Verificación nativa de PERF, U10 y U6
+- Se implementaron los tres cambios en agent/ios-profile. Pasaron 55 pruebas específicas, lint, i18n y las ejecuciones independientes de TypeScript y Vite. La repetición final de npm run build se interrumpió después de 20 minutos en TypeScript.
+- Se probó con datos sintéticos en Chromium y Safari del simulador asignado. Las capturas claras y oscuras están en screenshots/2026-12-12/pf-*. Los recorridos se automatizaron desde el DOM. El cruce de medianoche con lista estable se verificó con reloj simulado. La prueba visual por sí sola puede reagrupar por una recarga de datos.
+- cap sync ios terminó. Con dos trabajos simultáneos Xcode seguía en CreateBuildDescription al cabo de 20 minutos. Interrumpí el proceso, que devolvió 75 y BUILD INTERRUPTED. No se generó una app instalable. No se verificó la interacción física con AXe en Capacitor.
+- Se necesita una ventana con menor carga de la Mac para completar la compilación y repetir los recorridos nativos en 43E3A111-FBD9-4B39-A353-CEF1ABBC5B28. No hay evidencia suficiente para asegurar que hayan desaparecido las tareas largas.
+- Estado: ABIERTO
