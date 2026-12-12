@@ -512,9 +512,8 @@ export function WellnessHome({
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
               delay={entrance.cloudDelay}
-            >
-              <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1>
-            </HomeVitaCloud>
+              greeting={greeting}
+            />
           </header>
 
           <VitaEntry
