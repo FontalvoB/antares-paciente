@@ -118,3 +118,14 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
   - Pruebas de Protocolo: ios-protocol.
   - `home-v3-header`: ios-vita.
 - Los scripts de QA manuales quedan como están; los handoffs los decide el usuario.
+
+## 2026-12-12 · builder · Hallazgos de los scripts de QA manual (otras áreas)
+
+- **ios-exercise:**
+  - `e2e/kan173-matrix.spec.mjs:494` (KAN173-01) falla en `agent/ios-ui`: espera el título «Antes de empezar», que ya no existe. La pantalla de Ejercicio ahora abre en «Marcha suave» con «Empezar sesión guiada».
+  - En la sesión guiada, «Terminar sesión» antes de que acabe la cuenta atrás se registra como saltar («Pendiente · 0 de 1»). Es correcto, pero el spec tiene que esperar a `.ex-countdown.is-ended`. `e2e/wellness-onboarding.mjs` ya lo hace.
+  - No toqué el spec.
+- **ios-shell:** panel SOS que queda después de la llamada automática (captura `screenshots/2026-12-12/qa/sos/04-llamada-390.png`).
+  - La marca de la cabecera es texto oscuro sobre morado, con el logo sobre un cuadro blanco.
+  - Dice «Contacto principal · Añade un contacto en tu perfil» aunque el perfil sintético tiene `emergencyPhone`; falta `emergencyName`. Revisar si basta con el teléfono.
+- **Pendiente para el integrador (pantalla chica):** los scripts ya corren a 320 px en Chromium. En el simulador falta revisar en agent-small el pie de «Revisar registro» de Nutrición con los botones en dos filas (`a55f1e71`).
