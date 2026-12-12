@@ -290,6 +290,9 @@ function WellnessDietDay({
         mealTimes,
       )
     : undefined;
+  // Las acciones rápidas registran la comida de «Ahora» (la misma de la tarjeta);
+  // si no hay una por horario, la primera sin registrar.
+  const quickMeal = nowMeal ?? nextPending;
   const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
   // Pendiente: pasó más de una hora desde la hora del plan.
   const isOverdue = (time: string) => {
@@ -558,16 +561,16 @@ function WellnessDietDay({
                 {(plan || medicationAccess.canManage) && (
                   <QuickActions
                     online={online}
-                    photoDisabled={!nextPending}
+                    photoDisabled={!quickMeal}
                     onPhoto={() =>
-                      nextPending &&
+                      quickMeal &&
                       openCapture(
-                        nextPending.id,
-                        log.pending[nextPending.id] ? "review" : "capture",
+                        quickMeal.id,
+                        log.pending[quickMeal.id] ? "review" : "capture",
                       )
                     }
                     onManual={() =>
-                      nextPending && openCapture(nextPending.id, "manual")
+                      quickMeal && openCapture(quickMeal.id, "manual")
                     }
                     onWater={() => addWater(250)}
                     onWaterMenu={() => setWaterMenu(true)}

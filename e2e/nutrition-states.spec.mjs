@@ -5,7 +5,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, test } from "playwright/test";
 import { installFixture } from "./fixtures/kan173.mjs";
-import { installNutritionScenario, NUTRITION_SCENARIOS } from "./fixtures/nutrition-states.mjs";
+import { installNutritionScenario, isoInBogota, NUTRITION_SCENARIOS } from "./fixtures/nutrition-states.mjs";
 
 const SHOTS = process.env.IOSUI_SHOTS;
 const TAG = process.env.IOSUI_TAG ? `-${process.env.IOSUI_TAG}` : "";
@@ -36,7 +36,7 @@ async function scrollTo(page, selector) {
 async function open(page, baseURL, scenario) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: IOS_INSETS });
-  await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota" });
+  await installFixture(page.context(), baseURL, "es", { timeZoneId: "America/Bogota", localDate: isoInBogota(0) });
   await installNutritionScenario(page, scenario);
   if (TEXT200) {
     await page.addInitScript(() => {
@@ -212,5 +212,64 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await expect(page.locator(".wl-diet-subtitle")).not.toContainText("Día 30");
       await shot(page, "vencido-plan");
     }
+  });
+}
+
+// N18: registro manual de punta a punta. Valida, busca un alimento con su ícono,
+// confirma y comprueba Hoy, Historial, Inicio y Protocolo (paso Dieta) y la persistencia.
+if (!ONLY || ONLY.includes("manual")) {
+  test("nutrición · manual de punta a punta", async ({ page, baseURL }) => {
+    await open(page, baseURL, "vacio");
+    await expect(page.getByText("0 de 4 comidas registradas")).toBeVisible();
+    await page.locator(".wl-diet-quick-action").filter({ hasText: "Manual" }).first().click();
+    const modal = page.locator("ion-modal.wl-diet-modal");
+    await expect(modal).toBeVisible();
+    const title = (await modal.locator("#wl-diet-capture-title").textContent()) ?? "";
+    const meal = title.split("·").pop()?.trim() ?? "";
+    expect(meal).not.toBe("");
+
+    // Confirmar vacío no registra: marca los campos obligatorios.
+    await modal.getByRole("button", { name: "Confirmar registro" }).click();
+    await expect(modal.locator("ion-input.ion-invalid").first()).toBeVisible();
+    await expect(page.getByText("0 de 4 comidas registradas")).toBeAttached();
+
+    // Buscar «arroz»: el resultado y el alimento añadido llevan su ícono 3D.
+    await modal.getByLabel("Buscar alimento").locator("input").fill("arroz");
+    const result = modal.getByRole("list", { name: "Resultados" }).getByRole("button").first();
+    await expect(result.locator("img.wl-diet-result-icon")).toBeVisible();
+    await shot(page, "manual-busqueda");
+    await result.click();
+    const added = modal.getByRole("list", { name: "Alimentos añadidos" });
+    await expect(added.locator("img.wl-diet-item-icon")).toHaveCount(1);
+    await shot(page, "manual-alimento");
+    await modal.getByRole("button", { name: "Confirmar registro" }).click();
+    await expect(modal).toBeHidden();
+
+    // Hoy: 1 de 4 y la comida marcada como registrada.
+    await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();
+    await scrollTo(page, ".wl-diet-meals");
+    await shot(page, "manual-hoy");
+
+    // Historial: aparece el registro de esa comida.
+    await scrollTo(page, ".wl-diet-header");
+    await page.locator("#wl-diet-tab-historial").click();
+    await expect(page.locator(".wl-diet-history, .wl-diet-body").getByText(meal, { exact: false }).first()).toBeVisible();
+    await shot(page, "manual-historial");
+
+    // Inicio y Protocolo: el paso Dieta queda hecho (lo confirma el backend del fixture).
+    await page.locator(".hm2-dock").getByRole("button", { name: "Inicio" }).click();
+    await expect(page.locator(".hm2-dock")).toBeVisible();
+    await expect(page.getByText(/^1\/5$/).first()).toBeAttached({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Ver todo" }).first().click();
+    const protocol = page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ });
+    await protocol.click();
+    await expect(page.getByText(/1 de 5 pasos/)).toBeVisible({ timeout: 15_000 });
+    await shot(page, "manual-protocolo");
+
+    // Persistencia: salir y volver a entrar a Nutrición conserva el registro.
+    // (Sin recargar: el escenario reescribe localStorage en cada carga.)
+    await page.locator(".hm2-dock, .patient-footer").getByRole("button", { name: "Nutrición" }).first().click();
+    await page.locator("#wl-diet-tab-hoy").click();
+    await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();
   });
 }

@@ -4,7 +4,6 @@ import {
   addOutline,
   closeOutline,
   removeOutline,
-  restaurantOutline,
   trashOutline,
 } from "ionicons/icons";
 import { CameraCapture } from "../../../../components/CameraCapture";
@@ -27,28 +26,7 @@ import type { ConfidenceLevel, ScanFood } from "../scan-result";
 import { MacroFields } from "./MacroFields";
 import { draftFromAnalysis, EMPTY_PHOTO, parsePhoto } from "../photo-draft";
 import { ManualEntry } from "./ManualEntry";
-import { foodArt } from "../food-art";
-import { foodCodeByName } from "../food-match";
-
-/** Ícono 3D del alimento detectado por nombre (la IA no trae código); sin coincidencia, ícono neutro. */
-function DetectedFoodIcon({ name }: { name: string }) {
-  const code = foodCodeByName(name);
-  const art = code ? foodArt(code) : undefined;
-  return art ? (
-    <img
-      className="wl-diet-item-icon"
-      src={art}
-      alt=""
-      aria-hidden="true"
-      decoding="async"
-      draggable={false}
-    />
-  ) : (
-    <span className="wl-diet-item-icon is-generic" aria-hidden="true">
-      <IonIcon icon={restaurantOutline} />
-    </span>
-  );
-}
+import { FoodIcon } from "./FoodIcon";
 
 export type CapturePhase = "capture" | "loading" | "review" | "manual";
 
@@ -342,7 +320,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
               >
                 {foods.map((food, index) => (
                   <li key={`${food.name}-${index}`} className="wl-diet-item">
-                    <DetectedFoodIcon name={food.name} />
+                    <FoodIcon name={food.name} />
                     <span className="wl-diet-item-name">
                       {food.name}{" "}
                       <small>

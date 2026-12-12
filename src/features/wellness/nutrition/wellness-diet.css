@@ -1611,6 +1611,24 @@
   font: inherit;
   text-align: start;
 }
+.wl-diet-search-result {
+  gap: 10px;
+}
+.wl-diet-search-result > span:not(.wl-diet-result-icon) {
+  flex: 1;
+}
+.wl-diet-result-icon {
+  flex: none;
+  inline-size: 2rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.wl-diet-result-icon.is-generic {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--aw-iris-soft);
+}
 .wl-diet-search-result ion-icon {
   color: var(--aw-iris);
 }

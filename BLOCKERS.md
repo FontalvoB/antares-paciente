@@ -167,3 +167,7 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
   - El aviso «Privacidad de IA» también queda solo en claro.
 - **Captura:** `screenshots/2026-12-12/n17/08-elegida.png` y `14-resultado.png` (agent-large, oscuro).
 - **Qué necesito:** que ios-shell agregue `ion-modal.wl-diet-modal` (y el modal del aviso de IA) al selector que define los tokens oscuros. Es su archivo y su área (tokens y tema). No lo toqué.
+
+## 2026-12-12 · integración · Cerrado: iPhone `CoreDeviceError 4016`
+
+- **Resuelto.** El orquestador instaló y abrió en el iPhone el build integrado `27831238` (13:05) con el teléfono desbloqueado. Desde el próximo ciclo, la instalación con `devicectl` se hace apenas termina el build.
