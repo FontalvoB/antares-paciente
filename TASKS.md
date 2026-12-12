@@ -18,7 +18,7 @@ Un módulo a la vez: no se empieza P2 hasta que P1 esté completo y verificado (
 
 Auditoría 2026-12-11 (capturas en `screenshots/2026-12-11/audit/protocol-*` y `home-*`). Verificación: `npx playwright test -c playwright.iosui.config.mjs` (ver BLOCKERS.md: simulador sin automatización de toques).
 
-- [ ] P1 · protocol · CTA sólido sin gradiente ni píldora — `.wp-primary` usa `--ui-primary` sólido y `--ui-radius-sm`; sin `--wm-cta`; altura ≥ 48; large/small, claro
+- [x] P1 · protocol · CTA sólido sin gradiente ni píldora — `.wp-primary` usa `--ui-primary` sólido y `--ui-radius-sm`; sin `--wm-cta`; altura ≥ 48; large/small, claro — commit f9cf1da8 · capturas screenshots/2026-12-11/protocol-{hoy,parcial}-*-light.png
 - [ ] P1 · protocol · Texto que escala con Dynamic Type — tamaños de `wellness-protocol.css` en `rem` vía `--ui-text-*`; con texto 200 % en small, títulos, filas y CTA crecen sin cortarse ni solaparse
 - [ ] P1 · protocol · Por qué importa cada paso — contenido local `protocol-content.ts` (qué hacer hoy + por qué en 1–2 líneas + un consejo) para los 5 pasos, en es/en; el paso siguiente lo muestra y las filas al desplegarse; sin lenguaje clínico ni promesas
 - [ ] P1 · protocol · Resumen con «qué sigue» — la tarjeta de resumen dice en una frase cuántos pasos faltan y cuál sigue (o «Día completo»), leída por VoiceOver; small sin desbordes
