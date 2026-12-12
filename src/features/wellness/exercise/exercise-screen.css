@@ -1212,3 +1212,16 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
 @keyframes ex-ripple {
   to { transform: scale(1.45); opacity: 0; }
 }
+
+@media (prefers-color-scheme: dark) {
+  ion-modal.ex-check-sheet {
+    --background: var(--ui-surface);
+    --ion-item-background: var(--ui-surface);
+  }
+  .ex-check ion-toggle {
+    --track-background: var(--ui-border-strong);
+    --track-background-checked: var(--ui-success);
+    --handle-background: var(--ui-surface);
+    --handle-background-checked: var(--ui-on-primary);
+  }
+}
