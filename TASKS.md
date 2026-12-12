@@ -151,7 +151,7 @@ Auditoría inicial (capturas `screenshots/2026-12-11/audit/exercise-*`): se re-a
 
 ## P1b — Protocolo: interacción
 
-- [~] P1b · protocol · Tocar todo y documentar estados y destinos.
+- [x] P1b · protocol · Tocar todo y documentar estados y destinos. AXe en Safari del simulador y Playwright con escenarios locales. Evidencia en `screenshots/2026-12-12/tap/`.
 - [x] P1b · protocol · Resumir los pasos con registros de hoy, acción y explicación desplegable.
 - [x] P1b · protocol · Mostrar el progreso del cofre y animar el cierre de cada paso.
 - [x] P1b · protocol · Afinar la sesión, Vita y la respuesta táctil con movimiento reducido.
