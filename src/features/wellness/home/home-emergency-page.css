@@ -398,3 +398,16 @@
   --border-radius: 50%;
 }
 .hm2-emergency-page ion-button.hm2-emg-call--icon ion-icon { font-size: 21px; }
+
+@media (prefers-color-scheme: dark) {
+  .hm2-emergency-page { --ia-aura-fill: var(--ui-primary-soft); }
+  .hm2-emergency-page .hm2-emg-empty-core {
+    color: var(--ui-primary);
+    background: var(--ui-primary-soft);
+  }
+  .hm2-emergency-page ion-button.hm2-emg-primary,
+  .hm2-emergency-page .pf-contact > ion-button.bt-primary {
+    --color: var(--ui-on-primary);
+    --box-shadow: none;
+  }
+}

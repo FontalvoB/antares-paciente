@@ -400,3 +400,9 @@ legend.hs-step + * { clear: both; }
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+
+@media (prefers-color-scheme: dark) {
+  .hs-sos ion-button.hs-sos-button { --color: var(--ui-danger); }
+  .hs-sos .hs-sos-icon { color: var(--ui-danger); }
+  .hs-field ion-textarea { --ion-color-step-700: var(--ui-text-secondary); }
+}

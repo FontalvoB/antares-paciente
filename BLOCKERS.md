@@ -185,3 +185,16 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
 
 ## 2026-12-12 · F1-A2 · ios-shell · SOS desde Vita
 El evento wellness:sos de PanicOverlay inicia una cuenta de cinco segundos que abre el teléfono. Vita solicita solo revisión mediante el evento cancelable de window vita:sos-review (sin datos). Hasta tener receptor, avisa que se use el botón manual. Se necesita que ios-shell escuche este evento y, si está disponible, haga preventDefault(), abra la confirmación de SOS sin temporizador y espere el toque «Sí, activar mi SOS». Una prueba local con temporizadores simulados verificó diez segundos sin llamada, activación ni avisos. Retiré el cambio experimental del shell por el reparto de equipo. Verificar también cancelar, volver y reabrir SOS manual.
+
+## 2026-12-12 · integración · Ciclo para TestFlight (25d317ea)
+
+- **Integradas:** todas las ramas `agent/ios-*`: exercise, protocol, shell, assistant, vita (sin pendientes), qa y review. Conflictos solo en BLOCKERS y UX_MAP, resueltos por unión.
+- **Antes de cerrar:** se corrigió el hallazgo ALTA de REVIEW (`b9ef40ec`, contraste de la vista previa de la foto) y los dos MEDIA de Nutrición (`108fced8`).
+- **Comprobaciones en `25d317ea`:**
+  - tsc limpio, lint sin errores, i18n sin faltantes.
+  - **Vitest 2957 de 2957 (366 archivos).**
+  - `npm run sync` en producción: el bundle apunta solo a `erp.agenticwellness.ai`. `release:check` pasa (sin ATS de desarrollo).
+  - Build de dispositivo `BUILD SUCCEEDED`. Instalado y abierto en el iPhone.
+- Después solo entró `ce193978` (`docs/agents/team.md`, reparto de Vita Fase 1) y este registro, ambos sin código.
+- **No entran:** 10 commits nuevos de ios-protocol que llegaron después de la verificación. Van al siguiente ciclo, con sus propias comprobaciones.
+- Sin push: el merge a dev y el push los hace el orquestador.

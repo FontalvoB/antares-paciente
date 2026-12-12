@@ -292,3 +292,15 @@
 @keyframes hm2-wt-rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes hm2-wt-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
 @keyframes hm2-wt-pop { from { opacity: 0; transform: scale(0.92); } }
+
+@media (prefers-color-scheme: dark) {
+  .screen.hm2-weight-page {
+    --wt-card-fill: var(--ui-surface);
+    --wt-card-border: var(--ui-border);
+    --wt-shadow: none;
+  }
+  .hm2-weight-page .hm2-wt-empty-art {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary);
+  }
+}
