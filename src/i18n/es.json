@@ -6246,5 +6246,9 @@
   "Ahora: {meal}": "Ahora: {meal}",
   "Por qué este plan": "Por qué este plan",
   "Fase del plan: {phase}": "Fase del plan: {phase}",
-  "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.": "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo."
+  "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.": "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.",
+  "Plan de 30 días terminado": "Plan de 30 días terminado",
+  "Último menú del plan": "Último menú del plan",
+  "Terminado": "Terminado",
+  "Tu equipo prepara el siguiente. Mientras tanto, sigues con tu menú diario.": "Tu equipo prepara el siguiente. Mientras tanto, sigues con tu menú diario."
 }

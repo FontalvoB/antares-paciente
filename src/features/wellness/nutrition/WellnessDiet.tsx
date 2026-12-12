@@ -68,6 +68,8 @@ import { WaterCard } from "./components/WaterCard";
 import { VitaSuggestion } from "./components/VitaSuggestion";
 import { TodayMealCard } from "./components/TodayMealCard";
 import { NowMealCard } from "./components/NowMealCard";
+import { PlanEndedNotice } from "./components/PlanEndedNotice";
+import { nutritionPlanEnded } from "./plan-ended";
 import { VitaWhy } from "./components/VitaWhy";
 import { SwapSheet } from "./components/SwapSheet";
 import { CaptureFlow } from "./components/CaptureFlow";
@@ -158,8 +160,12 @@ function WellnessDietDay({
   const showAssignedPlan = Boolean(
     assigned && (assigned.plan || assigned.isLoading || assigned.error),
   );
+  // N5: tras endDate el backend deja currentDay fijo; se muestra el día del motor.
+  const planEnded = nutritionPlanEnded(assigned?.plan, localISODate(today));
   const heroDay =
-    tab === "plan" && assigned?.plan ? assigned.plan.currentDay : displayDay;
+    tab === "plan" && assigned?.plan && !planEnded
+      ? assigned.plan.currentDay
+      : displayDay;
   const legacy = motor.kind === "legacy";
   const serverMenu = motor.kind === "ready" ? motor.day.mealPlan : undefined;
   const lighterDinner =
@@ -417,6 +423,7 @@ function WellnessDietDay({
             animate={{ opacity: 1, y: 0 }}
             transition={transition}
           >
+            {planEnded && tab !== "historial" && <PlanEndedNotice fmt={fmt} />}
             {tab === "hoy" && (
               <>
                 {motor.kind === "ready" &&
@@ -627,6 +634,7 @@ function WellnessDietDay({
               (showAssignedPlan && assigned ? (
                 <NutritionPlanTab
                   plan={assigned.plan}
+                  ended={planEnded}
                   isLoading={assigned.isLoading}
                   error={assigned.error}
                   onRetry={() => void assigned.refetch()}

@@ -82,7 +82,11 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
     }
     if (scenario === "vencido") {
       await scrollTo(page, ".wl-diet-header");
+      // N5: plan vencido sin botón de renovar; el encabezado no dice «Día 30».
+      await expect(page.locator(".wl-diet-ended")).toContainText("Plan de 30 días terminado");
+      await expect(page.locator(".wl-diet-ended").getByRole("button")).toHaveCount(0);
       await page.locator("#wl-diet-tab-plan").click();
+      await expect(page.locator(".wl-diet-subtitle")).not.toContainText("Día 30");
       await shot(page, "vencido-plan");
     }
   });

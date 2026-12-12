@@ -6246,5 +6246,9 @@
   "Ahora: {meal}": "Now: {meal}",
   "Por qué este plan": "Why this plan",
   "Fase del plan: {phase}": "Plan phase: {phase}",
-  "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.": "Your menu spreads {kcal} kcal over 4 meals, with {protein} g of protein to look after your muscle."
+  "Tu menú reparte {kcal} kcal en 4 comidas, con {protein} g de proteína para cuidar tu músculo.": "Your menu spreads {kcal} kcal over 4 meals, with {protein} g of protein to look after your muscle.",
+  "Plan de 30 días terminado": "30-day plan finished",
+  "Último menú del plan": "Last menu of the plan",
+  "Terminado": "Finished",
+  "Tu equipo prepara el siguiente. Mientras tanto, sigues con tu menú diario.": "Your team is preparing the next one. Meanwhile, you keep your daily menu."
 }
