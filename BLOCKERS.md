@@ -255,3 +255,14 @@ El portal fijo conserva el mismo botón, con 0 pt de variación en las 450 muest
 Capturas lado a lado en docs/agents/vita-plan-ios.png desde el WebView de agent-shell-large con la cuenta de prueba y la apariencia de iOS. Las dos capturas en claro con y sin el bloque oscuro tienen idénticos píxeles RGBA (1212 × 1572). Se preservaron los datos de la cuenta y la disposición de Inicio. Falta repetir en el iPhone con la versión firmada del integrador por el mismo límite de R11.
 ## 2026-12-12 · shell U4 · falta el tamaño pequeño nativo
 Muestreo de los píxeles del indicador y del carril en las capturas de agent-shell-large. Oscuro activo de 1,88 a 9,41 y apagado 9,10. Claro activo 6,00 y apagado 6,54. Restaurado al valor original y comprobado tras relanzar. Falta la misma medición en agent-small, reservado al integrador. La web no incluye este interruptor nativo.
+
+## 2026-12-12 18:5x · Ciclo de integración 08cdef02 (ios-builder)
+
+- Integradas shell (14), protocol (11), exercise (10), profile (4) y review. Conflictos de código:
+  - `WellnessHome.tsx`: se conservan las importaciones de las dos ramas.
+  - `VitaActions.test.tsx`: el SOS ya no sale de la pantalla (shell) y la sesión guiada consulta el contexto (exercise). Se esperan 2 salidas y 1 llamada; 17/17 en verde.
+  - `NotificationsModal.tsx`: `PatientSheet` (shell) junto con `useEffect`/`useState` (profile).
+  - La unión de es/en.json dejó 16 claves duplicadas con el mismo valor; se quitaron en 08cdef02.
+- tsc 0, lint 0, i18n Missing 0. Suite completa en curso.
+- Build de dispositivo OK. **Instalación en el iPhone fallida: CoreDeviceError 4016 (teléfono bloqueado).** Hay que reinstalar con el teléfono desbloqueado. El App.app está en `ios/DerivedData-agent/Build/Products/Debug-iphoneos/App.app` (08cdef02).
+- El arranque anterior (26f0475d) se instaló, pero no abrió: CoreDeviceError 10002, probablemente por el bloqueo.
