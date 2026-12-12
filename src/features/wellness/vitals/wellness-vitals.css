@@ -362,3 +362,23 @@
 }
 .wv-scroll .wv-content .vo-title-row h1:focus { outline: 0; }
 .wv-scroll .wv-metric:focus-within { border-radius: var(--wm-radius); }
+
+.wv-receipt:not(:empty) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  padding: var(--ui-space-3);
+  background: var(--ui-surface-sunken);
+  border-radius: var(--ui-radius-lg);
+  color: var(--ui-text);
+}
+.wv-receipt ion-icon { color: var(--ui-success); font-size: 1.25rem; }
+.wv-receipt strong { grid-column: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .wv-receipt:not(:empty) { animation: wv-saved var(--motion-base) var(--motion-ease-out); }
+  .wv-form .wp-primary { transition: transform var(--motion-base) var(--motion-ease-out); }
+  .wv-form .wp-primary:active { transform: scale(.98); }
+}
+@keyframes wv-saved {
+  from { opacity: 0; transform: translateY(var(--ui-space-2)); }
+}

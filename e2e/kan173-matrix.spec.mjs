@@ -547,10 +547,11 @@ for (const scenario of scenarios) {
         await expect(history.getByText(converted)).toBeVisible();
       }
       await page.context().setOffline(false);
+      await expect(button("Guardar medición")).toBeEnabled();
+      const retryVitals = button("Reintentar el paso de Vitales");
+      if (await retryVitals.isVisible()) await retryVitals.click();
+      await expect.poll(() => fixture.writes.steps.map(({ step }) => step)).toEqual(["exercise", "diet", "vitals"]);
       await ui.back("Volver al protocolo");
-      // Vitales solo se marca a mano: «Ya lo hice» con confirmación.
-      await page.locator(".pr-focus").getByRole("button", { name: t("Ya lo hice") }).click();
-      await now(t("Sí, ya lo hice")).click();
       await expect(
         text("{done} de {total} pasos", { done: 3, total: 5 }),
       ).toBeVisible();

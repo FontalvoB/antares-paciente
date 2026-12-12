@@ -31,6 +31,9 @@ import "./wellness-vitals.css";
 import { VitaEntry } from "../vita";
 import { captureVital, fetchVitals, importLocalVitals, putVital, recordPilotVital, vitalsApiEnabled } from "./vitals-api";
 import type { VitalCapture } from "./vitals-api";
+import { haptics } from "../../../services/haptics";
+import { motorPlanUserId } from "../calendar/motor-plan-api";
+import { creditVitals } from "../protocol/credit-vitals";
 
 const sourceLabels: Readonly<Record<string, string>> = {
   ...VITAL_SOURCES, device: "Dispositivo", "health-connect": "Health Connect",
@@ -68,6 +71,9 @@ export function WellnessVitals() {
 }
 
 function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
+  const { realMode } = useApp();
+  const [account] = useState(() => realMode ? motorPlanUserId() ?? undefined : undefined);
+  const [credit, setCredit] = useState<number | Date>(0);
   const { t, lang } = useI18n();
   const title = useRef<HTMLHeadingElement>(null);
   const recordsTitle = useRef<HTMLHeadingElement>(null);
@@ -168,6 +174,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     (second === null || second <= 0 || (value !== null && value <= second));
 
   function clearFeedback() {
+    setCredit(0);
     setError(undefined);
     setSaved(false);
   }
@@ -188,7 +195,27 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
       setNote("");
       editCapture();
     }
-    formTitle.current?.focus();
+    formTitle.current?.focus({ preventScroll: true });
+    formTitle.current?.scrollIntoView?.({ block: "start" });
+  }
+
+  async function syncStep(measuredAt: Date) {
+    try {
+      const points = await creditVitals(account, Boolean(realMode), measuredAt);
+      setCredit(points);
+      if (points > 0) haptics.success();
+    } catch {
+      setCredit(measuredAt);
+    }
+  }
+
+  async function retryStep() {
+    if (!(credit instanceof Date) || saveInProgress.current) return;
+    saveInProgress.current = true;
+    setPending(true);
+    await syncStep(credit);
+    saveInProgress.current = false;
+    setPending(false);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -205,7 +232,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     setPending(true);
     clearFeedback();
     try {
-      const measuredAt = new Date();
+      const measuredAt = retryCapture.current ? new Date(retryCapture.current.observedAt) : new Date();
       if (server) {
         const capture = retryCapture.current ?? captureVital(metric, reading, source, measuredAt.toISOString(), undefined,
           { device: device.trim() || undefined, note: note.trim() || undefined });
@@ -225,6 +252,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
       setDevice("");
       setNote("");
       setSaved(true);
+      await syncStep(measuredAt);
     } catch {
       setError(t("No se pudo guardar la medición. Inténtalo de nuevo."));
     } finally {
@@ -242,7 +270,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     try {
       saveUnitPrefs(owner, updated);
       setPrefs(updated);
-      clearFeedback();
+      setError(undefined);
     } catch {
       setError(t("No se pudo guardar la unidad de visualización."));
     }
@@ -365,7 +393,19 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
             {t("Guardar medición")}
           </IonButton>
         </form>
-        <p className="wv-message" role="status">{saved ? t(server ? "Medición guardada en tu cuenta." : "Medición guardada en este dispositivo.") : ""}</p>
+        <div className="wv-message wv-receipt" role="status">
+          {saved && <>
+            <IonIcon icon={checkmarkCircle} aria-hidden="true" />
+            <span>{t(server ? "Medición guardada en tu cuenta." : "Medición guardada en este dispositivo.")}</span>
+            {typeof credit === "number" && credit > 0 &&
+              <strong>{t("+{points} puntos", { points: String(credit) })}</strong>}
+          </>}
+        </div>
+        {saved && credit instanceof Date && (
+          <IonButton expand="block" fill="clear" disabled={pending} onClick={retryStep}>
+            {t("Reintentar el paso de Vitales")}
+          </IonButton>
+        )}
         {error && error !== validation && (
           <p className="wv-message wv-error" ref={errorMessage} tabIndex={-1} role="alert">{error}</p>
         )}

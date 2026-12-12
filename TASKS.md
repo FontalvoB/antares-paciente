@@ -191,3 +191,8 @@ Verificación local del 12/12/2026 en `screenshots/2026-12-12/` y `tap/exercise-
 - [x] L · shell · Reservar espacio real para el dock, el orbe y el indicador de inicio sin sumar insets dos veces.
 - [x] L · shell · Integrar SOS sin superponerlo a las acciones ni duplicarlo al desplazarse.
 - [x] L · shell · Unificar el fondo de cabecera, página y pie y ajustar la cabecera a anchos pequeños.
+
+## P1c — Protocolo y Tu día
+
+- [x] P1c · protocol · Registrar vitales, acreditar el paso una sola vez y recuperar fallos parciales.
+- [~] P1c · protocol · Comprobar Emocional, cofre, cierre, Inicio y persistencia de puntos y racha.

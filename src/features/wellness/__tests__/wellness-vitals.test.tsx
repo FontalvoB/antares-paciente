@@ -2,6 +2,7 @@ import english from "../../../i18n/en.json";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as protocol from "../protocol/credit-vitals";
 import { WellnessVitals } from "../vitals/WellnessVitals";
 import { loadVitals, saveVital, VITAL_METRICS } from "../vitals/vitals-store";
 
@@ -105,6 +106,25 @@ describe("WellnessVitals", () => {
     expect(screen.getByRole("note").textContent).toContain("orientación de un profesional de la salud");
     expect(history().getByText("Sin registros en este período.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Volver al protocolo" })).toBeNull();
+  });
+
+  it("permite reintentar el paso tras cambiar de unidad sin duplicar la medición", async () => {
+    const credit = vi.spyOn(protocol, "creditVitals").mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(10);
+    try {
+      render(<WellnessVitals />);
+      fireEvent.click(screen.getByRole("button", { name: /^Peso/ }));
+      fireEvent.change(screen.getByLabelText("Peso (kg)"), { target: { value: "72" } });
+      fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+      const retry = await screen.findByRole("button", { name: "Reintentar el paso de Vitales" });
+      const saved = loadVitals("patient");
+      fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "lb" } });
+      fireEvent.click(retry);
+      expect(await screen.findByText("+10 puntos")).toBeTruthy();
+      expect(credit).toHaveBeenCalledTimes(2);
+      expect(loadVitals("patient")).toEqual(saved);
+    } finally {
+      credit.mockRestore();
+    }
   });
 
   it("valida y guarda presión con ambos valores y su procedencia", async () => {
