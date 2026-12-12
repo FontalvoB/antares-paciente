@@ -92,8 +92,14 @@ describe("WellnessProtocol (rediseño)", () => {
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
       "0",
     );
+    // El cofre bloqueado dice qué falta, con nombres.
+    expect(
+      screen.getByText("Te faltan Ejercicio, Dieta, Vitales y Emocional"),
+    ).toBeTruthy();
     fireEvent.click(row("Cofre"));
-    expect(screen.getByText(/Falta completar:/)).toBeTruthy();
+    expect(
+      screen.getByText("Se abre cuando completes los 4 pasos del día."),
+    ).toBeTruthy();
   });
 
   it("una sola acción principal, que nombra el paso de ahora", () => {
@@ -113,9 +119,9 @@ describe("WellnessProtocol (rediseño)", () => {
     expect(primary()[0].getAttribute("aria-label")).toBe(
       "Marcar como hecho: Dieta",
     );
-    expect(screen.getByText("Te faltan 3 pasos")).toBeTruthy();
+    expect(screen.getByText("Te faltan 3 pasos para abrir tu cofre")).toBeTruthy();
     expect(screen.getByRole("status", { name: "" }).textContent).toMatch(
-      /Ejercicio hecho\. Te faltan 3 pasos\./,
+      /Ejercicio hecho\. Te faltan 3 pasos para abrir tu cofre\./,
     );
   });
 

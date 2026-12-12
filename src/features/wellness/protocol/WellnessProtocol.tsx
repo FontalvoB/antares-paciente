@@ -132,6 +132,15 @@ export function WellnessProtocol() {
   const total = data.protocol.length;
   const label = (id: ProtocolStepId) =>
     t(data.protocol.find((step) => step.id === id)?.label ?? id);
+  // «Emocional y Vitales»: los pasos que faltan para abrir el cofre.
+  const missingNames = new Intl.ListFormat(lang, {
+    style: "long",
+    type: "conjunction",
+  }).format(missing.map(label));
+  const missingText =
+    missing.length === 1
+      ? t("Te falta {steps}", { steps: missingNames })
+      : t("Te faltan {steps}", { steps: missingNames });
 
   const announceDone = (id: ProtocolStepId, doneAfter: number) => {
     const left = Math.max(0, 4 - doneAfter);
@@ -141,8 +150,10 @@ export function WellnessProtocol() {
         : left === 0
           ? t("{step} hecho. Tu cofre está listo.", { step: label(id) })
           : left === 1
-            ? t("{step} hecho. Te falta 1 paso.", { step: label(id) })
-            : t("{step} hecho. Te faltan {n} pasos.", {
+            ? t("{step} hecho. Te falta 1 paso para abrir tu cofre.", {
+                step: label(id),
+              })
+            : t("{step} hecho. Te faltan {n} pasos para abrir tu cofre.", {
                 step: label(id),
                 n: String(left),
               }),
@@ -257,8 +268,8 @@ export function WellnessProtocol() {
     return {
       title:
         left === 1
-          ? t("Te falta 1 paso")
-          : t("Te faltan {n} pasos", { n: String(left) }),
+          ? t("Te falta 1 paso para abrir tu cofre")
+          : t("Te faltan {n} pasos para abrir tu cofre", { n: String(left) }),
       sub: nextStepId ? t("Ahora: {step}", { step: label(nextStepId) }) : "",
     };
   })();
@@ -418,7 +429,7 @@ export function WellnessProtocol() {
                   : isNext
                     ? t("Ahora")
                     : locked
-                      ? t("Se abre con los 4 pasos")
+                      ? missingText
                       : t("Pendiente");
                 const head = (
                   <>
@@ -481,9 +492,7 @@ export function WellnessProtocol() {
                               icon={lockClosedOutline}
                               aria-hidden="true"
                             />
-                            {t("Falta completar: {steps}", {
-                              steps: missing.map(label).join(", "),
-                            })}
+                            {t("Se abre cuando completes los 4 pasos del día.")}
                           </p>
                         ) : (
                           <>
