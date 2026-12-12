@@ -339,4 +339,4 @@ recortar y WebP). Claro y oscuro, tocar todo con la cuenta real, capturas antes/
 
 - [x] P1b · perfil · R5 Rediseño de Perfil — «Mi plan» pasa de lista a tarjetas con imagen (Evaluaciones, Plan nutricional, Plan de ejercicios, Cambiar objetivo, Año 365…), secciones separadas con encabezado e ícono como el Inicio
 - [x] P1b · perfil · R6 Contactos de emergencia en acordeón — cada contacto plegable/expandible, formulario dentro del acordeón, validación clara, secciones bien separadas (captura 02)
-- [~] P1b · perfil · R7 Contraste en oscuro de todas las tarjetas de Perfil (AA ≥ 4.5:1)
+- [x] P1b · perfil · R7 Contraste en oscuro de todas las tarjetas de Perfil (AA ≥ 4.5:1)
