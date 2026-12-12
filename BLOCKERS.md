@@ -25,4 +25,4 @@ Solo bloqueos reales que necesitan a un humano. Formato:
 - Qué necesito de un humano: habilitar la automatización de UI de XcodeBuildMCP (p. ej. en `.mcp.json`,
   `"env": { "XCODEBUILDMCP_ENABLED_WORKFLOWS": "simulator,ui-automation" }`) y reiniciar la sesión del agente, o
   instalar `axe`/`idb`. Opcional: iniciar sesión una vez en `agent-large` y `agent-small`.
-- Estado: ABIERTO
+- Estado: RESUELTO (2026-12-11: sesión iniciada en agent-large/agent-small; toques con AXe del paquete de XcodeBuildMCP)

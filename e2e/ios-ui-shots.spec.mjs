@@ -111,19 +111,20 @@ test("protocol", async ({ page }) => {
   }
   await scroll(page, -2000);
   await shot(page, "protocol", "parcial");
-  // Todos los pasos y cofre.
-  for (let i = 0; i < 4; i += 1) {
-    const next = page.locator("li.is-next ion-button.wp-primary").first();
-    if (!(await next.isVisible().catch(() => false))) break;
-    await next.click();
+  // Los pasos restantes: el cofre queda listo (sin pulsarlo aún).
+  const chest = page.getByRole("button", { name: "Abrir mi cofre" });
+  for (let i = 0; i < 4 && !(await chest.isEnabled().catch(() => false)); i += 1) {
+    await page.locator("li.is-next ion-button.wp-primary").first().click();
     await page.waitForTimeout(900);
   }
+  await expect(chest).toBeEnabled();
+  await scroll(page, -2000);
   await shot(page, "protocol", "cofre-listo", { full: true });
+  await chest.click();
   const alert = page.locator("ion-alert");
-  if (await alert.isVisible().catch(() => false)) {
-    await shot(page, "protocol", "cofre-abierto");
-    await alert.getByRole("button").first().click();
-  }
+  await expect(alert).toBeVisible();
+  await shot(page, "protocol", "cofre-abierto");
+  await alert.getByRole("button").first().click();
   await page.waitForTimeout(600);
   await shot(page, "protocol", "dia-completo", { full: true });
 });
@@ -153,12 +154,13 @@ test("diet", async ({ page }) => {
   await consent(page);
   await shot(page, "nutrition", "hoy");
   await shot(page, "nutrition", "hoy-completo", { full: true });
-  for (const tab of ["plan", "history"]) {
+  for (const tab of ["plan", "historial"]) {
     const button = page.locator(`#wl-diet-tab-${tab}`);
-    if (!(await button.isVisible().catch(() => false))) continue;
+    await expect(button).toBeVisible();
     await button.click({ force: true });
-    await page.waitForTimeout(1000);
-    await shot(page, "nutrition", tab === "plan" ? "plan" : "historial", { full: true });
+    await expect(button).toHaveClass(/segment-button-checked/);
+    await page.waitForTimeout(800);
+    await shot(page, "nutrition", tab, { full: true });
   }
 });
 
