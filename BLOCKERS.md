@@ -102,3 +102,19 @@ Nutrición está completa: N1–N16, sus P0 y la P4 están cerrados. Las cuatro 
   - Necesito que el orquestador asigne un dueño, o me autorice a tomarlos en `agent/ios-ui`.
 - **P4 global «Scripts de QA manuales»:** `docs/kan/HANDOFF-PRODUCCION-DIOMEDES.md` y `KAN-136-142-handoff-diomedes.md` todavía mandan a correr `e2e/wellness-onboarding.mjs` y `e2e/wellness-diet.mjs`. Retirarlos rompe esas guías. Necesito que el dueño de los handoffs decida entre retirarlos o actualizarlos. La cobertura de Nutrición ya está en `e2e/nutrition-states.spec.mjs`.
 - **iPhone físico:** el tercer reintento terminó igual, con `NWError 60` (timeout). Sigue pendiente el cable o el desbloqueo (ver N15 arriba).
+
+## 2026-12-12 04:05 · watcher · P0 · exercise · La rutina local terminada vuelve a ofrecer Empezar (REVIEW 9c0e5b88) — completar una rutina sin Motor, salir y volver el mismo día muestra Hecha en cabecera y semana sin habilitar otra sesión ni reutilizar marcas v1.
+- Qué intenté: 3 continuaciones automáticas sin que la tarea avanzara.
+- Por qué no puedo seguir: el builder se detiene una y otra vez en esta tarea.
+- Qué necesito de un humano: revisar `herdr agent read ios-builder` y decidir.
+- Estado: ABIERTO
+
+## 2026-12-12 · Resuelto · iPhone físico (N15)
+
+- El orquestador instaló el build integrado en «iPhone de Pipe» con el teléfono desbloqueado. El bloqueo de N15 queda cerrado.
+- Asignaciones del orquestador:
+  - P0 de exercise: ios-exercise.
+  - P0 de shell y P4 de SOS, `--wm-cta`, Dynamic Type y modo oscuro: ios-shell.
+  - Pruebas de Protocolo: ios-protocol.
+  - `home-v3-header`: ios-vita.
+- Los scripts de QA manuales quedan como están; los handoffs los decide el usuario.
