@@ -1670,6 +1670,24 @@ Corrección de la revisión de b06f1145. El contenedor de Inicio sí existía en
 
 Verificación de la ronda hasta e4ad93c1. Comparé las capturas de Inicio, Perfil y Vita con las referencias del usuario y DESIGN.md. Las pruebas puntuales de geometría y transcripción se ejecutaron de forma aislada. Vitest agotó los límites de 210 y 350 s. La auditoría de rendimiento y sus P0 se detallan en PERF-2026-12-12.md.
 
+## 26f0475d build: elimina console.log/debug del bundle de producción — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+Verificación PERF de 7b4a79b0. En ios/App/App/public y en el App.app/public local para iPhone, cada uno con 19 JS e index-BA7n1IhL.js, las llamadas directas a console.log y console.debug pasaron de 9 a 0. El recuento es estático y no mide ejecuciones por arranque. dist estaba vacío durante la lectura.
+
+## 6fc9d3a6 docs(agents): agente ios-profile con Perfil, Explorar, Notificaciones y Bandeja — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+## 325dbc4f docs(tasks): P0 de rendimiento del builder desde REVIEW 7b4a79b0 — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
+## d2095ca5 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 17:52
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2062,3 +2080,7 @@ adc84e7c [reviewed]
 7b4a79b0 [reviewed]
 833982d4 [reviewed]
 e4ad93c1 [reviewed]
+26f0475d [reviewed]
+6fc9d3a6 [reviewed]
+325dbc4f [reviewed]
+d2095ca5 [reviewed]
