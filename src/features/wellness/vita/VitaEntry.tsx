@@ -709,7 +709,9 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const dictation = useHoldDictation(conversation.scope, lang,
     open && !busy && !voiceOpen && !draft.files.length,
     words => { void conversation.send({ text: words }); },
-    () => app.showToast(t("No pude escucharte. Puedes escribir en el chat."), "warn"),
+    early => app.showToast(early
+      ? t("El micrófono aún no estaba listo. Mantén pulsado hasta ver «Te escucho».")
+      : t("No pude escucharte. Puedes escribir en el chat."), "warn"),
   );
   const holdMic = useLongPress(() => {
     if (!voiceOpen && !busy) requestQuickVoice();
@@ -1134,7 +1136,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               aria-label={t("Hablar con Vita")}
               title={t("Mantén pulsado para dictar. Suelta para enviar.")}
               {...dictation.handlers}
-              onClick={openModuleVoice}
+              onClick={event => { if (!dictation.consumeClick(event)) openModuleVoice(); }}
             >
               <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
             </IonButton>
@@ -1142,7 +1144,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               key={panelDraft.scope}
               input={input}
               draft={panelDraft}
-              preview={dictation.preview}
+              preview={dictation.preparing ? t("Preparando el micrófono…") : dictation.preview}
               pending={conversation.pending}
               busy={busy}
               hasFiles={Boolean(draft.files.length)}
