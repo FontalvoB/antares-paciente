@@ -2155,6 +2155,24 @@ El hallazgo medio de e09bb36b sigue vigente. Al demorar VoiceOverlay 800 ms, toc
 
 - Sin hallazgos.
 
+## 13219087 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 20:02
+
+- Sin hallazgos.
+
+## 3c63900a fix(vita): descartar el toque del orbe si se cambia de pantalla mientras carga la voz — revisado 2026-12-12 20:02
+
+- [MEDIA] agent/ios-ui · src/components/vita-open-gate.tsx:27,56–65 — el gesto de una visita anterior se reactiva al volver a Inicio. Con VoiceOverlay demorado 1400 ms, toqué el orbe en Inicio, pasé a Perfil y volví a Inicio sin otro toque. Se volvió a emitir vita:open y apareció el consentimiento de IA. stillHere compara solo la pantalla final con la inicial → invalidar pending en VitaOpenGate al salir de la vista, antes de que monte VitaOpenReady. Probar la ida y vuelta sin otro gesto y verificar que un toque nuevo en Perfil se entregue una sola vez con su contexto.
+
+Seguimiento de e09bb36b en Chromium a 375 × 812, con el paquete local y datos simulados. Quedarse en Perfil ya descarta el gesto de Inicio. Si se toca el orbe en Perfil durante la carga, se pierde ese toque porque pending conserva la primera petición. No se cuenta de nuevo este segundo caso. La prueba se detuvo antes de dar consentimiento. Pasaron las 75 pruebas de vita-open-gate, VoiceOverlay y AppDock sobre d27c5e41.
+
+## ddff8938 docs(blockers): ciclo 3c63900a en verde — revisado 2026-12-12 20:02
+
+- Sin hallazgos.
+
+## d27c5e41 docs(tasks): quita la copia vieja de F1-A3 que la unión devolvió al builder (protocol ya la cerró) — revisado 2026-12-12 20:02
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2659,3 +2677,7 @@ e0385ca5 [reviewed]
 fa593066 [reviewed]
 68af322f [reviewed]
 1fcdbee6 [reviewed]
+13219087 [reviewed]
+3c63900a [reviewed]
+ddff8938 [reviewed]
+d27c5e41 [reviewed]
