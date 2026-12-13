@@ -69,7 +69,7 @@ export function ManualEntry({
       <IonSearchbar
         value={query}
         debounce={0}
-        placeholder={t("Busca o escribe lo que comiste")}
+        placeholder={t("Buscar alimento")}
         aria-label={t("Buscar alimento")}
         onIonInput={(event) => {
           const next = event.detail.value ?? "";
