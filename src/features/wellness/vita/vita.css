@@ -300,7 +300,7 @@ ion-modal.vita-panel-modal {
 }
 .vita-panel-identity p {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 500;
   color: var(--ui-text-secondary);
   /* El estado del agente nunca se recorta: en anchos mínimos pasa a 2 líneas. */
@@ -357,7 +357,7 @@ ion-modal.vita-panel-modal {
   padding: 8px 12px;
   border-radius: var(--ui-radius-sm);
   background: var(--aw-iris-soft);
-  font-size: 12px;
+  font-size: 0.7059rem;
   line-height: 1.45;
   color: var(--aw-iris-ink);
 }
@@ -381,7 +381,7 @@ ion-modal.vita-panel-modal {
 }
 .vita-panel-empty p {
   margin: 6px 0 12px;
-  font-size: 14px;
+  font-size: 0.8235rem;
   color: var(--mu);
 }
 .vita-panel-prompts {
@@ -406,7 +406,7 @@ ion-modal.vita-panel-modal {
   white-space: normal;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 14px;
+  font-size: 0.8235rem;
   font-weight: 600;
   text-align: left;
 }
@@ -433,7 +433,7 @@ ion-modal.vita-panel-modal {
 .vita-bubble {
   padding: 10px 14px;
   border-radius: var(--ui-radius-md);
-  font-size: 15px;
+  font-size: 0.8824rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
   background: var(--aw-surface);
@@ -468,7 +468,7 @@ ion-modal.vita-panel-modal {
   align-items: center;
   gap: 4px;
   margin: 4px 6px 0;
-  font-size: 12px;
+  font-size: 0.7059rem;
   color: var(--ui-text-secondary);
 }
 .vita-msg-time {
@@ -476,7 +476,7 @@ ion-modal.vita-panel-modal {
 }
 .vita-panel-draft {
   padding: 8px 16px 0;
-  font-size: 12px;
+  font-size: 0.7059rem;
   color: var(--mu);
 }
 .vita-panel-files {
@@ -514,7 +514,7 @@ ion-modal.vita-panel-modal {
   --color: var(--aw-iris-ink);
   --border-radius: 50%;
 }
-.vita-panel-input {
+.vita-panel-modal .vita-panel .vita-panel-input {
   flex: 1;
   min-width: 0;
   min-height: 44px;
@@ -526,11 +526,10 @@ ion-modal.vita-panel-modal {
   --color: var(--aw-ink);
   --placeholder-color: var(--aw-muted);
   --placeholder-opacity: 1;
-  font-size: 16px;
+  font-size: max(16px, 0.9412rem);
 }
 @media (max-width: 360px) {
   .vita-panel-input {
-    font-size: 14px;
     --padding-start: 4px;
     --padding-end: 4px;
   }
@@ -724,7 +723,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 .vita-wake-row ion-toggle {
   width: 100%;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 0.8235rem;
   color: var(--ui-text);
 }
 .vita-panel-note > span { min-width: 0; overflow-wrap: anywhere; }
@@ -754,14 +753,15 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 .vita-live-hello {
   margin: 0;
   color: var(--aw-ink, #1b1d3a);
-  font-size: 22px;
+  font-size: 1.2941rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.vita-live-progress { margin: 0; color: var(--mu); font-size: 15px; }
+.vita-live-progress { margin: 0; color: var(--mu); font-size: 0.8824rem; }
 .vita-live-card {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 8px 10px;
   width: 100%;
   margin-top: 10px;
@@ -771,14 +771,14 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   background: var(--ui-surface);
   text-align: start;
 }
-.vita-live-card > p { grid-column: 1 / -1; margin: 0; color: var(--aw-ink); font-size: 15px; line-height: 1.45; }
+.vita-live-card > p { grid-column: 1 / -1; margin: 0; color: var(--aw-ink); font-size: 0.8824rem; line-height: 1.45; }
 .vita-live-card-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 .vita-live-card-actions ion-button { margin: 0; min-height: 44px; }
 .vita-live-label {
   justify-self: start;
   margin: 14px 0 2px;
   color: var(--mu);
-  font-size: 13px;
+  font-size: 0.7647rem;
   font-weight: 700;
 }
 .vita-live-chips { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
@@ -790,7 +790,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   background: rgba(255, 255, 255, 0.9);
   color: var(--aw-ink, #1b1d3a);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.8824rem;
   font-weight: 600;
   box-shadow: 0 4px 14px -8px rgba(40, 40, 110, 0.35);
 }
@@ -849,7 +849,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   align-items: center;
   gap: 10px;
   padding: 6px 2px;
-  font-size: 14px;
+  font-size: 0.8235rem;
   color: var(--ui-text-secondary);
 }
 .vita-thinking-dots {
@@ -884,7 +884,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   border-radius: var(--ui-radius-md);
   border: 1px solid var(--ui-border);
   background: var(--ui-surface);
-  font-size: 14px;
+  font-size: 0.8235rem;
   line-height: 1.45;
   color: var(--ui-text);
 }
@@ -912,7 +912,7 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   align-items: center;
   gap: 10px;
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 600;
   color: var(--ui-text-secondary);
 }
@@ -932,13 +932,13 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 .vita-kind {
   display: block;
   margin: 0 0 2px;
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--ui-text-secondary);
 }
 .vita-live-card > p.vita-kind {
-  font-size: 12px;
+  font-size: 0.7059rem;
   line-height: 1.3;
   color: var(--ui-primary-pressed);
 }
@@ -999,12 +999,12 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
 }
 .vita-panel .vita-action-controls > p {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.45;
   color: var(--ui-text-secondary);
 }
 .vita-panel .vita-action-controls > p.vita-action-kind {
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 700;
   color: var(--ui-primary-pressed);
 }

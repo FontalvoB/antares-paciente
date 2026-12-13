@@ -40,6 +40,8 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
 .ai-disclosure-inner {
   display: grid;
   gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   width: min(100%, 448px);
   margin-inline: auto;
   padding: 5px clamp(12px, 4vw, 22px) calc(82px + var(--app-safe-bottom, 0px));
@@ -67,14 +69,14 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
   margin: 0;
   max-width: 19ch;
   color: var(--aw-ink);
-  font-size: clamp(22px, 6.6vw, 32px);
+  font-size: clamp(1.3rem, 6.6vw, 1.88rem);
   line-height: 1.06;
   letter-spacing: -.045em;
   font-weight: 730;
 }
 .ai-disclosure-hero p,
 .ai-detail-section > p,
-.ai-disclosure-decision > p { margin: 7px 0 0; color: var(--aw-muted); font-size: 13.5px; line-height: 1.43; }
+.ai-disclosure-decision > p { margin: 7px 0 0; color: var(--aw-muted); font-size: 0.7941rem; line-height: 1.43; }
 .ai-disclosure-scope {
   display: inline-flex;
   align-items: center;
@@ -84,7 +86,7 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
   border-radius: 13px;
   background: var(--aw-surface);
   color: var(--aw-iris-ink);
-  font-size: 12px;
+  font-size: 0.7059rem;
   line-height: 1.35;
   font-weight: 660;
 }
@@ -102,7 +104,7 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
   gap: 7px;
   margin: 0 0 4px;
   color: var(--aw-ink);
-  font-size: 16px;
+  font-size: 0.9412rem;
   font-weight: 700;
   letter-spacing: -.015em;
 }
@@ -119,14 +121,15 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
 .ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) h3 {
   margin: 0 0 2px;
   color: var(--aw-ink);
-  font-size: 13px;
+  font-size: 0.7647rem;
+  white-space: normal;
   line-height: 1.27;
   font-weight: 680;
 }
 .ai-disclosure-modal :is(.ai-info-list, .ai-provider-list) ion-label p {
   margin: 0;
   color: var(--aw-muted);
-  font-size: 12.5px;
+  font-size: 0.7353rem;
   line-height: 1.32;
   white-space: normal;
 }
@@ -140,11 +143,11 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
   border-radius: 12px;
   background: var(--aw-iris-soft);
   color: var(--aw-deep);
-  font-size: 12px;
+  font-size: 0.7059rem;
   font-weight: 600;
 }
 .ai-callout ion-icon { flex: none; margin-top: 1px; font-size: 16px; color: var(--aw-iris-ink); }
-.ai-disclosure-modal .ai-provider-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.ai-disclosure-modal .ai-provider-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 6px; margin-top: 8px; }
 .ai-disclosure-modal .ai-provider-list ion-item {
   align-self: stretch;
   --background: var(--aw-surface-2);
@@ -158,15 +161,15 @@ body:has(ion-modal.ai-disclosure-modal.show-modal) .sos-quick-access-content ion
   width: 100%;
   min-height: 44px;
   color: var(--aw-ink);
-  font-size: 13px;
+  font-size: 0.7647rem;
   line-height: 1.4;
   --checkbox-background-checked: var(--aw-iris);
   --border-color-checked: var(--aw-iris);
 }
 .ai-disclosure-decision ion-checkbox::part(label) { white-space: normal; }
 .ai-disclosure-modal .ai-privacy-link { justify-self: start; margin: 0; --color: var(--aw-iris-ink); --padding-start: 0; }
-.ai-disclosure-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px; }
-.ai-disclosure-modal .ai-disclosure-decision ion-button { min-height: 44px; text-transform: none; }
+.ai-disclosure-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); align-items: center; gap: 5px; }
+.ai-disclosure-modal .ai-disclosure-decision ion-button { min-height: 44px; height: auto; white-space: normal; font-size: .875rem; text-transform: none; }
 .ai-disclosure-modal ion-button.ai-disclosure-submit {
   --background: var(--aw-action-gradient);
   --border-radius: 14px;
