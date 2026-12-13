@@ -1,8 +1,7 @@
 .vita-speech {
-  position: absolute;
-  top: calc(var(--bubble-lift, 0px) + 50%);
-  transform: translateY(-50%);
-  right: calc(var(--ui-orb-target) + var(--ui-space-2));
+  position: relative;
+  margin-left: auto;
+  margin-right: calc(var(--ui-orb-target) + var(--ui-space-2));
   max-width: calc(100% - var(--ui-orb-target) - var(--ui-space-2));
   display: flex;
   align-items: center;
@@ -23,8 +22,8 @@
   pointer-events: none;
 }
 .hm2-dock-vita[data-edge="left"] ~ .vita-speech {
-  right: auto;
-  left: calc(var(--ui-orb-target) + var(--ui-space-2));
+  margin-right: auto;
+  margin-left: calc(var(--ui-orb-target) + var(--ui-space-2));
 }
 .hm2-dock-vita[data-edge="left"] ~ .vita-speech::after { left: calc(-1 * var(--ui-space-1)); right: auto; }
 .hm2-dock-vita[data-dragging] ~ .vita-speech { visibility: hidden; }
@@ -53,7 +52,7 @@
 .vita-speech-text span {
   text-align: start;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render as baseRender, screen } from "@testing-library/react";
 import { I18nProvider } from "../../i18n/I18nContext";
@@ -61,4 +62,25 @@ describe("HapticsSetting (AWA-204)", () => {
     const { container } = render(<HapticsSetting />);
     expect(container.firstChild).toBeNull();
   });
+});
+
+it("mantiene contraste de control en ambos estados y temas", () => {
+  const css = readFileSync("src/components/haptics-setting.css", "utf8");
+  const tokens = readFileSync("src/theme/variables.css", "utf8");
+  function luminance(property: string, theme: number) {
+    const name = css.match(new RegExp(property + ":\\s*var\\((--ui-[\\w-]+)\\)"))![1];
+    const hex = Array.from(tokens.matchAll(new RegExp(name + ":\\s*#([0-9a-f]{6})", "gi")))[theme][1];
+    const [r, g, b] = hex.match(/../g)!.map(pair => {
+      const value = parseInt(pair, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  for (const theme of [0, 1]) {
+    for (const state of ["", "-checked"]) {
+      const handle = luminance("--handle-background" + state, theme);
+      const track = luminance("--track-background" + state, theme);
+      expect((Math.max(handle, track) + 0.05) / (Math.min(handle, track) + 0.05)).toBeGreaterThanOrEqual(3);
+    }
+  }
 });

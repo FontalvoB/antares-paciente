@@ -28,57 +28,57 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   const layout = button.closest(".patient-layout");
   const page = layout?.querySelector(".patient-screen");
   if (!rail || !page) return;
-  if (rail.matches(".app-dock + .vita-landing") && anchor.height === 1) {
-    // El hueco reservado al pie no depende de la posición del scroll.
+  const park = () => {
+    button.dataset.parked = "true";
     button.dataset.edge = anchor.edge;
     button.style.removeProperty("--orb-lift");
-    rail.style.removeProperty("--bubble-lift");
-    return;
+  };
+  if (rail.matches(".app-dock + .vita-landing") && anchor.height === 1) {
+    // El hueco reservado al pie no depende de la posición del scroll.
+    return park();
   }
   const bounds = rail.getBoundingClientRect();
-  const size = rail.offsetHeight || button.offsetHeight;
+  const size = button.offsetHeight;
   if (!size) {
     button.dataset.edge = anchor.edge;
     return;
   }
   const top = page.getBoundingClientRect().top;
   const target = top + (bounds.top - top) * anchor.height;
-  const controls = Array.from(page.querySelectorAll(
-    "a,button,input,textarea,select,ion-button,ion-item,ion-toggle,ion-input,[role=button],[tabindex],.patient-toolbar"
+  const obstacles = Array.from(page.querySelectorAll(
+    "a,button,input,textarea,select,ion-button,ion-item,ion-toggle,ion-input,ion-checkbox,ion-segment-button," +
+    "[role=button],[tabindex],.patient-toolbar,h1,h2,h3,h4,p,img,label,li,span,[role=progressbar],.hm2-hero-ring"
   ), el => el.getBoundingClientRect());
-  const text = Array.from(page.querySelectorAll(
-    "h1,h2,h3,p,img,[role=progressbar],.hm2-hero-ring"
-  ), el => el.getBoundingClientRect());
-  // Mantener el área táctil completa incluso en un borde denso.
-  let best = bounds.top;
-  let edge = anchor.edge;
-  let score = Infinity;
-  const height = bounds.bottom - top;
+
+  // Combinar los intervalos ocupados de cada borde. El hueco elegido debe
+  // admitir el botón completo sin sacrificar etiquetas ni objetivos táctiles.
+  const gap = 2;
   for (const side of [anchor.edge, anchor.edge === "left" ? "right" : "left"] as const) {
     const left = side === "left" ? bounds.left : bounds.right - size;
-    const atEdge = (r: DOMRect) => r.width && r.height && r.right > left - 2 && r.left < left + size + 2;
-    const buttons = controls.filter(atEdge);
-    const lines = text.filter(atEdge);
-    // El punto más cercano de cada hueco es el ancla o el límite de un obstáculo.
-    const candidates = [bounds.top, target, top];
-    for (const rect of [...buttons, ...lines]) {
-      candidates.push(rect.top - size - 2, rect.bottom + 2);
+    const blocked = obstacles.filter(r => r.width && r.height &&
+      r.right > left - gap && r.left < left + size + gap && r.bottom > top - gap)
+      .sort((a, b) => a.top - b.top);
+    let start = top;
+    let best: number | undefined;
+    const consider = (end: number) => {
+      const last = Math.min(bounds.top, end - size);
+      if (last < start) return;
+      const candidate = Math.max(start, Math.min(target, last));
+      if (best === undefined || Math.abs(target - candidate) < Math.abs(target - best)) best = candidate;
+    };
+    for (const rect of blocked) {
+      consider(rect.top - gap);
+      start = Math.max(start, rect.bottom + gap);
+      if (start > bounds.top) break;
     }
-    for (const y of candidates) {
-      if (y < top || y > bounds.top) continue;
-      const touches = (r: DOMRect) => r.top < y + size + 2 && r.bottom > y - 2;
-      if (buttons.some(touches)) continue;
-      const cost = Math.abs(target - y) + (side === anchor.edge ? 0 : height + size)
-        + (lines.some(touches) ? 3 * height : 0);
-      if (cost < score) {
-        score = cost;
-        edge = side;
-        best = y;
-      }
-    }
+    consider(bounds.top + size);
+    if (best === undefined) continue;
+    if (best + size > bounds.top) return park();
+    delete button.dataset.parked;
+    button.dataset.edge = side;
+    button.style.setProperty("--orb-size", size + "px");
+    button.style.setProperty("--orb-lift", (best - bounds.top) + "px");
+    return;
   }
-  button.dataset.edge = edge;
-  button.style.setProperty("--orb-size", size + "px");
-  rail.style.setProperty("--bubble-lift", (best - bounds.top) + "px");
-  button.style.setProperty("--orb-lift", (best - bounds.top) + "px");
+  park();
 }

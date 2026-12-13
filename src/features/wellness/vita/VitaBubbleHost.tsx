@@ -40,6 +40,9 @@ export function VitaBubbleHost({ source, blocked }: { source: VitaModuleId; bloc
       if (!timer) timer = window.setTimeout(present, 1100);
       return () => {
         if (queue.get(proposal.id) === proposal) queue.delete(proposal.id);
+        // El efecto que propuso la frase también puede caducar tras mostrarla.
+        // Conservar "shown" evita que otra sugerencia ocupe su lugar en la visita.
+        if (shown) show(current => current === proposal ? undefined : current);
       };
     });
     return () => { unregister(); window.clearTimeout(timer); };

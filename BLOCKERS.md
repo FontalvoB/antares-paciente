@@ -191,8 +191,9 @@ El pendiente de estilo de «Privacidad de IA» indicado en la entrada de Nutrici
 - **Propuesta (estructural, pendiente de aprobación):** en Nutrición, la acción rápida «Suplemento» abre el registro de un suplemento *nuevo*. La tarea frecuente es tomar la dosis de hoy. Propongo que abra «Tu rutina de hoy» (Suplementos) y que el alta quede en su «Agregar».
 - **V5 y celebración durante llamada**. Ya se verificó el recorrido autenticado. El integrador debe comprobar en iPhone la llamada real minimizada, amplitud y recuperación de voz, además de la cámara física. En Fotos se verificaron galería, consentimiento, fallo y retirada del adjunto con respuestas simuladas. Con la sesión real se abrió la galería y se canceló sin enviar datos. Tras un fallo de carga se pide reintentar pero hay que volver a seleccionar la imagen. Evidencia local para vita-agent en `shell-ios-galeria-intento-large.png`.
 
-## 2026-12-12 · F1-A2 · ios-shell · SOS desde Vita
-El evento wellness:sos de PanicOverlay inicia una cuenta de cinco segundos que abre el teléfono. Vita solicita solo revisión mediante el evento cancelable de window vita:sos-review (sin datos). Hasta tener receptor, avisa que se use el botón manual. Se necesita que ios-shell escuche este evento y, si está disponible, haga preventDefault(), abra la confirmación de SOS sin temporizador y espere el toque «Sí, activar mi SOS». Una prueba local con temporizadores simulados verificó diez segundos sin llamada, activación ni avisos. Retiré el cambio experimental del shell por el reparto de equipo. Verificar también cancelar, volver y reabrir SOS manual.
+## 2026-12-12 · F1-A2 · ios-shell · Resuelto en 74f1bb85 y f64d14e5
+
+`PanicOverlay` atiende `vita:sos-review` y espera confirmación explícita. En Chromium a 375 y 440 px, la revisión apareció sobre el chat de Peso e IMC. Tras 10,5 segundos no había cuenta atrás ni envíos. Cancelar devolvió al mismo chat. Al abrir el SOS manual sí empezó su cuenta atrás, que se canceló antes de activar la alerta. Se usaron datos sintéticos y transporte interceptado.
 
 ## 2026-12-12 · integración · Ciclo para TestFlight (25d317ea)
 

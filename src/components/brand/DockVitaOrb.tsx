@@ -57,14 +57,39 @@ export const DockVitaOrb = memo(function DockVitaOrb({
   useLayoutEffect(() => {
     const node = button.current;
     if (!node) return;
-    // El portal no viaja con la página. Solo recalcular al girar o soltar.
-    const place = () => placeOrb(node);
+    const layout = node.closest(".patient-layout");
+    const page = layout?.querySelector(".patient-screen");
+    const place = () => { if (!origin.current) placeOrb(node); };
+    // El portal sobrevive a la navegación. Medir la ruta al entrar y una vez
+    // asentadas las inserciones de contenido, nunca al desplazar la página.
+    let pending = 0;
+    const settle = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(place, 350);
+    };
+    const changes = new MutationObserver(records => {
+      if (records.some(record => record.target === layout)) {
+        finish(true);
+        place();
+      } else if (!records.some(record =>
+        Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(child => child.nodeType === Node.ELEMENT_NODE)
+      )) return;
+      settle();
+    });
+    if (layout) changes.observe(layout, { attributeFilter: ["data-patient-screen"] });
+    if (page) {
+      changes.observe(page, { childList: true, subtree: true });
+      page.addEventListener("load", settle, true);
+    }
     const cancel = () => finish(true);
     place();
     window.addEventListener("resize", place);
     document.addEventListener("visibilitychange", cancel);
     window.addEventListener("blur", cancel);
     return () => {
+      changes.disconnect();
+      window.clearTimeout(pending);
+      page?.removeEventListener("load", settle, true);
       window.removeEventListener("resize", place);
       document.removeEventListener("visibilitychange", cancel);
       window.removeEventListener("blur", cancel);

@@ -35,7 +35,8 @@ it("ignora una preferencia corrupta y se queda encima del Navbar", () => {
   const button = mount();
   placeOrb(button);
   expect(button.dataset.edge).toBe("right");
-  expect(button.style.getPropertyValue("--orb-lift")).toBe("0px");
+  expect(button.dataset.parked).toBe("true");
+  expect(button.style.getPropertyValue("--orb-lift")).toBe("");
 });
 
 it("deja libre el anillo de progreso cuando está junto al borde preferido", () => {
@@ -48,4 +49,27 @@ it("deja libre el anillo de progreso cuando está junto al borde preferido", () 
   const top = 790 + parseFloat(button.style.getPropertyValue("--orb-lift"));
   const size = parseFloat(button.style.getPropertyValue("--orb-size"));
   expect(top + size).toBeLessThanOrEqual(730);
+});
+
+it.each(["button", "p"])("reserva el pie con 13 filas de %s en ambos bordes, incluso al volver", tag => {
+  for (let visit = 0; visit < 2; visit++) {
+    const button = mount();
+    const page = document.querySelector<HTMLElement>(".patient-screen")!;
+    page.getBoundingClientRect = () => new DOMRect(0, 40, 375, 722);
+    button.parentElement!.getBoundingClientRect = () => new DOMRect(16, 680, 343, 56);
+    page.replaceChildren();
+    for (let i = 0; i < 13; i++) {
+      const row = document.createElement(tag);
+      row.getBoundingClientRect = () => new DOMRect(0, 40 + i * 56, 375, 50);
+      page.append(row);
+    }
+    if (visit === 0) snapOrb(button, 18, 400);
+    else placeOrb(button);
+    expect(button.dataset.parked).toBe("true");
+    expect(button.dataset.edge).toBe("left");
+    page.replaceChildren();
+    placeOrb(button);
+    expect(button.dataset.parked).toBeUndefined();
+    expect(parseFloat(button.style.getPropertyValue("--orb-lift"))).toBeLessThan(0);
+  }
 });
