@@ -1026,6 +1026,13 @@
   display: grid;
   gap: 12px;
 }
+/* Reserva siete columnas táctiles sin estrechar los días de dos cifras. */
+.wl-diet-calendar {
+  padding-inline: clamp(0px, (100% - 7 * var(--ui-target) - 2px) / 2, var(--ui-space-4));
+}
+@media (max-width: 350px) {
+  .wl-diet-calendar { margin-inline: calc(-1 * var(--ui-space-4)); }
+}
 .wl-diet-calendar-head {
   display: flex;
   flex-wrap: wrap;
@@ -1049,12 +1056,12 @@
   padding: 0;
   text-align: center;
 }
-/* Celda táctil de 44 px con muestra visual de 36 px (nivel = comidas registradas). */
+/* El fondo crece con el texto y deja separación entre fechas. */
 .wl-diet-cell {
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--ui-target);
   padding: 0;
   border: 0;
   background: none;
@@ -1064,7 +1071,8 @@
 .wl-diet-cell span {
   display: grid;
   place-items: center;
-  width: min(36px, 100%);
+  width: clamp(36px, 2ch + var(--ui-space-2), var(--ui-target) - var(--ui-space-1));
+  font-variant-numeric: tabular-nums;
   aspect-ratio: 1;
   border-radius: 10px;
   font-size: 0.875rem;
@@ -1101,9 +1109,8 @@
   outline-offset: 1px;
 }
 .wl-diet-cell.is-selected span {
-  box-shadow:
-    0 0 0 3px var(--aw-surface),
-    0 0 0 5px var(--aw-iris);
+  outline: 2px solid var(--aw-iris);
+  outline-offset: 0;
 }
 /* N15: el estilo global de botón deshabilitado pintaba un bloque gris tras las celdas. */
 .wl-diet-scroll .wl-diet-cell:disabled {

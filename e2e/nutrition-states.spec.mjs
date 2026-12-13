@@ -217,6 +217,14 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await page.locator("#wl-diet-tab-historial").click();
       await page.waitForTimeout(600);
       await shot(page, "parcial-historial");
+      const cells = page.locator(".wl-diet-cell");
+      await expect(cells).toHaveCount(35);
+      const clipped = await cells.evaluateAll(days => days.filter(day => {
+        const { width, height } = day.getBoundingClientRect();
+        const number = day.querySelector("span");
+        return width < 44 || height < 44 || number.scrollWidth > number.clientWidth;
+      }).map(day => day.textContent));
+      expect(clipped).toEqual([]);
     }
     if (scenario === "completo") {
       // REVIEW 1ab05177: sin comida pendiente, Foto y Manual se desactivan (se corrige en Historial).
