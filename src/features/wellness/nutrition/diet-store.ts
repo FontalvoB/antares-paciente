@@ -66,6 +66,7 @@ export type MealValues = (DietMacros | PhotoEstimate | RemoteIntake) & {
 
 export interface MealLog {
   confirmed?: boolean;
+  localOnly?: boolean;
   confirmedItems?: NutritionIntakeItem[];
   /** Versiones previas guardaban un cero junto con estos indicadores. */
   partial?: boolean;
@@ -210,7 +211,7 @@ export function logDietMeal(
     ...day,
     eaten: {
       ...day.eaten,
-      [id]: { values, loggedAt: new Date().toISOString() },
+      [id]: { values, localOnly: true, loggedAt: new Date().toISOString() },
     },
     choices: { ...day.choices, [id]: option },
     pending: { ...day.pending, [id]: undefined },
@@ -286,7 +287,7 @@ export function restoreDietMeal(entry: DietEntry, demo = true) {
     ...day,
     eaten: {
       ...day.eaten,
-      [entry.id]: { values: entry.values, loggedAt: entry.loggedAt },
+      [entry.id]: { values: entry.values, loggedAt: entry.loggedAt, localOnly: entry.localOnly },
     },
     choices:
       entry.option === undefined
@@ -305,8 +306,8 @@ export function updateDietMeal(
 ) {
   updateDate(date, (day) => {
     const current = day.eaten?.[id];
-    if (!current) throw new Error(`No existe registro de ${id} en ${date}`);
-    return { ...day, eaten: { ...day.eaten, [id]: { ...current, values } } };
+    if (!current || current.confirmed) throw new Error(`No existe registro editable de ${id} en ${date}`);
+    return { ...day, eaten: { ...day.eaten, [id]: { ...current, values, localOnly: true } } };
   });
 }
 
@@ -314,8 +315,20 @@ export function uploadedMeal(date: string, id: MealId) {
   return readDiet(true).days[date]?.uploaded?.[id] === true;
 }
 
-export function markUploaded(date: string, id: MealId) {
-  updateDate(date, day => ({ ...day, uploaded: { ...day.uploaded, [id]: true } }));
+export function markUploaded(date: string, id: MealId, sent: MealValues) {
+  updateDate(date, day => {
+    const current = day.eaten[id];
+    // Una respuesta anterior no debe marcar como sincronizada una edición posterior.
+    const matches = current && !current.confirmed &&
+      JSON.stringify(current.values) === JSON.stringify(sent);
+    return {
+      ...day,
+      uploaded: { ...day.uploaded, [id]: true },
+      eaten: matches
+        ? { ...day.eaten, [id]: { ...current, localOnly: false } }
+        : day.eaten,
+    };
+  });
 }
 
 const mealIds = {

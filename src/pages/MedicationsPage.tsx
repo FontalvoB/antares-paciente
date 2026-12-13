@@ -15,6 +15,7 @@ import { captureMedicationLabel, matchesMedicationLabel } from "../services/medi
 import { FoodPhotoStage } from "../components/nutrition/FoodPhotoStage";
 import { Screen, Scroll } from "../components/Screen";
 import {PatientMedicationInventory} from "../components/medications/PatientMedicationInventory";
+import { PrnSection } from "../components/medications/PrnSection";
 import { MedicationForm } from "../components/medications/MedicationForm";
 import { MedicationReminderSettings } from "../components/medications/MedicationReminderSettings";
 import { PatientMedicationHistory } from "../components/medications/PatientMedicationHistory";
@@ -65,8 +66,13 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
-    return () => window.clearInterval(timer);
+    const tick = () => setNow(Date.now());
+    const timer = window.setInterval(tick, 15_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, []);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -76,7 +82,8 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   const [captureState, setCaptureState] = useState<"ready" | "reading" | "no-match" | "unavailable" | "matched" | "manual">("ready");
   const [omittingDose, setOmittingDose] = useState<MedicationDose | null>(null);
   const [snoozingDose, setSnoozingDose] = useState<MedicationDose | null>(null);
-  const [snoozedDoses, setSnoozedDoses] = useState<ReadonlySet<string>>(() => new Set());
+  const [legacyReminders, setLegacyReminders] = useState<Record<string, number>>({});
+  const occurrence = (dose: MedicationDose) => [owner, dose.id, dose.scheduledAt].join("|");
   const scanInProgress = useRef(false);
   const savingDose = useRef(false);
   const eventOperations = useRef(new Map<string, RecordMedicationDoseRequest>());
@@ -158,8 +165,11 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     try {
       await snoozeMyMedicationDose(owner, dose, minutes);
       if (isCurrent()) {
-        if (quickDoseActions) await refresh();
-        else setSnoozedDoses(previous => new Set([...previous, dose.id]));
+        if (!quickDoseActions) {
+          const until = Date.now() + minutes * 60_000;
+          setLegacyReminders(previous => ({ ...previous, [occurrence(dose)]: until }));
+        }
+        await refresh();
         showToast(t("Recordatorio pospuesto"), "ok");
       }
     } catch (error) {
@@ -224,7 +234,18 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   const assignedIds = new Set(workspace?.treatments.filter(isRequiredMedication).map(t => t.id));
   const mainDoses = (workspace?.doses.filter(d => assignedIds.has(d.treatmentId) && d.status !== "cancelled") ?? [])
     .sort((left, right) => Date.parse(left.scheduledAt) - Date.parse(right.scheduledAt));
-  const nextDose = mainDoses.find(dose => dose.status === "pending");
+  // El recordatorio cambia de grupo, la hora prescrita y el registro se conservan.
+  const reminderUntil = (dose: MedicationDose) => dose.snoozedUntil
+    ? Date.parse(dose.snoozedUntil)
+    : legacyReminders[occurrence(dose)] ?? 0;
+  const isSnoozed = (dose: MedicationDose) => dose.status === "pending" && reminderUntil(dose) > now;
+  const nextExpiry = Math.min(...(workspace?.doses.filter(isSnoozed).map(reminderUntil) ?? []));
+  useEffect(() => {
+    if (!Number.isFinite(nextExpiry)) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, nextExpiry - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [nextExpiry]);
+  const nextDose = mainDoses.find(dose => dose.status === "pending" && !isSnoozed(dose));
   const reportedDoses = workspace?.doses.filter(d => !assignedIds.has(d.treatmentId) && !supplementIds.has(d.treatmentId)) ?? [];
   const adherence = workspace?.adherence;
   const deviating = Boolean(adherence && adherence.offPlanTakenDoses > 0 && adherence.dueDoses > adherence.takenDoses);
@@ -235,8 +256,9 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     const future = scheduledAt > now;
     const pending = dose.status === "pending";
     const isNext = dose.id === nextDose?.id;
-    const overdue = quickDoseActions && pending && scheduledAt + 60 * 60_000 < now;
-    const snoozed = snoozedDoses.has(dose.id) || (dose.snoozedUntil != null && Date.parse(dose.snoozedUntil) > now);
+    const snoozed = isSnoozed(dose);
+    const overdue = quickDoseActions && pending && !snoozed && scheduledAt + 60 * 60_000 < now;
+    const canPostpone = pending && !future && !snoozed && capabilities.canSnooze && now - scheduledAt < 100 * 60_000;
     const showPhoto = () => {
       setActionError(null);
       setPhotoPreview(null);
@@ -285,18 +307,19 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           {t("Deshacer toma")}
         </IonButton>
       )}
-      {pending && !future && capabilities.canSnooze &&
-        now - scheduledAt < 100 * 60_000 && (
+      {snoozed && <p className="medications-reminder" role="status">
+        {t("Recordatorio pospuesto hasta las {time}", { time: time(new Date(reminderUntil(dose)).toISOString()) })}
+      </p>}
+      {canPostpone && (
         <IonButton className="medications-snooze" fill="clear" size="small"
-          disabled={Boolean(busy) || snoozed} onClick={() => {
+          disabled={Boolean(busy)} onClick={() => {
             if (quickDoseActions) void snoozeDose(dose, 15);
             else setSnoozingDose(dose);
           }}>
-          {t(snoozed ? "Recordatorio pospuesto" : quickDoseActions ? "Posponer 15 min" : "Posponer recordatorio")}
+          {t(quickDoseActions ? "Posponer 15 min" : "Posponer recordatorio")}
         </IonButton>
       )}
-      {pending && !future && capabilities.canSnooze && quickDoseActions && !snoozed &&
-        now - scheduledAt < 100 * 60_000 && (
+      {canPostpone && quickDoseActions && (
         <IonButton className="medications-snooze" fill="clear" size="small"
           disabled={Boolean(busy)} onClick={() => void snoozeDose(dose, 30)}>
           {t("Posponer 30 min")}
@@ -317,10 +340,10 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   );
   const showEmptyToday = isToday && !hasActiveMedication && visibleDoses.length === 0;
   const taken = visibleDoses.filter(dose => dose.status === "taken").length;
-  const due = visibleDoses.filter(dose => dose.status === "pending" && Date.parse(dose.scheduledAt) <= now).length;
+  const due = visibleDoses.filter(dose => dose.status === "pending" && !isSnoozed(dose) && Date.parse(dose.scheduledAt) <= now).length;
   // QA 02-12: el anillo cuenta registradas/total; el titular explica las que
   // faltan partidas en "ya tocaba" y "más tarde" para que las cifras cuadren.
-  const upcoming = visibleDoses.filter(dose => dose.status === "pending" && Date.parse(dose.scheduledAt) > now).length;
+  const upcoming = visibleDoses.filter(dose => dose.status === "pending" && (isSnoozed(dose) || Date.parse(dose.scheduledAt) > now)).length;
   const overviewHeadline = visibleDoses.length > 0 && due === 0 && upcoming === 0
     ? t("Todo registrado")
     : due > 0
@@ -399,6 +422,9 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             {deviating && <p>{t("No estás siguiendo el plan asignado")}</p>}
           </section>}
         </>}
+        {tab === "today" && isToday && owner && <PrnSection key={date}
+          owner={owner} date={date} now={now} canManage={capabilities.canManage}
+          isCurrent={isCurrent} onSaved={() => showToast(t("Toma registrada"), "ok")} />}
         {capabilities.canManage && !(tab === "today" && showEmptyToday) && <IonButton className="medications-add" size="small" onClick={() => setAdding(true)}><IonIcon slot="start" icon={addOutline} />{t("Añadir medicamento")}</IonButton>}
         {actionError && !selectedDose && <p role="alert" className="medications-error">{actionError}</p>}
         {tab === "today" && <section className="medications-today" aria-label={t(isToday ? "Dosis de hoy" : "Tomas programadas")}>
@@ -412,7 +438,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           {showEmptyToday ? (
             <section className="medications-state">
               <img className="medications-state-art" src={medicationArtwork} alt="" />
-              <h2>{t("Sin medicamentos activos")}</h2>
+              <h2>{t("Sin medicamentos programados")}</h2>
               {capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}
             </section>
           ) : (

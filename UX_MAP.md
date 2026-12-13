@@ -572,3 +572,14 @@ Modo A. [frontend] Al entrar en Perfil o Protocolo desde Inicio, la primera suge
 ### Inicio y navegación con letra ampliada · 13 de diciembre
 
 Modo A. [frontend] Racha y Puntos conservan sus nombres y sus valores al ampliar la letra. Cuando la barra no admite cinco columnas, Inicio y Nutrición quedan a la izquierda, Ejercicio y Perfil a la derecha. El SOS permanece en el centro y el orbe conserva su espacio por encima.
+## Medicación a demanda · MED-A1 · modo C
+
+[frontend] En Mi medicación → Hoy, las pautas a demanda quedan fuera del anillo y de la agenda de tomas obligatorias. La tarjeta muestra la pauta, los límites prescritos y los registros del día. Solo quien puede gestionar la cuenta puede confirmar una toma ya realizada, con motivo opcional. Cancelar descarta el motivo. Cambiar de día o cuenta desmonta la confirmación.
+
+[backend] MED-2 entrega pautas y las últimas 100 tomas. Se muestra la última y se filtra el día en la zona de cada pauta. El contrato excluye proponer otra hora. La app no deriva una dosis, un horario ni una recomendación. La confirmación es idempotente. Ante rechazo por intervalo o límite diario se indica consultar al médico. Un fallo de red conserva la solicitud para reintentar. Si faltan datos esenciales, se ofrece actualizar. Las rutas de paciente son GET me/medications/prn, GET me/medications/prn/intakes y POST me/medications/prn/{id}/intakes.
+
+## Posponer un recordatorio · MED-A2
+
+[frontend] En Hoy, una toma pendiente dentro de la ventana permitida ofrece 15 o 30 minutos si la cuenta tiene permiso. Posponer conserva la hora prescrita y las opciones para registrar la toma. El recordatorio pasa a «más tarde» y vuelve a pendientes al vencer o al regresar a la app. Un rechazo deja la toma pendiente y permite actualizar.
+
+[backend] La app envía la hora original y los minutos al endpoint de posponer. Al actualizar la agenda prevalece snoozedUntil. La versión anterior sin ese dato conserva el vencimiento en memoria por cuenta y toma durante la sesión de la pantalla.

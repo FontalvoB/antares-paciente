@@ -372,4 +372,17 @@ LISTO PARA DEV agent/ios-ui=515a8146b66766ffb053e2aa8feddc48c8739803 (2026-12-13
 
 LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs de ios-assistant sobre 515a8146: mismo código, suite 3051/3051)
 
+## 2026-12-13 · MED-A1 · Hora de la siguiente toma
+El contrato MED-2 de backend-vita-tools/docs/medication-prn.md impide que la app proponga otra hora y no proporciona una hora habilitada. Se muestra el intervalo prescrito y la última toma, sin calcular recomendaciones. Para añadir un instante exacto, el responsable del contrato tiene que proporcionarlo y autorizar su presentación. Avisado el orquestador.
+
+Pruebas de interfaz con API simulada, sin altas clínicas. En Safari de agent-pro-large se probó la tarjeta aislada con motivo, cancelación, confirmación, recarga y rechazo por intervalo y máximo. En Playwright se verificó la pantalla completa en ambos temas, reintento idempotente y estados vacío, parcial y error. Evidencia en screenshots/2026-12-13/med-*. Pendiente contrastar con el servicio de dev una vez desplegado.
+
 LISTO PARA DEV agent/ios-ui=8fcc97413be27d894225c63c247e74a63c0e6d24 (solo docs: hallazgo REV-abb41326-17 y encargos de fase 2 de ios-exercise; mismo código que 515a8146, suite 3051/3051)
+
+## 2026-12-13 · MED-A2 · Falta habilitar la prueba en dev
+
+A las 17:40 de Bogotá, con la cuenta de prueba, GET /api/v1/me/capabilities devolvió 200 con modules.medications.enabled=true, canManage=true y canSnooze=false. La app respeta el permiso. No se envió ninguna operación clínica. GET /api/v1/me/medications/prn aún devuelve 404.
+
+Para cerrar MED-A2 se necesita que el responsable de MED-1 habilite la cuenta de prueba en dev y haya una toma pendiente dentro de la ventana permitida con recordatorios activos. Queda comprobar en dev el envío y la reaparición a la hora pospuesta.
+
+En Playwright con API simulada se verificaron el permiso desactivado, el rechazo 409, el reintento, 15 minutos con recarga y vencimiento automático y 30 minutos con vuelta a primer plano en la interfaz anterior. Capturas en screenshots/2026-12-13/med-pos*. Pasaron 13 pruebas, lint, traducciones y build web.

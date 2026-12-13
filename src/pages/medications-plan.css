@@ -310,3 +310,6 @@
     --color: var(--ui-on-primary);
   }
 }
+
+.medications-page .medications-snooze { --color: var(--wm-stage-ink); }
+.medications-page .medications-dose .medications-reminder { color: var(--wm-ink); }

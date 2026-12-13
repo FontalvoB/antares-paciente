@@ -217,6 +217,14 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await page.locator("#wl-diet-tab-historial").click();
       await page.waitForTimeout(600);
       await shot(page, "parcial-historial");
+      const cells = page.locator(".wl-diet-cell");
+      await expect(cells).toHaveCount(35);
+      const clipped = await cells.evaluateAll(days => days.filter(day => {
+        const { width, height } = day.getBoundingClientRect();
+        const number = day.querySelector("span");
+        return width < 44 || height < 44 || number.scrollWidth > number.clientWidth;
+      }).map(day => day.textContent));
+      expect(clipped).toEqual([]);
     }
     if (scenario === "completo") {
       // REVIEW 1ab05177: sin comida pendiente, Foto y Manual se desactivan (se corrige en Historial).
@@ -250,6 +258,16 @@ if (!ONLY || ONLY.includes("manual")) {
     const title = (await modal.locator("#wl-diet-capture-title").textContent()) ?? "";
     const meal = title.split("·").pop()?.trim() ?? "";
     expect(meal).not.toBe("");
+    if (TEXT200) {
+      const overflow = await modal.evaluate(el => {
+        const title = el.querySelector("#wl-diet-capture-title");
+        const buttons = [...el.querySelectorAll(".wl-diet-dialog-actions ion-button")]
+          .map(button => button.shadowRoot.querySelector(".button-native"));
+        return [title, ...buttons].filter(node => node.scrollHeight > node.clientHeight + 1 ||
+          node.scrollWidth > node.clientWidth + 1).map(node => node.textContent);
+      });
+      expect(overflow).toEqual([]);
+    }
 
     // Sin alimentos, la hoja explica cómo empezar y no muestra números vacíos.
     await modal.getByRole("button", { name: "Confirmar registro" }).click();

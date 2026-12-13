@@ -38,8 +38,8 @@ export function syncMeal(account: string, date: string, id: MealId, values: Meal
       await updateMeal(codes[id], date, payload, account);
     } else {
       await logMeal(codes[id], date, payload, crypto.randomUUID(), account);
-      if (sessionUserId(getAccessToken()) === account) markUploaded(date, id);
     }
+    if (sessionUserId(getAccessToken()) === account) markUploaded(date, id, values);
   };
   const next = (writes.get(key) ?? Promise.resolve()).then(send, send);
   writes.set(key, next);
