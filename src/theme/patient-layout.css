@@ -54,7 +54,7 @@ html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
 .patient-screen:has(.screen-scroll, ion-content):not(:has(.screen-scroll ~ :is(footer, form, ion-footer, .chat-composer), .screen > ion-footer)) > .patient-page {
   margin-block: calc(-1 * var(--shell-head)) calc(-1 * var(--shell-foot));
   mask-image: linear-gradient(to bottom, transparent, black calc(var(--shell-head) + var(--ui-space-2)),
-    black calc(100% - var(--shell-foot) + var(--ui-space-2)),
+    black calc(100% - var(--shell-foot) + var(--shell-fade-offset, var(--ui-space-2))),
     transparent calc(100% - var(--shell-foot) * .49));
 }
 .patient-page .screen-scroll:not(ion-content)::before,
