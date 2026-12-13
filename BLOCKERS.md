@@ -354,7 +354,7 @@ Se verificaron 71 pruebas, build web, lint, traducciones y build de simulador co
 
 ## 2026-12-13 · VA · vita-agent · U14s
 
-El script de ai-service `vita_actions_smoke.py --latency` midió en dev el primer contenido y el total en milisegundos. Plan 297/327, ejercicio 269/295 y conocimiento 5711/5744. El primer audio de respuesta anterior tardó 3767 y 3779 ms. La ruta de conocimiento ya usa Haiku. Faltan trazas de recuperación y generación en esta versión para aislar la demora. La sesión de AWS figura vencida en el estado del orquestador. Conservar la validación de la respuesta antes de entregarla.
+Con b67fd67 y d4ecc3ee, el primer contenido de plan y ejercicio llegó en menos de 700 ms en dos rondas. Conocimiento tardó 6580 y 7364 ms. En la segunda ronda los eventos SSE midieron 610 ms en tools y 5363 ms en answer. Para separar generación y validación faltan tiempos internos del proveedor. La última medición de voz tras la pregunta superó 3700 ms. Ver docs/vita-latencia.md de ai-service.
 
 ## 2026-12-13 · VA · vita-agent · N3
 
