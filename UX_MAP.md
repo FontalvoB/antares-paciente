@@ -540,3 +540,19 @@ Modo A. [frontend] Ver todo abre Explorar. La X permanece accesible durante el d
 ### PF · Notificaciones abiertas · 12/12/2026
 
 Modo A. [backend] Cada aviso incluye el momento de envío y su estado de lectura. [frontend] Al llegar la medianoche local o recuperar la vista, el mismo aviso pendiente sale de «Requieren tu acción» y pasa a «Esta semana» o «Anteriores» según la fecha. La hoja permanece abierta y no se modifica la lectura. Los tests mantienen la misma lista de 23:59 a 00:01 y comprueban el temporizador, la visibilidad, el foco y el regreso a la página. Capturas locales en screenshots/2026-12-12 con prefijos pf-2359 y pf-0001.
+
+### PF · Verificación en Capacitor · 12/12/2026
+
+[frontend] Se usó AXe con toques físicos en el iPhone 18 Pro Max simulado, en claro y oscuro. Una copia temporal del ejecutable de Debug cargó el paquete web de producción con datos sintéticos. Las capturas locales están en `screenshots/2026-12-12/tap/` con prefijo `pf-cap-`.
+
+| Perfil | Referencia 6fc9d3a6 | Con carga diferida |
+|---|---:|---:|
+| Primera entrada hasta observar la cuadrícula | 122 ms | 53 ms |
+| Reapertura | 29 ms | 35 ms |
+| Imágenes cargadas al entrar | 8 | 6 |
+| Elementos bajo la raíz de Perfil | 263 | 181 |
+
+Se midió desde el evento de clic hasta la aparición de la cuadrícula en el DOM. Son muestras individuales. No equivalen a una traza de tareas largas. En la captura de reapertura, cada grupo muestra los milisegundos hasta la cuadrícula, los milisegundos hasta el segundo cuadro, las imágenes cargadas y los elementos del DOM. Al desplazar la vista aparecieron las dos últimas imágenes y se pudieron abrir ambos contactos.
+
+- **U10.** Al buscar «SOS» y cerrar con la X, iOS mantenía la ampliación del campo de 15 px y recortaba el pie. Con el mínimo de 16 px se conservó la escala en ambos temas. No hubo acceso duplicado en la hoja. Se abrió el panel desde el botón central y se canceló con el reloj de la cuenta regresiva detenido en la copia de prueba.
+- **U6.** Con reloj local simulado de 23:59 a 00:01, la referencia mantenía el aviso en «Requieren tu acción». Con la corrección pasó a «Esta semana» sin reabrir la hoja y con dos lecturas antes y después. En otra ejecución, al volver del segundo plano en el mismo proceso, el aviso se reagrupó y siguió sin leer. Las lecturas pasaron de dos a cuatro en ese segundo recorrido.
