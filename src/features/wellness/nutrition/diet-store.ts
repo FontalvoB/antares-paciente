@@ -54,12 +54,14 @@ export interface LoggedFood extends Omit<FoodDraft, "values"> {
   values: PhotoEstimate | null;
 }
 export type PhotoDraft = MacroDraft & { items?: FoodDraft[] };
-export type MealValues = (DietMacros | PhotoEstimate) & {
+type RemoteIntake = { [K in keyof PhotoEstimate]: number | null };
+export type MealValues = (DietMacros | PhotoEstimate | RemoteIntake) & {
   items?: LoggedFood[];
 };
 
 export interface MealLog {
   confirmed?: boolean;
+  /** Versiones previas guardaban un cero junto con estos indicadores. */
   partial?: boolean;
   missingEnergy?: boolean;
   values: MealValues;
@@ -220,7 +222,11 @@ export function listDietEntries(strict = false): DietEntry[] {
       const day = days[date];
       return [...MEAL_IDS].reverse().flatMap((id) => {
         const log = day.eaten?.[id];
-        if (strict && log && !Number.isFinite(log.values?.kcal))
+        if (
+          strict &&
+          log &&
+          (!log.values || (!log.confirmed && !Number.isFinite(log.values.kcal)))
+        )
           throw new Error("Invalid meal");
         return log ? [{ ...log, date, id, option: day.choices?.[id] }] : [];
       });
@@ -353,13 +359,11 @@ export function syncConfirmedIntake(
     next.eaten[id] = {
       confirmed: true,
       loggedAt: row.createdAt,
-      missingEnergy: calories == null,
-      partial: [proteinG, carbsG, fatG].some((n) => n == null),
       values: {
-        kcal: calories ?? 0,
-        proteinG: proteinG ?? 0,
-        carbsG: carbsG ?? 0,
-        fatG: fatG ?? 0,
+        kcal: calories ?? null,
+        proteinG: proteinG ?? null,
+        carbsG: carbsG ?? null,
+        fatG: fatG ?? null,
         fiberG: fiberG ?? null,
         grams: null,
       },
@@ -371,4 +375,24 @@ export function syncConfirmedIntake(
   if (JSON.stringify(day) === JSON.stringify(next)) return false;
   updateDate(date, () => next);
   return true;
+}
+
+/** Una suma solo está disponible si todas las comidas del día tienen ese dato. */
+export function measuredTotals(meals: readonly MealLog[]): Partial<DietMacros> {
+  const totals: Partial<DietMacros> = {};
+  for (const key of ["kcal", "proteinG", "carbsG", "fatG"] as const) {
+    let total = 0;
+    let complete = true;
+    for (const meal of meals) {
+      const value = meal.values[key];
+      const unknown = key === "kcal" ? meal.missingEnergy : meal.partial;
+      if (unknown || value == null || !Number.isFinite(value)) {
+        complete = false;
+        break;
+      }
+      total += value;
+    }
+    if (complete) totals[key] = total;
+  }
+  return totals;
 }

@@ -14,6 +14,7 @@ import {
 } from "@ionic/react";
 import { closeOutline, createOutline, trashOutline } from "ionicons/icons";
 import { parseLocalDate } from "../../state/wellness-home-store";
+import { measuredTotals } from "../diet-store";
 import type { DietEntry, PhotoDraft, PhotoEstimate } from "../diet-store";
 import { MEAL_CATALOG, MEAL_IDS } from "../meal-catalog";
 import type { MealId } from "../meal-catalog";
@@ -96,9 +97,34 @@ export function HistoryTab({
   const filtered = filter
     ? entries.filter((entry) => entry.date === filter)
     : entries;
-  const totals = new Map<string, number>();
-  for (const { date, values } of filtered)
-    totals.set(date, (totals.get(date) ?? 0) + values.kcal);
+  const totals = new Map<string, number | null>();
+  for (const entry of filtered) {
+    const { kcal } = measuredTotals([entry]);
+    const previous = totals.get(entry.date);
+    totals.set(
+      entry.date,
+      previous === null || kcal == null ? null : (previous ?? 0) + kcal,
+    );
+  }
+  const nutrients = (entry: DietEntry) => {
+    const { kcal, proteinG, carbsG, fatG } = measuredTotals([entry]);
+    const parts =
+      proteinG != null && carbsG != null && fatG != null
+        ? [macros({ proteinG, carbsG, fatG })]
+        : [
+            proteinG != null &&
+              t("{value} g proteína", { value: format(proteinG) }),
+            carbsG != null &&
+              t("{value} g carbohidratos", { value: format(carbsG) }),
+            fatG != null && t("{value} g grasas", { value: format(fatG) }),
+          ].filter(Boolean);
+    return (
+      <>
+        <strong>{kcal == null ? t("Calorías sin dato") : energy(kcal)}</strong>
+        {parts.length ? " · " + parts.join(" · ") : ""}
+      </>
+    );
+  };
   const shown = filtered.slice(0, visible);
   const hasMore = shown.length < filtered.length;
 
@@ -255,6 +281,7 @@ export function HistoryTab({
             {shown.map((entry, index) => {
               const label = t(mealLabel(entry.id));
               const when = formatEntryDate(entry.date, locale);
+              const dayKcal = totals.get(entry.date);
               const adjusted = "grams" in entry.values;
               return (
                 <div key={`${entry.date}-${entry.id}`}>
@@ -264,21 +291,20 @@ export function HistoryTab({
                         {formatEntryDate(entry.date, locale, "long")}
                       </strong>
                       <span>
-                        {energy(totals.get(entry.date)!)}
-                        {targetKcal
+                        {dayKcal == null
+                          ? t("Calorías sin dato")
+                          : energy(dayKcal)}
+                        {dayKcal != null && targetKcal
                           ? " · " +
                             t("Meta actual {energy}", {
                               energy: energy(targetKcal),
                             })
                           : ""}
                       </span>
-                      {targetKcal && targetKcal > 0 ? (
+                      {dayKcal != null && targetKcal && targetKcal > 0 ? (
                         <IonProgressBar
                           aria-label={t("Progreso diario")}
-                          value={Math.min(
-                            1,
-                            totals.get(entry.date)! / targetKcal,
-                          )}
+                          value={Math.min(1, dayKcal / targetKcal)}
                         />
                       ) : null}
                     </div>
@@ -326,10 +352,7 @@ export function HistoryTab({
                             <span>{t("Sin detalle de alimentos")}</span>
                           )}
                           <p className="wl-diet-entry-kcal wl-num">
-                            {!entry.missingEnergy && (
-                              <strong>{energy(entry.values.kcal)}</strong>
-                            )}
-                            {!entry.partial && <> · {macros(entry.values)}</>}
+                            {nutrients(entry)}
                           </p>
                         </div>
                       </IonButton>
@@ -470,19 +493,29 @@ export function HistoryTab({
         {editing && (
           <div className="wl-diet-dialog">
             <header className="wl-diet-dialog-head">
-            <h2 id="wl-diet-edit-title">
-              {editing.confirmed ? t("Registro confirmado") : t("Editar registro")} · {t(mealLabel(editing.id))} ·{" "}
-              {formatEntryDate(editing.date, locale)}
-            </h2>
-            <IonButton fill="clear" className="wl-diet-close" aria-label={t("Cerrar")} onClick={()=>setEditing(null)}>
-              <IonIcon icon={closeOutline} slot="icon-only" aria-hidden="true" />
-            </IonButton>
+              <h2 id="wl-diet-edit-title">
+                {editing.confirmed
+                  ? t("Registro confirmado")
+                  : t("Editar registro")}{" "}
+                · {t(mealLabel(editing.id))} ·{" "}
+                {formatEntryDate(editing.date, locale)}
+              </h2>
+              <IonButton
+                fill="clear"
+                className="wl-diet-close"
+                aria-label={t("Cerrar")}
+                onClick={() => setEditing(null)}
+              >
+                <IonIcon
+                  icon={closeOutline}
+                  slot="icon-only"
+                  aria-hidden="true"
+                />
+              </IonButton>
             </header>
             {editing.confirmed ? (
               <p>
-                {!editing.missingEnergy && energy(editing.values.kcal)}{" "}
-                {!editing.partial && macros(editing.values)} ·{" "}
-                {t("Sin detalle de alimentos")}
+                {nutrients(editing)} · {t("Sin detalle de alimentos")}
               </p>
             ) : draft.items ? (
               <ManualEntry

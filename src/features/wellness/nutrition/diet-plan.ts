@@ -53,12 +53,14 @@ export function okFood(id: FoodId, prefs: DietPreferences) {
     && !(prefs.dairyFree && group === "dairy");
 }
 
-export function sumMacros(items: readonly DietMacros[]): DietMacros {
-  return items.reduce((sum, item) => ({
-    kcal: sum.kcal + item.kcal,
-    proteinG: sum.proteinG + item.proteinG,
-    carbsG: sum.carbsG + item.carbsG,
-    fatG: sum.fatG + item.fatG,
+/** Aportes conocidos del plan y resúmenes locales. Para calcular déficits de
+ * ingestas parciales se requiere measuredTotals, que exige todas las medidas. */
+export function sumMacros(items: readonly { [K in keyof DietMacros]: number | null }[]): DietMacros {
+  return items.reduce<DietMacros>((sum, item) => ({
+    kcal: sum.kcal + (item.kcal ?? 0),
+    proteinG: sum.proteinG + (item.proteinG ?? 0),
+    carbsG: sum.carbsG + (item.carbsG ?? 0),
+    fatG: sum.fatG + (item.fatG ?? 0),
   }), { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
 }
 
