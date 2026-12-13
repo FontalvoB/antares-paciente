@@ -59,6 +59,7 @@ import { readPaidWelcomeStatus } from "./features/wellness/activation/paid-welco
 import { journeyGenerationKey } from "./features/wellness/generation/journey-generation-key";
 import type { JourneyGeneration, PaidGeneration } from "./features/wellness/generation/wellness-journey-api";
 import type { Screen } from "./types";
+import { VitaOpenGate, VitaOpenReady } from "./components/vita-open-gate";
 import { TestsPage } from "./pages/TestsPage";
 import { WellnessPlan } from "./features/wellness/home/WellnessPlan";
 import { WellnessHome } from "./features/wellness/home/WellnessHome";
@@ -551,9 +552,13 @@ function Shell() {
           )}
         </div>
         {!showingLinkFlow && appReady && (
-          <Suspense fallback={null}>
-            <VoiceOverlay />
-          </Suspense>
+          <>
+            <VitaOpenGate />
+            <Suspense fallback={null}>
+              <VoiceOverlay />
+              <VitaOpenReady />
+            </Suspense>
+          </>
         )}
         {!showingLinkFlow &&
           appReady &&
