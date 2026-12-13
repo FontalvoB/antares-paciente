@@ -371,3 +371,8 @@ El 13 de diciembre en dev, con ai-service b67fd67 y backend d4ecc3ee, GET /progr
 LISTO PARA DEV agent/ios-ui=515a8146b66766ffb053e2aa8feddc48c8739803 (2026-12-13: suite completa 3051/3051 en 374 archivos; tsc, lint e i18n sin errores; E2E de Validaciones 28/28 en chromium y webkit; App.app en ios/DerivedData-agent)
 
 LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs de ios-assistant sobre 515a8146: mismo código, suite 3051/3051)
+
+## 2026-12-13 · MED-A1 · Hora de la siguiente toma
+El contrato MED-2 de backend-vita-tools/docs/medication-prn.md impide que la app proponga otra hora y no proporciona una hora habilitada. Se muestra el intervalo prescrito y la última toma, sin calcular recomendaciones. Para añadir un instante exacto, el responsable del contrato tiene que proporcionarlo y autorizar su presentación. Avisado el orquestador.
+
+Pruebas de interfaz con API simulada, sin altas clínicas. En Safari de agent-pro-large se probó la tarjeta aislada con motivo, cancelación, confirmación, recarga y rechazo por intervalo y máximo. En Playwright se verificó la pantalla completa en ambos temas, reintento idempotente y estados vacío, parcial y error. Evidencia en screenshots/2026-12-13/med-*. Pendiente contrastar con el servicio de dev una vez desplegado.

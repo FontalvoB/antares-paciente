@@ -556,3 +556,9 @@ Se midió desde el evento de clic hasta la aparición de la cuadrícula en el DO
 
 - **U10.** Al buscar «SOS» y cerrar con la X, iOS mantenía la ampliación del campo de 15 px y recortaba el pie. Con el mínimo de 16 px se conservó la escala en ambos temas. No hubo acceso duplicado en la hoja. Se abrió el panel desde el botón central y se canceló con el reloj de la cuenta regresiva detenido en la copia de prueba.
 - **U6.** Con reloj local simulado de 23:59 a 00:01, la referencia mantenía el aviso en «Requieren tu acción». Con la corrección pasó a «Esta semana» sin reabrir la hoja y con dos lecturas antes y después. En otra ejecución, al volver del segundo plano en el mismo proceso, el aviso se reagrupó y siguió sin leer. Las lecturas pasaron de dos a cuatro en ese segundo recorrido.
+
+## Medicación a demanda · MED-A1 · modo C
+
+[frontend] En Mi medicación → Hoy, las pautas a demanda quedan fuera del anillo y de la agenda de tomas obligatorias. La tarjeta muestra la pauta, los límites prescritos y los registros del día. Solo quien puede gestionar la cuenta puede confirmar una toma ya realizada, con motivo opcional. Cancelar descarta el motivo. Cambiar de día o cuenta desmonta la confirmación.
+
+[backend] MED-2 entrega pautas y las últimas 100 tomas. Se muestra la última y se filtra el día en la zona de cada pauta. El contrato excluye proponer otra hora. La app no deriva una dosis, un horario ni una recomendación. La confirmación es idempotente. Ante rechazo por intervalo o límite diario se indica consultar al médico. Un fallo de red conserva la solicitud para reintentar. Si faltan datos esenciales, se ofrece actualizar. Las rutas de paciente son GET me/medications/prn, GET me/medications/prn/intakes y POST me/medications/prn/{id}/intakes.

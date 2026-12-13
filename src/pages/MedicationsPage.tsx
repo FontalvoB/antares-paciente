@@ -15,6 +15,7 @@ import { captureMedicationLabel, matchesMedicationLabel } from "../services/medi
 import { FoodPhotoStage } from "../components/nutrition/FoodPhotoStage";
 import { Screen, Scroll } from "../components/Screen";
 import {PatientMedicationInventory} from "../components/medications/PatientMedicationInventory";
+import { PrnSection } from "../components/medications/PrnSection";
 import { MedicationForm } from "../components/medications/MedicationForm";
 import { MedicationReminderSettings } from "../components/medications/MedicationReminderSettings";
 import { PatientMedicationHistory } from "../components/medications/PatientMedicationHistory";
@@ -399,6 +400,9 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             {deviating && <p>{t("No estás siguiendo el plan asignado")}</p>}
           </section>}
         </>}
+        {tab === "today" && isToday && owner && <PrnSection key={date}
+          owner={owner} date={date} now={now} canManage={capabilities.canManage}
+          isCurrent={isCurrent} onSaved={() => showToast(t("Toma registrada"), "ok")} />}
         {capabilities.canManage && !(tab === "today" && showEmptyToday) && <IonButton className="medications-add" size="small" onClick={() => setAdding(true)}><IonIcon slot="start" icon={addOutline} />{t("Añadir medicamento")}</IonButton>}
         {actionError && !selectedDose && <p role="alert" className="medications-error">{actionError}</p>}
         {tab === "today" && <section className="medications-today" aria-label={t(isToday ? "Dosis de hoy" : "Tomas programadas")}>
@@ -412,7 +416,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           {showEmptyToday ? (
             <section className="medications-state">
               <img className="medications-state-art" src={medicationArtwork} alt="" />
-              <h2>{t("Sin medicamentos activos")}</h2>
+              <h2>{t("Sin medicamentos programados")}</h2>
               {capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}
             </section>
           ) : (
