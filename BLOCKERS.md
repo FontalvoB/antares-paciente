@@ -389,3 +389,9 @@ LISTO PARA DEPLOY ai-service=33c7a17
 4755 pruebas pasaron y 120 se omitieron. La prueba ASGI de conocimiento público recibió los tokens de la primera frase con el modelo bloqueado y cortó la continuación al interrumpir. Las cifras y los datos privados esperan el resultado completo. Pendiente medir la latencia real tras desplegar. Al consultar la etiqueta de /ecs/cooppadresd-ai en us-east-2, AWS devolvió «Your session has expired. Please reauthenticate using 'aws login'.» Hace falta renovar la sesión del perfil default fuera del chat para la lectura de vita_turn. No se accedió a los eventos.
 
 En ElevenLabs abrir Agents → agente Vita de dev → Security → Overrides, habilitar solo First message entre los permisos nuevos y guardar. Conservar el idioma español. Guía https://elevenlabs.io/docs/eleven-agents/customization/personalization/overrides . Después, el orquestador puede habilitar Vita:VoiceFirstMessageEnabled en el backend de dev. Probar una sesión nueva que envíe conversation_config_override.agent.first_message una vez y comprobar ausencia de 1008 y de saludo repetido.
+
+### 2026-12-13 · MED-1 y F1-S5 · Aplazamiento verificado
+
+Con backend 2c5faeef, GET me/capabilities devolvió canSnooze=true. Había una toma pendiente dentro de la ventana, sin necesidad de crear otra pauta. POST me/medications/doses/{doseId}/snooze con 15 minutos devolvió 204. Dos lecturas devolvieron snoozedUntil a 900 segundos, status pending y scheduledAt sin cambios. Tras iniciar otra sesión quedaban 12 minutos de aplazamiento. Cerrada la verificación de la API de la app.
+
+En las consultas por chat no se generó una tarjeta. El DTO de ai-service descartaba doseId y el adaptador de referencias asignaba el identificador del tratamiento. La comprobación de la propuesta de chat requiere desplegar la corrección de ai-service.
