@@ -279,6 +279,8 @@ En agent-ex-large, Ejercicio con una sesión a medias muestra una única propues
 - Se probó con datos sintéticos en Chromium y Safari del simulador asignado. Las capturas claras y oscuras están en screenshots/2026-12-12/pf-*. Los recorridos se automatizaron desde el DOM. El cruce de medianoche con lista estable se verificó con reloj simulado. La prueba visual por sí sola puede reagrupar por una recarga de datos.
 - cap sync ios terminó. Con dos trabajos simultáneos Xcode seguía en CreateBuildDescription al cabo de 20 minutos. Interrumpí el proceso, que devolvió 75 y BUILD INTERRUPTED. No se generó una app instalable. No se verificó la interacción física con AXe en Capacitor.
 - Se necesita una ventana con menor carga de la Mac para completar la compilación y repetir los recorridos nativos en 43E3A111-FBD9-4B39-A353-CEF1ABBC5B28. No hay evidencia suficiente para asegurar que hayan desaparecido las tareas largas.
+- Reintento del 12/12, de 18:36 a 18:56. Una sola ejecución de xcodebuild con `-jobs 1` alcanzó el límite de 1200 s durante la compilación de FirebaseCore. El temporizador interrumpió el proceso y Xcode devolvió 75 (`BUILD INTERRUPTED`). Registro local en `/tmp/pf-retry-xcode.log`.
+- No se pudieron repetir PERF, U10 ni U6 en Capacitor. Se confirmó el estado Shutdown del simulador 43E3A111. La siguiente compilación usará el cupo compartido con `AGENT_NAME=ios-profile /Users/fyatech/Documents/CoppAdresd/orchestration/xcode-slot.sh`.
 - Estado: ABIERTO
 
 ## 2026-12-12 · Ciclo de integración b82b7985 (ios-builder)
