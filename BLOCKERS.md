@@ -320,3 +320,7 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - Por qué no puedo seguir: el builder se detiene una y otra vez en esta tarea.
 - Qué necesito de un humano: revisar `herdr agent read "$BUILDER_AGENT"` y decidir.
 - Estado: RESUELTO el 13 de diciembre. El contrato ya estaba en ai-service 7cb4401 y backend 60334031. Backend 42c733f2 sincronizó los campos de alimentos. Ambos documentos son idénticos y sus ejemplos JSON son válidos.
+
+## 2026-12-13 · VA · vita-agent · U14s
+
+El script de ai-service `vita_actions_smoke.py --latency` midió en dev el primer contenido y el total en milisegundos. Plan 297/327, ejercicio 269/295 y conocimiento 5711/5744. El primer audio de respuesta anterior tardó 3767 y 3779 ms. La ruta de conocimiento ya usa Haiku. Faltan trazas de recuperación y generación en esta versión para aislar la demora. La sesión de AWS figura vencida en el estado del orquestador. Conservar la validación de la respuesta antes de entregarla.
