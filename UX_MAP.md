@@ -567,3 +567,7 @@ flowchart LR
   A -->|Cerrar| C[Sin cambios]
   B -->|Cerrar| D[Volver al origen]
 ```
+
+### PF · Lectura ampliada · REV-16
+
+[frontend] Perfil → Personaliza tu avatar → editor. Explorar → buscar o recorrer los accesos → abrir el módulo. Con texto ampliado, el título y la descripción del avatar se ajustan al espacio y los accesos pasan a menos columnas. Se mantienen el orden de foco, la ilustración, el nombre completo y la superficie táctil.
