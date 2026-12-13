@@ -440,3 +440,5 @@ LISTO PARA DEPLOY ai-service=0ff7291
 Se conserva doseId por toma y se usa una referencia efímera del turno actual. La prueba de voz lee la pauta, propone y espera confirmación. Ruff y pytest pasaron con 4758 pruebas aprobadas y 120 omitidas. Tras desplegar, comprobar una nueva propuesta para una toma pendiente dentro de los 100 minutos y verificar confirmación idempotente y persistencia. La operación directa de la app ya se verificó y no hace falta repetirla.
 
 MED-2 sigue pendiente en dev. A las 18:07 de Bogotá, ambas consultas autenticadas de pautas PRN e historial devolvieron 404. Verificar después del despliegue y de la creación por un clínico autorizado.
+
+LISTO PARA DEV agent/ios-ui=9eeab427eba8e682d3a6c8da5276d7a36c279a7e (2026-12-13: protocol 06d5d068 REV-abb41326-17 + assistant 3 docs; suite completa 3074/3074 en 378 archivos; tsc, lint e i18n sin errores; App.app en ios/DerivedData-agent)
