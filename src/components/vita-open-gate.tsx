@@ -45,9 +45,11 @@ export function VitaOpenGate({ onHold }: { onHold?: () => void }) {
 }
 
 export function VitaOpenReady() {
-  const { openVoice } = useApp();
+  const { openVoice, screen } = useApp();
   const fallback = useRef(openVoice);
   fallback.current = openVoice;
+  const current = useRef(screen);
+  current.current = screen;
   // Efecto pasivo, no de layout: tiene que correr después de los efectos de
   // montaje de VoiceOverlay. Si la solicitud llega antes, esos efectos la
   // pisan con los valores del primer render y la voz sale del modo compacto.
@@ -55,9 +57,12 @@ export function VitaOpenReady() {
     overlayReady = true;
     const request = pending;
     pending = null;
-    // Si el receptor la rechaza (cambió la pantalla), se conserva la salida
-    // de siempre del shell: abrir la voz sin contexto.
-    if (request && !openVita(request)) fallback.current();
+    // Si la persona ya salió de la pantalla donde tocó el orbe, el gesto
+    // caduca: no se abre voz sobre otra pantalla.
+    const stillHere = request?.context.screen === current.current;
+    // Si el receptor la rechaza por otro motivo, se conserva la salida de
+    // siempre del shell: abrir la voz sin contexto.
+    if (request && stillHere && !openVita(request)) fallback.current();
     return () => {
       overlayReady = false;
     };

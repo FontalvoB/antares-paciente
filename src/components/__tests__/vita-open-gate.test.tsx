@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openVita, type VitaVoiceRequest } from "../../features/wellness/vita/open-vita";
 
 const openVoice = vi.fn();
-vi.mock("../../context/AppContext", () => ({ useApp: () => ({ openVoice }) }));
+const app = vi.hoisted(() => ({ screen: "wellness-diet" }));
+vi.mock("../../context/AppContext", () => ({ useApp: () => ({ openVoice, screen: app.screen }) }));
 
 import { VitaOpenGate, VitaOpenReady } from "../vita-open-gate";
 
@@ -27,7 +28,10 @@ function FakeOverlay({ seen, accept = true }: { seen: VitaVoiceRequest[]; accept
   return null;
 }
 
-afterEach(() => openVoice.mockReset());
+afterEach(() => {
+  openVoice.mockReset();
+  app.screen = "wellness-diet";
+});
 
 describe("puerta de vita:open mientras carga la capa de voz", () => {
   it("acepta el primer toque, lo guarda y lo entrega una sola vez cuando el receptor escucha", () => {
@@ -67,6 +71,23 @@ describe("puerta de vita:open mientras carga la capa de voz", () => {
     );
     expect(seen).toEqual([request]);
     expect(openVoice).toHaveBeenCalledOnce();
+    view.unmount();
+  });
+
+  it("descarta el gesto si la persona cambió de pantalla mientras cargaba la voz", () => {
+    const seen: VitaVoiceRequest[] = [];
+    const view = render(<VitaOpenGate />);
+    expect(openVita(request)).toBe(true);
+    app.screen = "prof";
+    view.rerender(
+      <>
+        <VitaOpenGate />
+        <FakeOverlay seen={seen} />
+        <VitaOpenReady />
+      </>,
+    );
+    expect(seen).toHaveLength(0);
+    expect(openVoice).not.toHaveBeenCalled();
     view.unmount();
   });
 
