@@ -404,7 +404,7 @@ function Router() {
 }
 
 function Shell() {
-  const { user, flow, navigate, authLoading, finishLogin, logout } = useApp();
+  const { user, flow, navigate, authLoading, finishLogin, logout, voiceOpen } = useApp();
   const [notificationAnchor, setNotificationAnchor] = useState<HTMLElement | null>(null);
   const { lang } = useI18n();
   const welcome = usePaidWelcomeLink();
@@ -451,16 +451,32 @@ function Shell() {
     return () => window.removeEventListener("online", sync);
   }, [flow, appReady, motorAccount]);
 
+  // La capa de voz (SDK de ElevenLabs) no se pide en el arranque: se monta en
+  // reposo, con el primer gesto sobre el orbe (VitaOpenGate) o si algo abre la
+  // voz. Las pantallas diferidas se precargan en el mismo momento.
+  const [voiceArmed, setVoiceArmed] = useState(false);
+  const armVoice = useCallback(() => setVoiceArmed(true), []);
   useEffect(() => {
     if (flow !== "app" || !appReady) return;
-    const prefetch = () => deferredModules.forEach((load) => void load().catch(() => undefined));
-    const idle = window.requestIdleCallback;
-    if (idle) {
-      const id = idle(prefetch, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(prefetch, 800);
-    return () => window.clearTimeout(id);
+    let cancelled = false;
+    let idleId: number | undefined;
+    const settle = () => {
+      if (cancelled) return;
+      deferredModules.forEach((load) => void load().catch(() => undefined));
+      setVoiceArmed(true);
+    };
+    // WKWebView (iOS) no tiene requestIdleCallback: se espera a que el
+    // arranque se asiente y, donde exista, además al reposo real.
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(settle, { timeout: 2000 });
+      } else settle();
+    }, 2500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+    };
   }, [flow, appReady]);
 
   // Inset global del teclado virtual (una sola instancia para toda la app).
@@ -553,11 +569,13 @@ function Shell() {
         </div>
         {!showingLinkFlow && appReady && (
           <>
-            <VitaOpenGate />
-            <Suspense fallback={null}>
-              <VoiceOverlay />
-              <VitaOpenReady />
-            </Suspense>
+            <VitaOpenGate onHold={armVoice} />
+            {(voiceArmed || voiceOpen) && (
+              <Suspense fallback={null}>
+                <VoiceOverlay />
+                <VitaOpenReady />
+              </Suspense>
+            )}
           </>
         )}
         {!showingLinkFlow &&

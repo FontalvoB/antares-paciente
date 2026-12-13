@@ -70,6 +70,15 @@ describe("puerta de vita:open mientras carga la capa de voz", () => {
     view.unmount();
   });
 
+  it("avisa con onHold para montar la capa de voz en cuanto llega el gesto", () => {
+    const onHold = vi.fn();
+    const view = render(<VitaOpenGate onHold={onHold} />);
+    expect(onHold).not.toHaveBeenCalled();
+    expect(openVita(request)).toBe(true);
+    expect(onHold).toHaveBeenCalledOnce();
+    view.unmount();
+  });
+
   it("sin la puerta montada no acepta nada, para que el shell use su salida", () => {
     expect(openVita(request)).toBe(false);
   });
