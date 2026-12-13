@@ -314,3 +314,18 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - fa593066: profile (2) + review + PERF/R12 (e0385ca5: el SDK de voz no se pide antes del gesto ni del reposo). **Suite completa en verde, 3045/3045 (373 archivos).** App.app compilado con xcode-slot.sh y listo para el instalador automático.
 - 3c63900a: review + corrección del hallazgo medio de e09bb36b (un toque del orbe caduca si se cambia de pantalla mientras carga la voz). **Suite completa en verde: 3046/3046.** App.app compilado con xcode-slot.sh y listo para el instalador automático. Todos los P0 de PERF del builder están cerrados. Queda para ios-shell la propuesta de partir `global.css`.
 - e60fe914: review d27c5e41 + corrección de su hallazgo medio (el gesto guardado del orbe caduca al salir de la pantalla; al volver no se reactiva). **Suite completa en verde: 3047/3047.** App.app compilado con xcode-slot.sh y listo para el instalador automático.
+
+## 2026-12-13 · ios-shell · R9 sigue pendiente en la primera navegación
+
+Repetí la prueba de [ayer](docs/agents/vita-timeline.svg) tras el reinicio con e8ab116b, build web de producción, contenedor Debug y sesión de prueba en agent-shell-large. [Traza del 13 de diciembre](docs/agents/vita-timeline-2026-12-13.svg). Safari Web Inspector registró eventos de nivel superior y se midieron por separado los intervalos de requestAnimationFrame. El orbe mantuvo el mismo nodo. No se registró información de la cuenta.
+
+| Recorrido | fps | Eventos de más de 50 ms | Máximo en Inspector |
+| --- | ---: | ---: | --- |
+| Arrastre tras relanzar | 58,47 | 0 | Composite 9,20 ms |
+| Segundo arrastre | 60,00 | 0 | Composite 9,97 ms |
+| Primera vuelta por las pestañas | 50,58 | 8 | FireAnimationFrame 354,52 ms |
+| Segunda vuelta | 58,39 | 0 | Composite 37,72 ms |
+
+El recorrido navega a Nutrición, Ejercicio, Perfil e Inicio. En Ejercicio se conserva el consentimiento pendiente. En la primera vuelta hubo cinco eventos Composite, dos TimerFire y un FireAnimationFrame de más de 50 ms. La segunda vuelta todavía tuvo tres intervalos entre cuadros de más de 50 ms. La carga media de un minuto de la Mac pasó de 48 a 58 durante estas dos vueltas.
+
+En otro arranque medí cada pestaña por separado. La carga subió de 87 a 163 con pruebas concurrentes. Hubo eventos de más de 50 ms en las cuatro vistas, sin poder atribuir la demora a un módulo concreto. El valor calculado de backdrop-filter fue none en el dock y en las barras comunes presentes. No cambié los estilos. Para certificar R9 hace falta perfilar la primera navegación en el iPhone con la compilación firmada del integrador o con la Mac sin contención. El simulador fue apagado.
