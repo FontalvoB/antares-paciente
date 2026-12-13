@@ -1,0 +1,97 @@
+/* =====================================================================
+   Inicio · retoque mínimo lane design-core (10-12-2026).
+   Por decisión del owner Inicio NO se reordena ni se reinventa: saludo,
+   nube de Vita, «Tu día», «Para ahora», Explora y Comunidad quedan igual.
+   Solo se corrigen dos defectos objetivos del backlog:
+   - P0-2: el SOS flotante tapaba el anillo de «Tu plan de bienestar».
+   - P0-3/P0-4: el contenido seguía visible a ambos lados del dock y bajo
+     el home indicator («fantasma»); ahora se desvanece antes del dock.
+   ===================================================================== */
+
+/* P0-3/P0-4: fundido del scroll en la franja que ocupa el dock. El final del
+   contenido no se pierde: .hm2-inner ya reserva el alto del dock + 24 px. */
+.hm2-screen .hm2-content {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--hm2-dock-space, 96px) - 8px),
+    transparent calc(100% - var(--hm2-dock-space, 96px) + 40px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--hm2-dock-space, 96px) - 8px),
+    transparent calc(100% - var(--hm2-dock-space, 96px) + 40px)
+  );
+}
+
+/* P0-2: en Inicio el SOS flotante sube a la esquina superior derecha, bajo la
+   barra de herramientas: el mismo lugar donde el resto de pantallas muestra
+   SOS en la cabecera. Deja libre el anillo de «Tu plan» y la tarjeta Explora.
+   Sigue siempre visible y con objetivo ≥ 44 px. */
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
+  .sos-layer
+  ion-button.sos-quick-access {
+  top: calc(env(safe-area-inset-top, 0px) + 68px);
+  right: var(--ui-space-5);
+  bottom: auto;
+  width: 48px;
+  height: 48px;
+  border-width: 2px;
+}
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
+  .sos-quick-access-content {
+  font-size: 11px;
+}
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek))
+  .sos-quick-access-content
+  ion-icon {
+  font-size: 18px;
+}
+
+/* Auditoría i3: con la tira «Para ahora» fijada arriba (solo existe al hacer
+   scroll), el SOS se aloja en su extremo derecho y la tira le reserva hueco:
+   ya no cruza el contenido que se desplaza. En reposo sigue bajo la barra. */
+body:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek)):has(.hm2-for-today-compact)
+  .sos-layer
+  ion-button.sos-quick-access {
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+}
+body:has(.sos-quick-access) .hm2-screen .hm2-carousel {
+  /* SOS 48 px + margen 20 + aire 8. */
+  padding-inline-end: 76px;
+}
+/* La tira fija era translúcida y dejaba leer textos cortados por detrás. */
+.hm2-screen .hm2-carousel {
+  background: var(--ui-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* La franja de 3 px sobre y bajo la pista también tapa el contenido. */
+.hm2-screen .hm2-for-today-compact {
+  background: var(--ui-canvas);
+  box-shadow: 0 1px 0 var(--ui-border);
+}
+/* A 320 px «Emocional» se partía a media palabra (overflow-wrap: anywhere). */
+.hm2-hero .hm2-protocol-label {
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+@media (max-width: 359px) {
+  .hm2-hero .hm2-protocol-label {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+    /* home-v2 recorta la etiqueta al ancho de la columna (overflow hidden). */
+    overflow: visible;
+    max-inline-size: none;
+  }
+  .hm2-hero .hm2-protocol-stack {
+    max-width: none;
+  }
+  /* El recorte venía del padding interno de ion-button (16 px por lado). */
+  .hm2-screen .hm2-hero ion-button.hm2-protocol-step {
+    --padding-start: 0;
+    --padding-end: 0;
+  }
+  .hm2-screen .hm2-hero ion-button.hm2-protocol-step::part(native) {
+    overflow: visible;
+  }
+}

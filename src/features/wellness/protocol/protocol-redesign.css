@@ -1,0 +1,274 @@
+/* =====================================================================
+   Protocolo · retoque fino lane design-core (10-12-2026).
+   Por decisión del owner el concepto se conserva (anillo + siguiente paso +
+   lista de pasos + cofre). Solo jerarquía, espaciado y legibilidad:
+   - superficies opacas sin borde morado ni degradado;
+   - un primario sólido («Marcar como hecho»), sin píldora degradada;
+   - un solo indicador de «hecho» por fila (antes: casilla + check verde);
+   - margen lateral 20 y fundido inferior contra el compositor de Vita.
+   Solo tokens --ui-* (src/theme, contrato PR #121).
+   ===================================================================== */
+
+.wp-protocol-scroll.wp-scroll {
+  --dc-hairline: color-mix(in srgb, var(--ui-border) 85%, transparent);
+  /* P1-7: el contenido se desvanece antes del compositor en vez de cortarse. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 28px),
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* ---------- Resumen del día ---------- */
+.wp-protocol-scroll .wp-summary {
+  gap: 20px;
+  margin: 0 var(--ui-space-5) 20px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wp-protocol-scroll .wp-summary-ring strong {
+  font-family: var(--ui-font-numeric);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.wp-protocol-scroll .wp-summary-ring span {
+  color: var(--ui-text-secondary);
+}
+/* «Día 39» como dato, no como píldora. */
+.wp-protocol-scroll .wp-day-pill {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ui-primary-pressed);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.wp-protocol-scroll .wp-summary .wp-title {
+  margin: 0;
+  font: var(--ui-text-title-m);
+  color: var(--ui-text);
+}
+.wp-protocol-scroll .wp-summary :is(.wp-points, .wp-streak) {
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---------- Pasos ---------- */
+.wp-protocol-scroll .wp-steps.wp-steps-p2 {
+  padding: 0 var(--ui-space-5);
+}
+/* Siguiente paso: superficie elevada; un anillo suave del acento lo marca
+   sin el borde morado de 1,5 px. */
+.wp-steps-p2 > li.wp-card.is-next {
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ui-primary) 22%, transparent),
+    var(--ui-shadow-raised);
+}
+.wp-protocol-scroll .wp-next-eyebrow {
+  color: var(--ui-primary-pressed);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.wp-protocol-scroll .wp-steps-p2 > li.is-next .wp-step-body h2 {
+  font: var(--ui-text-title-m);
+  color: var(--ui-text);
+}
+.wp-protocol-scroll .wp-step-body p {
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* Lista agrupada: una superficie, filas con hairline. */
+.wp-steps-p2 > li.wp-card.is-row,
+.wp-steps-p2 > li.is-next + li.is-row,
+.wp-steps-p2 > li.is-row:first-child,
+.wp-steps-p2 > li.is-row:last-child {
+  border: 0;
+  background: var(--ui-surface);
+}
+.wp-steps-p2 > li.is-next + li.is-row,
+.wp-steps-p2 > li.is-row:first-child {
+  border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+}
+.wp-steps-p2 > li.is-row:last-child {
+  border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md);
+  box-shadow: var(--ui-shadow-card);
+}
+.wp-steps-p2 > li.is-row + li.is-row .wp-row-toggle {
+  border-top: 0;
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+.wp-protocol-scroll .wp-row-toggle {
+  min-height: 64px;
+  padding: 10px 16px;
+}
+.wp-protocol-scroll .wp-row-toggle:focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: -3px;
+}
+.wp-protocol-scroll .wp-row-title {
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.wp-protocol-scroll .wp-row-status {
+  color: var(--ui-text-secondary);
+}
+.wp-protocol-scroll .wp-row-end {
+  color: var(--ui-border-strong);
+  font-size: 1.125rem;
+}
+/* Hecho: la casilla de la izquierda ya lo dice; fuera el check duplicado
+   de la derecha y el tinte morado de toda la fila. */
+.wp-protocol-scroll .wp-steps-p2 > li.wp-card.is-done {
+  background: var(--ui-surface);
+}
+.wp-protocol-scroll .wp-steps-p2 > li.is-done .wp-row-end {
+  visibility: hidden;
+}
+.wp-protocol-scroll .wp-steps-p2 > li.is-done .wp-row-status {
+  color: var(--ui-success);
+  font-weight: 600;
+}
+.wp-protocol-scroll .wp-card.is-done .wp-step-ico {
+  background: var(--ui-success-soft);
+  color: var(--ui-success);
+}
+.wp-protocol-scroll .wp-card.is-locked .wp-row-end {
+  visibility: visible;
+  color: var(--ui-warning);
+}
+.wp-protocol-scroll .wp-step-ico {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+}
+.wp-steps-p2 > li.is-row .wp-step-details {
+  padding: 0 16px 16px;
+}
+.wp-protocol-scroll .wp-note.wp-note-warn {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-warning-soft);
+  color: var(--ui-warning);
+}
+
+/* ---------- Ánimo: tres opciones como segmentos, no píldoras ---------- */
+.wp-protocol-scroll .wp-mood {
+  min-height: 44px;
+  border-radius: var(--ui-radius-control);
+  border-color: var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.wp-protocol-scroll .wp-mood.is-selected {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+}
+
+/* ---------- Botones (especificidad sobre wellness-plan-surface.css) ---------- */
+.wp-protocol-scroll.wp-scroll
+  ion-button:not([fill]):not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --border-radius: var(--ui-radius-control);
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+  min-height: 48px;
+  font-weight: 600;
+}
+.wp-protocol-scroll.wp-scroll
+  ion-button[fill="clear"]:not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --border-radius: var(--ui-radius-control);
+  --color: var(--ui-primary);
+  font-weight: 600;
+}
+.wp-protocol-scroll.wp-scroll
+  ion-button[fill="outline"]:not(.wp-back):not(.wl-diet-back):not(.wv-metric) {
+  --border-radius: var(--ui-radius-control);
+  --border-color: var(--ui-border);
+  --background: var(--ui-surface);
+  --color: var(--ui-primary-pressed);
+}
+.wp-protocol-scroll.wp-scroll ion-button[disabled] {
+  --background: var(--ui-surface-sunken);
+  --color: var(--ui-text-secondary);
+  opacity: 1;
+}
+
+/* ---------- Pie ---------- */
+.wp-protocol-scroll .wp-legal {
+  margin-inline: var(--ui-space-5);
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  text-align: start;
+}
+
+@media (prefers-contrast: more) {
+  .wp-protocol-scroll :is(.wp-summary, .wp-steps-p2 > li.wp-card) {
+    border: 1px solid var(--ui-border-strong);
+  }
+}
+
+/* ---------- Auditoría i3 ---------- */
+/* Cofre bloqueado: el candado de la fila y la línea «Falta completar» ya lo
+   dicen; el botón deshabilitado repetía el estado por tercera vez. Se oculta
+   solo a la vista (patrón visually-hidden): sigue en el árbol accesible para
+   que el lector de pantalla anuncie «Cofre bloqueado, no disponible» y para
+   los E2E de cierre offline (kan173). Nunca display:none: lo sacaría del
+   árbol. Desbloqueado vuelve a ser la acción visible. */
+.wp-protocol-scroll .wp-steps-p2 > li.is-locked ion-button[disabled] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* «Falta completar» como línea de estado, no caja ámbar dentro de la lista. */
+.wp-protocol-scroll .wp-steps-p2 > li.is-locked .wp-note.wp-note-warn {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--ui-warning);
+  font-size: 0.875rem;
+}
+.wp-protocol-scroll .wp-steps-p2 > li.is-row:has(.wp-note-warn) .wp-step-details {
+  padding: 0 16px 14px 72px;
+}
+/* Secundarias del paso destacado: misma línea base y sin hueco final. */
+.wp-steps-p2 > li.is-next .wp-actions > ion-button.wp-secondary {
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.wp-steps-p2 > li.wp-card.is-next {
+  padding-bottom: 10px;
+}
+
+/* Auditoría i5: subtítulos a dos líneas en vez de truncar a una (320 px). */
+.wp-protocol-scroll .wp-row-status {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+/* El candado ya está en la fila; la línea de estado no lo repite. */
+.wp-protocol-scroll .wp-steps-p2 > li.is-locked .wp-note-warn ion-icon {
+  display: none;
+}

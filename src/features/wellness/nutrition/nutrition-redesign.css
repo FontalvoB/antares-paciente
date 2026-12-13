@@ -1,0 +1,844 @@
+/* =====================================================================
+   Nutrición · rediseño lane design-core (10-12-2026).
+   Capa de presentación sobre wellness-diet.css: misma estructura, mismos
+   datos, mismas acciones. Solo jerarquía, superficie, tipografía y ritmo.
+   Dirección (REPORTE-design-core-rediseno.md §2):
+   - el lienzo separa secciones; una superficie por idea, nunca anidada;
+   - listas agrupadas en una sola superficie con divisores hairline;
+   - un único primario sólido (Registrar); el resto, tonal o texto;
+   - radios del contrato: 18 tarjetas, 14 controles, 999 solo segmentado;
+   - cifras en Space Grotesk con tabular-nums.
+   Solo tokens --ui-* (src/theme, contrato PR #121). Valores locales --dc-*
+   documentados donde el contrato aún no tiene token.
+   ===================================================================== */
+
+.wl-diet-scroll.wl-pv {
+  /* Hairline del contrato (--ui-border) al 70 % para divisores internos. */
+  --dc-hairline: color-mix(in srgb, var(--ui-border) 85%, transparent);
+  /* Agua y carbohidratos: el cian saturado (#1a9fb5) se oscurece para que
+     no compita con el acento; mantiene 3:1 como marca no textual. */
+  --nd-carbs: #1a8fa3;
+}
+
+/* ---------- Cabecera ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-title {
+  font: var(--ui-text-display);
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv .wl-diet-subtitle {
+  margin-top: 4px;
+  color: var(--ui-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---------- Segmentado: pista hundida, sin vidrio ni sombra ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-tabs {
+  min-height: 44px;
+  padding: 2px;
+  border: 0;
+  --background: var(--ui-surface-sunken);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-tabs ion-segment-button {
+  min-height: 40px;
+  --color: var(--ui-text-secondary);
+  --color-checked: var(--ui-text);
+  --indicator-color: var(--ui-surface);
+  --indicator-box-shadow: 0 1px 3px rgba(28, 26, 58, 0.12);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.wl-diet-scroll.wl-pv .wl-diet-tabs ion-segment-button.segment-button-checked {
+  font-weight: 650;
+}
+
+/* ---------- Superficies: una sola receta, opaca y sin borde ---------- */
+.wl-diet-scroll.wl-pv .wl-glass {
+  padding: 16px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-body {
+  gap: 16px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-panel {
+  gap: 20px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-body h2 {
+  font: var(--ui-text-title-m);
+  letter-spacing: -0.01em;
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv .wl-diet-body p,
+.wl-diet-scroll.wl-pv .wl-diet-meta {
+  color: var(--ui-text-secondary);
+}
+
+/* ---------- Botones: primario sólido sin sombra ni píldora ---------- */
+/* Especificidad (0,6,1): supera la regla compartida de wellness-plan-surface.css
+   (CTA píldora degradada) sin tocar ese fichero, que también usa Vitales. */
+.wl-diet-scroll.wl-pv ion-button:not([fill]):not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --border-radius: var(--ui-radius-control);
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --box-shadow: none;
+  font-weight: 600;
+}
+.wl-diet-scroll.wl-pv ion-button[fill="clear"]:not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --color: var(--ui-primary);
+  font-weight: 600;
+}
+.wl-diet-scroll.wl-pv ion-button[fill="outline"]:not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --border-radius: var(--ui-radius-control);
+  --border-color: var(--ui-border);
+  --color: var(--ui-primary);
+}
+/* Secundario tonal (mismo destino, menos peso visual). */
+.wl-diet-scroll.wl-pv ion-button.wl-tonal:not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --background: var(--ui-primary-soft);
+  --background-activated: color-mix(
+    in srgb,
+    var(--ui-primary) 18%,
+    var(--ui-surface)
+  );
+  --color: var(--ui-primary-pressed);
+}
+
+/* ---------- Resumen del día ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-summary {
+  gap: 20px;
+  padding: 20px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-ring-label strong {
+  font-family: var(--ui-font-numeric);
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.wl-diet-scroll.wl-pv .wl-diet-ring-label small {
+  font-size: 0.8125rem;
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-ring-track {
+  stroke: var(--ui-surface-sunken);
+}
+.wl-diet-scroll.wl-pv .wl-diet-ring-value {
+  stroke: var(--ui-primary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-macros {
+  gap: 12px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-macro-row {
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+}
+.wl-diet-scroll.wl-pv .wl-diet-macro-row span:last-child {
+  font-family: var(--ui-font-numeric);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv .wl-diet-bar {
+  height: 6px;
+  margin-top: 6px;
+  background: var(--ui-surface-sunken);
+}
+.wl-diet-scroll.wl-pv .wl-diet-summary-meta {
+  gap: 2px 16px;
+  padding-top: 14px;
+  border-top-color: var(--dc-hairline);
+}
+
+/* ---------- Registro rápido: una barra segmentada, no cuatro tarjetas ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-quick-row {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action {
+  min-height: 64px;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-text);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action + .wl-diet-quick-action {
+  box-shadow: inset 1px 0 0 var(--dc-hairline);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action ion-icon {
+  font-size: var(--ui-icon-sm);
+  color: var(--ui-primary);
+}
+/* Foto sigue siendo la vía recomendada: se marca con el acento, sin relleno
+   (el primario sólido de la pantalla es «Registrar»). */
+.wl-diet-scroll.wl-pv .wl-diet-quick-action.is-primary {
+  background: transparent;
+  color: var(--ui-primary-pressed);
+  font-weight: 650;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action.is-primary ion-icon {
+  color: var(--ui-primary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:active:not(:disabled) {
+  background: var(--ui-pressed-overlay);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:disabled {
+  background: transparent;
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:disabled ion-icon {
+  color: var(--ui-border-strong);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- Sugerencia de Vita: recomendación con su porqué, sin degradado ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-vita {
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-vita-orb {
+  width: 32px;
+  height: 32px;
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-body .wl-diet-vita-title {
+  font: var(--ui-text-label);
+  color: var(--ui-primary-pressed);
+}
+.wl-diet-scroll.wl-pv .wl-diet-vita p {
+  margin: 4px 0 0;
+  color: var(--ui-text) !important;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.wl-diet-scroll.wl-pv .wl-diet-vita-actions {
+  gap: 4px 4px;
+  margin-top: 10px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-vita-actions ion-button:not([fill]):not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --border-radius: var(--ui-radius-control);
+  --background: var(--ui-primary-soft);
+  --background-activated: color-mix(
+    in srgb,
+    var(--ui-primary) 18%,
+    var(--ui-surface)
+  );
+  --color: var(--ui-primary-pressed);
+  margin: 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-vita-actions ion-button[fill="clear"]:not(.wp-back):not(.wl-diet-back):not(.wv-back) {
+  --color: var(--ui-text-secondary);
+  margin: 0;
+}
+
+/* ---------- Comidas de hoy: una lista agrupada ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-meals {
+  gap: 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meals-head {
+  margin-bottom: 10px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meals-head strong {
+  color: var(--ui-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meals > .wl-diet-meta {
+  margin: -4px 0 10px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-compact,
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-compact.is-next,
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-compact.is-open {
+  margin: 0;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ui-surface);
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-meals
+  .wl-diet-meal.is-compact
+  + .wl-diet-meal.is-compact {
+  margin-top: 0;
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-compact:first-of-type {
+  border-start-start-radius: var(--ui-radius-md);
+  border-start-end-radius: var(--ui-radius-md);
+  padding-top: 8px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-compact:last-of-type {
+  border-end-start-radius: var(--ui-radius-md);
+  border-end-end-radius: var(--ui-radius-md);
+  padding-bottom: 8px;
+}
+/* La sombra del grupo vive en el contenedor para que no se corte entre filas. */
+.wl-diet-scroll.wl-pv .wl-diet-meals:has(.wl-diet-meal.is-compact) {
+  filter: drop-shadow(0 5px 16px rgba(66, 36, 110, 0.05));
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-row {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  min-height: 60px;
+}
+/* Pendiente: contenedor tonal con cámara (affordance de foto), sin borde
+   discontinuo que se leía como «zona de subida vacía». */
+.wl-diet-scroll.wl-pv .wl-diet-meal-art {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--ui-radius-sm);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-art.is-pending {
+  border: 0;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: var(--ui-icon-sm);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-art.is-pending:disabled {
+  opacity: 1;
+  background: var(--ui-surface-sunken);
+  color: var(--ui-border-strong);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-art.is-logged {
+  background: var(--ui-success-soft);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-sub {
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal.is-compact .wl-diet-done {
+  color: var(--ui-success);
+  font-size: 1.5rem;
+}
+.wl-diet-scroll.wl-pv ion-button.wl-diet-meal-cta {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  min-height: 36px;
+  height: 36px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-chevron {
+  color: var(--ui-border-strong);
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-details {
+  padding: 2px 0 10px 56px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-ingredients {
+  margin: 4px 0 8px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-ingredients li {
+  padding: 8px 0;
+  border-bottom-color: var(--dc-hairline);
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+}
+.wl-diet-scroll.wl-pv .wl-diet-ingredients li span:last-child {
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal-values {
+  font-size: 0.875rem;
+}
+.wl-diet-scroll.wl-pv .wl-diet-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-actions ion-button {
+  margin: 0;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-meal::after {
+  border-radius: 0;
+}
+
+/* ---------- Agua ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-water h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-water h2 ion-icon {
+  color: var(--nd-carbs);
+  vertical-align: 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-water p[role="status"] {
+  margin-top: 2px;
+  color: var(--ui-text);
+  font-family: var(--ui-font-numeric);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.wl-diet-scroll.wl-pv .wl-diet-water ion-progress-bar {
+  height: 6px;
+  --background: var(--ui-surface-sunken);
+  --progress-background: var(--nd-carbs);
+}
+
+/* ---------- Plan (menú del motor): días limpios y lista agrupada ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-days {
+  gap: 4px;
+  padding: 2px 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-day,
+.wl-diet-scroll.wl-pv .wl-diet-day:not(:disabled):not(.is-selected) {
+  min-height: 60px;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-day-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-day-number {
+  font-family: var(--ui-font-numeric);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-day.is-today:not(.is-selected)
+  .wl-diet-day-number {
+  color: var(--ui-primary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-day.is-selected {
+  background: var(--ui-primary);
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-day.is-selected
+  :is(.wl-diet-day-name, .wl-diet-day-number) {
+  color: var(--ui-on-primary);
+}
+/* Fuera del ciclo: solo texto atenuado (antes: círculo discontinuo). */
+.wl-diet-scroll.wl-pv .wl-diet-day:disabled {
+  border: 0;
+  background: transparent;
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-day:disabled
+  :is(.wl-diet-day-name, .wl-diet-day-number) {
+  color: var(--ui-text-secondary);
+  font-weight: 450;
+}
+.wl-diet-scroll.wl-pv .wl-diet-day-dot.is-on {
+  background: var(--ui-success);
+}
+
+.wl-diet-scroll.wl-pv .wl-diet-plan-meals {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-plan-meal.wl-glass {
+  padding: 14px 16px;
+  border-radius: 0;
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-plan-meal + .wl-diet-plan-meal {
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+.wl-diet-scroll.wl-pv .wl-diet-plan-meal p {
+  margin: 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-plan-label {
+  color: var(--ui-text-secondary) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600;
+}
+.wl-diet-scroll.wl-pv .wl-diet-plan-meal h3 {
+  margin: 2px 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.wl-diet-scroll.wl-pv .wl-diet-preferences ion-chip {
+  --background: var(--ui-primary-soft);
+  --color: var(--ui-primary-pressed);
+  border: 0;
+  border-radius: var(--ui-radius-control);
+}
+.wl-diet-scroll.wl-pv .wl-chip {
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-control);
+}
+.wl-diet-scroll.wl-pv .wl-chip.is-selected {
+  border-color: var(--ui-primary);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+}
+
+/* ---------- Plan asignado (NutritionPlanTab) ---------- */
+.wl-diet-scroll.wl-pv
+  .wl-diet-body
+  :is(
+    .nutrition-plan-goals,
+    .nutrition-plan-guidance,
+    .nutrition-plan-intro,
+    .nutrition-plan-loading
+  ) {
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+/* El ciclo ya no es una tarjeta navy dentro de la tarjeta blanca: franja
+   hundida con el progreso, en la misma superficie. */
+.wl-diet-scroll.wl-pv .wl-diet-body .nutrition-plan-cycle {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+  box-shadow: none;
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-body
+  .nutrition-plan-cycle
+  :is(p, span, strong, small) {
+  color: var(--ui-text);
+}
+.wl-diet-scroll.wl-pv .wl-diet-body .premium-days ion-button {
+  --border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-sm);
+  --background: transparent;
+  --box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-body .premium-days ion-button.is-selected {
+  --background: var(--ui-primary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-body .premium-plan .nutrition-plan-meals {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-body .premium-plan .nutrition-plan-meal {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-body
+  .premium-plan
+  .nutrition-plan-meal
+  + .nutrition-plan-meal {
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+/* La misma foto de ensalada en las cuatro comidas no informaba: vuelve el
+   icono propio de cada comida en contenedor tonal. */
+.wl-diet-scroll.wl-pv .wl-diet-body .premium-plan .nutrition-plan-meal-icon,
+.wl-diet-scroll.wl-pv
+  .wl-diet-body
+  .premium-plan
+  .accordion-expanded
+  .nutrition-plan-meal-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: var(--ui-icon-sm);
+}
+.wl-diet-scroll.wl-pv
+  .wl-diet-body
+  .premium-plan
+  .nutrition-plan-meal-icon
+  ion-icon {
+  display: block;
+}
+
+/* ---------- Historial ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-history {
+  gap: 20px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-grid th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+  text-transform: uppercase;
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell span {
+  border-radius: 10px;
+  font-family: var(--ui-font-numeric);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* Sin registro: casi neutro; así los niveles con datos sí destacan. */
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-level-0 span,
+.wl-diet-scroll.wl-pv .wl-diet-legend .is-level-0 {
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+}
+/* Días futuros o fuera del plan: solo el número, sin caja. */
+.wl-diet-scroll.wl-pv .wl-diet-cell:disabled span {
+  border: 0;
+  background: transparent;
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-today span {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 1px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-legend {
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-stats {
+  padding: 16px 8px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-stats div + div {
+  border-inline-start-color: var(--dc-hairline);
+}
+.wl-diet-scroll.wl-pv .wl-diet-stats dd {
+  font-family: var(--ui-font-numeric);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.wl-diet-scroll.wl-pv .wl-diet-stats dt {
+  font-size: 0.8125rem;
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-entries {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-entries ion-item-sliding {
+  border-radius: 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-entries ion-item-sliding + ion-item-sliding {
+  box-shadow: inset 0 1px 0 var(--dc-hairline);
+}
+.wl-diet-scroll.wl-pv .wl-diet-entry {
+  --background: var(--ui-surface);
+  --padding-start: 16px;
+  border-radius: 0;
+}
+.wl-diet-scroll.wl-pv .wl-diet-entry-when {
+  color: var(--ui-text) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 600;
+}
+/* «Ajustado»: estado discreto en texto, no píldora que compite con el título. */
+.wl-diet-scroll.wl-pv .wl-diet-badge {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.wl-diet-scroll.wl-pv .wl-diet-badge.is-medium,
+.wl-diet-scroll.wl-pv .wl-diet-badge.is-neutral {
+  background: none;
+  color: var(--ui-warning);
+}
+.wl-diet-scroll.wl-pv .wl-diet-badge.is-high {
+  background: none;
+  color: var(--ui-success);
+}
+.wl-diet-scroll.wl-pv .wl-diet-badge::before {
+  content: "· ";
+  color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-entry ion-button {
+  --color: var(--ui-text-secondary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-empty {
+  color: var(--ui-text-secondary);
+}
+
+/* ---------- Aviso al pie ---------- */
+.wl-diet-scroll.wl-pv .wl-diet-notice {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ui-text-secondary);
+}
+
+@media (prefers-contrast: more) {
+  .wl-diet-scroll.wl-pv
+    :is(
+      .wl-glass,
+      .wl-diet-quick-row,
+      .wl-diet-plan-meals,
+      .wl-diet-entries,
+      .wl-diet-vita
+    ) {
+    border: 1px solid var(--ui-border-strong);
+  }
+}
+
+/* =====================================================================
+   Auditoría i4 (design-auditor): como mucho tres superficies en Hoy
+   (resumen, comidas, agua). Registro rápido y sugerencia de Vita pasan al
+   lienzo; heatmap legible; una sola acción visible por comida plegada.
+   ===================================================================== */
+
+/* Registro rápido: fila de acciones sobre el lienzo (icono en círculo
+   tonal + etiqueta), patrón de acciones de iOS; sin tarjeta. */
+.wl-diet-scroll.wl-pv .wl-diet-quick-row {
+  gap: 8px;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action,
+.wl-diet-scroll.wl-pv .wl-diet-quick-action + .wl-diet-quick-action {
+  min-height: 72px;
+  padding: 4px 0;
+  gap: 6px;
+  border-radius: var(--ui-radius-sm);
+  box-shadow: none;
+  font-size: 0.8125rem;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action ion-icon {
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action.is-primary ion-icon {
+  background: var(--ui-primary-soft);
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:disabled ion-icon {
+  background: var(--ui-surface-sunken);
+  box-shadow: none;
+}
+.wl-diet-scroll.wl-pv .wl-diet-quick-action:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Sugerencia de Vita sobre el lienzo: orbe, porqué y acciones. */
+.wl-diet-scroll.wl-pv .wl-diet-vita {
+  padding: 4px 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* «Lo comí» NO se oculta en la comida siguiente: marca la comida al instante
+   (escribe el paso del día), mientras «Registrar» abre el formulario. No son
+   la misma acción (lo protege kan173-matrix). */
+
+/* Agua: el acento de la paleta; el cian queda solo como color de dato
+   (carbohidratos) en las barras de macros. */
+.wl-diet-scroll.wl-pv .wl-diet-water h2 ion-icon {
+  color: var(--ui-primary);
+}
+.wl-diet-scroll.wl-pv .wl-diet-water ion-progress-bar {
+  --progress-background: var(--ui-primary);
+}
+
+/* Heatmap: celdas circulares separadas; pasado sin registro con contorno,
+   hoy con anillo del acento, futuro solo número atenuado. */
+.wl-diet-scroll.wl-pv .wl-diet-grid {
+  border-spacing: 0 4px;
+  border-collapse: separate;
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell span {
+  width: min(34px, 100%);
+  border-radius: var(--ui-radius-pill);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-level-0:not(:disabled) span {
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+.wl-diet-scroll.wl-pv .wl-diet-legend .is-level-0 {
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell:disabled span {
+  box-shadow: none;
+  color: color-mix(in srgb, var(--ui-text-secondary) 60%, transparent);
+}
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-today span {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--ui-primary);
+  color: var(--ui-primary-pressed);
+  font-weight: 650;
+}
+.wl-diet-scroll.wl-pv .wl-diet-legend i {
+  border-radius: var(--ui-radius-pill);
+}
+/* Sin ningún día con registros la leyenda no corresponde con nada. */
+.wl-diet-scroll.wl-pv
+  .wl-diet-calendar:not(:has(:is(.is-level-1, .is-level-2, .is-level-3, .is-level-4).wl-diet-cell))
+  .wl-diet-legend {
+  display: none;
+}
+/* Los días fuera del plan son <button disabled>: la regla global de botón
+   deshabilitado les ponía fondo gris y formaba un bloque continuo. */
+.wl-diet-scroll.wl-pv .wl-diet-cell,
+.wl-diet-scroll.wl-pv .wl-diet-cell:disabled {
+  background: none;
+  opacity: 1;
+}
+
+/* ---------- Auditoría i5 ---------- */
+/* Hoy: anillo de 2 px en el acento (la regla histórica usaba outline tinta). */
+.wl-diet-scroll.wl-pv .wl-diet-cell.is-today span {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+/* Futuro (después de hoy) atenuado; antes del inicio conserva el número. */
+.wl-diet-scroll.wl-pv td:has(.is-today) ~ td .wl-diet-cell span,
+.wl-diet-scroll.wl-pv tr:has(.is-today) ~ tr .wl-diet-cell span {
+  opacity: 0.4;
+}
+/* 320 px: el subtítulo de la comida puede ocupar dos líneas (kcal visibles). */
+.wl-diet-scroll.wl-pv .wl-diet-meal-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* 320 px: con «Lo comí» de vuelta, las acciones no parten su etiqueta; si no
+   caben en una fila pasan a la siguiente. */
+.wl-diet-scroll.wl-pv .wl-diet-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 8px;
+}
+.wl-diet-scroll.wl-pv .wl-diet-actions ion-button {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
