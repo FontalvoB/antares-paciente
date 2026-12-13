@@ -28,6 +28,16 @@ async function scrollTo(page, selector) {
   await page.waitForTimeout(300);
 }
 
+async function captureMealLogs(page) {
+  const logs = [];
+  await page.route("**/api/v1/program/nutrition/log", route => {
+    const body = route.request().postDataJSON();
+    logs.push(body);
+    return route.fulfill({ json: { mealCode: body.mealCode, localDate: body.localDate, isDone: true } });
+  });
+  return logs;
+}
+
 async function open(page, baseURL, scenario, { supplements = false } = {}) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: IOS_INSETS });
@@ -171,6 +181,20 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
       await expect(modal).toBeHidden();
       // Los tres escenarios parten del desayuno registrado: cancelar lo conserva.
       await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();
+      if (scenario === "foto") {
+        const requests = await captureMealLogs(page);
+        await photoAction.click();
+        await modal.getByRole("button", { name: "Confirmar registro" }).click();
+        await expect.poll(() => requests.length).toBe(1);
+        expect(requests[0].intake).toMatchObject({
+          source: "ai_photo", foodAnalysisId: "qa-analysis",
+          items: [
+            { name: "Pechuga de pollo", portion: expect.not.stringMatching(/^150 g$/) },
+            { name: "Arroz blanco", portion: "200 g" },
+          ],
+        });
+        await expect(page.getByText("2 de 4 comidas registradas")).toBeVisible();
+      }
     }
     if (scenario === "parcial" && process.env.IOSUI_TABS) {
       // N7: pestañas secundarias con el mismo lenguaje visual.
@@ -217,6 +241,7 @@ for (const scenario of NUTRITION_SCENARIOS.filter((name) => !ONLY || ONLY.includ
 // confirma y comprueba Hoy, Historial, Inicio y Protocolo (paso Dieta) y la persistencia.
 if (!ONLY || ONLY.includes("manual")) {
   test("nutrición · manual de punta a punta", async ({ page, baseURL }) => {
+    const logs = await captureMealLogs(page);
     await open(page, baseURL, "vacio");
     await expect(page.getByText("0 de 4 comidas registradas")).toBeVisible();
     await page.locator(".wl-diet-quick-action").filter({ hasText: "Manual" }).first().click();
@@ -242,6 +267,11 @@ if (!ONLY || ONLY.includes("manual")) {
     await shot(page, "manual-alimento");
     await modal.getByRole("button", { name: "Confirmar registro" }).click();
     await expect(modal).toBeHidden();
+
+    await expect.poll(() => logs.length).toBe(1);
+    expect(logs[0].intake).toMatchObject({
+      source: "manual", items: [{ name: expect.stringMatching(/Arroz/), portion: "100 g", calories: 130 }],
+    });
 
     // Hoy: 1 de 4 y la comida marcada como registrada.
     await expect(page.getByText("1 de 4 comidas registradas")).toBeVisible();

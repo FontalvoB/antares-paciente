@@ -78,7 +78,9 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await expect(tile).toBeVisible();
   await expect(rail).toBeVisible();
   await expect(dockOrb).toBeVisible();
-  await expect(cloudOrb.locator("canvas")).toBeVisible();
+  // La perla viva dibuja cuerpo, ojos y boca en tres lienzos superpuestos.
+  await expect(cloudOrb.locator("canvas.vita-layer-body")).toBeVisible();
+  await expect(cloudOrb.locator("canvas.vita-pearl-canvas")).toHaveCount(3);
   expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(44);
   expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
   expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);
@@ -86,7 +88,8 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
 
   await page.screenshot({ path: testInfo.outputPath("home-430.png"), animations: "disabled" });
   await page.setViewportSize({ width: 320, height: 650 });
-  await expect.poll(async () => (await dockOrb.boundingBox()).width).toBeCloseTo(62);
+  // R8 (053952f2): el orbe conserva su área táctil de 88 pt también en pantalla compacta.
+  await expect.poll(async () => (await dockOrb.boundingBox()).width).toBeCloseTo(88);
   const actions = page.getByRole("region", { name: "Para ahora" }).getByRole("list");
   const tiles = actions.getByRole("listitem");
   await expect(tiles).toHaveCount(4);
@@ -103,7 +106,8 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
     expect(target.width).toBeGreaterThanOrEqual(44);
     expect(target.height).toBeGreaterThanOrEqual(44);
   }
-  // Las cuatro acciones caben en una fila sin scroll horizontal.
+  // f7ea7364: en pantalla compacta las cuatro acciones van en dos columnas
+  // (cuatro desde 440 px), sin scroll horizontal ni etiquetas cortadas.
   const compact = await actions.evaluate((list) => ({
     width: list.clientWidth,
     content: list.scrollWidth,
@@ -112,7 +116,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   }));
   expect(compact.width).toBeLessThanOrEqual(320);
   expect(compact.content).toBeLessThanOrEqual(compact.width);
-  expect(compact.columns).toBe(4);
+  expect(compact.columns).toBe(2);
   expect(compact.page).toBeLessThanOrEqual(320);
   await actions.scrollIntoViewIfNeeded();
   for (const item of await tiles.all()) await expect(item).toBeInViewport({ ratio: 0.98 });
@@ -391,35 +395,44 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
       return box ? box.y + box.height : Infinity;
     })
     .toBeLessThanOrEqual(548);
-  const reserve = await page.evaluate(() => {
-    const layout = document.querySelector(".patient-layout:not(.patient-peek)");
-    const scroll = layout.querySelector(".pf-scroll");
-    const token = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue("--ui-dock-space"),
-    );
+  // Contrato del shell (772a94d0): el pie con el dock es un elemento flex del
+  // marco, fuera del scroll. El área de scroll termina sobre el dock y solo
+  // guarda un margen final; ningún contenido queda debajo de la barra.
+  const scroll = page.locator(".patient-layout:not(.patient-peek) .pf-scroll");
+  await expect(scroll).toBeVisible();
+  const reserve = await scroll.evaluate((el) => {
+    const layout = el.closest(".patient-layout");
+    const dockBar = layout.querySelector(":scope > .patient-footer > .app-dock");
+    const space = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-space-4"));
     return {
-      token,
       layout: parseFloat(getComputedStyle(layout).getPropertyValue("--hm2-dock-space")),
-      padding: parseFloat(getComputedStyle(scroll).paddingBottom),
+      padding: parseFloat(getComputedStyle(el).paddingBottom),
+      space,
+      scrollBottom: el.getBoundingClientRect().bottom,
+      dockTop: dockBar.getBoundingClientRect().top,
     };
   });
-  expect(reserve.token).toBeGreaterThan(0);
-  expect(reserve.layout).toBe(reserve.token);
-  expect(reserve.padding).toBeGreaterThanOrEqual(reserve.token);
-  // Protocolo es pantalla hija: sin dock, con el compositor de Vita en el pie.
+  expect(reserve.layout).toBe(0);
+  expect(reserve.space).toBeGreaterThan(0);
+  expect(reserve.padding).toBeGreaterThanOrEqual(reserve.space);
+  expect(reserve.scrollBottom).toBeLessThanOrEqual(reserve.dockTop + 1);
+  // edc49f8d: Protocolo conserva el dock (solo los módulos guiados muestran el
+  // compositor). El chat de Vita se abre desde el orbe con el contexto del módulo.
   await dock.getByRole("button", { name: "Inicio", exact: true }).click();
   await homeExplore(page, (label) => label, "Protocolo");
-  await expect(dock).toHaveCount(0);
-  const footer = page.locator(".patient-footer form");
-  await expect(footer).toBeVisible();
-  await expect(footer).toHaveAttribute("data-vita-context", "protocol");
+  await expect(dock).toBeVisible();
+  // El compositor sigue montado, oculto mientras el dock ocupa el pie.
+  await expect(page.locator(".patient-layout:not(.patient-peek) .patient-footer form")).toBeHidden();
   await expect
     .poll(async () => {
-      const box = await footer.boundingBox();
+      const box = await dock.boundingBox();
       return box ? box.y + box.height : Infinity;
     })
     .toBeLessThanOrEqual(548);
-  await footer.getByRole("button", { name: "Abrir chat" }).click();
+  // Mantener pulsado el orbe abre el chat; Mayús+Intro es su atajo accesible.
+  const orb = page.getByRole("button", { name: "Hablar con Vita", exact: true }).first();
+  await orb.focus();
+  await page.keyboard.press("Shift+Enter");
   const panel = page.locator('[data-vita-panel="protocol"]');
   const input = panel.getByRole("textbox");
   await input.fill("Hola Vita");
@@ -483,6 +496,12 @@ for (const scenario of scenarios) {
       // Tarjeta «Ahora»: el verbo lleva a la acción del paso.
       const now = (name) =>
         page.locator(".pr-focus").getByRole("button", { name });
+      // La sesión del fixture dura 2 min y el reloj está 1 min antes de
+      // medianoche: Ejercicio empieza 10 min antes para terminar la sesión el
+      // mismo día. Desde aquí el reloj solo avanza (el consentimiento no queda
+      // en el futuro).
+      const sessionStart = Date.parse(midnight) - 10 * 60_000;
+      await page.clock.setFixedTime(new Date(sessionStart));
       await now(new RegExp(`^${t("Empezar sesión")}`)).click();
       await expect(heading("Datos sensibles")).toBeVisible();
       await expect(button("Continuar")).toBeDisabled();
@@ -491,22 +510,30 @@ for (const scenario of scenarios) {
         "Acepto el uso de mis datos sensibles para mi plan de bienestar.",
       ).click();
       await ui.advance();
-      await expect(heading("Antes de empezar")).toBeVisible();
+      // La vista de Ejercicio abre en la rutina del día; el CTA lleva a la sesión guiada.
+      await expect(heading("Tu ejercicio de hoy")).toBeVisible();
       await cancelSOS(page, ui);
-      await button("Empezar sesión").click();
+      await button("Empezar sesión guiada").click();
       await expect(page.getByRole("timer")).toBeVisible();
       await cancelSOS(page, ui);
       await expect(page.getByRole("timer")).toBeVisible();
+      // Terminar antes de tiempo no cuenta: el ejercicio se cumple al llegar a «¡Listo!».
+      await page.clock.setFixedTime(new Date(sessionStart + 5 * 60_000));
+      await expect(text("¡Listo!")).toBeVisible();
       await button("Terminar sesión").click();
-      await expect(heading("Sesión completada")).toBeVisible();
+      await expect(heading("¡Sesión hecha!")).toBeVisible();
+      await page.clock.setFixedTime(new Date(Date.parse(midnight) - 60_000));
       await ui.back("Volver al protocolo");
 
       await now(t("Registrar comida")).click();
       await expect(heading("Nutrición")).toBeVisible();
       await cancelSOS(page, ui);
-      await by("region", "Desayuno")
-        .getByRole("button", { name: t("Lo comí"), exact: true })
-        .click();
+      // Las comidas aparecen plegadas: se abre Desayuno para registrarlo.
+      const breakfast = by("region", "Desayuno");
+      const toggle = breakfast.locator("button[aria-expanded]").first();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await breakfast.getByRole("button", { name: t("Lo comí"), exact: true }).click();
       await expect
         .poll(() => fixture.writes.steps.map(({ step }) => step))
         .toEqual(["exercise", "diet"]);
@@ -560,7 +587,9 @@ for (const scenario of scenarios) {
       await expect(
         text("{done} de {total} pasos", { done: 4, total: 5 }),
       ).toBeVisible();
-      await button("Abrir cofre").click();
+      // El cofre se ofrece en la tarjeta «Ahora» y en la lista de «Tu día».
+      await expect(by("region", "Tu día").getByRole("button", { name: t("Abrir cofre"), exact: true })).toBeVisible();
+      await now(t("Abrir cofre")).click();
       await expect(text("Cofre abierto hoy. Vuelve mañana.")).toBeVisible();
       await button("Cerrar el día").click();
       const form = by("form", "Registro de hoy");

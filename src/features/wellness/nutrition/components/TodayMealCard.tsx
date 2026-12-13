@@ -75,7 +75,7 @@ export function TodayMealCard({
   const values: Partial<DietMacros> = entry ? measuredTotals([entry]) : meal;
   const confirmedPhoto = entry && "grams" in entry.values ? entry.values : null;
   const summary = entry
-    ? entry.values.items?.map((food) => food.name).join(", ")
+    ? (entry.confirmedItems ?? entry.values.items)?.map((food) => food.name).join(", ")
     : meal.ingredients
         .slice(0, 2)
         .map((item) => foodLabel(item, fmt))
@@ -163,6 +163,9 @@ export function TodayMealCard({
           {note && <p className="wl-diet-meal-note">{note}</p>}
           {entry ? (
             <>
+              {entry.confirmedItems?.map((food, i) => (
+                <p key={i}>{food.name} · {food.portion}</p>
+              ))}
               {entry.values.items?.map((food, i) => (
                 <p key={i}>
                   {food.name} ·{" "}

@@ -25,6 +25,7 @@ import {
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { readProgramSnapshot } from "../../../services/program/program-service";
 
+import { syncMeal } from "./meal-sync";
 import { submitProtocolStep } from "../protocol/protocol-rewards-api";
 import { dailyEffects, EFFECT_COPY } from "../checkin/close-day";
 import { buildDietDay, buildMotorDietDay, swapAlternatives } from "./diet-plan";
@@ -46,7 +47,7 @@ import {
   setDietSimplified,
   updateDietMeal,
 } from "./diet-store";
-import type { DietEntry, PhotoDraft, PhotoEstimate } from "./diet-store";
+import type { DietEntry, PhotoDraft } from "./diet-store";
 import { FOODS, MEAL_IDS } from "./meal-catalog";
 import type { FoodId, MealId } from "./meal-catalog";
 import { readNutritionTab, writeNutritionTab } from "./nutrition-tab";
@@ -408,6 +409,15 @@ function WellnessDietDay({
     }
   }
 
+  function uploadMeal(date: string, id: MealId, values: Parameters<typeof logDietMeal>[3]) {
+    if (!accountId || accountId !== motorPlanUserId() || !values.items?.length ||
+        motor.kind !== "ready" || date !== motor.day.todayLocalDate) return;
+    void syncMeal(accountId, date, id, values).catch(() => {
+      if (motorPlanUserId() === accountId)
+        showToast(t("Comida guardada en este dispositivo. No se pudo sincronizar."), "warn");
+    });
+  }
+
   function recordMeal(
     id: MealId,
     option: number,
@@ -421,6 +431,7 @@ function WellnessDietDay({
       hapticSuccess();
       setCelebrated(id);
       showToast(t("Comida registrada"), "ok");
+      uploadMeal(todayIso, id, values);
     }
     if (saved && account && motor.kind === "ready") {
       void submitProtocolStep(account, motor.day.todayLocalDate, "diet").catch(
@@ -822,9 +833,12 @@ function WellnessDietDay({
                     return removed;
                   }}
                   onUndo={(entry) => update(() => restoreDietMeal(entry, demo))}
-                  onEdit={(entry, values: PhotoEstimate) =>
-                    update(() => updateDietMeal(entry.date, entry.id, values))
-                  }
+                  onEdit={(entry, values) => {
+                    const edited = { ...values, foodAnalysisId: entry.values.foodAnalysisId };
+                    const saved = update(() => updateDietMeal(entry.date, entry.id, edited));
+                    if (saved) uploadMeal(entry.date, entry.id, edited);
+                    return saved;
+                  }}
                 />
               ))}
           </motion.div>
