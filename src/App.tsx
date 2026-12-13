@@ -96,10 +96,10 @@ import {
 // con cámara/OCR, Año 365 con gráficas): se cargan bajo demanda para aligerar
 // el bundle de arranque. Ningún otro módulo las importa de forma estática.
 const CommunityPage = lazy(() =>
-  import("./pages/CommunityPage").then((m) => ({ default: m.CommunityPage })),
+  import("./components/shell/CommunityRoute").then((m) => ({ default: m.CommunityPage })),
 );
 const MedicationsPage = lazy(() =>
-  import("./pages/MedicationsPage").then((m) => ({
+  import("./components/shell/MedicationsRoute").then((m) => ({
     default: m.MedicationsPage,
   })),
 );
