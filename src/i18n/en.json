@@ -4423,6 +4423,7 @@
   "Recordatorio de medicación": "Medication reminder",
   "Tienes una toma pendiente en Mis medicamentos.": "You have a pending dose in My medications.",
   "Posponer recordatorio": "Snooze reminder",
+  "Recordatorio pospuesto hasta las {time}": "Reminder snoozed until {time}",
   "Recordatorio pospuesto": "Reminder snoozed",
   "15 minutos": "15 minutes",
   "30 minutos": "30 minutes",
