@@ -409,3 +409,11 @@ LISTO PARA DEPLOY ai-service=0ff7291
 Se conserva doseId por toma y se usa una referencia efímera del turno actual. La prueba de voz lee la pauta, propone y espera confirmación. Ruff y pytest pasaron con 4758 pruebas aprobadas y 120 omitidas. Tras desplegar, comprobar una nueva propuesta para una toma pendiente dentro de los 100 minutos y verificar confirmación idempotente y persistencia. La operación directa de la app ya se verificó y no hace falta repetirla.
 
 MED-2 sigue pendiente en dev. A las 18:07 de Bogotá, ambas consultas autenticadas de pautas PRN e historial devolvieron 404. Verificar después del despliegue y de la creación por un clínico autorizado.
+
+### 2026-12-13 · MED-2 · Acceso clínico y verificación del registro
+
+LISTO PARA DEPLOY ai-service=968bb37
+
+El despliegue 9b5d8e05 desbloqueó ambas rutas. La cuenta de prueba obtuvo HTTP 200 en pautas e historial, con cero pautas vigentes. La app permite autogestión, pero StaffAsync exige audiencia ERP y Medications.Manage para crear pautas PRN. El inicio de sesión ERP con la cuenta de prueba devolvió 401. Se necesita una sesión clínica de prueba autorizada o que el clínico cree una pauta con los parámetros de prueba aprobados según docs/medication-prn.md. Sin pauta no se puede verificar una confirmación real ni su aparición en el historial.
+
+Se reprodujo la respuesta genérica en 5,5 s con 33c7a17. El cambio de ai-service 968bb37 reconoce la declaración, consulta la pauta sin inventar dosis y ofrece registrar el síntoma cuando falta. El enrutador, grafo y transporte simulado cubren la propuesta, el seguimiento y la confirmación. Ruff correcto, pytest 4770 pasaron y 120 se omitieron. Tras desplegar comprobar primero la ausencia de pauta, después la tarjeta con pauta, el recibo idempotente y una sola entrada de historial.
