@@ -315,6 +315,7 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - 3c63900a: review + corrección del hallazgo medio de e09bb36b (un toque del orbe caduca si se cambia de pantalla mientras carga la voz). **Suite completa en verde: 3046/3046.** App.app compilado con xcode-slot.sh y listo para el instalador automático. Todos los P0 de PERF del builder están cerrados. Queda para ios-shell la propuesta de partir `global.css`.
 - e60fe914: review d27c5e41 + corrección de su hallazgo medio (el gesto guardado del orbe caduca al salir de la pantalla; al volver no se reactiva). **Suite completa en verde: 3047/3047.** App.app compilado con xcode-slot.sh y listo para el instalador automático.
 
+<<<<<<< HEAD
 ## 2026-12-13 · ios-shell · R9 sigue pendiente en la primera navegación
 
 Repetí la prueba de [ayer](docs/agents/vita-timeline.svg) tras el reinicio con e8ab116b, build web de producción, contenedor Debug y sesión de prueba en agent-shell-large. [Traza del 13 de diciembre](docs/agents/vita-timeline-2026-12-13.svg). Safari Web Inspector registró eventos de nivel superior y se midieron por separado los intervalos de requestAnimationFrame. El orbe mantuvo el mismo nodo. No se registró información de la cuenta.
@@ -329,3 +330,10 @@ Repetí la prueba de [ayer](docs/agents/vita-timeline.svg) tras el reinicio con 
 El recorrido navega a Nutrición, Ejercicio, Perfil e Inicio. En Ejercicio se conserva el consentimiento pendiente. En la primera vuelta hubo cinco eventos Composite, dos TimerFire y un FireAnimationFrame de más de 50 ms. La segunda vuelta todavía tuvo tres intervalos entre cuadros de más de 50 ms. La carga media de un minuto de la Mac pasó de 48 a 58 durante estas dos vueltas.
 
 En otro arranque medí cada pestaña por separado. La carga subió de 87 a 163 con pruebas concurrentes. Hubo eventos de más de 50 ms en las cuatro vistas, sin poder atribuir la demora a un módulo concreto. El valor calculado de backdrop-filter fue none en el dock y en las barras comunes presentes. No cambié los estilos. Para certificar R9 hace falta perfilar la primera navegación en el iPhone con la compilación firmada del integrador o con la Mac sin contención. El simulador fue apagado.
+=======
+## 2026-12-13 · Nutrición N-R1 · Resuelto el bloqueo del contrato
+
+El commit 5c9c9271 de backend-vita-tools incorpora `intake.items` en POST y PUT y `nutritionIntakeLogs[].items` en la lectura. Sustituye el diagnóstico del 12 de diciembre. El cliente envía los alimentos del día con el Motor disponible y muestra los registros confirmados de Vita. Se conservan los datos locales ante un fallo. La API carece de DELETE para la ingesta, por lo que la confirmación de borrado indica que solo afecta a este dispositivo.
+
+Se verificaron 71 pruebas, build web, lint, traducciones y build de simulador con el cupo compartido. Playwright comprobó los datos enviados por foto y registro manual con API simulada. Se compararon Hoy, Historial y detalle con porciones libres en ambos modos. En agent-pro-large el arroz pasó de 100 g y 130 kcal a 110 g y 143 kcal. Tras descartar el borrador, el historial permaneció vacío. Capturas en screenshots/2026-12-13/. No se verificó el despliegue del backend ni se enviaron registros reales. N-R4 mantiene la limitación de prueba nativa descrita el 12 de diciembre.
+>>>>>>> agent/ios-protocol

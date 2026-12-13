@@ -1,6 +1,6 @@
 # Registro de comidas · 12 de diciembre
 
-Modo C. [frontend] El diario local separa por cuenta, fecha y comida. Cada día admite desayuno, almuerzo, merienda y cena. [backend] Food AI analiza la foto y devuelve alimentos, confianza y, cuando están disponibles, cantidades y nutrientes. El Motor aporta el plan y el objetivo de energía. El endpoint de ingesta remoto no devuelve la composición de la comida. Véase BLOCKERS.md.
+Modo C. [frontend] El diario local separa por cuenta, fecha y comida. Cada día admite desayuno, almuerzo, merienda y cena. [backend] Food AI analiza la foto y devuelve alimentos, confianza y, cuando están disponibles, cantidades y nutrientes. El Motor aporta el plan y el objetivo de energía. El registro de ingesta admite el desglose opcional de alimentos. Vita puede devolver porciones libres como «½ taza».
 
 ## Flujo del paciente
 
@@ -24,4 +24,6 @@ flowchart TD
 
 [frontend] Se elige el alimento antes de revisar números. Buscar y seleccionar calcula nutrientes según la porción. El nombre libre no permite deducir macros desconocidos. Se conservan borradores por comida sin persistir imágenes. Cerrar o cancelar el análisis no confirma. Confirmar guarda y da respuesta háptica. El historial distingue los registros anteriores que solo tienen totales. Borrar requiere confirmar y permite deshacer. La meta se identifica como la del plan actual. La sugerencia se presenta en la burbuja común cuando existe el contrato.
 
-[propuesto] Para sincronización se necesita una lista de alimentos por registro en las operaciones de ingesta, lectura y Vita. Campos por elemento en BLOCKERS.md. El cliente no envía campos desconocidos.
+[backend] Desde 5c9c9271 de backend-vita-tools, POST y PUT de ingesta admiten `intake.items`. Cada alimento tiene nombre, porción y nutrientes opcionales. El resumen del día entrega `nutritionIntakeLogs[].items`. Hoy e Historial conservan el orden y las cantidades sin convertir datos ausentes en ceros.
+
+[frontend] Con cuenta y Motor disponible se envían las comidas del día después de guardarlas en el diario. La edición espera al alta y solo actualiza registros que el dispositivo pudo crear. Ante un fallo se avisa y se conserva la copia local. Los registros remotos son de consulta. El borrado afecta al diario del dispositivo y no elimina el registro del servidor.

@@ -7,7 +7,7 @@
  */
 
 import { apiFetch } from "../../utils/apiClient";
-import type { NutritionLogResultDto } from "./types";
+import type { NutritionIntakeItem, NutritionLogResultDto } from "./types";
 
 /** Valid meal codes — exhaustive union matching the backend enum. */
 export type MealCode = "des" | "alm" | "mer" | "cen" | "agua";
@@ -22,12 +22,13 @@ const VALID_MEAL_CODES: ReadonlySet<string> = new Set<MealCode>([
 
 /**
  * Intake nutricional opcional del log (SPEC nutrition-intake-adherence):
- * espejo del `NutritionIntakePayload` del backend. Los 8 campos son
+ * espejo del `NutritionIntakePayload` del backend. Los campos son
  * opcionales; el cliente NUNCA envía contexto de plan (patientId y plan-day
  * se resuelven server-side). Con `source: 'ai_photo'` + `foodAnalysisId` se
  * persiste un análisis de foto confirmado en lugar de descartarlo.
  */
 export interface NutritionIntakePayload {
+  items?: NutritionIntakeItem[] | null;
   calories?: number | null;
   proteinG?: number | null;
   carbsG?: number | null;
@@ -61,6 +62,7 @@ export async function logMeal(
   localDate?: string,
   intake?: NutritionIntakePayload,
   clientRequestId?: string,
+  expectedUserId?: string,
 ): Promise<NutritionLogResultDto> {
   // Edge validation — fail fast before hitting the network
   if (!VALID_MEAL_CODES.has(mealCode)) {
@@ -71,6 +73,7 @@ export async function logMeal(
 
   return apiFetch<NutritionLogResultDto>("/api/v1/program/nutrition/log", {
     method: "POST",
+    expectedUserId,
     body: {
       mealCode,
       ...(clientRequestId !== undefined && { clientRequestId }),
@@ -90,6 +93,7 @@ export async function updateMeal(
   mealCode: MealCode,
   localDate?: string,
   intake?: NutritionIntakePayload,
+  expectedUserId?: string,
 ): Promise<NutritionLogResultDto> {
   if (!VALID_MEAL_CODES.has(mealCode)) {
     throw new Error(
@@ -101,6 +105,7 @@ export async function updateMeal(
     `/api/v1/program/nutrition/log/${mealCode}`,
     {
       method: "PUT",
+      expectedUserId,
       body: {
         ...(localDate !== undefined && { localDate }),
         ...(intake !== undefined && { intake }),
