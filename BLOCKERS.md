@@ -324,3 +324,7 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 ## 2026-12-13 · VA · vita-agent · U14s
 
 El script de ai-service `vita_actions_smoke.py --latency` midió en dev el primer contenido y el total en milisegundos. Plan 297/327, ejercicio 269/295 y conocimiento 5711/5744. El primer audio de respuesta anterior tardó 3767 y 3779 ms. La ruta de conocimiento ya usa Haiku. Faltan trazas de recuperación y generación en esta versión para aislar la demora. La sesión de AWS figura vencida en el estado del orquestador. Conservar la validación de la respuesta antes de entregarla.
+
+## 2026-12-13 · VA · vita-agent · N3
+
+En dev se obtuvo un único saludo en español en 204 y 207 ms. El proveedor rechazó dos veces el saludo contextual con código 1008 y motivo «override not allowed». Hace falta habilitar el permiso de primer mensaje en el agente de voz antes de activar la opción del backend. Ver backend d678a1b9.
