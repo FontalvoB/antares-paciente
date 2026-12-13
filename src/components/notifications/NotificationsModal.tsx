@@ -175,6 +175,7 @@ export function NotificationsModal({
   const handleSelect = (item: InAppNotification) => {
     // La lectura es best-effort: un fallo de red no bloquea la navegación.
     void markAsRead(item.id).catch(() => {});
+    if (item.type.startsWith("achievement_")) return;
     const target = resolveNotificationTarget(item.type);
     onClose();
     if (item.type === "health_test_reminder") openTests();
@@ -283,13 +284,11 @@ function NotificationCard({
   const copy = (value: string) => (localAchievement ? value : t(value)).replace(/^[⭐🌟]\uFE0F?\s*/u, "");
   const title = copy(item.title);
   const message = copy(item.message);
-  return (
-    <button
-      type="button"
-      className={`nt-card${unread ? " unread" : ""}`}
-      onClick={() => onSelect(item)}
-      aria-label={`${title}. ${formatNotificationTime(item.sentAt, t)}${unread ? `. ${t("Sin leer")}` : ""}`}
-    >
+  const achievement = item.type.startsWith("achievement_");
+  const time = formatNotificationTime(item.sentAt, t);
+  const readLabel = achievement && unread ? t("Marcar como leída") : null;
+  const content = (
+    <>
       <span className={`nt-ico nt-ico-${theme.tone}`} aria-hidden="true">
         <IonIcon icon={icon} />
       </span>
@@ -300,11 +299,20 @@ function NotificationCard({
         </span>
         <span className="nt-msg">{message}</span>
         {action && <span className="nt-action">{t(action)} →</span>}
-        {item.type.startsWith("achievement_") && <span className="nt-achievement-share">{t("Compartir logro")} →</span>}
-        <time className="nt-time" dateTime={item.sentAt}>
-          {formatNotificationTime(item.sentAt, t)}
-        </time>
+        {readLabel && <span className="nt-action">{readLabel}</span>}
+        <time className="nt-time" dateTime={item.sentAt}>{time}</time>
       </span>
+    </>
+  );
+  if (achievement && !unread) return <article className="nt-card">{content}</article>;
+  return (
+    <button
+      type="button"
+      className={`nt-card${unread ? " unread" : ""}`}
+      onClick={() => onSelect(item)}
+      aria-label={[title, message, time, unread && t("Sin leer"), readLabel || (action && t(action))].filter(Boolean).join(". ")}
+    >
+      {content}
     </button>
   );
 }

@@ -33,7 +33,8 @@ ion-modal.notifications-modal ion-content { --background: var(--ui-canvas); }
   color: var(--ui-text);
 }
 .notifications-modal .nt-card + .nt-card { border-top: 1px solid var(--ui-border); }
-.notifications-modal .nt-card:active { background: var(--ui-surface-sunken); }
+.notifications-modal article.nt-card { cursor: default; }
+.notifications-modal button.nt-card:active { background: var(--ui-surface-sunken); }
 .notifications-modal .nt-card:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 .notifications-modal .nt-ico { background: var(--ui-primary-soft); color: var(--ui-primary-pressed); width: 40px; height: 40px; border-radius: 50%; }
 .notifications-modal :is(.nt-ico-nut,.nt-ico-com) { background: var(--ui-success-soft); color: var(--ui-success-ink); }
@@ -44,7 +45,7 @@ ion-modal.notifications-modal ion-content { --background: var(--ui-canvas); }
 .notifications-modal .nt-dot { background: var(--ui-primary); }
 .notifications-modal .nt-msg { color: var(--ui-text-secondary); font-size: .875rem; }
 .notifications-modal .nt-time { color: var(--ui-text-secondary); font: var(--ui-text-label); }
-.notifications-modal :is(.nt-action,.nt-achievement-share) { color: var(--ui-primary-pressed); font-size: .875rem; margin: 2px 0; }
+.notifications-modal .nt-action { color: var(--ui-primary-pressed); font-size: .875rem; margin: 2px 0; }
 .notifications-modal .nt-empty { background: var(--ui-surface); border: 0; color: var(--ui-text-secondary); }
 .notifications-modal .nt-empty ion-icon { color: var(--ui-primary); }
 .notifications-modal .nt-card.nt-skeleton { background: var(--ui-surface); }

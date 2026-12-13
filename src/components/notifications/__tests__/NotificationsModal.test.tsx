@@ -350,6 +350,22 @@ describe("NotificationsModal — agrupación y acciones", () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
+  it.each(["local-achievement:streak-5", "remote"])("expone solo la lectura del logro %s", id => {
+    const onClose = vi.fn();
+    const item = notif({ id, type: "achievement_earned", title: "Mi logro", message: "Cinco días" });
+    hookState.notifications = [item];
+    const view = render(<NotificationsModal isOpen onClose={onClose} />);
+    expect(screen.queryByText(/Compartir logro/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Mi logro.*Cinco días.*Marcar como leída/ }));
+    expect(hookState.markAsRead).toHaveBeenCalledWith(id);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(navigateMock).not.toHaveBeenCalled();
+    hookState.notifications = [{ ...item, readAt: new Date().toISOString() }];
+    view.rerender(<NotificationsModal isOpen onClose={onClose} />);
+    expect(screen.getByRole("article").textContent).toContain("Cinco días");
+    expect(screen.queryByRole("button", { name: /Mi logro/ })).toBeNull();
+  });
+
   it("translates canonical server labels once and preserves localized achievement copy", () => {
     hookState.notifications.push(notif({
       id: "local-achievement:streak-5", type: "achievement_earned",

@@ -371,3 +371,9 @@ El 13 de diciembre en dev, con ai-service b67fd67 y backend d4ecc3ee, GET /progr
 LISTO PARA DEV agent/ios-ui=515a8146b66766ffb053e2aa8feddc48c8739803 (2026-12-13: suite completa 3051/3051 en 374 archivos; tsc, lint e i18n sin errores; E2E de Validaciones 28/28 en chromium y webkit; App.app en ios/DerivedData-agent)
 
 LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs de ios-assistant sobre 515a8146: mismo código, suite 3051/3051)
+
+## 2026-12-13 17:23 · P1 · ios-profile · REV-abb41326-10 · VoiceOver
+- Probé los logros local y remoto con AXe en 43E3A111. Cerrar y volver conserva los tres avisos sin leer. Leer ambos deja uno sin cerrar la hoja ni abrir un envío. Playwright reconoce ambos botones por su nombre accesible y después dos artículos. Evidencia en screenshots/2026-12-13/tap/pf-10-*.png.
+- AXe describe-ui solo expone las barras de desplazamiento del WebView y simctl ui no ofrece VoiceOver. No pude comprobar la locución y el foco reales.
+- Falta comprobar con VoiceOver en iPhone que ambos logros anuncian la lectura, que salir sin activarlos conserva el estado y que tras leer se puede continuar por la lista.
+- Estado: ABIERTO

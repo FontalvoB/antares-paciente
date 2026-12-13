@@ -556,3 +556,14 @@ Se midió desde el evento de clic hasta la aparición de la cuadrícula en el DO
 
 - **U10.** Al buscar «SOS» y cerrar con la X, iOS mantenía la ampliación del campo de 15 px y recortaba el pie. Con el mínimo de 16 px se conservó la escala en ambos temas. No hubo acceso duplicado en la hoja. Se abrió el panel desde el botón central y se canceló con el reloj de la cuenta regresiva detenido en la copia de prueba.
 - **U6.** Con reloj local simulado de 23:59 a 00:01, la referencia mantenía el aviso en «Requieren tu acción». Con la corrección pasó a «Esta semana» sin reabrir la hoja y con dos lecturas antes y después. En otra ejecución, al volver del segundo plano en el mismo proceso, el aviso se reagrupó y siguió sin leer. Las lecturas pasaron de dos a cuatro en ese segundo recorrido.
+
+### PF · Logros en Notificaciones · REV-10 · 13/12/2026
+
+Modo C. [frontend] Un logro local se identifica por su prefijo y ya trae el texto traducido. [backend] Un logro remoto usa el mismo diseño y confirma la lectura por identificador. Ambos muestran el título, el mensaje, la hora y la medalla. La hoja permite leer sin publicar. Cerrar sin seleccionar no cambia la lectura. El centro de logros conserva su flujo de compartir.
+
+```mermaid
+flowchart LR
+  A[Logro sin leer] -->|Marcar como leída| B[Logro leído sin acción]
+  A -->|Cerrar| C[Sin cambios]
+  B -->|Cerrar| D[Volver al origen]
+```
