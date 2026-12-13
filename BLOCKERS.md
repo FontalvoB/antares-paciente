@@ -400,3 +400,22 @@ A las 17:40 de Bogotá, con la cuenta de prueba, GET /api/v1/me/capabilities dev
 Para cerrar MED-A2 se necesita que el responsable de MED-1 habilite la cuenta de prueba en dev y haya una toma pendiente dentro de la ventana permitida con recordatorios activos. Queda comprobar en dev el envío y la reaparición a la hora pospuesta.
 
 En Playwright con API simulada se verificaron el permiso desactivado, el rechazo 409, el reintento, 15 minutos con recarga y vencimiento automático y 30 minutos con vuelta a primer plano en la interfaz anterior. Capturas en screenshots/2026-12-13/med-pos*. Pasaron 13 pruebas, lint, traducciones y build web.
+## VA · MED-1 · 2026-12-13
+
+MED-1 LISTO backend=2c5faeef userId=01a0cb1a-b4eb-7186-ab3a-3eaa58329537
+
+Pendiente de que el orquestador configure MEDICATION_DEMO_USER_IDS_DEV y despliegue API. Con la variable vacía sigue vigente la pareja reservada. Una lista explícita sustituye el valor predeterminado. Para conservar también la cuenta reservada, incluir su UserId en la lista. Tras el despliegue verificar canSnooze y el aplazamiento en dev.
+
+### 2026-12-13 · MED-2 · Pauta clínica en dev
+
+MED-2 LISTO ai-service=70d7481 backend=9b5d8e05
+
+F1-S3 implementada. Ruff y pytest 4747 aprobadas, 120 omitidas. Backend compilado, 3635 unitarias aprobadas, 105 omitidas. EF sin diferencias y SQL revisado. Falta ejecutar la prueba de concurrencia con COP_TEST_DB_CONNECTION en una base de integración aislada. El GET autenticado de pautas aún devuelve 404 y canSnooze sigue en false. Desplegar migración y backend antes de ai-service. Se necesita que el clínico de prueba con Medications.Manage cree la pauta de la cuenta de prueba siguiendo docs/medication-prn.md, o disponer de una sesión ERP de prueba autorizada. Después comprobar propuesta, confirmación e historial. La cuenta de paciente no prescribe.
+
+### 2026-12-13 · F2-S1 · Latencia de voz y permiso de saludo N3
+
+LISTO PARA DEPLOY ai-service=33c7a17
+
+4755 pruebas pasaron y 120 se omitieron. La prueba ASGI de conocimiento público recibió los tokens de la primera frase con el modelo bloqueado y cortó la continuación al interrumpir. Las cifras y los datos privados esperan el resultado completo. Pendiente medir la latencia real tras desplegar. Al consultar la etiqueta de /ecs/cooppadresd-ai en us-east-2, AWS devolvió «Your session has expired. Please reauthenticate using 'aws login'.» Hace falta renovar la sesión del perfil default fuera del chat para la lectura de vita_turn. No se accedió a los eventos.
+
+En ElevenLabs abrir Agents → agente Vita de dev → Security → Overrides, habilitar solo First message entre los permisos nuevos y guardar. Conservar el idioma español. Guía https://elevenlabs.io/docs/eleven-agents/customization/personalization/overrides . Después, el orquestador puede habilitar Vita:VoiceFirstMessageEnabled en el backend de dev. Probar una sesión nueva que envíe conversation_config_override.agent.first_message una vez y comprobar ausencia de 1008 y de saludo repetido.
