@@ -382,6 +382,15 @@ Pruebas de interfaz con API simulada, sin altas clínicas. En Safari de agent-pr
 - Falta comprobar con VoiceOver en iPhone que ambos logros anuncian la lectura, que salir sin activarlos conserva el estado y que tras leer se puede continuar por la lista.
 - Estado: ABIERTO
 
+## 2026-12-13 · F2-A1 · Streaming del proveedor y primera palabra audible
+
+En el simulador grande con build de producción y cuenta de prueba, la primera llamada pasó a habla a los 5391 ms bajo carga. Repetición desde el orbe con Inspector Web, muestreo de 25 ms: panel a los 186 ms, primera palabra visible a los 1361 ms y estado de habla a los 1392 ms. El saludo llegó entero, una sola actualización sin parciales. Captura en screenshots/2026-12-13/vita-f2a1-despues-large-dark.png. La señal de habla del SDK no mide la primera palabra audible. Se necesitan el despliegue F2-S1 de vita-agent y una prueba de ida y vuelta con voz física para verificar el audio progresivo, la latencia acústica y la interrupción al hablar encima. En Vitest se probaron fragmentos, alineación, interrupción y corrección sin duplicar historial. 97 pruebas, lint, traducciones, build web y Xcode en verde.
+
+## 2026-12-13 · F2-A2 · Entrega de la notificación real
+
+La app usa el contrato actual de VitaProactiveJob y VitaProactiveController. La prueba de extremo a extremo requiere que vita-agent despliegue F2-S2 y envíe una notificación de prueba mediante FCM. En su TASKS sigue abierto. Falta confirmar el toque en frío y en caliente desde iOS y los temas adicionales de tomas y comidas cuando se publiquen. Sin cambios de firma ni envíos reales. Verificados con dobles de prueba los permisos, cambios de cuenta, bandeja, preferencia y prioridad de la burbuja. Capturas de Perfil en screenshots/2026-12-13/vita-preference-{antes,despues}-large-light.png.
+
+Para ios-profile, el ajuste vive dentro de Preferencias de notificaciones, accesible desde el enlace que ya tiene Perfil. No hace falta otra entrada en ProfilePage.
 LISTO PARA DEV agent/ios-ui=8fcc97413be27d894225c63c247e74a63c0e6d24 (solo docs: hallazgo REV-abb41326-17 y encargos de fase 2 de ios-exercise; mismo código que 515a8146, suite 3051/3051)
 
 ## 2026-12-13 · MED-A2 · Falta habilitar la prueba en dev

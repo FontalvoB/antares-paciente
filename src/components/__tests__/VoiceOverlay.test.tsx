@@ -84,6 +84,28 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+  it("muestra parciales sin persistirlos y descarta el turno interrumpido", async () => {
+    render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const callbacks = mocks.callbacks;
+    const user = (id: number) => callbacks.onMessage({ role: "user", source: "user", message: "Pregunta", event_id: id });
+    const part = (text: string, response_id = "one") =>
+      callbacks.onAgentChatResponsePart({ type: "delta", text, response_id, event_id: 2 });
+    act(() => user(1));
+    expect(screen.getByText("Pensando…")).toBeTruthy();
+    mocks.app.upsertVoiceMessage.mockClear();
+    act(() => { part("Tu "); part("sesión"); callbacks.onAudioAlignment({ chars: ["Tu sesión"] }); });
+    expect(await screen.findByText("Tu sesión")).toBeTruthy();
+    expect(mocks.app.upsertVoiceMessage).not.toHaveBeenCalled();
+    act(() => { callbacks.onInterruption({ event_id: 3 }); user(4); part("no debe salir"); part("Segundo", "two"); });
+    expect(await screen.findByText("Segundo")).toBeTruthy();
+    act(() => { callbacks.onInterruption({ event_id: 5 }); user(6); callbacks.onAudioAlignment({ chars: ["A", "u", "d", "i", "o"] }); });
+    expect(await screen.findByText("Audio")).toBeTruthy();
+    act(() => callbacks.onMessage({ role: "agent", source: "ai", message: "Texto final", event_id: 7 }));
+    expect(screen.queryByText("Audio")).toBeNull();
+    expect(mocks.app.upsertVoiceMessage.mock.calls.at(-1)![0].text).toBe("Texto final");
+  });
+
   it("acepta vita:open una vez, valida la pantalla y abre la sesión de voz sin otro toque", async () => {
     mocks.app.voiceOpen = false;
     mocks.app.openVoice.mockClear();

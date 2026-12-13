@@ -8,7 +8,12 @@ export function motorExercisePlan(day: number, session: MotorExerciseSession, ch
   // ejercicios del servidor. No se inicia un subconjunto como si fuera el plan.
   const rest = local.mode === "rest" || (needsLowImpact && session.items.some(item => !item.lowImpact));
   const gentle = local.mode === "gentle";
-  let minutesToRemove = gentle ? Math.min(3, session.minutes - 15) : 0;
+  // Un movimiento de un minuto no tiene margen de recorte. El total
+  // refleja solo los minutos que realmente se pudieron quitar al reloj.
+  const total = session.items.reduce((sum, item) => sum + item.minutes, 0);
+  const available = session.items.reduce((sum, item) => sum + Math.max(0, item.minutes - 2), 0);
+  const reduction = gentle ? Math.min(3, Math.max(0, total - 15), available) : 0;
+  let minutesToRemove = reduction;
 
   return {
     day,
@@ -16,14 +21,14 @@ export function motorExercisePlan(day: number, session: MotorExerciseSession, ch
     phaseIndex: session.phase.level,
     phaseName: session.phase.name,
     deload: session.deload,
-    minutes: rest ? 0 : session.minutes - minutesToRemove,
+    minutes: rest ? 0 : total - reduction,
     typeCode: session.type,
     typeName: session.name,
     nextUnlocks: session.nextUnlocks,
     adaptation: rest ? "rest" : local.mode,
     adaptationNote: local.note,
     exercises: rest ? [] : session.items.map(({ id, minutes, description, guide, strength, lowImpact }) => {
-      const savedMinutes = Math.min(minutesToRemove, minutes - 2);
+      const savedMinutes = Math.min(minutesToRemove, Math.max(0, minutes - 2));
       minutesToRemove -= savedMinutes;
       const allottedMinutes = minutes - savedMinutes;
       const { es, en } = guide;

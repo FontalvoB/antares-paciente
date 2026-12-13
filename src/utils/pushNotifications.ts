@@ -116,8 +116,18 @@ export async function registerForPush(options: PushRegistrationOptions = {}): Pr
     // El sistema ya muestra la notificación; solo se loguea en foreground.
     console.log('[push] Notificación recibida:', notification.title ?? '(sin título)')
   })
-  void PushNotifications.addListener('pushNotificationActionPerformed', () => {
-    if (getAccessToken()) currentOptions.onOpenHome?.()
+  void PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
+    const account = getAccessToken()
+    if (!account || !registrationEnabled) return
+    if (notification.data?.type !== 'vita_proactive') return currentOptions.onOpenHome?.()
+    void import('../services/chat/vita-proactive')
+      .then(({ verifiedVitaPush }) => verifiedVitaPush(notification.data, notification.body ?? ''))
+      .catch(() => null)
+      .then(message => {
+        if (!registrationEnabled || getAccessToken() !== account) return
+        if (message) window.dispatchEvent(new CustomEvent('vita:push-open', { detail: message }))
+        else currentOptions.onOpenHome?.()
+      })
   })
 
   try {

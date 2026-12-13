@@ -609,3 +609,6 @@ flowchart LR
 ### PF · Preferencias de Explorar · REV-13
 
 [frontend] Avisar ↔ cancelar. Al guardar, la selección queda vinculada a la cuenta. Si falla la escritura, se mantiene en memoria, se anuncia que se perderá al reiniciar y la siguiente escritura vuelve a intentar guardar el estado completo. La selección de otras cuentas permanece separada.
+### F2-A1 · Conversación de voz
+
+Un toque conserva la pantalla de origen y abre la llamada compacta. El permiso y la conexión preceden a la escucha. Al recibir la frase del usuario se muestra «Pensando…». La voz usa la salida de audio del SDK y la transcripción muestra los fragmentos de texto o, si llegan primero, los caracteres alineados al audio. Hablar encima retira los fragmentos interrumpidos. Solo las frases y correcciones del proveedor alimentan el historial. Colgar o cambiar de cuenta invalida la sesión y descarta la transcripción provisional.
