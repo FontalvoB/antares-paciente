@@ -666,10 +666,21 @@ export function WellnessHome({
         <IonContent>
           <div className="wh-inbox-content">
             <section className="wh-inbox" aria-labelledby="wh-inbox-title">
-              {inboxStatus === "pending" || inboxStatus === "running" ? (
-                <p className="wh-body" role="status">{t("Preparando tu bandeja")}</p>
+              {inboxStatus === "pending" || inboxStatus === "running" || (inboxStatus === "failed" && paidGeneration?.retrying) ? (
+                <div className="wh-inbox-empty" role="status">
+                  <p>{t("Preparando tu bandeja")}</p>
+                  <IonProgressBar type="indeterminate" aria-label={t("Cargando…")} />
+                </div>
               ) : inboxStatus === "failed" ? (
-                <p className="wh-body" role="alert">{t("No pudimos preparar tu bandeja")}</p>
+                <div className="wh-inbox-empty">
+                  <IonIcon icon={mailOutline} aria-hidden="true" />
+                  <p role="alert">{paidGeneration?.retryError
+                    ? t("No pudimos reintentar la generación.")
+                    : t("No pudimos preparar tu bandeja")}</p>
+                  <IonButton fill="outline" disabled={isRunning} onClick={paidGeneration?.retry ?? local.retry}>
+                    {t("Reintentar mensajes")}
+                  </IonButton>
+                </div>
               ) : inbox?.length ? (
                 <IonList lines="full" className="wh-inbox-list">
                   {inbox.map((item) => {
@@ -706,7 +717,7 @@ export function WellnessHome({
               <section className="wh-batteries">
                 <h2>{t("Cuestionarios de bienestar")}</h2>
                 <p role="alert">{t("No se pudo cargar la lista.")}</p>
-                <IonButton expand="block" onClick={() => void assessments.retry()}>{t("Reintentar")}</IonButton>
+                <IonButton expand="block" onClick={() => void assessments.retry()}>{t("Reintentar cuestionarios")}</IonButton>
               </section>
             )}
             {batteriesCompleted < batteriesTotal && (

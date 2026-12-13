@@ -575,3 +575,7 @@ flowchart LR
 ### PF · Leer en grupo · REV-11
 
 [frontend] Cargando → lista o vacío con Actualizar. Error sin datos → Reintentar. [backend] Marcar todas → confirmar las aceptadas y conservar pendientes solo las rechazadas. El aviso de error explica qué queda sin leer. Reintentar → enviar solo las pendientes. Sin red se conserva la cola de sincronización.
+
+### PF · Recuperación de Bandeja · REV-12
+
+[frontend] Bandeja mantiene mensajes y cuestionarios en secciones independientes. Preparando → mensajes o vacío con retorno a Inicio. Fallo de mensajes → Reintentar mensajes → progreso en la hoja → contenido o nuevo intento. [backend] Se usa el reintento de generación existente para los artefactos fallidos. Reintentar cuestionarios solo consulta las asignaciones. Una sección disponible sigue siendo operable durante la recuperación de la otra.

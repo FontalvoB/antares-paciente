@@ -268,6 +268,30 @@ describe("WellnessHome (KAN-142)", () => {
     expect(inbox.queryByText("Continuar cuestionarios")).toBeNull();
   });
 
+  it("recupera mensajes sin cerrar ni bloquear los cuestionarios", () => {
+    seedPlan(0);
+    const paid: PaidGeneration = {
+      retry: vi.fn(), retrying: false, retryError: false,
+      job: {
+        generationId: "messages", submissionId: "submission", status: "failed", attempts: 1,
+        exercise: { status: "ready" }, nutrition: { status: "ready" },
+        inbox: { status: "failed", items: [] },
+      },
+    };
+    const view = render(<WellnessHome paidGeneration={paid} />);
+    const inbox = openInbox();
+    fireEvent.click(inbox.getByText("Reintentar mensajes"));
+    expect(paid.retry).toHaveBeenCalledOnce();
+    view.rerender(<WellnessHome paidGeneration={{ ...paid, retrying: true }} />);
+    expect(inbox.getByText("Preparando tu bandeja")).toBeTruthy();
+    expect(inbox.getByText("Continuar cuestionarios")).toBeTruthy();
+    view.rerender(<WellnessHome paidGeneration={{ ...paid, job: {
+      ...paid.job, status: "ready", inbox: { status: "ready", items: [] },
+    } }} />);
+    expect(inbox.getByText("No tienes mensajes nuevos")).toBeTruthy();
+    expect(inbox.queryByText("Reintentar mensajes")).toBeNull();
+  });
+
   it("oculta la tarjeta de cuestionarios al llegar a 7/7", () => {
     seedPlan(0);
     saveBatteriesCompleted(7);
