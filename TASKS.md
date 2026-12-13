@@ -299,7 +299,8 @@ abierta. Captura antes/después claro y oscuro por vista. Commit atómico por vi
 - [x] VA · vita-agent · Adjuntar foto desde galería, analizar, responder y verificar historial
 - [x] VA · vita-agent · Probar con datos locales en agent-assist-large la galería, la respuesta, el historial al reabrir el panel y la denegación de voz.
 - [x] VA · vita-agent · Abrir el panel al elegir texto desde una llamada fallida y comprobar el teclado.
-- [!] VA · vita-agent · Contrastar el menú, las porciones y el ejercicio con el plan del mismo día en dev con cuenta de prueba.
+- [x] VA · vita-agent · Contrastar el menú, las porciones y el ejercicio con el plan del mismo día en dev con cuenta de prueba.
+  El 13 de diciembre, `vita_actions_smoke.py --motor` contrastó por API las cuatro comidas y sus porciones, sesión, racha y meta de agua con la misma fecha local antes y después.
 
 ## Revisión del usuario 2026-12-12 — SHELL (dueño: ios-shell). Capturas y hallazgos: /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario/README.md
 
