@@ -152,7 +152,7 @@ describe("KAN-137 — SOS global durante la sesión de ejercicio", () => {
 
     fireEvent.click(navSos!);
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toMatch(/Llamaremos a emergencias en 5\ss/);
+    expect(alert.textContent).toMatch(/Se abrirá el marcador del 911 en 5\ss/);
     // Capa propia en <body>, fuera del árbol de la pantalla y de los modales.
     expect(document.querySelector("body > .sos-layer [role='alert']")).toBe(alert);
     // La sesión sigue debajo, intacta.

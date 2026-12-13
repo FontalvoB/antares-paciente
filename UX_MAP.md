@@ -556,3 +556,9 @@ Se midió desde el evento de clic hasta la aparición de la cuadrícula en el DO
 
 - **U10.** Al buscar «SOS» y cerrar con la X, iOS mantenía la ampliación del campo de 15 px y recortaba el pie. Con el mínimo de 16 px se conservó la escala en ambos temas. No hubo acceso duplicado en la hoja. Se abrió el panel desde el botón central y se canceló con el reloj de la cuenta regresiva detenido en la copia de prueba.
 - **U6.** Con reloj local simulado de 23:59 a 00:01, la referencia mantenía el aviso en «Requieren tu acción». Con la corrección pasó a «Esta semana» sin reabrir la hoja y con dos lecturas antes y después. En otra ejecución, al volver del segundo plano en el mismo proceso, el aviso se reagrupó y siguió sin leer. Las lecturas pasaron de dos a cuatro en ese segundo recorrido.
+
+### SOS · Marcador y alerta a contactos · 13 de diciembre
+
+Modo A. [frontend] El SOS manual inicia cinco segundos para abrir el marcador con el número de emergencias disponible. Cancelar cierra sin llamar ni alertar. Llamar ahora omite la espera. Con un contacto se puede abrir su número, con varios se elige y sin teléfono la acción está deshabilitada. El registro local no acredita contacto ni entrega. Si el marcador falla, la app conserva el número visible y permite volver a intentarlo.
+
+[backend] Desde el panel de ayuda, activar SOS y confirmar es un flujo separado. Un aviso se presenta como enviado solo cuando el servicio confirma el canal. Si falla, se ofrece reintentar. Desde Vita se entra en revisión sin iniciar la cuenta ni enviar una alerta.

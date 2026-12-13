@@ -65,7 +65,7 @@ await runWidths("wellness-sos", async ({ page, context, shot }) => {
   await headerSos.click();
   const dialog = page.getByRole("dialog", { name: "Asistencia de emergencia SOS" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: /Llamaremos a emergencias en/ })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: /Se abrirá el marcador del 911 en/ })).toBeVisible();
   const cancel = dialog.getByRole("button", { name: "Cancelar SOS" }).first();
   await assertOnTop(page, cancel, "Cancelar en la cuenta regresiva");
   await shot("02-cuenta-regresiva");

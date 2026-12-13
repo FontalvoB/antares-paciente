@@ -1073,7 +1073,7 @@ describe("KAN-137 — cuenta regresiva de 5 s y auditoría", () => {
     render(<PanicOverlay />);
     const alert = screen.getByRole("alert");
     expect(alert.getAttribute("aria-live")).toBe("assertive");
-    expect(alert.textContent).toMatch(/Llamaremos a emergencias en 5\ss/);
+    expect(alert.textContent).toMatch(/Se abrirá el marcador del 911 en 5\ss/);
     await tick(1000);
     expect(screen.getByTestId("sos-countdown-seconds").textContent).toBe("4");
     await tick(3000);
@@ -1093,7 +1093,7 @@ describe("KAN-137 — cuenta regresiva de 5 s y auditoría", () => {
     expect(entry).toEqual({ date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), time: expect.stringMatching(/^\d{2}:\d{2}:\d{2}$/), result: "called_911", screen: "wellness-exercise" });
     // Sin backend ni IA: el SOS real solo se envía con la doble confirmación.
     expect(sosMock.activate).not.toHaveBeenCalled();
-    expect(context.showToast).toHaveBeenCalledWith("Registramos el aviso a tus contactos de emergencia.", "ok");
+    expect(context.showToast).toHaveBeenCalledWith("No se envió ninguna alerta a tus contactos.", "info");
     expect(screen.getByRole("tab", { name: "Mi equipo" })).toBeTruthy();
     await tick(10_000);
     expect(dialMock).toHaveBeenCalledTimes(1);
@@ -1141,13 +1141,22 @@ describe("KAN-137 — cuenta regresiva de 5 s y auditoría", () => {
     expect(dialMock).toHaveBeenCalledTimes(1);
   });
 
+  it("si el marcador falla no afirma que hubo llamada ni envío", async () => {
+    dialMock.mockReturnValueOnce(false);
+    render(<PanicOverlay />);
+    await tick(5000);
+    expect(context.showToast).toHaveBeenCalledWith("No se pudo abrir el marcador. Marca el 911 desde tu teléfono.", "err");
+    expect(sosMock.activate).not.toHaveBeenCalled();
+    expect(screen.getByText("No se envió ninguna alerta a tus contactos.")).toBeTruthy();
+  });
+
   it("sin contactos deshabilita Llamar a mi contacto y no inventa un aviso", async () => {
     context.user = { fam1Nombre: "", fam1Parentesco: "", fam1Cel: "" };
     render(<PanicOverlay />);
     expect(screen.getByLabelText("Llamar a mi contacto").hasAttribute("disabled")).toBe(true);
     await tick(5000);
     expect(dialMock).toHaveBeenCalledWith("911");
-    expect(context.showToast).toHaveBeenCalledWith("No hay contactos de emergencia para avisar.", "err");
+    expect(context.showToast).toHaveBeenCalledWith("No se envió ninguna alerta a tus contactos.", "info");
   });
 
   it("no muestra el texto de equipo médico en camino", () => {

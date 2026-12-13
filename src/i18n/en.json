@@ -1,4 +1,11 @@
 {
+  "No se pudo abrir el marcador. Marca el {number} desde tu teléfono.": "Could not open the dialer. Dial {number} on your phone.",
+  "No se envió ninguna alerta a tus contactos.": "No alert was sent to your contacts.",
+  "CUENTA ATRÁS": "COUNTDOWN",
+  "Marcador de emergencias": "Emergency dialer",
+  "Se abrirá el marcador del {number} en {seconds}": "The dialer will open for {number} in {seconds}",
+  "Esta llamada no envía alertas a tus contactos.": "This call does not send alerts to your contacts.",
+  "La entrega de avisos depende de cada canal.": "Alert delivery depends on each channel.",
   "Solo se eliminará del diario de este dispositivo.": "This only removes the entry from the diary on this device.",
   "Comida guardada en este dispositivo. No se pudo sincronizar.": "Meal saved on this device. Unable to sync.",
   "Preparando el micrófono…": "Getting the microphone ready…",

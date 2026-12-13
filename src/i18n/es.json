@@ -1,4 +1,11 @@
 {
+  "No se pudo abrir el marcador. Marca el {number} desde tu teléfono.": "No se pudo abrir el marcador. Marca el {number} desde tu teléfono.",
+  "No se envió ninguna alerta a tus contactos.": "No se envió ninguna alerta a tus contactos.",
+  "CUENTA ATRÁS": "CUENTA ATRÁS",
+  "Marcador de emergencias": "Marcador de emergencias",
+  "Se abrirá el marcador del {number} en {seconds}": "Se abrirá el marcador del {number} en {seconds}",
+  "Esta llamada no envía alertas a tus contactos.": "Esta llamada no envía alertas a tus contactos.",
+  "La entrega de avisos depende de cada canal.": "La entrega de avisos depende de cada canal.",
   "Solo se eliminará del diario de este dispositivo.": "Solo se eliminará del diario de este dispositivo.",
   "Comida guardada en este dispositivo. No se pudo sincronizar.": "Comida guardada en este dispositivo. No se pudo sincronizar.",
   "Preparando el micrófono…": "Preparando el micrófono…",

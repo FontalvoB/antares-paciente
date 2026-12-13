@@ -418,14 +418,18 @@ export function PanicOverlay() {
       startCall("callFamily");
       return;
     }
-    openNativeDialer(dialNumber);
+    let opened = false;
+    try {
+      opened = openNativeDialer(dialNumber);
+    } catch {
+      // El sistema puede rechazar el enlace tel:.
+    }
     recordSosContactNotice(manualContacts.length);
-    showToast(
-      manualContacts.length
-        ? t("Registramos el aviso a tus contactos de emergencia.")
-        : t("No hay contactos de emergencia para avisar."),
-      manualContacts.length ? "ok" : "err",
-    );
+    if (!opened) {
+      showToast(t("No se pudo abrir el marcador. Marca el {number} desde tu teléfono.", { number: dialNumber }), "err");
+    } else {
+      showToast(t("No se envió ninguna alerta a tus contactos."), "info");
+    }
   };
   const resolveCountdownRef = useRef(resolveCountdown);
   resolveCountdownRef.current = resolveCountdown;
@@ -804,7 +808,7 @@ export function PanicOverlay() {
               <IonIcon icon={informationCircleOutline} aria-hidden="true" />
               <span>
                 {t(
-                  "Alerta real: se notificará a tus contactos registrados por llamada y SMS.",
+                  "La entrega de avisos depende de cada canal.",
                 )}
               </span>
             </div>)}
@@ -822,8 +826,8 @@ export function PanicOverlay() {
                   <div className="sos-scroll-body">
                     <section className="sos-alert-card">
                       <header className="sos-head">
-                        <IonBadge className="sos-live on">{t("SOS EN MARCHA")}</IonBadge>
-                        <p>{t("Llamada automática al terminar")}</p>
+                        <IonBadge className="sos-live on">{t("CUENTA ATRÁS")}</IonBadge>
+                        <p>{t("Marcador de emergencias")}</p>
                       </header>
                       <div className="sos-orb-wrap">
                         <span className="sos-ripple r1" aria-hidden="true" />
@@ -848,9 +852,9 @@ export function PanicOverlay() {
                         </span>
                       </div>
                       <div className="sos-copy" role="alert" aria-live="assertive" aria-atomic="true">
-                        <h1>{t("Llamaremos a emergencias en {seconds}", { seconds: `${remaining} s` })}</h1>
+                        <h1>{t("Se abrirá el marcador del {number} en {seconds}", { number: dialNumber, seconds: `${remaining} s` })}</h1>
                         <p>
-                          {t("Al terminar se abrirá la llamada al {number} y avisaremos a tus contactos de emergencia. Si fue un error, cancela.", { number: dialNumber })}
+                          {t("Esta llamada no envía alertas a tus contactos.")}
                         </p>
                       </div>
                     </section>
@@ -1003,14 +1007,12 @@ export function PanicOverlay() {
                               )}
                         </p>
                       </div>
-            <div className="sos-demo-note">
-              <IonIcon icon={informationCircleOutline} aria-hidden="true" />
-              <span>
-                {t(
-                  "Alerta real: se notificará a tus contactos registrados por llamada y SMS.",
-                )}
-              </span>
-            </div>
+                    {countdownDone && !sosActive && (
+                      <div className="sos-demo-note" role="status">
+                        <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+                        <span>{t("No se envió ninguna alerta a tus contactos.")}</span>
+                      </div>
+                    )}
                     {sosActive && (
                       <div className="sos-delivery">
                         <div className="sos-delivery-head">
