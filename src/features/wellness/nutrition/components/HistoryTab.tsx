@@ -15,7 +15,7 @@ import {
 import { closeOutline, createOutline, trashOutline } from "ionicons/icons";
 import { parseLocalDate } from "../../state/wellness-home-store";
 import { measuredTotals } from "../diet-store";
-import type { DietEntry, PhotoDraft, PhotoEstimate } from "../diet-store";
+import type { DietEntry, PhotoDraft, PhotoEstimate, ReviewedMeal } from "../diet-store";
 import { MEAL_CATALOG, MEAL_IDS } from "../meal-catalog";
 import type { MealId } from "../meal-catalog";
 import {
@@ -62,7 +62,7 @@ interface HistoryTabProps {
   meals: Record<string, number>;
   onDelete: (entry: DietEntry) => DietEntry | null;
   onUndo: (entry: DietEntry) => boolean;
-  onEdit: (entry: DietEntry, values: PhotoEstimate) => boolean;
+  onEdit: (entry: DietEntry, values: ReviewedMeal) => boolean;
   /** Vacío sin filtro (N15): lleva a Hoy para registrar la primera comida. */
   onGoToday?: () => void;
   fmt: NutritionFormat;
@@ -124,6 +124,25 @@ export function HistoryTab({
         {parts.length ? " · " + parts.join(" · ") : ""}
       </>
     );
+  };
+  const foods = (entry: DietEntry) => {
+    const rows = entry.confirmedItems ?? entry.values.items?.map(food => ({
+      name: food.name,
+      code: food.code,
+      portion: food.unit === "unit"
+        ? t("{count} u.", { count: format(food.amount) })
+        : fmt.grams(food.amount),
+      calories: food.values?.kcal,
+    }));
+    if (!rows?.length) return <span>{t("Sin detalle de alimentos")}</span>;
+    return rows.map((food, i) => (
+      <span className="meal-food" key={i}>
+        <FoodIcon code={"code" in food ? food.code : undefined} name={food.name} />
+        <span>{food.name}<small>{food.portion}</small></span>
+        {typeof food.calories === "number" && Number.isFinite(food.calories) &&
+          food.calories >= 0 && <small>{energy(food.calories)}</small>}
+      </span>
+    ));
   };
   const shown = filtered.slice(0, visible);
   const hasMore = shown.length < filtered.length;
@@ -329,28 +348,7 @@ export function HistoryTab({
                                   : t("Del plan")}
                             </span>
                           </p>
-                          {entry.values.items?.length ? (
-                            entry.values.items.map((food, i) => (
-                              <span className="meal-food" key={i}>
-                                <FoodIcon code={food.code} name={food.name} />
-                                <span>
-                                  {food.name}
-                                  <small>
-                                    {food.unit === "unit"
-                                      ? t("{count} u.", {
-                                          count: format(food.amount),
-                                        })
-                                      : fmt.grams(food.amount)}
-                                  </small>
-                                </span>
-                                {food.values && (
-                                  <small>{energy(food.values.kcal)}</small>
-                                )}
-                              </span>
-                            ))
-                          ) : (
-                            <span>{t("Sin detalle de alimentos")}</span>
-                          )}
+                          {foods(entry)}
                           <p className="wl-diet-entry-kcal wl-num">
                             {nutrients(entry)}
                           </p>
@@ -442,6 +440,7 @@ export function HistoryTab({
       <IonActionSheet
         isOpen={!!deleting}
         header={t("¿Eliminar este registro?")}
+        subHeader={t("Solo se eliminará del diario de este dispositivo.")}
         buttons={[
           {
             text: t("Eliminar registro"),
@@ -514,9 +513,10 @@ export function HistoryTab({
               </IonButton>
             </header>
             {editing.confirmed ? (
-              <p>
-                {nutrients(editing)} · {t("Sin detalle de alimentos")}
-              </p>
+              <div>
+                {foods(editing)}
+                <p>{nutrients(editing)}</p>
+              </div>
             ) : draft.items ? (
               <ManualEntry
                 fmt={fmt}

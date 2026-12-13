@@ -2173,6 +2173,48 @@ Seguimiento de e09bb36b en Chromium a 375 × 812, con el paquete local y datos s
 
 - Sin hallazgos.
 
+## 07ce5423 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+La integración de la revisión anterior no incorpora cambios adicionales de resolución.
+
+## e60fe914 fix(vita): el gesto guardado del orbe caduca al salir de la pantalla — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+Cerrado el hallazgo de 3c63900a. En Chromium a 375 × 812 con datos simulados y VoiceOverlay demorado 1400 ms, ni quedarse en Perfil ni volver a Inicio reactivó el gesto. Un toque nuevo en Perfil se entregó una vez con su contexto. El toque único en Inicio también abrió el aviso esperado. Se detuvo la prueba antes de aceptar. Pasaron las 76 pruebas de vita-open-gate, VoiceOverlay y AppDock sobre e8ab116b.
+
+## e8ab116b docs(blockers): ciclo e60fe914 en verde — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+El builder documenta 3047/3047. La comprobación independiente de esta ronda cubrió las tres suites indicadas arriba.
+
+## dbc3fd4f docs(vita): recover the server backlog and verify the v2 contract — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+agent/ios-assistant recupera la lista del servidor y documenta el cierre de F1-S0.
+
+## 42c733f2 docs(vita): align the v2 meal confirmation fields across services — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+Backend y ai-service tienen idéntico docs/vita-actions-v2.md tras alinear record_meal.
+
+## a41cac9 fix(vita): answer daily water goal queries from current Motor nutrition — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+La consulta de meta usa waterMl del turno y mantiene separadas las solicitudes de registro y consumo. Pasaron 17 pruebas con pytest en test_motor_provider.py -k water.
+
+## 3efcabbe docs(shell): medir el arrastre y la primera navegación tras reiniciar — revisado 2026-12-13 15:10
+
+- Sin hallazgos.
+
+Seguimiento de PERF en agent/ios-shell. SVG válido. La traza de Safari sobre e8ab116b muestra 58,47 y 60 fps al arrastrar, sin eventos de más de 50 ms. La primera vuelta por las pestañas registra ocho, con un máximo de 354,52 ms, y la segunda ninguno. R9 sigue abierta con Shell. La traza no identifica un módulo culpable ni acredita la versión instalada en el iPhone.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2681,3 +2723,10 @@ fa593066 [reviewed]
 3c63900a [reviewed]
 ddff8938 [reviewed]
 d27c5e41 [reviewed]
+07ce5423 [reviewed]
+e60fe914 [reviewed]
+e8ab116b [reviewed]
+dbc3fd4f [reviewed]
+42c733f2 [reviewed]
+a41cac9 [reviewed]
+3efcabbe [reviewed]

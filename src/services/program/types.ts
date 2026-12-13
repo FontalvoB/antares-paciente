@@ -30,12 +30,22 @@ export interface NutritionMealDto {
   sortOrder: number
 }
 
+export interface NutritionIntakeItem {
+  name: string
+  portion: string
+  calories?: number | null
+  proteinG?: number | null
+  carbsG?: number | null
+  fatG?: number | null
+}
+
 /**
  * Log de intake de hoy del snapshot `nut` (SPEC nutrition-intake-adherence):
  * verdad server-side del progreso nutricional. Para `nut` la lista SIEMPRE
  * viene materializada (`[]` sin logs, nunca null).
  */
 export interface NutritionIntakeLogDto {
+  items?: NutritionIntakeItem[] | null
   mealCode: 'des' | 'alm' | 'mer' | 'cen' | 'agua'
   localDate: string
   calories?: number | null

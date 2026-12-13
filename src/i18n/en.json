@@ -1,4 +1,6 @@
 {
+  "Solo se eliminará del diario de este dispositivo.": "This only removes the entry from the diary on this device.",
+  "Comida guardada en este dispositivo. No se pudo sincronizar.": "Meal saved on this device. Unable to sync.",
   "Preparando el micrófono…": "Getting the microphone ready…",
   "El micrófono aún no estaba listo. Mantén pulsado hasta ver «Te escucho».": "The microphone wasn’t ready yet. Hold until you see “I’m listening”.",
   "Hay comidas sin datos de energía": "Some meals are missing calorie data",
