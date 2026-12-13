@@ -2215,6 +2215,85 @@ La consulta de meta usa waterMl del turno y mantiene separadas las solicitudes d
 
 Seguimiento de PERF en agent/ios-shell. SVG válido. La traza de Safari sobre e8ab116b muestra 58,47 y 60 fps al arrastrar, sin eventos de más de 50 ms. La primera vuelta por las pestañas registra ocho, con un máximo de 354,52 ms, y la segunda ninguno. R9 sigue abierta con Shell. La traza no identifica un módulo culpable ni acredita la versión instalada en el iPhone.
 
+
+## abb41326 · Revisión integral de iOS · 2026-12-13
+
+**4 P0 y 15 P1.** Prioridad inmediata a la promesa de un aviso de emergencia que no se envía, los controles de SOS recortados, la duplicación de Vita y el registro manual de comida. Las tareas reflejan el estado de la versión revisada. Cada dueño mantiene el estado actual en su TASKS.md.
+
+### Alcance y evidencia
+
+Revisé la instantánea completa de agent/ios-ui en abb41326. Los cambios hasta b8c7d73b solo afectan TASKS.md y BLOCKERS.md. Contrasté DESIGN.md, modules-north-star.md y las 14 imágenes de las tres rondas de feedback del 12 de diciembre. U1–U13 orientan las prioridades de SOS, orbe, hojas, contraste, Perfil y captura de comida.
+
+Usé el build web de producción en Safari de los simuladores iOS 27 con datos ficticios de kan173 y API local. Cada lámina contiene 16 capturas. Las letras s y l identifican mini y Max, l y d identifican claro y oscuro, 1 y 2 identifican texto normal y doble. Los controles de Safari reducen el alto disponible. El contenido normal medía 17 px en la raíz. La categoría accessibility-extra-large dio 40 px, así que ajusté la raíz a 34 px para medir exactamente el 200 %. Esto permite detectar tamaños fijos y desbordes. Hay que confirmar el alto útil en la app nativa.
+
+| Simulador | Claro | Claro 200 % | Oscuro | Oscuro 200 % |
+|---|---|---|---|---|
+| iPhone 13 mini · 375 pt | [sl1](docs/agents/evidence/review-abb41326/sl1.jpg) | [sl2](docs/agents/evidence/review-abb41326/sl2.jpg) | [sd1](docs/agents/evidence/review-abb41326/sd1.jpg) | [sd2](docs/agents/evidence/review-abb41326/sd2.jpg) |
+| iPhone 18 Pro Max · 440 pt | [ll1](docs/agents/evidence/review-abb41326/ll1.jpg) | [ll2](docs/agents/evidence/review-abb41326/ll2.jpg) | [ld1](docs/agents/evidence/review-abb41326/ld1.jpg) | [ld2](docs/agents/evidence/review-abb41326/ld2.jpg) |
+
+### Comprobaciones por recorrido
+
+| Módulo | Resultado y reproducción |
+|---|---|
+| Inicio y orbe | La barra centra SOS y las secciones tienen iconos. En ld2-home el texto reservado a VoiceOver se imprime junto a la burbuja. En arranque directo se repite en Perfil y Protocolo. Tras cargar Nutrición, el anuncio pasa a medir 1 × 1. Solo wellness-diet.css:62 define la clase global. protocol-screen.css:14 la limita a .pr-screen y el orbe vive fuera. |
+| Hoy y Protocolo | Se cubrieron inicio, parcial, racha, pausa, bloqueo, error, sin conexión y cierre. El cofre acreditó 30 puntos al seleccionar el botón dentro de .pr-focus. El selector global encontró dos. |
+| Nutrición | Registro manual con búsqueda, confirmación, vuelta al historial, persistencia de la prueba, galería simulada, análisis fallido, carga lenta, plan vencido, parcial y vacío. Sin conexión falló una espera de .wl-diet-header. Al repetir el recorrido aislado pasó. No atribuyo ese timeout a pérdida de datos. |
+| Ejercicio | La prueba aislada completó cuatro movimientos con reloj simulado, pausa, continuación, 10 puntos y vuelta al protocolo. La captura sd1-session muestra la opción de retomar la sesión guardada. Con el caso pendiente, Vita dijo «¿Revisamos tu sesión de hoy?» aunque why incluía las 5,2 horas de sueño. |
+| Vita | Probé panel, compositor, sugerencias y entrada de voz hasta el aviso de privacidad. En los pares ld1 y ld2 el contenido de chat y voz cambia muy poco al duplicar el texto. El aviso y el chat se revisaron sin enviar datos a proveedores. |
+| Perfil y Explorar | Comparé tarjetas del plan, avatar, accesos y búsqueda con las referencias. En los dos temas, al simular QuotaExceededError al escribir, el botón Avisar siguió con aria-pressed=false. |
+| Notificaciones y Bandeja | Con un logro ficticio y un 403 la hoja volvió al estado anterior sin explicar el fallo. El toque en Compartir logro cerró la hoja en Inicio. Se distingue el reintento de cuestionarios del error de mensajes, que carece de acción. |
+| SOS | Revisé cuenta, contacto, cancelación y activación por separado en código. En Chromium a 375 pt y 200 % el botón de contacto se extiende de x=279 a x=481. En ambos simuladores también se recorta. No se activó ninguna alerta ni llamada real. |
+| Medicación | Revisé registro, deshacer, actualización por conflicto y tratamiento de errores en MedicationsPage.tsx. La muestra contiene tres tomas. El problema visible está en las cinco pestañas. Como roster.tsv no asigna este módulo, remití la tarea al integrador. |
+
+### Verificación transversal
+
+- Vite compiló. Playwright en Chromium pequeño claro dio **34 de 40** en las suites originales de Nutrición, Protocolo y Ejercicio. Cuatro casos de Ejercicio aún buscan .ex-vita-text. En una copia temporal del recorrido pendiente observé el texto actual y verifiqué el resto de la sesión. Las otras dos incidencias fueron cofre y Nutrición sin conexión. Las repeticiones aisladas no cambian el resultado original.
+- El escáner de i18n cubrió 2982 llamadas estáticas sin claves ausentes en inglés. En la muestra en inglés de Inicio, Dieta, Ejercicio, Perfil y Medicación no detecté etiquetas principales en español. En el indicador activo del dock medí 4,91 a 1 en claro y 6,03 a 1 en oscuro. Las zonas ampliadas por pseudoelementos de Avisar cuentan para el toque. El calendario sí pierde ancho efectivo.
+- El CSS inicial compilado ocupa 1 188 303 B, 214 864 B con gzip. Los cuatro console.log de src/utils/pushNotifications.ts desaparecen en producción. En dos vueltas por cinco pantallas con Chromium por tema no observé tareas largas de más de 50 ms. No extrapolo ese resultado al iPhone ni atribuyo los tiempos de arranque del simulador al CSS. La carga de la Mac superó 900 durante las repeticiones.
+- La revisión no acredita el binario de TestFlight, la cámara física, una conversación con micrófono, la recepción de avisos por terceros ni persistencia contra servicios reales. No hubo compilaciones nativas. Las láminas contienen únicamente datos simulados. Los controles se probaron con acciones de interfaz y accesos directos del arnés de pruebas. No certifican todas las combinaciones de gestos ni el contraste de cada estado.
+
+### Tareas asignadas
+
+#### P0 · ios-shell
+
+- [ ] L · P0 · REV-abb41326-01 · SOS promete avisar a contactos al acabar la cuenta atrás, pero solo guarda un registro local (PanicOverlay.tsx:406–428, 850–854 y sos-store.ts:99). La activación real exige otra confirmación. Que la cuenta y el resultado indiquen exactamente qué se envió, sin prometer avisos sin acuse. Probar con 0 y 1 contacto, cancelación y fallo usando dobles, sin llamadas reales.
+- [ ] L · P0 · REV-abb41326-02 · SOS al 200 % recorta «Llamar a mi contacto» y el estado de la cuenta (PanicOverlay.tsx:850–899, captura sl2-sos). Mantener visibles, legibles y alcanzables número, cuenta, ambas acciones y Cancelar en mini y Max, claro y oscuro, sin desplazamiento lateral durante los 5 s.
+- [ ] V · P0 · REV-abb41326-03 · Vita muestra el anuncio de lector de pantalla junto al mensaje y lo parte letra a letra al abrir Perfil o Protocolo antes de Nutrición (VitaBubbleHost.tsx:64, capturas sl2-prof y sl2-protocol). La clase wl-sr-only depende del CSS diferido de Dieta. Garantizar una sola copia visual y un anuncio accesible desde arranque en frío, sin tapar acciones al 100 y 200 % en ambos temas.
+
+#### P0 · ios-protocol
+
+- [ ] P1b · P0 · REV-abb41326-06 · Registro manual pierde la franja en mini y corta «Tomar foto» y «Confirmar registro» en Max al 200 % (sl2-manual y ll2-manual, wellness-diet.css:1286,1331). Mostrar siempre la comida elegida y ambos textos completos. Comprobar con teclado, español e inglés y ambos temas, sin ocultar validación ni confirmación.
+
+#### P1 · ios-shell
+
+- [ ] L · P1 · REV-abb41326-14 · Inicio y dock mantienen etiquetas de 11–12 px al duplicar el texto. SOS sigue en 11 px y Racha/Puntos usan 11 px (home-v2.css:115,707, ld2-home). Respetar el mínimo de 12 y Dynamic Type sin abreviar ni superponer las cinco acciones, en ambos idiomas, tamaños y temas.
+- [ ] L · P1 · REV-abb41326-18 · El CSS global de 946 303 B se importa desde main.tsx y la hoja inicial compilada pesa 1 188 303 B. Separar reglas de pantallas diferidas sin dejar utilidades compartidas en módulos opcionales. Acreditar bytes iniciales y tiempos antes/después con la misma carga, y probar entrada directa y regreso en ambos temas sin parpadeo ni cambios de cascada.
+
+#### P1 · ios-protocol
+
+- [ ] P1b · P1 · REV-abb41326-07 · Historial en mini ofrece celdas de 43 × 44 pt y los días de dos cifras necesitan 38 pt en una muestra de 34 al 200 % (wellness-diet.css:1036–1072). Asegurar 44 × 44 efectivos para cada fecha, días 10–31 legibles y filtro correcto sin invadir el día contiguo.
+- [ ] P1b · P1 · REV-abb41326-08 · La edición de una comida de ayer cierra el diálogo como guardada pero uploadMeal descarta fechas distintas de hoy sin avisar (WellnessDiet.tsx:412–418,835–840 y HistoryTab.tsx:495). Indicar el alcance local antes de guardar si no puede sincronizarse y mostrar el estado tras reabrir. Probar ayer, hoy y fallo de red sin sobreescribir registros confirmados.
+- [ ] P1b · P1 · REV-abb41326-09 · El caso cofre falla por dos botones llamados «Abrir cofre» (e2e/protocol-states.spec.mjs:138–142). Identificar el CTA de Ahora y probar también la entrada de Tu día en recorridos independientes. Verificar una única recompensa por día y el estado al volver.
+
+#### P1 · ios-exercise
+
+- [ ] P3b · P1 · REV-abb41326-04 · Ejercicio cambia la duración de movimientos cortos. Con kan173, el plan de 1 min inicia en 2 min (ll2-session). motor-exercise-plan.ts:11,26 permite descuentos negativos. Probar 1 min y una sesión menor de 15 min en modo suave. Ningún ajuste para reducir la duración debe aumentarla y el total debe coincidir con los relojes.
+- [ ] P3b · P1 · REV-abb41326-05 · La sugerencia genérica «¿Revisamos tu sesión de hoy?» desplaza la razón del Motor (ExerciseHint.tsx:19–25, WellnessExercise.tsx:533–539 y VitaBubbleHost.tsx:32). Mostrar el motivo disponible sin duplicar avisos. Actualizar las pruebas de e2e/exercise-states.spec.mjs:92–96 que buscan .ex-vita-text y .ex-vita. Verificar pendiente con 5,2 h de sueño, fuerza, recuperación, descarga y fin de sesión sin omitir aserciones.
+- [ ] P3b · P1 · REV-abb41326-15 · El chat y el permiso de voz apenas crecen al pasar de 17 a 34 px de raíz (ld1-chat frente a ld2-chat y ld1-voice frente a ld2-voice). vita.css:436,529,645 y ai-disclosure.css:77,122,143 fijan contenido en píxeles. Escalar mensajes, campo, finalidad y destinatarios de datos, con desplazamiento hasta ambas decisiones y cierre accesible al 200 %.
+- [ ] P3b · P1 · REV-abb41326-19 · En sesión guiada al 200 % la ilustración desplaza fuera del primer vistazo parte del reloj y Pausar (ll2-session, ld2-session, GuidedSession.tsx:94–125). Mantener reloj completo, pausa y SOS simultáneamente visibles sin desplazar la pantalla. Comprobar también el reanudo y el cambio de ejercicio en ambas tallas.
+
+#### P1 · ios-profile
+
+- [ ] PF · P1 · REV-abb41326-10 · Notificaciones ofrece «Compartir logro» pero el toque solo marca leído y cierra la hoja (NotificationsModal.tsx:175–181,303 y notification-presentation.ts). Abrir la acción de compartir con confirmación del usuario o retirar la promesa. Verificar logro local y remoto con VoiceOver y cancelación sin envío.
+- [ ] PF · P1 · REV-abb41326-11 · Marcar todas silencia el rechazo del servidor y el estado vacío carece de acción (NotificationsModal.tsx:185,247–251). Tras un 4xx conservar las no leídas y explicar cómo reintentar. Ofrecer Actualizar en vacío y verificar fallo parcial sin repetir las ya leídas.
+- [ ] PF · P1 · REV-abb41326-12 · Bandeja queda sin salida en inboxStatus failed (WellnessHome.tsx:669–673). Dar reintento para los mensajes, distinto del de cuestionarios, con estado de carga y recuperación en la misma hoja. Comprobar fallo de una sección con la otra disponible.
+- [ ] PF · P1 · REV-abb41326-13 · Explorar pierde «Avisar» si localStorage permite leer pero falla al escribir (explore-preferences.ts:28–39,54–61). read recupera la caché anterior aunque write actualizó memoria. Simular QuotaExceededError, mantener el cambio durante la sesión y avisar de que no persistió al reiniciar.
+- [ ] PF · P1 · REV-abb41326-16 · En Perfil y Explorar los títulos de avatar y los accesos quedan diminutos frente a su descripción o buscador ampliados (ld2-prof y ld2-explore, global.css:27750 y explore.css:197–206). Nutrición se mantiene en 11 px en mini al 200 %. Respetar 12 px mínimos y escalar etiquetas y tarjetas sin perder acciones ni texto en ambos idiomas y temas.
+
+#### P1 · ios-builder
+
+- [ ] P1 · P1 · REV-abb41326-17 · Medicación divide «Mi lista», «Inventario», «Reportes» e «Historial» dentro de las palabras al 200 % (sl2-medications y ld2-medications, MedicationsPage.tsx:354 y global.css:33910). Adaptar las cinco pestañas para conservar palabras completas y selección reconocible con 44 pt de toque, en mini y Max, español e inglés.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
