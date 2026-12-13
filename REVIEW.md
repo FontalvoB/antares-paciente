@@ -2135,6 +2135,26 @@ Revisión conjunta de 49 commits hasta 65ed8357 en integración y 11 adicionales
 - Revisé las capturas pf-cap de Perfil y del cambio de día. En ambos temas el aviso pasó de «Requieren tu acción» a «Esta semana» y conservó la marca de no leído. Las mediciones de montaje de Perfil provienen del simulador de ios-profile. No repetí la prueba nativa.
 - 8f7b2654 conserva el P0 de carga anticipada de voz de e09bb36b. Esta ronda no modifica el arranque ni el globo de Vita.
 
+## e0385ca5 perf(vita): no pedir el SDK de voz antes del gesto o del reposo — revisado 2026-12-12 19:31
+
+- Sin hallazgos.
+
+Seguimiento de e09bb36b. Confirmé el cierre del P0 en Chromium a 375 × 812 con el paquete de producción local y el fixture kan173. Al retener requestIdleCallback durante 3,1 s tras aparecer «Para ahora» hubo cero solicitudes de voz. Al liberar el reposo se cargaron VoiceOverlay y el SDK. En otro arranque, dos toques previos al reposo provocaron una sola descarga de cada módulo y una sola entrega pendiente con origen Inicio. La prueba se detuvo en el consentimiento, sin iniciar audio real.
+
+El hallazgo medio de e09bb36b sigue vigente. Al demorar VoiceOverlay 800 ms, tocar el orbe una vez en Inicio y pasar a Perfil, el evento pendiente conservó home y el rechazo abrió voice-modal y ai-disclosure-modal sobre prof. No se cuenta de nuevo. Pasaron las 74 pruebas de vita-open-gate, VoiceOverlay y AppDock en una copia aislada de 1fcdbee6.
+
+## fa593066 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 19:31
+
+- Sin hallazgos.
+
+## 68af322f docs(blockers): suites verdes en d6cb0539 y fa593066 — revisado 2026-12-12 19:31
+
+- Sin hallazgos.
+
+## 1fcdbee6 docs(tasks): PERF arranque cerrado con medición antes/después — revisado 2026-12-12 19:31
+
+- Sin hallazgos.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2635,3 +2655,7 @@ e2f4449b [reviewed]
 5938883b [reviewed]
 8f7b2654 [reviewed]
 678f5d00 [reviewed]
+e0385ca5 [reviewed]
+fa593066 [reviewed]
+68af322f [reviewed]
+1fcdbee6 [reviewed]
