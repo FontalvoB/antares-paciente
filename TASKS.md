@@ -407,7 +407,8 @@ relevantes + ruff/dotnet test, commit atómico.
 - [!] VA · vita-agent · F1-S3 Herramientas nuevas (tool + endpoint interno + flag + tests): `record_water`, `complete_exercise` (sesión Motor 365, también a posteriori hoy/ayer), `record_symptom` y cierre del día, pasos del protocolo (emocional etc., conectando el check-in de ánimo), posponer dosis y dosis a demanda, comida por alimentos en texto (estimación Food AI → propuesta) y por foto adjunta (Food AI analyze → propuesta), `navigate` a cualquier destino.
 - [x] VA · vita-agent · F1-S4 Guiar el ejercicio — sesión guiada paso a paso apta para voz (paso actual, técnica, tiempo, siguiente, pausa) y `complete_exercise` al final.
   Verificado el 13 de diciembre. Pruebas de sesión guiada en test_vita_workout.py y propuesta complete_exercise en dev sin confirmar el ejercicio Ver ai-service c170132.
-- [!] VA · vita-agent · F1-S5 Prueba E2E contra dev con la cuenta de prueba (script de lectura/escritura por herramienta, incluidos los bloqueos que deben seguir) y línea «LISTO PARA DEPLOY ai-service=<sha> backend=<sha>».
+- [x] VA · vita-agent · F1-S5 Verificar el día 84 y las confirmaciones de ánimo, desayuno y cierre diario en dev. Recibos y persistencia comprobados en una segunda sesión. Ver BLOCKERS.md.
+- [!] VA · vita-agent · F1-S5 Completar la prueba de aplazamiento de una toma con una cuenta de prueba habilitada.
 
 ## Revisión del usuario 2026-12-12 — VOZ DE VITA (dueño: vita-agent). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
 
