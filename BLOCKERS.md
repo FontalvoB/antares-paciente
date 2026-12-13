@@ -310,3 +310,5 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - Cierre del 12/12 a las 19:19. Xcode completó el build incremental en 50 s usando el cupo compartido de ios-profile y el paralelismo predeterminado. Se verificaron los tres recorridos con AXe en Capacitor sobre el simulador 43E3A111. Se retiró la copia temporal con datos de prueba y se apagó el simulador.
 - Pasaron el build web completo, lint, i18n y las 55 pruebas de Perfil, Explorar y Notificaciones. Evidencia en UX_MAP.md y capturas locales en screenshots/2026-12-12/tap/pf-cap-*. Alcance de la verificación limitado a agent/ios-profile.
 - Estado: RESUELTO
+- d6cb0539: **suite completa en verde, 3044/3044 (373 archivos).**
+- fa593066: profile (2) + review + PERF/R12 (e0385ca5: el SDK de voz no se pide antes del gesto ni del reposo). **Suite completa en verde, 3045/3045 (373 archivos).** App.app compilado con xcode-slot.sh y listo para el instalador automático.
