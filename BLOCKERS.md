@@ -381,3 +381,11 @@ Pendiente de que el orquestador configure MEDICATION_DEMO_USER_IDS_DEV y desplie
 MED-2 LISTO ai-service=70d7481 backend=9b5d8e05
 
 F1-S3 implementada. Ruff y pytest 4747 aprobadas, 120 omitidas. Backend compilado, 3635 unitarias aprobadas, 105 omitidas. EF sin diferencias y SQL revisado. Falta ejecutar la prueba de concurrencia con COP_TEST_DB_CONNECTION en una base de integración aislada. El GET autenticado de pautas aún devuelve 404 y canSnooze sigue en false. Desplegar migración y backend antes de ai-service. Se necesita que el clínico de prueba con Medications.Manage cree la pauta de la cuenta de prueba siguiendo docs/medication-prn.md, o disponer de una sesión ERP de prueba autorizada. Después comprobar propuesta, confirmación e historial. La cuenta de paciente no prescribe.
+
+### 2026-12-13 · F2-S1 · Latencia de voz y permiso de saludo N3
+
+LISTO PARA DEPLOY ai-service=33c7a17
+
+4755 pruebas pasaron y 120 se omitieron. La prueba ASGI de conocimiento público recibió los tokens de la primera frase con el modelo bloqueado y cortó la continuación al interrumpir. Las cifras y los datos privados esperan el resultado completo. Pendiente medir la latencia real tras desplegar. Al consultar la etiqueta de /ecs/cooppadresd-ai en us-east-2, AWS devolvió «Your session has expired. Please reauthenticate using 'aws login'.» Hace falta renovar la sesión del perfil default fuera del chat para la lectura de vita_turn. No se accedió a los eventos.
+
+En ElevenLabs abrir Agents → agente Vita de dev → Security → Overrides, habilitar solo First message entre los permisos nuevos y guardar. Conservar el idioma español. Guía https://elevenlabs.io/docs/eleven-agents/customization/personalization/overrides . Después, el orquestador puede habilitar Vita:VoiceFirstMessageEnabled en el backend de dev. Probar una sesión nueva que envíe conversation_config_override.agent.first_message una vez y comprobar ausencia de 1008 y de saludo repetido.
