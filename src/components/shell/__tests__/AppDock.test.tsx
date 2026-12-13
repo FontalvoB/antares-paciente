@@ -219,6 +219,21 @@ describe("PatientLayout monta el dock una sola vez", () => {
     const panels = container.querySelectorAll("[data-panel-origin]");
     expect(panels).toHaveLength(1);
     expect(panels[0].getAttribute("data-panel-origin")).toBe(module);
+    const orb = screen.getByRole("button", { name: "Hablar con Vita" });
+    vi.useFakeTimers();
+    try {
+      const pointer = { button: 0, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 };
+      fireEvent.pointerDown(orb, pointer);
+      act(() => { vi.advanceTimersByTime(550); });
+      fireEvent.pointerUp(orb, pointer);
+      fireEvent.click(orb, { detail: 1 });
+      expect(vita.open).toHaveBeenCalledOnce();
+      fireEvent.keyDown(orb, { key: "Enter", shiftKey: true });
+      expect(vita.open).toHaveBeenCalledTimes(2);
+      expect(app.openVoice).not.toHaveBeenCalled();
+      fireEvent.click(orb, { detail: 0 });
+      expect(app.openVoice).toHaveBeenCalledOnce();
+    } finally { vi.useRealTimers(); }
   });
 
   it.each(["home", "prof"])("pide voz de Evaluaciones desde %s con la pantalla real", origin => {
