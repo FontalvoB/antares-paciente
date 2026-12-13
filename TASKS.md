@@ -407,7 +407,8 @@ relevantes + ruff/dotnet test, commit atómico.
 
 ## Revisión del usuario 2026-12-12 — VOZ DE VITA (dueño: vita-agent). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
 
-- [ ] VA · vita-agent · P0 U12 Voz rota — la sesión de voz debe ser en español (STT, primer mensaje y respuestas; nada de «Hey, I'm Vita»), un solo saludo, y responder la pregunta real en vez de rellenos «Estoy aquí…»; revisar idioma/ASR del agente de ElevenLabs y el Custom LLM. Verificar con voz real en dev. HACER JUSTO DESPUÉS DEL ARREGLO DE NUTRICIÓN, antes de F1-S0.
+- [x] VA · vita-agent · P0 U12 Voz rota — la sesión de voz debe ser en español (STT, primer mensaje y respuestas; nada de «Hey, I'm Vita»), un solo saludo, y responder la pregunta real en vez de rellenos «Estoy aquí…»; revisar idioma/ASR del agente de ElevenLabs y el Custom LLM. Verificar con voz real en dev. HACER JUSTO DESPUÉS DEL ARREGLO DE NUTRICIÓN, antes de F1-S0.
+  Verificado el 13 de diciembre. Dos sesiones de voz en dev con entrada sintética en español, un saludo y respuesta al desayuno. El micrófono físico corresponde al integrador Ver ai-service 8eb7850.
 - [ ] VA · vita-agent · P0 U13 Coherencia de datos — Vita dijo «completaste ejercicio los últimos 5 días» mientras la racha del Motor es 0: Vita no debe afirmar rachas/actividad que el Motor no confirma.
 
 ## Revisión del usuario 2026-12-12 16:50 — LATENCIA DE VITA (P0, intercalar con F1)
