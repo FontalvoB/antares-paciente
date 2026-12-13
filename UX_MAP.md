@@ -564,3 +564,7 @@ Modo A. [frontend] El SOS manual inicia cinco segundos para abrir el marcador co
 [backend] Desde el panel de ayuda, activar SOS y confirmar es un flujo separado. Un aviso se presenta como enviado solo cuando el servicio confirma el canal. Si falla, se ofrece reintentar. Desde Vita se entra en revisión sin iniciar la cuenta ni enviar una alerta.
 
 La cuenta presenta primero el número y los segundos restantes. El pie deja a la vista las dos llamadas y Cancelar incluso al duplicar el texto. Los detalles de contacto y ubicación pueden desplazarse. El lector anuncia la cuenta una sola vez por segundo.
+
+### Vita al entrar en un módulo · 13 de diciembre
+
+Modo A. [frontend] Al entrar en Perfil o Protocolo desde Inicio, la primera sugerencia se ve una sola vez. El anuncio de estado queda disponible para el lector desde el arranque, incluso sin la hoja de Nutrición. Tocar el mensaje abre el contexto y cerrar devuelve el foco al orbe. Sin propuesta no se reserva una fila de mensaje.

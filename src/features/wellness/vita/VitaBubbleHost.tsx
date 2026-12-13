@@ -61,7 +61,7 @@ export function VitaBubbleHost({ source, blocked }: { source: VitaModuleId; bloc
         }
         origin.current = null;
       }}>
-      <span className="wl-sr-only" role="status" aria-live="polite">{t("Vita: {text}", { text: message.text })}</span>
+      <span className="wl-sr-only" role="status" aria-live="polite" aria-atomic="true">{t("Vita: {text}", { text: message.text })}</span>
       <IonButton className="vita-speech-text" fill="clear" aria-haspopup="dialog"
         onClick={() => { if (requestVitaPanel(message)) dismiss(); }}>
         <span>{message.text}</span>

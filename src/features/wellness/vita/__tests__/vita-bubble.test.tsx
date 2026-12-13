@@ -4,7 +4,7 @@ import { VitaBubbleHost } from "../VitaBubbleHost";
 import { vitaBubble } from "../vita-bubble";
 import { onVitaPanelRequest } from "../panel-store";
 
-vi.mock("../../../../i18n/I18nContext", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("../../../../i18n/I18nContext", () => ({ useI18n: () => ({ t: (key: string, params?: { text: string }) => params ? key.replace("{text}", params.text) : key }) }));
 const message = { id: "exercise.today", source: "exercise", text: "¿Revisamos tu sesión?", action: { prompt: "Ver mi sesión" } } as const;
 const host = (blocked = false) => <VitaBubbleHost source="exercise" blocked={blocked} />;
 const tick = () => act(() => { vi.advanceTimersByTime(2000); });
@@ -22,6 +22,10 @@ it("acepta una sola propuesta por visita, pasa el contexto y no envía nada", ()
     vitaBubble.say(message);
     tick();
     expect(container.querySelectorAll(".vita-speech")).toHaveLength(1);
+    const announcement = container.querySelectorAll('[role="status"]');
+    expect(announcement).toHaveLength(1);
+    expect(announcement[0].textContent).toBe("Vita: " + message.text);
+    expect(container.querySelector(".vita-speech-text")?.textContent).toBe(message.text);
     fireEvent.click(container.querySelector(".vita-speech-text")!);
     expect(open).toHaveBeenCalledExactlyOnceWith(message);
     vitaBubble.say({ ...message, id: "again" });
