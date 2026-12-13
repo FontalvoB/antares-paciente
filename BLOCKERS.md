@@ -421,3 +421,22 @@ LISTO PARA DEPLOY ai-service=33c7a17
 En ElevenLabs abrir Agents → agente Vita de dev → Security → Overrides, habilitar solo First message entre los permisos nuevos y guardar. Conservar el idioma español. Guía https://elevenlabs.io/docs/eleven-agents/customization/personalization/overrides . Después, el orquestador puede habilitar Vita:VoiceFirstMessageEnabled en el backend de dev. Probar una sesión nueva que envíe conversation_config_override.agent.first_message una vez y comprobar ausencia de 1008 y de saludo repetido.
 
 LISTO PARA DEV agent/ios-ui=291d5271ec766b8333a23f7123832712376fe67c (2026-12-13: shell 7 + protocol 7 + profile 6 + exercise 7 + assistant 3 + review 1; suite completa 3074/3074 en 378 archivos; tsc, lint e i18n sin errores; App.app en ios/DerivedData-agent)
+### 2026-12-13 · MED-1 y F1-S5 · Aplazamiento verificado
+
+Con backend 2c5faeef, GET me/capabilities devolvió canSnooze=true. Había una toma pendiente dentro de la ventana, sin necesidad de crear otra pauta. POST me/medications/doses/{doseId}/snooze con 15 minutos devolvió 204. Dos lecturas devolvieron snoozedUntil a 900 segundos, status pending y scheduledAt sin cambios. Tras iniciar otra sesión quedaban 12 minutos de aplazamiento. Cerrada la verificación de la API de la app.
+
+En las consultas por chat no se generó una tarjeta. El DTO de ai-service descartaba doseId y el adaptador de referencias asignaba el identificador del tratamiento. La comprobación de la propuesta de chat requiere desplegar la corrección de ai-service.
+
+### 2026-12-13 · F2-S2 · Prueba de entrega en dispositivo
+
+LISTO PARA DEPLOY backend=2c3b877c
+
+En dev, GET people/me/vita-proactive/preferences devolvió HTTP 200 con enabled=false y channels.push=false. No se cambiaron preferencias ni se emitieron notificaciones. Para verificar entrega tras desplegar se necesita un dispositivo móvil de prueba registrado, consentimiento voluntario desde Perfil, FCM y VitaProactive habilitados y modo MED-1. El contrato del token para F2-A3 y de la apertura de Vita figura en docs/vita-actions-v2.md. Aún falta comprobar recepción, apertura y retirada de token en dispositivo.
+
+### 2026-12-13 · MED-1 · Propuesta de Vita tras lectura de la toma
+
+LISTO PARA DEPLOY ai-service=0ff7291
+
+Se conserva doseId por toma y se usa una referencia efímera del turno actual. La prueba de voz lee la pauta, propone y espera confirmación. Ruff y pytest pasaron con 4758 pruebas aprobadas y 120 omitidas. Tras desplegar, comprobar una nueva propuesta para una toma pendiente dentro de los 100 minutos y verificar confirmación idempotente y persistencia. La operación directa de la app ya se verificó y no hace falta repetirla.
+
+MED-2 sigue pendiente en dev. A las 18:07 de Bogotá, ambas consultas autenticadas de pautas PRN e historial devolvieron 404. Verificar después del despliegue y de la creación por un clínico autorizado.
