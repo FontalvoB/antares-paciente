@@ -375,3 +375,9 @@ LISTO PARA DEV agent/ios-ui=515a8146b66766ffb053e2aa8feddc48c8739803 (2026-12-13
 MED-1 LISTO backend=2c5faeef userId=01a0cb1a-b4eb-7186-ab3a-3eaa58329537
 
 Pendiente de que el orquestador configure MEDICATION_DEMO_USER_IDS_DEV y despliegue API. Con la variable vacía sigue vigente la pareja reservada. Una lista explícita sustituye el valor predeterminado. Para conservar también la cuenta reservada, incluir su UserId en la lista. Tras el despliegue verificar canSnooze y el aplazamiento en dev.
+
+### 2026-12-13 · MED-2 · Pauta clínica en dev
+
+MED-2 LISTO ai-service=70d7481 backend=9b5d8e05
+
+F1-S3 implementada. Ruff y pytest 4747 aprobadas, 120 omitidas. Backend compilado, 3635 unitarias aprobadas, 105 omitidas. EF sin diferencias y SQL revisado. Falta ejecutar la prueba de concurrencia con COP_TEST_DB_CONNECTION en una base de integración aislada. El GET autenticado de pautas aún devuelve 404 y canSnooze sigue en false. Desplegar migración y backend antes de ai-service. Se necesita que el clínico de prueba con Medications.Manage cree la pauta de la cuenta de prueba siguiendo docs/medication-prn.md, o disponer de una sesión ERP de prueba autorizada. Después comprobar propuesta, confirmación e historial. La cuenta de paciente no prescribe.
