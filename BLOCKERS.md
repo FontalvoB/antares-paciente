@@ -393,11 +393,11 @@ La app usa el contrato actual de VitaProactiveJob y VitaProactiveController. La 
 Para ios-profile, el ajuste vive dentro de Preferencias de notificaciones, accesible desde el enlace que ya tiene Perfil. No hace falta otra entrada en ProfilePage.
 LISTO PARA DEV agent/ios-ui=8fcc97413be27d894225c63c247e74a63c0e6d24 (solo docs: hallazgo REV-abb41326-17 y encargos de fase 2 de ios-exercise; mismo código que 515a8146, suite 3051/3051)
 
-## 2026-12-13 · MED-A2 · Falta habilitar la prueba en dev
+## 2026-12-13 · MED-A2 · Resuelto en dev
 
 A las 17:40 de Bogotá, con la cuenta de prueba, GET /api/v1/me/capabilities devolvió 200 con modules.medications.enabled=true, canManage=true y canSnooze=false. La app respeta el permiso. No se envió ninguna operación clínica. GET /api/v1/me/medications/prn aún devuelve 404.
 
-Para cerrar MED-A2 se necesita que el responsable de MED-1 habilite la cuenta de prueba en dev y haya una toma pendiente dentro de la ventana permitida con recordatorios activos. Queda comprobar en dev el envío y la reaparición a la hora pospuesta.
+Resuelto con canSnooze=true en agent-pro-large, compilación 6410abef. A las 18:04 de Bogotá se pulsó «Posponer 15 min» una vez para la toma pendiente de las 18:00. GET /api/v1/me/medications confirmó snoozedUntil=2026-12-13T23:19:20.677909Z. Al relanzar la app se conservó el aviso. A las 18:19:18 seguía pospuesta y a las 18:19:22, sin recargar, reaparecieron los controles. La API devolvió snoozedUntil=null y la toma conservó su hora y estado pendiente. No se registró ni omitió ninguna toma. Capturas locales en screenshots/2026-12-13/med-dev-*.
 
 En Playwright con API simulada se verificaron el permiso desactivado, el rechazo 409, el reintento, 15 minutos con recarga y vencimiento automático y 30 minutos con vuelta a primer plano en la interfaz anterior. Capturas en screenshots/2026-12-13/med-pos*. Pasaron 13 pruebas, lint, traducciones y build web.
 ## VA · MED-1 · 2026-12-13
