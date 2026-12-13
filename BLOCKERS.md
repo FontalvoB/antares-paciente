@@ -244,4 +244,6 @@ No quedan cambios de Nutrición sin commitear en `agent/ios-ui` (último commit 
 - Se necesita una ventana con menor carga de la Mac para completar la compilación y repetir los recorridos nativos en 43E3A111-FBD9-4B39-A353-CEF1ABBC5B28. No hay evidencia suficiente para asegurar que hayan desaparecido las tareas largas.
 - Reintento del 12/12, de 18:36 a 18:56. Una sola ejecución de xcodebuild con `-jobs 1` alcanzó el límite de 1200 s durante la compilación de FirebaseCore. El temporizador interrumpió el proceso y Xcode devolvió 75 (`BUILD INTERRUPTED`). Registro local en `/tmp/pf-retry-xcode.log`.
 - No se pudieron repetir PERF, U10 ni U6 en Capacitor. Se confirmó el estado Shutdown del simulador 43E3A111. La siguiente compilación usará el cupo compartido con `AGENT_NAME=ios-profile /Users/fyatech/Documents/CoppAdresd/orchestration/xcode-slot.sh`.
-- Estado: ABIERTO
+- Cierre del 12/12 a las 19:19. Xcode completó el build incremental en 50 s usando el cupo compartido de ios-profile y el paralelismo predeterminado. Se verificaron los tres recorridos con AXe en Capacitor sobre el simulador 43E3A111. Se retiró la copia temporal con datos de prueba y se apagó el simulador.
+- Pasaron el build web completo, lint, i18n y las 55 pruebas de Perfil, Explorar y Notificaciones. Evidencia en UX_MAP.md y capturas locales en screenshots/2026-12-12/tap/pf-cap-*. Alcance de la verificación limitado a agent/ios-profile.
+- Estado: RESUELTO
