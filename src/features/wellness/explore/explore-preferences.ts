@@ -21,11 +21,13 @@ interface ExplorePrefs {
 
 const EMPTY: ExplorePrefs = { notify: [], usage: {} };
 const memory = new Map<string, ExplorePrefs>();
+const unsaved = new Set<string>();
 const cache = new Map<string, { raw: string | null; value: ExplorePrefs }>();
 
 const key = (actor: string) => PREFIX + (actor || "local");
 
 function read(actor: string): ExplorePrefs {
+  if (unsaved.has(actor)) return memory.get(actor) ?? EMPTY;
   let raw: string | null = null;
   try {
     raw = window.localStorage.getItem(key(actor));
@@ -54,11 +56,15 @@ function read(actor: string): ExplorePrefs {
 function write(actor: string, value: ExplorePrefs) {
   memory.set(actor, value);
   try {
-    window.localStorage.setItem(key(actor), JSON.stringify(value));
+    const raw = JSON.stringify(value);
+    window.localStorage.setItem(key(actor), raw);
+    cache.set(actor, { raw, value });
+    unsaved.delete(actor);
   } catch {
-    /* sin almacenamiento: queda en memoria durante la sesión */
+    unsaved.add(actor);
   }
   window.dispatchEvent(new Event(CHANGE));
+  return !unsaved.has(actor);
 }
 
 function subscribe(listener: () => void) {
@@ -73,7 +79,7 @@ function subscribe(listener: () => void) {
 export function setNotifyInterest(actor: string, id: CapabilityId, enabled: boolean) {
   const current = read(actor);
   const notify = enabled ? [...new Set([...current.notify, id])] : current.notify.filter((item) => item !== id);
-  write(actor, { ...current, notify });
+  return write(actor, { ...current, notify });
 }
 
 export function recordCapabilityUse(actor: string, id: CapabilityId) {

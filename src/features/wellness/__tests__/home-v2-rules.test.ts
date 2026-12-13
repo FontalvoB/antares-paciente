@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HomeToday } from "../home/home-today";
 import { CLOSE_DAY_HOUR, pickVitaSuggestion, rankVitaSuggestions } from "../vita/vita-suggestions";
 import { CAPABILITIES, railCapabilities, sortForRail, withSupplements, type Capability } from "../explore/capabilities";
@@ -86,6 +86,29 @@ describe("capacidades de Explora", () => {
 
 describe("preferencias de Explora por cuenta", () => {
   afterEach(() => window.localStorage.clear());
+
+  it("conserva los cambios por cuenta si hay lectura pero no queda espacio para escribir", () => {
+    const actor = "cuota";
+    setNotifyInterest(actor, "podcast", true);
+    const storage = window.localStorage;
+    vi.stubGlobal("localStorage", {
+      getItem: storage.getItem.bind(storage),
+      setItem: () => { throw new DOMException("Sin espacio", "QuotaExceededError"); },
+    });
+    try {
+      expect(setNotifyInterest(actor, "exercise", true)).toBe(false);
+      expect(setNotifyInterest(actor, "podcast", false)).toBe(false);
+      expect(takeReleasedInterests("otra")).toEqual([]);
+      expect(takeReleasedInterests(actor)).toEqual(["exercise"]);
+      expect(takeReleasedInterests(actor)).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(setNotifyInterest(actor, "supplements", true)).toBe(true);
+    expect(JSON.parse(localStorage.getItem("wellness.explore.v1.cuota")!)).toEqual({
+      notify: ["supplements"], usage: {}, releases: ["exercise"],
+    });
+  });
 
   it("separa Avisar y uso por cuenta", () => {
     setNotifyInterest("cuenta-a", "podcast", true);

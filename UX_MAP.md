@@ -583,3 +583,29 @@ Modo A. [frontend] Racha y Puntos conservan sus nombres y sus valores al ampliar
 [frontend] En Hoy, una toma pendiente dentro de la ventana permitida ofrece 15 o 30 minutos si la cuenta tiene permiso. Posponer conserva la hora prescrita y las opciones para registrar la toma. El recordatorio pasa a «más tarde» y vuelve a pendientes al vencer o al regresar a la app. Un rechazo deja la toma pendiente y permite actualizar.
 
 [backend] La app envía la hora original y los minutos al endpoint de posponer. Al actualizar la agenda prevalece snoozedUntil. La versión anterior sin ese dato conserva el vencimiento en memoria por cuenta y toma durante la sesión de la pantalla.
+### PF · Logros en Notificaciones · REV-10 · 13/12/2026
+
+Modo C. [frontend] Un logro local se identifica por su prefijo y ya trae el texto traducido. [backend] Un logro remoto usa el mismo diseño y confirma la lectura por identificador. Ambos muestran el título, el mensaje, la hora y la medalla. La hoja permite leer sin publicar. Cerrar sin seleccionar no cambia la lectura. El centro de logros conserva su flujo de compartir.
+
+```mermaid
+flowchart LR
+  A[Logro sin leer] -->|Marcar como leída| B[Logro leído sin acción]
+  A -->|Cerrar| C[Sin cambios]
+  B -->|Cerrar| D[Volver al origen]
+```
+
+### PF · Lectura ampliada · REV-16
+
+[frontend] Perfil → Personaliza tu avatar → editor. Explorar → buscar o recorrer los accesos → abrir el módulo. Con texto ampliado, el título y la descripción del avatar se ajustan al espacio y los accesos pasan a menos columnas. Se mantienen el orden de foco, la ilustración, el nombre completo y la superficie táctil.
+
+### PF · Leer en grupo · REV-11
+
+[frontend] Cargando → lista o vacío con Actualizar. Error sin datos → Reintentar. [backend] Marcar todas → confirmar las aceptadas y conservar pendientes solo las rechazadas. El aviso de error explica qué queda sin leer. Reintentar → enviar solo las pendientes. Sin red se conserva la cola de sincronización.
+
+### PF · Recuperación de Bandeja · REV-12
+
+[frontend] Bandeja mantiene mensajes y cuestionarios en secciones independientes. Preparando → mensajes o vacío con retorno a Inicio. Fallo de mensajes → Reintentar mensajes → progreso en la hoja → contenido o nuevo intento. [backend] Se usa el reintento de generación existente para los artefactos fallidos. Reintentar cuestionarios solo consulta las asignaciones. Una sección disponible sigue siendo operable durante la recuperación de la otra.
+
+### PF · Preferencias de Explorar · REV-13
+
+[frontend] Avisar ↔ cancelar. Al guardar, la selección queda vinculada a la cuenta. Si falla la escritura, se mantiene en memoria, se anuncia que se perderá al reiniciar y la siguiente escritura vuelve a intentar guardar el estado completo. La selección de otras cuentas permanece separada.

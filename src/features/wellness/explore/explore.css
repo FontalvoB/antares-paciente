@@ -57,8 +57,8 @@
 }
 .xp-header p {
   margin: 4px 0 0;
-  font-size: 14.5px;
-  line-height: 20px;
+  font-size: .90625rem;
+  line-height: 1.4;
   color: var(--ui-text-secondary);
 }
 
@@ -86,6 +86,7 @@
   font-size: max(1rem, 16px);
   line-height: 20px;
 }
+.xp-modal .xp-search .searchbar-input::placeholder { font-size: min(1rem, 5vw); }
 .xp-modal .xp-search .searchbar-search-icon { width: 20px; height: 20px; inset-inline-start: 14px; top: 12px; margin-inline-start: 0 !important; }
 
 
@@ -105,7 +106,7 @@
   border-radius: var(--ui-space-3);
   object-fit: cover;
 }
-.xp-feature-copy { flex: 1 1 8rem; }
+.xp-feature-copy { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
 .xp-feature-copy h3 { margin: 0; font-size: 1rem; }
 .xp-feature-copy p { margin: var(--ui-space-1) 0 0; font-size: .875rem; line-height: 1.35; color: var(--ui-text-secondary); }
 .xp-feature-notify {
@@ -122,14 +123,18 @@
   background: var(--ui-primary-soft);
   color: var(--ui-primary-pressed);
   font: var(--ui-text-label);
+  font-size: max(12px, .75rem);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .xp-feature-notify:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
 
 .xp-section { margin-top: 20px; }
 .xp-section-title {
   margin: 0 0 8px;
-  font-size: 18px;
-  line-height: 24px;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
   font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--ui-text);
@@ -138,15 +143,11 @@
 /* ---- Rejilla "Disponible": 4 columnas de 77,75 × 90, separación 8 ---- */
 .xp-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-/* Pantallas estrechas: tres columnas para que ningún nombre se corte. */
-@media (max-width: 359px) {
-  .xp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .xp-tile-cell {
   min-width: 0;
@@ -157,7 +158,8 @@
 .xp-modal .xp-tile {
   display: block;
   width: 100%;
-  height: 90px;
+  min-height: 90px;
+  height: 100%;
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
@@ -189,21 +191,16 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: 90px;
-  padding: 8px 2px 0;
+  padding: 8px 2px;
 }
 .xp-tile-label {
   max-width: 100%;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: max(12px, .75rem);
+  line-height: 1.35;
   font-weight: 600;
   letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (min-width: 360px) and (max-width: 399px) {
-  .xp-tile-label { font-size: 11px; }
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .xp-modal .xp-tile:focus-visible { outline: 3px solid var(--xp-iris); outline-offset: 2px; }
 
@@ -248,7 +245,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 268px;
+  width: min(16.75rem, calc(100vw - 2 * var(--xp-gutter)));
+  flex-wrap: wrap;
   min-height: 64px;
   padding: 8px 10px 8px 8px;
   border-radius: 20px;
@@ -258,25 +256,18 @@
   user-select: none;
 }
 .xp-soon-card .xp-art { border-radius: 16px; }
-.xp-soon-copy { flex: 1; min-width: 0; }
+.xp-soon-copy { flex: 1 1 7rem; min-width: 0; overflow-wrap: anywhere; }
 .xp-soon-copy h3 {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 19px;
+  font-size: .90625rem;
+  line-height: 1.32;
   font-weight: 650;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .xp-soon-copy p {
   margin: 1px 0 0;
-  font-size: 12px;
-  line-height: 15px;
+  font-size: max(12px, .75rem);
+  line-height: 1.3;
   color: var(--ui-text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 /* Avisar: pastilla blanca que, al activarse, se cierra en un check. */
@@ -288,13 +279,13 @@
   justify-content: center;
   gap: 4px;
   min-width: 32px;
-  height: 30px;
+  min-height: max(30px, 1.875rem);
   padding: 0 11px 0 9px;
   border: 0;
   border-radius: 15px;
   background: var(--ui-primary-soft);
   color: var(--xp-iris);
-  font: 600 13px/1 var(--ion-font-family);
+  font: 600 .8125rem/1.2 var(--ion-font-family);
   cursor: pointer;
   transition: padding 240ms cubic-bezier(.16, 1, .3, 1), background-color 150ms linear;
   -webkit-tap-highlight-color: transparent;
@@ -344,9 +335,10 @@
   --padding-start: 16px;
   --inner-padding-end: 12px;
   --color: var(--ui-text);
-  font-size: 15.5px;
+  font-size: .96875rem;
   font-weight: 500;
 }
+.xp-account ion-label { white-space: normal; overflow-wrap: anywhere; }
 .xp-account ion-item > ion-icon[slot="start"] { margin-inline-end: 14px; font-size: 22px; color: var(--ui-text); }
 .xp-account .xp-chevron { font-size: 18px; color: var(--ui-text-secondary); }
 

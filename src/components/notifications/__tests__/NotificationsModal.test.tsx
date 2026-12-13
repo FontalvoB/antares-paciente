@@ -350,6 +350,22 @@ describe("NotificationsModal — agrupación y acciones", () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
+  it.each(["local-achievement:streak-5", "remote"])("expone solo la lectura del logro %s", id => {
+    const onClose = vi.fn();
+    const item = notif({ id, type: "achievement_earned", title: "Mi logro", message: "Cinco días" });
+    hookState.notifications = [item];
+    const view = render(<NotificationsModal isOpen onClose={onClose} />);
+    expect(screen.queryByText(/Compartir logro/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Mi logro.*Cinco días.*Marcar como leída/ }));
+    expect(hookState.markAsRead).toHaveBeenCalledWith(id);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(navigateMock).not.toHaveBeenCalled();
+    hookState.notifications = [{ ...item, readAt: new Date().toISOString() }];
+    view.rerender(<NotificationsModal isOpen onClose={onClose} />);
+    expect(screen.getByRole("article").textContent).toContain("Cinco días");
+    expect(screen.queryByRole("button", { name: /Mi logro/ })).toBeNull();
+  });
+
   it("translates canonical server labels once and preserves localized achievement copy", () => {
     hookState.notifications.push(notif({
       id: "local-achievement:streak-5", type: "achievement_earned",
@@ -369,6 +385,16 @@ describe("NotificationsModal — agrupación y acciones", () => {
       screen.getByRole("button", { name: "Marcar todas como leídas" }),
     );
     expect(hookState.markAllAsRead).toHaveBeenCalled();
+  });
+
+  it("ofrece reintentar cuando el servidor rechaza una lectura", async () => {
+    hookState.markAllAsRead.mockRejectedValueOnce(new Error("403"));
+    render(<NotificationsModal isOpen onClose={() => {}} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Marcar todas como leídas" })));
+    expect(screen.getByRole("alert").textContent).toContain("pendientes");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reintentar" })));
+    expect(hookState.markAllAsRead).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("sin botón de marcar todo cuando no hay no leídas", () => {
@@ -408,5 +434,8 @@ describe("NotificationsModal — agrupación y acciones", () => {
     hookState.unreadCount = 0;
     render(<NotificationsModal isOpen onClose={() => {}} />);
     expect(screen.getByText("No tienes notificaciones")).toBeTruthy();
+    hookState.refresh.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    expect(hookState.refresh).toHaveBeenCalledOnce();
   });
 });

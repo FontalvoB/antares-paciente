@@ -187,3 +187,11 @@
   color: var(--ui-text-secondary);
   background: var(--ui-surface-sunken);
 }
+
+.pf-reference .pf-avatar-content .pf-avatar-copy strong {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.pf-reference .pf-avatar-content .pf-feature-description {
+  overflow-wrap: anywhere;
+}

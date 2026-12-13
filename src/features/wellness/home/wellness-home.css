@@ -636,6 +636,7 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
 .wh-inbox-list time { display: block; margin-top: 6px; color: var(--ui-text-secondary); font: var(--ui-text-label); }
 .wh-inbox-empty { text-align: center; padding: 24px 16px; }
 .wh-inbox-empty p { margin: 12px 0 0; font-weight: 600; }
+.wh-inbox-empty :is(ion-button, ion-progress-bar) { margin-top: var(--ui-space-3); }
 .wh-inbox-empty ion-icon { padding: 14px; font-size: 1.75rem; background: var(--ui-primary-soft); color: var(--ui-primary); border-radius: 50%; }
 .wh-inbox-content .wh-batteries { padding: 18px; }
 .wh-inbox-content .wh-card-head { flex-wrap: wrap; }

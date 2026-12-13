@@ -270,12 +270,13 @@ describe("useNotifications — centro de avisos in-app", () => {
         items: [
           { ...fixturePage().items[0], id: "n-1", readAt: null },
           { ...fixturePage().items[0], id: "n-3", readAt: null },
+          { ...fixturePage().items[0], id: "n-4", readAt: null },
         ],
-        unreadCount: 2,
-        totalCount: 2,
+        unreadCount: 3,
+        totalCount: 3,
       }),
     );
-    markNotificationReadMock
+    markNotificationReadMock.mockResolvedValue(undefined)
       .mockRejectedValueOnce(
         new ApiError({ message: "Sin red", status: 0, errorType: "network" }),
       )
@@ -308,5 +309,10 @@ describe("useNotifications — centro de avisos in-app", () => {
     expect(
       result.current.notifications.find((n) => n.id === "n-3")?.readAt,
     ).toBeNull();
+    markNotificationReadMock.mockClear();
+    await act(() => result.current.markAllAsRead());
+    expect(markNotificationReadMock).toHaveBeenCalledOnce();
+    expect(markNotificationReadMock).toHaveBeenCalledWith("n-3");
+    await waitFor(() => expect(result.current.unreadCount).toBe(0));
   });
 });
