@@ -386,3 +386,34 @@ Contexto: el usuario registra desayuno y se guardan kcal y macros, pero NO qué 
 - [x] PF · P0 · PERF Primera entrada en Perfil con tareas de 122 y 134 ms y 8 ilustraciones solicitadas (REVIEW 7b4a79b0) — perfilar montaje en frío, aislar coste de DOM e imágenes y comparar con reapertura en iOS manteniendo la calidad de R5.
 - [x] PF · P0 · U10 · La versión local de Explorar mueve a la cabecera el SOS que U1 elimina. Las capturas u10-final muestran botón y mosaico SOS. U1 también elimina onPanic del llamador. (REVIEW 7c38da4b) — Integrar la barra de cierre sin recuperar xp-sos ni onPanic. Verificar tipos, ausencia de duplicados y acceso al único SOS desde la navegación al cerrar Explorar, con búsqueda activa y en ambos temas.
 - [x] PF · P1 · U6 · Si Notificaciones queda abierta al cambiar de día, los avisos de ayer siguen en Requieren tu acción. El cálculo de hoy se memoriza solo por lista y apertura. (REVIEW f4c37513) — Reagrupar al pasar la medianoche local y al volver del segundo plano. Probar 23:59 a 00:01 sin modificar la lista ni reabrir la hoja.
+
+## Fase 1 · Vita que actúa — SERVIDOR (aprobada por el usuario 2026-12-12; dueño: vita-agent)
+
+Visión del usuario: Vita es un asistente general con contexto y herramientas de toda la plataforma; todo lo
+que el usuario quiera hacer, Vita lo hace por él (lectura y escritura), solo hablándole. Límite de la
+especificación (Guía v5.2 §1, Espec v5.1 §5.8): nunca diagnostica, trata ni prescribe; las cifras del plan
+las decide el Motor 365 y Vita las comunica. Trabajas SOLO en `Worktrees/ai-service-vita-tools` y
+`Worktrees/backend-vita-tools` (rama agent/vita-tools en ambos). Durante la Fase 1 la parte de la app
+(chat, voz, tarjetas) pasa a ios-exercise: no toques archivos de la app. Toda escritura: propose→confirm,
+idempotente, auditada, detrás de flag. NO push (lo hace el orquestador). Al cerrar cada tarea: suites
+relevantes + ruff/dotnet test, commit atómico.
+
+- [x] VA · vita-agent · F1-S0 Contrato v2 de acciones (PRIMERO) — `docs/vita-actions-v2.md` en backend y ai-service: tipos de `app_actions`: `navigate` (todos los destinos de la app), `capture_proposal` {proposalId, kind, resumen, campos, expiresAt} confirmable desde un botón de la app por endpoint JWT (además del «sí» por voz), `open_sos` {motivo} (abre la pantalla SOS, nunca envía solo), `guided_workout` {ref}. Commit y avisa al orquestador para que ios-exercise empiece.
+- [ ] VA · vita-agent · F1-S1 Filtros alineados a la especificación — cifras permitidas si salen de tools del turno (Motor 365, propuestas/confirmaciones de captura, lo que dijo el usuario); «tomé la pastilla de 500 mg» enruta a registrar la dosis, no a bloqueo clínico; nunca consejo de dosis; tests es/en.
+- [ ] VA · vita-agent · F1-S2 Triaje — señales de alarma (dolor de pecho, falta de aire, desmayo, ideas de hacerse daño…) aunque no digan «ahora/grave»: guion fijo + `open_sos` + ofrecer registrar el síntoma; «me siento mal / me duele X» sin alarma: empatía, propuesta `record_symptom`, sugerir profesional, sin diagnóstico.
+- [ ] VA · vita-agent · F1-S3 Herramientas nuevas (tool + endpoint interno + flag + tests): `record_water`, `complete_exercise` (sesión Motor 365, también a posteriori hoy/ayer), `record_symptom` y cierre del día, pasos del protocolo (emocional etc., conectando el check-in de ánimo), posponer dosis y dosis a demanda, comida por alimentos en texto (estimación Food AI → propuesta) y por foto adjunta (Food AI analyze → propuesta), `navigate` a cualquier destino.
+- [ ] VA · vita-agent · F1-S4 Guiar el ejercicio — sesión guiada paso a paso apta para voz (paso actual, técnica, tiempo, siguiente, pausa) y `complete_exercise` al final.
+- [ ] VA · vita-agent · F1-S5 Prueba E2E contra dev con la cuenta de prueba (script de lectura/escritura por herramienta, incluidos los bloqueos que deben seguir) y línea «LISTO PARA DEPLOY ai-service=<sha> backend=<sha>».
+
+## Revisión del usuario 2026-12-12 — VOZ DE VITA (dueño: vita-agent). Capturas 09–10 en /Users/fyatech/Documents/CoppAdresd/orchestration/feedback/2026-12-12-usuario
+
+- [ ] VA · vita-agent · P0 U12 Voz rota — la sesión de voz debe ser en español (STT, primer mensaje y respuestas; nada de «Hey, I'm Vita»), un solo saludo, y responder la pregunta real en vez de rellenos «Estoy aquí…»; revisar idioma/ASR del agente de ElevenLabs y el Custom LLM. Verificar con voz real en dev. HACER JUSTO DESPUÉS DEL ARREGLO DE NUTRICIÓN, antes de F1-S0.
+- [ ] VA · vita-agent · P0 U13 Coherencia de datos — Vita dijo «completaste ejercicio los últimos 5 días» mientras la racha del Motor es 0: Vita no debe afirmar rachas/actividad que el Motor no confirma.
+
+## Revisión del usuario 2026-12-12 16:50 — LATENCIA DE VITA (P0, intercalar con F1)
+- [ ] P0 · VA · vita-agent · U14s Latencia de respuesta — medir en dev (traza vita_turn en /ecs/cooppadresd-ai, solo lectura) tiempo hasta primer token y total por tipo de turno (consulta plan, ejercicio, conocimiento, voz). Meta: texto primer token < 1.5 s, voz < 1 s. Palancas: streaming real en /chat/stream end-to-end, fast path sin LLM para consultas del Motor (ya hay plantillas), paralelizar llamadas a herramientas, cache por día del contexto del Motor, Haiku donde baste. Reporta la tabla antes/después y deja LISTO PARA DEPLOY.
+
+## Pedido del usuario 2026-12-12 17:10 — VITA QUE ACOMPAÑA Y MENOS RÍGIDA (P0)
+- [ ] P0 · VA · vita-agent · N1 Mensajes proactivos para la burbuja — endpoint (p. ej. GET /api/v1/vita/nudges?screen=…) que, con TODO el contexto del usuario (plan del Motor, comidas y agua de hoy, ejercicio, protocolo y dosis, síntomas, progreso, racha, hora local, última conversación), genere con el LLM 0–1 mensaje corto y oportuno para la pantalla actual: recordatorio, acompañamiento, felicitación o recomendación, con acción opcional (navigate, registrar, abrir voz). Vita decide cuándo hablar y cuándo callar; frecuencia con tope y sin repetir. Contrato en docs/vita-actions-v2.md para que ios-shell (R10) lo consuma.
+- [ ] P0 · VA · vita-agent · N2 Menos rigidez — el usuario siente a Vita «con demasiadas reglas». Sustituye los bloqueos por regex (p. ej. _ENERGY / _PLAN_CHANGE de vita_delivery.py, que dejaron «cambiar meta» en el fallback seco) por un criterio más fino: Vita conversa libre y con calidez, cita y explica cifras del Motor, propone, motiva y guía; solo se frena ante lo que el documento del cliente prohíbe de verdad (inventar o cambiar por su cuenta calorías y ejercicios que decide el Motor 365, diagnosticar, recetar o tratar). Cuando se frena, ofrece el camino útil (pedir revisión al profesional, qué sí puede hacer). Mantén las pruebas de seguridad en verde y agrega casos de «no rígido».
+- [ ] P0 · VA · vita-agent · N3 Voz: Vita saluda primero — primer mensaje del agente de voz con contexto (hora, lo pendiente de hoy) y en español; latencia del primer audio < 1 s desde que conecta. Soporta U17 de ios-exercise.
