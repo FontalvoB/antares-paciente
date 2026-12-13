@@ -302,3 +302,8 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - Mezcla estilos de pantallas que hoy se cargan bajo demanda o no están en el arranque: `.medications-*` (316 reglas), `.com-*` (314), `.room-*` (218), `.nut-*`/`.nutrition-*` (550), `.chat-*`, `.auth-*`, `.pf-*`…
 - No hay data-URI. Los prefijos `.htp-*` (159 reglas), `.duo-*` (79) y `.ntd-*` (66) no aparecen en ningún .tsx: parecen CSS muerto.
 - Propuesta (área de ios-shell, tema): mover cada bloque de módulo a su CSS junto al componente, que Vite ya separa en el chunk diferido, y borrar los prefijos muertos. No lo hice porque `global.css` es de shell.
+
+## 2026-12-12 · Ciclos 7b84b447 y d6cb0539 (ios-builder)
+
+- 7b84b447: integradas shell (11), exercise (4), protocol, profile y review. Conflicto de código en `wellness-sos.test.tsx`, con el mismo mock en otro orden; gana exercise. **Suite completa en verde: 3041/3041 pruebas, 372 archivos**, sin las fallas conocidas. Se corrió en un worktree fijo para que las siguientes uniones no la interrumpieran. App.app compilado con xcode-slot.sh.
+- d6cb0539: shell cc8a7a67 + PERF/R12 (e09bb36b) + es.json de producción (fa3349aa). tsc, lint e i18n en 0. App.app compilado con xcode-slot.sh y listo para el instalador automático. La suite está en curso.
