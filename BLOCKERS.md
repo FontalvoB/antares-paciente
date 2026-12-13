@@ -332,3 +332,7 @@ En dev se obtuvo un único saludo en español en 204 y 207 ms. El proveedor rech
 ## 2026-12-13 · VA · vita-agent · F1-S3
 
 En dev pasaron las propuestas de agua, ánimo, síntoma, ejercicio y signos vitales. La cuenta no permite posponer dosis. La toma a demanda requiere un contrato clínico de pauta sin horario. Las entidades actuales exigen SlotId y ScheduledAt. Falta autorización para diseñar esa operación. Ver backend-vita-tools/BLOCKERS.md.
+
+## 2026-12-13 · VA · vita-agent · F1-S5
+
+En dev con ai-service 2407c5c pasaron las cuatro comidas y sus porciones, ejercicio, racha y agua. Se verificaron confirmación, reintento y lectura de síntoma, signos vitales y ejercicio. No repetir esos registros ni el agua. La cuenta llegó al día 84 de la plantilla de 83 días y GET /program/me/snapshot devuelve 422 PROGRAM_DAY_OUT_OF_RANGE. Falta desplegar backend d4ecc3ee para comprobar ánimo y comida con desglose, y ai-service 43a97f6 o posterior para verificar el cierre. Posponer está desactivado para esta cuenta.
