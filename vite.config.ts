@@ -27,6 +27,22 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
+        // es.json usa el texto en español como clave: 6 478 de 6 491 entradas
+        // repiten la clave, y t() ya devuelve la clave cuando no hay entrada.
+        // En producción solo viajan las que cambian algo (~1 KB en lugar de
+        // ~490 KB por parsear al arrancar). Las pruebas e i18n:check siguen
+        // leyendo el archivo completo.
+        name: "es-json-drop-identity",
+        apply: "build",
+        enforce: "pre",
+        transform(code, id) {
+          if (!id.replace(/\\/g, "/").endsWith("/src/i18n/es.json")) return null;
+          const entries = Object.entries(JSON.parse(code) as Record<string, string>);
+          const changed = Object.fromEntries(entries.filter(([key, value]) => value !== key));
+          return { code: JSON.stringify(changed), map: null };
+        },
+      },
+      {
         name: "drop-public-work-files",
         apply: "build",
         configResolved(config) {
