@@ -328,3 +328,7 @@ El script de ai-service `vita_actions_smoke.py --latency` midió en dev el prime
 ## 2026-12-13 · VA · vita-agent · N3
 
 En dev se obtuvo un único saludo en español en 204 y 207 ms. El proveedor rechazó dos veces el saludo contextual con código 1008 y motivo «override not allowed». Hace falta habilitar el permiso de primer mensaje en el agente de voz antes de activar la opción del backend. Ver backend d678a1b9.
+
+## 2026-12-13 · VA · vita-agent · F1-S3
+
+En dev pasaron las propuestas de agua, ánimo, síntoma, ejercicio y signos vitales. La cuenta no permite posponer dosis. La toma a demanda requiere un contrato clínico de pauta sin horario. Las entidades actuales exigen SlotId y ScheduledAt. Falta autorización para diseñar esa operación. Ver backend-vita-tools/BLOCKERS.md.
