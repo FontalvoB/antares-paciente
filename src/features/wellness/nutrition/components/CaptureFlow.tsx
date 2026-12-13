@@ -4,7 +4,7 @@ import { closeOutline, trashOutline } from "ionicons/icons";
 import { CameraCapture } from "../../../../components/CameraCapture";
 import { analyzeFoodImage } from "../../../../utils/foodAiApi";
 import type { FoodAnalysisResult } from "../../../../utils/foodAiApi";
-import type { PhotoDraft, PhotoEstimate } from "../diet-store";
+import type { PhotoDraft, ReviewedMeal } from "../diet-store";
 import { hapticError } from "../nutrition-feedback";
 import type { NutritionFormat } from "../nutrition-format";
 import {
@@ -39,7 +39,7 @@ interface CaptureFlowProps {
   /** Guarda (o descarta con `undefined`) el borrador; `false` si falló. */
   onDraftChange: (draft?: PhotoDraft) => boolean;
   /** Registra los valores confirmados; `false` si falló. */
-  onConfirm: (values: PhotoEstimate) => boolean;
+  onConfirm: (values: ReviewedMeal) => boolean;
   onClose: () => void;
   fmt: NutritionFormat;
 }
@@ -158,7 +158,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
       setPhase("manual");
       return;
     }
-    onDraftChange(estimate);
+    onDraftChange({ ...estimate, foodAnalysisId: result.analysisId });
 
     setLevel(nextLevel);
     setConfidence(score);
@@ -172,7 +172,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
       hapticError();
       return;
     }
-    if (onConfirm(parsed)) onClose();
+    if (onConfirm({ ...parsed, foodAnalysisId: values.foodAnalysisId })) onClose();
   };
 
   const heading =
@@ -315,7 +315,7 @@ export function CaptureFlow(props: CaptureFlowProps) {
               detected={phase === "review"}
               onSearching={setSearching}
               draft={values}
-              onDraftChange={(next) => onDraftChange(next)}
+              onDraftChange={(next) => onDraftChange({ ...next, foodAnalysisId: values.foodAnalysisId })}
               showAllErrors={showAllErrors}
               fmt={fmt}
             />

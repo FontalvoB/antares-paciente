@@ -5,7 +5,7 @@ import {
   parseLocalDate,
   toggleProtocolStep,
 } from "../state/wellness-home-store";
-import type { ProgramSnapshotDto } from "../../../services/program/types";
+import type { NutritionIntakeItem, ProgramSnapshotDto } from "../../../services/program/types";
 import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 import { WATER_SERVING_ML } from "./diet-plan";
@@ -53,14 +53,20 @@ export interface LoggedFood extends Omit<FoodDraft, "values"> {
   /** El Motor puede aportar gramos sin desglosar los nutrientes por ingrediente. */
   values: PhotoEstimate | null;
 }
-export type PhotoDraft = MacroDraft & { items?: FoodDraft[] };
+export type PhotoDraft = MacroDraft & {
+  foodAnalysisId?: string;
+  items?: FoodDraft[];
+};
 type RemoteIntake = { [K in keyof PhotoEstimate]: number | null };
+export type ReviewedMeal = PhotoEstimate & { items?: LoggedFood[]; foodAnalysisId?: string };
 export type MealValues = (DietMacros | PhotoEstimate | RemoteIntake) & {
   items?: LoggedFood[];
+  foodAnalysisId?: string;
 };
 
 export interface MealLog {
   confirmed?: boolean;
+  confirmedItems?: NutritionIntakeItem[];
   /** Versiones previas guardaban un cero junto con estos indicadores. */
   partial?: boolean;
   missingEnergy?: boolean;
@@ -74,6 +80,8 @@ interface DietDayLog {
   choices: MealChoices;
   waterMl: number;
   confirmedWaterMl?: number;
+  /** Solo los registros creados por esta cuenta y dispositivo admiten PUT. */
+  uploaded?: Partial<Record<MealId, boolean>>;
   pending: Partial<Record<MealId, PhotoDraft>>;
 }
 
@@ -302,6 +310,14 @@ export function updateDietMeal(
   });
 }
 
+export function uploadedMeal(date: string, id: MealId) {
+  return readDiet(true).days[date]?.uploaded?.[id] === true;
+}
+
+export function markUploaded(date: string, id: MealId) {
+  updateDate(date, day => ({ ...day, uploaded: { ...day.uploaded, [id]: true } }));
+}
+
 const mealIds = {
   des: "breakfast",
   alm: "lunch",
@@ -348,6 +364,8 @@ export function syncConfirmedIntake(
       continue;
     }
     const id = mealIds[row.mealCode];
+    // El borrado local de una comida subida no debe revertirse al refrescar.
+    if (day.uploaded?.[id] && !day.eaten[id]) continue;
     if (!id || (next.eaten[id] && !next.eaten[id]?.confirmed)) continue;
     const { calories, proteinG, carbsG, fatG, fiberG } = row;
     if (
@@ -358,6 +376,11 @@ export function syncConfirmedIntake(
       continue;
     next.eaten[id] = {
       confirmed: true,
+      confirmedItems: Array.isArray(row.items)
+        ? row.items.filter(item =>
+            typeof item?.name === "string" && item.name.trim() &&
+            typeof item.portion === "string" && item.portion.trim())
+        : undefined,
       loggedAt: row.createdAt,
       values: {
         kcal: calories ?? null,
