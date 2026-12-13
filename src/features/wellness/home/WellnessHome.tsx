@@ -307,6 +307,11 @@ export function WellnessHome({
 
   // ---- Explorar ----
   const explore = useExplorePrefs(actor);
+  const toggleNotify = (id: Capability["id"]) => {
+    if (!explore.toggleNotify(id)) {
+      showToast(t("El cambio solo dura esta sesión. Se perderá al reiniciar la aplicación."), "warn");
+    }
+  };
   const { canManage, owner: medicationOwner } = useMedicationCapabilities();
   const supplements = useSupplementsToday();
   const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
@@ -595,7 +600,7 @@ export function WellnessHome({
             items={planOwner ? rail.filter((item) => item.id !== "community") : rail}
             notify={explore.notify}
             onOpen={openCapability}
-            onToggleNotify={explore.toggleNotify}
+            onToggleNotify={toggleNotify}
             cardMotion={(index) => card(4 + index)}
           />
 
@@ -762,7 +767,7 @@ export function WellnessHome({
         onNotifications={() => { setExploreOpen(false); navigate("wellness-notifications"); }}
         notify={explore.notify}
         onOpen={openCapability}
-        onToggleNotify={explore.toggleNotify}
+        onToggleNotify={toggleNotify}
         onAskVita={() => { afterExplore.current = askVita; setExploreOpen(false); }}
       />
 

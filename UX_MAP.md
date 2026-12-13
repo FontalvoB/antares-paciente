@@ -579,3 +579,7 @@ flowchart LR
 ### PF · Recuperación de Bandeja · REV-12
 
 [frontend] Bandeja mantiene mensajes y cuestionarios en secciones independientes. Preparando → mensajes o vacío con retorno a Inicio. Fallo de mensajes → Reintentar mensajes → progreso en la hoja → contenido o nuevo intento. [backend] Se usa el reintento de generación existente para los artefactos fallidos. Reintentar cuestionarios solo consulta las asignaciones. Una sección disponible sigue siendo operable durante la recuperación de la otra.
+
+### PF · Preferencias de Explorar · REV-13
+
+[frontend] Avisar ↔ cancelar. Al guardar, la selección queda vinculada a la cuenta. Si falla la escritura, se mantiene en memoria, se anuncia que se perderá al reiniciar y la siguiente escritura vuelve a intentar guardar el estado completo. La selección de otras cuentas permanece separada.
