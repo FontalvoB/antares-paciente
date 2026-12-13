@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useMotionPrefs } from "../useMotionPrefs";
+import { useMotionPrefs, useReducedTransparency } from "../useMotionPrefs";
 
-type Preference = { reducedMotion: boolean };
+type Preference = { reducedMotion: boolean; reducedTransparency?: boolean };
 type Listener = (value: Preference) => void;
 const native = vi.hoisted(() => ({
   platform: "android",
@@ -18,9 +18,10 @@ vi.mock("@capacitor/core", () => ({
   },
   registerPlugin: () => native,
 }));
+vi.mock("@capacitor/app", () => ({ App: { addListener: async () => ({ remove: async () => {} }) } }));
 vi.mock("framer-motion", () => ({ useReducedMotion: () => false }));
 
-describe("useMotionPrefs con el puente Android", () => {
+describe("useMotionPrefs con el puente nativo", () => {
   beforeEach(() => {
     native.platform = "android";
     native.available = true;
@@ -35,6 +36,33 @@ describe("useMotionPrefs con el puente Android", () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it("combina las preferencias nativas de iOS y actualiza las superficies de vidrio", async () => {
+    native.platform = "ios";
+    native.getCurrent.mockResolvedValue({ reducedMotion: true, reducedTransparency: false });
+    const motion = renderHook(() => useMotionPrefs());
+    const glass = renderHook(() => useReducedTransparency());
+    await waitFor(() => expect(motion.result.current.reducedMotion).toBe(true));
+    expect(glass.result.current).toBe(false);
+    expect(native.addListener).toHaveBeenCalledTimes(1);
+    const notify = native.addListener.mock.calls[0][1];
+    act(() => notify({ reducedMotion: false, reducedTransparency: true }));
+    expect(motion.result.current).toMatchObject({ reducedMotion: false, reducedTransparency: true });
+    expect(glass.result.current).toBe(true);
+    motion.unmount();
+    glass.unmount();
+  });
+
+  it("relee iOS cuando la WebView vuelve a estar visible sin un evento nativo", async () => {
+    native.platform = "ios";
+    native.getCurrent.mockResolvedValue({ reducedMotion: false, reducedTransparency: false });
+    const hook = renderHook(() => useMotionPrefs());
+    await waitFor(() => expect(native.getCurrent).toHaveBeenCalledTimes(1));
+    native.getCurrent.mockResolvedValue({ reducedMotion: true, reducedTransparency: true });
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    await waitFor(() => expect(hook.result.current).toMatchObject({ reducedMotion: true, reducedTransparency: true }));
+    hook.unmount();
+  });
 
   it("comparte un observador y aplica ambos cambios aunque la consulta web quede congelada", async () => {
     const first = renderHook(() => useMotionPrefs());
@@ -91,7 +119,7 @@ describe("useMotionPrefs con el puente Android", () => {
     active.unmount();
   });
 
-  it.each([["web", true], ["ios", true], ["android", false]] as const)(
+  it.each([["web", true], ["ios", false], ["android", false]] as const)(
     "conserva la preferencia web en %s con disponibilidad %s",
     (platform, available) => {
       native.platform = platform;

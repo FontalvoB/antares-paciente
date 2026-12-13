@@ -37,5 +37,6 @@ class MedicationBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(VitaWakePlugin())
         bridge?.registerPluginInstance(MedicationLabelPlugin())
         bridge?.registerPluginInstance(WellnessHealthPlugin())
+        bridge?.registerPluginInstance(MotionPreferencesPlugin())
     }
 }

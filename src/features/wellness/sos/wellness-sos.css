@@ -3,6 +3,7 @@
    El SOS queda siempre por encima: nada puede taparlo. */
 :root {
   --sos-layer: 100000;
+  --sos-quick-access-size: 58px;
 }
 
 /* Capa propia en <body> (portal): fuera del stacking context de la app, así
@@ -79,11 +80,11 @@ ion-toast.app-toast {
 /* Acceso rápido flotante: solo cuando el SOS de la barra inferior no se ve. */
 .sos-layer ion-button.sos-quick-access {
   position: absolute;
-  right: 14px;
+  inset-inline-end: 14px;
   bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 88px);
   z-index: 0;
-  width: 58px;
-  height: 58px;
+  width: var(--sos-quick-access-size);
+  height: var(--sos-quick-access-size);
   margin: 0;
   --border-radius: 50%;
   --padding-start: 0;

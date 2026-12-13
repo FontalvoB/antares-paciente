@@ -192,7 +192,7 @@ export function ExploreSheet({
   onAskVita: () => void;
 }) {
   const { t } = useI18n();
-  const { reducedMotion, transition } = useMotionPrefs();
+  const { reducedMotion, reducedTransparency, transition } = useMotionPrefs();
   const [query, setQuery] = useState("");
   const [peek, setPeek] = useState<{ capability: Capability; target: HTMLElement } | null>(null);
 
@@ -241,9 +241,12 @@ export function ExploreSheet({
     </ul>
   );
 
+  // Ionic actualiza atributos de overlays abiertos con valores de texto explícitos.
   return (
     <IonModal
       className="hm2-explore-sheet xp-modal"
+      data-reduced-motion={String(reducedMotion)}
+      data-reduced-transparency={String(reducedTransparency)}
       isOpen={isOpen}
       onDidDismiss={() => {
         setQuery("");
@@ -348,6 +351,7 @@ export function ExploreSheet({
 
         <IonPopover
           className="xp-peek"
+          data-reduced-transparency={String(reducedTransparency)}
           isOpen={Boolean(peek)}
           event={peek ? { target: peek.target } as unknown as Event : undefined}
           reference="trigger"

@@ -453,10 +453,13 @@
 .xp-peek-body .xp-peek-open { width: 100%; margin-top: 4px; }
 .xp-peek-body .hm2-notify-pill { margin-top: 4px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .xp-modal .xp-tile, .xp-notify { transition: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .xp-tile::part(native), .xp-peek::part(content), .xp-feature-notify { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .xp-modal { --xp-card-fill: #fff; }
+.xp-modal[data-reduced-motion="true"] :is(.xp-tile, .xp-notify) { transition: none; }
+.xp-modal[data-reduced-motion="true"] .xp-tile:active { transform: none; }
+.xp-modal[data-reduced-transparency="true"] { --xp-card-fill: var(--wh); }
+.xp-peek[data-reduced-transparency="true"] { --background: var(--wh); }
+.xp-modal[data-reduced-transparency="true"] .xp-tile::part(native),
+.xp-modal[data-reduced-transparency="true"] .xp-feature-notify,
+.xp-peek[data-reduced-transparency="true"]::part(content) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

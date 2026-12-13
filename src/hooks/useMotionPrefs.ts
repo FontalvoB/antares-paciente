@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useReducedMotion, type Transition, type Variant, type Variants } from "framer-motion";
 import { reducedFadeTransition, springs, type SpringToken } from "../design/motion";
-import { getAndroidReducedMotion, subscribeAndroidMotion } from "../services/android-motion-preference";
+import { getNativeMotionPreferences, subscribeNativeMotion } from "../services/native-motion-preference";
 
 function useMediaPreference(query: string, fallback: boolean) {
   const media = useMemo(() => globalThis.window?.matchMedia?.(query), [query]);
@@ -14,7 +14,9 @@ function useMediaPreference(query: string, fallback: boolean) {
 
 /** `prefers-reduced-transparency: reduce` → el vidrio debe pintarse opaco. */
 export function useReducedTransparency(): boolean {
-  return useMediaPreference("(prefers-reduced-transparency: reduce)", false);
+  const native = useSyncExternalStore(subscribeNativeMotion, getNativeMotionPreferences, () => undefined);
+  const media = useMediaPreference("(prefers-reduced-transparency: reduce)", false);
+  return native?.reducedTransparency ?? media;
 }
 
 /** Deja solo la opacidad de cada estado y la anima con el fundido de 150 ms. */
@@ -53,9 +55,10 @@ export interface MotionPrefs {
 export function useMotionPrefs(): MotionPrefs {
   const initialReducedMotion = useReducedMotion() ?? false;
   const mediaReducedMotion = useMediaPreference("(prefers-reduced-motion: reduce)", initialReducedMotion);
-  const androidReducedMotion = useSyncExternalStore(subscribeAndroidMotion, getAndroidReducedMotion, () => undefined);
-  const reducedMotion = androidReducedMotion ?? mediaReducedMotion;
-  const reducedTransparency = useReducedTransparency();
+  const mediaReducedTransparency = useMediaPreference("(prefers-reduced-transparency: reduce)", false);
+  const native = useSyncExternalStore(subscribeNativeMotion, getNativeMotionPreferences, () => undefined);
+  const reducedMotion = native?.reducedMotion ?? mediaReducedMotion;
+  const reducedTransparency = native?.reducedTransparency ?? mediaReducedTransparency;
 
   return useMemo(
     () => ({
