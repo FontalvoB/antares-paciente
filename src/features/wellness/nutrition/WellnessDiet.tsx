@@ -409,10 +409,15 @@ function WellnessDietDay({
     }
   }
 
+  const syncDate = accountId && online && motor.kind === "ready"
+    ? motor.day.todayLocalDate : undefined;
+
   function uploadMeal(date: string, id: MealId, values: Parameters<typeof logDietMeal>[3]) {
     if (!accountId || accountId !== motorPlanUserId() || !values.items?.length ||
-        motor.kind !== "ready" || date !== motor.day.todayLocalDate) return;
-    void syncMeal(accountId, date, id, values).catch(() => {
+        date !== syncDate) return;
+    void syncMeal(accountId, date, id, values).then(() => {
+      if (motorPlanUserId() === accountId) retryHistory(n => n + 1);
+    }).catch(() => {
       if (motorPlanUserId() === accountId)
         showToast(t("Comida guardada en este dispositivo. No se pudo sincronizar."), "warn");
     });
@@ -816,6 +821,7 @@ function WellnessDietDay({
               ) : (
                 <HistoryTab
                   today={today}
+                  syncDate={syncDate}
                   startDate={home.plan.startDate}
                   entries={history.entries}
                   meals={history.meals}

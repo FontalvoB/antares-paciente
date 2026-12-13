@@ -1,4 +1,7 @@
 {
+  "Solo en este dispositivo": "Only on this device",
+  "Los cambios se guardarán solo en este dispositivo.": "Changes will be saved only on this device.",
+  "Solo en este dispositivo. Guarda de nuevo para sincronizar.": "Only on this device. Save again to sync.",
   "No se guardó la toma. El intervalo no coincide con la pauta.": "Dose not saved. The interval does not match your prescription.",
   "No se guardó la toma. Supera el máximo diario de la pauta.": "Dose not saved. It exceeds your prescribed daily limit.",
   "A demanda": "As needed",

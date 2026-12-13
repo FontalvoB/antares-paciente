@@ -1,4 +1,7 @@
 {
+  "Solo en este dispositivo": "Solo en este dispositivo",
+  "Los cambios se guardarán solo en este dispositivo.": "Los cambios se guardarán solo en este dispositivo.",
+  "Solo en este dispositivo. Guarda de nuevo para sincronizar.": "Solo en este dispositivo. Guarda de nuevo para sincronizar.",
   "No se guardó la toma. El intervalo no coincide con la pauta.": "No se guardó la toma. El intervalo no coincide con la pauta.",
   "No se guardó la toma. Supera el máximo diario de la pauta.": "No se guardó la toma. Supera el máximo diario de la pauta.",
   "A demanda": "A demanda",

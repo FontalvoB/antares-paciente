@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { apiFetch } from "../../../utils/apiClient";
 import { syncMeal, intakePayload } from "../nutrition/meal-sync";
-import { deleteDietMeal, listDietEntries, logDietMeal, syncConfirmedIntake, uploadedMeal } from "../nutrition/diet-store";
+import { deleteDietMeal, listDietEntries, logDietMeal, syncConfirmedIntake, uploadedMeal, updateDietMeal } from "../nutrition/diet-store";
 import { localISODate } from "../state/wellness-home-store";
 
 vi.mock("../../../utils/apiClient", () => ({ apiFetch: vi.fn() }));
@@ -78,4 +78,28 @@ it("conserva las porciones libres de Vita y respeta el borrado local tras refres
   syncConfirmedIntake("a", date, snapshot);
   expect(syncConfirmedIntake("a", date, snapshot)).toBe(false);
   expect(listDietEntries()).toMatchObject([{ id: "lunch", confirmedItems: items }]);
+});
+
+it("no quita el aviso local al llegar una respuesta anterior ni al fallar una edición", async () => {
+  login("a");
+  logDietMeal(today, "breakfast", 0, meal, false);
+  const edited = { ...meal, kcal: 305 };
+  const first = syncMeal("a", date, "breakfast", meal);
+  updateDietMeal(date, "breakfast", edited);
+  await first;
+  expect(listDietEntries()[0].localOnly).toBe(true);
+  request.mockRejectedValueOnce(new Error("offline"));
+  await expect(syncMeal("a", date, "breakfast", edited)).rejects.toThrow("offline");
+  expect(listDietEntries()[0].localOnly).toBe(true);
+  await syncMeal("a", date, "breakfast", edited);
+  expect(listDietEntries()[0].localOnly).toBe(false);
+});
+
+it("impide editar desde un diálogo antiguo si la toma ya está confirmada por Vita", () => {
+  const snapshot = { todayLocalDate: date, todayTasks: [{ taskCode: "nut", content: {
+    nutritionIntakeLogs: [{ mealCode: "des", localDate: date, calories: 123 }],
+  } }] } as Parameters<typeof syncConfirmedIntake>[2];
+  syncConfirmedIntake("a", date, snapshot);
+  expect(() => updateDietMeal(date, "breakfast", meal)).toThrow();
+  expect(listDietEntries()[0].values.kcal).toBe(123);
 });

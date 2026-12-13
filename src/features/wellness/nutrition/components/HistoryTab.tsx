@@ -55,6 +55,7 @@ function draftFromEntry(entry: DietEntry): PhotoDraft {
 }
 
 interface HistoryTabProps {
+  syncDate?: string;
   targetKcal?: number;
   today: Date;
   startDate: string;
@@ -70,6 +71,7 @@ interface HistoryTabProps {
 
 /** Historial (AWA-196): 5 semanas de adherencia, resumen y registros paginados localmente. */
 export function HistoryTab({
+  syncDate,
   today,
   targetKcal,
   startDate,
@@ -348,6 +350,7 @@ export function HistoryTab({
                                   : t("Del plan")}
                             </span>
                           </p>
+                          {entry.localOnly && <p>{t("Solo en este dispositivo")}</p>}
                           {foods(entry)}
                           <p className="wl-diet-entry-kcal wl-num">
                             {nutrients(entry)}
@@ -512,6 +515,10 @@ export function HistoryTab({
                 />
               </IonButton>
             </header>
+            {!editing.confirmed && (editing.date !== syncDate || !editing.values.items?.length
+              ? <p role="status">{t("Los cambios se guardarán solo en este dispositivo.")}</p>
+              : entries.find(item => item.id === editing.id && item.date === editing.date)?.localOnly &&
+                <p role="status">{t("Solo en este dispositivo. Guarda de nuevo para sincronizar.")}</p>)}
             {editing.confirmed ? (
               <div>
                 {foods(editing)}
