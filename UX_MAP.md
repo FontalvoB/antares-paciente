@@ -556,3 +556,7 @@ Se midió desde el evento de clic hasta la aparición de la cuadrícula en el DO
 
 - **U10.** Al buscar «SOS» y cerrar con la X, iOS mantenía la ampliación del campo de 15 px y recortaba el pie. Con el mínimo de 16 px se conservó la escala en ambos temas. No hubo acceso duplicado en la hoja. Se abrió el panel desde el botón central y se canceló con el reloj de la cuenta regresiva detenido en la copia de prueba.
 - **U6.** Con reloj local simulado de 23:59 a 00:01, la referencia mantenía el aviso en «Requieren tu acción». Con la corrección pasó a «Esta semana» sin reabrir la hoja y con dos lecturas antes y después. En otra ejecución, al volver del segundo plano en el mismo proceso, el aviso se reagrupó y siguió sin leer. Las lecturas pasaron de dos a cuatro en ese segundo recorrido.
+
+### F2-A1 · Conversación de voz
+
+Un toque conserva la pantalla de origen y abre la llamada compacta. El permiso y la conexión preceden a la escucha. Al recibir la frase del usuario se muestra «Pensando…». La voz usa la salida de audio del SDK y la transcripción muestra los fragmentos de texto o, si llegan primero, los caracteres alineados al audio. Hablar encima retira los fragmentos interrumpidos. Solo las frases y correcciones del proveedor alimentan el historial. Colgar o cambiar de cuenta invalida la sesión y descarta la transcripción provisional.

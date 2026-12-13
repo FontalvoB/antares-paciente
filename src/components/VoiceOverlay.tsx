@@ -1,3 +1,4 @@
+import { createVoiceTranscript, VoiceTranscript, type Transcript } from "./VoiceTranscript";
 import { VitaActions } from "./chat/VitaActions";
 import { normalizeVitaActions, type VitaAction } from "../utils/vitaActions";
 import { VoiceTextPanel } from "../features/wellness/vita/VitaEntry";
@@ -92,6 +93,7 @@ import "./vita-voice-presence.css";
 
 type VoiceMode = "idle" | "eleven" | "fallback-choice" | "webspeech";
 interface ActiveVoiceSession {
+  transcript: Transcript;
   generation: number;
   id: string;
   threadId: string;
@@ -115,6 +117,7 @@ interface VoiceShellProps {
   phase: VoicePhase;
   statusLabel: string;
   transcriptLine: string;
+  transcript?: Transcript;
   actions?: VitaAction[];
   muted: boolean;
   onToggleMute: () => void;
@@ -148,6 +151,7 @@ function VoiceShell({
   phase,
   statusLabel,
   transcriptLine,
+  transcript,
   actions,
   muted,
   onToggleMute,
@@ -303,9 +307,7 @@ function VoiceShell({
                   {statusLabel}
                 </span>
               </div>
-              <div className="vc-transcript" aria-live="polite">
-                {isVoicePlaceholder(transcriptLine) ? t("Estoy aquí para acompañarte.") : transcriptLine}
-              </div>
+              <VoiceTranscript stream={transcript} line={transcriptLine} placeholder={t("Estoy aquí para acompañarte.")} />
             </div>
             {actions?.length ? (
               <div className="vc-actions">
@@ -494,6 +496,7 @@ export function VoiceOverlay() {
   const invalidateSession = useCallback(() => {
     voiceGeneration.current += 1;
     const session = activeSession.current;
+    session?.transcript.end();
     session?.controller.abort();
     if (session?.serverSession?.sessionId && !session.revoked) {
       session.revoked = true;
@@ -730,6 +733,8 @@ export function VoiceOverlay() {
     sdkSession!.messages.set(message.id, message);
     upsertVoiceMessage(message);
     if (message.role === "user") {
+      sdkSession!.transcript.userTurn();
+      setThinking(true);
       setUserLine(message.text);
       // KAN-137: "SOS" o ayuda urgente por voz abre el SOS sin cortar la sesión.
       if (!sosVoiceTurns.current.has(message.id) && isSosUtterance(message.text)) {
@@ -743,6 +748,9 @@ export function VoiceOverlay() {
           (greeting && (greeting !== lang || sdkSession!.greeted === lang || sdkSession!.answered))) return;
       if (greeting) sdkSession!.greeted = greeting;
       else sdkSession!.answered = true;
+      sdkSession!.transcript.end();
+      setThinking(false);
+      setUserLine("");
       setBotLine(message.text);
       setActions(normalizeVitaActions("actions" in payload ? payload.actions : undefined));
     }
@@ -772,6 +780,8 @@ export function VoiceOverlay() {
     };
     sdkSession!.messages.set(message.id, corrected);
     upsertVoiceMessage(corrected);
+    sdkSession!.transcript.end();
+    setThinking(false);
     if (!voiceGreeting(corrected)) setBotLine(corrected.text);
   };
   const interruptVoiceMessage = () => {
@@ -780,6 +790,9 @@ export function VoiceOverlay() {
     } catch {
       return;
     }
+    sdkSession!.transcript.end();
+    setThinking(false);
+    setBotLine("");
     const last = [...sdkSession!.messages.values()]
       .reverse()
       .find((message) => message.role === "bot");
@@ -836,6 +849,7 @@ export function VoiceOverlay() {
       const session: ActiveVoiceSession = {
         id: crypto.randomUUID(),
         threadId,
+        transcript: createVoiceTranscript(),
         messages: new Map(),
         generation: ++voiceGeneration.current,
         accessToken: getAccessToken(),
@@ -1066,6 +1080,12 @@ export function VoiceOverlay() {
         <ConversationProvider
           clientTools={clientTools}
           onMessage={handleVoiceMessage}
+          onAgentChatResponsePart={part => {
+            if (sdkSession && sdkSession === activeSession.current) sdkSession.transcript.text(part);
+          }}
+          onAudioAlignment={({ chars }) => {
+            if (sdkSession && sdkSession === activeSession.current) sdkSession.transcript.audio(chars);
+          }}
           onAgentResponseCorrection={correctVoiceMessage}
           onInterruption={interruptVoiceMessage}
           onConnect={() => {
@@ -1080,6 +1100,7 @@ export function VoiceOverlay() {
           onError={onError}
         >
           <ElevenVoiceBody
+            transcript={sdkSession?.transcript}
             compact={compact}
             onStopReady={(stop) => {
               sdkStop.current = stop;
@@ -1186,6 +1207,7 @@ export function VoiceOverlay() {
 // ── Cuerpo de la sesión ElevenLabs (consume useConversation del provider) ──
 
 interface ElevenVoiceBodyProps {
+  transcript?: Transcript;
   compact: boolean;
   onStopReady: (stop: (() => Promise<void>) | null) => void;
   threadId: string;
@@ -1205,6 +1227,7 @@ interface ElevenVoiceBodyProps {
 }
 
 function ElevenVoiceBody({
+  transcript,
   compact,
   onStopReady,
   threadId,
@@ -1361,7 +1384,8 @@ function ElevenVoiceBody({
       getInputVolume={readInput}
       phase={phase}
       statusLabel={label}
-      transcriptLine={eleven.isSpeaking ? botLine : userLine || (compact ? botLine : "")}
+      transcript={transcript}
+      transcriptLine={compact ? userLine || botLine : eleven.isSpeaking ? botLine : userLine}
       muted={eleven.isMuted}
       onToggleMute={() => eleven.setMuted(!eleven.isMuted)}
       onHangUp={onHangUp}

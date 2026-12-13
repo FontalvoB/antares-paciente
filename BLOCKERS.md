@@ -371,3 +371,7 @@ El 13 de diciembre en dev, con ai-service b67fd67 y backend d4ecc3ee, GET /progr
 LISTO PARA DEV agent/ios-ui=515a8146b66766ffb053e2aa8feddc48c8739803 (2026-12-13: suite completa 3051/3051 en 374 archivos; tsc, lint e i18n sin errores; E2E de Validaciones 28/28 en chromium y webkit; App.app en ios/DerivedData-agent)
 
 LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs de ios-assistant sobre 515a8146: mismo código, suite 3051/3051)
+
+## 2026-12-13 · F2-A1 · Streaming del proveedor y primera palabra audible
+
+En el simulador grande con build de producción y cuenta de prueba, la primera llamada pasó a habla a los 5391 ms bajo carga. Repetición desde el orbe con Inspector Web, muestreo de 25 ms: panel a los 186 ms, primera palabra visible a los 1361 ms y estado de habla a los 1392 ms. El saludo llegó entero, una sola actualización sin parciales. Captura en screenshots/2026-12-13/vita-f2a1-despues-large-dark.png. La señal de habla del SDK no mide la primera palabra audible. Se necesitan el despliegue F2-S1 de vita-agent y una prueba de ida y vuelta con voz física para verificar el audio progresivo, la latencia acústica y la interrupción al hablar encima. En Vitest se probaron fragmentos, alineación, interrupción y corrección sin duplicar historial. 97 pruebas, lint, traducciones, build web y Xcode en verde.
