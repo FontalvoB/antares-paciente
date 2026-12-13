@@ -377,3 +377,5 @@ LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs 
 - AXe describe-ui solo expone las barras de desplazamiento del WebView y simctl ui no ofrece VoiceOver. No pude comprobar la locución y el foco reales.
 - Falta comprobar con VoiceOver en iPhone que ambos logros anuncian la lectura, que salir sin activarlos conserva el estado y que tras leer se puede continuar por la lista.
 - Estado: ABIERTO
+
+LISTO PARA DEV agent/ios-ui=8fcc97413be27d894225c63c247e74a63c0e6d24 (solo docs: hallazgo REV-abb41326-17 y encargos de fase 2 de ios-exercise; mismo código que 515a8146, suite 3051/3051)
