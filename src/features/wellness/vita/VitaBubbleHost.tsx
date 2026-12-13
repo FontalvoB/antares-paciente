@@ -29,12 +29,19 @@ export function VitaBubbleHost({ source, blocked }: { source: VitaModuleId; bloc
         return;
       }
       const messages = Array.from(queue.values());
-      const next = messages.find(item => !item.id.startsWith("companion.")) ?? messages[0];
+      const next = messages.find(item => item.id.startsWith("push.")) ?? messages.find(item => !item.id.startsWith("companion.")) ?? messages[0];
       queue.clear();
       shown = true;
       show(next);
     };
     const unregister = registerBubbleHost(source, proposal => {
+      // Un toque explícito en un aviso tiene prioridad sobre las sugerencias pasivas.
+      if (proposal.id.startsWith("push.")) {
+        queue.clear();
+        shown = false;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(present, 0);
+      }
       if (shown || queue.size >= 4 && !queue.has(proposal.id)) return () => {};
       queue.set(proposal.id, proposal);
       if (!timer) timer = window.setTimeout(present, 1100);

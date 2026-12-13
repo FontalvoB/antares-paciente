@@ -64,3 +64,13 @@ it.each(["Hoy → Historial", "cambio de agua", "inicio de sesión de ejercicio"
     expect(container.querySelector(".vita-speech")).toBeNull();
   },
 );
+
+it("un aviso abierto explícitamente sustituye la sugerencia previa", () => {
+  const { container } = render(host());
+  vitaBubble.say(message);
+  tick();
+  vitaBubble.say({ ...message, id: "push.1", text: "Aviso de mi bandeja" });
+  tick();
+  expect(container.textContent).toContain("Aviso de mi bandeja");
+  expect(container.textContent).not.toContain(message.text);
+});

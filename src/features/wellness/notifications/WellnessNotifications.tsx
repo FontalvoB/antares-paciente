@@ -1,3 +1,4 @@
+import { VitaPushPreference } from "../vita/VitaPushPreference";
 import { useEffect, useState } from "react";
 import { IonButton, IonDatetime, IonIcon, IonItem, IonList, IonPopover, IonToggle } from "@ionic/react";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -105,6 +106,7 @@ export function WellnessNotifications() {
             {t("Ver notificaciones")}
           </IonButton>
 
+          <VitaPushPreference key={owner} />
           {REMINDER_TYPES.map((type) => {
             const [label, description, icon] = DETAILS[type];
             const pref = prefs[type];

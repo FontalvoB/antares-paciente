@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessNotifications } from "../notifications/WellnessNotifications";
 import { loadReminderPreferences } from "../notifications/reminder-preferences";
 
+vi.mock("../../../services/chat/vita-proactive", () => ({ readVitaPreferences: async () => ({ enabled: false, channels: {} }) }));
 const app = vi.hoisted(() => ({ user: { id: "patient" }, navigate: vi.fn(), showToast: vi.fn() }));
 vi.mock("../../../context/AppContext", () => ({ useApp: () => app }));
 vi.mock("../../../i18n/I18nContext", () => ({

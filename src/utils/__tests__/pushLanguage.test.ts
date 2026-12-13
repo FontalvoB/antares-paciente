@@ -139,3 +139,27 @@ describe('retired push destinations', () => {
     expect(onOpenHome).toHaveBeenCalledTimes(1)
   })
 })
+
+it('opens verified Vita messages only while the originating session remains active', async () => {
+  const message = { id: 'id', screen: 'wellness-plan', text: 'Plan' }
+  const verifiedVitaPush = vi.fn().mockResolvedValue(message)
+  vi.doMock('../../services/chat/vita-proactive', () => ({ verifiedVitaPush }))
+  const { registerForPush } = await import('../pushNotifications')
+  const open = vi.fn()
+  window.addEventListener('vita:push-open', open)
+  try {
+    await registerForPush({ canPrompt: () => true })
+    const tap = native.listeners.get('pushNotificationActionPerformed')!
+    const notification = { data: { type: 'vita_proactive' }, body: 'Plan' }
+    tap({ notification })
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1))
+    expect(open.mock.calls[0][0].detail).toEqual(message)
+    tap({ notification })
+    native.jwt = 'different'
+    await vi.waitFor(() => expect(verifiedVitaPush).toHaveBeenCalledTimes(2))
+    expect(open).toHaveBeenCalledTimes(1)
+  } finally {
+    window.removeEventListener('vita:push-open', open)
+    vi.doUnmock('../../services/chat/vita-proactive')
+  }
+})

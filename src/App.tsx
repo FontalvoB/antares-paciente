@@ -23,6 +23,7 @@ import { Provider as GraphqlProvider } from "urql";
 import { createCommunityClient } from "./graphql/client";
 import { QueryClientProvider, skipToken, useQuery } from "@tanstack/react-query";
 import { queryClient } from "./utils/queryClient";
+import { useVitaPush } from "./features/wellness/vita/useVitaPush";
 import { registerForPush } from "./utils/pushNotifications";
 import { AppProvider, useApp } from "./context/AppContext";
 import { LegalConsentProvider } from "./context/LegalConsentContext";
@@ -404,7 +405,7 @@ function Router() {
 }
 
 function Shell() {
-  const { user, flow, navigate, authLoading, finishLogin, logout, voiceOpen } = useApp();
+  const { user, flow, screen, navigate, authLoading, finishLogin, logout, voiceOpen } = useApp();
   const [notificationAnchor, setNotificationAnchor] = useState<HTMLElement | null>(null);
   const { lang } = useI18n();
   const welcome = usePaidWelcomeLink();
@@ -427,6 +428,7 @@ function Shell() {
   const wellnessOwner = checkinOwner(user);
   const motorAccount = sessionUserId(getAccessToken());
   const privacyActor = wellnessPrivacyActor(user);
+  useVitaPush(appReady && flow === "app" ? privacyActor : "", screen, navigate);
   const paidQuestionnaire = flow === "app" && !authLoading && (browserDemo || linkedMembership);
   // Observe the wizard's cache without fetching. A generation record exists as
   // soon as the server has accepted the questionnaire, even if the plan is not ready.
