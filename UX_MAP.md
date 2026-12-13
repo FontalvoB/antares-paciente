@@ -568,3 +568,7 @@ La cuenta presenta primero el número y los segundos restantes. El pie deja a la
 ### Vita al entrar en un módulo · 13 de diciembre
 
 Modo A. [frontend] Al entrar en Perfil o Protocolo desde Inicio, la primera sugerencia se ve una sola vez. El anuncio de estado queda disponible para el lector desde el arranque, incluso sin la hoja de Nutrición. Tocar el mensaje abre el contexto y cerrar devuelve el foco al orbe. Sin propuesta no se reserva una fila de mensaje.
+
+### Inicio y navegación con letra ampliada · 13 de diciembre
+
+Modo A. [frontend] Racha y Puntos conservan sus nombres y sus valores al ampliar la letra. Cuando la barra no admite cinco columnas, Inicio y Nutrición quedan a la izquierda, Ejercicio y Perfil a la derecha. El SOS permanece en el centro y el orbe conserva su espacio por encima.

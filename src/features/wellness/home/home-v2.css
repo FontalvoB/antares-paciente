@@ -92,8 +92,9 @@
   margin: 0;
   min-width: 0;
   max-width: 112px;
-  height: 44px;
-  padding: 0 4px;
+  min-height: var(--ui-target);
+  height: auto;
+  padding: var(--ui-space-1);
   --background: var(--hm2-stat-fill);
   --color: var(--hm2-stat-ink);
   border: 1px solid var(--hm2-card-border);
@@ -112,7 +113,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: max(12px, .75rem);
   font-weight: 650;
   line-height: 1.1;
   white-space: nowrap;
@@ -126,7 +127,7 @@
 .hm2-screen ion-chip.hm2-stat .hm2-stat-value {
   margin: 0;
   color: var(--aw-ink);
-  font-size: clamp(16px, 4.4cqw, 18px);
+  font-size: max(1rem, clamp(16px, 4.4cqw, 18px));
   font-weight: 750;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -281,7 +282,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hm2-bubble-main:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
-.hm2-bubble-name { font-size: 12px; line-height: 16px; font-weight: 650; color: var(--aw-iris-ink); }
+.hm2-bubble-name { font-size: max(12px, .75rem); line-height: 1.333; font-weight: 650; color: var(--aw-iris-ink); }
 .hm2-bubble-text {
   font-size: 14.5px;
   line-height: 1.38;
@@ -360,7 +361,7 @@
   box-shadow: none;
 }
 .hm2-plan-step-count,
-.hm2-plan-date { font-size: 12px; color: var(--aw-muted); }
+.hm2-plan-date { font-size: max(12px, .75rem); color: var(--aw-muted); }
 .hm2-plan-date { margin: 4px 0 0; }
 /* Protocolo visible: cinco pasos con su estado confirmado (AWA-214). */
 .hm2-protocol {
@@ -383,7 +384,7 @@
   --padding-bottom: 4px;
   --color: var(--aw-ink);
   --border-radius: 14px;
-  font-size: 11px;
+  font-size: max(12px, .75rem);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -419,7 +420,7 @@
   border-radius: 11px;
   background: var(--hm2-streak-fill);
   color: var(--hm2-streak-ink);
-  font-size: 11px;
+  font-size: max(12px, .75rem);
   line-height: 16px;
   font-weight: 600;
 }
@@ -448,7 +449,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hm2-note { margin: 6px 0 0; font-size: 12px; color: var(--aw-muted); }
+.hm2-note { margin: 6px 0 0; font-size: max(12px, .75rem); color: var(--aw-muted); }
 .hm2-today-skeleton { gap: 14px; }
 .hm2-today-skeleton > div { flex: 1; }
 .hm2-ring-skeleton { width: 64px; height: 64px; border-radius: 50%; flex: none; margin: 0; }
@@ -703,9 +704,6 @@
   .hm2-quick-inner { transition: transform 0.16s ease, opacity 0.16s ease; }
   .hm2-quick-action.ion-activated .hm2-quick-inner { transform: scale(0.96); }
 }
-@media (max-width: 340px) {
-  .hm2-dock .hm2-dock-item-inner span { font-size: 11px; }   /* se conserva de la regla borrada */
-}
 
 /* ---- Onboarding corto, generación y progreso ---- */
 .hm2-onboarding {
@@ -814,7 +812,7 @@
 }
 .hm2-generation .wh-generation-row { padding: 8px 0; }
 .hm2-generation .wh-generation-label { gap: 8px; align-items: center; font-size: 14px; }
-.hm2-generation .wm-stage-status { font-size: 12px; }
+.hm2-generation .wm-stage-status { font-size: max(12px, .75rem); }
 .hm2-generation ion-progress-bar {
   height: 4px;
   border-radius: 8px;
@@ -849,7 +847,7 @@
 
 /* Eventos de clubes (primero): ficha de fecha + título, club y hora. */
 .hm2-community-events { padding: 12px 14px 6px; }
-.hm2-community-events h3 { margin: 0 2px 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--aw-muted); }
+.hm2-community-events h3 { margin: 0 2px 4px; font-size: max(12px, .75rem); line-height: 1.333; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--aw-muted); }
 .hm2-community-event-list { padding: 0; background: transparent; }
 .hm2-screen ion-item.hm2-community-event {
   --background: transparent;
@@ -918,12 +916,12 @@
   margin: 0;
   min-height: 22px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: max(12px, .75rem);
   font-weight: 650;
   --background: var(--aw-iris-soft);
   --color: var(--aw-iris-ink);
 }
-.hm2-community-pin ion-icon { margin: 0 3px 0 0; font-size: 11px; color: var(--aw-iris); }
+.hm2-community-pin ion-icon { margin: 0 3px 0 0; font-size: max(12px, .75rem); color: var(--aw-iris); }
 .hm2-community-excerpt {
   margin: 0;
   padding: 8px 14px 10px;
@@ -1001,7 +999,7 @@
 }
 .hm2-shortcuts-suggestion::part(native) { min-height: 58px; }
 .hm2-shortcuts-suggestion-copy { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: start; white-space: normal; }
-.hm2-shortcuts-suggestion-copy > span { color: var(--aw-muted); font-size: 11px; }
+.hm2-shortcuts-suggestion-copy > span { color: var(--aw-muted); font-size: max(12px, .75rem); }
 .hm2-shortcuts-suggestion-copy strong { color: var(--aw-ink); font-size: 14px; font-weight: 650; line-height: 1.25; }
 .hm2-shortcuts-pearl { position: relative; width: 33px; height: 34px; flex: none; margin-inline-end: 6px; }
 .hm2-shortcuts-pearl img {
@@ -1017,10 +1015,10 @@
   --border-radius: 14px; --padding-start: 3px; --padding-end: 3px; --color: var(--aw-ink);
   text-transform: none;
 }
-.hm2-shortcuts-tile { display: grid; color: var(--ui-text); justify-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: normal; }
+.hm2-shortcuts-tile { display: grid; color: var(--ui-text); justify-items: center; gap: 5px; font-size: max(12px, .75rem); font-weight: 600; white-space: normal; }
 .hm2-shortcuts-art { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aw-iris-soft); }
 .hm2-shortcuts-art img { display: block; object-fit: contain; }
-.hm2-shortcuts-more h3 { margin: 1px 0 4px; font-size: 12px; font-weight: 600; color: var(--aw-muted); }
+.hm2-shortcuts-more h3 { margin: 1px 0 4px; font-size: max(12px, .75rem); font-weight: 600; color: var(--aw-muted); }
 .hm2-shortcuts-more ion-list { padding: 0; background: transparent; }
 .hm2-shortcuts-more ion-item {
   --background: transparent; --color: var(--aw-ink);
@@ -1074,7 +1072,7 @@ ion-modal.hm2-remaining-compact { --height: min(51%, 370px); }
 }
 .hm2-remaining-art img { display: block; object-fit: contain; }
 .hm2-remaining-list ion-item h3 { font-size: 15px; font-weight: 650; }
-.hm2-remaining-list ion-item p { font-size: 12px; color: var(--aw-muted); }
+.hm2-remaining-list ion-item p { font-size: max(12px, .75rem); color: var(--aw-muted); }
 .hm2-remaining-list ion-item ion-icon { font-size: 23px; color: var(--aw-iris-ink); }
 .hm2-remaining-done ion-item[slot="header"] { --color: var(--aw-iris-ink); font-size: 14px; }
 .hm2-remaining-done ion-list ion-item { --min-height: 44px; }
