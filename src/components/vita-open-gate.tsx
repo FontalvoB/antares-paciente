@@ -30,9 +30,15 @@ function hold(event: Event) {
 
 /** `onHold` avisa que hay un gesto esperando, para montar ya la capa de voz. */
 export function VitaOpenGate({ onHold }: { onHold?: () => void }) {
+  const { screen } = useApp();
   useLayoutEffect(() => {
     notifyHeld = onHold ?? null;
   }, [onHold]);
+  // Salir de la pantalla donde se tocó el orbe invalida el gesto guardado:
+  // al volver no se reactiva, y un toque nuevo en otra pantalla trae su contexto.
+  useLayoutEffect(() => () => {
+    pending = null;
+  }, [screen]);
   useLayoutEffect(() => {
     window.addEventListener("vita:open", hold);
     return () => {

@@ -91,6 +91,43 @@ describe("puerta de vita:open mientras carga la capa de voz", () => {
     view.unmount();
   });
 
+  it("no reactiva el gesto tras ir a otra pantalla y volver; un toque nuevo trae su contexto", () => {
+    const seen: VitaVoiceRequest[] = [];
+    const view = render(<VitaOpenGate />);
+    expect(openVita(request)).toBe(true);
+    app.screen = "prof";
+    view.rerender(<VitaOpenGate />);
+    app.screen = "wellness-diet";
+    view.rerender(<VitaOpenGate />);
+    view.rerender(
+      <>
+        <VitaOpenGate />
+        <FakeOverlay seen={seen} />
+        <VitaOpenReady />
+      </>,
+    );
+    expect(seen).toHaveLength(0);
+    expect(openVoice).not.toHaveBeenCalled();
+    view.unmount();
+
+    const seen2: VitaVoiceRequest[] = [];
+    const again = render(<VitaOpenGate />);
+    expect(openVita(request)).toBe(true);
+    app.screen = "prof";
+    again.rerender(<VitaOpenGate />);
+    const profile: VitaVoiceRequest = { ...request, context: { source: "profile", screen: "prof" } };
+    expect(openVita(profile)).toBe(true);
+    again.rerender(
+      <>
+        <VitaOpenGate />
+        <FakeOverlay seen={seen2} />
+        <VitaOpenReady />
+      </>,
+    );
+    expect(seen2).toEqual([profile]);
+    again.unmount();
+  });
+
   it("avisa con onHold para montar la capa de voz en cuanto llega el gesto", () => {
     const onHold = vi.fn();
     const view = render(<VitaOpenGate onHold={onHold} />);
