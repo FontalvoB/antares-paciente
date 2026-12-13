@@ -180,3 +180,64 @@ ion-toast.app-toast {
   background: var(--ui-surface);
   border-color: var(--ui-border);
 }
+
+/* La cuenta da prioridad al número y al tiempo. Las acciones no se desplazan
+   con la ficha de contacto y conservan el texto completo al ampliar la fuente. */
+.sos-layer .sos-screen.is-countdown .sos-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ui-space-2) var(--ui-space-4);
+}
+.sos-countdown-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: 1.125rem;
+}
+.sos-countdown-title ion-icon { color: var(--ui-sos); }
+.sos-reference.is-countdown .sos-top-close { position: static; height: auto; }
+.sos-reference.is-countdown .sos-countdown { container-type: inline-size; }
+.sos-reference.is-countdown .sos-countdown .sos-actions {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-2);
+}
+.sos-reference.is-countdown .sos-action-dock ion-button {
+  width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+  --padding-start: var(--ui-space-3);
+  --padding-end: var(--ui-space-3);
+  --padding-top: var(--ui-space-2);
+  --padding-bottom: var(--ui-space-2);
+  --border-radius: var(--ui-radius-md);
+  line-height: 1.2;
+}
+.sos-reference.is-countdown .sos-action-dock ion-button::part(native) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sos-reference.is-countdown .sos-countdown-orb small { font-size: .75rem; letter-spacing: normal; }
+@container (width < 21rem) {
+  .sos-reference.is-countdown .sos-countdown .sos-alert-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-3);
+  }
+  .sos-reference.is-countdown .sos-countdown .sos-head,
+  .sos-reference.is-countdown .sos-countdown .sos-copy {
+    grid-column: 1;
+    grid-row: auto;
+    text-align: center;
+  }
+  .sos-reference.is-countdown .sos-countdown .sos-orb-wrap { display: none; }
+  .sos-reference.is-countdown .sos-countdown .sos-copy h1 {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .sos-reference.is-countdown .sos-countdown .sos-copy p {
+    font-size: .8125rem;
+    line-height: 1.25;
+  }
+  .sos-reference.is-countdown .sos-scroll-body { padding-block: var(--ui-space-2); }
+}

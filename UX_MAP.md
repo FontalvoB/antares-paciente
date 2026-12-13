@@ -562,3 +562,5 @@ Se midió desde el evento de clic hasta la aparición de la cuadrícula en el DO
 Modo A. [frontend] El SOS manual inicia cinco segundos para abrir el marcador con el número de emergencias disponible. Cancelar cierra sin llamar ni alertar. Llamar ahora omite la espera. Con un contacto se puede abrir su número, con varios se elige y sin teléfono la acción está deshabilitada. El registro local no acredita contacto ni entrega. Si el marcador falla, la app conserva el número visible y permite volver a intentarlo.
 
 [backend] Desde el panel de ayuda, activar SOS y confirmar es un flujo separado. Un aviso se presenta como enviado solo cuando el servicio confirma el canal. Si falla, se ofrece reintentar. Desde Vita se entra en revisión sin iniciar la cuenta ni enviar una alerta.
+
+La cuenta presenta primero el número y los segundos restantes. El pie deja a la vista las dos llamadas y Cancelar incluso al duplicar el texto. Los detalles de contacto y ubicación pueden desplazarse. El lector anuncia la cuenta una sola vez por segundo.
