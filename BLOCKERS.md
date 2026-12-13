@@ -369,3 +369,5 @@ En dev pasaron las propuestas de agua, ánimo, síntoma, ejercicio y signos vita
 El 13 de diciembre en dev, con ai-service b67fd67 y backend d4ecc3ee, GET /program/me/snapshot devolvió 200 en el día 84. Se verificaron ánimo y paso emocional, desayuno con alimento, porción y nutrientes, y cierre del día. La propuesta de cierre no creó registros. Cada confirmación repetida devolvió el mismo recibo. Otra sesión autenticada verificó el ánimo, la ingesta y un único cierre con fecha, adherencia y ejercicio coincidentes. No repetir estas escrituras. La cuenta devuelve canSnooze=false. Para verificar el aplazamiento falta una cuenta de prueba habilitada con una toma pendiente.
 
 LISTO PARA DEV agent/ios-ui=515a8146b66766ffb053e2aa8feddc48c8739803 (2026-12-13: suite completa 3051/3051 en 374 archivos; tsc, lint e i18n sin errores; E2E de Validaciones 28/28 en chromium y webkit; App.app en ios/DerivedData-agent)
+
+LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs de ios-assistant sobre 515a8146: mismo código, suite 3051/3051)
