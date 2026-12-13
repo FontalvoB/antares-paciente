@@ -1938,6 +1938,40 @@ Revisión conjunta de 49 commits hasta 65ed8357 en integración y 11 adicionales
 - Los informes de ios-exercise registran 9 → 0 renderizados del panel al escribir y un intervalo máximo de 154 → 46 ms. Persisten cinco intervalos por encima de 50 ms en envío y recepción, con máximo de 1143 ms. Desde Ejercicio la interfaz de voz apareció en 105 ms y el estado de habla en 1703 ms. Falta medir el primer audio físico. Los intervalos de cuadros no identifican por sí solos tareas largas.
 - La copia local inspeccionada todavía apuntaba a index-BA7n1IhL.js, con 6 691 904 B iniciales y voice-CATIP_m2.js en el HTML. No la atribuí al build nuevo de 0b56ecc0. El hallazgo sobre el primer gesto procede del montaje y registro del receptor en código.
 
+## 08cdef02 fix(i18n): quita 16 claves duplicadas que dejó la unión de ramas — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+## 220a8536 docs: PERF del builder con mediciones y ciclo de integración 08cdef02 — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+## ef32c2e7 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+## 0af7e38f Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+## 49b6e4b5 Merge branch 'agent/ios-profile' into agent/ios-ui — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+## b82b7985 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+## 95c43890 docs(blockers): ciclo b82b7985, iPhone bloqueado — revisado 2026-12-12 19:00
+
+- Sin hallazgos.
+
+### Verificación de la integración hasta 95c43890
+
+- Comparé los catálogos antes de 08cdef02 y tras las fusiones. Cada idioma conserva las 6487 claves con sus valores efectivos. Se eliminaron 16 duplicados por idioma. `npm run i18n:check` terminó con cero faltantes.
+- Los cuatro archivos de Nutrición y los seis de Vita modificados en src y e2e coinciden con los de las ramas entrantes ya revisadas. Se conservó la prueba que selecciona la propuesta por rol de botón. Perfil y revisión integraron solo documentos. Los ocho P0 anteriores siguen abiertos en TASKS.md del integrador.
+- En dist, ios/App/App/public y el App.app/public local para iPhone medí 5 820 570 B de JS y CSS declarados en el HTML. Voz ya no figura en la precarga. No encontré llamadas directas a console.log o console.debug ni las carpetas de trabajo models/avatar/sources y qa. Esto no comprueba el momento de la importación dinámica ni la instalación física, bloqueada según el integrador por CoreDeviceError 4016.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2394,3 +2428,10 @@ af09619e [reviewed]
 b60824d9 [reviewed]
 5753c743 [reviewed]
 0e356764 [reviewed]
+08cdef02 [reviewed]
+220a8536 [reviewed]
+ef32c2e7 [reviewed]
+0af7e38f [reviewed]
+49b6e4b5 [reviewed]
+b82b7985 [reviewed]
+95c43890 [reviewed]
