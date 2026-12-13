@@ -376,3 +376,5 @@ LISTO PARA DEV agent/ios-ui=9cb47fc0a1f01ed5b6c90ca4eb5bf2375a9229d8 (solo docs 
 El contrato MED-2 de backend-vita-tools/docs/medication-prn.md impide que la app proponga otra hora y no proporciona una hora habilitada. Se muestra el intervalo prescrito y la última toma, sin calcular recomendaciones. Para añadir un instante exacto, el responsable del contrato tiene que proporcionarlo y autorizar su presentación. Avisado el orquestador.
 
 Pruebas de interfaz con API simulada, sin altas clínicas. En Safari de agent-pro-large se probó la tarjeta aislada con motivo, cancelación, confirmación, recarga y rechazo por intervalo y máximo. En Playwright se verificó la pantalla completa en ambos temas, reintento idempotente y estados vacío, parcial y error. Evidencia en screenshots/2026-12-13/med-*. Pendiente contrastar con el servicio de dev una vez desplegado.
+
+LISTO PARA DEV agent/ios-ui=8fcc97413be27d894225c63c247e74a63c0e6d24 (solo docs: hallazgo REV-abb41326-17 y encargos de fase 2 de ios-exercise; mismo código que 515a8146, suite 3051/3051)
