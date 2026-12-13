@@ -2105,6 +2105,36 @@ Revisión conjunta de 49 commits hasta 65ed8357 en integración y 11 adicionales
 - Revisé capturas claras y oscuras de Ejercicio, SOS y la selección de fotos. En docs/agents/vita-u16-despues.png se leen la primera fila y la propuesta completa al 200 %. La verificación nativa del análisis de fotos sigue parcial según 94e7ea5b. No inicié simuladores.
 - Comparé el resultado de la búsqueda de las 6491 claves españolas con el catálogo reducido de fa3349aa. Las 13 entradas conservadas y la devolución de la clave original reproducen todos los valores.
 
+## e2f4449b fix(explore): prevent iOS search zoom from clipping the SOS dock — revisado 2026-12-12 19:21
+
+- Sin hallazgos.
+
+## 4bc8a246 docs(qa): close PERF, U10 and U6 after native iOS verification — revisado 2026-12-12 19:21
+
+- Sin hallazgos.
+
+## 43a5fff3 docs(blockers): suite verde en 7b84b447 y ciclo d6cb0539 — revisado 2026-12-12 19:21
+
+- Sin hallazgos.
+
+## 5938883b Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 19:21
+
+- Sin hallazgos.
+
+## 8f7b2654 docs(tasks): P0 de PERF/R12 desde REVIEW e09bb36b — revisado 2026-12-12 19:21
+
+- Sin hallazgos.
+
+## 678f5d00 Merge branch 'agent/ios-profile' into agent/ios-ui — revisado 2026-12-12 19:21
+
+- Sin hallazgos.
+
+### Verificación hasta 678f5d00
+
+- En una prueba aislada de la regla de Explorar en Chromium a 375 px, la fuente del buscador pasó de 15 px fijos a 16 px con tamaño raíz normal y 32 px al 200 %. El campo conservó sus 44 px de alto. En las capturas pf-cap-cierre de ios-profile, la barra queda completa tras cerrar la búsqueda en claro y oscuro, con un único SOS central.
+- Revisé las capturas pf-cap de Perfil y del cambio de día. En ambos temas el aviso pasó de «Requieren tu acción» a «Esta semana» y conservó la marca de no leído. Las mediciones de montaje de Perfil provienen del simulador de ios-profile. No repetí la prueba nativa.
+- 8f7b2654 conserva el P0 de carga anticipada de voz de e09bb36b. Esta ronda no modifica el arranque ni el globo de Vita.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2599,3 +2629,9 @@ fa3349aa [reviewed]
 e23dddc3 [reviewed]
 2cb7f6d9 [reviewed]
 d6cb0539 [reviewed]
+e2f4449b [reviewed]
+4bc8a246 [reviewed]
+43a5fff3 [reviewed]
+5938883b [reviewed]
+8f7b2654 [reviewed]
+678f5d00 [reviewed]
