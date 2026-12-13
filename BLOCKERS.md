@@ -401,3 +401,11 @@ En las consultas por chat no se generó una tarjeta. El DTO de ai-service descar
 LISTO PARA DEPLOY backend=2c3b877c
 
 En dev, GET people/me/vita-proactive/preferences devolvió HTTP 200 con enabled=false y channels.push=false. No se cambiaron preferencias ni se emitieron notificaciones. Para verificar entrega tras desplegar se necesita un dispositivo móvil de prueba registrado, consentimiento voluntario desde Perfil, FCM y VitaProactive habilitados y modo MED-1. El contrato del token para F2-A3 y de la apertura de Vita figura en docs/vita-actions-v2.md. Aún falta comprobar recepción, apertura y retirada de token en dispositivo.
+
+### 2026-12-13 · MED-1 · Propuesta de Vita tras lectura de la toma
+
+LISTO PARA DEPLOY ai-service=0ff7291
+
+Se conserva doseId por toma y se usa una referencia efímera del turno actual. La prueba de voz lee la pauta, propone y espera confirmación. Ruff y pytest pasaron con 4758 pruebas aprobadas y 120 omitidas. Tras desplegar, comprobar una nueva propuesta para una toma pendiente dentro de los 100 minutos y verificar confirmación idempotente y persistencia. La operación directa de la app ya se verificó y no hace falta repetirla.
+
+MED-2 sigue pendiente en dev. A las 18:07 de Bogotá, ambas consultas autenticadas de pautas PRN e historial devolvieron 404. Verificar después del despliegue y de la creación por un clínico autorizado.
