@@ -571,3 +571,7 @@ flowchart LR
 ### PF · Lectura ampliada · REV-16
 
 [frontend] Perfil → Personaliza tu avatar → editor. Explorar → buscar o recorrer los accesos → abrir el módulo. Con texto ampliado, el título y la descripción del avatar se ajustan al espacio y los accesos pasan a menos columnas. Se mantienen el orden de foco, la ilustración, el nombre completo y la superficie táctil.
+
+### PF · Leer en grupo · REV-11
+
+[frontend] Cargando → lista o vacío con Actualizar. Error sin datos → Reintentar. [backend] Marcar todas → confirmar las aceptadas y conservar pendientes solo las rechazadas. El aviso de error explica qué queda sin leer. Reintentar → enviar solo las pendientes. Sin red se conserva la cola de sincronización.

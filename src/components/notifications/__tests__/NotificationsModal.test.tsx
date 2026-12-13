@@ -387,6 +387,16 @@ describe("NotificationsModal — agrupación y acciones", () => {
     expect(hookState.markAllAsRead).toHaveBeenCalled();
   });
 
+  it("ofrece reintentar cuando el servidor rechaza una lectura", async () => {
+    hookState.markAllAsRead.mockRejectedValueOnce(new Error("403"));
+    render(<NotificationsModal isOpen onClose={() => {}} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Marcar todas como leídas" })));
+    expect(screen.getByRole("alert").textContent).toContain("pendientes");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reintentar" })));
+    expect(hookState.markAllAsRead).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("sin botón de marcar todo cuando no hay no leídas", () => {
     hookState.unreadCount = 0;
     hookState.notifications = hookState.notifications.map((n) => ({
@@ -424,5 +434,8 @@ describe("NotificationsModal — agrupación y acciones", () => {
     hookState.unreadCount = 0;
     render(<NotificationsModal isOpen onClose={() => {}} />);
     expect(screen.getByText("No tienes notificaciones")).toBeTruthy();
+    hookState.refresh.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Actualizar" }));
+    expect(hookState.refresh).toHaveBeenCalledOnce();
   });
 });

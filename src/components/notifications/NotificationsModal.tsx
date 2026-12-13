@@ -182,8 +182,16 @@ export function NotificationsModal({
     else if (target) navigate(target);
   };
 
-  const handleMarkAll = () => {
-    void markAllAsRead().catch(() => {});
+  const [markState, setMarkState] = useState<"idle" | "saving" | "failed">("idle");
+  const handleMarkAll = async () => {
+    if (markState === "saving") return;
+    setMarkState("saving");
+    try {
+      await markAllAsRead();
+      setMarkState("idle");
+    } catch {
+      setMarkState("failed");
+    }
   };
 
   return (
@@ -203,15 +211,21 @@ export function NotificationsModal({
       <IonContent>
         <div className="nt-sheet">
           <div className="nt-kicker">{t("Tus avisos de salud")}</div>
+          {markState === "failed" && unreadCount > 0 && (
+            <p role="alert" className="nt-mark-error">
+              {t("Algunos avisos siguen sin leer. Reintenta para marcar solo los pendientes.")}
+            </p>
+          )}
           {unreadCount > 0 && !showLoading && !showError && (
             <IonButton
               fill="clear"
               size="small"
               className="nt-mark-all"
+              disabled={markState === "saving"}
               onClick={handleMarkAll}
             >
-              <IonIcon slot="start" icon={checkmarkDoneOutline} />
-              {t("Marcar todas como leídas")}
+              <IonIcon slot="start" icon={markState === "failed" ? refreshOutline : checkmarkDoneOutline} />
+              {markState === "failed" ? t("Reintentar") : t("Marcar todas como leídas")}
             </IonButton>
           )}
 
@@ -249,6 +263,10 @@ export function NotificationsModal({
             <div className="nt-empty">
               <IonIcon icon={notificationsOutline} aria-hidden="true" />
               <p>{t("No tienes notificaciones")}</p>
+              <IonButton size="small" fill="clear" onClick={refresh}>
+                <IonIcon slot="start" icon={refreshOutline} aria-hidden="true" />
+                {t("Actualizar")}
+              </IonButton>
             </div>
           ) : (
             <>

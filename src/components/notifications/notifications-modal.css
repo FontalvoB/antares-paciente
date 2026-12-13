@@ -49,3 +49,7 @@ ion-modal.notifications-modal ion-content { --background: var(--ui-canvas); }
 .notifications-modal .nt-empty { background: var(--ui-surface); border: 0; color: var(--ui-text-secondary); }
 .notifications-modal .nt-empty ion-icon { color: var(--ui-primary); }
 .notifications-modal .nt-card.nt-skeleton { background: var(--ui-surface); }
+
+.notifications-modal .nt-mark-error { color: var(--ui-danger); margin: var(--ui-space-2) 0; }
+.notifications-modal .nt-empty ion-button { min-height: 44px; }
+.notifications-modal .nt-empty ion-button ion-icon { font-size: 1.125rem; color: currentColor; }
