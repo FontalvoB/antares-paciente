@@ -44,6 +44,10 @@ async function open(page, baseURL, scenario) {
   }
   if (process.env.IOSUI_DEBUG) page.on("request", (r) => r.url().includes("/api/") && console.log("REQ", r.method(), new URL(r.url()).pathname));
   await page.goto("/");
+  await enterProtocol(page);
+}
+
+async function enterProtocol(page) {
   await expect(page.getByRole("heading", { name: "Para ahora", exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Ver todo", exact: true }).click();
   await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ }).first().click();
@@ -135,11 +139,47 @@ for (const scenario of PROTOCOL_SCENARIOS.filter((name) => !ONLY || ONLY.include
       await page.locator(".pr-focus").getByRole("button", { name: "Sí, ya lo hice" }).click();
       await expect(page.getByText("2 de 5 pasos")).toBeVisible();
     }
-    if (scenario === "cofre") {
-      await page.getByRole("button", { name: "Abrir cofre" }).click();
-      await expect(page.getByText("+30 puntos del cofre")).toBeVisible();
-      await scrollTo(page, ".pr-header");
-      await shot(page, "cofre-abierto");
-    }
+    if (scenario === "cofre") await claimChest(page, "ahora");
   });
+}
+
+if (!ONLY || ONLY.includes("cofre")) {
+  test("protocolo · cofre desde Tu día", async ({ page, baseURL }) => {
+    await open(page, baseURL, "cofre");
+    await claimChest(page, "dia");
+  });
+}
+
+async function claimChest(page, origin) {
+  const steps = [];
+  const endpoint = "/api/v1/people/me/protocol-rewards/steps";
+  page.on("request", request => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === endpoint)
+      steps.push(request.postDataJSON());
+  });
+  const focus = page.locator(".pr-focus");
+  const row = page.locator(".pr-day .pr-step[aria-current=step]");
+  if (origin === "dia") {
+    const toggle = row.locator("button.pr-step-row");
+    if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+  const target = origin === "dia" ? row : focus;
+  const action = target.locator("ion-button.pr-primary-btn").filter({ hasText: "Abrir cofre" });
+  await expect(action).toHaveCount(1);
+  const result = page.waitForResponse(response =>
+    response.request().method() === "POST" && new URL(response.url()).pathname === endpoint);
+  await action.click();
+  const reward = await (await result).json();
+  expect(reward.receipt).toMatchObject({ step: "chest", created: true, amount: 30 });
+  expect(reward.balance).toBe(1105);
+  await expect(focus.getByText("+30 puntos del cofre")).toBeVisible();
+  await scrollTo(page, ".pr-header");
+  await shot(page, origin === "dia" ? "cofre-dia-abierto" : "cofre-abierto");
+  await page.locator(".hm2-dock, .patient-footer").getByRole("button", { name: "Inicio" }).first().click();
+  await enterProtocol(page);
+  await expect(focus.getByText("Cofre abierto hoy. Vuelve mañana.")).toBeVisible();
+  await expect(focus.getByText("+30 puntos del cofre")).toBeVisible();
+  await expect(page.locator("ion-button.pr-primary-btn").filter({ hasText: "Abrir cofre" })).toHaveCount(0);
+  expect(steps).toEqual([{ step: "chest", localDate: reward.today.localDate }]);
 }
