@@ -60,8 +60,8 @@ async function open(page, baseURL, scenario) {
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await page.waitForTimeout(1500);
   }
-  const bubble = page.getByRole("button", { name: "Descartar aviso de Vita" });
-  if (await bubble.isVisible().catch(() => false)) await bubble.click();
+  const tip = page.getByRole("button", { name: "Entendido", exact: true }).first();
+  if (await tip.isVisible()) await tip.click();
 }
 
 for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.includes(name))) {
@@ -82,7 +82,7 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
     }
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     // Una captura por sección presente, desde su borde superior.
-    for (const [selector, name] of [[".ex-week", "semana"], [".ex-items", "ejercicios"], [".ex-roadmap", "progreso"], [".ex-vita", "vita"]]) {
+    for (const [selector, name] of [[".ex-week", "semana"], [".ex-items", "ejercicios"], [".ex-roadmap", "progreso"]]) {
       if (await page.locator(selector).count()) {
         await scrollTo(page, selector);
         await shot(page, `${scenario}-${name}`);
@@ -90,9 +90,14 @@ for (const scenario of EXERCISE_SCENARIOS.filter((name) => !ONLY || ONLY.include
     }
     // Vita explica el porqué: why[] del Motor, la descarga o la fase.
     const vitaText = { pendiente: "dormiste 5,2 horas", descarga: "descarga", recuperacion: "movilidad", fuerza: "Adaptación" }[scenario];
-    if (vitaText) await expect(page.locator(".ex-vita-text")).toContainText(vitaText);
+    if (vitaText) {
+      await expect(page.locator(".vita-speech-text")).toHaveCount(1);
+      await expect(page.locator(".vita-speech-text")).toContainText(vitaText);
+      await shot(page, scenario + "-vita");
+      if (scenario !== "descarga") await page.getByRole("button", { name: "Descartar aviso de Vita" }).click();
+    }
     if (scenario === "descarga") {
-      await page.locator(".ex-vita").getByRole("button", { name: "Pregúntale a Vita" }).click();
+      await page.locator(".vita-speech-text").click();
       await expect(page.getByRole("dialog").first()).toBeVisible();
       await shot(page, "vita-abierta");
       await page.keyboard.press("Escape");

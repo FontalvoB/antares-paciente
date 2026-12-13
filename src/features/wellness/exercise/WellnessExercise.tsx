@@ -530,7 +530,14 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
         <WellnessGuidance kind="exercise" className="ex-guidance" />
       </Scroll>
       {!server?.stale && (
-        <ExerciseHint state={heroState} gentle={Boolean(adjustNote || plan.deload || letter === "M" || letter === "R")} />
+        <ExerciseHint
+          state={heroState}
+          gentle={Boolean(adjustNote || letter === "R")}
+          reason={server?.why?.[0]?.[lang]?.trim() || adjustNote ||
+            (plan.deload ? t("Semana de descarga. Hoy toca bajar el ritmo.")
+              : letter === "M" ? t("Hoy toca un día suave de movilidad: también suma a tu progreso.")
+                : server && letter !== "R" ? t("Fase del plan: {phase}", { phase: plan.phaseName[lang] }) : undefined)}
+        />
       )}
       <VitaEntry
         module="exercise"
