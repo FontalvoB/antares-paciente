@@ -435,6 +435,9 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
   await page.keyboard.press("Shift+Enter");
   const panel = page.locator('[data-vita-panel="protocol"]');
   const input = panel.getByRole("textbox");
+  // Al terminar de presentarse, el panel enfoca el compositor vacío. Escribir
+  // antes compite con ese foco (con borrador, el panel enfoca el título).
+  await expect(input).toBeFocused();
   await input.fill("Hola Vita");
   // WKWebView conserva el alto del documento y reduce el viewport visual con el teclado.
   await page.evaluate(() => {
@@ -778,7 +781,13 @@ for (const scenario of scenarios) {
         .getByText(t("Control de medicamentos"), { exact: true })
         .click();
       await expect(heading("Mi medicación")).toBeVisible();
-      await expect(heading("Sin medicamentos activos")).toBeVisible();
+      // 1f19be02: con tomas a demanda, el vacío de «Hoy» habla de dosis programadas.
+      await expect(
+        by("region", "Dosis de hoy").getByRole("heading", {
+          name: t("Sin medicamentos programados"),
+          exact: true,
+        }),
+      ).toBeVisible();
       await cancelSOS(page, ui);
       for (const [value, label] of [
         ["inventory", "Inventario"],
