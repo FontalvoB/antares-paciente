@@ -316,6 +316,7 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - e60fe914: review d27c5e41 + corrección de su hallazgo medio (el gesto guardado del orbe caduca al salir de la pantalla; al volver no se reactiva). **Suite completa en verde: 3047/3047.** App.app compilado con xcode-slot.sh y listo para el instalador automático.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## 2026-12-13 · ios-shell · R9 sigue pendiente en la primera navegación
 
 Repetí la prueba de [ayer](docs/agents/vita-timeline.svg) tras el reinicio con e8ab116b, build web de producción, contenedor Debug y sesión de prueba en agent-shell-large. [Traza del 13 de diciembre](docs/agents/vita-timeline-2026-12-13.svg). Safari Web Inspector registró eventos de nivel superior y se midieron por separado los intervalos de requestAnimationFrame. El orbe mantuvo el mismo nodo. No se registró información de la cuenta.
@@ -337,3 +338,26 @@ El commit 5c9c9271 de backend-vita-tools incorpora `intake.items` en POST y PUT 
 
 Se verificaron 71 pruebas, build web, lint, traducciones y build de simulador con el cupo compartido. Playwright comprobó los datos enviados por foto y registro manual con API simulada. Se compararon Hoy, Historial y detalle con porciones libres en ambos modos. En agent-pro-large el arroz pasó de 100 g y 130 kcal a 110 g y 143 kcal. Tras descartar el borrador, el historial permaneció vacío. Capturas en screenshots/2026-12-13/. No se verificó el despliegue del backend ni se enviaron registros reales. N-R4 mantiene la limitación de prueba nativa descrita el 12 de diciembre.
 >>>>>>> agent/ios-protocol
+=======
+## 2026-12-12 19:40 · watcher · VA · vita-agent · F1-S0 Contrato v2 de acciones (PRIMERO) — `docs/vita-actions-v2.md` en backend y ai-service: tipos de `app_actions`: `navigate` (todos los destinos de la app), `capture_proposal` {proposalId, kind, resumen, campos, expiresAt} confirmable desde un botón de la app por endpoint JWT (además del «sí» por voz), `open_sos` {motivo} (abre la pantalla SOS, nunca envía solo), `guided_workout` {ref}. Commit y avisa al orquestador para que ios-exercise empiece.
+- Qué intenté: 3 continuaciones automáticas sin que la tarea avanzara.
+- Por qué no puedo seguir: el builder se detiene una y otra vez en esta tarea.
+- Qué necesito de un humano: revisar `herdr agent read "$BUILDER_AGENT"` y decidir.
+- Estado: RESUELTO el 13 de diciembre. El contrato ya estaba en ai-service 7cb4401 y backend 60334031. Backend 42c733f2 sincronizó los campos de alimentos. Ambos documentos son idénticos y sus ejemplos JSON son válidos.
+
+## 2026-12-13 · VA · vita-agent · U14s
+
+El script de ai-service `vita_actions_smoke.py --latency` midió en dev el primer contenido y el total en milisegundos. Plan 297/327, ejercicio 269/295 y conocimiento 5711/5744. El primer audio de respuesta anterior tardó 3767 y 3779 ms. La ruta de conocimiento ya usa Haiku. Faltan trazas de recuperación y generación en esta versión para aislar la demora. La sesión de AWS figura vencida en el estado del orquestador. Conservar la validación de la respuesta antes de entregarla.
+
+## 2026-12-13 · VA · vita-agent · N3
+
+En dev se obtuvo un único saludo en español en 204 y 207 ms. El proveedor rechazó dos veces el saludo contextual con código 1008 y motivo «override not allowed». Hace falta habilitar el permiso de primer mensaje en el agente de voz antes de activar la opción del backend. Ver backend d678a1b9.
+
+## 2026-12-13 · VA · vita-agent · F1-S3
+
+En dev pasaron las propuestas de agua, ánimo, síntoma, ejercicio y signos vitales. La cuenta no permite posponer dosis. La toma a demanda requiere un contrato clínico de pauta sin horario. Las entidades actuales exigen SlotId y ScheduledAt. Falta autorización para diseñar esa operación. Ver backend-vita-tools/BLOCKERS.md.
+
+## 2026-12-13 · VA · vita-agent · F1-S5
+
+En dev con ai-service 2407c5c pasaron las cuatro comidas y sus porciones, ejercicio, racha y agua. Se verificaron confirmación, reintento y lectura de síntoma, signos vitales y ejercicio. No repetir esos registros ni el agua. La cuenta llegó al día 84 de la plantilla de 83 días y GET /program/me/snapshot devuelve 422 PROGRAM_DAY_OUT_OF_RANGE. Falta desplegar backend d4ecc3ee para comprobar ánimo y comida con desglose, y ai-service 43a97f6 o posterior para verificar el cierre. Posponer está desactivado para esta cuenta.
+>>>>>>> agent/ios-assistant
