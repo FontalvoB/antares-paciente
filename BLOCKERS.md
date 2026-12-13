@@ -312,3 +312,4 @@ Después de diferir módulos (0b56ecc0) y adelgazar es.json (fa3349aa), el arran
 - Estado: RESUELTO
 - d6cb0539: **suite completa en verde, 3044/3044 (373 archivos).**
 - fa593066: profile (2) + review + PERF/R12 (e0385ca5: el SDK de voz no se pide antes del gesto ni del reposo). **Suite completa en verde, 3045/3045 (373 archivos).** App.app compilado con xcode-slot.sh y listo para el instalador automático.
+- 3c63900a: review + corrección del hallazgo medio de e09bb36b (un toque del orbe caduca si se cambia de pantalla mientras carga la voz). **Suite completa en verde: 3046/3046.** App.app compilado con xcode-slot.sh y listo para el instalador automático. Todos los P0 de PERF del builder están cerrados. Queda para ios-shell la propuesta de partir `global.css`.
