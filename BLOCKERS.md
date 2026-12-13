@@ -395,3 +395,9 @@ En ElevenLabs abrir Agents → agente Vita de dev → Security → Overrides, ha
 Con backend 2c5faeef, GET me/capabilities devolvió canSnooze=true. Había una toma pendiente dentro de la ventana, sin necesidad de crear otra pauta. POST me/medications/doses/{doseId}/snooze con 15 minutos devolvió 204. Dos lecturas devolvieron snoozedUntil a 900 segundos, status pending y scheduledAt sin cambios. Tras iniciar otra sesión quedaban 12 minutos de aplazamiento. Cerrada la verificación de la API de la app.
 
 En las consultas por chat no se generó una tarjeta. El DTO de ai-service descartaba doseId y el adaptador de referencias asignaba el identificador del tratamiento. La comprobación de la propuesta de chat requiere desplegar la corrección de ai-service.
+
+### 2026-12-13 · F2-S2 · Prueba de entrega en dispositivo
+
+LISTO PARA DEPLOY backend=2c3b877c
+
+En dev, GET people/me/vita-proactive/preferences devolvió HTTP 200 con enabled=false y channels.push=false. No se cambiaron preferencias ni se emitieron notificaciones. Para verificar entrega tras desplegar se necesita un dispositivo móvil de prueba registrado, consentimiento voluntario desde Perfil, FCM y VitaProactive habilitados y modo MED-1. El contrato del token para F2-A3 y de la apertura de Vita figura en docs/vita-actions-v2.md. Aún falta comprobar recepción, apertura y retirada de token en dispositivo.
