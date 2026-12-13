@@ -409,7 +409,8 @@ relevantes + ruff/dotnet test, commit atómico.
 
 - [x] VA · vita-agent · P0 U12 Voz rota — la sesión de voz debe ser en español (STT, primer mensaje y respuestas; nada de «Hey, I'm Vita»), un solo saludo, y responder la pregunta real en vez de rellenos «Estoy aquí…»; revisar idioma/ASR del agente de ElevenLabs y el Custom LLM. Verificar con voz real en dev. HACER JUSTO DESPUÉS DEL ARREGLO DE NUTRICIÓN, antes de F1-S0.
   Verificado el 13 de diciembre. Dos sesiones de voz en dev con entrada sintética en español, un saludo y respuesta al desayuno. El micrófono físico corresponde al integrador Ver ai-service 8eb7850.
-- [ ] VA · vita-agent · P0 U13 Coherencia de datos — Vita dijo «completaste ejercicio los últimos 5 días» mientras la racha del Motor es 0: Vita no debe afirmar rachas/actividad que el Motor no confirma.
+- [x] VA · vita-agent · P0 U13 Coherencia de datos — Vita dijo «completaste ejercicio los últimos 5 días» mientras la racha del Motor es 0: Vita no debe afirmar rachas/actividad que el Motor no confirma.
+  Verificado el 13 de diciembre. La racha de dev coincide con el Motor. Las pruebas de actividad rechazan atribuir cinco días de ejercicio sin evidencia Ver ai-service 49c55d5.
 
 ## Revisión del usuario 2026-12-12 16:50 — LATENCIA DE VITA (P0, intercalar con F1)
 - [ ] P0 · VA · vita-agent · U14s Latencia de respuesta — medir en dev (traza vita_turn en /ecs/cooppadresd-ai, solo lectura) tiempo hasta primer token y total por tipo de turno (consulta plan, ejercicio, conocimiento, voz). Meta: texto primer token < 1.5 s, voz < 1 s. Palancas: streaming real en /chat/stream end-to-end, fast path sin LLM para consultas del Motor (ya hay plantillas), paralelizar llamadas a herramientas, cache por día del contexto del Motor, Haiku donde baste. Reporta la tabla antes/después y deja LISTO PARA DEPLOY.
