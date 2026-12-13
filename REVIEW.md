@@ -1972,6 +1972,139 @@ Revisión conjunta de 49 commits hasta 65ed8357 en integración y 11 adicionales
 - Los cuatro archivos de Nutrición y los seis de Vita modificados en src y e2e coinciden con los de las ramas entrantes ya revisadas. Se conservó la prueba que selecciona la propuesta por rol de botón. Perfil y revisión integraron solo documentos. Los ocho P0 anteriores siguen abiertos en TASKS.md del integrador.
 - En dist, ios/App/App/public y el App.app/public local para iPhone medí 5 820 570 B de JS y CSS declarados en el HTML. Voz ya no figura en la precarga. No encontré llamadas directas a console.log o console.debug ni las carpetas de trabajo models/avatar/sources y qa. Esto no comprueba el momento de la importación dinámica ni la instalación física, bloqueada según el integrador por CoreDeviceError 4016.
 
+## d00ea25b fix(vita): esperar al micrófono y evitar la llamada al soltar el dictado — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## d7c4bd6c test(vita): verificar la revisión SOS desde chat y voz con el shell — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 45280e0e Merge branch 'agent/ios-ui' into agent/ios-exercise — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 528025d4 docs(shell): registrar los cuatro hallazgos nuevos de revisión — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## a154c7c0 Merge branch 'agent/ios-ui' into agent/ios-shell — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 344d46eb docs(qa): record serial iOS verification timeout for profile — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 0b84d0a1 fix(shell): reservar la altura del globo de Vita sobre el dock — revisado 2026-12-12 19:13
+
+- [MEDIA] agent/ios-shell · src/features/wellness/vita/vita-bubble.css:1–29 — el globo queda fijo en el pie cuando el usuario arrastra el orbe. En una prueba de geometría en Chromium a 375 × 812, con el CSS real y placeOrb sobre contenido despejado, ambos centros estaban en y=678. Al elegir altura 0,5 el orbe pasó a y=361 y el globo siguió en y=678 apuntando al vacío → mantenerlos juntos en una zona segura cuando haya propuesta y restaurar el ancla al cerrarla. Probar ambos bordes sin volver a cubrir las filas.
+- [BAJA] agent/ios-shell · src/features/wellness/vita/vita-bubble.css:56 — el límite subió de dos a cuatro líneas. La captura de cc8a7a67 confirma tres al 200 % y conserva la frase completa. R10 y docs/vita-bubble.md:40 aún especifican dos → acortar la frase para el ancho útil y definir explícitamente cómo se adapta con texto ampliado, conservando el anuncio completo.
+
+## 48a40e16 docs(vita): registrar el build nativo del dictado tras la integración — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 0d77fa64 fix(nutrition): distingue datos ausentes y ceros al calcular los totales diarios — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 9fa69a56 fix(shell): separar el origen de Evaluaciones de la pantalla activa — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 8324acad fix(vita): retirar también la propuesta visible al cancelarla — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## f64d14e5 test(shell): aislar la burbuja de Ejercicio en la revisión SOS — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## f967d84e fix(shell): reservar espacio al orbe cuando se ocupan ambos bordes — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## c479ea8e fix(shell): revalidar el ancla de Vita al navegar y completar la carga — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 9c12add8 test(shell): proteger el contraste de Vibración al tocar en los dos temas — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 3a9f39b8 fix(shell): suavizar el límite del contenido sobre el pie de Vita — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 12393a39 test(shell): cubrir gestos de Vita en Peso e IMC y Síntomas — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 675bd12e docs(shell): cerrar el bloqueo de revisión SOS con el recorrido verificado — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 812d0a4f Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 94e7ea5b docs(nutrition): registra la revisión y las pruebas en iOS — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 253e153b Merge branch 'agent/ios-exercise' into agent/ios-ui — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## b34a12b1 Merge branch 'agent/ios-protocol' into agent/ios-ui — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 3e0173c3 Merge branch 'agent/ios-profile' into agent/ios-ui — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 7b84b447 Merge branch 'agent/ios-review' into agent/ios-ui — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## cc8a7a67 fix(vita): evitar el corte de Retomamos con texto al 200 % — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## e09bb36b fix(vita): no perder el primer toque del orbe mientras carga la capa de voz — revisado 2026-12-12 19:13
+
+- [ALTA] agent/ios-ui · src/App.tsx:554–561 y src/components/VoiceOverlay.tsx:30 — VitaOpenGate retiene el primer gesto pero appReady monta VoiceOverlay de inmediato. Su import estático de ElevenLabs anticipa 614 842 B de JS. El cierre de PERF/R12 en 075e7c74 afirma que el SDK espera al reposo → mantener la puerta inicial y montar la capa pesada al primer gesto o en reposo. Probar el instante de solicitud real y una sola sesión con contexto.
+- [MEDIA] agent/ios-ui · src/components/vita-open-gate.tsx:39–47 — si se toca desde Nutrición y se navega antes de terminar la carga, el receptor rechaza la pantalla anterior y la puerta abre una llamada genérica. Un segundo toque en el destino tampoco sustituye la primera petición pendiente. La prueba de rechazo fija esa apertura → invalidar solicitudes al cambiar de pantalla y conservar un nuevo toque válido. Probar navegación con carga lenta y ausencia de llamada tardía sin gesto vigente.
+
+## 075e7c74 docs(tasks): PERF/R12 hecho — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## fa3349aa perf(build): es.json de producción solo con las entradas que cambian el texto — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## e23dddc3 docs(tasks): avance del arranque — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## 2cb7f6d9 docs(blockers): propuesta a shell para partir global.css (PERF arranque) — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+## d6cb0539 Merge branch 'agent/ios-shell' into agent/ios-ui — revisado 2026-12-12 19:13
+
+- Sin hallazgos.
+
+### Comprobaciones de la ronda hasta d6cb0539
+
+- En 075e7c74 pasaron las 72 pruebas seleccionadas de 10 suites en una copia aislada. Cubren dictado, puerta de voz, SOS, posición y navegación del orbe, cancelación del globo, contraste de vibración y datos parciales de Nutrición. La prueba del receptor usa un doble y no mide la descarga del SDK.
+- En Chromium con el dist local, fixture kan173 en español, 375 × 812 y sin interacción, retuve los callbacks de requestIdleCallback hasta 1,25 s después de aparecer «Para ahora». Resource Timing registró VoiceOverlay-C1CRiead.js (30 550 B) a 708 ms y voice-CATIP_m2.js (584 292 B) a 709 ms. Tras liberar los callbacks, Nutrición, Ejercicio y Perfil comenzaron a 5085–5086 ms. Son tiempos de solicitud y tamaños decodificados de una ejecución web.
+- Revisé capturas claras y oscuras de Ejercicio, SOS y la selección de fotos. En docs/agents/vita-u16-despues.png se leen la primera fila y la propuesta completa al 200 %. La verificación nativa del análisis de fotos sigue parcial según 94e7ea5b. No inicié simuladores.
+- Comparé el resultado de la búsqueda de las 6491 claves españolas con el catálogo reducido de fa3349aa. Las 13 entradas conservadas y la devolución de la clave original reproducen todos los valores.
+
 ## Commits revisados
 <!-- lista de SHAs ya revisados, uno por línea: `abc1234 [reviewed]` -->
 2fd11b29 [reviewed]
@@ -2435,3 +2568,34 @@ ef32c2e7 [reviewed]
 49b6e4b5 [reviewed]
 b82b7985 [reviewed]
 95c43890 [reviewed]
+d00ea25b [reviewed]
+d7c4bd6c [reviewed]
+45280e0e [reviewed]
+528025d4 [reviewed]
+a154c7c0 [reviewed]
+344d46eb [reviewed]
+0b84d0a1 [reviewed]
+48a40e16 [reviewed]
+0d77fa64 [reviewed]
+9fa69a56 [reviewed]
+8324acad [reviewed]
+f64d14e5 [reviewed]
+f967d84e [reviewed]
+c479ea8e [reviewed]
+9c12add8 [reviewed]
+3a9f39b8 [reviewed]
+12393a39 [reviewed]
+675bd12e [reviewed]
+812d0a4f [reviewed]
+94e7ea5b [reviewed]
+253e153b [reviewed]
+b34a12b1 [reviewed]
+3e0173c3 [reviewed]
+7b84b447 [reviewed]
+cc8a7a67 [reviewed]
+e09bb36b [reviewed]
+075e7c74 [reviewed]
+fa3349aa [reviewed]
+e23dddc3 [reviewed]
+2cb7f6d9 [reviewed]
+d6cb0539 [reviewed]
