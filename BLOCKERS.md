@@ -442,3 +442,9 @@ Se conserva doseId por toma y se usa una referencia efímera del turno actual. L
 MED-2 sigue pendiente en dev. A las 18:07 de Bogotá, ambas consultas autenticadas de pautas PRN e historial devolvieron 404. Verificar después del despliegue y de la creación por un clínico autorizado.
 
 LISTO PARA DEV agent/ios-ui=9eeab427eba8e682d3a6c8da5276d7a36c279a7e (2026-12-13: protocol 06d5d068 REV-abb41326-17 + assistant 3 docs; suite completa 3074/3074 en 378 archivos; tsc, lint e i18n sin errores; App.app en ios/DerivedData-agent)
+
+## 2026-12-13 · builder · E2E kan173 KAN173-02 intermitente bajo carga (solo local)
+
+En 2 de 6 corridas locales completas de `test:e2e:vitals` con 4 workers, KAN173-02 en chromium se quedó en «Contactos de emergencia». El celular del contacto principal aparecía vacío después de `fill("3001234567")`, que viene tras el aviso del celular que falta. Aislada pasa 8 de 8 y no falló en CI (run 49176515767). El código de `EmergencyContactFields` y `contactSteps` no cambia desde el 10 de diciembre. No modifiqué la prueba para no ocultar un posible campo que pierde lo escrito justo después de `setFocus` en `PaidObjectiveWizard`. El dueño del cuestionario debe reproducirlo con trace.
+
+LISTO PARA DEV agent/ios-ui=98730ff88fbd2a0bde425bb32087428f57b4804b (2026-12-13: 9eeab427 + corrección de la E2E kan173 para Medicación y la carrera de foco del chat; E2E de Validaciones 28/28 en chromium y webkit, dos corridas sin reintentos; suite completa 3074/3074 en 9eeab427, mismo código; App.app de 9eeab427 en ios/DerivedData-agent)
