@@ -82,7 +82,8 @@
   height: 44px;
   /* Ionic iOS centra el placeholder con estilos en línea; aquí va a la izquierda. */
   padding-inline-start: 44px !important;
-  font-size: 15px;
+  /* Evita que iOS amplíe la vista al buscar y recorte el dock al cerrar. */
+  font-size: max(1rem, 16px);
   line-height: 20px;
 }
 .xp-modal .xp-search .searchbar-search-icon { width: 20px; height: 20px; inset-inline-start: 14px; top: 12px; margin-inline-start: 0 !important; }
