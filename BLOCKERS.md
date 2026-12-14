@@ -472,3 +472,14 @@ LISTO PARA DEV agent/ios-ui=e5edca62225b12b0b8446bbbe4783776cd9ae082 (solo docs 
 El target SessionWidget solo se genera en la copia de simulador. La app de TestFlight conserva su proyecto y su esquema actuales. El titular del equipo debe registrar en Apple Developer, en Certificates, Identifiers & Profiles → Identifiers → App IDs → App, el identificador explícito `ai.agenticwellness.app.live`. Después debe crear un perfil de distribución App Store Connect para ese identificador con el certificado de distribución vigente y facilitarlo al responsable de firma por el canal seguro del equipo. No enviar perfiles ni claves al repositorio.
 
 Una vez disponible el perfil, ios-builder podrá integrar el target, incluir NSSupportsLiveActivities en la app, retirar previewControl, ajustar la disponibilidad para iOS anteriores a 17 y validar el archivo con ambos identificadores antes de habilitarlo en TestFlight. Para actividades locales no se solicitó un token de ActivityKit. No se han modificado firma, perfiles ni CI.
+### 2026-12-13 20:17 Bogotá · F2-S2 · Prueba de notificación proactiva en dev
+
+**No enviada. Cero envíos y sin identificador de entrega.** Se comprobó que la sesión correspondía a la cuenta de prueba MED-1. GET /api/v1/people/me/vita-proactive/preferences devolvió HTTP 200 con `enabled=false`, `channels.push=false`, sin fecha de consentimiento y sin consentimiento vigente. Se conservaron las preferencias.
+
+GET /api/v1/notifications/devices devolvió HTTP 405. Las rutas de dispositivo registran o eliminan tokens. No se pudo confirmar el registro FCM del iPhone. POST /api/v1/notifications/send envía a todos los dispositivos de la cuenta y también puede escribir en el chat. No se invocó para sondear el registro ni para sustituir el envío proactivo. Para reintentar una sola vez se requiere activar los avisos de Vita en Perfil y comprobar el registro y destino único del iPhone mediante una vía autorizada, sin exponer el token.
+
+### 2026-12-13 20:17 Bogotá · MED-1 · Verificación de propuesta en dev
+
+Con backend 6968da83 y ai-service b2e73d9, «Recuérdame mi medicamento en una hora» devolvió una sola propuesta snooze_dose en 0,62 s. La hora coincidió con la única toma pendiente en ventana, las 20:00 de Bogotá, y snoozeMinutes fue 60. La lectura posterior confirmó que seguía sin aplazarse antes de confirmar. No se confirmó para evitar programar otra notificación durante la prueba F2-S2. Queda pendiente verificar persistencia a 60 minutos cuando se autorice ese aviso por separado.
+
+MED-2 espera la pauta creada por el usuario en ERP. F2-S1 espera la habilitación de ElevenLabs y la renovación de la sesión de AWS por el usuario.
