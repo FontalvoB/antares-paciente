@@ -678,3 +678,64 @@ flowchart LR
 
 ### 5. Propuesta pendiente (estructural)
 - La captura del número (cifra grande con regla o ± y háptica de selección) vive hoy en la hoja de medidas del cierre del día (`WellnessCloseDay`) y en `WeightRecordModal`, fuera de esta vista. Para llevar ese momento a la hoja hay que tocar `checkin/` y `components/avatar/`, sin cambiar `saveCheckin` ni `recordWeight`. Queda pendiente de aprobación.
+
+## Acelerar el plan (Inicio)
+
+Modo C (mixto): el motor vive en el backend (`coppAddresdBack`, rama `feat/motor365-acelerar`); la entrada y la
+revisión viven en Inicio.
+
+### 1. Dominio
+
+- **Ritmo** `[backend]`: `s` suave, `m` moderado, `max` intenso. Sube un nivel el déficit diario sobre el TDEE
+  (bajar 10/15/20 %, definir 5/10/12 %). Piso calórico 1.200 kcal (mujer) / 1.500 kcal (hombre).
+- **Cambio de ritmo** `[backend]` (`app.engine_pace_change`): rige desde **mañana** y nunca reescribe días
+  anteriores. Guarda kcal y día de meta antes y después, versión del plan y actor. El programa sigue en 365 días; la
+  meta llega antes.
+- **Reglas para acelerar** `[backend]`: solo bajar o definir y con peso meta; un nivel por vez; desde el día 15;
+  14 días entre aceleraciones; máximo 2 por plan. Bloquean: hambre o mareo en 14 días, sin peso en 7 días,
+  PAR-Q/NQS con alguna respuesta "sí", pausa de seguridad, semana de descanso, fase Mantener, o un ritmo que
+  tocaría el piso calórico. **Bajar de ritmo** siempre se permite si hay un nivel inferior.
+- Un objetivo nuevo desde el formulario reinicia el historial: el plan arranca de su propio ritmo.
+
+#### Errores de negocio
+
+| Código | HTTP | Copy |
+|---|---|---|
+| `version_conflict` | 409 | "Tu plan cambió mientras lo revisabas. Revisa los datos de nuevo." |
+| `pace_blocked` + `blockers[]` | 422 | "Tu plan ya no permite este cambio. Revisa el motivo abajo." + motivo traducido |
+| `acknowledgement_required` | 400 | La app nunca lo envía sin la casilla marcada |
+
+### 3. Flujo
+
+```mermaid
+flowchart TD
+  A[Inicio: «Ritmo suave · Acelerar»] -->|GET /people/me/plan/pace| B{¿Bloqueos?}
+  B -- ninguno --> C[Hoja: antes/después, consecuencias]
+  C --> D[Casilla «Entiendo…»]
+  D --> E[Mantener presionado 1,6 s]
+  E -->|POST /people/me/plan/pace {to, ver, acknowledged}| F{Respuesta}
+  F -- 200 --> G[«Plan acelerado»: kcal de mañana y meta]
+  F -- 409/422 --> C2[Recarga la revisión y explica]
+  B -- espera: día 15, 14 días, descanso --> H[Motivo + fecha]
+  B -- sin peso --> I[Motivo + «Registrar mi peso»]
+  B -- síntomas, PAR-Q, pausa, piso --> J[Motivo humano]
+  C & H & I & J --> K[«Volver a ritmo …» si hay nivel inferior → confirmación simple]
+```
+
+Pasos para acelerar: tocar la entrada → marcar la casilla → mantener presionado (3, a propósito; no es un trabajo
+frecuente y el usuario pidió que no se cambie con un toque).
+
+### 6. Contrato de pantalla — hoja «Ritmo de tu plan»
+
+- Propósito: decidir con datos si subir la exigencia del plan desde mañana.
+- Acción primaria: «Mantén presionado para acelerar» (deshabilitada hasta marcar la casilla).
+- Estados: cargando (skeleton), error de carga (Reintentar), listo, bloqueado (motivo y salida), enviando
+  (spinner), éxito, error al enviar (alerta en la hoja).
+- La entrada de Inicio se oculta si el objetivo es masa, no hay meta, el plan terminó o está en Mantener, o el
+  endpoint no responde.
+
+### 7. Contrato de API
+
+- `GET /api/v1/people/{me|id}/plan/pace` → `MotorPaceReview` (`src/features/wellness/home/motor-pace-api.ts`).
+- `POST /api/v1/people/me/plan/pace` `{ to: "s"|"m"|"max", ver: number, acknowledged: true }` →
+  `MotorPaceReview` ya actualizado. Rate limit por usuario; auditado como `person.pace.faster|slower`.
