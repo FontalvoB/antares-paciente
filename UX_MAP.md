@@ -623,3 +623,37 @@ Un toque conserva la pantalla de origen y abre la llamada compacta. El permiso y
 | Mostrar hora en la próxima toma pendiente de hoy | Hora y siguiente aviso, sin nombre ni dosis. Pausar oculta la hora. | El aviso desaparece y la toma sigue pendiente. |
 
 Si iOS desactiva las actividades, los controles originales siguen disponibles en la app. La distribución sin extensión omite la opción de mostrar la hora.
+
+## Peso e IMC · `screen = "wellness-weight"` (Inicio ▸ Para ahora ▸ Peso)
+
+Modo C: el historial clínico viene del backend; el registro del paciente vive en el cierre del día.
+
+### 1. Dominio
+- **Punto de peso** `[backend+frontend]`: `{ date, kg, source: "clinical" | "close-day" }`. Une `GET /api/v1/me/metrics-history?codes=weight` (contrato FROZEN), los cierres locales y los `logs` del Motor. Si dos fuentes traen la misma fecha, gana el cierre. La tendencia muestra los últimos 8.
+- **Rango objetivo** `[backend]`: `metrics[weight].target {lo, hi}`. Puede no venir. Si `lo > hi` o los valores no son positivos, se ignora. Nunca se inventa una meta.
+- **Talla** `[backend]`: `heightCm` → IMC y categoría OMS.
+- **Permiso** `[backend]`: `useCanRecordWeight`. El administrador abre `WeightRecordModal` (`recordWeight`). El paciente va al cierre del día con el foco en el peso (`setCloseDayFocus("weight")`). El paciente puede registrar solo si el día está abierto y el plan no está en pausa.
+- **Errores**: un 404 `NO_ACTIVE_ENROLLMENT` cuenta como vacío honesto. Cualquier otra falla de `metrics-history` se marca `loadFailed` y la vista ofrece reintentar. También puede faltar la conexión.
+
+### 3. Flujo
+```mermaid
+flowchart LR
+  A[Inicio · Para ahora · Peso] --> B{Carga}
+  B -->|cargando| S[Esqueleto héroe + tendencia]
+  B -->|falla sin datos| E[Error + Reintentar] -->|reintentar| B
+  B -->|sin registros| V[Vacío: primer registro]
+  B -->|datos| D[Cifra + cambio + rango objetivo + tendencia + IMC]
+  D & V & E --> C{¿Puede registrar?}
+  C -->|paciente, día abierto| K[Cierre del día · hoja de medidas] --> D
+  C -->|admin| M[WeightRecordModal · recordWeight] -->|guardado| G[«Peso guardado.» + háptica de éxito] --> D
+  C -->|día cerrado| N[Nota: ya quedó o próximo cierre]
+```
+
+### 6. Contrato de pantalla (14/12/2026)
+- **Propósito**: ver dónde está tu peso hoy y registrar el de hoy. **CTA único** al pie: «Registrar peso de hoy» (paciente) o «Registrar peso» (admin).
+- **Orden**: (1) cifra protagonista con entero grande y decimal menor, fecha y origen, cambio neutro contra el registro anterior; (2) rango objetivo, solo si existe: distancia al rango, barra de avance (solo si hubo avance real en la ventana) o «Estás dentro de tu rango objetivo»; (3) tendencia con la línea punteada del límite del rango; (4) IMC con escala y aviso.
+- **Estados**: carga (esqueleto con la forma final), vacío (invita, CTA al pie), error sin datos (alerta + Reintentar, el CTA sigue activo), error con datos (aviso + Reintentar), sin conexión, día cerrado (nota), guardado (admin: estado «Peso guardado.»).
+- **Movimiento**: entradas ≤ 220 ms, la línea se revela en 400 ms y la barra se llena en 400 ms. Con Reduce Motion solo hay fundidos de 160 ms. Hápticas: ligera al tocar Registrar o Reintentar, éxito al guardar.
+
+### 5. Propuesta pendiente (estructural)
+- La captura del número (cifra grande con regla o ± y háptica de selección) vive hoy en la hoja de medidas del cierre del día (`WellnessCloseDay`) y en `WeightRecordModal`, fuera de esta vista. Para llevar ese momento a la hoja hay que tocar `checkin/` y `components/avatar/`, sin cambiar `saveCheckin` ni `recordWeight`. Queda pendiente de aprobación.
