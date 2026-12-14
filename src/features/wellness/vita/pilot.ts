@@ -100,6 +100,13 @@ export function safeToMove() {
 export async function visit(id: string, page: Screen | undefined, orb: HTMLElement,
   signal: AbortSignal, activate = false) {
   const node = await mounted(() => unique(id, page), signal);
+  return visitElement(node, orb, signal, () => unique(id, page) === node, activate, id === "screen.heading");
+}
+
+/** La ruta genérica presta el elemento observado sin cambiar atributos ni registrar un destino. */
+export async function visitElement(node: HTMLElement, orb: HTMLElement, signal: AbortSignal,
+  current: () => boolean, activate = false, heading = false) {
+  signal.throwIfAborted();
   if (node.matches(":disabled,[disabled],[aria-disabled=true]")) throw Error("PILOT_DISABLED");
   const control = controls.get(node);
   if (activate && !control) throw Error("PILOT_NO_ADAPTER");
@@ -122,7 +129,7 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
   const toolbar = document.querySelector(".patient-toolbar")?.getBoundingClientRect();
   const top = Math.max(66, (toolbar?.bottom ?? 0) + 14);
   const y = Math.max(top, Math.min(innerHeight - size - 150,
-    id === "screen.heading" ? top : rect.bottom - size / 2));
+    heading ? top : rect.bottom - size / 2));
   const end = `translate3d(${x}px,${y}px,0)`;
   const from = orb.style.transform || end;
   orb.style.transform = end;
@@ -139,7 +146,7 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
     try { await flight.finished; } finally { signal.removeEventListener("abort", stop); }
   }
   signal.throwIfAborted();
-  if (unique(id, page) !== node || document.hidden) throw Error("PILOT_STALE");
+  if (!current() || document.hidden) throw Error("PILOT_STALE");
   node.classList.add("vita-pilot-press");
   const pearl = dockPearl(orb);
   if (pearl && !reduced) orb.dataset.pilotPress = "true";
@@ -148,7 +155,7 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
     if (activate) light();
     await new Promise(resolve => setTimeout(resolve, reduced ? 0 : 120));
     signal.throwIfAborted();
-    if (!node.isConnected || controls.get(node) !== control) throw Error("PILOT_STALE");
+    if (!node.isConnected || (activate && controls.get(node) !== control)) throw Error("PILOT_STALE");
     if (activate && control) {
       control.run();
       await mounted(() => control.mounted() ? true : undefined, signal);

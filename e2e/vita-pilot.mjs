@@ -27,6 +27,7 @@ await build({ logLevel: "error", build: { outDir }, plugins: [{
         stop() {}, checkReceipt() {} };
       window.addEventListener("test-receipt", () => testSession.checkReceipt());
       window.addEventListener("test-stop", () => testSession.stop());
+      window.qaPilot = testSession;
     ` + code.replace(marker, marker + "{appReady && flow === 'app' && <TestPilot session={testSession} />}");
   },
 }] });
@@ -36,9 +37,10 @@ let browser;
 try {
   assert.equal((await fetch(origin)).status, 200);
   browser = await chromium.launch();
-  for (const [width, height, mode] of [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
+  for (const [width, height, mode] of process.env.COP_VISIBLE ? [[390,844,"visible"]] :
+    [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
-      ...(mode === "touch" ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
+      ...(["touch","visible"].includes(mode) ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
     await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", localDate:new Date().toISOString().slice(0,10) });
     const page = await context.newPage();
     page.setDefaultTimeout(12500);
@@ -108,7 +110,7 @@ try {
       if (path.endsWith("/legal-consents")) return reply({locale: "es", scopes: ["chat","food","voice"].map(scope =>
         ({scope, available:true, accepted:true, disclosureId:"qa", receiptId:"qa", documents:[{locale:"es", versionId:"qa", content:"QA"}]}))});
       if (path.endsWith("/pilot/events")) {
-        if (published) {
+        if (published || mode === "visible") {
           await new Promise(done => setTimeout(done, 1000));
           return route.fulfill({contentType:"text/event-stream",body:": keepalive\n\n"});
         }
@@ -138,6 +140,39 @@ try {
     });
     try {
       await openVitaHome(page, origin);
+      if (mode === "visible") {
+        await page.waitForTimeout(1200);
+        const act = async (name,action="tap",value) => page.evaluate(async ({name,action,value}) => {
+          let offset = 0;
+          do {
+            const snapshot = window.qaPilot.observe(offset);
+            if (new TextEncoder().encode(JSON.stringify(snapshot)).length > 2048) throw Error("Snapshot demasiado grande");
+            const target = snapshot.nodes.find(n => name === "scroll" ? n.role === name :
+              n.name.includes(name) && n.risk === "free");
+            if (target) return window.qaPilot.interact({ref:target.ref,action,value});
+            offset = snapshot.next;
+          } while (offset);
+          return "missing " + name;
+        }, {name,action,value});
+        assert.equal(await act("Nutrición"),"dispatched");
+        await expect(page.locator('[data-vita-screen="wellness-diet"]')).toBeVisible();
+        await page.waitForTimeout(900);
+        assert.equal(await act("Historial"),"dispatched");
+        await expect(page.locator("#wl-diet-panel")).toHaveAttribute("aria-labelledby","wl-diet-tab-historial");
+        await page.waitForTimeout(700);
+        await shot("history");
+        assert.equal(await act("Hoy"),"dispatched");
+        await expect(page.locator("#wl-diet-panel")).toHaveAttribute("aria-labelledby","wl-diet-tab-hoy");
+        await page.waitForTimeout(800);
+        assert.equal(await act("scroll","scroll","down"),"dispatched");
+        await page.waitForTimeout(950);
+        assert.ok(await page.evaluate(() => [...document.querySelectorAll(".screen-scroll")].some(el=>el.scrollTop > 100)));
+        await shot("scroll");
+        assert.equal(confirmed,0);
+        assert.deepEqual(errors,[]);
+        console.log(JSON.stringify({mode,confirmed,errors}));
+        continue;
+      }
       const card = page.locator(".vita-pilot-card:not([inert])");
       await expect(card).toBeVisible({timeout: 10000});
       await expect(page.locator(".hm2-dock-vita[data-piloting] [data-expression=thinking]")).toHaveCount(1);
