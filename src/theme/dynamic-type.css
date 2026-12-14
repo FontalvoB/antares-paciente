@@ -7,8 +7,6 @@
 /* El ancho útil en rem disminuye cuando crece la letra. Consultamos el
    contenedor de Inicio, no el ancho físico del teléfono. */
 @container (max-width: 20rem) {
-  .hm2-screen .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm2-screen :is(.hm2-quick-label, .hm2-quick-meta) { overflow-wrap: anywhere; }
   .hm2-screen .hm2-hero-chips { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); }
   .hm2-screen .hm2-hero-chips > :is(.hm2-remaining-trigger, .hm2-remaining-skeleton) {
     grid-column: 1;
@@ -32,16 +30,6 @@
   .hm2-screen .hm2-hero .hm2-protocol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); }
   .hm2-screen .hm2-hero ion-button.hm2-protocol-step { font-size: .75rem; height: auto; }
   .hm2-screen .hm2-hero ion-button.hm2-hero-cta { font-size: 1rem; line-height: 1.25; }
-}
-@container (max-width: 12rem) {
-  .hm2-screen .hm2-quick { grid-template-columns: 1fr; }
-  .hm2-screen .hm2-quick-inner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    text-align: start;
-    column-gap: var(--ui-space-3);
-  }
-  .hm2-screen .hm2-quick-art { grid-row: 1 / 3; }
 }
 
 /* Cada indicador conserva espacio para su icono y etiqueta. Al duplicar el

@@ -572,6 +572,8 @@ Modo A. [frontend] Al entrar en Perfil o Protocolo desde Inicio, la primera suge
 ### Inicio y navegación con letra ampliada · 13 de diciembre
 
 Modo A. [frontend] Racha y Puntos conservan sus nombres y sus valores al ampliar la letra. Cuando la barra no admite cinco columnas, Inicio y Nutrición quedan a la izquierda, Ejercicio y Perfil a la derecha. El SOS permanece en el centro y el orbe conserva su espacio por encima.
+
+[frontend] «Para ahora» conserva el orden de sus cuatro accesos en una sola fila. Si el ancho o la letra ampliada impiden mostrar los cuatro, la fila se puede desplazar horizontalmente. «Ver todo» queda visible en el encabezado.
 ## Medicación a demanda · MED-A1 · modo C
 
 [frontend] En Mi medicación → Hoy, las pautas a demanda quedan fuera del anillo y de la agenda de tomas obligatorias. La tarjeta muestra la pauta, los límites prescritos y los registros del día. Solo quien puede gestionar la cuenta puede confirmar una toma ya realizada, con motivo opcional. Cancelar descarta el motivo. Cambiar de día o cuenta desmonta la confirmación.
