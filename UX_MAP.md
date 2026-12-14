@@ -1,5 +1,11 @@
 # UX_MAP.md
 
+## Agentic Wellness · Piloto de voz F1 (modo A, 14-12-2026)
+
+El titular pide una operación durante la llamada. El contexto contiene la pantalla vigente. El plan vinculado a la sesión solo admite objetivos del catálogo. Navegar y preparar el borrador son pasos visibles. El formulario presenta datos protegidos de solo lectura y la tarjeta de decisión. Editar devuelve la palabra al titular para corregir la propuesta. Confirmar exige una decisión individual, dos si el valor es inusual. Sin recibo no avanza. Un toque fuera de la hoja, interrupción de voz, cambio de cuenta, permiso ausente o paso a segundo plano cancela la automatización. El permiso se gestiona manualmente.
+
+Prueba con sesión sintética en e2e/vita-pilot.mjs. El piloto real se habilita por VITE_VITA_PILOT_ENABLED en clientes compatibles y depende de la habilitación de la API y del servicio de IA.
+
 > Generado y mantenido con la skill `flow-to-ux`. El humano revisa este archivo (flujos y datos), no los píxeles.
 > Última actualización: 2026-12-11 · Fuente: rama `agent/ios-ui` (después de 83718121)
 > **Modo:** A (backend existe) para Protocolo. Etiquetas de origen: `[backend]` `[frontend]` `[inferido]` `[propuesto]`

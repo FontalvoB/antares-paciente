@@ -16,6 +16,15 @@ export interface DockVitaOrbProps {
 const HOLD_MS = 500;
 const SLOP = 10;
 
+// Cada botón conserva su propio canvas. El piloto nunca escribe en orb-position.
+const pearls = new WeakMap<HTMLElement, {
+  working: (active: boolean) => void;
+  press: () => void;
+  release: (bounce: boolean) => void;
+  celebrate: () => void;
+}>();
+export function dockPearl(button: HTMLElement) { return pearls.get(button); }
+
 export const DockVitaOrb = memo(function DockVitaOrb({
   onPress, onLongPress, state, paused, expanded, activeCall,
 }: DockVitaOrbProps & { paused: boolean; expanded: boolean; activeCall: boolean }) {
@@ -26,6 +35,18 @@ export const DockVitaOrb = memo(function DockVitaOrb({
   const drag = useRef<{ bottom: number; min: number; max: number; top: number } | null>(null);
   const consumed = useRef(false);
   const [hint, setHint] = useState(false);
+  const [working, setWorking] = useState(false);
+  useLayoutEffect(() => {
+    const node = button.current;
+    if (!node) return;
+    pearls.set(node, {
+      working: setWorking,
+      press: () => pearl.current?.press(),
+      release: bounce => pearl.current?.release(bounce),
+      celebrate: () => pearl.current?.celebrate(),
+    });
+    return () => { pearls.delete(node); };
+  }, []);
 
   useEffect(() => {
     const node = button.current;
@@ -59,7 +80,7 @@ export const DockVitaOrb = memo(function DockVitaOrb({
     if (!node) return;
     const layout = node.closest(".patient-layout");
     const page = layout?.querySelector(".patient-screen");
-    const place = () => { if (!origin.current) placeOrb(node); };
+    const place = () => { if (!origin.current && !node.hasAttribute("data-piloting")) placeOrb(node); };
     // El portal sobrevive a la navegación. Medir la ruta al entrar y una vez
     // asentadas las inserciones de contenido, nunca al desplazar la página.
     let pending = 0;
@@ -173,7 +194,7 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       }}
     >
       <span className="hm2-dock-vita-art" aria-hidden="true">
-        <CompanionOrb ref={pearl} state={state} paused={paused} />
+        <CompanionOrb ref={pearl} state={working ? "thinking" : state} paused={paused} />
       </span>
       <span className="vita-orb-ai-label" aria-hidden="true">{t("IA")}</span>
     </button>

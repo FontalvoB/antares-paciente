@@ -1,4 +1,10 @@
 {
+  "Detener": "Detener",
+  "Borrador de Vita": "Borrador de Vita",
+  "Registro": "Registro",
+  "Di «sí» o toca Confirmar.": "Di «sí» o toca Confirmar.",
+  "No se pudo sincronizar la pausa. El piloto se detuvo.": "No se pudo sincronizar la pausa. El piloto se detuvo.",
+  "Se detuvo el recorrido. Revisa el último paso antes de continuar.": "Se detuvo el recorrido. Revisa el último paso antes de continuar.",
   "Hiciste todo tu plan de hoy.": "Hiciste todo tu plan de hoy.",
   "{n} actividades": "{n} actividades",
   "te esperan hoy": "te esperan hoy",

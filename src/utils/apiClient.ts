@@ -292,7 +292,8 @@ export async function apiFetch<T>(
         throw error;
       }
 
-      const retryResult = (await retryRes.json()) as T;
+      const retryResult = (retryRes.headers.get("content-type")?.includes("text/event-stream")
+        ? await retryRes.text() : await retryRes.json()) as T;
       assertAccount();
       return retryResult;
     }
@@ -306,7 +307,9 @@ export async function apiFetch<T>(
 
     const contentType = res.headers.get("content-type") ?? "";
     let parsed: unknown;
-    if (contentType.includes("application/json")) {
+    if (contentType.includes("text/event-stream")) {
+      parsed = await res.text();
+    } else if (contentType.includes("application/json")) {
       parsed = await res.json();
     } else {
       const text = await res.text();

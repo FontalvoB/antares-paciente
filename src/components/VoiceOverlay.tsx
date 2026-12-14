@@ -77,6 +77,7 @@ import {
 import { buildVitaModuleContext, VITA_MODULES } from "../features/wellness/vita/context";
 import { setVitaVoiceOrigin, clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVitaVoiceTurn } from "../services/chat/vita-origin";
 import "./vita-voice-presence.css";
+import { PilotHost, type PilotSession } from "../features/wellness/vita/PilotHost";
 
 /**
  * Agente de voz — integración ElevenLabs (change integración-elevenlabs).
@@ -266,7 +267,7 @@ function VoiceShell({
         {...(compact ? { breakpoints: [0, 1], initialBreakpoint: 1, handle: true } : {})}
         onDidDismiss={() => {
           setModalClosing(false);
-          if (dismissingToMinimize.current) {
+          if (dismissingToMinimize.current || voiceMinimized) {
             dismissingToMinimize.current = false;
             return;
           }
@@ -532,6 +533,7 @@ export function VoiceOverlay() {
     return () => micLevel.release();
   }, [voiceOpen, micLevel]);
   const [mode, setMode] = useState<VoiceMode>("idle");
+  const [pilot, setPilot] = useState<PilotSession>();
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const openRef = useRef(voiceOpen);
@@ -548,6 +550,7 @@ export function VoiceOverlay() {
   });
   closeSessionRef.current = { markVoiceSessionClosed, refreshChatHistory };
   const invalidateSession = useCallback(() => {
+    setPilot(undefined);
     voiceGeneration.current += 1;
     const session = activeSession.current;
     session?.transcript.end();
@@ -787,6 +790,7 @@ export function VoiceOverlay() {
     sdkSession!.messages.set(message.id, message);
     upsertVoiceMessage(message);
     if (message.role === "user") {
+      if (pilot && /^(no|para|cancela|detente|stop|cancel)[.!]?$/i.test(message.text.trim())) pilot.stop();
       sdkSession!.transcript.userTurn();
       setThinking(true);
       setUserLine(message.text);
@@ -806,6 +810,7 @@ export function VoiceOverlay() {
       setThinking(false);
       setUserLine("");
       setBotLine(message.text);
+      pilot?.checkReceipt();
       setActions(normalizeVitaActions("actions" in payload ? payload.actions : undefined));
     }
   };
@@ -844,6 +849,7 @@ export function VoiceOverlay() {
     } catch {
       return;
     }
+    pilot?.stop();
     sdkSession!.transcript.end();
     setThinking(false);
     setBotLine("");
@@ -1077,6 +1083,7 @@ export function VoiceOverlay() {
 
   return (
     <>
+      {pilot && voiceOpen && mode === "eleven" && <PilotHost key={pilot.id} session={pilot} />}
       {mode === "idle" && compact && voiceOpen ? (
         <div className="vc-preparing" role="status">
           <span>{t("Vita usará el micrófono para escucharte.")}</span>
@@ -1173,6 +1180,11 @@ export function VoiceOverlay() {
                     session,
                     sdkSession.threadId,
                   );
+                  if (import.meta.env.VITE_VITA_PILOT_ENABLED === "true" && session.runtimeMode === "vita" &&
+                      sdkSession.boundSessionId && sdkSession.owner) {
+                    setPilot({ id: sdkSession.boundSessionId, owner: sdkSession.owner,
+                      signal: sdkSession.controller.signal, stop: () => {}, checkReceipt: () => {} });
+                  }
                   if (sdkSession.boundSessionId)
                     registerVoiceSession?.(
                       sdkSession.boundSessionId,
