@@ -382,3 +382,9 @@ La app usa el contrato actual de VitaProactiveJob y VitaProactiveController. La 
 
 Para ios-profile, el ajuste vive dentro de Preferencias de notificaciones, accesible desde el enlace que ya tiene Perfil. No hace falta otra entrada en ProfilePage.
 LISTO PARA DEV agent/ios-ui=8fcc97413be27d894225c63c247e74a63c0e6d24 (solo docs: hallazgo REV-abb41326-17 y encargos de fase 2 de ios-exercise; mismo código que 515a8146, suite 3051/3051)
+
+## 2026-12-13 · F2-A3 · Activar la extensión en distribución
+
+El target SessionWidget solo se genera en la copia de simulador. La app de TestFlight conserva su proyecto y su esquema actuales. El titular del equipo debe registrar en Apple Developer, en Certificates, Identifiers & Profiles → Identifiers → App IDs → App, el identificador explícito `ai.agenticwellness.app.live`. Después debe crear un perfil de distribución App Store Connect para ese identificador con el certificado de distribución vigente y facilitarlo al responsable de firma por el canal seguro del equipo. No enviar perfiles ni claves al repositorio.
+
+Una vez disponible el perfil, ios-builder podrá integrar el target, incluir NSSupportsLiveActivities en la app, retirar previewControl, ajustar la disponibilidad para iOS anteriores a 17 y validar el archivo con ambos identificadores antes de habilitarlo en TestFlight. Para actividades locales no se solicitó un token de ActivityKit. No se han modificado firma, perfiles ni CI.

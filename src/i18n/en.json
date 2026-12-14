@@ -1,4 +1,6 @@
 {
+  "Ocultar hora en la pantalla bloqueada": "Hide time on lock screen",
+  "Mostrar hora en la pantalla bloqueada": "Show time on lock screen",
   "No se pudo consultar el permiso de Vita.": "Could not check Vita’s permission.",
   "Activa los avisos desde la app móvil.": "Turn on notifications in the mobile app.",
   "Permite las notificaciones en Ajustes para recibir avisos.": "Allow notifications in Settings to receive alerts.",
