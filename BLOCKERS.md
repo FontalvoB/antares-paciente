@@ -427,3 +427,15 @@ Con 968bb37 y 2c3b877c reproduje en dev «Recuérdame mi medicamento en una hora
 Al revisar los workflows de dev, los últimos runs eran 49181175822 y 49181178020, ambos anteriores a la corrección. Se necesita que el orquestador despliegue backend y después ai-service. Verificar la frase en dev, contrastar la tarjeta con me/medications, confirmar y comprobar que dos lecturas conservan el mismo scheduledAt, estado pending y snoozedUntil a 3600 segundos. Sin toma elegible, comprobar la hora local de la próxima sin crear aviso.
 
 MED-2 sigue sin pauta en la cuenta. La sesión de app permite consultar la lista, pero crear una pauta exige acceso clínico ERP con Medications.Manage. No hay una sesión clínica de prueba disponible.
+
+### 2026-12-13 20:17 Bogotá · F2-S2 · Prueba de notificación proactiva en dev
+
+**No enviada. Cero envíos y sin identificador de entrega.** Se comprobó que la sesión correspondía a la cuenta de prueba MED-1. GET /api/v1/people/me/vita-proactive/preferences devolvió HTTP 200 con `enabled=false`, `channels.push=false`, sin fecha de consentimiento y sin consentimiento vigente. Se conservaron las preferencias.
+
+GET /api/v1/notifications/devices devolvió HTTP 405. Las rutas de dispositivo registran o eliminan tokens. No se pudo confirmar el registro FCM del iPhone. POST /api/v1/notifications/send envía a todos los dispositivos de la cuenta y también puede escribir en el chat. No se invocó para sondear el registro ni para sustituir el envío proactivo. Para reintentar una sola vez se requiere activar los avisos de Vita en Perfil y comprobar el registro y destino único del iPhone mediante una vía autorizada, sin exponer el token.
+
+### 2026-12-13 20:17 Bogotá · MED-1 · Verificación de propuesta en dev
+
+Con backend 6968da83 y ai-service b2e73d9, «Recuérdame mi medicamento en una hora» devolvió una sola propuesta snooze_dose en 0,62 s. La hora coincidió con la única toma pendiente en ventana, las 20:00 de Bogotá, y snoozeMinutes fue 60. La lectura posterior confirmó que seguía sin aplazarse antes de confirmar. No se confirmó para evitar programar otra notificación durante la prueba F2-S2. Queda pendiente verificar persistencia a 60 minutos cuando se autorice ese aviso por separado.
+
+MED-2 espera la pauta creada por el usuario en ERP. F2-S1 espera la habilitación de ElevenLabs y la renovación de la sesión de AWS por el usuario.
