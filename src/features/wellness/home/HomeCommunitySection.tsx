@@ -107,7 +107,7 @@ export function HomeCommunitySection({ post, events, onOpenPost, onOpenEvent, on
           type="button"
           className="hm2-community-post"
           aria-label={t("Ver publicación de {name} en Comunidad", { name: post.authorName })}
-          aria-describedby={[post.pinned ? pinnedId : null, metaId, excerptId].filter(Boolean).join(" ")}
+          aria-describedby={[post.pinned ? pinnedId : null, metaId, post.excerpt ? excerptId : null].filter(Boolean).join(" ")}
           onClick={() => onOpenPost(post.id)}
         >
           <span className="hm2-community-post-head">
@@ -124,7 +124,7 @@ export function HomeCommunitySection({ post, events, onOpenPost, onOpenEvent, on
               </IonChip>
             )}
           </span>
-          <span id={excerptId} className="hm2-community-excerpt">{post.excerpt}</span>
+          {post.excerpt && <span id={excerptId} className="hm2-community-excerpt">{post.excerpt}</span>}
           <span className="hm2-community-media" data-loaded={loadedImage === imageUrl ? "true" : undefined}>
             <img
               src={imageUrl}

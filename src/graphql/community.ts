@@ -463,6 +463,27 @@ export const HOME_COMMUNITY_HIGHLIGHT_QUERY = /* GraphQL */ `
   }
 `
 
+/** Publicaciones recientes del feed con lo justo para elegir una con foto en Inicio. */
+export const HOME_COMMUNITY_IMAGE_POSTS_QUERY = /* GraphQL */ `
+  query HomeCommunityImagePosts($take: Int!, $skip: Int!) {
+    feed(take: $take, skip: $skip) {
+      id
+      body
+      pinned
+      imageUrl
+      mediaType
+      createdAt
+      profile {
+        displayName
+      }
+    }
+  }
+`
+
+export interface HomeCommunityImagePostsResult {
+  feed: unknown[] | null
+}
+
 /** El alias mantiene el contrato PostResult, también al refrescar un detalle abierto desde Inicio. */
 export const HOME_COMMUNITY_POST_QUERY = /* GraphQL */ `
   query HomeCommunityPost($id: UUID!) {
