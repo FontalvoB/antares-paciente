@@ -483,3 +483,7 @@ GET /api/v1/notifications/devices devolvió HTTP 405. Las rutas de dispositivo r
 Con backend 6968da83 y ai-service b2e73d9, «Recuérdame mi medicamento en una hora» devolvió una sola propuesta snooze_dose en 0,62 s. La hora coincidió con la única toma pendiente en ventana, las 20:00 de Bogotá, y snoozeMinutes fue 60. La lectura posterior confirmó que seguía sin aplazarse antes de confirmar. No se confirmó para evitar programar otra notificación durante la prueba F2-S2. Queda pendiente verificar persistencia a 60 minutos cuando se autorice ese aviso por separado.
 
 MED-2 espera la pauta creada por el usuario en ERP. F2-S1 espera la habilitación de ElevenLabs y la renovación de la sesión de AWS por el usuario.
+
+KAN173-02 (cuestionario, celular vacío tras el aviso) volvió a fallar 1 vez en chromium en 61ad0d56 sin reintentos; con CI=1 pasó. Van 3 de 6 corridas locales completas: sigue pendiente del dueño del cuestionario.
+
+LISTO PARA DEV agent/ios-ui=61ad0d5649d9d4215fa65e2ee4ce3facdcf20d99 (2026-12-13: exercise F2-A3 actividades en vivo + assistant docs; conflicto en MedicationsPage resuelto con la lógica de posponer de protocol y el aviso de pantalla bloqueada de exercise; suite completa 3077/3077 en 379 archivos; tsc, lint e i18n sin errores; E2E de Validaciones 28/28 con la configuración de CI; App.app en ios/DerivedData-agent)
