@@ -1,0 +1,80 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseFrame, pilotControl, safeToMove, visit } from "../pilot";
+import contract from "../pilot-catalog.json";
+import { vitaScreens } from "../../../../utils/vitaActions";
+
+const frame = { planVersion: 1, revision: 1, screen: "home", index: 0 };
+const move = { type: "navigate", destination: "wellness-exercise" };
+
+afterEach(() => {
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
+
+describe("piloto", () => {
+  it("mantiene la paridad con las pantallas del catálogo", () => {
+    expect([...contract.catalog.navigate].sort()).toEqual(Object.keys(vitaScreens).sort());
+  });
+  it.each(Object.keys(vitaScreens))("admite %s sin rutas arbitrarias", destination => {
+    const steps = [{ ...move, destination }];
+    expect(parseFrame({ ...frame, steps }).steps).toEqual(steps);
+    expect(() => parseFrame({ ...frame, steps: [...steps, { type: "tap", target: "save" }] })).toThrow();
+  });
+  it("rechaza versión desconocida, exceso y repeticiones de una propuesta", () => {
+    const capture = { type: "capture_proposal", kind: "record_water", campos: { amountMl: 100 },
+      proposalId: "demo", expiresAt: "2099-01-01T00:00:00Z", resumen: "Agua",
+      requiresAdditionalConfirmation: false };
+    expect(parseFrame({ ...frame, steps: [capture, move] }).steps).toHaveLength(2);
+    expect(() => parseFrame({ ...frame, steps: [capture, capture] })).toThrow();
+    expect(() => parseFrame({ ...frame, steps: Array(6).fill(move) })).toThrow();
+    expect(() => parseFrame({ ...frame, planVersion: 2, steps: [move] })).toThrow();
+  });
+  it("protege el borrador editado", () => {
+    const input = document.createElement("input");
+    document.body.className = "router-page";
+    document.body.append(input);
+    input.value = "búsqueda prellenada";
+    expect(safeToMove()).toBe(true);
+    input.dataset.vitaDirty = "true";
+    expect(safeToMove()).toBe(false);
+    document.body.className = "";
+  });
+  it("espera el desplazamiento suave antes de volar", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const node = document.createElement("div");
+    const orb = document.createElement("div");
+    node.dataset.vitaTarget = "nutrition.summary";
+    node.getClientRects = vi.fn().mockReturnValue([{}]);
+    node.scrollIntoView = vi.fn();
+    let reads = 0;
+    node.getBoundingClientRect = () => new DOMRect(0, Math.max(20, 100 - ++reads * 10), 40, 40);
+    orb.animate = vi.fn().mockImplementation(() => {
+      expect(reads).toBeGreaterThan(8);
+      return { finished: Promise.resolve() };
+    });
+    document.body.append(node, orb);
+    await visit("nutrition.summary", undefined, orb, new AbortController().signal);
+    expect(node.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
+    expect(orb.animate).toHaveBeenCalledOnce();
+  });
+  it("movimiento reducido, adaptador local y cancelación sin clic sintético", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const orb = document.createElement("div");
+    const node = document.createElement("button");
+    node.getClientRects = vi.fn().mockReturnValue([{}]);
+    node.scrollIntoView = vi.fn();
+    const click = vi.fn();
+    const run = vi.fn();
+    node.onclick = click;
+    document.body.append(node, orb);
+    pilotControl("nutrition.entry", run, () => true)(node);
+    const controller = new AbortController();
+    await visit("nutrition.entry", undefined, orb, controller.signal, true);
+    expect(run).toHaveBeenCalledOnce();
+    expect(click).not.toHaveBeenCalled();
+    expect(node.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: "instant" }));
+    controller.abort();
+    await expect(visit("nutrition.entry", undefined, orb, controller.signal, true)).rejects.toThrow();
+    expect(run).toHaveBeenCalledOnce();
+  });
+});

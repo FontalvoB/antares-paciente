@@ -3,6 +3,7 @@ import { IonIcon } from "@ionic/react";
 import { cameraOutline, createOutline, flaskOutline, waterOutline } from "ionicons/icons";
 import { useI18n } from "../../../../i18n/I18nContext";
 import { hapticPress } from "../nutrition-feedback";
+import { usePilotControl } from "../../vita/pilot";
 
 const LONG_PRESS_MS = 500;
 
@@ -35,6 +36,8 @@ export function QuickActions({
   const { t } = useI18n();
   const timer = useRef<number | null>(null);
   const longPressed = useRef(false);
+  const entryRef = usePilotControl("nutrition.entry", onManual, () =>
+    Boolean(document.querySelector("ion-modal.wl-diet-modal.show-modal")));
 
   const cancelPress = () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -74,6 +77,7 @@ export function QuickActions({
           type="button"
           className="wl-diet-quick-action wl-press"
           disabled={noPendingMeal}
+            ref={entryRef}
           onClick={() => {
             hapticPress();
             onManual();

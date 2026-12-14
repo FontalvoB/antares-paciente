@@ -83,6 +83,7 @@ export function TodaySummary({
     <section
       className={`wl-glass wl-diet-summary${over ? " is-over" : ""}`}
       aria-labelledby="wl-diet-summary-title"
+      data-vita-target="nutrition.summary"
     >
       <header className="wl-diet-hero-head">
         {kicker && <p className="wl-diet-hero-kicker">{kicker}</p>}
