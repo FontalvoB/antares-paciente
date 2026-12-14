@@ -36,7 +36,7 @@ let browser;
 try {
   assert.equal((await fetch(origin)).status, 200);
   browser = await chromium.launch();
-  for (const [width, height, mode] of [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"]]) {
+  for (const [width, height, mode] of [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
       ...(mode === "touch" ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
     await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", localDate:new Date().toISOString().slice(0,10) });
@@ -54,10 +54,24 @@ try {
     const shot = name => page.screenshot({ path: resolve(evidence, mode + "-" + name + ".png") });
     await page.addInitScript(({id, token, mode}) => {
       window.pilotFlights = [];
+      window.sosChecks = { frames: 0, blocked: 0 };
+      function checkDock() {
+        const sos = document.querySelector("[data-sos-access]");
+        if (sos && document.querySelector(".vita-pilot-sheet,.vita-pilot-stop")) {
+          const r = sos.getBoundingClientRect();
+          if (r.width) {
+            window.sosChecks.frames++;
+            if (sos.closest("[inert]") || !sos.contains(document.elementFromPoint(
+              r.left + r.width / 2, r.top + r.height / 2))) window.sosChecks.blocked++;
+          }
+        }
+        requestAnimationFrame(checkDock);
+      }
+      requestAnimationFrame(checkDock);
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (...args) {
         const flight = animate.apply(this, args);
-        if (this.classList.contains("vita-pilot-orb"))
+        if (this.matches(".hm2-dock-vita[data-piloting]"))
           window.pilotFlights.push(flight.effect.getTiming().duration);
         return flight;
       };
@@ -99,6 +113,7 @@ try {
           return route.fulfill({contentType:"text/event-stream",body:": keepalive\n\n"});
         }
         await new Promise(done => setTimeout(done, 1300));
+        await page.evaluate(() => { window.originalPearl = document.querySelector(".hm2-dock-vita canvas"); });
         published = Date.now();
         const frame = { planVersion:1, revision: ++revision, index:0, screen:request.postDataJSON().screen,
           steps: [{ type:"capture_proposal", kind:"record_meal", proposalId:"synthetic", resumen:"Comida estimada",
@@ -125,17 +140,32 @@ try {
       await openVitaHome(page, origin);
       const card = page.locator(".vita-pilot-card:not([inert])");
       await expect(card).toBeVisible({timeout: 10000});
+      await expect(page.locator(".hm2-dock-vita[data-piloting] [data-expression=thinking]")).toHaveCount(1);
+      assert.ok(await page.evaluate(() => window.originalPearl &&
+        window.originalPearl === document.querySelector(".hm2-dock-vita[data-piloting] [data-pearl=live] canvas")));
       await expect(page.locator(".vita-pilot-sheet ion-input")).toHaveJSProperty("value","Avena · 1 taza, Manzana");
       const flights = await page.evaluate(() => window.pilotFlights);
       assert.deepEqual(flights,mode === "reduce" ? [] : [350,350,350]);
       assert.equal(confirmed,0);
       await page.locator(".vita-pilot-sheet header strong").click();
       await expect(card).toBeVisible();
-      assert.equal(await page.locator("#root").evaluate(root => root.inert), true);
+      await expect(page.locator(".app-dock [data-sos-access]")).toBeVisible();
+      await page.locator(".app-dock [data-sos-access]").click({trial:true,timeout:2000});
+      assert.equal(await page.locator(".app-dock").evaluate(dock =>
+        [...dock.querySelectorAll("ion-button:not([data-sos-access])")].every(el => el.closest("[inert]"))), true);
       await page.waitForTimeout(500);
       await shot("proposal");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-      if (mode === "edit") {
+      if (mode === "drag") {
+        const box = await page.locator(".hm2-dock-vita").boundingBox();
+        await page.mouse.move(box.x + 31, box.y + 31);
+        await page.mouse.down();
+        await page.mouse.move(60, 310, {steps: 8});
+        await page.mouse.up();
+        await expect.poll(() => cancelled).toBe(true);
+        await expect(card).toHaveCount(0);
+        assert.equal(confirmed, 0);
+      } else if (mode === "edit") {
         await card.getByRole("button",{name:"Editar"}).click();
         await expect.poll(() => cancelled).toBe(true);
         await expect(page.locator(".vita-pilot-sheet")).toBeVisible();
@@ -169,7 +199,13 @@ try {
         await page.waitForTimeout(600);
         await shot("exercise");
       }
-      console.log(JSON.stringify({mode,ms:ready-published,flights,confirmed,acks,errors:errors.slice(0,4)}));
+      await expect(page.locator("[data-piloting]")).toHaveCount(0);
+      assert.equal(await page.evaluate(() => window.originalPearl === document.querySelector(".hm2-dock-vita canvas")), true);
+      assert.equal(await page.locator(".hm2-dock-vita").evaluate(button => button.style.transform), "");
+      const sos = await page.evaluate(() => window.sosChecks);
+      console.log(JSON.stringify({mode,ms:ready-published,flights,sos,confirmed,acks,errors:errors.slice(0,4)}));
+      assert.ok(sos.frames > 0);
+      assert.equal(sos.blocked,0);
       assert.deepEqual(errors,[]);
     } catch (error) {
       await shot("failure");

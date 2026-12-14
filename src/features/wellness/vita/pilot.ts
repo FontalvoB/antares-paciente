@@ -5,6 +5,7 @@ import type { Screen } from "../../../types";
 import { light } from "../../../services/haptics";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import "./pilot.css";
+import { dockPearl } from "../../../components/brand/DockVitaOrb";
 
 type Control = Exclude<keyof typeof contract.catalog, "navigate" | "capture">;
 export type PilotAction = { type: "navigate"; destination: Screen } | CaptureAction |
@@ -116,14 +117,21 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
     }, signal);
   }
   const rect = node.getBoundingClientRect();
-  const x = Math.max(4, Math.min(innerWidth - 48, rect.right - 36));
-  const y = Math.max(6, Math.min(innerHeight - 50, rect.top - 32));
+  const size = orb.offsetWidth || 72;
+  const x = Math.max(10, Math.min(innerWidth - size - 12, rect.right - size));
+  const toolbar = document.querySelector(".patient-toolbar")?.getBoundingClientRect();
+  const top = Math.max(66, (toolbar?.bottom ?? 0) + 14);
+  const y = Math.max(top, Math.min(innerHeight - size - 150,
+    id === "screen.heading" ? top : rect.bottom - size / 2));
   const end = `translate3d(${x}px,${y}px,0)`;
-  const from = orb.style.transform || `translate3d(${innerWidth - 68}px,${innerHeight - 128}px,0)`;
-  orb.hidden = false;
+  const from = orb.style.transform || end;
   orb.style.transform = end;
   if (!reduced) {
-    const flight = orb.animate([{ transform: from }, { transform: end }], {
+    const flight = orb.animate([
+      { transform: from + " scale(1)" },
+      { transform: end + " scale(1.18)", offset: .8 },
+      { transform: end + " scale(1)" },
+    ], {
       duration: 350, easing: "cubic-bezier(.2,.85,.36,1.09)",
     });
     const stop = () => flight.cancel();
@@ -133,6 +141,9 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
   signal.throwIfAborted();
   if (unique(id, page) !== node || document.hidden) throw Error("PILOT_STALE");
   node.classList.add("vita-pilot-press");
+  const pearl = dockPearl(orb);
+  if (pearl && !reduced) orb.dataset.pilotPress = "true";
+  pearl?.press();
   try {
     if (activate) light();
     await new Promise(resolve => setTimeout(resolve, reduced ? 0 : 120));
@@ -142,5 +153,9 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
       control.run();
       await mounted(() => control.mounted() ? true : undefined, signal);
     }
-  } finally { node.classList.remove("vita-pilot-press"); }
+  } finally {
+    if (!signal.aborted) pearl?.release(true);
+    delete orb.dataset.pilotPress;
+    node.classList.remove("vita-pilot-press");
+  }
 }

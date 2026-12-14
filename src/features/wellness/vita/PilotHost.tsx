@@ -1,8 +1,8 @@
 import { IonButton, IonIcon, IonInput } from "@ionic/react";
 import { closeOutline } from "ionicons/icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PerlaOrb } from "../../../components/brand/PerlaOrb";
+import { dockPearl } from "../../../components/brand/DockVitaOrb";
 import { VitaCapture } from "../../../components/chat/VitaCapture";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -43,7 +43,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
   const { t } = useI18n();
   const latest = useRef(app);
   latest.current = app;
-  const orb = useRef<HTMLDivElement>(null);
+  const portal = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState<CaptureAction>();
   const [filled, setFilled] = useState(false);
@@ -55,15 +55,57 @@ export function PilotHost({ session }: { session: PilotSession }) {
   const [editing, setEditing] = useState(false);
   const move = useRef<() => void>(() => {});
   useEffect(() => { move.current(); }, [app.screen]);
+  useLayoutEffect(() => {
+    const header = sheet.current?.querySelector("header");
+    const button = document.querySelector<HTMLElement>("[data-piloting]");
+    if (!header || !button || !ready) return;
+    const place = () => {
+      if (!button.hasAttribute("data-piloting")) return;
+      const bounds = header.getBoundingClientRect();
+      button.style.transform = `translate3d(${bounds.right - 118}px,${bounds.top + 2}px,0)`;
+    };
+    const observer = new ResizeObserver(place);
+    observer.observe(sheet.current!);
+    place();
+    return () => observer.disconnect();
+  }, [ready, draft]);
+  useLayoutEffect(() => {
+    const host = portal.current;
+    const dock = document.querySelector(".patient-footer > .app-dock");
+    if (!host || !dock) return;
+    // El dock crece a dos filas con texto grande o pantallas estrechas.
+    const measure = () => host.style.setProperty("--pilot-dock",
+      Math.ceil(innerHeight - dock.getBoundingClientRect().top + 4) + "px");
+    const resize = new ResizeObserver(measure);
+    resize.observe(dock);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [app.screen, running, draft]);
   useEffect(() => {
     if (!draft || !sheet.current) return;
     const root = document.getElementById("root");
     const previous = document.activeElement;
-    const inert = root?.inert;
+    // La única acción exterior disponible sigue siendo el SOS original del dock.
+    const blocked: HTMLElement[] = [];
+    const sos = root?.querySelector<HTMLElement>("[data-sos-access]");
+    const pearl = root?.querySelector<HTMLElement>("[data-piloting]");
+    const protect = (node: HTMLElement) => {
+      if (node === sos || node === pearl || node.inert) return;
+      if ((sos && node.contains(sos)) || (pearl && node.contains(pearl))) {
+        for (const child of node.children) if (child instanceof HTMLElement) protect(child);
+      } else {
+        node.inert = true;
+        blocked.push(node);
+      }
+    };
     sheet.current.focus({ preventScroll: true });
-    if (root) root.inert = true;
+    if (root) protect(root);
     return () => {
-      if (root) root.inert = inert ?? false;
+      for (const node of blocked) node.inert = false;
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, [draft]);
@@ -78,6 +120,32 @@ export function PilotHost({ session }: { session: PilotSession }) {
     let planned: Screen | undefined;
     let reading: AbortController | undefined;
     let pending: CaptureAction | undefined;
+    let orb: HTMLButtonElement;
+    function land() {
+      if (!orb?.hasAttribute("data-piloting")) return;
+      const pearl = dockPearl(orb);
+      pearl?.release(false);
+      pearl?.working(false);
+      if (orb.matches(":popover-open")) orb.hidePopover();
+      orb.removeAttribute("popover");
+      delete orb.dataset.piloting;
+      orb.style.removeProperty("transform");
+    }
+    async function takeOff() {
+      orb = await mounted(() => {
+        const button = document.querySelector<HTMLButtonElement>(".hm2-dock-vita");
+        return button && dockPearl(button) && button.offsetWidth ? button : undefined;
+      }, signal);
+      guard();
+      if (!orb.showPopover || orb.dataset.dragging || orb.dataset.pressed) throw Error("PILOT_BUSY");
+      const { left, top } = orb.getBoundingClientRect();
+      orb.dataset.piloting = "true";
+      orb.popover = "manual";
+      orb.style.transform = `translate3d(${left}px,${top}px,0)`;
+      // La capa superior evita que el pie recorte el canvas. El botón no cambia de padre.
+      orb.showPopover();
+      dockPearl(orb)?.working(true);
+    }
     let decision: (() => void) | undefined;
     const owner = () => sessionUserId(getAccessToken()) === session.owner;
     function guard() {
@@ -100,7 +168,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       if (signal.aborted) return;
       lifetime.abort();
       reading?.abort();
-      if (orb.current) orb.current.hidden = true;
+      land();
       setDraft(undefined);
       setRunning(false);
       if (owner() && revision) {
@@ -116,9 +184,12 @@ export function PilotHost({ session }: { session: PilotSession }) {
     };
     session.signal.addEventListener("abort", stop, { once: true });
     const interrupt = (event: Event) => {
-      if (active && !(event.target instanceof Element && event.target.closest(".vita-pilot-sheet"))) stop();
+      if ((active || sheet.current) && !(event.target instanceof Element && event.target.closest(".vita-pilot-sheet"))) stop();
     };
     document.addEventListener("pointerdown", interrupt, { capture: true, signal });
+    document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("[data-sos-access]")) stop();
+    }, { capture: true, signal });
     document.addEventListener("wheel", interrupt, { capture: true, signal });
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); }, { signal });
     window.addEventListener("keydown", event => { if (event.key === "Escape") stop(); }, { signal });
@@ -138,7 +209,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       planned = destination;
       if (latest.current.screen !== destination) latest.current.navigate(destination);
       await mounted(() => latest.current.screen === destination ? true : undefined, signal);
-      await visit("screen.heading", destination, orb.current!, signal);
+      await visit("screen.heading", destination, orb, signal);
       if (!safeToMove()) throw Error("PILOT_BLOCKED");
     };
     const confirm = async (action: CaptureAction) => {
@@ -147,15 +218,14 @@ export function PilotHost({ session }: { session: PilotSession }) {
       setReady(false);
       setFilled(false);
       setDraft(action);
-      await visit("draft.field", undefined, orb.current!, signal);
+      await visit("draft.field", undefined, orb, signal);
       // set_field solo copia la carga protegida. Ni la IA ni el DOM pueden editar el token.
       setFilled(true);
-      await visit("draft.summary", undefined, orb.current!, signal);
+      await visit("draft.summary", undefined, orb, signal);
       guard();
       await send("ready");
       pending = action;
       setReady(true);
-      if (orb.current) orb.current.hidden = true;
       const accepted = await new Promise<boolean>((resolve, reject) => {
         const expiry = setTimeout(() => reject(Error("PILOT_EXPIRED")),
           Math.max(0, Date.parse(action.expiresAt) - Date.now()));
@@ -180,6 +250,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
         setEditing(true);
         return false;
       }
+      dockPearl(orb)?.celebrate();
       setDraft(undefined);
       return true;
     };
@@ -223,6 +294,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
         setRunning(true);
         latest.current.minimizeVoice();
         await mounted(() => document.querySelector(".voice-modal.show-modal") ? undefined : true, signal);
+        await takeOff();
         for (const step of frame.steps) {
           guard();
           if (!safeToMove()) throw Error("PILOT_DIRTY");
@@ -231,13 +303,13 @@ export function PilotHost({ session }: { session: PilotSession }) {
           else if (step.type === "capture_proposal") {
             if (!await confirm(step)) break;
           }
-          else await visit(step.target, planned, orb.current!, signal,
+          else await visit(step.target, planned, orb, signal,
             !["scroll_to", "highlight"].includes(step.type));
           await send("mounted");
         }
         active = false;
         setRunning(false);
-        if (orb.current) orb.current.hidden = true;
+        land();
       }
     }
     if (!session.signal.aborted) void send("start").then(listen).catch(fail);
@@ -247,13 +319,12 @@ export function PilotHost({ session }: { session: PilotSession }) {
     };
   }, [session]);
 
-  return createPortal(<>
-    <div hidden ref={orb} className="vita-pilot-orb" aria-hidden="true"><PerlaOrb size="sm" /></div>
+  return createPortal(<div ref={portal} className="vita-pilot-portal">
     {running && !draft && <IonButton className="vita-pilot-stop" onClick={session.stop}>
       {t("Detener")}
     </IonButton>}
     {draft && <div className="vita-pilot-backdrop" aria-hidden="true" />}
-    {draft && <section ref={sheet} role="dialog" aria-modal="true" tabIndex={-1} className="vita-pilot-sheet" aria-label={t("Borrador de Vita")}>
+    {draft && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet" aria-label={t("Borrador de Vita")}>
       <header><strong>{t("Borrador de Vita")}</strong>
         <IonButton fill="clear" aria-label={t("Cerrar")} onClick={session.stop}>
           <IonIcon icon={closeOutline} slot="icon-only" />
@@ -270,5 +341,5 @@ export function PilotHost({ session }: { session: PilotSession }) {
     {notice && <div className="vita-pilot-note" role="status">{t(notice)}
       <IonButton fill="clear" onClick={() => setNotice("")}>{t("Cerrar")}</IonButton>
     </div>}
-  </>, document.body);
+  </div>, document.body);
 }
