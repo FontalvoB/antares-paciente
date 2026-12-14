@@ -26,6 +26,7 @@ export function formatWeightTarget(
   t: (source: string, params?: Record<string, string>) => string,
 ) {
   if (target.lo !== null && target.hi !== null) {
+    if (target.lo === target.hi) return t("{value} kg", { value: format(target.lo) });
     return t("{lo}–{hi} kg", { lo: format(target.lo), hi: format(target.hi) });
   }
   return target.hi !== null

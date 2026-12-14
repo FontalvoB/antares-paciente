@@ -57,3 +57,23 @@ describe("Avance del objetivo en Inicio", () => {
     expect(container.querySelector("ion-progress-bar")?.value).toBe(0);
   });
 });
+
+it("mantiene visible la meta exacta aun sin mediciones", () => {
+  renderGoal({ target: { lo: 67, hi: 67 } }, null);
+  expect(screen.getByText("Objetivo de peso")).toBeTruthy();
+  expect(screen.getByText("Meta 67 kg")).toBeTruthy();
+  expect(screen.getByText("Registra tu peso")).toBeTruthy();
+});
+
+it("sin meta personal ofrece el objetivo diario y separa el registro de peso", () => {
+  const onOpen = vi.fn();
+  const onOpenPlan = vi.fn();
+  const view = render(<HomeGoalProgress goal={null} weight={initial} steps={{ value: 2, goal: 5 }}
+    onOpen={onOpen} onOpenPlan={onOpenPlan} />);
+  expect(view.container.querySelector("ion-progress-bar")?.value).toBeCloseTo(0.4);
+  fireEvent.click(screen.getByText("Objetivo de hoy"));
+  expect(onOpenPlan).toHaveBeenCalledOnce();
+  expect(onOpen).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Registra tu peso"));
+  expect(onOpen).toHaveBeenCalledOnce();
+});

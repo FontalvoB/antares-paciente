@@ -6,6 +6,7 @@ import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
 import { vitaBubble } from "../vita/vita-bubble";
 import { useHomeEntrance } from "./home-motion";
+import type { HomeInsight } from "./home-insights";
 import { HomeDaySignal } from "./HomeDaySignal";
 import { HomeVitaBubble } from "./HomeVitaBubble";
 import { BUBBLE_TIMING, useVitaBubbleSchedule } from "./useVitaBubbleSchedule";
@@ -15,7 +16,7 @@ const seenTipsThisSession = new Set<string>();
 
 interface CloudProps {
   greeting?: string;
-  onOpenDay?: () => void;
+  insights?: HomeInsight[];
   children?: ReactNode;
   goalProgress?: ReactNode;
   headRef?: Ref<HTMLDivElement>;
@@ -53,7 +54,7 @@ type ViewProps = Omit<CloudProps, "onOpen" | "onDismiss" | "intro" | "suggestion
 };
 
 const CloudView = memo(function CloudView({
-  children, goalProgress, greeting, onOpenDay, headRef, expanded, activeCallLabel, blocked = false, inView = true,
+  children, goalProgress, greeting, insights, headRef, expanded, activeCallLabel, blocked = false, inView = true,
   actions, tipId, tipText, introText,
 }: ViewProps) {
 
@@ -120,10 +121,10 @@ const CloudView = memo(function CloudView({
       <div className="hm2-head-row" ref={headRef}>
         <div className="hm2-greeting-group" ref={greetingRef} tabIndex={-1}>
           {greeting ? <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1> : children}
+          {goalProgress}
         </div>
-        {onOpenDay && <HomeDaySignal active={inView && !blocked && !expanded} onOpen={onOpenDay} />}
+        {insights && <HomeDaySignal active={inView && !blocked && !expanded} insights={insights} />}
       </div>
-      {goalProgress}
       <div className="hm2-bubble-space">
         <AnimatePresence>
           {!floating && bubble.visible && content && (

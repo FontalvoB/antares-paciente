@@ -5,6 +5,8 @@ import type { MetricsHistoryDto } from "../../../services/program/types";
 import { computeBmi } from "../../../utils/body-composition";
 import { checkinHistory, closeDayScope, loadCheckins, subscribeCheckins } from "../checkin/checkin-store";
 import type { DailyCheckin } from "../checkin/close-day";
+import { loadPlanSnapshot } from "../state/wellness-home-store";
+import { verifiedPlanGoal } from "./home-plan-goal";
 import type { MotorDayView } from "./home-today";
 
 export type WeightPoint = { date: string; kg: number; source: "close-day" | "clinical" };
@@ -34,7 +36,8 @@ export function buildHomeBodyWeight(
   }
   const seriesByDate = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   const trend = seriesByDate.slice(-8);
-  const start = seriesByDate.at(0) ?? null;
+  const from = motor.kind === "ready" ? motor.day.startDate : undefined;
+  const start = seriesByDate.find(point => !from || point.date >= from) ?? null;
   const latest = trend.at(-1) ?? null;
   const previous = trend.at(-2) ?? null;
   const heightCm = history?.heightCm;
@@ -62,8 +65,11 @@ export function useHomeBodyWeight(motor: MotorDayView, account: string | null) {
   const closed = remote?.logStatus === "recorded" || Boolean(scope && loadCheckins(scope)[key]);
   const canRecordToday = Boolean(scope) && !closed && remote?.status.state !== "paused";
   const loadFailed = Boolean(account && error && error.status !== 404);
-  return {
-    ...buildHomeBodyWeight(motor, account ? history : undefined, scope ? checkinHistory(scope, true) : {}, canRecordToday, isLoading, loadFailed),
-    reload,
-  };
+  const weight = buildHomeBodyWeight(motor, account ? history : undefined,
+    scope ? checkinHistory(scope, true) : {}, canRecordToday, isLoading, loadFailed);
+  const plan = loadPlanSnapshot();
+  // Solo el objetivo de esta cuenta y del plan vigente puede suplir un rango clínico ausente.
+  const kg = plan && verifiedPlanGoal({ plan, isDemo: false }, motor, account) ? plan.targetWeightKg : null;
+  const target = weight.target ?? (positive(kg) ? { lo: kg, hi: kg } : null);
+  return { ...weight, target, reload };
 }

@@ -64,6 +64,7 @@ import { useHomeCommunityHighlight } from "./useHomeCommunityHighlight";
 import { useHomeCommunityEvents, type HomeCommunityEvent } from "./useHomeCommunityEvents";
 import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils/community-home-hint";
 import { HomeLocation } from "./HomeLocation";
+import { homeInsights } from "./home-insights";
 import { HomeGoalProgress } from "./HomeGoalProgress";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
@@ -266,6 +267,8 @@ export function WellnessHome({
   const supplements = useSupplementsToday();
   const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
   const weight = useHomeBodyWeight(motor, planOwner);
+  const insights = homeInsights(today, rewardsSnapshot, motor.kind === "ready" ? motor.day.startDate : undefined,
+    weight, exerciseMinutes, new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format, t);
   const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
   const weightKg = weight.latest?.kg;
   const primaryContact = contactFromProfile(user, 1);
@@ -462,9 +465,11 @@ export function WellnessHome({
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
               greeting={greeting}
-              onOpenDay={() => setRemainingOpen(true)}
+              insights={insights}
               goalProgress={<HomeGoalProgress
                 goal={verifiedGoal}
+                steps={today.paused ? null : today.steps}
+                onOpenPlan={() => navigate("protocol")}
                 weight={weight}
                 onOpen={() => navigate("wellness-weight")}
               />}

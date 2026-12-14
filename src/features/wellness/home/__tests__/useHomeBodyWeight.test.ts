@@ -93,3 +93,15 @@ describe("useHomeBodyWeight", () => {
     expect(result.current.canRecordToday).toBe(false);
   });
 });
+
+it("no compara el avance con un registro clínico anterior al plan", () => {
+  const motor = day();
+  if (motor.kind !== "ready") throw new Error("Se esperaba un plan");
+  motor.day.startDate = "2026-12-02";
+  const weight = buildHomeBodyWeight(motor, clinical(174, [
+    { date: "2026-09-01", value: 91 }, { date: "2026-12-05", value: 84 },
+  ]), {}, true);
+  expect(weight.start?.kg).toBe(84);
+  expect(weight.latest?.kg).toBe(83);
+  expect(weight.trend).toHaveLength(3);
+});

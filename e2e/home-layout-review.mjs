@@ -60,8 +60,8 @@ async function review(width, height, lang, variant = "weight") {
     await context.grantPermissions(["geolocation"], { origin });
     const weightHistory = variant === "empty" ? undefined
       : variant === "gain" ? weights(gain, 62, 68)
-      : weights(variant === "no-target" ? null : loss, 74.6, 71.6);
-    await installFixture(context, origin, lang, { supplements: true, timeZoneId, weightHistory });
+      : weights(["no-target", "daily", "saved"].includes(variant) ? null : loss, 74.6, 71.6);
+    await installFixture(context, origin, lang, { supplements: true, timeZoneId, weightHistory, localDate: "2026-12-14" });
     await context.route(`${origin}/**`, async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname.startsWith("/api/")) return route.fallback();
@@ -80,15 +80,24 @@ async function review(width, height, lang, variant = "weight") {
         version: "2026-11-21-health", acceptedAt: "2026-11-29T15:00:00Z",
       }));
     });
-    await context.addInitScript((goal) => {
+    if (variant !== "daily") await context.addInitScript(({ goal, targetWeightKg }) => {
       localStorage.setItem("wellness.plan.v1", JSON.stringify({
-        name: "Ana", goal, goalOwner: "11111111-1111-4111-8111-111111111111",
+        name: "Ana", goal, targetWeightKg, goalOwner: "11111111-1111-4111-8111-111111111111",
         startDate: "2026-11-29", createdAt: "2026-11-29T15:00:00Z", totalDays: 365,
       }));
-    }, variant === "gain" || variant === "empty" ? "masa" : "def");
+    }, { goal: variant === "gain" || variant === "empty" ? "masa" : "def", targetWeightKg: variant === "saved" ? 66 : null });
     await context.route("https://api.bigdatacloud.net/**", (route) => route.fulfill({
       json: { city: "Bogotá" }, headers: { "access-control-allow-origin": "*" },
     }));
+    if (variant === "activity") {
+      await context.route("**/api/v1/people/me/protocol-rewards", route => {
+        const day = (localDate, steps) => ({ localDate, steps, bonus: 0, closed: false });
+        return route.fulfill({ json: {
+          today: day("2026-12-14", {}), balance: 50, level: 1, levelName: "Semilla", streak: 0, longestStreak: 0,
+          history: [day("2026-12-13", { exercise: 10, diet: 10, vitals: 10 }), day("2026-12-06", { diet: 10 })],
+        } });
+      });
+    }
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date("2026-12-14T14:30:00Z"));
     await page.goto(origin);
@@ -104,7 +113,7 @@ async function review(width, height, lang, variant = "weight") {
     await expect(page.locator(".hm2-quick-section")).toHaveCSS("opacity", "1");
     await expect(page.locator(".hm2-section-title ion-icon svg").first()).toBeVisible();
     await page.locator(".hm2-quick-art").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
-    const goal = page.locator(".hm2-goal");
+    const goal = page.locator(".hm2-goal:not(.hm2-goal-daily)");
     if (phase === "after") {
       await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
       await expect(page.locator(".hm2-quick-meta")).toHaveCount(0);
@@ -113,7 +122,7 @@ async function review(width, height, lang, variant = "weight") {
       await expect(goal).toContainText(variant === "empty" ? "Registra tu peso"
         : variant === "gain" ? "68kg" : lang === "es" ? "71,6kg" : "71.6kg");
       const progress = goal.locator("ion-progress-bar");
-      if (variant === "empty" || variant === "no-target") {
+      if (variant === "empty" || variant === "no-target" || variant === "daily") {
         await expect(progress).toHaveCount(0);
         if (variant === "no-target") await expect(goal).toContainText(lang === "es" ? "3 kg desde 74,6 kg" : "3 kg since 74.6 kg");
       } else {
@@ -138,19 +147,29 @@ async function review(width, height, lang, variant = "weight") {
     };
     assertReflow(initial);
     assert.equal(initial.scrollTop, 0);
-    const signal = page.locator(".hm2-day-signal");
+    const signal = page.locator(".hm2-signal-content");
     await expect(page.locator(".hm2-head-row time")).toHaveCount(0);
-    await expect(signal.getByRole("button")).toHaveAccessibleName(lang === "es" ? "Tu día" : "Your day");
+    await expect(signal).not.toContainText(lang === "es" ? "Tu día" : "Your day");
     await expect(signal.locator(".hm2-signal-pulse")).toHaveCSS("animation-name", variant === "gain" ? "homeSignalPulse" : "none");
     const greeting = await page.locator(".hm2-greeting").boundingBox();
     assert.ok((await signal.boundingBox()).y < greeting.y + greeting.height);
-    if (width === 390 && variant === "weight") {
+    if (variant === "weight" || variant === "saved") {
+      await expect(signal).toContainText(lang === "es" ? "3 kg más cerca" : "3 kg closer");
       await signal.click();
-      const sheet = page.locator("ion-modal.hm2-remaining");
-      await expect(sheet.locator(".hm2-remaining-list")).toBeVisible();
-      await sheet.locator(".hm2-remaining-close").click();
-      await expect(sheet).toBeHidden();
+      await expect(signal).toContainText("1 min");
+      await signal.click();
       assert.equal((await geometry(page)).planBottom, initial.planBottom);
+    }
+    if (variant === "activity") {
+      await expect(signal).toContainText("2 actividades más");
+      await signal.click();
+      await expect(signal).toContainText("3 kg más cerca");
+    }
+    if (variant === "daily") {
+      const daily = page.locator(".hm2-goal-daily");
+      await expect(daily).toContainText("Objetivo de hoy");
+      await expect(daily).toContainText("0 de 5 actividades");
+      await expect(daily.locator("ion-progress-bar")).toBeVisible();
     }
     if (width === 390) {
       assert.ok(initial.planBottom <= initial.dockTop, JSON.stringify(initial));
@@ -213,7 +232,7 @@ try {
     for (const lang of ["es", "en"]) await review(width, height, lang);
   }
   if (phase === "after") {
-    for (const variant of ["empty", "gain", "no-target"]) await review(390, 763, "es", variant);
+    for (const variant of ["empty", "gain", "no-target", "saved", "daily", "activity"]) await review(390, 763, "es", variant);
   }
 } finally {
   await browser.close();

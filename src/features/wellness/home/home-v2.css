@@ -125,7 +125,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ui-space-2);
-  margin-block: var(--ui-space-2);
+  margin-block-start: var(--ui-space-2);
 }
 .hm2-greeting-group { flex: 1 1 8.5rem; min-inline-size: 0; }
 .hm2-greeting {
@@ -148,6 +148,7 @@
   --padding-bottom: 0;
   --background-activated: transparent;
   --color: var(--ui-primary-pressed);
+  white-space: normal;
   text-transform: none;
   letter-spacing: normal;
 }
@@ -158,19 +159,31 @@
 .hm2-signal-content {
   display: grid;
   justify-items: center;
+  inline-size: clamp(8rem, 36vw, 9.5rem);
+  color: var(--ui-primary-pressed);
+  text-align: center;
   font: var(--ui-text-label);
-  font-size: .75rem;
-  line-height: 1.2;
-}
-.hm2-signal-content > span {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-1);
+  font-variant-numeric: tabular-nums;
 }
 .hm2-signal-content svg {
-  width: 5.5rem;
-  max-width: 112px;
+  width: 100%;
+  max-width: 152px;
   color: var(--ui-primary);
+}
+.hm2-signal-reading { display: grid; overflow-wrap: anywhere; }
+.hm2-signal-reading strong { font-size: .875rem; letter-spacing: -.02em; }
+.hm2-signal-reading > span { color: var(--ui-text-secondary); font-weight: 500; }
+.hm2-signal-pages { display: flex; gap: var(--ui-space-1); margin-top: var(--ui-space-1); }
+.hm2-signal-pages i {
+  height: var(--ui-space-1);
+  width: var(--ui-space-1);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-border-strong);
+}
+.hm2-signal-pages [data-current="true"] { width: var(--ui-space-3); background: var(--ui-primary); }
+@media (max-width: 359px) {
+  .hm2-signal-content { inline-size: min(7rem, 80vw); }
+  .hm2-signal-reading strong { font-size: .8125rem; }
 }
 .hm2-signal-pulse { stroke-dashoffset: -27; }
 @media (prefers-reduced-motion: no-preference) {
@@ -222,7 +235,7 @@
   display: grid;
   flex: 1;
   min-inline-size: 0;
-  gap: 6px;
+  gap: var(--ui-space-1);
   text-align: start;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -231,9 +244,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 2px var(--ui-space-2);
+  gap: 2px var(--ui-space-1);
 }
+.hm2-goal-top ion-icon, .hm2-goal-now ion-icon { align-self: center; color: var(--ui-primary-pressed); }
+.hm2-goal-daily .hm2-goal-top { justify-content: space-between; }
 .hm2-goal-label { color: var(--ui-primary-pressed); font: var(--ui-text-label); font-weight: 700; }
 .hm2-goal-target { color: var(--ui-text-secondary); font: var(--ui-text-label); font-weight: 500; }
 .hm2-goal-now {
