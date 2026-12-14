@@ -40,7 +40,7 @@ async function geometry(page) {
       scrollTop: scroll.scrollTop,
       scrollX: scroll.scrollWidth - scroll.clientWidth,
       documentScrollX: document.documentElement.scrollWidth - innerWidth,
-      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-signal-content, .hm2-metric-value, .wh-plan-progress-copy")]
+      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-goal-ends, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-signal-content, .hm2-metric-value, .wh-plan-progress-copy")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
       smallestTarget: Math.min(...controls.flatMap(({ width, height }) => [width, height])),
       labelSizes: [".hm2-quick-label", ".hm2-protocol-label", ".hm2-hero-meta"].map((selector) => {
@@ -130,19 +130,19 @@ async function review(width, height, lang, variant = "weight") {
       await expect(page.locator(".hm2-head-row")).not.toContainText("Objetivo de hoy");
       if (patientPlan) {
         await expect(goal).toContainText("Bajar de peso");
-        await expect(goal).toContainText("Meta 68 kg");
+        await expect(goal).toContainText("68 kg");
         await expect(goal).not.toContainText("Registra tu peso");
-        await expect(goal).toContainText(variant === "onboarding" ? "Peso inicial" : "2,5 kg desde 76,5 kg");
+        await expect(goal).toContainText(variant === "onboarding" ? "Peso inicial" : "2,5 kg");
       }
       await expect(goal).toContainText(variant === "onboarding" ? "76,5kg" : variant === "recorded" ? "74kg"
         : variant === "empty" ? "Registra tu peso"
         : variant === "gain" ? "68kg" : lang === "es" ? "71,6kg" : "71.6kg");
-      const progress = goal.locator("ion-progress-bar");
+      const progress = goal.locator(".hm2-goal-rail");
       if (variant === "empty" || variant === "no-target") {
         await expect(progress).toHaveCount(0);
         if (variant === "no-target") await expect(goal).toContainText(lang === "es" ? "3 kg desde 74,6 kg" : "3 kg since 74.6 kg");
       } else {
-        await expect.poll(() => progress.evaluate((bar) => bar.value))
+        await expect.poll(() => progress.evaluate((rail) => Number(rail.dataset.share)))
           .toBeCloseTo(variant === "onboarding" ? 0 : variant === "recorded" ? 2.5 / 8.5 : variant === "gain" ? 0.5 : 3 / 8.6);
       }
     }
@@ -181,9 +181,8 @@ async function review(width, height, lang, variant = "weight") {
       await expect(signal).toContainText("3 kg más cerca");
     }
     await expect(signal).not.toContainText(/\bmin\b|ejercicio para hoy/);
-    if (variant === "onboarding" || variant === "empty") {
-      await expect(signal.locator(".hm2-signal-reading")).toHaveCount(0);
-    }
+    // Sin avance comparable, la onda muestra los datos de hoy: nunca queda vacía.
+    await expect(signal.locator(".hm2-signal-reading")).toHaveCount(1);
     if (variant === "recorded") await expect(signal).toContainText("2,5 kg más cerca");
     if (width === 390) {
       assert.ok(initial.planBottom <= initial.dockTop, JSON.stringify(initial));

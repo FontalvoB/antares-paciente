@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProtocolRewardDay, ProtocolRewards } from "../../protocol/protocol-rewards-api";
-import { activityChange, homeInsights } from "../home-insights";
+import { activityChange, homeInsights, homeTodayInsights } from "../home-insights";
 import type { HomeToday, MotorDayView } from "../home-today";
 
 const date = "2026-12-15";
@@ -56,5 +56,20 @@ describe("Cambios junto al saludo", () => {
     }));
     const withLogs: MotorDayView = { kind: "ready", day: { ...motor.day, sync: { events: [], personId: "qa", logs } } };
     expect(homeInsights(today, undefined, withLogs, weight, String, translate).at(-1)?.headline).toBe("Del 40% al 70%");
+  });
+});
+
+describe("Datos de hoy cuando no hay avance", () => {
+  const base = { status: "ready", date: "2026-12-14", day: 3, paused: false, water: null, kcal: null, streak: null, closeDayOpen: false } as const;
+  const tr = (key: string, params: Record<string, string> = {}) => key.replace(/\{(\w+)\}/g, (_, k) => params[k]);
+  it("muestra lo que queda del día, la distancia a la meta y el día del plan", () => {
+    const today = { ...base, steps: { value: 0, goal: 5, nextStep: null } };
+    const latest = { kg: 75, date: "2026-12-01", source: "plan" as const };
+    expect(homeTodayInsights(today, { latest, target: { lo: 70, hi: 70 } }, 365, String, tr).map(i => i.headline))
+      .toEqual(["5 actividades", "5 kg", "Día 3 de 365"]);
+  });
+  it("nunca queda vacío", () => {
+    expect(homeTodayInsights({ ...base, day: null, steps: null }, { latest: null, target: null }, 365, String, tr))
+      .toEqual([{ headline: "Tu progreso", detail: "aparece al registrar tu día" }]);
   });
 });

@@ -64,7 +64,7 @@ import { useHomeCommunityHighlight } from "./useHomeCommunityHighlight";
 import { useHomeCommunityEvents, type HomeCommunityEvent } from "./useHomeCommunityEvents";
 import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils/community-home-hint";
 import { HomeLocation } from "./HomeLocation";
-import { homeInsights } from "./home-insights";
+import { homeInsights, homeTodayInsights } from "./home-insights";
 import { HomeGoalProgress } from "./HomeGoalProgress";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
@@ -267,7 +267,11 @@ export function WellnessHome({
   const supplements = useSupplementsToday();
   const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
   const weight = useHomeBodyWeight(motor, planOwner);
-  const insights = homeInsights(today, rewardsSnapshot, motor, weight, new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format, t);
+  const insightFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format;
+  const progressInsights = homeInsights(today, rewardsSnapshot, motor, weight, insightFormat, t);
+  // Sin avance comparable, la onda muestra los datos de hoy: nunca queda vacía.
+  const insights = progressInsights.length ? progressInsights
+    : homeTodayInsights(today, weight, data.totalDays, insightFormat, t);
   const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
   const weightKg = weight.latest?.kg;
   const primaryContact = contactFromProfile(user, 1);

@@ -76,3 +76,38 @@ export function homeInsights(
   }
   return insights;
 }
+
+/**
+ * Datos de hoy para la onda cuando todavía no hay avance que comparar: lo que
+ * queda del día, la distancia a la meta de peso y el día del plan. Todo sale
+ * de datos reales; si no hay ninguno, una invitación a registrar el día.
+ */
+export function homeTodayInsights(
+  today: HomeToday,
+  weight: Pick<ReturnType<typeof useHomeBodyWeight>, "latest" | "target">,
+  totalDays: number,
+  format: (n: number) => string, t: (key: string, params?: Record<string, string>) => string,
+): HomeInsight[] {
+  const insights: HomeInsight[] = [];
+  const steps = today.steps;
+  if (steps && steps.goal > 0) {
+    const left = Math.max(0, steps.goal - steps.value);
+    insights.push(left === 0
+      ? { headline: t("Día completo"), detail: t("Hiciste todo tu plan de hoy.") }
+      : steps.value === 0
+        ? { headline: t("{n} actividades", { n: format(left) }), detail: t("te esperan hoy") }
+        : { headline: t("{done} de {total} hoy", { done: format(steps.value), total: format(steps.goal) }), detail: t("Vas por buen camino.") });
+  }
+  const { latest, target } = weight;
+  if (latest && target) {
+    const distance = weightGoalProgress(latest, latest, target);
+    insights.push(distance.inside
+      ? { headline: t("En tu rango"), detail: t("de peso objetivo") }
+      : { headline: t("{n} kg", { n: format(distance.away) }), detail: t("para tu meta de peso") });
+  }
+  if (today.day !== null && totalDays > 0) {
+    insights.push({ headline: t("Día {day} de {total}", { day: format(today.day), total: format(totalDays) }), detail: t("de tu plan") });
+  }
+  if (!insights.length) insights.push({ headline: t("Tu progreso"), detail: t("aparece al registrar tu día") });
+  return insights;
+}
