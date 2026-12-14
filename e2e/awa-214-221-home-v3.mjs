@@ -300,8 +300,9 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       }
     }
     const es = lang === "es";
-    await expect(page.getByRole("button", { name: es ? "Abrir Vita, tu agente de salud con IA" : "Open Vita, your AI health agent", exact: true })).toBeVisible();
-    await expect(page.locator(".hm2-ai-tag")).toHaveText(es ? "IA" : "AI");
+    const orb = page.locator(".hm2-dock-vita");
+    await expect(orb).toHaveCount(1);
+    await expect(orb.locator(".vita-orb-ai-label")).toHaveText(es ? "IA" : "AI");
     if (olderCommunitySchema) {
       await expect.poll(() => highlightReads).toBeGreaterThan(0);
       const communityEntry = page.getByRole("region", { name: "Comunidad", exact: true });

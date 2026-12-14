@@ -114,7 +114,7 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       }}
       aria-keyshortcuts="Shift+Enter"
       aria-label={t(activeCall ? "Restaurar llamada" : "Hablar con Vita")}
-      aria-description={activeCall ? undefined : t("Mantén pulsado para abrir el chat de Vita.")}
+      aria-description={activeCall ? undefined : `${t("Tu Agente de Bienestar IA")}. ${t("Mantén pulsado para abrir el chat de Vita.")}`}
       aria-haspopup="dialog"
       aria-expanded={!activeCall && expanded}
       onPointerDown={(event) => {
@@ -175,6 +175,7 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       <span className="hm2-dock-vita-art" aria-hidden="true">
         <CompanionOrb ref={pearl} state={state} paused={paused} />
       </span>
+      <span className="vita-orb-ai-label" aria-hidden="true">{t("IA")}</span>
     </button>
     {hint && <IonToast isOpen position="top" duration={6000}
       message={t("Toca a Vita para hablar o arrástrala a otro borde.")}

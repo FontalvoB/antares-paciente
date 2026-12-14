@@ -519,7 +519,6 @@ export function WellnessHome({
               activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
-              delay={entrance.cloudDelay}
               greeting={greeting}
             />
           </header>

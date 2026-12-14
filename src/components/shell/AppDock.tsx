@@ -92,7 +92,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
       </nav>
       <div className="vita-landing">
         <DockVitaOrb
-          state={vitaOrb?.state ?? vita.state}
+          state={vitaOrb?.state ?? (activeCall ? undefined : vita.state)}
           onPress={press}
           onLongPress={hold}
           paused={vita.expanded || (voiceOpen && !voiceMinimized)}

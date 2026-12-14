@@ -181,12 +181,10 @@ afterEach(() => {
 describe("Vita se identifica como agente de salud con IA", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  it("sin plan vinculado se identifica en el hero y se presenta en español", () => {
+  it("sin plan vinculado se presenta en español", () => {
     signIn();
     state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
-    expect(screen.getByRole("button", { name: "Abrir Vita, tu agente de salud con IA" })).toBeTruthy();
-    expect(screen.getByText("IA")).toBeTruthy();
     expect(screen.queryByText(/^Soy Vita/)).toBeNull();
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("Soy Vita, tu agente de salud con IA. ¿En qué te ayudo hoy?")).toBeTruthy();
@@ -194,13 +192,11 @@ describe("Vita se identifica como agente de salud con IA", () => {
     expect(screen.getByRole("heading", { level: 1, name: /^(Buenos días|Buenas tardes|Buenas noches), Ana$/ })).toBeTruthy();
   });
 
-  it("sin plan vinculado se identifica en el hero y se presenta en inglés", () => {
+  it("sin plan vinculado se presenta en inglés", () => {
     state.lang = "en";
     signIn();
     state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
-    expect(screen.getByRole("button", { name: "Open Vita, your AI health agent" })).toBeTruthy();
-    expect(screen.getByText("AI")).toBeTruthy();
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText("I'm Vita, your AI health agent. How can I help today?")).toBeTruthy();
     expect(document.body.textContent).not.toContain("AI assistant");
@@ -217,17 +213,9 @@ describe("Vita se identifica como agente de salud con IA", () => {
     render(<WellnessHome />);
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.getByText(step)).toBeTruthy();
-    expect(screen.getByText(lang === "es" ? "IA" : "AI")).toBeTruthy();
-    const label = lang === "es" ? "Abrir Vita, tu agente de salud con IA" : "Open Vita, your AI health agent";
-    expect(screen.getByRole("button", { name: label })).toBeTruthy();
     expect(document.body.textContent).not.toContain(intro);
   });
 
-  it("el hero también lo dice sin sesión", () => {
-    render(<WellnessHome />);
-    expect(screen.getByText("IA")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Abrir Vita, tu agente de salud con IA" })).toBeTruthy();
-  });
 });
 
 describe("Franja superior: racha y puntos reales", () => {
