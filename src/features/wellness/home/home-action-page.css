@@ -132,6 +132,8 @@
   box-sizing: border-box;
   margin: 0 auto;
   padding: 12px var(--hm2-gutter) 16px;
+  /* El orbe de Vita reposa sobre el dock: la acción queda por encima de él. */
+  padding-block-end: max(16px, var(--shell-orb-clearance, 0px));
 }
 .hm2-page ion-button.hm2-page-primary {
   min-height: 48px;
