@@ -217,6 +217,9 @@
   margin: 0;
 }
 .hm2-screen ion-button.hm2-goal {
+  /* El halo del punto sale del botón: no se recorta. */
+  --overflow: visible;
+  overflow: visible;
   --background: transparent;
   --background-activated: var(--ui-primary);
   --background-activated-opacity: .06;
@@ -295,7 +298,8 @@
 .hm2-goal-track {
   position: relative;
   block-size: 6px;
-  margin-inline: 5px;
+  /* Margen para el punto completo (radio + anillo) en el 0 % y el 100 %. */
+  margin-inline: 10px;
   border-radius: var(--ui-radius-pill);
   background:
     repeating-linear-gradient(90deg, color-mix(in srgb, var(--ui-primary) 22%, transparent) 0 4px, transparent 4px 7px);
@@ -303,8 +307,8 @@
 .hm2-goal-fill {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: -5px;
-  inline-size: calc(var(--goal-at) + 5px);
+  inset-inline-start: -10px;
+  inline-size: calc(var(--goal-at) + 10px);
   border-radius: inherit;
   background: var(--ui-primary);
 }
