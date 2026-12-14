@@ -681,7 +681,7 @@ for (const scenario of scenarios) {
       // El cierre se abrió desde Inicio: vuelve a él, no a la pantalla del plan.
       await expect(button("Abrir SOS de emergencia")).toBeVisible();
       await page.reload();
-      await expect(page.getByRole("img", { name: t("Racha {count}", { count: 1 }), exact: true })).toBeVisible();
+      await expect(page.getByRole("img", { name: t("Racha {count}", { count: 1 }), exact: true })).toHaveCount(0);
       await expect(page.getByRole("img", { name: t("Puntos {count}", { count: 70 }), exact: true })).toBeVisible();
       await homeExplore(page, t, "Protocolo");
       await expect(page.locator(".pr-count")).toHaveText(t("{done} de {total} pasos", { done: 5, total: 5 }));

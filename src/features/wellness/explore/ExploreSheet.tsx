@@ -16,7 +16,6 @@ import { motion, type MotionProps } from "framer-motion";
 import {
   chevronForward,
   languageOutline,
-  mailOutline,
   notificationsOutline,
   chatbubbleOutline,
   searchOutline,
@@ -150,7 +149,7 @@ function FeatureCard({ capability, notified, onToggleNotify }: {
  * Explorar (AWA-206, Figma "P2 · 11 · Explorar"): todo lo que la app ofrece,
  * desde el único registro `capabilities.ts`. Buscador con Vita, destacado
  * editorial, rejilla "Disponible" (lo más usado primero), rail
- * "Próximamente" con Avisar y "Tu cuenta" (Bandeja, Notificaciones, idioma).
+ * "Próximamente" con Avisar y "Tu cuenta" (Notificaciones e idioma).
  *
  * Es una hoja de Ionic (foco atrapado, Escape y botón atrás
  * de Ionic). Con reduced motion abre y cierra con un fundido de 150 ms y los
@@ -162,7 +161,6 @@ export function ExploreSheet({
   isOpen,
   onDismiss,
   onDidDismiss,
-  onInbox,
   onNotifications,
   notify,
   onOpen,
@@ -174,8 +172,6 @@ export function ExploreSheet({
   isOpen: boolean;
   onDismiss: () => void;
   onDidDismiss?: () => void;
-  /** Bandeja y avisos: accesibles desde la cuenta. */
-  onInbox: () => void;
   onNotifications: () => void;
   notify: readonly CapabilityId[];
   onOpen: (capability: Capability) => void;
@@ -307,11 +303,6 @@ export function ExploreSheet({
 
           {section("xp-account", t("Tu cuenta"), (
             <IonList lines="none" className="xp-account">
-              <IonItem button detail={false} onClick={onInbox}>
-                <IonIcon slot="start" icon={mailOutline} aria-hidden="true" />
-                <IonLabel>{t("Bandeja")}</IonLabel>
-                <IonIcon slot="end" icon={chevronForward} className="xp-chevron" aria-hidden="true" />
-              </IonItem>
               <IonItem button detail={false} onClick={onNotifications}>
                 <IonIcon slot="start" icon={notificationsOutline} aria-hidden="true" />
                 <IonLabel>{t("Notificaciones")}</IonLabel>

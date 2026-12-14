@@ -16,6 +16,7 @@ interface CloudProps {
   greeting?: string;
   localDate?: string;
   children?: ReactNode;
+  goalProgress?: ReactNode;
   headRef?: Ref<HTMLDivElement>;
   suggestion: VitaSuggestion | null;
   loading: boolean;
@@ -51,7 +52,7 @@ type ViewProps = Omit<CloudProps, "onOpen" | "onDismiss" | "intro" | "suggestion
 };
 
 const CloudView = memo(function CloudView({
-  children, greeting, localDate, headRef, expanded, activeCallLabel, blocked = false, inView = true,
+  children, goalProgress, greeting, localDate, headRef, expanded, activeCallLabel, blocked = false, inView = true,
   actions, tipId, tipText, introText,
 }: ViewProps) {
 
@@ -127,6 +128,7 @@ const CloudView = memo(function CloudView({
           </time>
         )}
       </div>
+      {goalProgress}
       <div className="hm2-bubble-space">
         <AnimatePresence>
           {!floating && bubble.visible && content && (

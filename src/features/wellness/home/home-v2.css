@@ -5,7 +5,6 @@
   --hm2-card-border: rgba(255, 255, 255, 0.9);
   --hm2-shadow: 0 2px 4px rgba(28, 26, 58, 0.05), 0 12px 28px rgba(58, 47, 138, 0.08);
   --hm2-water: #22b8cf;
-  --hm2-streak-fill: #fdeede;
   --hm2-streak-ink: #b4530f;
   background: transparent;
   color: var(--aw-ink);
@@ -36,14 +35,12 @@
 }
 
 /* ---- Cabecera y hero ---- */
-/* Una sola fila: accesos · progreso · bandeja · campana.
-   Las fichas ocupan el espacio central sin reducir los controles táctiles. */
+/* Accesos, localidad, puntos y avisos comparten la primera fila. */
 .hm2-toolbar {
-  --hm2-toolbar-gap: clamp(4px, 1.8cqw, 8px);
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--hm2-toolbar-gap);
+  gap: var(--ui-space-2);
   min-width: 0;
 }
 .hm2-toolbar:has(> .aw-notification-bubble) { z-index: 5; }
@@ -64,7 +61,7 @@
 }
 .hm2-toolbar-button::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
 .hm2-toolbar-button ion-icon { font-size: 19px; }
-.hm2-toolbar-button .hm2-inbox-badge {
+.hm2-toolbar-button .hm2-bell-badge {
   position: absolute;
   top: 2px;
   inset-inline-end: 2px;
@@ -75,65 +72,50 @@
   border-radius: 99px;
   font-size: 10px;
 }
-/* El valor es la línea principal y la etiqueta nunca se abrevia. */
-.hm2-toolbar-stats {
+.hm2-location {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: var(--ui-space-1);
   flex: 1 1 0;
-  gap: var(--hm2-toolbar-gap);
-  min-width: 0;
+  min-inline-size: 0;
+  font: var(--ui-text-label);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+.hm2-location ion-icon { flex: none; color: var(--ui-primary); }
+.hm2-location ion-button,
+.hm2-screen ion-button.hm2-goal-define {
+  min-height: var(--ui-target);
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--ui-primary-pressed);
+  font: var(--ui-text-label);
+  letter-spacing: normal;
+  text-align: start;
+  white-space: normal;
+}
+.hm2-location ion-skeleton-text {
+  width: min(100%, 8em);
+  height: 1em;
+  margin: 0;
+  --background: var(--ui-border);
 }
 .hm2-screen ion-chip.hm2-stat {
-  flex: 1 1 0;
-  justify-content: center;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  min-width: 0;
-  max-width: 112px;
-  min-height: var(--ui-target);
-  height: auto;
-  padding: var(--ui-space-1);
-  --background: var(--hm2-stat-fill);
-  --color: var(--hm2-stat-ink);
-  border: 1px solid var(--hm2-card-border);
-  border-radius: 15px;
-  cursor: default;
-}
-.hm2-stat-streak {
-  --hm2-stat-fill: color-mix(in srgb, var(--hm2-streak-fill) 76%, var(--aw-surface));
-  --hm2-stat-ink: var(--hm2-streak-ink);
-}
-.hm2-stat-points {
-  --hm2-stat-fill: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
-  --hm2-stat-ink: var(--aw-iris-ink);
-}
-.hm2-stat-caption {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: max(12px, .75rem);
-  font-weight: 650;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.hm2-screen ion-chip.hm2-stat .hm2-stat-caption ion-icon {
-  margin: 0;
-  font-size: 13px;
-  color: inherit;
   flex: none;
-}
-.hm2-screen ion-chip.hm2-stat .hm2-stat-value {
+  gap: var(--ui-space-1);
   margin: 0;
-  color: var(--aw-ink);
-  font-size: max(1rem, clamp(16px, 4.4cqw, 18px));
-  font-weight: 750;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  height: auto;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  --background: var(--ui-primary-soft);
+  --color: var(--ui-primary-pressed);
+  border-radius: var(--ui-radius-pill);
+  font: var(--ui-text-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: default;
 }
+.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0; color: inherit; font-size: 1em; }
 /* ---- Saludo de Inicio ---- */
 .hm2-header {
   position: relative;
@@ -145,16 +127,14 @@
   align-items: center;
   gap: var(--ui-space-2) var(--ui-space-4);
   margin-block: var(--ui-space-3) var(--ui-space-2);
-  padding-block: var(--ui-space-2);
+  padding-block-start: var(--ui-space-1);
 }
 .hm2-greeting-group { flex: 1 1 10rem; min-inline-size: 0; }
 .hm2-greeting {
   position: relative;
   z-index: 1;
   margin: 0;
-  font-size: clamp(1.75rem, 8.6cqw, 2.25rem);
-  line-height: 1.06;
-  font-weight: 720;
+  font: var(--ui-text-title-l);
   letter-spacing: -0.045em;
   color: var(--aw-ink);
   overflow-wrap: anywhere;
@@ -171,6 +151,39 @@
 }
 .hm2-home-date span { text-transform: capitalize; }
 .hm2-home-date strong { color: var(--ui-text); font-size: 1rem; font-weight: 700; }
+.hm2-goal {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin-block: 0 var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  background: var(--ui-primary-soft);
+  border-radius: var(--ui-radius-sm);
+}
+.hm2-goal-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  margin: 0;
+  color: var(--ui-primary-pressed);
+  font: var(--ui-text-label);
+  font-variant-numeric: tabular-nums;
+}
+.hm2-goal-copy strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font: var(--ui-text-title-s);
+}
+.hm2-goal-copy ion-icon { flex: none; }
+.hm2-goal ion-progress-bar {
+  height: var(--ui-space-1);
+  border-radius: var(--ui-radius-pill);
+  --background: color-mix(in srgb, var(--ui-primary) 20%, var(--ui-primary-soft));
+  --progress-background: var(--ui-primary);
+}
+.hm2-goal ion-skeleton-text { width: 60%; height: 1em; margin: 0; }
 /* ---- Burbuja de cómic de Vita ---- */
 .hm2-bubble-space {
   display: grid;
@@ -274,17 +287,21 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  padding: 4px 5px 4px 13px;
-  border-color: var(--hm2-card-border);
-  background: var(--hm2-card-fill);
-  box-shadow: var(--hm2-shadow);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0;
+  padding: var(--ui-space-1) var(--ui-space-1) var(--ui-space-1) var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
 }
-.hm2-screen .vita-home-composer-inline .vita-home-input { order: 0; font-size: 14px; }
-.hm2-screen .vita-home-composer-inline .vita-home-attach { order: 1; }
-.hm2-screen .vita-home-composer-inline .vita-home-send { order: 2; }
+.hm2-screen .vita-home-composer-inline .vita-home-input { flex: 1 0 min(100%, 8.5em); }
+.hm2-screen .vita-home-composer-inline .vita-home-tools { gap: 0; }
 .hm2-screen .vita-home-composer-inline .vita-home-send[hidden] { display: none; }
-.hm2-screen .vita-home-composer-inline .vita-home-mic { order: 3; }
-.hm2-screen .vita-home-composer-inline .vita-home-attach ion-icon { font-size: 19px; color: var(--aw-deep); }
+.hm2-screen .vita-home-composer-inline .vita-home-mic {
+  --background: var(--ui-primary);
+  --color: var(--ui-on-primary);
+}
 
 /* ---- Tu plan de hoy ---- */
 .hm2-screen .hm2-today {
@@ -558,8 +575,7 @@
 /* ---- Para ahora: cuatro accesos ilustrados en una sola fila ---- */
 .hm2-quick {
   display: grid;
-  grid-template-columns: repeat(4, minmax(max(var(--ui-target), 5rem), 1fr));
-  overflow-x: auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -602,7 +618,7 @@
   width: 100%;
   min-width: 0;
   gap: 2px;
-  padding: 2px 1px;
+  padding: 0;
   box-sizing: border-box;
   text-align: center;
 }
@@ -1137,12 +1153,13 @@ ion-modal.hm2-sheet {
 }
 .hm2-inner .hm2-quick {
   gap: var(--ui-space-1);
-  padding-block: var(--ui-space-2) var(--ui-space-3);
+  padding-block: var(--ui-space-1);
   background: var(--ui-surface);
   border-radius: var(--ui-radius-lg);
 }
 .hm2-quick .hm2-quick-inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr;
   justify-items: center;
   align-items: start;
@@ -1150,11 +1167,11 @@ ion-modal.hm2-sheet {
 }
 .hm2-quick .hm2-quick-art {
   width: 100%;
-  height: clamp(52px, 15cqw, 68px);
+  height: calc(var(--ui-space-6) + var(--ui-space-4));
   margin: 0;
   filter: none;
 }
-.hm2-quick .hm2-quick-label { color: var(--ui-text); font-size: .75rem; font-weight: 650; }
+.hm2-quick .hm2-quick-label { color: var(--ui-text); font: var(--ui-text-label); }
 .hm2-quick .hm2-quick-meta { color: var(--ui-text-secondary); font-size: .75rem; }
 .hm2-quick .hm2-quick-meta[data-tone="attention"] { color: var(--ui-warning); }
 .hm2-inner .hm2-plan-summary { margin: 0; }
@@ -1172,10 +1189,14 @@ ion-modal.hm2-sheet {
 .hm2-inner .hm2-hero [data-state="todo"] .hm2-protocol-dot {
   background: var(--ui-surface-sunken);
 }
-.hm2-quick-section { container: quick-actions / inline-size; }
-@container quick-actions (max-width: 23rem) {
-  .hm2-quick-inner { grid-template-columns: minmax(0, 1fr); }
-  .hm2-quick-label, .hm2-quick-meta { overflow-wrap: anywhere; }
+.hm2-quick-label, .hm2-quick-meta { overflow-wrap: anywhere; }
+
+@container (max-width: 20rem) {
+  .hm2-inner .hm2-quick { gap: clamp(0px, 1rem - var(--ui-space-4), var(--ui-space-1)); }
+  .hm2-quick :is(.hm2-quick-meta, .hm2-quick-meta-skeleton) { display: none; }
+}
+@container (18rem <= width <= 20rem) {
+  .hm2-quick .hm2-quick-label { letter-spacing: -0.035em; }
 }
 
 .hm2-inner .hm2-section-title {
@@ -1183,7 +1204,7 @@ ion-modal.hm2-sheet {
   align-items: center;
   gap: var(--ui-space-3);
   margin: 0;
-  font: var(--ui-text-title-l);
+  font: var(--ui-text-title-m);
   color: var(--ui-text);
 }
 .hm2-inner .hm2-section-title ion-icon {

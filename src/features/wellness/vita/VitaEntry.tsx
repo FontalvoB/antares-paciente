@@ -424,13 +424,14 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const panelDraft = useMemo(() => createPanelDraft(conversation.scope), [conversation.scope]);
   const [homeDraft, setHomeDraft] = useState({ scope: conversation.scope, text: "" });
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [photosOnly, setPhotosOnly] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const tab = useRef<HTMLIonButtonElement>(null);
   const attachmentButton = useRef<HTMLIonButtonElement>(null);
   const input = useRef<HTMLIonTextareaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const history = useRef<HTMLDivElement>(null);
-  const homePanelAction = useRef<"send" | "attach" | null>(null);
+  const homePanelAction = useRef<"send" | "attach" | "camera" | null>(null);
   const titleId = `vita-panel-title-${module}`;
   const moduleName = t(MODULE_LABEL[module]);
   const busy = conversation.pending || draft.phase !== null;
@@ -583,7 +584,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const opener = useRef<HTMLElement | null>(null);
   const focusTrigger = () => requestAnimationFrame(() => (trigger.current ?? tab.current ?? opener.current)?.focus({ preventScroll: true }));
 
-  const openHomePanel = (action: "send" | "attach", origin: HTMLElement) => {
+  const openHomePanel = (action: "send" | "attach" | "camera", origin: HTMLElement) => {
     opener.current = origin;
     homePanelAction.current = action;
     openPanel();
@@ -716,23 +717,23 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
   const holdMic = useLongPress(() => {
     if (!voiceOpen && !busy) requestQuickVoice();
   });
-  const homeAttachment = (
+  const homeAttachment = (action: "attach" | "camera") => (
     <IonButton
       fill="clear"
       type="button"
-      className="vita-home-tool vita-home-attach"
-      aria-label={t("Adjuntar al chat")}
+      className={`vita-home-tool vita-home-${action}`}
+      aria-label={action === "camera" ? t("Adjuntar foto") : t("Adjuntar al chat")}
       aria-haspopup="dialog"
       disabled={busy || draft.files.length >= VITA_ATTACHMENT_LIMIT}
       onClick={(event) => {
-        openHomePanel("attach", ionButtonFocusTarget(event.currentTarget));
+        openHomePanel(action, ionButtonFocusTarget(event.currentTarget));
         if (homeText.trim() && panelDraft.empty()) {
           panelDraft.write(homeText);
           setHomeText("");
         }
       }}
     >
-      <IonIcon slot="icon-only" icon={inlineHomeComposer ? cameraOutline : attachOutline} aria-hidden="true" />
+      <IonIcon slot="icon-only" icon={action === "camera" ? cameraOutline : attachOutline} aria-hidden="true" />
     </IonButton>
   );
 
@@ -752,7 +753,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
           tabIndex={-1}
           onSubmit={submitFromHome}
         >
-          {!inlineHomeComposer && homeAttachment}
+          {!inlineHomeComposer && homeAttachment("attach")}
           {voiceOpen && <IonNote className="vita-composer-call-label" role="status">{callLabel || t("Conectando con Vita…")}</IonNote>}
           <IonInput
             key={lang}
@@ -765,32 +766,35 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
             value={homeText}
             onIonInput={(event) => setHomeText(event.detail.value ?? "")}
           />
-          {inlineHomeComposer && homeAttachment}
-          {footer && !homeText.trim() && <IonButton type="button" fill="clear" className="vita-home-tool vita-home-history"
-            aria-label={t("Abrir chat")} aria-haspopup="dialog"
-            onClick={event => { opener.current = ionButtonFocusTarget(event.currentTarget); openPanel(); }}>
-            <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />
-          </IonButton>}
-          <IonButton
-            type="submit"
-            className="vita-home-tool vita-home-send"
-            hidden={(footer || inlineHomeComposer) && !homeText.trim()}
-            aria-label={t("Enviar")}
-            aria-haspopup="dialog"
-            disabled={busy || !homeText.trim()}
-          >
-            <IonIcon slot="icon-only" icon={arrowUpOutline} aria-hidden="true" />
-          </IonButton>
-          <IonButton
-            type="button"
-            {...holdMic}
-            className="vita-home-tool vita-home-mic"
-            aria-label={t("Hablar con Vita")}
-            aria-haspopup="dialog"
-            onClick={openModuleVoice}
-          >
-            <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
-          </IonButton>
+          <div className="vita-home-tools">
+            {inlineHomeComposer && homeAttachment("camera")}
+            {inlineHomeComposer && homeAttachment("attach")}
+            {footer && !homeText.trim() && <IonButton type="button" fill="clear" className="vita-home-tool vita-home-history"
+              aria-label={t("Abrir chat")} aria-haspopup="dialog"
+              onClick={event => { opener.current = ionButtonFocusTarget(event.currentTarget); openPanel(); }}>
+              <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />
+            </IonButton>}
+            <IonButton
+              type="submit"
+              className="vita-home-tool vita-home-send"
+              hidden={(footer || inlineHomeComposer) && !homeText.trim()}
+              aria-label={t("Enviar")}
+              aria-haspopup="dialog"
+              disabled={busy || !homeText.trim()}
+            >
+              <IonIcon slot="icon-only" icon={arrowUpOutline} aria-hidden="true" />
+            </IonButton>
+            <IonButton
+              type="button"
+              {...holdMic}
+              className="vita-home-tool vita-home-mic"
+              aria-label={t("Hablar con Vita")}
+              aria-haspopup="dialog"
+              onClick={openModuleVoice}
+            >
+              <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
+            </IonButton>
+          </div>
         </form>
       )}
       {docked && <VitaOrb
@@ -820,7 +824,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
           placeOverlays();
           const action = homePanelAction.current;
           homePanelAction.current = null;
-          if (action === "attach") {
+          if (action === "attach" || action === "camera") {
+            setPhotosOnly(action === "camera");
             // Ionic devuelve el foco a este botón al cerrar el selector.
             if (attachmentButton.current) ionButtonFocusTarget(attachmentButton.current).focus();
             setSheetOpen(true);
@@ -835,6 +840,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
           setProposal(undefined);
           setOpen(false);
           setSheetOpen(false);
+          setPhotosOnly(false);
           onExitVoiceChat?.();
           homePanelAction.current = null;
           if (openExploreAfterDismiss.current) {
@@ -1167,11 +1173,11 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
         <IonActionSheet
           isOpen={sheetOpen}
           header={t("Adjuntar al chat")}
-          onDidDismiss={() => setSheetOpen(false)}
+          onDidDismiss={() => { setSheetOpen(false); setPhotosOnly(false); }}
           buttons={[
             { text: t("Tomar foto"), icon: cameraOutline, handler: () => attachFromCamera(CameraSource.Camera) },
             { text: t("Fotos"), icon: imagesOutline, handler: () => attachFromCamera(CameraSource.Photos) },
-            { text: t("Archivo"), icon: documentOutline, handler: () => fileInput.current?.click() },
+            ...(!photosOnly ? [{ text: t("Archivo"), icon: documentOutline, handler: () => fileInput.current?.click() }] : []),
             { text: t("Cancelar"), role: "cancel" },
           ]}
         />

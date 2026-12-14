@@ -218,29 +218,15 @@ describe("Vita se identifica como agente de salud con IA", () => {
 
 });
 
-describe("Franja superior: racha y puntos reales", () => {
-  it("la racha es plan.streak aunque protocol-rewards diga 0 (AWA-187)", () => {
+describe("Franja superior: puntos confirmados", () => {
+  it("muestra solo el número y conserva el nombre accesible completo", () => {
     signIn();
     state.motor = motorDay(30);
-    state.rewards = { ...rewards({ streak: 0 }), account: state.account };
     render(<WellnessHome />);
-    const strip = within(screen.getByRole("group", { name: "Tu progreso" }));
-    const streak = within(strip.getByRole("img", { name: "Racha 30" }));
-    expect(streak.getByText("Racha")).toBeTruthy();
-    expect(streak.getByText("30")).toBeTruthy();
-    const points = within(strip.getByRole("img", { name: "Puntos 120" }));
-    expect(points.getByText("Puntos")).toBeTruthy();
+    const points = within(screen.getByRole("img", { name: "Puntos 120" }));
+    expect(points.queryByText("Puntos")).toBeNull();
     expect(points.getByText("120")).toBeTruthy();
-    expect(strip.queryByRole("img", { name: "Racha 0" })).toBeNull();
-    // Una sola ficha de racha en Inicio: la tarjeta del plan ya no la repite.
-    expect(screen.getAllByRole("img", { name: /^Racha \d+$/ })).toHaveLength(1);
-  });
-
-  it("una racha en cero se muestra como cero, no se oculta ni se inventa", () => {
-    signIn();
-    state.motor = motorDay(0);
-    render(<WellnessHome />);
-    expect(within(screen.getByRole("group", { name: "Tu progreso" })).getByRole("img", { name: "Racha 0" })).toBeTruthy();
+    expect(screen.queryByRole("img", { name: /^Racha/ })).toBeNull();
   });
 
   it("sin plan no hay racha: ni ficha ni cero inventado", () => {
@@ -262,8 +248,6 @@ describe("Franja superior: racha y puntos reales", () => {
     state.rewards = { account: state.account, unavailable: true, refresh: () => undefined };
     view.rerender(<WellnessHome />);
     expect(screen.queryByRole("img", { name: /^Puntos/ })).toBeNull();
-    // La racha del plan sigue visible aunque las recompensas no respondan.
-    expect(screen.getByRole("img", { name: "Racha 4" })).toBeTruthy();
 
     state.rewards = { ...rewards(), account: "otra-cuenta" };
     view.rerender(<WellnessHome />);
@@ -275,9 +259,7 @@ describe("Franja superior: racha y puntos reales", () => {
     signIn();
     state.motor = motorDay(9);
     render(<WellnessHome />);
-    expect(within(screen.getByRole("img", { name: "Streak 9" })).getByText("Streak")).toBeTruthy();
-    expect(within(screen.getByRole("img", { name: "Points 120" })).getByText("Points")).toBeTruthy();
-    expect(screen.getByRole("group", { name: "Your progress" })).toBeTruthy();
+    expect(within(screen.getByRole("img", { name: "Points 120" })).getByText("120")).toBeTruthy();
   });
 
   it("abrevia los valores grandes sin perder el saldo exacto para lectores de pantalla", () => {
@@ -290,16 +272,15 @@ describe("Franja superior: racha y puntos reales", () => {
 });
 
 describe("Controles de la franja superior", () => {
-  it("abre la bandeja desde la franja sin un SOS en línea", () => {
+  it("ofrece accesos y avisos en la franja", () => {
     signIn();
     state.motor = motorDay(9);
     render(<WellnessHome />);
-    const inbox = screen.getByLabelText("Abrir bandeja");
-    const toolbar = within(inbox.closest<HTMLElement>(".hm2-toolbar")!);
-    expect(toolbar.getByLabelText("Abrir accesos")).toBeTruthy();
+    const shortcuts = screen.getByLabelText("Abrir accesos");
+    const toolbar = within(shortcuts.closest<HTMLElement>(".hm2-toolbar")!);
+    expect(toolbar.getByLabelText("Abrir notificaciones")).toBeTruthy();
+    expect(toolbar.queryByLabelText("Abrir bandeja")).toBeNull();
     expect(toolbar.queryByLabelText("Abrir SOS de emergencia")).toBeNull();
-    fireEvent.click(inbox);
-    expect(within(screen.getByRole("dialog")).getByRole("heading", { name: "Bandeja" })).toBeTruthy();
   });
 });
 
@@ -338,15 +319,13 @@ describe("Campana de notificaciones con conteo real", () => {
     expect(bell.querySelector(".hm2-bell-badge")).toBeNull();
   });
 
-  it("el contador es el de avisos sin leer, no el de la bandeja, y se limita a 99+", () => {
+  it("el contador de avisos sin leer se limita a 99+", () => {
     signIn();
     state.motor = motorDay(1);
     state.unreadCount = 3;
     const view = render(<WellnessHome />);
     const bell = screen.getByLabelText("Abrir notificaciones, 3 sin leer");
     expect(bell.querySelector(".hm2-bell-badge")?.textContent).toBe("3");
-    // La bandeja de generación ya no pinta un conteo que nunca se puede leer.
-    expect(screen.getByLabelText("Abrir bandeja").querySelector("ion-badge")).toBeNull();
 
     state.unreadCount = 150;
     view.rerender(<WellnessHome />);

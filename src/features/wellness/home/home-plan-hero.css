@@ -84,15 +84,13 @@
 }
 .hm2-hero-title {
   margin: 2px 0 0;
-  font-family: var(--aw-font-display, inherit);
-  font-size: clamp(20px, 6.2cqw, 24px);
-  line-height: 1.15;
+  font: var(--ui-text-title-m);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--hm2-hero-ink);
   overflow-wrap: anywhere;
 }
-.hm2-hero-source { margin: 4px 0 0; font-size: 12.5px; line-height: 18px; color: var(--aw-muted); }
+.hm2-hero-source { margin: 4px 0 0; font: var(--ui-text-label); color: var(--ui-text-secondary); }
 
 .hm2-hero-ring-col {
   flex: none;
@@ -234,7 +232,7 @@
   --box-shadow: 0 6px 14px color-mix(in srgb, var(--aw-iris-ink) 18%, transparent);
   --padding-start: 24px;
   --padding-end: 20px;
-  font-size: 15.5px;
+  font: var(--ui-text-body);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;

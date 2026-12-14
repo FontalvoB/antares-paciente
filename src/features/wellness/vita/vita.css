@@ -21,6 +21,7 @@
   border-color: var(--vita-home-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--vita-home-accent) 32%, transparent);
 }
+.vita-home-tools { display: flex; align-items: center; gap: 4px; }
 .vita-home-composer .vita-home-input {
   flex: 1 1 0;
   width: 0;
@@ -43,6 +44,7 @@
   --border-radius: 50%;
   --color: var(--vita-home-accent);
 }
+.vita-home-tool[hidden] { display: none; }
 .vita-home-tool ion-icon {
   font-size: 21px;
 }

@@ -1,6 +1,6 @@
 import { PatientSheet } from "../../../components/shell/PatientSheet";
-import { IonBadge, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
-import { chevronForward, flagOutline, lockClosedOutline, mailOutline, notificationsOutline } from "ionicons/icons";
+import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
+import { chevronForward, flagOutline, lockClosedOutline, clipboardOutline, notificationsOutline } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import tasksArt from "../../../assets/explore/cuestionarios.webp";
 import heartArt from "../../../assets/explore/heart.webp";
@@ -20,7 +20,7 @@ const SHORTCUTS = [
 ] as const satisfies readonly { id: CapabilityId; label: string; art?: string; action?: "hydration" | "remaining" }[];
 
 export function HomeShortcuts({
-  open, onClose, onDidDismiss, onNavigate, onHydration, onRemaining, onInbox, onAskVita, suggestion, inboxCount,
+  open, onClose, onDidDismiss, onNavigate, onHydration, onRemaining, onTests, onAskVita, suggestion,
 }: {
   open: boolean;
   onClose: () => void;
@@ -28,15 +28,14 @@ export function HomeShortcuts({
   onNavigate: (screen: Screen) => void;
   onHydration: () => void;
   onRemaining: () => void;
-  onInbox: () => void;
+  onTests: () => void;
   onAskVita: () => void;
   suggestion: VitaSuggestion | null;
-  inboxCount: number;
 }) {
   const { t } = useI18n();
   const links = [
     { label: "Mi objetivo", icon: flagOutline, open: () => onNavigate("wellness-goal") },
-    { label: "Bandeja", icon: mailOutline, open: onInbox, count: inboxCount },
+    { label: "Cuestionarios de bienestar", icon: clipboardOutline, open: onTests },
     { label: "Notificaciones", icon: notificationsOutline, open: () => onNavigate("wellness-notifications") },
     { label: "Privacidad y datos", icon: lockClosedOutline, open: () => onNavigate("wellness-privacy") },
   ] as const;
@@ -83,7 +82,6 @@ export function HomeShortcuts({
                 <IonItem button detail={false} key={link.label} onClick={link.open}>
                   <IonIcon slot="start" icon={link.icon} aria-hidden="true" />
                   <IonLabel>{t(link.label)}</IonLabel>
-                  {"count" in link && link.count > 0 && <IonBadge slot="end">{link.count}</IonBadge>}
                   <IonIcon slot="end" icon={chevronForward} aria-hidden="true" />
                 </IonItem>
               ))}

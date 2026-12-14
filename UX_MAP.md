@@ -624,6 +624,25 @@ Un toque conserva la pantalla de origen y abre la llamada compacta. El permiso y
 
 Si iOS desactiva las actividades, los controles originales siguen disponibles en la app. La distribución sin extensión omite la opción de mostrar la hora.
 
+## Inicio · cabecera y accesos · 14 de diciembre
+
+Modo A para el plan, los puntos y Vita. La ubicación es una función del dispositivo.
+
+- [backend] Los puntos muestran el saldo confirmado; el lector anuncia el valor completo.
+- [frontend] Debajo del saludo, el objetivo verificado muestra el avance en kilos desde la medición inicial del objetivo o el día confirmado del plan cuando el objetivo carece de una meta de peso. Durante la carga se muestra un esqueleto. Si falta el objetivo o el dato de avance, «Definir mi objetivo» abre el formulario existente.
+- [frontend] La ubicación encabeza Inicio. «Activar ubicación» solicita permiso. Con permiso, se consulta una posición y se guarda en memoria el nombre de la localidad durante la sesión. Un rechazo oculta el lugar. Una búsqueda fallida permite reintentar.
+- [frontend] Inicio → Accesos → Cuestionarios de bienestar ejecuta `openTests` al cerrar la hoja (dos toques). El acceso también se conserva en el estado sin plan vinculado.
+- [frontend] Inicio → cámara ofrece tomar o elegir foto. Inicio → clip abre las opciones de foto y archivo de Vita. El archivo elegido queda en el borrador; la persona puede retirarlo o enviarlo.
+- [frontend] «Para ahora» mantiene los cuatro accesos en una fila. Las etiquetas pueden ocupar más líneas con texto ampliado. «Ver todo» abre Explorar.
+
+```mermaid
+flowchart LR
+  Inicio --> Accesos --> Cuestionarios
+  Inicio --> Clip --> Selector --> Borrador --> Enviar
+  Inicio --> Permiso --> Localidad
+  Inicio --> Objetivo
+```
+
 ## Peso e IMC · `screen = "wellness-weight"` (Inicio ▸ Para ahora ▸ Peso)
 
 Modo C: el historial clínico viene del backend; el registro del paciente vive en el cierre del día.

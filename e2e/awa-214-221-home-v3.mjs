@@ -46,7 +46,8 @@ async function expectQuickGrid(page, { textScaled = false } = {}) {
     const bounds = list.getBoundingClientRect();
     const inner = button.querySelector(".hm2-quick-inner");
     const label = inner.querySelector(".hm2-quick-label");
-    const meta = inner.querySelector(".hm2-quick-meta");
+    const metaNode = inner.querySelector(".hm2-quick-meta");
+    const meta = metaNode?.getClientRects().length ? metaNode : null;
     const labelStyle = getComputedStyle(label);
     const image = inner.querySelector(".hm2-quick-art");
     const art = image.getBoundingClientRect();
@@ -309,7 +310,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       await expect(communityEntry.getByRole("button", { name: /Ver publicación/ })).toHaveCount(0);
       await expect(communityEntry.getByRole("button", { name: "Ir a Comunidad" })).toBeVisible();
     }
-    await expect(page.getByRole("img", { name: es ? "Racha 7" : "Streak 7", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: es ? "Racha 7" : "Streak 7", exact: true })).toHaveCount(0);
     await expect(page.getByRole("img", { name: es ? "Puntos 125" : "Points 125", exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: es ? "Racha 99" : "Streak 99", exact: true })).toHaveCount(0);
     const protocol = page.locator(".hm2-protocol");
@@ -408,13 +409,13 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect(bell).toBeVisible();
     const toolbar = page.locator(".hm2-toolbar");
     await expect(toolbar.getByRole("button", { name: es ? "Abrir SOS de emergencia" : "Open emergency SOS" })).toHaveCount(0);
-    await expect(toolbar.getByText(es ? "Racha" : "Streak", { exact: true })).toBeVisible();
-    await expect(toolbar.getByText(es ? "Puntos" : "Points", { exact: true })).toBeVisible();
+    await expect(toolbar.getByText(es ? "Racha" : "Streak", { exact: true })).toHaveCount(0);
+    await expect(toolbar.getByText(es ? "Puntos" : "Points", { exact: true })).toHaveCount(0);
     await expect.poll(async () => {
       const boxes = await toolbar.evaluate((el) => [...el.querySelectorAll(":scope > ion-button, .hm2-stat")]
         .map((node) => {
           const { left, right, top, bottom, height, width } = node.getBoundingClientRect();
-          const contentFits = [...node.querySelectorAll(".hm2-stat-caption, .hm2-stat-value")].every((child) => {
+          const contentFits = [...node.querySelectorAll("ion-icon, ion-label")].every((child) => {
             const rect = child.getBoundingClientRect();
             return rect.left >= left && rect.right <= right && rect.top >= top && rect.bottom <= bottom;
           });
@@ -426,7 +427,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         fits: boxes.every((b, index) => b.left >= 0 && b.right <= width && (!index || boxes[index - 1].right <= b.left + 1)
           && b.contentFits && (!b.button || (b.height >= 43.9 && b.width >= 43.9))),
       };
-    }).toEqual({ items: 5, aligned: true, fits: true });
+    }).toEqual({ items: 3, aligned: true, fits: true });
     if (capture && es) await toolbar.screenshot({ path: join(capture, `cabecera-${width}.png`), animations: "disabled" });
     await bell.click();
     const priority = page.getByRole("region", { name: es ? "Requieren tu acción" : "Needs your action" });
