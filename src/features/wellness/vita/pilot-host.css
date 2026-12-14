@@ -62,6 +62,16 @@
 .vita-pilot-sheet ion-input { margin-bottom: 10px; }
 .vita-pilot-sheet ion-button { min-height: 44px; min-width: 44px; }
 .vita-pilot-sheet .vita-capture { width: 100%; margin: 0; }
+.vita-pilot-batch section {
+  background: color-mix(in srgb, var(--ion-color-primary) 8%, transparent);
+  border-radius: 16px;
+  padding: 12px;
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+.vita-pilot-batch dl { margin: 6px 0 0; }
+.vita-pilot-batch dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.vita-pilot-batch dd { font-weight: 600; margin: 0; text-align: right; }
 .vita-pilot-backdrop { position: fixed; inset: 0 0 var(--pilot-dock, var(--nav-h)); background: rgb(20 19 46 / 22%); z-index: 20999; }
 .vita-pilot-sheet:focus { outline: none; }
 .vita-pilot-card > p { text-align: center; font-size: .9375rem; margin: 10px 0 0; }

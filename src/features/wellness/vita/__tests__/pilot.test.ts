@@ -26,6 +26,13 @@ describe("piloto", () => {
       requiresAdditionalConfirmation: false };
     expect(parseFrame({ ...frame, steps: [capture, move] }).steps).toHaveLength(2);
     expect(() => parseFrame({ ...frame, steps: [capture, capture] })).toThrow();
+    const weight = { ...capture, proposalId:"another", kind:"record_measurement",
+      campos:{metricCode:"weight", value:65, unitCode:"kg"} };
+    const batch = {...frame,supportsBatch:true};
+    expect(parseFrame({...batch,steps:[capture,weight,move]}).steps).toHaveLength(3);
+    expect(()=>parseFrame({...frame,steps:[capture,weight]})).toThrow();
+    expect(()=>parseFrame({...batch,steps:[capture,move,weight]})).toThrow();
+    expect(()=>parseFrame({...batch,steps:[capture,{...weight,requiresAdditionalConfirmation:true}]})).toThrow();
     expect(() => parseFrame({ ...frame, steps: Array(6).fill(move) })).toThrow();
     expect(() => parseFrame({ ...frame, planVersion: 2, steps: [move] })).toThrow();
   });

@@ -21,15 +21,16 @@ export function parseFrame(raw: unknown): PilotFrame {
       !Number.isSafeInteger(revision) || revision < 1 || !Array.isArray(steps) ||
       steps.length > contract.maxSteps || typeof index !== "number" || !Number.isInteger(index) ||
       index < 0 || index >= Math.max(1, steps.length)) throw Error("PILOT_INVALID");
-  let captures = 0;
+  const captures: CaptureAction[] = [];
   const actions = steps.map((item: unknown): PilotAction => {
     if (!item || typeof item !== "object") throw Error("PILOT_INVALID");
     const data = item as Record<string, unknown>;
     const { type, destination, target } = data;
-    if (type === "capture_proposal" && ++captures === 1) {
+    if (type === "capture_proposal") {
       const capture = parseCapture(data);
       if (capture && contract.catalog.capture.includes(capture.kind) &&
           hasCaptureDetails(capture) && Date.parse(capture.expiresAt) > Date.now()) {
+        captures.push(capture);
         const items = (data.campos as Record<string, unknown>).items;
         if (capture.kind === "record_meal" && Array.isArray(items) && items.length) {
           const foods = items.map((food: unknown) => {
@@ -49,6 +50,13 @@ export function parseFrame(raw: unknown): PilotFrame {
         contract.catalog[type as Control].includes(target)) return { type: type as Control, target };
     throw Error("PILOT_UNSUPPORTED");
   });
+  if (captures.length > 1 && (
+    (raw as Record<string, unknown>).supportsBatch !== true ||
+    actions.slice(0,captures.length).some(step => step.type !== "capture_proposal") ||
+    captures.some(c => c.requiresAdditionalConfirmation) ||
+    new Set(captures.map(c => c.kind)).size !== captures.length ||
+    new Set(captures.map(c => c.proposalId)).size !== captures.length
+  )) throw Error("PILOT_BATCH_INVALID");
   return { revision, screen: current, steps: actions, index };
 }
 

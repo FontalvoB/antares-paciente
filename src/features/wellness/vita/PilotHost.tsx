@@ -6,7 +6,8 @@ import { dockPearl } from "../../../components/brand/DockVitaOrb";
 import { VitaCapture } from "../../../components/chat/VitaCapture";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
-import type { CaptureAction } from "../../../services/chat/vita-capture";
+import { confirmCapture, type CaptureAction } from "../../../services/chat/vita-capture";
+import { captureLabels, displayValue } from "../../../components/chat/captureFields";
 import type { Screen } from "../../../types";
 import { ApiError, apiPost } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
@@ -51,12 +52,14 @@ function eventFrame(body: unknown): unknown {
 /** El piloto solo escucha la sesión autenticada actual. La tarjeta conserva la escritura. */
 export function PilotHost({ session }: { session: PilotSession }) {
   const app = useApp();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const latest = useRef(app);
   latest.current = app;
   const portal = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState<CaptureAction>();
+  const [batch, setBatch] = useState<CaptureAction[]>([]);
+  const [saving, setSaving] = useState(false);
   const [filled, setFilled] = useState(false);
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
@@ -172,6 +175,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
     }
     const body = (operation: string) => ({
       operation, sessionId: session.id, screen: latest.current.screen, revision,
+      ...(operation === "start" ? {supportsBatch:true} : {}),
     });
     const send = async (operation: string) => {
       guard();
@@ -193,6 +197,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       reading?.abort();
       land();
       setDraft(undefined);
+      setBatch([]);
       setRunning(false);
       if (owner() && revision) {
         void apiPost(path, body("cancel"), { expectedUserId: session.owner }).catch(() =>
@@ -280,6 +285,52 @@ export function PilotHost({ session }: { session: PilotSession }) {
       return true;
     };
     saved.current = () => decision?.();
+    async function confirmBatch(group: CaptureAction[]) {
+      await goto(destinations[group[0].kind]);
+      setReady(false);
+      setSaving(false);
+      setBatch(group);
+      setDraft(group[0]);
+      await visit("draft.summary", undefined, orb, signal);
+      guard();
+      await send("ready");
+      const until = Math.min(...group.map(item => Date.parse(item.expiresAt)));
+      setReady(true);
+      const approved = await new Promise<boolean>(resolve => {
+        const close = () => complete(false);
+        function complete(result:boolean) {
+          clearTimeout(timer);
+          signal.removeEventListener("abort",close);
+          delete session.answer;
+          delete session.heard;
+          resolve(result);
+        }
+        const timer = setTimeout(close, Math.max(0,until-Date.now()));
+        const assess = spokenDecision(undefined,session.lastUtterance);
+        signal.addEventListener("abort",close,{once:true});
+        session.answer = complete;
+        session.heard = (id,phrase) => {
+          const verdict = assess(id,phrase);
+          if (verdict !== "ignored") complete(verdict === "confirmed");
+        };
+      });
+      guard();
+      if (!approved || until <= Date.now()) { stop(); return; }
+      setSaving(true);
+      // El mismo camino de captura verifica el recibo tanto por voz como por toque.
+      for (const action of group) {
+        guard();
+        const status = await confirmCapture(action,false,{
+          owner:session.owner,signal,language:lang,
+        },"voice");
+        if (status !== "saved") throw Error("PILOT_RECEIPT_MISSING");
+        await send("mounted");
+      }
+      dockPearl(orb)?.celebrate();
+      setBatch([]);
+      setDraft(undefined);
+      setSaving(false);
+    }
     session.checkReceipt = () => {
       const capture = pending;
       if (!capture || signal.aborted) return;
@@ -320,7 +371,9 @@ export function PilotHost({ session }: { session: PilotSession }) {
         latest.current.minimizeVoice();
         await mounted(() => document.querySelector(".voice-modal.show-modal") ? undefined : true, signal);
         await takeOff();
-        for (const step of frame.steps) {
+        const group = frame.steps.filter((s): s is CaptureAction => s.type === "capture_proposal");
+        if (group.length > 1) await confirmBatch(group);
+        for (const step of frame.steps.slice(group.length > 1 ? group.length : 0)) {
           guard();
           if (!safeToMove()) throw Error("PILOT_DIRTY");
           planned = latest.current.screen;
@@ -405,7 +458,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       session.signal.removeEventListener("abort", stop);
       stop();
     };
-  }, [session]);
+  }, [session,lang]);
 
   const footer = running && !draft && !question && document.querySelector(".patient-footer");
   return createPortal(<div ref={portal} className="vita-pilot-portal">
@@ -428,13 +481,23 @@ export function PilotHost({ session }: { session: PilotSession }) {
           <IonIcon icon={closeOutline} slot="icon-only" />
         </IonButton>
       </header>
-      <IonInput data-vita-target="draft.field" readonly label={t("Registro")} labelPlacement="stacked"
+      {batch.length > 1 ? <div data-vita-target="draft.summary" className="vita-pilot-batch">
+        {batch.map(item => <section key={item.kind}>
+          <strong>{item.resumen}</strong>
+          <dl>{Object.entries(item.campos).map(([key,value]) => <div key={key}>
+            <dt>{t(captureLabels[key])}</dt><dd>{displayValue(key,value,lang)}</dd>
+          </div>)}</dl>
+        </section>)}
+        <p role="status">{t(saving ? "Guardando…" : "Di «sí» o toca Confirmar.")}</p>
+        <IonButton expand="block" disabled={!ready || saving} onClick={() => session.answer?.(true)}>{t("Confirmar")}</IonButton>
+        <IonButton expand="block" fill="clear" onClick={session.stop}>{t("Cancelar")}</IonButton>
+      </div> : <><IonInput data-vita-target="draft.field" readonly label={t("Registro")} labelPlacement="stacked"
         value={filled ? draft.resumen : ""} />
       {filled && <div data-vita-target="draft.summary" className="vita-pilot-card" inert={!ready}>
         <VitaCapture action={draft} channel="voice" onEdit={() => correct.current()}
           onDecision={status => status === "saved" ? saved.current() : session.stop()} />
         {ready && !editing && <p role="status">{t("Di «sí» o toca Confirmar.")}</p>}
-      </div>}
+      </div>}</>}
     </section>}
     {notice && <div className="vita-pilot-note" role="status">{t(notice)}
       <IonButton fill="clear" onClick={() => setNotice("")}>{t("Cerrar")}</IonButton>
