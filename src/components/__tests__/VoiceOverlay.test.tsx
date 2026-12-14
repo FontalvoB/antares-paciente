@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   modalDismiss: undefined as undefined | (() => void),
   eleven: {
     status: "connected", isSpeaking: false, isMuted: false,
-    startSession: vi.fn(), endSession: vi.fn(), setMuted: vi.fn(), sendUserMessage: vi.fn(),
+    startSession: vi.fn(), endSession: vi.fn(), setMuted: vi.fn(), sendUserMessage: vi.fn(), sendContextualUpdate: vi.fn(),
     getInputVolume: vi.fn(() => 0.2), getOutputVolume: vi.fn(() => 0.4),
   },
   speech: { supported: true, state: "listening", muted: false, transcript: "",
@@ -28,7 +28,11 @@ const mocks = vi.hoisted(() => ({
   revoke: vi.fn().mockResolvedValue(true),
   tool: vi.fn(),
   clientTools: null as Record<string, (params: Record<string, unknown>) => Promise<string>> | null,
+  upload: vi.fn(),
+  chat: vi.fn(),
 }));
+vi.mock("../../services/chat/vita-attachments-service", async original => ({ ...await original<object>(), uploadVitaAttachment: mocks.upload }));
+vi.mock("../../services/chat/chat-service", async original => ({ ...await original<object>(), sendChatMessage: mocks.chat }));
 vi.mock("../../utils/legalConsents", async original => ({ ...await original<object>(), requireLegalConsent: vi.fn().mockResolvedValue(undefined), verifyLegalConsent: vi.fn().mockResolvedValue({ accepted: true }) }));
 vi.mock("../../utils/apiClient", async original => ({ ...await original<object>(), apiFetch: vi.fn().mockResolvedValue(undefined) }));
 
@@ -52,6 +56,10 @@ vi.mock("@ionic/react", async () => {
     IonModal: ({ children, isOpen, onDidDismiss }: { children: React.ReactNode; isOpen: boolean; onDidDismiss?: () => void }) => { mocks.modalDismiss = onDidDismiss; return isOpen ? children : null; },
     IonIcon: () => null,
     IonSpinner: () => null,
+    IonActionSheet: ({ isOpen, buttons }: { isOpen: boolean; buttons: { text: string; handler?: () => void }[] }) => isOpen
+      ? React.createElement("div", { role: "menu" }, buttons.map(({ text, handler }) =>
+        React.createElement("button", { key: text, role: "menuitem", onClick: handler }, text)))
+      : null,
     IonButton: ({ children, onClick, disabled, "aria-label": label }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; "aria-label": string }) => React.createElement("button", { onClick, disabled, "aria-label": label }, children),
     IonInput: ({ value, onIonInput, "aria-label": label }: { value: string; onIonInput: (event: { detail: { value: string } }) => void; "aria-label": string }) => React.createElement("input", {
       value, "aria-label": label, onChange: (event: React.ChangeEvent<HTMLInputElement>) => onIonInput({ detail: { value: event.target.value } }),
@@ -145,6 +153,36 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
       } : {}),
     }));
     expect(mocks.session).toHaveBeenCalledWith(language, "thread-a", expect.any(AbortSignal));
+  });
+
+  it("comparte un archivo en la llamada: Vita lo lee y la voz recibe la lectura", async () => {
+    mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", runtimeMode: "vita", conversationId: "conversation", sessionId: "server-session", threadId: "thread-a", sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() });
+    mocks.upload.mockResolvedValue({ attachmentId: "att-1", kind: "image", contentType: "image/jpeg", sizeBytes: 3, pageCount: null, expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    mocks.chat.mockResolvedValue({ answer: "Es un plato con arroz y pollo." });
+    const view = render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    fireEvent.click(screen.getByLabelText("Compartir un archivo con Vita"));
+    expect(screen.getByRole("menuitem", { name: "Tomar foto" })).toBeTruthy();
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File(["abc"], "plato.jpg", { type: "image/jpeg" })] } });
+    // La traducción de prueba no reemplaza {reading}: se comprueba la plantilla del contexto.
+    await waitFor(() => expect(mocks.eleven.sendContextualUpdate).toHaveBeenCalledWith(expect.stringContaining("Lectura de Vita del archivo")));
+    expect(mocks.chat).toHaveBeenCalledWith("Ayúdame a entender este archivo.", "", "es", ["att-1"], expect.any(AbortSignal), { omitThreadId: true });
+    expect(mocks.eleven.sendUserMessage).toHaveBeenCalledWith("Te acabo de compartir un archivo.");
+    expect(screen.queryByRole("status", { name: /leyendo/i })).toBeNull();
+  });
+
+  it("si Vita no puede leer el archivo lo dice y no habla de él", async () => {
+    mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", runtimeMode: "vita", conversationId: "conversation", sessionId: "server-session", threadId: "thread-a", sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() });
+    mocks.upload.mockResolvedValue({ attachmentId: "att-2", kind: "pdf", contentType: "application/pdf", sizeBytes: 3, pageCount: 1, expiresAt: new Date(Date.now() + 600_000).toISOString() });
+    mocks.chat.mockRejectedValue(new Error("down"));
+    mocks.eleven.sendContextualUpdate.mockClear();
+    const view = render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [new File(["abc"], "lab.pdf", { type: "application/pdf" })] } });
+    expect((await screen.findByRole("alert")).textContent).toContain("Vita no pudo leer el archivo. Inténtalo de nuevo.");
+    expect(mocks.eleven.sendContextualUpdate).not.toHaveBeenCalled();
   });
 
   it("conserva el idioma enviado al backend si cambia mientras llega la credencial Vita", async () => {

@@ -6598,5 +6598,14 @@
   "Peso guardado.": "Weight saved.",
   "No pudimos cargar los registros de tu equipo de salud.": "We couldn't load your health team's records.",
   "No pudimos cargar tus registros de peso": "We couldn't load your weight records",
-  "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.": "Check your connection and try again. You can still log today's weight."
+  "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.": "Check your connection and try again. You can still log today's weight.",
+  "Subiendo tu archivo…": "Uploading your file…",
+  "Vita está leyendo tu archivo…": "Vita is reading your file…",
+  "Archivo para Vita": "File for Vita",
+  "Compartir un archivo con Vita": "Share a file with Vita",
+  "Compartir con Vita": "Share with Vita",
+  "Ayúdame a entender este archivo.": "Help me understand this file.",
+  "Vita no pudo leer el archivo. Inténtalo de nuevo.": "Vita couldn't read the file. Try again.",
+  "El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}": "The patient shared a file during this call. Vita's reading of the file: {reading}",
+  "Te acabo de compartir un archivo.": "I just shared a file with you."
 }
