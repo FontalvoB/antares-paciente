@@ -40,8 +40,9 @@
   --shell-head: 0px;
   --shell-orb-clearance: 0px;
 }
+/* El pie con el dock es un elemento flex del marco: el scroll termina sobre
+   él (sin margen negativo) y solo reserva el sitio del orbe flotante. */
 html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
-  --shell-foot: calc(var(--ui-dock-h) + var(--ui-space-3));
   --shell-orb-clearance: calc(var(--ui-orb-target) + var(--ui-space-1));
 }
 .patient-layout:has(> .patient-footer > .guided-actions:not(:empty)) {

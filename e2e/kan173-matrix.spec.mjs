@@ -104,7 +104,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
     expect(target.width).toBeGreaterThanOrEqual(44);
     expect(target.height).toBeGreaterThanOrEqual(44);
   }
-  // Los cuatro accesos conservan una fila y el desplazamiento queda dentro de la lista.
+  // Los cuatro accesos caben en una fila sin desplazamiento horizontal.
   const compact = await actions.evaluate((list) => ({
     width: list.clientWidth,
     content: list.scrollWidth,
@@ -112,7 +112,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
     page: document.documentElement.scrollWidth,
   }));
   expect(compact.width).toBeLessThanOrEqual(320);
-  expect(compact.content).toBeGreaterThan(compact.width);
+  expect(compact.content).toBeLessThanOrEqual(compact.width + 1);
   expect(compact.columns).toBe(4);
   expect(compact.page).toBeLessThanOrEqual(320);
   await actions.scrollIntoViewIfNeeded();
@@ -400,6 +400,8 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
   // guarda un margen final; ningún contenido queda debajo de la barra.
   const scroll = page.locator(".patient-layout:not(.patient-peek) .pf-scroll");
   await expect(scroll).toBeVisible();
+  // La entrada de la pantalla desplaza el contenido unos píxeles: medimos en reposo.
+  await scroll.evaluate((el) => Promise.all(el.parentElement.getAnimations().map((a) => a.finished)));
   const reserve = await scroll.evaluate((el) => {
     const layout = el.closest(".patient-layout");
     const dockBar = layout.querySelector(":scope > .patient-footer > .app-dock");
@@ -832,7 +834,10 @@ for (const scenario of scenarios) {
       await by("navigation", "Navegación principal")
         .getByRole("button", { name: t("Perfil"), exact: true })
         .click();
-      await plan.getByText(t("Cambiar objetivo"), { exact: true }).click();
+      // El orbe de Vita flota sobre el borde inferior: centramos el botón antes de tocarlo.
+      const changeGoal = plan.getByText(t("Cambiar objetivo"), { exact: true });
+      await changeGoal.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await changeGoal.click();
       await expect(heading("Antes de cambiar tu objetivo")).toBeVisible();
       await cancelSOS(page, ui);
       expect(fixture.writes.sos).toEqual([]);
