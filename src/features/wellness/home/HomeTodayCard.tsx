@@ -1,8 +1,8 @@
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useEffect, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { arrowForward, calendarOutline, chevronForward, flameOutline, waterOutline } from "ionicons/icons";
-import { GlassCard } from "../../../components/ia";
+import { arrowForward, calendarOutline, chevronForward, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
+import { GlassCard, ProgressRing } from "../../../components/ia";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
@@ -92,9 +92,13 @@ export function HomeTodayCard({
   if (today.status === "loading") {
     return (
       <GlassCard as="section" className="hm2-plan-region hm2-hero hm2-hero-skeleton" aria-label={t("Tu plan de hoy")} aria-busy="true">
-        <div className="hm2-hero-header">
-          <IonSkeletonText animated className="hm2-hero-skeleton-title" />
-          {trailing}
+        <div className="hm2-hero-main">
+          <div className="hm2-hero-copy">
+            <IonSkeletonText animated className="hm2-hero-skeleton-meta" />
+            <IonSkeletonText animated className="hm2-hero-skeleton-title" />
+            {trailing}
+          </div>
+          <IonSkeletonText animated className="hm2-hero-skeleton-ring" />
         </div>
         <IonSkeletonText animated className="hm2-hero-skeleton-steps" />
       </GlassCard>
@@ -131,18 +135,34 @@ export function HomeTodayCard({
   const stepsText = steps
     ? t("{done} de {total} pasos", { done: whole.format(steps.value), total: whole.format(steps.goal) })
     : t("Pasos no disponibles");
+  const stepsCount = steps ? `${whole.format(steps.value)}/${whole.format(steps.goal)}` : "—";
   const hasMetrics = Boolean(today.water || today.kcal);
 
   return (
     <>
       <GlassCard as="section" className="hm2-plan-region hm2-hero" aria-labelledby="hm2-today-title" data-paused={today.paused || undefined}>
-        <div className="hm2-hero-header">
-          <HomeSectionTitle id="hm2-today-title" icon={calendarOutline}>{t("Tu plan de hoy")}</HomeSectionTitle>
-          {trailing}
-          <p className="hm2-hero-meta">
-            {day === null ? t("Día del plan no disponible")
-              : t("Día {day} · Semana {week}", { day: whole.format(day), week: whole.format(Math.ceil(day / 7)) })}
-          </p>
+        <div className="hm2-hero-main">
+          <div className="hm2-hero-copy">
+            <p className="hm2-hero-meta">
+              {day === null ? t("Día del plan no disponible")
+                : t("Día {day} · Semana {week}", { day: whole.format(day), week: whole.format(Math.ceil(day / 7)) })}
+            </p>
+            <h2 id="hm2-today-title" className="hm2-hero-title">{t("Tu plan de hoy")}</h2>
+            {trailing}
+          </div>
+          {steps ? (
+            <ProgressRing className="hm2-hero-ring" value={steps.goal > 0 ? Math.min(1, steps.value / steps.goal) : 0}
+              size={64} stroke={5} label={t("Actividades completadas")} valueText={stepsText}>
+              <IonIcon icon={trophyOutline} />
+              <strong className="hm2-plan-step-count">{stepsCount}</strong>
+            </ProgressRing>
+          ) : (
+            // Pasos sin confirmar: anillo vacío con «—», nunca un 0/5 inventado.
+            <div className="hm2-hero-ring hm2-hero-ring-unknown" aria-hidden="true">
+              <IonIcon icon={trophyOutline} />
+              <strong className="hm2-plan-step-count">{stepsCount}</strong>
+            </div>
+          )}
         </div>
 
         <HomeProtocolSteps today={today} onOpenStep={onOpenStep} />
@@ -150,7 +170,7 @@ export function HomeTodayCard({
         {stepsUnavailable && <p className="hm2-note" role="status">{t("No pudimos cargar tus pasos de hoy.")}</p>}
         {today.paused && <p className="hm2-note" role="status">{t("Plan en pausa")}</p>}
 
-        <IonButton className="hm2-hero-cta" onClick={onOpen}
+        <IonButton shape="round" className="hm2-hero-cta" onClick={onOpen}
           aria-label={`${t("Continuar mi plan")}: ${stepsText}. ${t("Abrir protocolo de hoy")}`}>
           {t("Continuar mi plan")}
           <IonIcon slot="end" icon={arrowForward} aria-hidden="true" />

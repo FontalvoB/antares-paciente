@@ -40,7 +40,7 @@ async function geometry(page) {
       scrollTop: scroll.scrollTop,
       scrollX: scroll.scrollWidth - scroll.clientWidth,
       documentScrollX: document.documentElement.scrollWidth - innerWidth,
-      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-line, .hm2-hero-meta, .hm2-hero-header, .hm2-remaining-pill, .hm2-greeting, .hm2-metric-value, .wh-plan-progress-copy")]
+      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-metric-value, .wh-plan-progress-copy")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
       smallestTarget: Math.min(...controls.flatMap(({ width, height }) => [width, height])),
       labelSizes: [".hm2-quick-label", ".hm2-protocol-label", ".hm2-hero-meta"].map((selector) => {
@@ -111,11 +111,11 @@ async function review(width, height, lang, variant = "weight") {
       if (variant === "gain") await expect(goal).toContainText("Subir masa muscular");
       if (variant === "weight") await expect(goal).toContainText(lang === "es" ? "Definición muscular" : "Muscle definition");
       await expect(goal).toContainText(variant === "empty" ? "Registra tu peso"
-        : variant === "gain" ? "62 → 68 kg" : lang === "es" ? "74,6 → 71,6 kg" : "74.6 → 71.6 kg");
+        : variant === "gain" ? "68kg" : lang === "es" ? "71,6kg" : "71.6kg");
       const progress = goal.locator("ion-progress-bar");
       if (variant === "empty" || variant === "no-target") {
         await expect(progress).toHaveCount(0);
-        if (variant === "no-target") await expect(goal).toContainText("−3 kg");
+        if (variant === "no-target") await expect(goal).toContainText(lang === "es" ? "3 kg desde 74,6 kg" : "3 kg since 74.6 kg");
       } else {
         await expect.poll(() => progress.evaluate((bar) => bar.value))
           .toBeCloseTo(variant === "gain" ? 0.5 : 3 / 8.6);

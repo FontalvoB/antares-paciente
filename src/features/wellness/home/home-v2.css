@@ -149,22 +149,25 @@
 }
 .hm2-home-date span { text-transform: capitalize; }
 .hm2-home-date strong { color: var(--ui-text); font-size: 1rem; font-weight: 700; }
+/* Objetivo bajo el saludo: texto de cabecera, sin tarjeta. */
 .hm2-screen ion-button.hm2-goal,
 .hm2-goal-loading {
   display: block;
+  width: 100%;
   min-height: var(--ui-target);
   height: auto;
   margin: 0;
-  border-radius: var(--ui-radius-sm);
 }
 .hm2-screen ion-button.hm2-goal {
-  --background: var(--ui-primary-soft);
-  --color: var(--ui-primary-pressed);
+  --background: transparent;
+  --background-activated: var(--ui-primary);
+  --background-activated-opacity: .06;
+  --color: var(--ui-text);
   --border-radius: var(--ui-radius-sm);
-  --padding-start: var(--ui-space-3);
-  --padding-end: var(--ui-space-3);
-  --padding-top: var(--ui-space-2);
-  --padding-bottom: var(--ui-space-2);
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: var(--ui-space-1);
+  --padding-bottom: var(--ui-space-1);
   font: var(--ui-text-label);
   letter-spacing: normal;
   white-space: normal;
@@ -174,23 +177,58 @@
   display: grid;
   flex: 1;
   min-inline-size: 0;
-  gap: var(--ui-space-1);
+  gap: 6px;
   text-align: start;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.hm2-goal-copy strong { font: var(--ui-text-title-s); }
-.hm2-goal-line { display: flex; flex-wrap: wrap; column-gap: var(--ui-space-1); }
-.hm2-goal ion-icon { flex: none; }
+.hm2-goal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--ui-space-2);
+}
+.hm2-goal-label { color: var(--ui-primary-pressed); font: var(--ui-text-label); font-weight: 700; }
+.hm2-goal-target { color: var(--ui-text-secondary); font: var(--ui-text-label); font-weight: 500; }
+.hm2-goal-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--ui-space-2);
+}
+.hm2-goal-value {
+  font: 700 1.5rem/1.1 var(--ui-font-numeric);
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+}
+.hm2-goal-value small {
+  margin-inline-start: 3px;
+  font: 600 .8125rem/1 var(--ui-font-sans);
+  color: var(--ui-text-secondary);
+}
+.hm2-goal-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ui-text-secondary);
+  font: var(--ui-text-label);
+  font-weight: 500;
+}
+.hm2-goal-change ion-icon { font-size: 13px; }
+.hm2-goal-change[data-toward] { color: var(--ui-primary-pressed); font-weight: 600; }
+.hm2-goal-cta { color: var(--ui-primary-pressed); font: var(--ui-text-title-s); }
+.hm2-goal > ion-icon { flex: none; margin-inline-start: var(--ui-space-2); font-size: 18px; color: var(--ui-text-secondary); }
 .hm2-goal ion-progress-bar {
-  height: var(--ui-space-1);
+  height: 6px;
   border-radius: var(--ui-radius-pill);
-  --background: color-mix(in srgb, var(--ui-primary) 20%, var(--ui-primary-soft));
+  --background: color-mix(in srgb, var(--ui-primary) 14%, transparent);
   --progress-background: var(--ui-primary);
 }
-.hm2-goal::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
-.hm2-goal-loading { padding: var(--ui-space-3); background: var(--ui-primary-soft); }
-.hm2-goal-loading ion-skeleton-text { width: 60%; height: 1em; margin: 0; }
+.hm2-goal::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.hm2-goal-loading { display: grid; gap: 6px; padding-block: var(--ui-space-1); }
+.hm2-goal-skeleton-label { width: 40%; height: .75rem; margin: 0; }
+.hm2-goal-skeleton-value { width: 30%; height: 1.5rem; margin: 0; }
 /* ---- Burbuja de cómic de Vita ---- */
 .hm2-bubble-space {
   display: grid;

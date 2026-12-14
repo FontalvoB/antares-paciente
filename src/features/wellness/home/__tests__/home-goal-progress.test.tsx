@@ -33,11 +33,11 @@ describe("Avance del objetivo en Inicio", () => {
     expect(container.querySelector("ion-progress-bar")?.value).toBeCloseTo(progress);
   });
 
-  it("muestra inicio, peso actual y cambio sin barra cuando falta el rango objetivo", () => {
+  it("muestra peso actual y cambio sin barra cuando falta el rango objetivo", () => {
     const { container } = renderGoal({ start: point(74.6, "2026-11-29"), latest: point(71.6, "2026-12-14") }, null);
     expect(screen.getByText("Peso e IMC")).toBeTruthy();
-    expect(screen.getByText("74,6 → 71,6 kg")).toBeTruthy();
-    expect(screen.getByText("· −3 kg")).toBeTruthy();
+    expect(container.querySelector(".hm2-goal-value")?.textContent).toBe("71,6kg");
+    expect(screen.getByText("3 kg desde 74,6 kg")).toBeTruthy();
     expect(container.querySelector("ion-progress-bar")).toBeNull();
   });
 
@@ -51,8 +51,9 @@ describe("Avance del objetivo en Inicio", () => {
   it("con un registro presenta el peso sin inventar una segunda medición", () => {
     const latest = point(74.6, "2026-12-14");
     const { container } = renderGoal({ start: latest, latest, target: { lo: null, hi: 66 } });
-    expect(screen.getByText("74,6 kg")).toBeTruthy();
-    expect(screen.getByText("· meta Hasta 66 kg")).toBeTruthy();
+    expect(container.querySelector(".hm2-goal-value")?.textContent).toBe("74,6kg");
+    expect(screen.getByText("Meta Hasta 66 kg")).toBeTruthy();
+    expect(container.querySelector(".hm2-goal-change")).toBeNull();
     expect(container.querySelector("ion-progress-bar")?.value).toBe(0);
   });
 });

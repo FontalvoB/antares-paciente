@@ -1,35 +1,87 @@
-/* Resumen de hoy y enlaces a los datos del día y del programa. */
+/* Resumen de hoy: tarjeta lavanda con el día, el título, lo que falta y el
+   anillo de actividades; debajo, los cinco pasos del protocolo y el CTA. */
 .hm2-screen .hm2-hero {
+  --hm2-hero-ink: var(--aw-deep);
+  --hm2-hero-accent: var(--aw-iris-ink);
   margin: 0;
-  padding: var(--ui-space-3);
-  border: 0;
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-surface);
-  box-shadow: none;
-  color: var(--ui-text);
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 16%, transparent);
+  border-radius: 24px;
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 14%, transparent), transparent 60%),
+    linear-gradient(170deg, var(--aw-surface) 0%, color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface)) 100%);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--aw-ink) 3%, transparent),
+    0 8px 20px color-mix(in srgb, var(--aw-iris-ink) 6%, transparent);
+  color: var(--hm2-hero-ink);
 }
-.hm2-hero-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title pending" "meta pending";
+.hm2-hero-main {
+  display: flex;
   align-items: center;
-  column-gap: var(--ui-space-2);
+  gap: var(--ui-space-3);
 }
-.hm2-hero-header > :is(h2, .hm2-hero-skeleton-title) { grid-area: title; overflow-wrap: anywhere; }
-.hm2-hero-header > :is(.hm2-remaining-trigger, .hm2-remaining-skeleton) { grid-area: pending; justify-self: start; }
+.hm2-hero-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
 .hm2-hero-meta {
-  grid-area: meta;
-  margin: var(--ui-space-1) 0 0;
-  color: var(--ui-text-secondary);
+  margin: 0;
+  color: var(--hm2-hero-accent);
   font: var(--ui-text-label);
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.hm2-screen .hm2-hero ion-button.hm2-remaining-trigger { height: auto; max-width: 100%; }
+.hm2-hero-title {
+  margin: 2px 0 0;
+  font: var(--ui-text-title-m);
+  letter-spacing: -0.02em;
+  color: var(--hm2-hero-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Anillo de actividades: trofeo y conteo real; «—» si no se conoce. */
+.hm2-screen .hm2-hero-ring {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
+}
+.hm2-hero-ring .ia-ring-center,
+.hm2-hero-ring-unknown {
+  flex-direction: column;
+  gap: 1px;
+  text-align: center;
+  color: var(--hm2-hero-ink);
+}
+.hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 5px var(--aw-line); }
+.hm2-hero-ring ion-icon { font-size: 14px; color: var(--hm2-hero-accent); }
+.hm2-hero-ring .hm2-plan-step-count {
+  font: 700 1rem/1.1 var(--ui-font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hm2-screen .hm2-hero ion-button.hm2-remaining-trigger {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--ui-target);
+  margin: calc(var(--ui-space-2) * -1) 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
 .hm2-hero .hm2-remaining-pill {
   height: auto;
-  padding: var(--ui-space-2);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--hm2-hero-accent);
+  font: var(--ui-text-label);
   white-space: normal;
   line-height: 1.2;
 }
@@ -55,7 +107,7 @@
   inline-size: calc(var(--ui-space-6) + var(--ui-space-2));
   block-size: calc(var(--ui-space-6) + var(--ui-space-2));
   color: var(--step-c, var(--ui-primary));
-  background: var(--ui-surface-sunken);
+  background: color-mix(in srgb, var(--aw-surface) 78%, transparent);
 }
 .hm2-hero [data-state="done"] .hm2-protocol-dot {
   background: var(--step-c, var(--ui-primary));
@@ -69,19 +121,16 @@
   margin: var(--ui-space-1) 0 0;
   text-align: center;
   font: var(--ui-text-label);
-  color: var(--ui-text);
+  font-weight: 600;
+  color: var(--hm2-hero-ink);
 }
 .hm2-hero .hm2-protocol-step::part(native):focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: -2px;
 }
 
-@container (width <= 21rem) {
-  .hm2-hero-header { grid-template-areas: "title title" "meta pending"; }
-  .hm2-hero-meta { margin: 0; }
-}
 @container (width < 18rem) {
-  .hm2-hero-header { grid-template-areas: "title" "meta" "pending"; grid-template-columns: minmax(0, 1fr); row-gap: var(--ui-space-1); }
+  .hm2-hero-main { flex-direction: column; align-items: flex-start; }
   .hm2-hero .hm2-protocol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); }
 }
 
@@ -120,7 +169,6 @@
   height: auto;
   white-space: normal;
   margin: var(--ui-space-3) auto 0;
-  --border-radius: var(--ui-radius-sm);
   --background: var(--ui-primary);
   --background-activated: var(--ui-primary-pressed);
   --color: var(--ui-on-primary);
@@ -171,7 +219,9 @@
 .hm2-hero-progress .wh-plan-progress > ion-icon { color: var(--aw-iris); }
 .hm2-screen .hm2-hero-progress .wh-plan-progress:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 3px; }
 
+.hm2-hero-skeleton-meta { inline-size: 6rem; max-inline-size: 100%; block-size: .75rem; }
 .hm2-hero-skeleton-title { inline-size: 8rem; max-inline-size: 100%; block-size: 1.25rem; }
+.hm2-hero-skeleton-ring { flex: none; inline-size: 64px; block-size: 64px; margin: 0; border-radius: 50%; }
 .hm2-hero-skeleton-steps { inline-size: 100%; block-size: calc(var(--ui-target) + var(--ui-space-6)); }
 .hm2-screen .hm2-hero-state {
   display: flex;
