@@ -1,13 +1,15 @@
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useEffect, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { arrowForward, calendarOutline, chevronForward, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
+import { calendarOutline, chevronForward, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
 import { GlassCard, ProgressRing } from "../../../components/ia";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import type { HomeToday } from "./home-today";
 import { HomeProtocolSteps } from "./HomeProtocolSteps";
+import { HomeCompassInline } from "./HomeCompass";
+import type { homeCompassAction } from "./home-compass";
 import { WellnessProgress } from "./WellnessPlanOverview";
 import "./home-plan-hero.css";
 
@@ -67,7 +69,7 @@ export function HomeTodayCard({
   totalDays,
   stepsUnavailable,
   statusMessage,
-  onOpen,
+  next,
   onOpenStep,
   onRetry,
   trailing,
@@ -78,7 +80,8 @@ export function HomeTodayCard({
   totalDays: number;
   stepsUnavailable: boolean;
   statusMessage?: string;
-  onOpen: () => void;
+  /** Siguiente paso del día, el mismo que muestra Brújula. */
+  next: ReturnType<typeof homeCompassAction>;
   onOpenStep: (screen: Screen) => void;
   onRetry: () => void;
   trailing?: ReactNode;
@@ -170,11 +173,7 @@ export function HomeTodayCard({
         {stepsUnavailable && <p className="hm2-note" role="status">{t("No pudimos cargar tus pasos de hoy.")}</p>}
         {today.paused && <p className="hm2-note" role="status">{t("Plan en pausa")}</p>}
 
-        <IonButton shape="round" className="hm2-hero-cta" onClick={onOpen}
-          aria-label={`${t("Continuar mi plan")}: ${stepsText}. ${t("Abrir protocolo de hoy")}`}>
-          {t("Continuar mi plan")}
-          <IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
-        </IonButton>
+        <HomeCompassInline action={next} onNavigate={onOpenStep} />
       </GlassCard>
       {hasMetrics && <HomeDayMetrics water={today.water} kcal={today.kcal}
         waterText={water} kcalText={kcal} onOpen={onOpenMetrics} />}

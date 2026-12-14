@@ -158,6 +158,10 @@ export function WellnessHome({
   const intake = useHomeNutritionIntake(planOwner, motor.kind === "ready" ? motor.day.todayLocalDate : null);
   const today = buildHomeToday({ motor, local: data, rewards: data.rewards, account: planOwner, intake, now });
   const compassAction = homeCompassAction(today, motor, planOwner);
+  // En la tarjeta, sin un paso confirmado, la acción abre el protocolo de hoy.
+  const heroAction = compassAction.tone === "rest" && !today.paused
+    ? { ...compassAction, eyebrow: "Tu plan de hoy", label: "Abrir protocolo", screen: "protocol" as const }
+    : compassAction;
   const compassVisible = useCompassVisibility(contentRef, planRef, today.status === "ready");
   const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
     ? motor.day.exercise.minutes : null;
@@ -533,7 +537,7 @@ export function WellnessHome({
                   totalDays={data.totalDays}
                   stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
                   statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
-                  onOpen={() => navigate("protocol")}
+                  next={heroAction}
                   onOpenStep={openProtocolStep}
                   trailing={remainingTrigger}
                   onOpenMetrics={openNutritionToday}

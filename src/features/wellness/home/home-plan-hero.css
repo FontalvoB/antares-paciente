@@ -117,13 +117,6 @@
   background: var(--ui-surface);
   box-shadow: 0 0 0 2px var(--step-c, var(--ui-primary));
 }
-.hm2-hero .hm2-protocol-next {
-  margin: var(--ui-space-1) 0 0;
-  text-align: center;
-  font: var(--ui-text-label);
-  font-weight: 600;
-  color: var(--hm2-hero-ink);
-}
 .hm2-hero .hm2-protocol-step::part(native):focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: -2px;
@@ -160,33 +153,15 @@
 .hm2-day-metrics-chevron { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; font-size: 16px; color: var(--aw-muted); }
 .hm2-hero .hm2-note { color: var(--aw-muted); text-align: center; }
 
-/* Acción principal del plan. */
-.hm2-screen ion-button.hm2-hero-cta {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  min-height: var(--ui-target);
-  height: auto;
-  white-space: normal;
-  margin: var(--ui-space-3) auto 0;
-  --background: var(--ui-primary);
-  --background-activated: var(--ui-primary-pressed);
-  --color: var(--ui-on-primary);
-  --padding-start: var(--ui-space-3);
-  --padding-end: var(--ui-space-3);
-  font: var(--ui-text-body-l);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+/* Acción principal del plan: el botón de Brújula, en el flujo de la tarjeta. */
+.hm2-hero .hm2-compass-inline {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  max-inline-size: none;
+  margin: var(--ui-space-3) 0 0;
 }
-.hm2-hero-cta ion-icon { font-size: 20px; margin-inline-start: 8px; }
-.hm2-screen ion-button.hm2-hero-cta:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 3px; }
-
-/* En pantallas cortas, la acción queda fuera de la esquina del orbe. */
-@media (height < 44rem) {
-  .hm2-hero .hm2-protocol-next { text-align: start; }
-  .hm2-screen ion-button.hm2-hero-cta { margin-inline: 0; }
-}
+.hm2-hero .hm2-compass-inline .hm2-compass-surface { grid-template-columns: minmax(0, 1fr); }
 
 /* Tu Progreso: tarjeta propia y pulsable bajo el hero. */
 .hm2-hero-progress { margin-top: 12px; }

@@ -245,7 +245,8 @@ describe("WellnessHome (KAN-142)", () => {
     seedPlan(0);
     saveProtocolHistory({ [localISODate(new Date())]: ALL });
     render(<WellnessHome />);
-    fireEvent.click(screen.getByLabelText(/5 de 5 pasos.*Abrir protocolo de hoy/));
+    const hero = screen.getByRole("region", { name: "Tu plan de hoy" });
+    fireEvent.click(within(hero).getByText("Abrir protocolo"));
     expect(state.navigate).toHaveBeenCalledWith("protocol");
   });
 
@@ -291,7 +292,7 @@ describe("WellnessHome (KAN-142)", () => {
     const view = render(<WellnessHome />);
     expect(screen.getByRole("heading", { name: /^(Good morning|Good afternoon|Good evening), Ana$/ })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Today's plan" })).toBeTruthy();
-    expect(screen.getByLabelText(/0 of 5 steps/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Today's plan" })).getByText("Open protocol")).toBeTruthy();
     expect(openShortcuts().getByText("Wellness questionnaires")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Close"));
     fireEvent.click(openExplore().getByText("Program"));

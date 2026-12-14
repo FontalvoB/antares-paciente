@@ -26,7 +26,7 @@ async function geometry(page) {
   return page.evaluate(async () => {
     const scroll = await document.querySelector(".hm2-content").getScrollElement();
     const bottom = (selector) => document.querySelector(selector)?.getBoundingClientRect().bottom;
-    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-signal, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-hero-cta, .hm2-remaining-trigger")].map((el) => {
+    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-signal, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-compass-inline .hm2-compass-primary, .hm2-remaining-trigger")].map((el) => {
       const native = el.shadowRoot?.querySelector('[part="native"]') ?? el;
       const { width, height } = native.getBoundingClientRect();
       return { width, height };
@@ -35,7 +35,7 @@ async function geometry(page) {
       planBottom: bottom(".hm2-plan-region"),
       cardBottom: bottom(".hm2-hero"),
       stepsBottom: bottom(".hm2-protocol"),
-      nowBottom: bottom(".hm2-protocol-next"),
+      nowBottom: bottom(".hm2-compass-inline"),
       dockTop: document.querySelector(".app-dock").getBoundingClientRect().top,
       scrollTop: scroll.scrollTop,
       scrollX: scroll.scrollWidth - scroll.clientWidth,
@@ -110,7 +110,7 @@ async function review(width, height, lang, variant = "weight") {
     await page.clock.setFixedTime(new Date("2026-12-14T14:30:00Z"));
     await page.goto(origin);
     await expect(page.locator(".hm2-location")).toContainText("Bogotá");
-    await expect(page.locator(".hm2-protocol-next")).toBeVisible();
+    await expect(page.locator(".hm2-compass-inline")).toBeVisible();
     await expect(page.getByRole("button", { name: patientPlan
       ? "Registrar tu producto de control de peso. 3 tomas hoy" : lang === "es" ? "Registrar suplementos. 3 tomas hoy" : "Log supplements. 3 doses today", exact: true })).toBeEnabled();
     const tip = page.getByRole("button", { name: lang === "es" ? "Entendido" : "Got it", exact: true });
@@ -187,7 +187,7 @@ async function review(width, height, lang, variant = "weight") {
     if (width === 390) {
       assert.ok(initial.planBottom <= initial.dockTop, JSON.stringify(initial));
       assert.ok(initial.nowBottom <= initial.dockTop && initial.stepsBottom <= initial.dockTop);
-      for (const control of await page.locator(".hm2-hero-cta, .hm2-protocol-step, .hm2-remaining-trigger").all()) {
+      for (const control of await page.locator(".hm2-compass-inline .hm2-compass-primary, .hm2-protocol-step, .hm2-remaining-trigger").all()) {
         await control.click({ trial: true });
       }
       assert.equal((await geometry(page)).scrollTop, 0);
@@ -199,7 +199,7 @@ async function review(width, height, lang, variant = "weight") {
       assert.deepEqual(enlarged.labelSizes, initial.labelSizes.map((size) => size * 2));
       if (capture) await screenshot("-200");
       // At shorter heights and larger text sizes, the plan remains reachable by vertical scrolling.
-      await page.locator(".hm2-hero-cta").click({ trial: true });
+      await page.locator(".hm2-compass-inline .hm2-compass-primary").click({ trial: true });
       if (capture && width === 390) {
         await page.locator(".hm2-plan-region").evaluate(async (plan) => {
           const scroll = await document.querySelector(".hm2-content").getScrollElement();
@@ -211,7 +211,7 @@ async function review(width, height, lang, variant = "weight") {
         await screenshot("-200-plan");
       }
       await style.evaluate((node) => node.remove());
-      if (width !== 390) await page.locator(".hm2-hero-cta").click({ trial: true });
+      if (width !== 390) await page.locator(".hm2-compass-inline .hm2-compass-primary").click({ trial: true });
     }
     if (width === 390 && lang === "es" && variant === "weight") {
       await page.locator(".hm2-content").evaluate(async (content) => {
