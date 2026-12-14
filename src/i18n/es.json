@@ -1,5 +1,9 @@
 {
   "Detener": "Detener",
+  "Repítelo para confirmar.": "Repítelo para confirmar.",
+  "Se requieren dos confirmaciones por voz.": "Se requieren dos confirmaciones por voz.",
+  "Di «Confirmo la llamada de emergencia».": "Di «Confirmo la llamada de emergencia».",
+  "Di «Confirmo el aviso SOS».": "Di «Confirmo el aviso SOS».",
   "Vita va a tocar «{action}» en {screen}. ¿Confirmas?": "Vita va a tocar «{action}» en {screen}. ¿Confirmas?",
   "Borrador de Vita": "Borrador de Vita",
   "Registro": "Registro",

@@ -1,0 +1,72 @@
+import type { PilotSession } from "./PilotHost";
+import type { Gesture } from "./visible";
+
+const gestures = new Set(["tap","type","clear","select","toggle","scroll","back","open","close","swipe"]);
+type Snapshot = ReturnType<NonNullable<PilotSession["observe"]>>;
+const signature = (view: Snapshot) => JSON.stringify(view, (field, value) => field === "ref" ? undefined : value);
+
+/** El modelo elige el siguiente paso. El dispositivo custodia turno, referencias y decisiones. */
+export function voiceLoop(session: PilotSession, prepare: () => Promise<void>) {
+  let remaining = 0;
+  let busy = false;
+  let turn = "";
+  let observed: Snapshot | undefined;
+  let expires = 0;
+  let offset = 0;
+  const valid = () => session.observe && session.interact && !session.signal.aborted &&
+    !document.hidden && remaining > 0 && performance.now() < expires;
+  return {
+    begin(id: string) {
+      if (id && id !== turn && !busy) {
+        turn = id;
+        expires = performance.now() + 90000;
+        remaining = 15;
+        observed = undefined;
+      }
+    },
+    async invoke(input: Record<string,unknown>) {
+      if (busy || !valid()) return {status:"inactive"};
+      busy = true;
+      try {
+        if (input.action === "observe") {
+          if (input.offset !== undefined && (!Number.isSafeInteger(input.offset) || Number(input.offset)<0)) return { status:"invalid" };
+          offset = Number(input.offset ?? 0);
+          await prepare();
+          if (!valid()) return {status:"inactive"};
+          observed = session.observe!(offset);
+          return {status:"observed",dataOnly:true,remaining,view:observed};
+        }
+        const {ref,action,value} = input;
+        if (!observed || typeof ref !== "string" || typeof action !== "string" || !gestures.has(action) ||
+            (value !== undefined && typeof value !== "string") ||
+            Object.keys(input).some(k => !["ref","action","value"].includes(k))) return {status:"invalid"};
+        const target = observed.nodes.find(n => n.ref === ref);
+        if (!target) return {status:"stale"};
+        remaining--;
+        const before = signature(observed);
+        observed = undefined;
+        const result = await session.interact!({ref,action:action as Gesture,value});
+        if (result !== "dispatched") {
+          remaining = 0;
+          return {status:result};
+        }
+        // Un cambio visual no constituye recibo. No repetir una escritura sin resultado.
+        for(let i=0; i<10; i++) {
+          await new Promise(resolve=>setTimeout(resolve,100));
+          if (!session.observe || session.signal.aborted || document.hidden) return {status:"interrupted"};
+          const next = session.observe(offset);
+          if (signature(next) !== before) {
+            observed = next;
+            if (target.risk !== "free") remaining = 0;
+            return { status:"changed",dataOnly:true,remaining,view:next };
+          }
+        }
+        remaining = 0;
+        return {status:"unverified"};
+      } catch {
+        remaining = 0;
+        return {status:"interrupted"};
+      } finally { busy = false; }
+    },
+  };
+}

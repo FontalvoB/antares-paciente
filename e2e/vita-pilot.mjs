@@ -155,18 +155,20 @@ try {
       if (mode === "visible") {
         await page.waitForTimeout(1200);
         const act = async (name,action="tap",value) => page.evaluate(async ({name,action,value}) => {
+          const loop = window.qaPilot.loop;
+          loop.begin(crypto.randomUUID());
           let offset = 0;
           do {
-            const snapshot = window.qaPilot.observe(offset);
+            const snapshot = (await loop.invoke({action:"observe",offset})).view;
             if (new TextEncoder().encode(JSON.stringify(snapshot)).length > 2048) throw Error("Snapshot demasiado grande");
             const target = snapshot.nodes.find(n => name === "scroll" ? n.role === name :
               n.name === name && n.risk !== "blocked");
-            if (target) return window.qaPilot.interact({ref:target.ref,action,value});
+            if (target) return (await loop.invoke({ref:target.ref,action,value})).status;
             offset = snapshot.next;
           } while (offset);
           return "missing " + name;
         }, {name,action,value});
-        assert.equal(await act("Nutrición"),"dispatched");
+        assert.equal(await act("Nutrición"),"changed");
         await expect(page.locator('[data-vita-screen="wellness-diet"]')).toBeVisible();
         await page.waitForTimeout(900);
         // Elevar el riesgo de una pestaña inocua para probar la confirmación sin escribir.
@@ -182,14 +184,14 @@ try {
         await page.waitForTimeout(750);
         await shot("decision");
         await dialog.getByRole("button",{name:"Confirmar"}).click();
-        assert.equal(await accept,"dispatched");
+        assert.equal(await accept,"changed");
         await expect(page.locator("#wl-diet-panel")).toHaveAttribute("aria-labelledby","wl-diet-tab-historial");
         await page.waitForTimeout(700);
         await shot("history");
-        assert.equal(await act("Hoy"),"dispatched");
+        assert.equal(await act("Hoy"),"changed");
         await expect(page.locator("#wl-diet-panel")).toHaveAttribute("aria-labelledby","wl-diet-tab-hoy");
         await page.waitForTimeout(800);
-        assert.equal(await act("scroll","scroll","down"),"dispatched");
+        assert.equal(await act("scroll","scroll","down"),"changed");
         await page.waitForTimeout(950);
         assert.ok(await page.evaluate(() => [...document.querySelectorAll(".screen-scroll")].some(el=>el.scrollTop > 100)));
         await shot("scroll");
