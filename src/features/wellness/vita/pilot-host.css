@@ -1,0 +1,57 @@
+.vita-pilot-orb {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 21010;
+  filter: drop-shadow(0 5px 9px rgb(54 51 136 / 23%));
+}
+
+body:has(.vita-pilot-orb:not([hidden]), .vita-pilot-sheet) :is(.vita-dock,.hm2-dock-vita) {
+  visibility: hidden;
+}
+
+.vita-pilot-stop, .vita-pilot-note, .vita-pilot-sheet {
+  position: fixed;
+  z-index: 21000;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+
+.vita-pilot-stop {
+  --border-radius: 24px;
+  min-height: 44px;
+}
+
+.vita-pilot-note, .vita-pilot-sheet {
+  width: min(460px, calc(100vw - 24px));
+  padding: 14px 18px 18px;
+  max-height: min(76dvh, 660px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ion-background-color, white);
+  color: var(--ion-text-color, #1e203c);
+  border: 1px solid color-mix(in srgb, var(--ion-color-primary) 25%, transparent);
+  border-radius: 26px;
+  box-shadow: 0 12px 60px rgb(22 21 73 / 22%);
+}
+
+.vita-pilot-sheet header, .vita-pilot-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vita-pilot-sheet header strong { font-size: 1.1rem; }
+.vita-pilot-sheet ion-input { margin-bottom: 10px; }
+.vita-pilot-sheet ion-button { min-height: 44px; min-width: 44px; }
+.vita-pilot-sheet .vita-capture { width: 100%; margin: 0; }
+.vita-pilot-backdrop { position: fixed; inset: 0; background: rgb(20 19 46 / 22%); z-index: 20999; }
+.vita-pilot-sheet:focus { outline: none; }
+.vita-pilot-card > p { text-align: center; font-size: .9375rem; margin: 10px 0 0; }
+.vita-pilot-card .vita-capture-summary { display: none; }
+body:has(.vita-pilot-orb:not([hidden]), .vita-pilot-sheet) .vita-speech { display: none; }

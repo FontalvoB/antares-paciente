@@ -28,7 +28,19 @@ export function parseFrame(raw: unknown): PilotFrame {
     if (type === "capture_proposal" && ++captures === 1) {
       const capture = parseCapture(data);
       if (capture && contract.catalog.capture.includes(capture.kind) &&
-          hasCaptureDetails(capture) && Date.parse(capture.expiresAt) > Date.now()) return capture;
+          hasCaptureDetails(capture) && Date.parse(capture.expiresAt) > Date.now()) {
+        const items = (data.campos as Record<string, unknown>).items;
+        if (capture.kind === "record_meal" && Array.isArray(items) && items.length) {
+          const foods = items.map((food: unknown) => {
+            if (!food || typeof food !== "object") throw Error("PILOT_INVALID");
+            const { name, portion } = food as Record<string, unknown>;
+            if (typeof name !== "string" || !name.trim()) throw Error("PILOT_INVALID");
+            return typeof portion === "string" && portion.trim() ? name + " · " + portion : name;
+          });
+          return { ...capture, resumen: foods.join(", ") };
+        }
+        return capture;
+      }
     }
     if (type === "navigate" && screen(destination)) return { type, destination };
     if (typeof type === "string" && type !== "navigate" && type !== "capture" &&
@@ -80,7 +92,7 @@ function unique(id: string, page?: Screen) {
 export function safeToMove() {
   return !document.hidden && !document.querySelector(
     "ion-modal.show-modal:not(.voice-modal),ion-alert:not(.overlay-hidden),.sos-overlay," +
-    "ion-action-sheet:not(.overlay-hidden),[data-vita-dirty=true],.kb-open"
+    "ion-action-sheet:not(.overlay-hidden),[data-vita-dirty=true],.kb-open,.wellness-privacy-gate"
   );
 }
 

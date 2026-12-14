@@ -1,0 +1,187 @@
+// Prueba de presentación con voz, sesión y API sintéticas. No incluye el SDK ni el proveedor.
+import { build, preview } from "vite";
+import { chromium, expect } from "playwright/test";
+import { mkdirSync, renameSync } from "node:fs";
+import { resolve } from "node:path";
+import assert from "node:assert/strict";
+import { openVitaHome } from "./fixtures/vita-home.mjs";
+import { installFixture } from "./fixtures/kan173.mjs";
+
+const outDir = resolve("node_modules/.tmp/pilot-e2e");
+const evidence = resolve(process.env.COP_E2E_SHOTS || "node_modules/.tmp/pilot-evidence");
+mkdirSync(evidence, { recursive: true });
+const id = "11111111-1111-4111-8111-111111111111";
+const token = "x." + Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now()/1000)+3600 })).toString("base64url") + ".x";
+process.env.VITE_WELLNESS_JOURNEY_DEMO = "true";
+await build({ logLevel: "error", build: { outDir }, plugins: [{
+  name: "vita-session-fixture", enforce: "pre",
+  transform(code, file) {
+    if (!file.endsWith("/src/App.tsx")) return;
+    const marker = "{!showingLinkFlow && appReady && <VitaWelcome />}";
+    assert.ok(code.includes(marker));
+    return `import { PilotHost as TestPilot } from "./features/wellness/vita/PilotHost";
+      import { saveWellnessConsent } from "./features/wellness/privacy/privacy-consent-store";
+      if (localStorage.getItem("fixture-permission") === "yes")
+        saveWellnessConsent("sensitive-data", "${id}", true);
+      const testSession = { owner: "${id}", id: "fixture", signal: new AbortController().signal,
+        stop() {}, checkReceipt() {} };
+      window.addEventListener("test-receipt", () => testSession.checkReceipt());
+      window.addEventListener("test-stop", () => testSession.stop());
+    ` + code.replace(marker, marker + "{appReady && flow === 'app' && <TestPilot session={testSession} />}");
+  },
+}] });
+const server = await preview({ build: { outDir }, preview: { host: "127.0.0.1", port: 0, open: false } });
+const origin = server.resolvedUrls.local[0];
+let browser;
+try {
+  assert.equal((await fetch(origin)).status, 200);
+  browser = await chromium.launch();
+  for (const [width, height, mode] of [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
+      ...(mode === "touch" ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
+    await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", localDate:new Date().toISOString().slice(0,10) });
+    const page = await context.newPage();
+    page.setDefaultTimeout(12500);
+    const errors = [];
+    await page.route("https://fonts.googleapis.com/**", route => route.fulfill({contentType:"text/css",body:""}));
+    page.on("requestfailed", request => {
+      if (request.failure()?.errorText !== "net::ERR_ABORTED")
+        errors.push(new URL(request.url()).pathname);
+    });
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0,90)); });
+    page.on("response", r => { if (r.status() >= 400) errors.push(new URL(r.url()).pathname); });
+    const shot = name => page.screenshot({ path: resolve(evidence, mode + "-" + name + ".png") });
+    await page.addInitScript(({id, token, mode}) => {
+      window.pilotFlights = [];
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        const flight = animate.apply(this, args);
+        if (this.classList.contains("vita-pilot-orb"))
+          window.pilotFlights.push(flight.effect.getTiming().duration);
+        return flight;
+      };
+      localStorage.setItem("fixture-permission", mode === "denied" ? "no" : "yes");
+      localStorage.setItem("vita.orb.hint.v1","1");
+      localStorage.setItem("wellness.reminder-preferences.v1."+id, JSON.stringify({protocol:{enabled:false},chest:{enabled:false},streak:{enabled:false},ai:{enabled:false}}));
+      localStorage.setItem("copp_access_token", token);
+      localStorage.setItem("antares_lang", "es");
+      const now = new Date();
+      localStorage.setItem("wellness.plan.v1", JSON.stringify({
+        name: "Paciente QA", goal: "bajar", startDate: now.toISOString().slice(0,10), createdAt: now.toISOString(),
+        totalDays: 365, kcal: 1660, proteinG: 115, carbsG: 201, fatG: 44, waterMl: 2500,
+        weightKg: 80, vegetarian: true, dairyFree: true,
+      }));
+      localStorage.setItem("copp.ai-disclosure." + id, JSON.stringify({
+        version: "2026-11-21-health", acceptedAt: now.toISOString(),
+      }));
+    }, {id, token, mode});
+    let revision = 0, confirmed = 0, published = 0, cancelled = false, ready = 0;
+    const acks = [];
+    await page.route("**/api/**", async route => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      const reply = json => route.fulfill({json});
+      if (path.endsWith("/demo/app/status")) return reply({hasPaidJourney: true});
+      if (path.endsWith("/account-legal-consents"))
+        return reply({locale:"es",enforcementEnabled:true,acceptanceRequired:false,
+          documents:["account-terms","account-privacy"].map((scope,i) => ({scope,receiptId:id,acceptedAt:new Date().toISOString(),
+            document:{versionId:"00000000-0000-4000-8000-00000000000"+(i+1),version:"QA",title:scope,content:"QA",locale:"es"}}))});
+      if (path.endsWith("/auth/refresh")) return reply({accessToken: token, expiresIn: 3600});
+      if (path.endsWith("/auth/me")) return reply({id, firstName: "Paciente", lastName: "QA", roles: ["Patient"], permissions: []});
+      if (path.endsWith("/patient-profile")) return reply({patientId: id, firstName: "Paciente", lastName: "QA"});
+      if (path.endsWith("/me/context")) return reply({patient: {id, organizationId: id}, clinics: []});
+      if (path.endsWith("/legal-consents")) return reply({locale: "es", scopes: ["chat","food","voice"].map(scope =>
+        ({scope, available:true, accepted:true, disclosureId:"qa", receiptId:"qa", documents:[{locale:"es", versionId:"qa", content:"QA"}]}))});
+      if (path.endsWith("/pilot/events")) {
+        if (published) {
+          await new Promise(done => setTimeout(done, 1000));
+          return route.fulfill({contentType:"text/event-stream",body:": keepalive\n\n"});
+        }
+        await new Promise(done => setTimeout(done, 1300));
+        published = Date.now();
+        const frame = { planVersion:1, revision: ++revision, index:0, screen:request.postDataJSON().screen,
+          steps: [{ type:"capture_proposal", kind:"record_meal", proposalId:"synthetic", resumen:"Comida estimada",
+            campos:{mealCode:"des",calories:320,proteinG:12,carbsG:50,fatG:8,items:[{name:"Avena",portion:"1 taza"},{name:"Manzana"}]},
+            expiresAt:new Date(Date.now()+60000).toISOString(), requiresAdditionalConfirmation:false },
+          { type:"navigate",destination:"wellness-exercise" }] };
+        return route.fulfill({contentType:"text/event-stream", body:"data: "+JSON.stringify(frame)+"\n\n"});
+      }
+      if (path.endsWith("/pilot")) {
+        const {operation, screen} = request.postDataJSON();
+        if (operation === "ready") ready = Date.now();
+        if (operation === "mounted") acks.push([screen, confirmed]);
+        if (operation === "cancel") cancelled = true;
+        return reply({planVersion:1, revision: ++revision,index:0,steps:[],screen});
+      }
+      if (path.endsWith("/capture/confirm")) confirmed++;
+      if (path.endsWith("/capture/receipt") || path.endsWith("/capture/confirm"))
+        return reply({receiptId:"qa",entityId:"item",entityType:"meal"});
+      if (path.includes("/threads/")) return reply({messages:[],messageCount:0});
+      if (path.endsWith("/people/me/plan") || path.endsWith("/protocol-rewards")) return route.fallback();
+      return route.fulfill({status:204});
+    });
+    try {
+      await openVitaHome(page, origin);
+      const card = page.locator(".vita-pilot-card:not([inert])");
+      await expect(card).toBeVisible({timeout: 10000});
+      await expect(page.locator(".vita-pilot-sheet ion-input")).toHaveJSProperty("value","Avena · 1 taza, Manzana");
+      const flights = await page.evaluate(() => window.pilotFlights);
+      assert.deepEqual(flights,mode === "reduce" ? [] : [350,350,350]);
+      assert.equal(confirmed,0);
+      await page.locator(".vita-pilot-sheet header strong").click();
+      await expect(card).toBeVisible();
+      assert.equal(await page.locator("#root").evaluate(root => root.inert), true);
+      await page.waitForTimeout(500);
+      await shot("proposal");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      if (mode === "edit") {
+        await card.getByRole("button",{name:"Editar"}).click();
+        await expect.poll(() => cancelled).toBe(true);
+        await expect(page.locator(".vita-pilot-sheet")).toBeVisible();
+        await expect(card.getByRole("button",{name:"Confirmar"})).toHaveCount(0);
+        await shot("correction");
+        await page.keyboard.press("Escape");
+        await expect(card).toHaveCount(0);
+        assert.equal(confirmed,0);
+      } else if (mode === "stop") {
+        await page.mouse.click(9,9);
+        await expect(card).toHaveCount(0);
+        await expect.poll(() => cancelled).toBe(true);
+        assert.deepEqual(acks, []);
+        assert.equal(confirmed,0);
+      } else {
+        if (mode === "voice") {
+          confirmed++;
+          await page.evaluate(() => window.dispatchEvent(new Event("test-receipt")));
+        } else await card.getByRole("button", {name:"Confirmar",exact:true}).click();
+        if (mode === "denied") {
+          await expect.poll(() => cancelled).toBe(true);
+          assert.deepEqual(acks,[["wellness-diet",1]]);
+          await expect(page.locator(".wellness-privacy-gate")).toBeVisible();
+          assert.deepEqual(errors,[]);
+          console.log(JSON.stringify({mode,confirmed,acks,cancelled,errors}));
+          continue;
+        }
+        await expect.poll(() => acks.length).toBe(2);
+        await expect(page.locator(".wellness-privacy-gate")).toHaveCount(0);
+        assert.deepEqual(acks,[["wellness-diet",1],["wellness-exercise",1]]);
+        await page.waitForTimeout(600);
+        await shot("exercise");
+      }
+      console.log(JSON.stringify({mode,ms:ready-published,flights,confirmed,acks,errors:errors.slice(0,4)}));
+      assert.deepEqual(errors,[]);
+    } catch (error) {
+      await shot("failure");
+      console.log(JSON.stringify({mode,revision,confirmed,acks,cancelled,errors:errors.slice(0,4)}));
+      throw error;
+    } finally {
+      await context.close();
+      if (page.video()) renameSync(await page.video().path(), resolve(evidence, "pilot.webm"));
+    }
+  }
+  console.log("QA del piloto finalizada");
+} finally {
+  await browser?.close();
+  await server.close();
+}

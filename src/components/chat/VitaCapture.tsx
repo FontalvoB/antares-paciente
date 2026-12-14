@@ -15,6 +15,13 @@ const labels: Record<string, string> = {
 };
 
 function displayValue(field: string, value: string | number, language: string) {
+  if (field === "mealCode" && typeof value === "string") {
+    const meals: Record<string, [string, string]> = {
+      des: ["Desayuno", "Breakfast"], alm: ["Almuerzo", "Lunch"],
+      mer: ["Merienda", "Snack"], cen: ["Cena", "Dinner"],
+    };
+    return meals[value]?.[language === "en" ? 1 : 0] ?? value;
+  }
   if (typeof value === "number") return new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(value);
   if (field === "observedAt" || field === "scheduledAt") {
     const instant = Date.parse(value);
@@ -23,10 +30,11 @@ function displayValue(field: string, value: string | number, language: string) {
   return value;
 }
 
-export function VitaCapture({ action, channel, onEdit }: {
+export function VitaCapture({ action, channel, onEdit, onDecision }: {
   action: CaptureAction;
   channel: "voice" | "chat";
   onEdit?: () => void;
+  onDecision?: (status: "saved" | "cancelled") => void;
 }) {
   const { t, lang } = useI18n();
   const owner = sessionUserId(getAccessToken());
@@ -45,13 +53,17 @@ export function VitaCapture({ action, channel, onEdit }: {
         unusual: action.requiresAdditionalConfirmation,
       }}
       decide={async (decision, signal) => {
-        if (decision === "cancel") return { status: "cancelled" };
+        if (decision === "cancel") {
+          onDecision?.("cancelled");
+          return { status: "cancelled" };
+        }
         if (decision === "edit") {
           onEdit?.();
           return { status: "editing" };
         }
         if (decision === "undo") return { status: "blocked" };
         const status = await confirmCapture(action, decision === "confirmUnusual", { owner, signal, language: lang }, channel);
+        if (status === "saved") onDecision?.("saved");
         return { status };
       }}
     />
