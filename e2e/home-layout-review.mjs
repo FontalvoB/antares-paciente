@@ -51,6 +51,13 @@ async function geometry(page) {
   });
 }
 
+// At the top of the scroll, Brújula docks over the plan button; centre it first.
+async function planStep(page) {
+  const step = page.locator(".hm2-compass-inline .hm2-compass-primary");
+  await step.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await step.click({ trial: true });
+}
+
 async function review(width, height, lang, variant = "weight") {
   const context = await browser.newContext({
     viewport: { width, height }, colorScheme: "light", locale: lang, timezoneId: timeZoneId,
@@ -199,7 +206,7 @@ async function review(width, height, lang, variant = "weight") {
       assert.deepEqual(enlarged.labelSizes, initial.labelSizes.map((size) => size * 2));
       if (capture) await screenshot("-200");
       // At shorter heights and larger text sizes, the plan remains reachable by vertical scrolling.
-      await page.locator(".hm2-compass-inline .hm2-compass-primary").click({ trial: true });
+      await planStep(page);
       if (capture && width === 390) {
         await page.locator(".hm2-plan-region").evaluate(async (plan) => {
           const scroll = await document.querySelector(".hm2-content").getScrollElement();
@@ -211,7 +218,7 @@ async function review(width, height, lang, variant = "weight") {
         await screenshot("-200-plan");
       }
       await style.evaluate((node) => node.remove());
-      if (width !== 390) await page.locator(".hm2-compass-inline .hm2-compass-primary").click({ trial: true });
+      if (width !== 390) await planStep(page);
     }
     if (width === 390 && lang === "es" && variant === "weight") {
       await page.locator(".hm2-content").evaluate(async (content) => {

@@ -53,7 +53,7 @@ import { HomeExploreRail } from "./HomeExplore";
 import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeQuickActions, type QuickAction } from "./HomeQuickActions";
 import { HomeCompass, HomeCompassShortcuts } from "./HomeCompass";
-import { homeCompassAction, useCompassVisibility } from "./home-compass";
+import { homeCompassAction } from "./home-compass";
 import { isContactComplete } from "./home-emergency-contact";
 import { useHomeBodyWeight } from "./useHomeBodyWeight";
 import { useInScrollView } from "./useInScrollView";
@@ -162,7 +162,6 @@ export function WellnessHome({
   const heroAction = compassAction.tone === "rest" && !today.paused
     ? { ...compassAction, eyebrow: "Tu plan de hoy", label: "Abrir protocolo", screen: "protocol" as const }
     : compassAction;
-  const compassVisible = useCompassVisibility(contentRef, planRef, today.status === "ready");
   const exerciseMinutes = motor.kind === "ready" && !today.paused && motor.day.exercise && motor.day.exercise.minutes > 0
     ? motor.day.exercise.minutes : null;
   const pendingCount = remainingHomeActions(today)?.pending.length ?? null;
@@ -450,7 +449,7 @@ export function WellnessHome({
           <IonRefresherContent />
         </IonRefresher>
         {/* Sin tarjeta del plan lista, Brújula queda oculta y la cabecera conserva Accesos. */}
-        <HomeCompass action={compassAction} visible={compassVisible}
+        <HomeCompass action={compassAction} contentRef={contentRef} planRef={planRef} hasPlan={today.status === "ready"}
           moreOpen={compassOpen} onNavigate={openProtocolStep} onMore={() => setCompassOpen(true)} />
         <div className="hm2-inner">
           <header className="hm2-header">

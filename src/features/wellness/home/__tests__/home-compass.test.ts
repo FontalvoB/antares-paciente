@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { homeCompassAction, useCompassVisibility } from "../home-compass";
+import { COMPASS_DOCK_TOP, homeCompassAction, useCompassVisibility } from "../home-compass";
 import type { HomeToday, MotorDayView } from "../home-today";
 
 const date = "2026-12-11";
@@ -23,27 +23,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const at = (el: Element, top: number, bottom = top + 60) => {
+  el.getBoundingClientRect = () => ({ top, bottom } as DOMRect);
+};
+
 describe("Visibilidad de Brújula", () => {
-  it("usa el scroll de Ionic y solo muestra la barra después del borde inferior de la tarjeta", async () => {
+  it("se fija cuando el botón del plan llega a su lugar arriba y se suelta al volver", async () => {
     const root = document.createElement("div");
+    at(root, 10);
     const getScrollElement = vi.fn(async () => root);
     const content = Object.assign(document.createElement("ion-content"), { getScrollElement });
     const contentRef = { current: content };
     const hero = document.createElement("section");
     hero.className = "hm2-hero";
+    const button = document.createElement("div");
+    button.className = "hm2-compass-inline";
+    hero.append(button);
     const plan = document.createElement("div");
     plan.append(hero);
     const planRef = { current: plan };
-    const observe = vi.fn();
-    const disconnect = vi.fn();
-    const observers: { notify: IntersectionObserverCallback; options?: IntersectionObserverInit }[] = [];
-    vi.stubGlobal("IntersectionObserver", class {
-      constructor(notify: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-        observers.push({ notify, options });
-      }
-      observe = observe;
-      disconnect = disconnect;
-    });
+    const removeListener = vi.spyOn(root, "removeEventListener");
 
     const { result, rerender } = renderHook((hasPlan: boolean) => useCompassVisibility(contentRef, planRef, hasPlan), {
       initialProps: false,
@@ -51,35 +50,36 @@ describe("Visibilidad de Brújula", () => {
     expect(result.current).toBe(false);
     expect(getScrollElement).not.toHaveBeenCalled();
 
+    at(button, 400);
     await act(async () => { rerender(true); });
-    expect(result.current).toBe(false);
     expect(getScrollElement).toHaveBeenCalledOnce();
-    expect(observers[0]?.options?.root).toBe(root);
-    expect(observe).toHaveBeenCalledWith(hero);
+    expect(result.current).toBe(false);
 
-    const report = (bottom: number, isIntersecting: boolean) => act(() => {
-      observers[0].notify([{
-        boundingClientRect: { bottom }, rootBounds: { top: 10 }, isIntersecting,
-      } as IntersectionObserverEntry], {} as IntersectionObserver);
+    const scrollTo = (top: number) => act(() => {
+      at(button, top);
+      root.dispatchEvent(new Event("scroll"));
     });
-    report(900, false); // La tarjeta queda debajo del área visible.
+    scrollTo(10 + COMPASS_DOCK_TOP); // Justo en el lugar de la barra: aún no.
     expect(result.current).toBe(false);
-    report(11, true);
-    expect(result.current).toBe(false);
-    report(10, true);
-    expect(result.current).toBe(false);
-    report(9, false);
+    scrollTo(10 + COMPASS_DOCK_TOP - 1);
     expect(result.current).toBe(true);
-    report(11, true);
+    scrollTo(-200);
+    expect(result.current).toBe(true);
+    scrollTo(40);
     expect(result.current).toBe(false);
-    report(9, false);
+
+    // Sin botón, se fija al salir toda la tarjeta.
+    button.remove();
+    at(hero, -300, 10 + COMPASS_DOCK_TOP);
+    await act(async () => { root.dispatchEvent(new Event("scroll")); });
+    expect(result.current).toBe(false);
+    at(hero, -300, 10 + COMPASS_DOCK_TOP - 1);
+    await act(async () => { root.dispatchEvent(new Event("scroll")); });
     expect(result.current).toBe(true);
 
     rerender(false);
     expect(result.current).toBe(false);
-    expect(disconnect).toHaveBeenCalledOnce();
-    report(9, false);
-    expect(result.current).toBe(false);
+    expect(removeListener).toHaveBeenCalledWith("scroll", expect.any(Function));
   });
 });
 

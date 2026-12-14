@@ -8,7 +8,6 @@ import {
   fireEvent,
   render as renderComponent,
   screen,
-  waitFor,
   within,
 } from "@testing-library/react";
 import { useEffect, useImperativeHandle, useRef, type ReactElement, type ReactNode, type Ref } from "react";
@@ -428,37 +427,28 @@ describe("WellnessHome (KAN-142)", () => {
 });
 
 describe("Módulos del nuevo Inicio", () => {
-  it("activa Brújula en el slot fijo solo al pasar la tarjeta del plan", async () => {
-    const callbacks = new Map<Element, IntersectionObserverCallback>();
-    vi.stubGlobal("IntersectionObserver", class {
-      observe: (target: Element) => void;
-      constructor(notify: IntersectionObserverCallback) {
-        this.observe = (target) => { callbacks.set(target, notify); };
-      }
-      disconnect() {}
-    });
+  it("fija Brújula en el slot fijo cuando el botón del plan llega arriba", async () => {
     seedPlan(0);
     const view = render(<WellnessHome />);
-    const hero = screen.getByRole("region", { name: "Tu plan de hoy" });
-    await waitFor(() => expect(callbacks.has(hero)).toBe(true));
-    const compass = view.container.querySelector(".hm2-compass")!;
-    expect(compass.getAttribute("slot")).toBe("fixed");
+    const compass = view.container.querySelector(".hm2-compass[slot=fixed]")!;
+    const root = compass.parentElement!;
+    const inline = screen.getByRole("region", { name: "Tu plan de hoy" }).querySelector(".hm2-compass-inline")!;
+    expect(inline).toBeTruthy();
+    root.getBoundingClientRect = () => ({ top: 10 } as DOMRect);
+    const scrollTo = (top: number) => act(() => {
+      inline.getBoundingClientRect = () => ({ top, bottom: top + 60 } as DOMRect);
+      root.dispatchEvent(new Event("scroll"));
+    });
+    await act(async () => {});
+    scrollTo(30);
     expect(compass.hasAttribute("inert")).toBe(true);
     expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
-
-    const reportBottom = (bottom: number) => act(() => {
-      callbacks.get(hero)!([{
-        boundingClientRect: { bottom }, rootBounds: { top: 10 },
-      } as IntersectionObserverEntry], {} as IntersectionObserver);
-    });
-    reportBottom(11);
-    expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
-    reportBottom(9);
+    scrollTo(10);
     expect(screen.getByRole("navigation", { name: "Brújula" })).toBe(compass);
     expect(compass.hasAttribute("inert")).toBe(false);
     fireEvent.click(within(compass as HTMLElement).getByLabelText("Más accesos"));
     expect(screen.getByRole("heading", { name: "Accesos de Inicio" })).toBeTruthy();
-    reportBottom(11);
+    scrollTo(30);
     expect(compass.hasAttribute("inert")).toBe(true);
     expect(screen.queryByRole("navigation", { name: "Brújula" })).toBeNull();
   });

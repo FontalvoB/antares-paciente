@@ -6,7 +6,8 @@ import {
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import { HomeActionSheet, type HomeActionSheetState } from "./HomeActionSheet";
-import type { homeCompassAction } from "./home-compass";
+import type { RefObject } from "react";
+import { useCompassVisibility, type homeCompassAction } from "./home-compass";
 import "./home-compass.css";
 
 const ICON = { rest: compassOutline, next: compassOutline, close: moonOutline, done: checkmark };
@@ -53,14 +54,18 @@ export function HomeCompassInline({ action, onNavigate }: {
   );
 }
 
-export function HomeCompass({ action, visible, moreOpen, onNavigate, onMore }: {
+export function HomeCompass({ action, contentRef, planRef, hasPlan, moreOpen, onNavigate, onMore }: {
   action: CompassAction;
-  visible: boolean;
+  contentRef: RefObject<HTMLIonContentElement | null>;
+  planRef: RefObject<HTMLDivElement | null>;
+  hasPlan: boolean;
   moreOpen: boolean;
   onNavigate: (screen: Screen) => void;
   onMore: () => void;
 }) {
   const { t } = useI18n();
+  // El estado vive aquí: fijar o soltar la barra no vuelve a pintar todo Inicio.
+  const visible = useCompassVisibility(contentRef, planRef, hasPlan);
 
   return (
     <nav slot="fixed" className="hm2-compass" data-tone={action.tone} aria-label={t("Brújula")}

@@ -20,44 +20,55 @@ const STEP_ACTION = {
   emotional: "Bienestar emocional", chest: "Cofre",
 } satisfies Record<ProtocolStepId, string>;
 
-/** Brújula aparece cuando la tarjeta del plan pasa por encima del scroll de Ionic. */
+/** Distancia del borde superior del scroll a la que se fija Brújula (`inset-block-start` en CSS). */
+export const COMPASS_DOCK_TOP = 6;
+
+/**
+ * Brújula se fija cuando el botón «Siguiente paso» de la tarjeta del plan llega
+ * a su lugar arriba: la barra lo reemplaza en la misma posición. Se mide en cada
+ * evento de scroll (no con IntersectionObserver, que avisa un frame tarde) y solo
+ * cambia el estado al cruzar el borde.
+ */
 export function useCompassVisibility(
   contentRef: RefObject<HTMLIonContentElement | null>,
   planRef: RefObject<HTMLDivElement | null>,
   hasPlan: boolean,
 ) {
-  const [passedHero, setPassedHero] = useState(false);
+  const [docked, setDocked] = useState(false);
 
   useEffect(() => {
-    setPassedHero(false);
+    setDocked(false);
     if (!hasPlan) return;
     const content = contentRef.current;
-    // El resumen también contiene Agua/Kcal y el progreso anual. Solo se observa la tarjeta.
-    const hero = planRef.current?.querySelector(".hm2-hero");
-    if (!hero || typeof content?.getScrollElement !== "function" || typeof IntersectionObserver === "undefined") return;
+    if (typeof content?.getScrollElement !== "function") return;
 
     let cancelled = false;
-    let observer: IntersectionObserver | undefined;
-    void content.getScrollElement().then((root) => {
+    let root: HTMLElement | undefined;
+    const measure = () => {
+      const plan = planRef.current;
+      // Sin el botón (p. ej. plan aún sin pasos), se fija al salir toda la tarjeta.
+      const button = plan?.querySelector(".hm2-compass-inline");
+      const anchor = button ?? plan?.querySelector(".hm2-hero");
+      if (!root || !anchor) return;
+      const edge = button ? anchor.getBoundingClientRect().top : anchor.getBoundingClientRect().bottom;
+      setDocked(edge < root.getBoundingClientRect().top + COMPASS_DOCK_TOP);
+    };
+    void content.getScrollElement().then((scroll) => {
       if (cancelled) return;
-      // Amplía el borde inferior para detectar incluso un salto que omite toda la tarjeta.
-      observer = new IntersectionObserver(([entry]) => {
-        if (cancelled) return;
-        const top = entry?.rootBounds?.top;
-        setPassedHero(top !== undefined && entry.boundingClientRect.bottom < top);
-      }, { root, rootMargin: `0px 0px ${root.scrollHeight}px 0px` });
-      observer.observe(hero);
+      root = scroll;
+      root.addEventListener("scroll", measure, { passive: true });
+      measure();
     }, () => {
-      if (!cancelled) setPassedHero(false);
+      if (!cancelled) setDocked(false);
     });
 
     return () => {
       cancelled = true;
-      observer?.disconnect();
+      root?.removeEventListener("scroll", measure);
     };
   }, [contentRef, planRef, hasPlan]);
 
-  return hasPlan && passedHero;
+  return hasPlan && docked;
 }
 
 /** Brújula orienta; solo las pantallas de destino pueden registrar los pasos y el cierre. */
