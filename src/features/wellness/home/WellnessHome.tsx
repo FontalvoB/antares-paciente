@@ -520,6 +520,7 @@ export function WellnessHome({
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
               greeting={greeting}
+              localDate={toLocalISODate(now)}
             />
           </header>
 

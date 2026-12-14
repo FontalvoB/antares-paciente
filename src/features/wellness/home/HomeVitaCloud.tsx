@@ -14,6 +14,7 @@ const seenTipsThisSession = new Set<string>();
 
 interface CloudProps {
   greeting?: string;
+  localDate?: string;
   children?: ReactNode;
   headRef?: Ref<HTMLDivElement>;
   suggestion: VitaSuggestion | null;
@@ -50,13 +51,14 @@ type ViewProps = Omit<CloudProps, "onOpen" | "onDismiss" | "intro" | "suggestion
 };
 
 const CloudView = memo(function CloudView({
-  children, greeting, headRef, expanded, activeCallLabel, blocked = false, inView = true,
+  children, greeting, localDate, headRef, expanded, activeCallLabel, blocked = false, inView = true,
   actions, tipId, tipText, introText,
 }: ViewProps) {
 
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const entrance = useHomeEntrance();
   const greetingRef = useRef<HTMLDivElement>(null);
+  const date = localDate ? new Date(`${localDate}T00:00:00Z`) : null;
   const [introFinished, setIntroFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const content = activeCallLabel ? { key: "call", kind: "call", text: activeCallLabel, action: t("Restaurar llamada"), open: actions.open }
@@ -115,9 +117,15 @@ const CloudView = memo(function CloudView({
   return (
     <>
       <div className="hm2-head-row" ref={headRef}>
-        <div ref={greetingRef} tabIndex={-1}>
+        <div className="hm2-greeting-group" ref={greetingRef} tabIndex={-1}>
           {greeting ? <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1> : children}
         </div>
+        {date && (
+          <time className="hm2-home-date" dateTime={localDate}>
+            <span>{date.toLocaleDateString(lang, { weekday: "long", timeZone: "UTC" })}</span>
+            <strong>{date.toLocaleDateString(lang, { day: "numeric", month: "short", timeZone: "UTC" })}</strong>
+          </time>
+        )}
       </div>
       <div className="hm2-bubble-space">
         <AnimatePresence>

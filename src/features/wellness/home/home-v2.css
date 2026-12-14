@@ -139,19 +139,38 @@
   position: relative;
   z-index: 3;
 }
-.hm2-head-row { margin-block: var(--ui-space-3) var(--ui-space-2); }
+.hm2-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  margin-block: var(--ui-space-3) var(--ui-space-2);
+  padding-block: var(--ui-space-2);
+}
+.hm2-greeting-group { flex: 1 1 10rem; min-inline-size: 0; }
 .hm2-greeting {
   position: relative;
   z-index: 1;
   margin: 0;
-  padding-top: 10px;
-  font-size: clamp(28px, 8.6cqw, 36px);
+  font-size: clamp(1.75rem, 8.6cqw, 2.25rem);
   line-height: 1.06;
   font-weight: 720;
   letter-spacing: -0.045em;
   color: var(--aw-ink);
   overflow-wrap: anywhere;
 }
+.hm2-home-date {
+  display: grid;
+  gap: var(--ui-space-1);
+  max-inline-size: 100%;
+  padding-inline-start: var(--ui-space-3);
+  border-inline-start: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+  font-size: .75rem;
+  line-height: 1.2;
+}
+.hm2-home-date span { text-transform: capitalize; }
+.hm2-home-date strong { color: var(--ui-text); font-size: 1rem; font-weight: 700; }
 /* ---- Burbuja de cómic de Vita ---- */
 .hm2-bubble-space {
   display: grid;
