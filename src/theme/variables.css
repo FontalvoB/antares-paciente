@@ -381,6 +381,7 @@ ion-app {
   --ui-macro-fiber: var(--ui-primary-pressed);
   /* Fondo del visor de cámara (contenido multimedia, siempre oscuro). */
   --ui-surface-media: #16132e;
+  --ui-display-led: #6dffe3; /* Visor de Inicio, > 13:1 sobre --ui-surface-media. */
 
   /* Vidrio y scrims. */
   --ui-glass-fill: rgba(255, 255, 255, 0.72);

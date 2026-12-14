@@ -26,7 +26,7 @@ async function geometry(page) {
   return page.evaluate(async () => {
     const scroll = await document.querySelector(".hm2-content").getScrollElement();
     const bottom = (selector) => document.querySelector(selector)?.getBoundingClientRect().bottom;
-    const controls = [...document.querySelectorAll("ion-button.hm2-goal, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-hero-cta, .hm2-remaining-trigger")].map((el) => {
+    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-toggle, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-hero-cta, .hm2-remaining-trigger")].map((el) => {
       const native = el.shadowRoot?.querySelector('[part="native"]') ?? el;
       const { width, height } = native.getBoundingClientRect();
       return { width, height };
@@ -40,7 +40,7 @@ async function geometry(page) {
       scrollTop: scroll.scrollTop,
       scrollX: scroll.scrollWidth - scroll.clientWidth,
       documentScrollX: document.documentElement.scrollWidth - innerWidth,
-      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-metric-value, .wh-plan-progress-copy")]
+      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-day-reading, .hm2-metric-value, .wh-plan-progress-copy")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
       smallestTarget: Math.min(...controls.flatMap(({ width, height }) => [width, height])),
       labelSizes: [".hm2-quick-label", ".hm2-protocol-label", ".hm2-hero-meta"].map((selector) => {
@@ -54,7 +54,7 @@ async function geometry(page) {
 async function review(width, height, lang, variant = "weight") {
   const context = await browser.newContext({
     viewport: { width, height }, colorScheme: "light", locale: lang, timezoneId: timeZoneId,
-    reducedMotion: "reduce", geolocation: { latitude: 4.711, longitude: -74.072 },
+    reducedMotion: variant === "gain" ? "no-preference" : "reduce", geolocation: { latitude: 4.711, longitude: -74.072 },
   });
   try {
     await context.grantPermissions(["geolocation"], { origin });
@@ -138,6 +138,23 @@ async function review(width, height, lang, variant = "weight") {
     };
     assertReflow(initial);
     assert.equal(initial.scrollTop, 0);
+    const display = page.locator(".hm2-day-toggle");
+    const optics = display.locator(".hm2-day-optics");
+    await expect(display.locator("time")).toHaveAttribute("datetime", "2026-12-14");
+    await expect(optics).toHaveCSS("animation-name", variant === "gain" ? "dayOpticsScan" : "none");
+    const greeting = await page.locator(".hm2-greeting").boundingBox();
+    assert.ok((await display.boundingBox()).y < greeting.y + greeting.height);
+    await display.click();
+    await expect(display.locator("strong")).toHaveText("0/5");
+    await expect(display.locator(".hm2-day-bar")).toHaveCount(5);
+    assert.equal((await geometry(page)).planBottom, initial.planBottom);
+    if (capture && width === 390 && lang === "es" && variant === "weight") {
+      await page.mouse.move(0, 0);
+      await expect(display).toHaveCSS("opacity", "1");
+      await screenshot("-activity");
+    }
+    await display.click();
+    await expect(display.locator("time")).toBeVisible();
     if (width === 390) {
       assert.ok(initial.planBottom <= initial.dockTop, JSON.stringify(initial));
       assert.ok(initial.nowBottom <= initial.dockTop && initial.stepsBottom <= initial.dockTop);

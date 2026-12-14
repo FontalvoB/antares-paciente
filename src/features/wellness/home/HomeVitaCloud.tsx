@@ -6,6 +6,8 @@ import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
 import { vitaBubble } from "../vita/vita-bubble";
 import { useHomeEntrance } from "./home-motion";
+import { HomeDayDisplay } from "./HomeDayDisplay";
+import type { Progress } from "./home-today";
 import { HomeVitaBubble } from "./HomeVitaBubble";
 import { BUBBLE_TIMING, useVitaBubbleSchedule } from "./useVitaBubbleSchedule";
 
@@ -15,6 +17,7 @@ const seenTipsThisSession = new Set<string>();
 interface CloudProps {
   greeting?: string;
   localDate?: string;
+  steps?: Progress | null;
   children?: ReactNode;
   goalProgress?: ReactNode;
   headRef?: Ref<HTMLDivElement>;
@@ -52,14 +55,13 @@ type ViewProps = Omit<CloudProps, "onOpen" | "onDismiss" | "intro" | "suggestion
 };
 
 const CloudView = memo(function CloudView({
-  children, goalProgress, greeting, localDate, headRef, expanded, activeCallLabel, blocked = false, inView = true,
+  children, goalProgress, greeting, localDate, steps, headRef, expanded, activeCallLabel, blocked = false, inView = true,
   actions, tipId, tipText, introText,
 }: ViewProps) {
 
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const entrance = useHomeEntrance();
   const greetingRef = useRef<HTMLDivElement>(null);
-  const date = localDate ? new Date(`${localDate}T00:00:00Z`) : null;
   const [introFinished, setIntroFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const content = activeCallLabel ? { key: "call", kind: "call", text: activeCallLabel, action: t("Restaurar llamada"), open: actions.open }
@@ -121,12 +123,7 @@ const CloudView = memo(function CloudView({
         <div className="hm2-greeting-group" ref={greetingRef} tabIndex={-1}>
           {greeting ? <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1> : children}
         </div>
-        {date && (
-          <time className="hm2-home-date" dateTime={localDate}>
-            <span>{date.toLocaleDateString(lang, { weekday: "long", timeZone: "UTC" })}</span>
-            <strong>{date.toLocaleDateString(lang, { day: "numeric", month: "short", timeZone: "UTC" })}</strong>
-          </time>
-        )}
+        {localDate && <HomeDayDisplay key={localDate} localDate={localDate} steps={steps} />}
       </div>
       {goalProgress}
       <div className="hm2-bubble-space">

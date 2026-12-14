@@ -464,6 +464,7 @@ export function WellnessHome({
               inView={headInView}
               greeting={greeting}
               localDate={toLocalISODate(now)}
+              steps={today.steps}
               goalProgress={<HomeGoalProgress
                 goal={verifiedGoal}
                 weight={weight}
