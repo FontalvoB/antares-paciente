@@ -33,6 +33,22 @@ describe("useHomeBodyWeight", () => {
     expect(result.bmi).toBeNull();
   });
 
+  it("lee el rango objetivo de la serie y descarta uno incoherente", () => {
+    const withTarget = (target: { lo: number | null; hi: number | null } | null) => buildHomeBodyWeight(day(), {
+      heightCm: 170, metrics: [{ code: "weight", unit: "kg", target, favorableDirection: "down", points: [] }],
+    }, {}, true);
+    expect(withTarget({ lo: 62, hi: 66 }).target).toEqual({ lo: 62, hi: 66 });
+    expect(withTarget({ lo: null, hi: 70 }).target).toEqual({ lo: null, hi: 70 });
+    expect(withTarget({ lo: 70, hi: 60 }).target).toBeNull();
+    expect(withTarget({ lo: 0, hi: null }).target).toBeNull();
+    expect(withTarget(null).target).toBeNull();
+  });
+
+  it("marca la falla de carga solo cuando ya no está cargando", () => {
+    expect(buildHomeBodyWeight(day(), undefined, {}, true, false, true).loadFailed).toBe(true);
+    expect(buildHomeBodyWeight(day(), undefined, {}, true, true, true).loadFailed).toBe(false);
+  });
+
   it("une tres fuentes por fecha, prefiere el cierre y compara con la fecha anterior", () => {
     const weight = buildHomeBodyWeight(day(), clinical(174, [
       { date: "2026-12-06", value: 81 }, { date: "2026-12-08", value: 82 }, { date: "2026-12-07", value: 84 },
