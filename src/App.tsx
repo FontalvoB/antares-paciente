@@ -138,7 +138,7 @@ const MotionDemoPage = __DEV_TOOLS__
 function ScreenSkeleton() {
   const { t } = useI18n();
   return (
-    <div className="screen" role="status" aria-label={t("Cargando…")}>
+    <div className="screen" role="status" data-vita-loading="" aria-label={t("Cargando…")}>
       <div className="screen-scroll" style={{ padding: 16 }}>
         <IonSkeletonText animated style={{ width: "55%", height: 28 }} />
         <IonSkeletonText
@@ -346,6 +346,8 @@ function Router() {
     const page = (
       <motion.div
         key={flow === "app" ? `app-${screen}` : flow}
+        data-vita-screen={flow === "app" ? screen : undefined}
+        data-vita-target={flow === "app" ? "screen.heading" : undefined}
         className="router-page"
         initial={
           reducedMotion || instantEnter
