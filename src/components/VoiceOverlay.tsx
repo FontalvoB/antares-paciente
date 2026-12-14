@@ -790,6 +790,7 @@ export function VoiceOverlay() {
     sdkSession!.messages.set(message.id, message);
     upsertVoiceMessage(message);
     if (message.role === "user") {
+      if (pilot?.answer && /^(sí|si|confirmo|yes|confirm)[.!]?$/i.test(message.text.trim())) pilot.answer(true);
       if (pilot && /^(no|para|cancela|detente|stop|cancel)[.!]?$/i.test(message.text.trim())) pilot.stop();
       sdkSession!.transcript.userTurn();
       setThinking(true);

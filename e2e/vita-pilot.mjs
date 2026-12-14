@@ -57,7 +57,19 @@ try {
     await page.addInitScript(({id, token, mode}) => {
       window.pilotFlights = [];
       window.sosChecks = { frames: 0, blocked: 0 };
+      window.stopChecks = { frames: 0, overlap: 0 };
       function checkDock() {
+        const stop = document.querySelector(".vita-pilot-stop")?.getBoundingClientRect();
+        if (stop?.width) {
+          window.stopChecks.frames++;
+          for (const el of document.querySelectorAll(".screen-scroll :is(button,ion-button,[role=button]),.app-dock")) {
+            const r = el.getBoundingClientRect();
+            const clip = el.closest(".screen-scroll")?.getBoundingClientRect() ?? r;
+            if (Math.max(stop.top,r.top,clip.top) < Math.min(stop.bottom,r.bottom,clip.bottom)
+              && Math.max(stop.left,r.left,clip.left) < Math.min(stop.right,r.right,clip.right))
+              window.stopChecks.overlap++;
+          }
+        }
         const sos = document.querySelector("[data-sos-access]");
         if (sos && document.querySelector(".vita-pilot-sheet,.vita-pilot-stop")) {
           const r = sos.getBoundingClientRect();
@@ -148,7 +160,7 @@ try {
             const snapshot = window.qaPilot.observe(offset);
             if (new TextEncoder().encode(JSON.stringify(snapshot)).length > 2048) throw Error("Snapshot demasiado grande");
             const target = snapshot.nodes.find(n => name === "scroll" ? n.role === name :
-              n.name.includes(name) && n.risk === "free");
+              n.name === name && n.risk !== "blocked");
             if (target) return window.qaPilot.interact({ref:target.ref,action,value});
             offset = snapshot.next;
           } while (offset);
@@ -157,7 +169,20 @@ try {
         assert.equal(await act("Nutrición"),"dispatched");
         await expect(page.locator('[data-vita-screen="wellness-diet"]')).toBeVisible();
         await page.waitForTimeout(900);
-        assert.equal(await act("Historial"),"dispatched");
+        // Elevar el riesgo de una pestaña inocua para probar la confirmación sin escribir.
+        await page.locator("#wl-diet-tab-historial").evaluate(el=>el.dataset.vitaRisk="confirm");
+        const dialog = page.locator(".vita-pilot-sheet");
+        const cancel = act("Historial");
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("button",{name:"Cancelar"}).click();
+        assert.equal(await cancel,"cancelled");
+        await expect(page.locator("#wl-diet-panel")).toHaveAttribute("aria-labelledby","wl-diet-tab-hoy");
+        const accept = act("Historial");
+        await expect(dialog).toBeVisible();
+        await page.waitForTimeout(750);
+        await shot("decision");
+        await dialog.getByRole("button",{name:"Confirmar"}).click();
+        assert.equal(await accept,"dispatched");
         await expect(page.locator("#wl-diet-panel")).toHaveAttribute("aria-labelledby","wl-diet-tab-historial");
         await page.waitForTimeout(700);
         await shot("history");
@@ -170,7 +195,10 @@ try {
         await shot("scroll");
         assert.equal(confirmed,0);
         assert.deepEqual(errors,[]);
-        console.log(JSON.stringify({mode,confirmed,errors}));
+        const stop = await page.evaluate(() => window.stopChecks);
+        console.log(JSON.stringify({mode,confirmed,errors,stop}));
+        assert.ok(stop.frames > 0);
+        assert.equal(stop.overlap,0);
         continue;
       }
       const card = page.locator(".vita-pilot-card:not([inert])");

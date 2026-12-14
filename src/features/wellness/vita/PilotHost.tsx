@@ -13,6 +13,7 @@ import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
 import { mounted, parseFrame, safeToMove, visit, visitElement } from "./pilot";
 import { VisibleControls, type Instruction } from "./visible";
+import { vitaScreens } from "../../../utils/vitaActions";
 import "./pilot-host.css";
 
 export interface PilotSession {
@@ -23,6 +24,7 @@ export interface PilotSession {
   checkReceipt: () => void;
   observe?: (offset?: number) => ReturnType<VisibleControls["observe"]>;
   interact?: (step: Instruction) => Promise<string>;
+  answer?: (approved: boolean) => void;
 }
 
 const destinations: Record<CaptureAction["kind"], Screen> = {
@@ -53,6 +55,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
+  const [question, setQuestion] = useState("");
   const saved = useRef<() => void>(() => {});
   const correct = useRef<() => void>(() => {});
   const [editing, setEditing] = useState(false);
@@ -89,7 +92,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
     };
   }, [app.screen, running, draft]);
   useEffect(() => {
-    if (!draft || !sheet.current) return;
+    if ((!draft && !question) || !sheet.current) return;
     const root = document.getElementById("root");
     const previous = document.activeElement;
     // La única acción exterior disponible sigue siendo el SOS original del dock.
@@ -111,7 +114,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       for (const node of blocked) node.inert = false;
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
-  }, [draft]);
+  }, [draft, question]);
 
   useEffect(() => {
     const lifetime = new AbortController();
@@ -177,6 +180,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       controls.invalidate();
       delete session.observe;
       delete session.interact;
+      setQuestion("");
       reading?.abort();
       land();
       setDraft(undefined);
@@ -341,7 +345,24 @@ export function PilotHost({ session }: { session: PilotSession }) {
           await takeOff();
           await visitElement(el, orb, signal, () => el.isConnected);
           guard();
-        }, async () => false);
+        }, async name => {
+          const result = await new Promise<boolean>(resolve => {
+            const cancel = () => finish(false);
+            function finish(approved: boolean) {
+              clearTimeout(timer);
+              signal.removeEventListener("abort", cancel);
+              delete session.answer;
+              setQuestion("");
+              resolve(approved);
+            }
+            const timer = setTimeout(cancel, 30000);
+            signal.addEventListener("abort", cancel, { once:true });
+            session.answer = finish;
+            setQuestion(name);
+          });
+          await mounted(() => sheet.current ? undefined : true, signal);
+          return result;
+        });
       } finally {
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
         land();
@@ -360,11 +381,18 @@ export function PilotHost({ session }: { session: PilotSession }) {
     };
   }, [session]);
 
+  const footer = running && !draft && !question && document.querySelector(".patient-footer");
   return createPortal(<div ref={portal} className="vita-pilot-portal">
-    {running && !draft && <IonButton className="vita-pilot-stop" onClick={session.stop}>
+    {footer && createPortal(<IonButton className="vita-pilot-stop" onClick={session.stop}>
       {t("Detener")}
-    </IonButton>}
-    {draft && <div className="vita-pilot-backdrop" aria-hidden="true" />}
+    </IonButton>, footer)}
+    {(draft || question) && <div className="vita-pilot-backdrop" aria-hidden="true" />}
+    {question && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet"
+      aria-label={t("Revisa antes de guardar")}>
+      <p>{t("Vita va a tocar «{action}» en {screen}. ¿Confirmas?", {action: question, screen: t(vitaScreens[app.screen])})}</p>
+      <IonButton onClick={() => session.answer?.(true)}>{t("Confirmar")}</IonButton>
+      <IonButton fill="clear" onClick={() => session.answer?.(false)}>{t("Cancelar")}</IonButton>
+    </section>}
     {draft && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet" aria-label={t("Borrador de Vita")}>
       <header><strong>{t("Borrador de Vita")}</strong>
         <IonButton fill="clear" aria-label={t("Cerrar")} onClick={session.stop}>
