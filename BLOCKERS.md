@@ -465,3 +465,5 @@ Con 968bb37 y 2c3b877c reproduje en dev «Recuérdame mi medicamento en una hora
 Al revisar los workflows de dev, los últimos runs eran 49181175822 y 49181178020, ambos anteriores a la corrección. Se necesita que el orquestador despliegue backend y después ai-service. Verificar la frase en dev, contrastar la tarjeta con me/medications, confirmar y comprobar que dos lecturas conservan el mismo scheduledAt, estado pending y snoozedUntil a 3600 segundos. Sin toma elegible, comprobar la hora local de la próxima sin crear aviso.
 
 MED-2 sigue sin pauta en la cuenta. La sesión de app permite consultar la lista, pero crear una pauta exige acceso clínico ERP con Medications.Manage. No hay una sesión clínica de prueba disponible.
+
+LISTO PARA DEV agent/ios-ui=e5edca62225b12b0b8446bbbe4783776cd9ae082 (solo docs de ios-assistant sobre 98730ff8: mismo código, E2E 28/28 y suite 3074/3074)
