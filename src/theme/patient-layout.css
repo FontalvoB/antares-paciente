@@ -38,9 +38,11 @@
 .patient-layout {
   --shell-foot: 0px;
   --shell-head: 0px;
+  --shell-orb-clearance: 0px;
 }
 html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
-  --shell-foot: calc(var(--ui-dock-h) + var(--ui-orb-target) + var(--ui-space-3));
+  --shell-foot: calc(var(--ui-dock-h) + var(--ui-space-3));
+  --shell-orb-clearance: calc(var(--ui-orb-target) + var(--ui-space-1));
 }
 .patient-layout:has(> .patient-footer > .guided-actions:not(:empty)) {
   --shell-foot: var(--ui-orb-target);
@@ -65,14 +67,16 @@ html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
   pointer-events: none;
 }
 .patient-page .screen-scroll:not(ion-content)::before { block-size: var(--shell-head); }
-.patient-page .screen-scroll:not(ion-content)::after { block-size: calc(var(--shell-foot) + var(--ui-space-4)); }
+.patient-page .screen-scroll:not(ion-content)::after {
+  block-size: calc(var(--shell-foot) + var(--shell-orb-clearance) + var(--ui-space-4));
+}
 .patient-layout .patient-page .screen-scroll,
 .patient-page ion-content::part(scroll) {
-  scroll-padding-block: var(--shell-head) calc(var(--shell-foot) + var(--ui-space-4));
+  scroll-padding-block: var(--shell-head) calc(var(--shell-foot) + var(--shell-orb-clearance) + var(--ui-space-4));
 }
 .patient-page ion-content {
   --padding-top: var(--shell-head);
-  --padding-bottom: calc(var(--shell-foot) + var(--ui-space-4));
+  --padding-bottom: calc(var(--shell-foot) + var(--shell-orb-clearance) + var(--ui-space-4));
 }
 .patient-layout .patient-footer { background: transparent; pointer-events: none; }
 .patient-footer > :not(.vita-landing) { pointer-events: auto; }

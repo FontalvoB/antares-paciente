@@ -33,10 +33,6 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
     button.dataset.edge = anchor.edge;
     button.style.removeProperty("--orb-lift");
   };
-  if (rail.matches(".app-dock + .vita-landing") && anchor.height === 1) {
-    // El hueco reservado al pie no depende de la posición del scroll.
-    return park();
-  }
   const bounds = rail.getBoundingClientRect();
   const size = button.offsetHeight;
   if (!size) {
@@ -45,6 +41,14 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   }
   const top = page.getBoundingClientRect().top;
   const target = top + (bounds.top - top) * anchor.height;
+  if (rail.matches(".app-dock + .vita-landing")) {
+    const speech = rail.querySelector<HTMLElement>(".vita-speech");
+    const speechOverhang = Math.max(0, (speech?.offsetHeight ?? 0) - size);
+    const visibleTop = Math.min(bounds.top, Math.max(target, top + speechOverhang));
+    button.dataset.edge = anchor.edge;
+    rail.style.setProperty("--orb-lift", `${visibleTop - bounds.top}px`);
+    return;
+  }
   const obstacles = Array.from(page.querySelectorAll(
     "a,button,input,textarea,select,ion-button,ion-item,ion-toggle,ion-input,ion-checkbox,ion-segment-button," +
     "[role=button],[tabindex],.patient-toolbar,h1,h2,h3,h4,p,img,label,li,span,[role=progressbar],.hm2-hero-ring"

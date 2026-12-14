@@ -71,12 +71,15 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       if (records.some(record => record.target === layout)) {
         finish(true);
         place();
+      } else if (records.some(record => record.target === node.parentElement)) {
+        place();
       } else if (!records.some(record =>
         Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(child => child.nodeType === Node.ELEMENT_NODE)
       )) return;
       settle();
     });
     if (layout) changes.observe(layout, { attributeFilter: ["data-patient-screen"] });
+    if (node.parentElement) changes.observe(node.parentElement, { childList: true });
     if (page) {
       changes.observe(page, { childList: true, subtree: true });
       page.addEventListener("load", settle, true);
