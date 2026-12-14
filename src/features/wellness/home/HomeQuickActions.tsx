@@ -14,8 +14,6 @@ export type QuickAction = {
   statusText?: string;
   attention?: boolean;
   disabled?: boolean;
-  /** El acceso abre una hoja sobre Inicio en vez de otra pantalla. */
-  opensDialog?: boolean;
   /** Indica al lector que el acceso se está preparando. */
   loading?: boolean;
   onOpen: () => void;
@@ -57,7 +55,6 @@ export function HomeQuickActions({ actions, onSeeAll, motionProps }: {
                 data-quick={action.id}
                 disabled={action.disabled}
                 aria-busy={action.loading || undefined}
-                aria-haspopup={action.opensDialog ? "dialog" : undefined}
                 aria-label={action.statusText ? `${name}. ${action.statusText}` : name}
                 onClick={action.onOpen}
               >

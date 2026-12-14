@@ -64,7 +64,6 @@ import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils
 import { HomeLocation } from "./HomeLocation";
 import { homeInsights, homeTodayInsights } from "./home-insights";
 import { HomeGoalProgress } from "./HomeGoalProgress";
-import { HomePaceFlow } from "./HomePaceFlow";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
 import { HomeRemaining, HomeRemainingTrigger } from "./HomeRemaining";
@@ -115,7 +114,6 @@ export function WellnessHome({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [compassOpen, setCompassOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
-  const [paceOpen, setPaceOpen] = useState(false);
   const afterExplore = useRef<(() => void) | null>(null);
   const afterShortcuts = useRef<(() => void) | null>(null);
   const afterCompass = useRef<AppScreen | null>(null);
@@ -217,7 +215,7 @@ export function WellnessHome({
     setVitaVoiceOrigin(buildVitaModuleContext("home", vitaSummary));
     openVoice();
   };
-  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen || paceOpen
+  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
     || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending);
   const showVoiceIntro = useHomeVitaIntro(planOwner, lang, overlayOpen, startHomeVoice);
   const askVita = () => {
@@ -298,8 +296,8 @@ export function WellnessHome({
       { id: "symptoms", art: symptomsArt, label: "Síntomas", ariaLabel: "Registrar síntomas",
         onOpen: () => { if (symptomsPage) navigate("wellness-symptoms"); else openCloseDay("symptoms"); } },
       // Sin punto de atención ni estado: acelerar nunca se sugiere con urgencia.
-      { id: "pace", art: paceArt, label: "Acelerar", ariaLabel: "Acelerar tu plan", opensDialog: true,
-        onOpen: () => setPaceOpen(true) },
+      { id: "pace", art: paceArt, label: "Acelerar", ariaLabel: "Acelerar tu plan",
+        onOpen: () => navigate("wellness-pace") },
       { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
         statusText: weight.latest?.source === "plan" ? t("Peso inicial")
           : weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
@@ -612,11 +610,6 @@ export function WellnessHome({
         onOpenStep={(screen) => afterClosingRemaining(() => screen === "wellness-diet" ? openNutritionToday() : navigate(screen))}
         onNoPlan={() => afterClosingRemaining(() => motor.kind === "unlinked" ? openTests() : navigate("wellness-goal"))}
       />
-
-      <HomePaceFlow open={paceOpen} owner={planOwner} onClose={() => setPaceOpen(false)}
-        onLogWeight={() => navigate("wellness-weight")}
-        onChangeGoal={() => navigate("wellness-goal")}
-        onViewPlan={() => motor.kind === "unlinked" ? openTests() : navigate("wellness-plan")} />
 
       {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 

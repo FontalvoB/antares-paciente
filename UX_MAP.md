@@ -681,8 +681,9 @@ flowchart LR
 
 ## Acelerar el plan (Inicio ▸ Para ahora y Perfil)
 
-Modo C (mixto): el motor vive en el backend (`coppAddresdBack`, en `dev`); la misma hoja se abre desde Inicio ▸
-Para ahora ▸ «Acelerar» y desde Perfil ▸ Mi plan ▸ «Acelerar mi plan». El ritmo se lee solo al abrirla.
+Modo C (mixto): el motor vive en el backend (`coppAddresdBack`, en `dev`); la misma **vista completa** (`wellness-pace`)
+se abre desde Inicio ▸ Para ahora ▸ «Acelerar» y desde Perfil ▸ Mi plan ▸ «Acelerar mi plan»; atrás vuelve al
+origen. El ritmo se lee solo al entrar.
 
 ### 1. Dominio
 
@@ -712,11 +713,11 @@ flowchart TD
   A[Inicio o Perfil: «Acelerar»] -->|GET /people/me/plan/pace| B{¿Bloqueos?}
   B -- objetivo o peso meta --> O[Motivo + «Revisar mi objetivo»]
   B -- 404/409 sin plan --> P[«Ver mi plan»]
-  B -- ninguno --> C[Hoja: antes/después, consecuencias]
+  B -- ninguno --> C[Vista: antes/después, camino a la meta, qué pasa después, condiciones]
   C --> D[Casilla «Entiendo…»]
   D --> E[Mantener presionado 1,6 s]
   E -->|POST /people/me/plan/pace {to, ver, acknowledged}| F{Respuesta}
-  F -- 200 --> G[«Plan acelerado»: kcal de mañana y meta]
+  F -- 200 --> G[«Plan acelerado»: nuevo plan + «Ver mi plan de comidas»]
   F -- 409/422 --> C2[Recarga la revisión y explica]
   B -- espera: día 15, 14 días, descanso --> H[Motivo + fecha]
   B -- sin peso --> I[Motivo + «Registrar mi peso»]
@@ -724,17 +725,24 @@ flowchart TD
   C & H & I & J --> K[«Volver a ritmo …» si hay nivel inferior → confirmación simple]
 ```
 
-Pasos para acelerar: tocar la entrada → marcar la casilla → mantener presionado (3, a propósito; no es un trabajo
-frecuente y el usuario pidió que no se cambie con un toque).
+Pasos para acelerar: tocar la entrada → leer y marcar la casilla → mantener presionado (3, a propósito; no es un
+trabajo frecuente y el usuario pidió que no se cambie con un toque).
 
-### 6. Contrato de pantalla — hoja «Ritmo de tu plan»
+### 6. Contrato de pantalla — vista «Ritmo de tu plan»
 
 - Propósito: decidir con datos si subir la exigencia del plan desde mañana.
-- Acción primaria: «Mantén presionado para acelerar» (deshabilitada hasta marcar la casilla).
-- Estados: cargando (skeleton), error de carga (Reintentar), listo, bloqueado (motivo y salida), enviando
-  (spinner), éxito, error al enviar (alerta en la hoja).
-- La entrada siempre está visible y nunca marca urgencia (sin punto ni estado). Si no se puede acelerar, la hoja
-  explica por qué y ofrece la salida: revisar el objetivo, registrar el peso, ver el plan o esperar la fecha.
+- Orden: motivo o resumen del cambio → niveles (Suave · Moderado · Intenso) → kcal y resultado estimado, hoy
+  frente a mañana → camino al peso meta → qué pasa después → condiciones cumplidas y pendientes → bajar de ritmo
+  → confirmación.
+- El camino al peso meta usa el último pesaje y la meta **del motor** (no el peso clínico heredado). Se oculta si
+  falta alguno o si la meta no está por debajo del peso actual.
+- Acción primaria: «Mantén presionado para acelerar», al final de la vista y deshabilitada hasta marcar la casilla.
+  Sin pie fijo en ese estado: en pantallas pequeñas el pie se comía media vista y el cambio debe leerse antes.
+- Acción primaria en los demás estados (pie fijo): «Registrar mi peso», «Revisar mi objetivo», «Ver mi plan»,
+  «Ver mi plan de comidas» o «Reintentar». En espera no hay acción: se dice cuántos días faltan y la fecha.
+- Estados: cargando (skeleton), error de carga (Reintentar), sin plan (cómo funciona), listo, bloqueado,
+  enviando (spinner), éxito, error al enviar (alerta en la vista).
+- La entrada siempre está visible y nunca marca urgencia (sin punto ni estado).
 
 ### 7. Contrato de API
 

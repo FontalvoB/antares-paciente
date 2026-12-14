@@ -20,8 +20,6 @@ import vitalsArt from "../assets/profile-plan/vitals.webp";
 import communityArt from "../assets/profile-plan/community.webp";
 import medicationsArt from "../assets/profile-plan/medications.webp";
 import paceArt from "../assets/quick-access/quick-pace.webp";
-import { HomePaceFlow } from "../features/wellness/home/HomePaceFlow";
-import { motorPlanUserId } from "../features/wellness/calendar/motor-plan-api";
 import "./profile.css";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
@@ -199,7 +197,6 @@ export function ProfilePage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
-  const [paceOpen, setPaceOpen] = useState(false);
   const [deletion, setDeletion] = useState<{ owner: string; step: "review" | "confirm" } | null>(null);
   const [invalidConfirmation, setInvalidConfirmation] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -429,10 +426,9 @@ export function ProfilePage() {
                   fill="clear"
                   expand="block"
                   className="pf-pace"
-                  onClick={() => setPaceOpen(true)}
+                  onClick={() => navigate("wellness-pace")}
                   aria-label={t("Acelerar mi plan")}
                   aria-description={t("Sube un nivel tu plan, con límites seguros")}
-                  aria-haspopup="dialog"
                 >
                   <span className="pf-pace-content">
                     <img src={paceArt} alt="" width={56} height={56} loading="lazy" decoding="async" draggable={false} />
@@ -653,10 +649,6 @@ export function ProfilePage() {
           ]}
         />
         <IonLoading isOpen={deleting} message={t("Solicitando la eliminación de la cuenta…")} />
-        <HomePaceFlow open={paceOpen} owner={motorPlanUserId()} onClose={() => setPaceOpen(false)}
-          onLogWeight={() => navigate("wellness-weight")}
-          onChangeGoal={() => navigate("wellness-goal")}
-          onViewPlan={() => navigate("wellness-plan")} />
         {whatsAppOpen && <WhatsAppLinkSheet onClose={() => setWhatsAppOpen(false)} />}
         {notificationsOpen && (
           <NotificationsModal

@@ -1,84 +1,200 @@
-ion-modal.hm2-sheet.hm2-pace-sheet { --height: min(92%, 700px); }
-.hm2-pace-sheet .hm2-remaining-panel { padding-bottom: calc(120px + var(--ion-safe-area-bottom, 0px)); }
-.hm2-pace-panel { display: grid; gap: var(--ui-space-4); margin-block-start: var(--ui-space-2); }
-.hm2-pace-lead { margin: 0; color: var(--aw-ink); font: var(--ui-text-body); font-size: .9375rem; }
-.hm2-pace-reason { margin: 0; color: var(--aw-ink); font: var(--ui-text-body); }
-.hm2-pace-error {
-  margin: 0;
+/* Vista «Ritmo de tu plan». Usa el marco de home-action-page.css y solo --ui-*. */
+.hm2-pc {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+  color: var(--ui-text);
+}
+/* Con :where el reinicio no le gana al relleno propio de cada bloque. */
+.hm2-pc :where(h2, p, ul, ol) { margin: 0; padding: 0; }
+.hm2-pc li { list-style: none; }
+.hm2-pc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.hm2-pc-title { font: var(--ui-text-title-s); font-size: .9375rem; color: var(--ui-text); }
+.hm2-pc-fine { font-size: .8125rem; line-height: 1.45; color: var(--ui-text-secondary); }
+.hm2-pc-card {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.hm2-pc-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--ui-space-3); }
+
+/* ---- Cabecera de estado: arte y una frase ---- */
+.hm2-pc-hero { display: flex; align-items: center; gap: var(--ui-space-3); padding: var(--ui-space-1) 2px; }
+.hm2-pc-hero img { flex: none; object-fit: contain; }
+.hm2-pc-hero > ion-icon { flex: none; font-size: 44px; color: var(--ui-primary); }
+.hm2-pc-hero[data-tone="done"] > ion-icon { color: var(--ui-success); }
+.hm2-pc-hero p { font: var(--ui-text-body); font-size: .9375rem; line-height: 1.45; }
+.hm2-pc-hero strong { display: block; margin-bottom: 2px; font: var(--ui-text-title-s); font-size: 1.125rem; }
+
+.hm2-pc-error {
   padding: var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
   background: color-mix(in srgb, var(--ui-danger) 10%, transparent);
   color: var(--ui-danger);
   font: var(--ui-text-body);
 }
-.hm2-pace-skeleton { width: 70%; height: 1rem; margin: 0; }
-.hm2-pace-skeleton-table { width: 100%; height: 7rem; margin: 0; border-radius: var(--ui-radius-sm); }
 
-/* Antes y después: la columna nueva manda. */
-.hm2-pace-compare {
-  width: 100%;
-  border-collapse: collapse;
+/* ---- Niveles ---- */
+.hm2-pc-ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.hm2-pc-ladder li { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.hm2-pc-ladder strong { font-size: .875rem; line-height: 1.25; overflow-wrap: anywhere; }
+.hm2-pc-ladder li > span:last-child { font-size: .75rem; line-height: 1.3; color: var(--ui-text-secondary); }
+.hm2-pc-ladder-bar { height: 8px; border-radius: var(--ui-radius-pill); background: var(--ui-border); }
+.hm2-pc-ladder li[data-now] .hm2-pc-ladder-bar { background: color-mix(in srgb, var(--ui-primary) 45%, var(--ui-surface)); }
+.hm2-pc-ladder li[data-next] .hm2-pc-ladder-bar { background: var(--ui-primary); }
+.hm2-pc-ladder li[data-next] > span:last-child { color: var(--ui-primary-pressed); font-weight: 650; }
+.hm2-pc-ladder li:not([data-now], [data-next]) strong { color: var(--ui-text-secondary); font-weight: 600; }
+
+/* ---- Cifras ---- */
+.hm2-pc-figures { position: relative; display: grid; gap: var(--ui-space-3); }
+.hm2-pc-figures[data-compare] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hm2-pc-figure {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  min-width: 0;
+}
+.hm2-pc-figure[data-next] { background: var(--ui-primary-soft); }
+.hm2-pc-eyebrow { font-size: .75rem; font-weight: 600; color: var(--ui-text-secondary); }
+.hm2-pc-number {
+  font-family: var(--ui-font-numeric);
+  font-size: clamp(1.75rem, 11cqw, 2.5rem);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.hm2-pace-compare thead th {
-  padding: 0 0 var(--ui-space-2);
-  color: var(--aw-muted);
-  font: var(--ui-text-caption);
-  text-align: start;
-  vertical-align: bottom;
+.hm2-pc-unit { font-size: .8125rem; color: var(--ui-text-secondary); }
+.hm2-pc-outcome { display: grid; gap: 2px; margin-top: var(--ui-space-2); }
+.hm2-pc-outcome > span { font-size: .75rem; line-height: 1.3; color: var(--ui-text-secondary); }
+.hm2-pc-outcome > strong { font-size: .9375rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.hm2-pc-arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-primary);
+  box-shadow: var(--ui-shadow-card);
 }
-.hm2-pace-compare thead th span { display: block; margin-block-start: 2px; color: var(--aw-ink); font: var(--ui-text-title-s); }
-.hm2-pace-compare tbody tr { border-block-start: 1px solid var(--aw-line); }
-.hm2-pace-compare tbody th {
-  padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-3) 0;
-  color: var(--aw-muted);
-  font: var(--ui-text-label);
-  text-align: start;
-  font-weight: 500;
+.hm2-pc-chip {
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+  font-size: .8125rem;
+  font-weight: 650;
 }
-.hm2-pace-compare tbody td { padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-3) 0; color: var(--aw-muted); font: var(--ui-text-body); }
-.hm2-pace-compare td.hm2-pace-next { color: var(--aw-ink); font: var(--ui-text-title-s); white-space: nowrap; }
-.hm2-pace-next ion-icon { margin-inline-end: 4px; font-size: 13px; color: var(--ui-primary-pressed); vertical-align: -1px; }
 
-.hm2-pace-terms { display: grid; gap: var(--ui-space-2); margin: 0; padding-inline-start: 1.1em; color: var(--aw-ink); font: var(--ui-text-body); }
-.hm2-pace-terms li::marker { color: var(--ui-primary-pressed); }
+/* ---- Camino a la meta: una barra por ritmo, misma escala ---- */
+.hm2-pc-road { display: grid; gap: var(--ui-space-3); }
+.hm2-pc-road li { display: grid; gap: 6px; }
+.hm2-pc-road-head { display: flex; justify-content: space-between; gap: var(--ui-space-3); font-size: .875rem; }
+.hm2-pc-road-head strong { font-variant-numeric: tabular-nums; }
+.hm2-pc-track { height: 10px; overflow: hidden; border-radius: var(--ui-radius-pill); background: var(--ui-surface-sunken); }
+.hm2-pc-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ui-primary) 45%, var(--ui-surface));
+  transform-origin: left;
+}
+.hm2-pc-road li[data-next] .hm2-pc-track > span { background: var(--ui-primary); }
 
-.hm2-pace-check {
+/* ---- Lo que sigue y cómo funciona ---- */
+.hm2-pc-timeline { display: grid; gap: var(--ui-space-3); }
+.hm2-pc-timeline li { display: flex; gap: var(--ui-space-3); }
+.hm2-pc-timeline li > span:last-child { display: grid; gap: 1px; min-width: 0; font-size: .875rem; line-height: 1.4; }
+.hm2-pc-timeline li > span:last-child > span { color: var(--ui-text-secondary); }
+.hm2-pc-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+  font-size: 17px;
+}
+.hm2-pc-note {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-warning-soft);
+  color: var(--ui-warning);
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+
+/* ---- Condiciones ---- */
+.hm2-pc-rules { display: grid; gap: var(--ui-space-2); }
+.hm2-pc-rules li { display: flex; align-items: flex-start; gap: var(--ui-space-2); font-size: .875rem; line-height: 1.4; }
+.hm2-pc-rules ion-icon { flex: none; margin-top: 1px; font-size: 18px; color: var(--ui-text-secondary); }
+.hm2-pc-rules li[data-ok] ion-icon { color: var(--ui-success); }
+.hm2-pc-rules li:not([data-ok]) { font-weight: 650; }
+
+.hm2-pc-check {
   --size: 22px;
   --checkbox-background-checked: var(--ui-primary);
   --border-color-checked: var(--ui-primary);
   min-height: var(--ui-target);
-  color: var(--aw-ink);
+  padding: var(--ui-space-2) 2px;
+  color: var(--ui-text);
   font: var(--ui-text-body);
 }
-.hm2-pace-check::part(label) { white-space: normal; line-height: 1.4; }
+.hm2-pc-check::part(label) { white-space: normal; line-height: 1.4; }
 
-.hm2-pace-current { display: grid; gap: 0; margin: 0; }
-.hm2-pace-current > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ui-space-3);
-  padding-block: var(--ui-space-3);
-  border-block-end: 1px solid var(--aw-line);
+.hm2-pc-skel { width: 100%; margin: 0; border-radius: var(--ui-radius-md); }
+.hm2-pc-skel[data-size="s"] { height: 3rem; }
+.hm2-pc-skel[data-size="l"] { height: 10rem; }
+
+/* ---- Acciones ---- */
+.hm2-pace-page ion-button.hm2-pc-primary,
+.hm2-pace-page ion-button.hm2-pace-hold {
+  min-height: 52px;
+  margin: 0;
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  font-weight: 650;
+  text-transform: none;
 }
-.hm2-pace-current dt { color: var(--aw-muted); font: var(--ui-text-label); }
-.hm2-pace-current dd { margin: 0; color: var(--aw-ink); font: var(--ui-text-title-s); font-variant-numeric: tabular-nums; }
+.hm2-pace-page ion-button.hm2-pc-slower {
+  min-height: var(--ui-target);
+  margin: 0;
+  --color: var(--ui-primary-pressed);
+  --border-color: var(--ui-border-strong);
+  --border-radius: var(--ui-radius-sm);
+  font-weight: 600;
+  text-transform: none;
+}
+.hm2-pc-hint { margin: 0; text-align: center; font-size: .8125rem; line-height: 1.4; color: var(--ui-text-secondary); }
 
 /* Mantener presionado: el relleno muestra cuánto falta. */
 .hm2-pace-hold-wrap { display: grid; gap: var(--ui-space-2); }
-.hm2-sheet ion-button.hm2-pace-hold {
-  position: relative;
-  min-height: 52px;
-  margin: 0;
+.hm2-pace-page ion-button.hm2-pace-hold {
   /* El avance del gesto pinta el botón de izquierda a derecha. */
   --background: linear-gradient(90deg, color-mix(in srgb, var(--ui-primary) 68%, #000) var(--hold-pct, 0%), var(--ui-primary) var(--hold-pct, 0%));
   --background-activated: var(--ui-primary);
   --background-activated-opacity: 0;
-  --color: var(--ui-on-primary, #fff);
-  --border-radius: var(--ui-radius-sm);
   --overflow: hidden;
-  font-weight: 650;
-  text-transform: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -86,16 +202,3 @@ ion-modal.hm2-sheet.hm2-pace-sheet { --height: min(92%, 700px); }
 }
 .hm2-pace-hold::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .hm2-pace-hold-label ion-spinner { width: 20px; height: 20px; color: currentColor; }
-
-.hm2-sheet ion-button.hm2-pace-slower {
-  min-height: var(--ui-target);
-  margin: 0;
-  --color: var(--ui-primary-pressed);
-  font-weight: 600;
-  text-transform: none;
-}
-
-.hm2-pace-done { justify-items: start; }
-.hm2-pace-done-icon { font-size: 36px; color: var(--ui-success); }
-.hm2-pace-done .hm2-pace-current,
-.hm2-pace-done ion-button { justify-self: stretch; }

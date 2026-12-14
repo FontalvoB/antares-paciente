@@ -163,11 +163,11 @@ describe("Para ahora", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("Acelerar abre su hoja sobre Inicio sin navegar ni cambiar nada", () => {
+  it("Acelerar abre su vista completa sin cambiar nada del plan", () => {
     mount();
-    const action = within(quick()).getByLabelText("Acelerar tu plan");
-    fireEvent.click(action);
-    expect(state.navigate).not.toHaveBeenCalled();
+    fireEvent.click(within(quick()).getByLabelText("Acelerar tu plan"));
+    expect(state.navigate).toHaveBeenCalledWith("wellness-pace");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("abre la vista de peso; el traspaso al cierre vive en la vista", () => {
