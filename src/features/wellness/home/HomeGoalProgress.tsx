@@ -1,8 +1,15 @@
-import { IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { arrowDown, arrowUp, chevronForward } from "ionicons/icons";
+import type { CSSProperties } from "react";
+import { IonButton, IonIcon, IonSkeletonText } from "@ionic/react";
+import { arrowDown, arrowUp, barbellOutline, bodyOutline, chevronForward, flag, scaleOutline, trendingDownOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { useHomeBodyWeight } from "./useHomeBodyWeight";
 import { formatWeightTarget, weightGoalProgress } from "./weight-goal";
+
+const GOAL_ICON: Record<string, string> = {
+  "Bajar de peso": trendingDownOutline,
+  "Subir masa muscular": barbellOutline,
+  "Definición muscular": bodyOutline,
+};
 
 type Props = {
   goal: string | null;
@@ -34,6 +41,7 @@ export function HomeGoalProgress({ goal, weight, onOpen }: Props) {
   const targetText = target ? t("Meta {range}", { range: formatWeightTarget(target, number.format, t) }) : null;
   const header = (
     <span className="hm2-goal-top">
+      <span className="hm2-goal-badge"><IonIcon icon={GOAL_ICON[goal ?? ""] ?? scaleOutline} /></span>
       <span className="hm2-goal-label">{title}</span>
       <IonIcon icon={chevronForward} aria-hidden="true" />
     </span>
@@ -65,6 +73,8 @@ export function HomeGoalProgress({ goal, weight, onOpen }: Props) {
     : t("{progress} de avance hacia tu meta de peso", { progress: percent.format(progress.share) }));
   const initialOnly = latest.source === "plan";
   const current = t("{value} kg", { value: number.format(latest.kg) });
+  const toward = Boolean(progress && !progress.inside && progress.closer > 0);
+  const share = progress ? Math.min(1, Math.max(0, progress.share)) : 0;
 
   return (
     <IonButton fill="clear" className="hm2-goal" onClick={onOpen}
@@ -74,16 +84,29 @@ export function HomeGoalProgress({ goal, weight, onOpen }: Props) {
         {header}
         <span className="hm2-goal-now">
           <strong className="hm2-goal-value">{number.format(latest.kg)}<small>kg</small></strong>
-          {targetText && <span className="hm2-goal-target">{targetText}</span>}
+          {initialOnly ? <span className="hm2-goal-change">{t("Peso inicial")}</span>
+            : change !== null && (
+              <span className="hm2-goal-change" data-toward={toward || undefined}>
+                {change !== 0 && <IonIcon icon={change < 0 ? arrowDown : arrowUp} />}
+                {change === 0 ? t("Sin cambio") : t("{value} kg", { value: number.format(Math.abs(change)) })}
+              </span>
+            )}
         </span>
-        {initialOnly && <span className="hm2-goal-change">{t("Peso inicial")}</span>}
-        {changeText && (
-          <span className="hm2-goal-change" data-toward={progress && !progress.inside && progress.closer > 0 ? "" : undefined}>
-            {change !== 0 && <IonIcon icon={change! < 0 ? arrowDown : arrowUp} />}
-            {changeText}
+        {progress && start && target ? (
+          // Recorrido: inicio a la izquierda, meta a la derecha y el peso de hoy como punto.
+          <span className="hm2-goal-rail" data-share={share} data-inside={progress.inside || undefined}
+            style={{ "--goal-at": `${share * 100}%` } as CSSProperties}>
+            <span className="hm2-goal-track"><i className="hm2-goal-fill" /><i className="hm2-goal-dot" /></span>
+            <span className="hm2-goal-ends">
+              <span>{number.format(start.kg)}</span>
+              <span className="hm2-goal-end-target">
+                <IonIcon icon={flag} />
+                {formatWeightTarget(target, number.format, t)}
+              </span>
+            </span>
           </span>
-        )}
-        {progress && <IonProgressBar value={progress.share} />}
+        ) : targetText ? <span className="hm2-goal-target">{targetText}</span>
+          : changeText && <span className="hm2-goal-target">{changeText}</span>}
       </span>
     </IonButton>
   );

@@ -30,7 +30,7 @@ describe("Avance del objetivo en Inicio", () => {
     const { container } = renderGoal({
       start: point(start, "2026-11-29"), latest: point(latest, "2026-12-14"), target: { lo, hi },
     });
-    expect(container.querySelector("ion-progress-bar")?.value).toBeCloseTo(progress);
+    expect(Number(container.querySelector(".hm2-goal-rail")?.getAttribute("data-share"))).toBeCloseTo(progress);
   });
 
   it("muestra peso actual y cambio sin barra cuando falta el rango objetivo", () => {
@@ -38,7 +38,7 @@ describe("Avance del objetivo en Inicio", () => {
     expect(screen.getByText("Peso e IMC")).toBeTruthy();
     expect(container.querySelector(".hm2-goal-value")?.textContent).toBe("71,6kg");
     expect(screen.getByText("3 kg desde 74,6 kg")).toBeTruthy();
-    expect(container.querySelector("ion-progress-bar")).toBeNull();
+    expect(container.querySelector(".hm2-goal-rail")).toBeNull();
   });
 
   it("invita a registrar el primer peso y abre la pantalla de peso", () => {
@@ -52,9 +52,9 @@ describe("Avance del objetivo en Inicio", () => {
     const latest = point(74.6, "2026-12-14");
     const { container } = renderGoal({ start: latest, latest, target: { lo: null, hi: 66 } });
     expect(container.querySelector(".hm2-goal-value")?.textContent).toBe("74,6kg");
-    expect(screen.getByText("Meta Hasta 66 kg")).toBeTruthy();
+    expect(screen.getByText("Hasta 66 kg")).toBeTruthy();
     expect(container.querySelector(".hm2-goal-change")).toBeNull();
-    expect(container.querySelector("ion-progress-bar")?.value).toBe(0);
+    expect(container.querySelector(".hm2-goal-rail")?.getAttribute("data-share")).toBe("0");
   });
 });
 
@@ -70,7 +70,7 @@ it("identifica la línea de base sin presentarla como una medición de hoy", () 
   renderGoal({ start, latest: start, target: { lo: 70, hi: 70 } });
   expect(screen.getByText("Peso inicial")).toBeTruthy();
   expect(screen.getByText("Bajar de peso")).toBeTruthy();
-  expect(screen.getByText("Meta 70 kg")).toBeTruthy();
+  expect(screen.getByText("70 kg")).toBeTruthy();
   expect(screen.queryByText("Objetivo de hoy")).toBeNull();
   expect(screen.queryByText("Registra tu peso")).toBeNull();
 });
