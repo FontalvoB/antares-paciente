@@ -28,9 +28,11 @@ const bot = (id: string, text: string, at = new Date().toISOString()): VitaHisto
 const PROMPT = "¿Qué me conviene priorizar hoy?";
 const promptTurn = (id: string, text: string): VitaHistoryInput[] =>
   [user(`${id}-u`, PROMPT, undefined, { promptKey: PROMPT }), bot(id, text)];
+// La sal es aleatoria: se excluye su valor para que unos dígitos al azar no
+// coincidan con un dato buscado (p. ej. «742»).
 const allStorage = () => Array.from({ length: localStorage.length }, (_, i) => {
   const key = localStorage.key(i)!;
-  return `${key}=${localStorage.getItem(key)}`;
+  return key === VITA_NAMESPACE_SALT_KEY ? key : `${key}=${localStorage.getItem(key)}`;
 }).join("\n");
 
 beforeEach(() => localStorage.clear());
