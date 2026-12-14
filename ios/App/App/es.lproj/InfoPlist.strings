@@ -4,7 +4,7 @@
 "NSCameraUsageDescription" = "Agentic Wellness AI usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.";
 "NSHealthShareUsageDescription" = "Agentic Wellness AI lee, solo con tu permiso, los pasos, la actividad, el sueño y la frecuencia cardíaca que tu accesorio guarda en Salud, para mostrarte tu progreso en el programa de bienestar. No vendemos estos datos ni los usamos para publicidad.";
 "NSHealthUpdateUsageDescription" = "Agentic Wellness AI usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.";
-"NSLocationWhenInUseUsageDescription" = "Agentic Wellness AI usa tu ubicación para mostrar tu ciudad en Inicio, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.";
+"NSLocationWhenInUseUsageDescription" = "Agentic Wellness AI usa tu ubicación para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.";
 "NSSpeechRecognitionUsageDescription" = "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.";
 "NSMicrophoneUsageDescription" = "El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.";
 "NSPhotoLibraryAddUsageDescription" = "Agentic Wellness AI guarda las fotos de tus comidas para tu registro nutricional.";

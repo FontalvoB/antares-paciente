@@ -236,3 +236,50 @@ ion-modal.voice-modal.vc-hands-free {
   background: var(--ui-surface);
   color: var(--ui-text);
 }
+
+/* Compartir un archivo en la llamada: el clip vive dentro del campo, a la
+   izquierda, con el tono del texto de ayuda; el estado se lee sobre el campo. */
+.voice-modal .vc-controls ion-button.vc-attach {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0 -6px 0 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-radius: 50%;
+  --color: var(--aw-muted);
+  --background-hover: currentColor;
+  --background-hover-opacity: .08;
+}
+.voice-modal .vc-controls ion-button.vc-attach ion-icon { font-size: 22px; }
+.voice-modal .vc-controls ion-button.vc-attach:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-controls ion-button.vc-attach { --color: var(--aw-iris-soft); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-controls ion-button.vc-attach:focus-visible { outline-color: var(--aw-aqua); }
+.vc-attach-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0 0 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--aw-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--aw-surface) 88%, transparent);
+  color: var(--aw-ink);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.vc-attach-status ion-icon { flex: 0 0 auto; font-size: 16px; color: var(--aw-iris); }
+.vc-attach-status.is-error { color: var(--ui-danger); }
+.vc-vita-scene[data-voice-phase="speaking"] .vc-attach-status {
+  border-color: color-mix(in srgb, var(--aw-iris-glow) 53%, transparent);
+  background: color-mix(in srgb, var(--aw-night) 85%, transparent);
+  color: var(--aw-surface);
+}
+.vc-vita-scene[data-voice-phase="speaking"] .vc-attach-status ion-icon { color: var(--aw-aqua); }
+@media (prefers-color-scheme: dark) {
+  .vc-vita-scene[data-voice-phase="speaking"] .vc-attach-status { background: var(--aw-night); color: var(--ui-text); }
+  .vc-vita-scene[data-voice-phase="speaking"] .vc-controls ion-button.vc-attach { --color: var(--ui-text-secondary); }
+}

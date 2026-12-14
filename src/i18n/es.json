@@ -6598,5 +6598,15 @@
   "Peso guardado.": "Peso guardado.",
   "No pudimos cargar los registros de tu equipo de salud.": "No pudimos cargar los registros de tu equipo de salud.",
   "No pudimos cargar tus registros de peso": "No pudimos cargar tus registros de peso",
-  "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.": "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual."
+  "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.": "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.",
+  "Subiendo tu archivo…": "Subiendo tu archivo…",
+  "Vita está leyendo tu archivo…": "Vita está leyendo tu archivo…",
+  "Archivo para Vita": "Archivo para Vita",
+  "Compartir un archivo con Vita": "Compartir un archivo con Vita",
+  "Compartir con Vita": "Compartir con Vita",
+  "Ayúdame a entender este archivo.": "Ayúdame a entender este archivo.",
+  "Vita no pudo leer el archivo. Inténtalo de nuevo.": "Vita no pudo leer el archivo. Inténtalo de nuevo.",
+  "El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}": "El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}",
+  "Te acabo de compartir un archivo.": "Te acabo de compartir un archivo.",
+  "Ubicación: {place}": "Ubicación: {place}"
 }

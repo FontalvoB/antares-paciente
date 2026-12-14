@@ -83,6 +83,8 @@
   overflow-wrap: anywhere;
 }
 .hm2-location ion-icon { flex: none; color: var(--ui-primary); }
+/* Una calle con número puede ser larga: una línea con elipsis; el nombre completo va en el título. */
+.hm2-location-name { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hm2-location ion-button {
   min-height: var(--ui-target);
   margin: 0;

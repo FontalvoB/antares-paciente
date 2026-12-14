@@ -22,12 +22,17 @@ import {
   useState,
 } from "react";
 import {
+  IonActionSheet,
   IonButton,
   IonIcon,
   IonInput,
   IonModal,
 } from "@ionic/react";
-import { call, chevronBack, mic, micOff } from "ionicons/icons";
+import { attachOutline, call, cameraOutline, chevronBack, documentOutline, imagesOutline, mic, micOff } from "ionicons/icons";
+import { CameraSource } from "@capacitor/camera";
+import { captureChatImage, dataUrlToBlob } from "../services/media/camera-service";
+import { VITA_FILE_ACCEPT } from "../services/chat/vita-attachments-service";
+import { useVoiceCallAttachment, type VoiceCallAttachment } from "../hooks/useVoiceCallAttachment";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { createVoiceMicLevel } from "../utils/voiceMicLevel";
 import { boostLevel, readAgentOutputLevel } from "../utils/agentLevel";
@@ -123,6 +128,8 @@ interface VoiceShellProps {
   onToggleMute: () => void;
   onHangUp: () => void;
   onSendText?: (text: string) => void;
+  /** Adjuntar un archivo en la llamada; sin él no se muestra el clip. */
+  attachment?: VoiceCallAttachment;
   elevenPresence?: boolean;
   compact?: boolean;
 }
@@ -157,10 +164,22 @@ function VoiceShell({
   onToggleMute,
   onHangUp,
   onSendText,
+  attachment,
   compact = false,
   elevenPresence = false,
 }: VoiceShellProps) {
   const t = useT();
+  const { lang } = useI18n();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [attachSheet, setAttachSheet] = useState(false);
+  const attachPhoto = (source: CameraSource) => void attachment?.share(async () => {
+    const photo = await captureChatImage(source, lang);
+    if (!photo) return null;
+    const extension = photo.mimeType === "image/png" ? "png" : "jpg";
+    return new File([dataUrlToBlob(photo.dataUrl)], `${t("Foto adjunta")}.${extension}`, { type: photo.mimeType });
+  });
+  const attachStatus = attachment?.status === "uploading" ? t("Subiendo tu archivo…")
+    : attachment?.status === "reading" ? t("Vita está leyendo tu archivo…") : "";
   const { voiceOpen, voiceMinimized, minimizeVoice, openVoice, closeVoice } =
     useApp();
   const dismissingToMinimize = useRef(false);
@@ -314,7 +333,29 @@ function VoiceShell({
                 <VitaActions actions={actions} onNavigate={minimizeVoice} channel="voice" />
               </div>
             ) : null}
+            {attachment && (attachStatus || attachment.error) && (
+              <p className={`vc-attach-status${attachment.error && !attachStatus ? " is-error" : ""}`}
+                role={attachment.error && !attachStatus ? "alert" : "status"}>
+                <IonIcon icon={attachOutline} aria-hidden="true" />
+                {attachStatus || attachment.error}
+              </p>
+            )}
             <form className="vc-controls" onSubmit={submitText}>
+              {attachment && (
+                <>
+                  <input ref={fileInput} type="file" accept={VITA_FILE_ACCEPT} hidden
+                    aria-label={t("Archivo para Vita")}
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = "";
+                      if (file) void attachment.share(() => file);
+                    }} />
+                  <IonButton fill="clear" className="vc-attach" aria-label={t("Compartir un archivo con Vita")}
+                    disabled={attachment.busy} onClick={() => setAttachSheet(true)}>
+                    <IonIcon slot="icon-only" icon={attachOutline} aria-hidden="true" />
+                  </IonButton>
+                </>
+              )}
               <IonInput
                 className="vc-input"
                 value={text}
@@ -342,6 +383,19 @@ function VoiceShell({
                 <IonIcon icon={call} />
               </IonButton>
             </form>
+            {attachment && (
+              <IonActionSheet
+                isOpen={attachSheet}
+                header={t("Compartir con Vita")}
+                onDidDismiss={() => setAttachSheet(false)}
+                buttons={[
+                  { text: t("Tomar foto"), icon: cameraOutline, handler: () => attachPhoto(CameraSource.Camera) },
+                  { text: t("Fotos"), icon: imagesOutline, handler: () => attachPhoto(CameraSource.Photos) },
+                  { text: t("Archivo"), icon: documentOutline, handler: () => fileInput.current?.click() },
+                  { text: t("Cancelar"), role: "cancel" },
+                ]}
+              />
+            )}
           </div>
         </div>
       </IonModal>
@@ -1370,10 +1424,25 @@ function ElevenVoiceBody({
         : phase === "muted" ? t("Micrófono silenciado")
           : phase === "thinking" ? t("Pensando…") : t("Vita te escucha");
 
+  // Vita habla del archivo: la lectura entra como contexto y el turno lo anuncia.
+  const attachment = useVoiceCallAttachment((reading) => {
+    try {
+      assertActive();
+    } catch (error) {
+      onConsentBlocked(error);
+      return;
+    }
+    // Sin conexión con el agente, la lectura igual queda en el chat de Vita.
+    if (eleven.status !== "connected") return;
+    eleven.sendContextualUpdate(t("El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}", { reading }));
+    eleven.sendUserMessage(t("Te acabo de compartir un archivo."));
+  });
+
   return (
     <VoiceShell
       actions={actions}
       active={active}
+      attachment={attachment}
       elevenPresence
       compact={compact}
       // Nivel del agente compuesto: RMS del SDK + energía espectral real
