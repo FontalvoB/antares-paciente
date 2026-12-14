@@ -11,7 +11,8 @@ import type { Screen } from "../../../types";
 import { ApiError, apiPost } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
-import { mounted, parseFrame, safeToMove, visit } from "./pilot";
+import { mounted, parseFrame, safeToMove, visit, visitElement } from "./pilot";
+import { VisibleControls, type Instruction } from "./visible";
 import "./pilot-host.css";
 
 export interface PilotSession {
@@ -20,6 +21,8 @@ export interface PilotSession {
   signal: AbortSignal;
   stop: () => void;
   checkReceipt: () => void;
+  observe?: (offset?: number) => ReturnType<VisibleControls["observe"]>;
+  interact?: (step: Instruction) => Promise<string>;
 }
 
 const destinations: Record<CaptureAction["kind"], Screen> = {
@@ -117,6 +120,10 @@ export function PilotHost({ session }: { session: PilotSession }) {
     const opts = { expectedUserId: session.owner, signal };
     let revision = 0;
     let active = false;
+    let local = false;
+    const controls = new VisibleControls(() => ({
+      owner: owner() ? session.owner : "", screen: latest.current.screen,
+    }));
     let planned: Screen | undefined;
     let reading: AbortController | undefined;
     let pending: CaptureAction | undefined;
@@ -167,6 +174,9 @@ export function PilotHost({ session }: { session: PilotSession }) {
     const stop = () => {
       if (signal.aborted) return;
       lifetime.abort();
+      controls.invalidate();
+      delete session.observe;
+      delete session.interact;
       reading?.abort();
       land();
       setDraft(undefined);
@@ -194,6 +204,8 @@ export function PilotHost({ session }: { session: PilotSession }) {
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); }, { signal });
     window.addEventListener("keydown", event => { if (event.key === "Escape") stop(); }, { signal });
     move.current = () => {
+      controls.invalidate();
+      if (local) return;
       if (signal.aborted || !revision) return;
       if (active) {
         if (planned !== latest.current.screen) stop();
@@ -312,6 +324,35 @@ export function PilotHost({ session }: { session: PilotSession }) {
         land();
       }
     }
+    session.observe = offset => {
+      guard();
+      if (!revision || active || sheet.current) throw Error("PILOT_BUSY");
+      return controls.observe(offset);
+    };
+    session.interact = async step => {
+      guard();
+      if (!revision || active || sheet.current || !safeToMove()) return "busy";
+      const before = latest.current.screen;
+      reading?.abort();
+      local = active = true;
+      setRunning(true);
+      try {
+        return await controls.act(step, signal, async el => {
+          await takeOff();
+          await visitElement(el, orb, signal, () => el.isConnected);
+          guard();
+        }, async () => false);
+      } finally {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        land();
+        local = active = false;
+        setRunning(false);
+        if (!signal.aborted) {
+          if (before !== latest.current.screen) void send("screen").then(listen).catch(fail);
+          else void listen().catch(fail);
+        }
+      }
+    };
     if (!session.signal.aborted) void send("start").then(listen).catch(fail);
     return () => {
       session.signal.removeEventListener("abort", stop);

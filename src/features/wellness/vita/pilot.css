@@ -2,14 +2,15 @@
   --vita-pilot-halo: var(--ion-color-primary, #5052d4);
 }
 
-[data-vita-target].vita-pilot-press {
+.vita-pilot-press {
+  --vita-pilot-halo: var(--ion-color-primary, #5052d4);
   outline: 2px solid var(--vita-pilot-halo);
   outline-offset: 2px;
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--vita-pilot-halo) 18%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-vita-target].vita-pilot-press {
+  .vita-pilot-press {
     animation: vita-pilot-touch 120ms ease-in-out;
   }
 }
