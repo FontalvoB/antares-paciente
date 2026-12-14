@@ -6607,5 +6607,6 @@
   "Ayúdame a entender este archivo.": "Help me understand this file.",
   "Vita no pudo leer el archivo. Inténtalo de nuevo.": "Vita couldn't read the file. Try again.",
   "El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}": "The patient shared a file during this call. Vita's reading of the file: {reading}",
-  "Te acabo de compartir un archivo.": "I just shared a file with you."
+  "Te acabo de compartir un archivo.": "I just shared a file with you.",
+  "Ubicación: {place}": "Location: {place}"
 }

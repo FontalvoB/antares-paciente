@@ -39,7 +39,7 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Agentic Wellness AI usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Agentic Wellness AI usa tu ubicación para mostrar tu ciudad en Inicio, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.</string>
+	<string>Agentic Wellness AI usa tu ubicación para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -6607,5 +6607,6 @@
   "Ayúdame a entender este archivo.": "Ayúdame a entender este archivo.",
   "Vita no pudo leer el archivo. Inténtalo de nuevo.": "Vita no pudo leer el archivo. Inténtalo de nuevo.",
   "El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}": "El paciente compartió un archivo en esta llamada. Lectura de Vita del archivo: {reading}",
-  "Te acabo de compartir un archivo.": "Te acabo de compartir un archivo."
+  "Te acabo de compartir un archivo.": "Te acabo de compartir un archivo.",
+  "Ubicación: {place}": "Ubicación: {place}"
 }

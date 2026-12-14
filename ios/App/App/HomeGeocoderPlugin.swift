@@ -25,8 +25,16 @@ final class HomeGeocoderPlugin: CAPPlugin, CAPBridgedPlugin {
                     call.reject("Could not resolve locality")
                     return
                 }
+                // Geocodificador de Apple: gratis y sin clave. Inicio elige qué mostrar
+                // (calle y número, barrio o ciudad) según la precisión de la posición.
                 let place = placemarks?.first
-                call.resolve(["name": place?.locality ?? place?.subLocality ?? ""])
+                call.resolve([
+                    "name": place?.name ?? "",
+                    "thoroughfare": place?.thoroughfare ?? "",
+                    "subThoroughfare": place?.subThoroughfare ?? "",
+                    "subLocality": place?.subLocality ?? "",
+                    "locality": place?.locality ?? "",
+                ])
             }
         }
     }
