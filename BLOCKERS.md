@@ -448,3 +448,20 @@ LISTO PARA DEV agent/ios-ui=9eeab427eba8e682d3a6c8da5276d7a36c279a7e (2026-12-13
 En 2 de 6 corridas locales completas de `test:e2e:vitals` con 4 workers, KAN173-02 en chromium se quedó en «Contactos de emergencia». El celular del contacto principal aparecía vacío después de `fill("3001234567")`, que viene tras el aviso del celular que falta. Aislada pasa 8 de 8 y no falló en CI (run 49176515767). El código de `EmergencyContactFields` y `contactSteps` no cambia desde el 10 de diciembre. No modifiqué la prueba para no ocultar un posible campo que pierde lo escrito justo después de `setFocus` en `PaidObjectiveWizard`. El dueño del cuestionario debe reproducirlo con trace.
 
 LISTO PARA DEV agent/ios-ui=98730ff88fbd2a0bde425bb32087428f57b4804b (2026-12-13: 9eeab427 + corrección de la E2E kan173 para Medicación y la carrera de foco del chat; E2E de Validaciones 28/28 en chromium y webkit, dos corridas sin reintentos; suite completa 3074/3074 en 9eeab427, mismo código; App.app de 9eeab427 en ios/DerivedData-agent)
+### 2026-12-13 · MED-2 · Acceso clínico y verificación del registro
+
+LISTO PARA DEPLOY ai-service=968bb37
+
+El despliegue 9b5d8e05 desbloqueó ambas rutas. La cuenta de prueba obtuvo HTTP 200 en pautas e historial, con cero pautas vigentes. La app permite autogestión, pero StaffAsync exige audiencia ERP y Medications.Manage para crear pautas PRN. El inicio de sesión ERP con la cuenta de prueba devolvió 401. Se necesita una sesión clínica de prueba autorizada o que el clínico cree una pauta con los parámetros de prueba aprobados según docs/medication-prn.md. Sin pauta no se puede verificar una confirmación real ni su aparición en el historial.
+
+Se reprodujo la respuesta genérica en 5,5 s con 33c7a17. El cambio de ai-service 968bb37 reconoce la declaración, consulta la pauta sin inventar dosis y ofrece registrar el síntoma cuando falta. El enrutador, grafo y transporte simulado cubren la propuesta, el seguimiento y la confirmación. Ruff correcto, pytest 4770 pasaron y 120 se omitieron. Tras desplegar comprobar primero la ausencia de pauta, después la tarjeta con pauta, el recibo idempotente y una sola entrada de historial.
+
+### 2026-12-13 · MED-1 · Recordatorio en una hora
+
+LISTO PARA DEPLOY ai-service=b2e73d9 backend=6968da83
+
+Con 968bb37 y 2c3b877c reproduje en dev «Recuérdame mi medicamento en una hora» en 4,4 s, sin tarjeta y con canSnooze=true. El enrutador no reconocía ese pedido y el contrato solo aceptaba 15 y 30 minutos. El backend ahora selecciona la toma pendiente más cercana ya vencida, proyecta la siguiente y conserva la entrega automática anterior. Las pruebas de chat y voz validan hora local, tarjeta y ausencia de escritura antes de confirmar. Compilación correcta, 3643 unitarias pasaron y 105 se omitieron. La prueba PostgreSQL de entrega única requiere COP_TEST_DB_CONNECTION. Ruff correcto, pytest 4791 aprobadas y 120 omitidas.
+
+Al revisar los workflows de dev, los últimos runs eran 49181175822 y 49181178020, ambos anteriores a la corrección. Se necesita que el orquestador despliegue backend y después ai-service. Verificar la frase en dev, contrastar la tarjeta con me/medications, confirmar y comprobar que dos lecturas conservan el mismo scheduledAt, estado pending y snoozedUntil a 3600 segundos. Sin toma elegible, comprobar la hora local de la próxima sin crear aviso.
+
+MED-2 sigue sin pauta en la cuenta. La sesión de app permite consultar la lista, pero crear una pauta exige acceso clínico ERP con Medications.Manage. No hay una sesión clínica de prueba disponible.
