@@ -1,0 +1,134 @@
+/* ---- Entrada bajo el objetivo: texto silencioso, nunca un CTA primario ---- */
+.hm2-screen ion-button.hm2-pace {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--ui-target);
+  height: auto;
+  margin: 0;
+  --background: transparent;
+  --background-activated: var(--ui-primary);
+  --background-activated-opacity: .06;
+  --color: var(--ui-text-secondary);
+  --border-radius: var(--ui-radius-sm);
+  --padding-start: 0;
+  --padding-end: var(--ui-space-1);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  font: var(--ui-text-label);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+.hm2-pace::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.hm2-pace-copy { display: inline-flex; align-items: center; gap: 6px; min-inline-size: 0; text-align: start; }
+.hm2-pace-copy > ion-icon { flex: none; font-size: 15px; color: var(--ui-primary-pressed); }
+.hm2-pace-name { color: var(--ui-text); font-weight: 600; }
+.hm2-pace-dot { color: var(--ui-text-secondary); }
+.hm2-pace-action { color: var(--ui-primary-pressed); font-weight: 650; }
+.hm2-pace[data-state="waiting"] .hm2-pace-action,
+.hm2-pace[data-state="blocked"] .hm2-pace-action { color: var(--ui-text-secondary); font-weight: 500; }
+.hm2-pace-chevron { flex: none; font-size: 13px; color: var(--ui-text-secondary); }
+
+/* ---- Hoja de revisión ---- */
+ion-modal.hm2-sheet.hm2-pace-sheet { --height: min(92%, 700px); }
+.hm2-pace-sheet .hm2-remaining-panel { padding-bottom: calc(120px + var(--ion-safe-area-bottom, 0px)); }
+.hm2-pace-panel { display: grid; gap: var(--ui-space-4); margin-block-start: var(--ui-space-2); }
+.hm2-pace-lead { margin: 0; color: var(--aw-ink); font: var(--ui-text-body); font-size: .9375rem; }
+.hm2-pace-reason { margin: 0; color: var(--aw-ink); font: var(--ui-text-body); }
+.hm2-pace-error {
+  margin: 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--ui-danger) 10%, transparent);
+  color: var(--ui-danger);
+  font: var(--ui-text-body);
+}
+.hm2-pace-skeleton { width: 70%; height: 1rem; margin: 0; }
+.hm2-pace-skeleton-table { width: 100%; height: 7rem; margin: 0; border-radius: var(--ui-radius-sm); }
+
+/* Antes y después: la columna nueva manda. */
+.hm2-pace-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.hm2-pace-compare thead th {
+  padding: 0 0 var(--ui-space-2);
+  color: var(--aw-muted);
+  font: var(--ui-text-caption);
+  text-align: start;
+  vertical-align: bottom;
+}
+.hm2-pace-compare thead th span { display: block; margin-block-start: 2px; color: var(--aw-ink); font: var(--ui-text-title-s); }
+.hm2-pace-compare tbody tr { border-block-start: 1px solid var(--aw-line); }
+.hm2-pace-compare tbody th {
+  padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-3) 0;
+  color: var(--aw-muted);
+  font: var(--ui-text-label);
+  text-align: start;
+  font-weight: 500;
+}
+.hm2-pace-compare tbody td { padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-3) 0; color: var(--aw-muted); font: var(--ui-text-body); }
+.hm2-pace-compare td.hm2-pace-next { color: var(--aw-ink); font: var(--ui-text-title-s); white-space: nowrap; }
+.hm2-pace-next ion-icon { margin-inline-end: 4px; font-size: 13px; color: var(--ui-primary-pressed); vertical-align: -1px; }
+
+.hm2-pace-terms { display: grid; gap: var(--ui-space-2); margin: 0; padding-inline-start: 1.1em; color: var(--aw-ink); font: var(--ui-text-body); }
+.hm2-pace-terms li::marker { color: var(--ui-primary-pressed); }
+
+.hm2-pace-check {
+  --size: 22px;
+  --checkbox-background-checked: var(--ui-primary);
+  --border-color-checked: var(--ui-primary);
+  min-height: var(--ui-target);
+  color: var(--aw-ink);
+  font: var(--ui-text-body);
+}
+.hm2-pace-check::part(label) { white-space: normal; line-height: 1.4; }
+
+.hm2-pace-current { display: grid; gap: 0; margin: 0; }
+.hm2-pace-current > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding-block: var(--ui-space-3);
+  border-block-end: 1px solid var(--aw-line);
+}
+.hm2-pace-current dt { color: var(--aw-muted); font: var(--ui-text-label); }
+.hm2-pace-current dd { margin: 0; color: var(--aw-ink); font: var(--ui-text-title-s); font-variant-numeric: tabular-nums; }
+
+/* Mantener presionado: el relleno muestra cuánto falta. */
+.hm2-pace-hold-wrap { display: grid; gap: var(--ui-space-2); }
+.hm2-sheet ion-button.hm2-pace-hold {
+  position: relative;
+  min-height: 52px;
+  margin: 0;
+  /* El avance del gesto pinta el botón de izquierda a derecha. */
+  --background: linear-gradient(90deg, color-mix(in srgb, var(--ui-primary) 68%, #000) var(--hold-pct, 0%), var(--ui-primary) var(--hold-pct, 0%));
+  --background-activated: var(--ui-primary);
+  --background-activated-opacity: 0;
+  --color: var(--ui-on-primary, #fff);
+  --border-radius: var(--ui-radius-sm);
+  --overflow: hidden;
+  font-weight: 650;
+  text-transform: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.hm2-pace-hold::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.hm2-pace-hold-label ion-spinner { width: 20px; height: 20px; color: currentColor; }
+
+.hm2-sheet ion-button.hm2-pace-slower {
+  min-height: var(--ui-target);
+  margin: 0;
+  --color: var(--ui-primary-pressed);
+  font-weight: 600;
+  text-transform: none;
+}
+
+.hm2-pace-done { justify-items: start; }
+.hm2-pace-done-icon { font-size: 36px; color: var(--ui-success); }
+.hm2-pace-done .hm2-pace-current,
+.hm2-pace-done ion-button { justify-self: stretch; }

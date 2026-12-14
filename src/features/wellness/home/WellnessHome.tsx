@@ -66,6 +66,10 @@ import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils
 import { HomeLocation } from "./HomeLocation";
 import { homeInsights, homeTodayInsights } from "./home-insights";
 import { HomeGoalProgress } from "./HomeGoalProgress";
+import { HomePaceEntry } from "./HomePaceEntry";
+import { HomePaceSheet } from "./HomePaceSheet";
+import { homePaceEntry } from "./home-pace";
+import { useMotorPace } from "./useMotorPace";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
 import { HomeRemaining, HomeRemainingTrigger } from "./HomeRemaining";
@@ -116,6 +120,8 @@ export function WellnessHome({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [compassOpen, setCompassOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
+  const [paceOpen, setPaceOpen] = useState(false);
+  const afterPace = useRef<(() => void) | null>(null);
   const afterExplore = useRef<(() => void) | null>(null);
   const afterShortcuts = useRef<(() => void) | null>(null);
   const afterCompass = useRef<AppScreen | null>(null);
@@ -166,6 +172,10 @@ export function WellnessHome({
     ? motor.day.exercise.minutes : null;
   const pendingCount = remainingHomeActions(today)?.pending.length ?? null;
   const verifiedGoal = verifiedPlanGoal(data, motor, planOwner);
+  // Acelerar solo existe para objetivos de bajar o definir, con el plan propio confirmado.
+  const paceEnabled = today.status === "ready" && (verifiedGoal === GOAL_LABEL.bajar || verifiedGoal === GOAL_LABEL.def);
+  const pace = useMotorPace(planOwner, paceEnabled);
+  const paceEntry = homePaceEntry(pace.state.status === "off" ? undefined : pace.state.review);
   const motorStatus =
     motor.kind === "locked"
       ? motor.contentReview ? CONTENT_REVIEW_NOTICE : MOTOR_PLAN_STATE.locked
@@ -217,7 +227,7 @@ export function WellnessHome({
     setVitaVoiceOrigin(buildVitaModuleContext("home", vitaSummary));
     openVoice();
   };
-  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
+  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen || paceOpen
     || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending);
   const showVoiceIntro = useHomeVitaIntro(planOwner, lang, overlayOpen, startHomeVoice);
   const askVita = () => {
@@ -474,11 +484,14 @@ export function WellnessHome({
               inView={headInView}
               greeting={greeting}
               insights={insights}
-              goalProgress={<HomeGoalProgress
-                goal={verifiedGoal}
-                weight={weight}
-                onOpen={() => navigate("wellness-weight")}
-              />}
+              goalProgress={<>
+                <HomeGoalProgress
+                  goal={verifiedGoal}
+                  weight={weight}
+                  onOpen={() => navigate("wellness-weight")}
+                />
+                {paceEntry.kind !== "hidden" && <HomePaceEntry entry={paceEntry} onOpen={() => setPaceOpen(true)} />}
+              </>}
             />
           </header>
 
@@ -614,6 +627,21 @@ export function WellnessHome({
         onOpenStep={(screen) => afterClosingRemaining(() => screen === "wellness-diet" ? openNutritionToday() : navigate(screen))}
         onNoPlan={() => afterClosingRemaining(() => motor.kind === "unlinked" ? openTests() : navigate("wellness-goal"))}
       />
+
+      {planOwner && (
+        <HomePaceSheet open={paceOpen} owner={planOwner} state={pace.state} onRetry={pace.reload}
+          onClose={() => setPaceOpen(false)}
+          onDidDismiss={() => {
+            setPaceOpen(false);
+            const action = afterPace.current;
+            afterPace.current = null;
+            action?.();
+          }}
+          onLogWeight={() => {
+            afterPace.current = () => navigate("wellness-weight");
+            setPaceOpen(false);
+          }} />
+      )}
 
       {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 
