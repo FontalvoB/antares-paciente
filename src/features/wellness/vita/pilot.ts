@@ -3,6 +3,8 @@ import { vitaScreens } from "../../../utils/vitaActions";
 import { hasCaptureDetails, parseCapture, type CaptureAction } from "../../../services/chat/vita-capture";
 import type { Screen } from "../../../types";
 import { light } from "../../../services/haptics";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import "./pilot.css";
 
 type Control = Exclude<keyof typeof contract.catalog, "navigate" | "capture">;
 export type PilotAction = { type: "navigate"; destination: Screen } | CaptureAction |
@@ -49,6 +51,12 @@ export function pilotControl(id: string, run: () => void, mounted: () => boolean
   };
 }
 
+export function usePilotControl(id: string, run: () => void, ready: () => boolean) {
+  const latest = useRef({ run, ready });
+  useLayoutEffect(() => { latest.current = { run, ready }; });
+  return useMemo(() => pilotControl(id, () => latest.current.run(), () => latest.current.ready()), [id]);
+}
+
 export async function mounted<T>(resolve: () => T | undefined, signal: AbortSignal): Promise<T> {
   const deadline = performance.now() + 3200;
   while (performance.now() < deadline) {
@@ -72,10 +80,8 @@ function unique(id: string, page?: Screen) {
 export function safeToMove() {
   return !document.hidden && !document.querySelector(
     "ion-modal.show-modal:not(.voice-modal),ion-alert:not(.overlay-hidden),.sos-overlay," +
-    "ion-action-sheet:not(.overlay-hidden),[data-vita-dirty],.kb-open"
-  ) && !Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-    '.router-page input:not([type="hidden"]),.router-page textarea'
-  )).some(el => el.value !== el.defaultValue || document.activeElement === el);
+    "ion-action-sheet:not(.overlay-hidden),[data-vita-dirty=true],.kb-open"
+  );
 }
 
 export async function visit(id: string, page: Screen | undefined, orb: HTMLElement,
@@ -85,7 +91,18 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
   const control = controls.get(node);
   if (activate && !control) throw Error("PILOT_NO_ADAPTER");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  node.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+  node.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduced ? "instant" : "smooth" });
+  if (!reduced) {
+    let previous = node.getBoundingClientRect();
+    let stable = 0;
+    const started = performance.now();
+    await mounted(() => {
+      const next = node.getBoundingClientRect();
+      stable = next.top === previous.top && next.left === previous.left ? stable + 1 : 0;
+      previous = next;
+      return stable >= 4 && performance.now() - started >= 100 ? true : undefined;
+    }, signal);
+  }
   const rect = node.getBoundingClientRect();
   const x = Math.max(4, Math.min(innerWidth - 48, rect.right - 36));
   const y = Math.max(6, Math.min(innerHeight - 50, rect.top - 32));
@@ -106,7 +123,7 @@ export async function visit(id: string, page: Screen | undefined, orb: HTMLEleme
   node.classList.add("vita-pilot-press");
   try {
     if (activate) light();
-    await new Promise(resolve => setTimeout(resolve, reduced ? 0 : 115));
+    await new Promise(resolve => setTimeout(resolve, reduced ? 0 : 120));
     signal.throwIfAborted();
     if (!node.isConnected || controls.get(node) !== control) throw Error("PILOT_STALE");
     if (activate && control) {

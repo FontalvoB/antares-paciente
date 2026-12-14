@@ -65,7 +65,7 @@ export function ManualEntry({
   };
   const text = query.trim();
   return (
-    <div className="wl-diet-manual">
+    <div className="wl-diet-manual" data-vita-dirty={items.length > 0 || editing != null || undefined}>
       <IonSearchbar
         value={query}
         debounce={0}

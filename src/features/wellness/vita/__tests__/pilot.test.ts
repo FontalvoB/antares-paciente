@@ -33,9 +33,29 @@ describe("piloto", () => {
     const input = document.createElement("input");
     document.body.className = "router-page";
     document.body.append(input);
-    input.value = "borrador";
+    input.value = "búsqueda prellenada";
+    expect(safeToMove()).toBe(true);
+    input.dataset.vitaDirty = "true";
     expect(safeToMove()).toBe(false);
     document.body.className = "";
+  });
+  it("espera el desplazamiento suave antes de volar", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const node = document.createElement("div");
+    const orb = document.createElement("div");
+    node.dataset.vitaTarget = "nutrition.summary";
+    node.getClientRects = vi.fn().mockReturnValue([{}]);
+    node.scrollIntoView = vi.fn();
+    let reads = 0;
+    node.getBoundingClientRect = () => new DOMRect(0, Math.max(20, 100 - ++reads * 10), 40, 40);
+    orb.animate = vi.fn().mockImplementation(() => {
+      expect(reads).toBeGreaterThan(8);
+      return { finished: Promise.resolve() };
+    });
+    document.body.append(node, orb);
+    await visit("nutrition.summary", undefined, orb, new AbortController().signal);
+    expect(node.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
+    expect(orb.animate).toHaveBeenCalledOnce();
   });
   it("movimiento reducido, adaptador local y cancelación sin clic sintético", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
@@ -52,6 +72,7 @@ describe("piloto", () => {
     await visit("nutrition.entry", undefined, orb, controller.signal, true);
     expect(run).toHaveBeenCalledOnce();
     expect(click).not.toHaveBeenCalled();
+    expect(node.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: "instant" }));
     controller.abort();
     await expect(visit("nutrition.entry", undefined, orb, controller.signal, true)).rejects.toThrow();
     expect(run).toHaveBeenCalledOnce();
