@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomeGoalProgress } from "../HomeGoalProgress";
@@ -11,30 +12,47 @@ vi.mock("../../../../i18n/I18nContext", () => ({
 
 afterEach(cleanup);
 
-const plan = {
-  startDate: "2026-11-29", createdAt: "2026-12-01T12:00:00Z", totalDays: 365,
-  weightKg: 82, targetWeightKg: 74,
-};
+const initial = { start: null, latest: null, target: null, status: "ready", loadFailed: false } as const;
+const point = (kg: number, date: string) => ({ kg, date, source: "clinical" as const });
+function renderGoal(weight: Partial<ComponentProps<typeof HomeGoalProgress>["weight"]>,
+  goal: string | null = "Bajar de peso", onOpen = vi.fn()) {
+  return render(<HomeGoalProgress goal={goal} weight={{ ...initial, ...weight }} onOpen={onOpen} />);
+}
 
 describe("Avance del objetivo en Inicio", () => {
-  it("muestra el cambio hacia la meta de peso desde la medición inicial", () => {
-    const { container } = render(<HomeGoalProgress goal="Bajar de peso" plan={plan} day={12}
-      weight={{ date: "2026-12-10", kg: 78.8, source: "clinical" }} loading={false} onDefine={vi.fn()} />);
-    expect(screen.getByText("3,2 de 8 kg")).toBeTruthy();
-    expect(container.querySelector("ion-progress-bar")?.value).toBeCloseTo(0.4);
+  it.each([
+    [74.6, 71.6, 62, 66, 3 / 8.6],
+    [62, 68, 74, 76, 0.5],
+    [72, 75, 62, 66, 0],
+    [72, 65, 62, 66, 1],
+    [72, 60, 62, 66, 0],
+  ])("mide el avance de %s a %s con meta %s–%s", (start, latest, lo, hi, progress) => {
+    const { container } = renderGoal({
+      start: point(start, "2026-11-29"), latest: point(latest, "2026-12-14"), target: { lo, hi },
+    });
+    expect(container.querySelector("ion-progress-bar")?.value).toBeCloseTo(progress);
   });
 
-  it("usa el día confirmado cuando el plan no define una meta de peso", () => {
-    render(<HomeGoalProgress goal="Subir masa muscular" plan={{ ...plan, targetWeightKg: null }}
-      day={12} weight={null} loading={false} onDefine={vi.fn()} />);
-    expect(screen.getByText("Día 12 de 365")).toBeTruthy();
+  it("muestra inicio, peso actual y cambio sin barra cuando falta el rango objetivo", () => {
+    const { container } = renderGoal({ start: point(74.6, "2026-11-29"), latest: point(71.6, "2026-12-14") }, null);
+    expect(screen.getByText("Peso e IMC")).toBeTruthy();
+    expect(screen.getByText("74,6 → 71,6 kg")).toBeTruthy();
+    expect(screen.getByText("· −3 kg")).toBeTruthy();
+    expect(container.querySelector("ion-progress-bar")).toBeNull();
   });
 
-  it("ofrece definir el objetivo si el único peso es anterior al objetivo vigente", () => {
-    const onDefine = vi.fn();
-    render(<HomeGoalProgress goal="Bajar de peso" plan={plan} day={12}
-      weight={{ date: "2026-11-29", kg: 78.8, source: "clinical" }} loading={false} onDefine={onDefine} />);
-    fireEvent.click(screen.getByText("Definir mi objetivo"));
-    expect(onDefine).toHaveBeenCalledOnce();
+  it("invita a registrar el primer peso y abre la pantalla de peso", () => {
+    const onOpen = vi.fn();
+    renderGoal({}, "Subir masa muscular", onOpen);
+    fireEvent.click(screen.getByText("Registra tu peso"));
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it("con un registro presenta el peso sin inventar una segunda medición", () => {
+    const latest = point(74.6, "2026-12-14");
+    const { container } = renderGoal({ start: latest, latest, target: { lo: null, hi: 66 } });
+    expect(screen.getByText("74,6 kg")).toBeTruthy();
+    expect(screen.getByText("· meta Hasta 66 kg")).toBeTruthy();
+    expect(container.querySelector("ion-progress-bar")?.value).toBe(0);
   });
 });

@@ -73,6 +73,7 @@ describe("useHomeBodyWeight", () => {
     }))), {}, true);
     expect(result.trend).toHaveLength(8);
     expect(result.trend[0].kg).toBe(85);
+    expect(result.start?.kg).toBe(83);
     expect(result.bmi).toBeNull();
   });
 

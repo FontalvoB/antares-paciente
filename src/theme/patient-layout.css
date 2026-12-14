@@ -247,10 +247,6 @@ body:has(.patient-layout):not(.vita-panel-open) ion-toast.wellness-reminder-toas
     background: var(--ui-success-soft);
     color: var(--ui-success);
   }
-  .hm2-screen .vita-home-composer-inline ion-button.vita-home-mic {
-    --background: var(--ui-primary);
-    --color: var(--ui-on-primary);
-  }
   .patient-layout .wl-diet-tabs ion-segment-button {
     --indicator-color: var(--ui-primary-soft);
     --color-checked: var(--ui-primary-pressed);

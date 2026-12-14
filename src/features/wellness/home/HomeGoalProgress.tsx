@@ -1,62 +1,59 @@
 import { IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { flagOutline } from "ionicons/icons";
+import { chevronForward, scaleOutline } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
-import { toLocalISODate } from "../../../utils/dates";
-import type { WellnessPlanSnapshot } from "../state/wellness-home-store";
-import type { WeightPoint } from "./useHomeBodyWeight";
+import type { useHomeBodyWeight } from "./useHomeBodyWeight";
+import { formatWeightTarget, weightGoalProgress } from "./weight-goal";
 
 type Props = {
   goal: string | null;
-  plan: Pick<WellnessPlanSnapshot, "createdAt" | "startDate" | "weightKg" | "targetWeightKg" | "totalDays">;
-  day: number | null;
-  weight: WeightPoint | null;
-  loading: boolean;
-  onDefine: () => void;
+  weight: Pick<ReturnType<typeof useHomeBodyWeight>, "start" | "latest" | "target" | "status" | "loadFailed">;
+  onOpen: () => void;
 };
 
-function goalProgress({ goal, plan, day, weight }: Props) {
-  if (!goal) return null;
-  const { weightKg: baseline, targetWeightKg: target } = plan;
-  if (target != null) {
-    const goalDate = plan.createdAt ? toLocalISODate(new Date(plan.createdAt)) : plan.startDate;
-    if (!baseline || !weight || weight.date < plan.startDate || weight.date < goalDate || target === baseline) return null;
-    const total = Math.abs(target - baseline);
-    const done = Math.max(0, (weight.kg - baseline) * Math.sign(target - baseline));
-    return { done, total, unit: "kg" } as const;
-  }
-  return day !== null && day > 0 && plan.totalDays >= day
-    ? { done: day, total: plan.totalDays, unit: "days" } as const
-    : null;
-}
-
-export function HomeGoalProgress(props: Props) {
+export function HomeGoalProgress({ goal, weight, onOpen }: Props) {
   const { t, lang } = useI18n();
-  const progress = goalProgress(props);
-  if (props.loading && !progress) {
-    return <div className="hm2-goal" role="status" aria-label={t("Cargando…")}><IonSkeletonText /></div>;
-  }
-  if (!progress || !props.goal) {
-    return (
-      <IonButton fill="clear" className="hm2-goal-define" onClick={props.onDefine}>
-        <IonIcon slot="start" icon={flagOutline} aria-hidden="true" />
-        {t("Definir mi objetivo")}
-      </IonButton>
-    );
+  const { start, latest, target, status, loadFailed } = weight;
+  if (status === "loading" && !latest) {
+    return <div className="hm2-goal hm2-goal-loading" role="status" aria-label={t("Cargando…")}><IonSkeletonText /></div>;
   }
 
-  const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO", { maximumFractionDigits: 1 });
-  const done = number.format(progress.done);
-  const total = number.format(progress.total);
-  const label = progress.unit === "kg"
-    ? t("{done} de {total} kg", { done, total })
-    : t("Día {day} de {total}", { day: done, total });
+  const locale = lang === "en" ? "en-US" : "es-CO";
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const percent = new Intl.NumberFormat(locale, { style: "percent" });
+  const hasChange = start && latest && start.date !== latest.date;
+  const journey = latest && (hasChange
+    ? t("{start} → {current} kg", { start: number.format(start.kg), current: number.format(latest.kg) })
+    : t("{value} kg", { value: number.format(latest.kg) }));
+  const progress = start && latest && target ? weightGoalProgress(start, latest, target) : null;
+  const detail = target && latest
+    ? t("meta {range}", { range: formatWeightTarget(target, number.format, t) })
+    : hasChange
+      ? t("{value} kg", {
+        value: new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" })
+          .format(latest.kg - start.kg).replace("-", "−"),
+      })
+      : null;
+  const title = goal ? t(goal) : t("Peso e IMC");
+  const empty = t(loadFailed ? "Peso e IMC" : "Registra tu peso");
+  const progressLabel = progress && (progress.inside
+    ? t("Estás dentro de tu rango objetivo.")
+    : t("{progress} de avance hacia tu meta de peso", { progress: percent.format(progress.share) }));
+
   return (
-    <div className="hm2-goal">
-      <p className="hm2-goal-copy">
-        <strong><IonIcon icon={flagOutline} aria-hidden="true" />{t(props.goal)}</strong>
-        <span>{label}</span>
-      </p>
-      <IonProgressBar value={Math.min(1, progress.done / progress.total)} aria-hidden="true" />
-    </div>
+    <IonButton fill="clear" className="hm2-goal" onClick={onOpen}
+      aria-label={latest ? [title, journey, detail, progressLabel].filter(Boolean).join(". ") : empty}>
+      <IonIcon slot="start" icon={scaleOutline} aria-hidden="true" />
+      <span className="hm2-goal-copy">
+        <strong>{latest ? title : empty}</strong>
+        {latest && (
+          <span className="hm2-goal-line">
+            <span>{journey}</span>
+            {detail && <span>· {detail}</span>}
+          </span>
+        )}
+        {progress && <IonProgressBar value={progress.share} aria-hidden="true" />}
+      </span>
+      <IonIcon slot="end" icon={chevronForward} aria-hidden="true" />
+    </IonButton>
   );
 }

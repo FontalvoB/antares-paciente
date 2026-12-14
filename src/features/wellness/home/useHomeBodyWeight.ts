@@ -32,7 +32,9 @@ export function buildHomeBodyWeight(
     // Ante un cierre ya confirmado por el Motor se prefiere ese dato al caché local.
     for (const log of motor.day.sync?.logs ?? []) add(log.date, log.weightKg, "close-day");
   }
-  const trend = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-8);
+  const seriesByDate = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const trend = seriesByDate.slice(-8);
+  const start = seriesByDate.at(0) ?? null;
   const latest = trend.at(-1) ?? null;
   const previous = trend.at(-2) ?? null;
   const heightCm = history?.heightCm;
@@ -41,7 +43,7 @@ export function buildHomeBodyWeight(
   const category: "under" | "reference" | "over" | "obesity" | null = bmi === null ? null : bmi < 18.5 ? "under" : bmi < 25 ? "reference" : bmi < 30 ? "over" : "obesity";
   return {
     status: loading ? "loading" as const : "ready" as const,
-    latest, previous, trend, heightM, bmi, category, canRecordToday, target,
+    start, latest, previous, trend, heightM, bmi, category, canRecordToday, target,
     /** El historial clínico no cargó (no incluye 404 «sin inscripción», que es vacío honesto). */
     loadFailed: !loading && loadFailed,
   };

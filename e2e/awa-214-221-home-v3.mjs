@@ -39,6 +39,7 @@ async function expectQuickGrid(page, { textScaled = false } = {}) {
   const grid = page.locator(".hm2-quick");
   const shortcuts = grid.locator("[data-quick]");
   await expect(shortcuts).toHaveCount(4);
+  await expect(grid.locator(".hm2-quick-meta")).toHaveCount(0);
   for (const shortcut of await shortcuts.all()) await expect(shortcut).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   const boxes = await grid.evaluate((list) => [...list.querySelectorAll("[data-quick]")].map((button) => {
@@ -46,8 +47,6 @@ async function expectQuickGrid(page, { textScaled = false } = {}) {
     const bounds = list.getBoundingClientRect();
     const inner = button.querySelector(".hm2-quick-inner");
     const label = inner.querySelector(".hm2-quick-label");
-    const metaNode = inner.querySelector(".hm2-quick-meta");
-    const meta = metaNode?.getClientRects().length ? metaNode : null;
     const labelStyle = getComputedStyle(label);
     const image = inner.querySelector(".hm2-quick-art");
     const art = image.getBoundingClientRect();
@@ -56,16 +55,15 @@ async function expectQuickGrid(page, { textScaled = false } = {}) {
     const nativeStyle = getComputedStyle(native);
     return {
       left, top, right, width, height,
-      labelFits: label.scrollWidth === label.clientWidth && (!meta || meta.scrollWidth === meta.clientWidth),
+      labelFits: label.scrollWidth === label.clientWidth,
       labelLines: Math.round(label.getBoundingClientRect().height / Number.parseFloat(labelStyle.lineHeight)),
       labelText: label.textContent,
       labelWidth: label.clientWidth,
       artAboveLabel: art.bottom <= label.getBoundingClientRect().top,
-      metaBelowLabel: !meta || meta.getBoundingClientRect().top >= label.getBoundingClientRect().bottom,
       centered: labelStyle.textAlign === "center" && Math.abs(art.x + art.width / 2 - (left + width / 2)) < 1,
       touchable: target.width >= 44 && target.height >= 44 && target.width >= width - 1 && target.height >= height - 1,
       fitsRow: list.scrollWidth === list.clientWidth && left >= bounds.left - 1 && right <= bounds.right + 1,
-      transparent: [list, button.parentElement, button, native, inner, image].every((element) => {
+      transparent: [button.parentElement, button, native, inner, image].every((element) => {
         const style = getComputedStyle(element);
         return style.backgroundColor === "rgba(0, 0, 0, 0)" && style.backgroundImage === "none";
       }),
@@ -74,37 +72,15 @@ async function expectQuickGrid(page, { textScaled = false } = {}) {
   }));
   const first = boxes[0];
   for (const [index, box] of boxes.entries()) {
-    assert.ok(Math.abs(box.top - first.top) < 1, "Los cuatro accesos comparten una sola fila");
-    assert.ok(Math.abs(box.width - first.width) < 1 && Math.abs(box.height - first.height) < 1);
-    assert.ok(box.fitsRow && (index === 0 || box.left >= boxes[index - 1].right));
+    if (!textScaled) assert.ok(Math.abs(box.top - first.top) < 1, "Los cuatro accesos comparten una sola fila");
+    assert.ok(box.fitsRow);
+    if (index > 0 && Math.abs(box.top - boxes[index - 1].top) < 1) assert.ok(box.left >= boxes[index - 1].right);
     assert.ok(box.labelFits && (textScaled || box.labelLines <= 3),
       `«${box.labelText}» ocupa ${box.labelLines} líneas en ${box.labelWidth} px a ${page.viewportSize().width} px`);
-    assert.ok(box.artAboveLabel && box.metaBelowLabel && box.centered && box.touchable);
+    assert.ok(box.artAboveLabel && box.centered && box.touchable);
     assert.ok(box.transparent && box.borderless);
   }
   return first;
-}
-
-async function measureHomeRing(page) {
-  return page.getByRole("progressbar", { name: "Actividades completadas" }).evaluate((ring) => {
-    const count = ring.querySelector(".hm2-plan-step-count");
-    const caption = ring.nextElementSibling;
-    const box = ring.getBoundingClientRect();
-    const text = count.getBoundingClientRect();
-    const captionBox = caption.getBoundingClientRect();
-    const captionStyle = getComputedStyle(caption);
-    return {
-      ringWidth: ring.offsetWidth,
-      inset: Math.min(text.left - box.left, box.right - text.right) - 6, // Grosor del trazo.
-      verticalInset: Math.min(text.top - box.top, box.bottom - text.bottom) - 6,
-      countFontSize: Number.parseFloat(getComputedStyle(count).fontSize),
-      countWidth: text.width,
-      captionWidth: caption.offsetWidth,
-      captionBelow: captionBox.top >= box.bottom,
-      captionLines: Math.round(captionBox.height / Number.parseFloat(captionStyle.lineHeight)),
-      captionFits: caption.scrollWidth === caption.clientWidth,
-    };
-  });
 }
 
 for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [1200, "en", false]]) {
@@ -243,46 +219,17 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     });
 
     await openVitaHome(page, origin);
-    if (width === 320 || width === 390) {
-      await t.test("El compositor sigue accesible con el aviso de Vita", async () => {
-        const bubble = page.locator(".hm2-bubble:not([inert])");
-        const composer = page.locator(".vita-home-composer-inline");
-        const headRow = page.locator(".hm2-head-row");
-        await expect(bubble).toBeVisible();
-        await expect.poll(async () => {
-          const body = await bubble.locator(".hm2-bubble-body").boundingBox();
-          const form = await composer.boundingBox();
-          return body !== null && form !== null && body.y + body.height <= form.y;
-        }).toBe(true);
-        await composer.locator(".vita-home-input input").click({ trial: true });
-        await composer.locator(".vita-home-mic").click({ trial: true });
-        await bubble.locator(".hm2-bubble-close").click();
-        await expect.poll(async () => {
-          const row = await headRow.boundingBox();
-          const form = await composer.boundingBox();
-          return row !== null && form !== null && Math.abs(form.y - row.y - row.height) < 1;
-        }).toBe(true);
-      });
-    }
+    await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
     const shortcut = await expectQuickGrid(page);
     t.diagnostic(`Accesos a ${width} px: ${shortcut.width.toFixed(2)} × ${shortcut.height.toFixed(2)} px`);
     if (width === 320 || width === 390) {
       const pill = page.locator("[data-remaining-trigger]");
       await expect(pill).toBeVisible();
       assert.ok(await pill.evaluate((el) => el.offsetHeight >= 44));
-      assert.equal(await pill.locator(".hm2-remaining-pill").evaluate((el) => el.offsetHeight), 32);
-      const ring = await measureHomeRing(page);
-      assert.equal(ring.ringWidth, 88);
-      assert.ok(ring.inset >= 8 && ring.verticalInset >= 0);
-      assert.ok(ring.captionBelow && ring.captionFits && ring.captionWidth <= 96);
-      assert.equal(ring.captionLines, 2);
+      await expect(page.locator(".hm2-hero-meta")).toContainText(/Día \d+ · Semana \d+/);
 
       if (width === 320) {
         const scaledText = await page.addStyleTag({ content: "html { font-size: 130% }" });
-        const scaled = await measureHomeRing(page);
-        assert.ok(scaled.countFontSize > ring.countFontSize);
-        assert.ok(scaled.inset >= 0 && scaled.verticalInset >= 0 && scaled.countWidth <= 74);
-        assert.ok(scaled.captionBelow && scaled.captionFits && scaled.captionWidth <= 96);
         await expectQuickGrid(page, { textScaled: true });
         await scaledText.evaluate((style) => style.remove());
       } else {
@@ -478,14 +425,14 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         await expect.poll(() => bannerReads).toBe(1);
         await expect(page.getByRole("heading", { name: "Nutrición", exact: true })).toBeVisible();
       } else {
-        const inbox = page.getByRole("dialog", { name: "Notifications" });
-        await expect(inbox).toBeVisible();
-        await expect(page.getByText("New hydration reminder")).toBeVisible();
+        const inbox = page.locator("ion-modal.notifications-modal.show-modal");
+        await expect(inbox.getByRole("heading", { name: "Notifications", exact: true })).toBeVisible();
+        await expect(inbox.getByText("New hydration reminder")).toBeVisible();
         assert.equal(bannerReads, 0);
-        await page.locator("ion-modal.notifications-modal ion-button.nt-close:visible").click({ timeout: 7000 });
+        await inbox.getByRole("button", { name: "Close", exact: true }).click();
         await expect(inbox).toBeHidden();
         await page.getByRole("button", { name: "Home", exact: true }).click();
-        await expect(page.getByRole("button", { name: "Open Vita, your AI health agent", exact: true })).toBeVisible();
+        await expect(page.locator(".hm2-dock-vita")).toBeVisible();
       }
     }
 

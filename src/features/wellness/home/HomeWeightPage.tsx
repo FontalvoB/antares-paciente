@@ -18,6 +18,7 @@ import { localISODate } from "../state/wellness-home-store";
 import { HomeActionPage } from "./HomeActionPage";
 import { haptics } from "../../../services/haptics";
 import { buildHomeBodyWeight, useHomeBodyWeight, type WeightPoint, type WeightTarget } from "./useHomeBodyWeight";
+import { formatWeightTarget, goalEdge, weightGoalProgress } from "./weight-goal";
 import "./home-weight-page.css";
 
 const CATEGORY = { under: "Bajo peso", reference: "Rango de referencia", over: "Sobrepeso", obesity: "Obesidad" } as const;
@@ -39,14 +40,6 @@ function useOnline() {
 }
 
 const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
-
-/** El límite del rango objetivo más cercano al dato, o null si ya está dentro (o no hay rango). */
-function goalEdge(kg: number, target: WeightTarget | null) {
-  if (!target) return null;
-  if (target.hi !== null && kg > target.hi) return target.hi;
-  if (target.lo !== null && kg < target.lo) return target.lo;
-  return null;
-}
 
 /** Cifra protagonista: entero grande y decimal en el mismo trazo, cifras tabulares. */
 function WeightFigure({ kg, locale, unit }: { kg: number; locale: string; unit: string }) {
@@ -119,23 +112,15 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
   latest: WeightPoint; start: WeightPoint; target: WeightTarget; format: (kg: number) => string; formatDay: (day: string) => string;
 }) {
   const { t } = useI18n();
-  const range = target.lo !== null && target.hi !== null
-    ? t("{lo}–{hi} kg", { lo: format(target.lo), hi: format(target.hi) })
-    : target.hi !== null ? t("Hasta {value} kg", { value: format(target.hi) }) : t("Desde {value} kg", { value: format(target.lo!) });
-  const edge = goalEdge(latest.kg, target);
-  const away = edge === null ? 0 : Math.round(Math.abs(latest.kg - edge) * 10) / 10;
-  const startAway = edge === null ? 0 : (start.kg - edge) * Math.sign(latest.kg - edge);
-  // Avance solo si el inicio de la ventana estaba del mismo lado y más lejos.
-  const closer = edge !== null && start.date !== latest.date && startAway > away
-    ? Math.round((startAway - away) * 10) / 10 : 0;
-  const share = closer > 0 ? Math.min(1, closer / startAway) : 0;
+  const range = formatWeightTarget(target, format, t);
+  const { inside, away, closer, share } = weightGoalProgress(start, latest, target);
   return (
     <section className="hm2-wt-card hm2-wt-goal" aria-labelledby="hm2-wt-goal-title">
       <div className="hm2-wt-card-head">
         <h2 id="hm2-wt-goal-title" className="hm2-wt-label">{t("Rango objetivo")}</h2>
         <strong className="hm2-wt-goal-range">{range}</strong>
       </div>
-      {edge === null ? (
+      {inside ? (
         <p className="hm2-wt-goal-line" data-inside="">
           <IonIcon icon={checkmarkCircle} aria-hidden="true" />
           <span>{t("Estás dentro de tu rango objetivo.")}</span>

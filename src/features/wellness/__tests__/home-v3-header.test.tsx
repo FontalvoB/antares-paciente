@@ -368,7 +368,7 @@ describe("Protocolo visible en Inicio", () => {
       "Ejercicio: Hecho",
       "Dieta: Hecho",
       "Vitales: Siguiente",
-      "Emocional: Pendiente",
+      "Ánimo: Pendiente",
       "Cofre: Pendiente",
     ]);
     const list = screen.getByRole("list", { name: "Pasos del protocolo" });
@@ -385,7 +385,7 @@ describe("Protocolo visible en Inicio", () => {
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-exercise");
     open("Vitales: Pendiente");
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-vitals");
-    open("Emocional: Pendiente");
+    open("Ánimo: Pendiente");
     expect(state.navigate).toHaveBeenLastCalledWith("protocol");
     open("Cofre: Pendiente");
     expect(state.navigate).toHaveBeenLastCalledWith("protocol");
@@ -425,7 +425,7 @@ describe("Protocolo visible en Inicio", () => {
       "Exercise: Done",
       "Diet: Next",
       "Vitals: Pending",
-      "Emotional: Pending",
+      "Mood: Pending",
       "Chest: Pending",
     ]);
   });

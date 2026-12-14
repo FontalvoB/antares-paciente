@@ -489,7 +489,7 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 - Dictado. Permiso local → escucha con texto parcial → enviar o cancelar → espera → respuesta hablada y escrita → cerrar o continuar en el chat. Sin permiso se conserva el acceso escrito. Suspender durante SOS y llamadas.
 - Chat. Sugerencias, historial, adjuntos, enviar, detener, reintentar, acciones, borrar con confirmación y cerrar.
 - Voz. Abrir, silenciar, minimizar, restaurar y colgar. La detección opcional en primer plano se suspende durante dictado.
-- El micrófono de Inicio también abre el dictado al mantenerlo pulsado. La pulsación corta mantiene la llamada.
+- El micrófono del chat abre el dictado al mantenerlo pulsado. La pulsación corta abre la llamada.
 - La foto viaja por el canal de adjuntos. Si el turno falla se ofrece elegir de nuevo o describir el archivo. El borrador conserva el texto al volver a adjuntar.
 
 ### Inicio y Perfil · recorrido autenticado en agent-shell-large
@@ -508,7 +508,7 @@ La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` 
 ### Revisión del iPhone · U1 · SOS y Vita
 
 - En las pantallas del paciente la tercera acción de la barra es SOS. Abre la cuenta regresiva existente con Cancelar. El contenido de la página y las hojas dejan de ofrecer botones SOS adicionales. Los recorridos guiados conservan la salida propia y el acceso central solo cuando la cuenta lo permite.
-- Vita flota junto al contenido. En Inicio, es el único orbe y lleva la identificación de IA. La cabecera muestra el saludo y la fecha local del dispositivo sobre «Pregúntale a Vita». Si el texto ampliado requiere más espacio, la fecha pasa debajo del saludo. Un toque en el orbe abre la voz y mantener pulsado abre el chat del módulo. Con teclado, Mayús + Intro abre el chat. Si hay una llamada minimizada, se recupera. El micrófono junto al orbe indica la escucha de «Hey Vita».
+- Vita flota junto al contenido. En Inicio, es el único orbe y lleva la identificación de IA. La cabecera muestra el saludo y la fecha local del dispositivo. Si el texto ampliado requiere más espacio, la fecha pasa debajo del saludo. Un toque en el orbe abre la voz y mantener pulsado abre el chat del módulo. Con teclado, Mayús + Intro abre el chat. Si hay una llamada minimizada, se recupera. El micrófono junto al orbe indica la escucha de «Hey Vita».
 - Al arrastrar se suprime el toque. Al soltar se guarda el borde y la altura. En las pantallas con barra, Vita y su mensaje flotan sobre el contenido y conservan esa posición al desplazar o cambiar de pantalla. El final de la página puede subir por encima del orbe. Reducir movimiento conserva el rostro sin respiración ni desplazamiento animado.
 - En agent-shell-large con cuenta de prueba se comprobó el centro de la barra en claro y oscuro y el arrastre lento entre bordes. La pulsación larga se resuelve al soltar. AXe agotó el tiempo al repetir el gesto largo. Con Playwright y servicios simulados se comprobó arrastre, chat, cuenta regresiva y Cancelar sin efectuar llamadas. Vite compiló y el escáner de traducciones no encontró claves faltantes. El primer intento de TypeScript y los dos primeros de Vitest agotaron su tiempo en la Mac compartida.
 ### Vita · Confirmación de registros en chat y llamada
@@ -573,7 +573,7 @@ Modo A. [frontend] Al entrar en Perfil o Protocolo desde Inicio, la primera suge
 
 Modo A. [frontend] Racha y Puntos conservan sus nombres y sus valores al ampliar la letra. Cuando la barra no admite cinco columnas, Inicio y Nutrición quedan a la izquierda, Ejercicio y Perfil a la derecha. El SOS permanece en el centro y el orbe conserva su espacio por encima.
 
-[frontend] «Para ahora» conserva el orden de sus cuatro accesos en una sola fila. Si el ancho o la letra ampliada impiden mostrar los cuatro, la fila se puede desplazar horizontalmente. «Ver todo» queda visible en el encabezado.
+[frontend] «Para ahora» conserva el orden de sus cuatro accesos. Con letra ampliada se redistribuyen en dos columnas. «Ver todo» queda visible en el encabezado.
 ## Medicación a demanda · MED-A1 · modo C
 
 [frontend] En Mi medicación → Hoy, las pautas a demanda quedan fuera del anillo y de la agenda de tomas obligatorias. La tarjeta muestra la pauta, los límites prescritos y los registros del día. Solo quien puede gestionar la cuenta puede confirmar una toma ya realizada, con motivo opcional. Cancelar descarta el motivo. Cambiar de día o cuenta desmonta la confirmación.
@@ -629,21 +629,23 @@ Si iOS desactiva las actividades, los controles originales siguen disponibles en
 Modo A para el plan, los puntos y Vita. La ubicación es una función del dispositivo.
 
 - [backend] Los puntos muestran el saldo confirmado; el lector anuncia el valor completo.
-- [frontend] Debajo del saludo, el objetivo verificado muestra el avance en kilos desde la medición inicial del objetivo o el día confirmado del plan cuando el objetivo carece de una meta de peso. Durante la carga se muestra un esqueleto. Si falta el objetivo o el dato de avance, «Definir mi objetivo» abre el formulario existente.
+- [frontend] Debajo del saludo, un botón abre Peso e IMC. Muestra el objetivo verificado cuando existe, el peso inicial y el actual. Con un rango objetivo, muestra la meta y el avance hacia ella usando el mismo cálculo de Peso e IMC. Sin rango muestra el cambio entre mediciones. Durante la carga inicial aparece un esqueleto. Si faltan registros, «Registra tu peso» lleva a la pantalla de peso. Si falla la lectura inicial, la entrada «Peso e IMC» lleva al estado con reintento.
 - [frontend] La ubicación encabeza Inicio. «Activar ubicación» solicita permiso. Con permiso, se consulta una posición y se guarda en memoria el nombre de la localidad durante la sesión. Un rechazo oculta el lugar. Una búsqueda fallida permite reintentar.
 - [frontend] Inicio → Accesos → Cuestionarios de bienestar ejecuta `openTests` al cerrar la hoja (dos toques). El acceso también se conserva en el estado sin plan vinculado.
-- [frontend] Inicio → cámara ofrece tomar o elegir foto. Inicio → clip abre las opciones de foto y archivo de Vita. El archivo elegido queda en el borrador; la persona puede retirarlo o enviarlo.
-- [frontend] «Para ahora» mantiene los cuatro accesos en una fila. Las etiquetas pueden ocupar más líneas con texto ampliado. «Ver todo» abre Explorar.
+- [frontend] Inicio → orbe de Vita abre voz con un toque y chat con pulsación larga. En el chat, adjuntar ofrece cámara, fotos y archivos. El archivo elegido queda en el borrador; la persona puede retirarlo o enviarlo.
+- [frontend] «Para ahora» muestra cuatro accesos con el estado en el nombre accesible. Un punto marca el contacto de emergencia pendiente. «Ver todo» abre Explorar.
+- [frontend] «Tu plan de hoy» muestra el día y la semana, los módulos, el paso de ahora y la acción para continuar el protocolo. «Te quedan N» abre la lista de pendientes. Agua/Kcal y el resumen anual viven bajo esta tarjeta.
 
 ```mermaid
 flowchart LR
   Inicio --> Accesos --> Cuestionarios
-  Inicio --> Clip --> Selector --> Borrador --> Enviar
+  Inicio --> Orbe --> Chat --> Adjuntar --> Borrador --> Enviar
   Inicio --> Permiso --> Localidad
-  Inicio --> Objetivo
+  Inicio -->|Objetivo o Registra tu peso| Peso[Peso e IMC]
+  Inicio --> Plan[Tu plan de hoy] --> Protocolo
 ```
 
-## Peso e IMC · `screen = "wellness-weight"` (Inicio ▸ Para ahora ▸ Peso)
+## Peso e IMC · `screen = "wellness-weight"` (Inicio ▸ Objetivo o Para ahora ▸ Peso)
 
 Modo C: el historial clínico viene del backend; el registro del paciente vive en el cierre del día.
 

@@ -32,7 +32,7 @@ export function useCompassVisibility(
     setPassedHero(false);
     if (!hasPlan) return;
     const content = contentRef.current;
-    // El resumen también contiene Agua/Kcal y la fecha. Solo se observa la tarjeta.
+    // El resumen también contiene Agua/Kcal y el progreso anual. Solo se observa la tarjeta.
     const hero = planRef.current?.querySelector(".hm2-hero");
     if (!hero || typeof content?.getScrollElement !== "function" || typeof IntersectionObserver === "undefined") return;
 

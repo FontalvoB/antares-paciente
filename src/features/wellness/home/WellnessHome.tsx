@@ -90,18 +90,11 @@ const ARTIFACT_ERROR = {
 
 const PLAN_ARTIFACTS = ["exercise", "nutrition"] as const;
 
-/** Fecha del día del plan sin depender de UTC ("2026-12-07" → 7 dic local). */
-function planDate(iso: string): Date {
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
 /** Cuánto espera el refresco antes de soltar el indicador si nada responde. */
 const REFRESH_SETTLE_MS = 700;
 
 /**
- * Inicio Perla Viva: saludo junto a Vita, compositor en el contenido,
- * accesos inmediatos y estado real del plan.
+ * Inicio del paciente: cabecera, accesos inmediatos y estado real del plan.
  */
 export function WellnessHome({
   paidGeneration,
@@ -292,17 +285,17 @@ export function WellnessHome({
           ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : "Registrar suplementos",
           disabled: supplements.status === "loading",
           loading: supplements.status === "loading",
-          meta: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
+          statusText: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
             : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
           onOpen: () => navigate("wellness-supplements"),
         },
       { id: "symptoms", art: symptomsArt, label: "Síntomas", ariaLabel: "Registrar síntomas",
         onOpen: () => { if (symptomsPage) navigate("wellness-symptoms"); else openCloseDay("symptoms"); } },
       { id: "emergency", art: emergencyArt, label: "Emergencia", ariaLabel: "Contacto de emergencia",
-        meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
+        statusText: contactName || t("Sin registrar"), attention: !contactName,
         onOpen: () => navigate("wellness-emergency") },
       { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
-        meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
+        statusText: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => navigate("wellness-weight") },
     ];
@@ -348,12 +341,6 @@ export function WellnessHome({
     : hour < 19
       ? name ? t("Buenas tardes, {name}", { name }) : t("Buenas tardes")
       : name ? t("Buenas noches, {name}", { name }) : t("Buenas noches");
-  const dateText = (() => {
-    const text = planDate(today.date).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
-    // "lunes, 7 de diciembre" → "Lunes 7 de diciembre" (Figma).
-    const clean = lang === "en" ? text : text.replace(",", "");
-    return clean.charAt(0).toLocaleUpperCase(locale) + clean.slice(1);
-  })();
   // La entrada sigue el orden de lectura: acciones, plan, generación y Explora.
   const card = (order: number) => entrance.card(order);
 
@@ -479,18 +466,16 @@ export function WellnessHome({
               localDate={toLocalISODate(now)}
               goalProgress={<HomeGoalProgress
                 goal={verifiedGoal}
-                plan={data.plan}
-                day={today.status === "ready" ? today.day : null}
-                weight={weight.latest}
-                loading={today.status === "loading" || (verifiedGoal !== null && data.plan.targetWeightKg !== null && weight.status === "loading")}
-                onDefine={() => navigate("wellness-goal")}
+                weight={weight}
+                onOpen={() => navigate("wellness-weight")}
               />}
             />
           </header>
 
           <VitaEntry
             module="home"
-            inlineHomeComposer
+            docked={false}
+            composer={false}
             live={live}
             explore={{
               open: () => setExploreOpen(true),
@@ -512,7 +497,7 @@ export function WellnessHome({
             {isReady && !syncingPaidPlan && t("Tu plan está listo")}
           </div>
 
-          <div className="hm2-plan-region">
+          <div className="hm2-plan-area">
             {showOnboarding ? (
               <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
                 <header className="hm2-onboarding-head">
@@ -539,8 +524,6 @@ export function WellnessHome({
                 <HomeTodayCard
                   today={today}
                   totalDays={data.totalDays}
-                  goal={verifiedGoal}
-                  motorPlan={motor.kind === "ready"}
                   stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
                   statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
                   onOpen={() => navigate("protocol")}
@@ -549,11 +532,6 @@ export function WellnessHome({
                   onOpenMetrics={openNutritionToday}
                   onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
                 />
-                <p className="hm2-plan-date">
-                  {today.day !== null
-                    ? t("{date} · Día {day}", { date: dateText, day: number.format(today.day) })
-                    : dateText}
-                </p>
               </motion.div>
             ) : null}
           </div>

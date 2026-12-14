@@ -206,11 +206,11 @@ describe("WellnessHome (KAN-142)", () => {
   it("inicia el objetivo en modo local y lleva a cuestionarios si la cuenta no tiene plan", () => {
     const view = render(<WellnessHome />);
     expect(screen.getByRole("heading", { name: "Tu plan de bienestar" })).toBeTruthy();
-    fireEvent.click(screen.getByText("Definir mi objetivo", { selector: ".hm2-goal-define" }));
+    fireEvent.click(screen.getByText("Definir mi objetivo"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-goal");
     state.motor = { kind: "unlinked" };
     view.rerender(<WellnessHome />);
-    expect(screen.getByText("Definir mi objetivo", { selector: ".hm2-goal-define" })).toBeTruthy();
+    expect(screen.getByText("Registra tu peso")).toBeTruthy();
     fireEvent.click(screen.getByText("Continuar cuestionarios"));
     expect(state.openTests).toHaveBeenCalledOnce();
   });
@@ -220,8 +220,7 @@ describe("WellnessHome (KAN-142)", () => {
     render(<WellnessHome />);
     expect(screen.getByRole("heading", { name: /^(Buenos días|Buenas tardes|Buenas noches), Ana$/ })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Tu plan de hoy" })).toBeTruthy();
-    expect(screen.getByText("0/5")).toBeTruthy();
-    expect(screen.getByText(/· Día 10$/)).toBeTruthy();
+    expect(screen.getByText("Día 10 · Semana 2")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Explora" })).toBeTruthy();
     for (const removed of ["IMC", "HbA1c", "% de grasa"]) {
       expect(screen.queryByText(new RegExp(removed))).toBeNull();
@@ -231,7 +230,7 @@ describe("WellnessHome (KAN-142)", () => {
   it("no pasa del día 365", () => {
     seedPlan(400);
     render(<WellnessHome />);
-    expect(screen.getByText(/· Día 365$/)).toBeTruthy();
+    expect(screen.getByText("Día 365 · Semana 53")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/366/);
   });
 
@@ -246,7 +245,6 @@ describe("WellnessHome (KAN-142)", () => {
     seedPlan(0);
     saveProtocolHistory({ [localISODate(new Date())]: ALL });
     render(<WellnessHome />);
-    expect(screen.getByText("5/5")).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/5 de 5 pasos.*Abrir protocolo de hoy/));
     expect(state.navigate).toHaveBeenCalledWith("protocol");
   });
@@ -284,7 +282,7 @@ describe("WellnessHome (KAN-142)", () => {
       },
     };
     render(<WellnessHome />);
-    expect(screen.getByText(/· Día 31$/)).toBeTruthy();
+    expect(screen.getByText("Día 31 · Semana 5")).toBeTruthy();
   });
 
   it("se traduce al inglés", () => {
@@ -319,7 +317,7 @@ describe("WellnessHome (KAN-142)", () => {
       ).toBeTruthy();
     }
     expect(generation.querySelectorAll("ion-progress-bar")).toHaveLength(2);
-    expect(screen.getByText(/· Día 1$/)).toBeTruthy();
+    expect(screen.getByText("Día 1 · Semana 1")).toBeTruthy();
 
     act(() => vi.advanceTimersByTime(400));
     expect(within(generation).getByText("44%")).toBeTruthy();
@@ -471,13 +469,13 @@ describe("Módulos del nuevo Inicio", () => {
     expect(screen.getByLabelText("Abrir accesos")).toBeTruthy();
   });
 
-  it("muestra el compositor y las acciones antes del estado del plan", () => {
+  it("muestra las acciones antes del estado del plan y deja el chat en el orbe", () => {
     state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
     const composer = document.querySelector("[data-vita-home-composer]");
     const quick = screen.getByRole("region", { name: "Para ahora" });
     const plan = screen.getByRole("region", { name: "Tu plan de bienestar" });
-    expect(composer?.compareDocumentPosition(quick)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(composer).toBeNull();
     expect(quick.compareDocumentPosition(plan)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(quick).getByLabelText("Registrar comida")).toBeTruthy();
     expect(quick.querySelectorAll(".hm2-quick [data-quick]")).toHaveLength(4);

@@ -105,14 +105,14 @@ describe("Para ahora", () => {
       .toEqual(["supplements", "symptoms", "emergency", "weight"]);
     const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-quick-art[aria-hidden="true"][alt=""]'));
     expect(arts.map((art) => art?.getAttribute("src"))).toEqual([supplementsArt, symptomsArt, emergencyArt, weightArt]);
-    for (const art of arts) expect(art?.nextElementSibling?.className).toBe("hm2-quick-label");
-    expect(shortcuts[1].querySelector(".hm2-quick-meta")).toBeNull();
+    for (const art of arts) expect(art?.parentElement?.nextElementSibling?.className).toBe("hm2-quick-label");
+    expect(quick().querySelector(".hm2-quick-meta")).toBeNull();
     // Etiquetas cortas de una palabra; el nombre accesible conserva la acción completa.
     expect(shortcuts.map((el) => el.querySelector(".hm2-quick-label")?.textContent))
       .toEqual(["Suplementos", "Síntomas", "Emergencia", "Peso"]);
-    expect(shortcuts[2].querySelector('.hm2-quick-meta[data-tone="attention"]')?.textContent).toBe("Sin registrar");
+    expect(shortcuts[2].querySelector(".hm2-quick-icon[data-attention]")).toBeTruthy();
     expect(within(quick()).getByRole("button", { name: "Contacto de emergencia. Sin registrar" })).toBe(shortcuts[2]);
-    expect(within(quick()).getByText("IMC 27,4")).toBeTruthy();
+    expect(within(quick()).getByRole("button", { name: "Registrar peso. IMC 27,4" })).toBeTruthy();
     expect(container.querySelector(".hm2-carousel")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Atajos directos" })).toBeNull();
   });
@@ -164,7 +164,7 @@ describe("Para ahora", () => {
     state.user.fam1Nombre = "Contacto Demo";
     state.user.fam1Cel = "+12025550102";
     mount();
-    expect(within(quick()).getByText("Contacto")).toBeTruthy();
+    expect(quick().querySelector(".hm2-quick-icon[data-attention]")).toBeNull();
     const action = within(quick()).getByLabelText("Contacto de emergencia. Contacto");
     expect(action.hasAttribute("aria-haspopup")).toBe(false);
     fireEvent.click(action);
@@ -198,7 +198,6 @@ describe("Para ahora", () => {
     const action = within(quick()).getByLabelText("Registrar suplementos");
     expect(action.hasAttribute("disabled")).toBe(true);
     expect(action.getAttribute("aria-busy")).toBe("true");
-    expect(action.querySelector("ion-skeleton-text.hm2-quick-meta-skeleton")).not.toBeNull();
     expect(action.textContent).not.toContain("Sin tomas hoy");
   });
 });

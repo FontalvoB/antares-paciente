@@ -4,34 +4,6 @@
   html.ios { --ion-dynamic-font: -apple-system-body; }
 }
 
-/* El ancho útil en rem disminuye cuando crece la letra. Consultamos el
-   contenedor de Inicio, no el ancho físico del teléfono. */
-@container (max-width: 20rem) {
-  .hm2-screen .hm2-hero-chips { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); }
-  .hm2-screen .hm2-hero-chips > :is(.hm2-remaining-trigger, .hm2-remaining-skeleton) {
-    grid-column: 1;
-    justify-self: start;
-  }
-  .hm2-screen .hm2-hero ion-button.hm2-remaining-trigger {
-    height: auto;
-    max-width: 100%;
-    margin: 0;
-  }
-  .hm2-screen .hm2-remaining-pill {
-    height: auto;
-    padding-block: var(--ui-space-2);
-    white-space: normal;
-    line-height: 1.2;
-  }
-  .hm2-screen .hm2-hero-main { flex-direction: column; align-items: stretch; }
-  .hm2-screen .hm2-hero-ring-col { width: 100%; }
-  .hm2-screen .hm2-hero-ring-caption { max-width: 100%; }
-  .hm2-screen .hm2-hero-ring .hm2-plan-step-count { font-size: min(1.375rem, 26px); }
-  .hm2-screen .hm2-hero .hm2-protocol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); }
-  .hm2-screen .hm2-hero ion-button.hm2-protocol-step { font-size: .75rem; height: auto; }
-  .hm2-screen .hm2-hero ion-button.hm2-hero-cta { font-size: 1rem; line-height: 1.25; }
-}
-
 /* Las cuatro rutas rodean al SOS central. El orbe y la barra usan la
    misma altura y no dependen de mediciones de JavaScript. */
 .patient-footer:has(> .app-dock) { container: patient-nav / inline-size; }
@@ -54,9 +26,4 @@
   .app-dock .hm2-dock-item:nth-child(2) { grid-area: 2 / 1; }
   .app-dock .hm2-dock-item:nth-last-child(2) { grid-area: 1 / 3; }
   .app-dock .hm2-dock-item:last-child { grid-area: 2 / 3; }
-}
-
-/* El texto de ejemplo comparte la fila con cámara y micrófono. */
-.hm2-screen .vita-home-input input::placeholder {
-  font-size: clamp(16px, 7cqw, 1rem);
 }

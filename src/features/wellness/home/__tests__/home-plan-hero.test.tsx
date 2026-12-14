@@ -1,8 +1,3 @@
-/**
- * Resumen del plan en Inicio (AWA-214): día y semana reales, objetivo
- * verificado, actividades confirmadas, pasos del protocolo, CTA y Tu Progreso.
- * Lo desconocido no se pinta con un valor inventado.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { HomeRemainingTrigger } from "../HomeRemaining";
@@ -35,10 +30,10 @@ function today(overrides: Partial<HomeToday> = {}): HomeToday {
 }
 
 const handlers = { onOpen: vi.fn(), onOpenStep: vi.fn(), onRetry: vi.fn(), onOpenMetrics: vi.fn() };
-function renderCard(data: HomeToday, props: Partial<{ goal: string | null; motorPlan: boolean; totalDays: number; statusMessage: string }> = {}) {
+function renderCard(data: HomeToday, props: Partial<{ totalDays: number; statusMessage: string }> = {}) {
   return render(
-    <HomeTodayCard today={data} totalDays={props.totalDays ?? 365} goal={props.goal ?? null}
-      motorPlan={props.motorPlan ?? true} statusMessage={props.statusMessage} stepsUnavailable={false} {...handlers}
+    <HomeTodayCard today={data} totalDays={props.totalDays ?? 365}
+      statusMessage={props.statusMessage} stepsUnavailable={false} {...handlers}
       trailing={<HomeRemainingTrigger count={3} expanded={false} onOpen={vi.fn()} />} />,
   );
 }
@@ -53,8 +48,7 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
   it("muestra día, semana y progreso del año con el denominador real", () => {
     renderCard(today());
     expect(screen.getByRole("heading", { name: "Tu plan de hoy" })).toBeTruthy();
-    expect(screen.getByText("Día 39 de 365")).toBeTruthy();
-    expect(screen.getByText("Semana 6 de 53")).toBeTruthy();
+    expect(screen.getByText("Día 39 · Semana 6")).toBeTruthy();
     const progress = progressCard();
     expect(progress.textContent).toContain("39 de 365 días · 11% del año");
     fireEvent.click(progress);
@@ -63,8 +57,7 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
 
   it("deriva semana y porcentaje del total recibido, no de 365 fijo", () => {
     renderCard(today({ day: 10 }), { totalDays: 100 });
-    expect(screen.getByText("Día 10 de 100")).toBeTruthy();
-    expect(screen.getByText("Semana 2 de 15")).toBeTruthy();
+    expect(screen.getByText("Día 10 · Semana 2")).toBeTruthy();
     expect(progressCard().textContent).toContain("10% del año");
   });
 
@@ -77,46 +70,10 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
     expect(progress.querySelector("ion-progress-bar")).toBeNull();
   });
 
-  it("anillo con las actividades confirmadas", () => {
-    renderCard(today());
-    const ring = screen.getByRole("progressbar", { name: "Actividades completadas" });
-    expect(ring.getAttribute("aria-valuetext")).toBe("2 de 5 pasos");
-    expect(within(ring).getByText("2/5")).toBeTruthy();
-    const caption = ring.nextElementSibling;
-    expect(caption?.matches(".hm2-hero-ring-caption")).toBe(true);
-    expect(caption?.textContent).toBe("Actividades completadas");
-    expect(caption?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  it("marca un conteo largo sin abreviar el valor visible ni el accesible", () => {
-    renderCard(today({ steps: { value: 10, goal: 10, nextStep: null } }));
-    const ring = screen.getByRole("progressbar", { name: "Actividades completadas" });
-    expect(ring.getAttribute("aria-valuetext")).toBe("10 de 10 pasos");
-    expect(within(ring).getByText("10/10").hasAttribute("data-wide")).toBe(true);
-  });
-
-  it("sin pasos confirmados muestra «—» y ni anillo con valor ni lista de pasos", () => {
+  it("sin pasos confirmados conserva la acción principal", () => {
     renderCard(today({ steps: null, completedStepIds: undefined }));
-    expect(screen.queryByRole("progressbar", { name: "Actividades completadas" })).toBeNull();
-    const ring = screen.getByText("—").closest(".hm2-hero-ring-unknown");
-    expect(ring?.nextElementSibling?.textContent).toBe("Actividades completadas");
-    expect(ring?.parentElement?.getAttribute("aria-hidden")).toBe("true");
-    expect(screen.queryByText(/\d\/5/)).toBeNull();
     expect(screen.queryByRole("list", { name: "Pasos del protocolo" })).toBeNull();
     expect(screen.getByLabelText(/^Continuar mi plan: Pasos no disponibles/)).toBeTruthy();
-  });
-
-  it("muestra el objetivo verificado o un título neutro", () => {
-    const view = renderCard(today(), { goal: "Bajar de peso" });
-    expect(screen.getByText("Objetivo")).toBeTruthy();
-    expect(screen.getByText("Bajar de peso")).toBeTruthy();
-    expect(screen.getByText("Plan del Motor 365")).toBeTruthy();
-    view.unmount();
-    renderCard(today(), { goal: null, motorPlan: false });
-    expect(screen.queryByText("Objetivo")).toBeNull();
-    expect(screen.queryByText("Bajar de peso")).toBeNull();
-    expect(screen.getByText("Tu plan de bienestar")).toBeTruthy();
-    expect(screen.getByText("Plan personalizado con IA")).toBeTruthy();
   });
 
   it("los pasos reales abren su pantalla y el CTA abre el protocolo", () => {
@@ -141,13 +98,11 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
     expect(screen.getByText("— / 1.800")).toBeTruthy();
   });
 
-  it("separa los chips de día y semana de la píldora anclada al final", () => {
-    const { container } = renderCard(today());
-    const chipList = container.querySelector<HTMLElement>(".hm2-hero-chips > .hm2-hero-chip-list")!;
-    expect(within(chipList).getByText("Día 39 de 365")).toBeTruthy();
-    expect(within(chipList).getByText("Semana 6 de 53")).toBeTruthy();
-    expect(container.querySelector(".hm2-hero-chips > [data-remaining-trigger='pending']"))
-      .toBe(screen.getByLabelText("Te quedan 3: acciones de hoy"));
+  it("muestra una línea de metadatos junto al acceso a pendientes", () => {
+    renderCard(today());
+    const plan = within(screen.getByRole("region", { name: "Tu plan de hoy" }));
+    expect(plan.getByText("Día 39 · Semana 6")).toBeTruthy();
+    expect(plan.getByLabelText("Te quedan 3: acciones de hoy")).toBeTruthy();
   });
 
   it("en pausa avisa y oculta los pasos", () => {
@@ -167,10 +122,8 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
 
   it("se traduce al inglés", () => {
     state.lang = "en";
-    renderCard(today(), { goal: "Bajar de peso" });
-    expect(screen.getByText("Day 39 of 365")).toBeTruthy();
-    expect(screen.getByText("Week 6 of 53")).toBeTruthy();
-    expect(screen.getByText("Lose weight")).toBeTruthy();
+    renderCard(today());
+    expect(screen.getByText("Day 39 · Week 6")).toBeTruthy();
     expect(screen.getByLabelText(/^Continue my plan: 2 of 5 steps/)).toBeTruthy();
     expect(screen.getByLabelText("3 to go: today's actions").textContent).toBe("3 to go");
   });
