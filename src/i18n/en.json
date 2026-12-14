@@ -1,5 +1,9 @@
 {
   "Detener": "Stop",
+  "Repítelo para confirmar.": "Repeat to confirm.",
+  "Se requieren dos confirmaciones por voz.": "Two voice confirmations are required.",
+  "Di «Confirmo la llamada de emergencia».": "Say “Confirm emergency call”.",
+  "Di «Confirmo el aviso SOS».": "Say “Confirm SOS alert”.",
   "Vita va a tocar «{action}» en {screen}. ¿Confirmas?": "Vita will tap “{action}” in {screen}. Confirm?",
   "Borrador de Vita": "Vita’s draft",
   "Registro": "Entry",

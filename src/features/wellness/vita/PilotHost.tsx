@@ -14,6 +14,8 @@ import { sessionUserId } from "../../../utils/sessionIdentity";
 import { mounted, parseFrame, safeToMove, visit, visitElement } from "./pilot";
 import { VisibleControls, type Instruction } from "./visible";
 import { vitaScreens } from "../../../utils/vitaActions";
+import { spokenDecision } from "./spokenDecision";
+import { voiceLoop } from "./voiceLoop";
 import "./pilot-host.css";
 
 export interface PilotSession {
@@ -25,6 +27,10 @@ export interface PilotSession {
   observe?: (offset?: number) => ReturnType<VisibleControls["observe"]>;
   interact?: (step: Instruction) => Promise<string>;
   answer?: (approved: boolean) => void;
+  heard?: (id: string, phrase: string) => void;
+  lastUtterance?: string;
+  requestedSos?: "call" | "alert";
+  loop?: ReturnType<typeof voiceLoop>;
 }
 
 const destinations: Record<CaptureAction["kind"], Screen> = {
@@ -56,6 +62,8 @@ export function PilotHost({ session }: { session: PilotSession }) {
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
   const [question, setQuestion] = useState("");
+  const [repeat, setRepeat] = useState(false);
+  const [special, setSpecial] = useState<"call" | "alert">();
   const saved = useRef<() => void>(() => {});
   const correct = useRef<() => void>(() => {});
   const [editing, setEditing] = useState(false);
@@ -180,6 +188,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       controls.invalidate();
       delete session.observe;
       delete session.interact;
+      delete session.loop;
       setQuestion("");
       reading?.abort();
       land();
@@ -345,24 +354,35 @@ export function PilotHost({ session }: { session: PilotSession }) {
           await takeOff();
           await visitElement(el, orb, signal, () => el.isConnected);
           guard();
-        }, async name => {
+        }, async (name, _signal, operation) => {
+          if (operation && operation !== session.requestedSos) return false;
+          delete session.requestedSos;
+          setSpecial(operation);
+          setRepeat(false);
+          const assess = spokenDecision(operation, session.lastUtterance);
           const result = await new Promise<boolean>(resolve => {
             const cancel = () => finish(false);
             function finish(approved: boolean) {
               clearTimeout(timer);
               signal.removeEventListener("abort", cancel);
               delete session.answer;
+              delete session.heard;
               setQuestion("");
               resolve(approved);
             }
             const timer = setTimeout(cancel, 30000);
             signal.addEventListener("abort", cancel, { once:true });
-            session.answer = finish;
+            session.answer = approved => { if (!approved || !operation) finish(approved); };
+            session.heard = (id,phrase) => {
+              const verdict = assess(id,phrase);
+              if (verdict === "repeat") setRepeat(true);
+              if (verdict === "confirmed" || verdict === "cancelled") finish(verdict === "confirmed");
+            };
             setQuestion(name);
           });
           await mounted(() => sheet.current ? undefined : true, signal);
           return result;
-        });
+        }, () => latest.current.openPanicReview());
       } finally {
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
         land();
@@ -374,6 +394,12 @@ export function PilotHost({ session }: { session: PilotSession }) {
         }
       }
     };
+    session.loop = voiceLoop(session, async () => {
+      guard();
+      if (active || sheet.current) throw Error("PILOT_BUSY");
+      latest.current.minimizeVoice();
+      await mounted(() => revision && !document.querySelector(".voice-modal.show-modal") ? true : undefined,signal);
+    });
     if (!session.signal.aborted) void send("start").then(listen).catch(fail);
     return () => {
       session.signal.removeEventListener("abort", stop);
@@ -390,7 +416,10 @@ export function PilotHost({ session }: { session: PilotSession }) {
     {question && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet"
       aria-label={t("Revisa antes de guardar")}>
       <p>{t("Vita va a tocar «{action}» en {screen}. ¿Confirmas?", {action: question, screen: t(vitaScreens[app.screen])})}</p>
-      <IonButton onClick={() => session.answer?.(true)}>{t("Confirmar")}</IonButton>
+      {special ? <p role="status">
+        {repeat ? t("Repítelo para confirmar.") : t("Se requieren dos confirmaciones por voz.")}
+        {" "}{special === "call" ? t("Di «Confirmo la llamada de emergencia».") : t("Di «Confirmo el aviso SOS».")}
+      </p> : <IonButton onClick={() => session.answer?.(true)}>{t("Confirmar")}</IonButton>}
       <IonButton fill="clear" onClick={() => session.answer?.(false)}>{t("Cancelar")}</IonButton>
     </section>}
     {draft && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet" aria-label={t("Borrador de Vita")}>

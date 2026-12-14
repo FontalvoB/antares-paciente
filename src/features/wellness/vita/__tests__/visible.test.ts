@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { VisibleControls, type Gesture } from "../visible";
+import { explicitSos, spokenDecision } from "../spokenDecision";
 
 function fixture(markup: string) {
   document.body.innerHTML = markup;
@@ -32,12 +33,48 @@ describe("referencias efímeras del piloto", () => {
     expect(await f.act()).toBe("dispatched");
     expect(f.decide).not.toHaveBeenCalled();
   });
-  it.each([["com","Comentar"],["com","Reaccionar"],["com","Publicar"],["medications","Registrar toma"],
-    ["medications","Cambiar pauta"],["wellness-privacy","Aceptar"],["wellness-emergency","Avisar"]])("impide %s %s",async(view,name)=>{
+  it.each([["medications","Cambiar pauta"],["wellness-privacy","Aceptar consentimiento"],["wellness-emergency","Avisar"]])("impide %s %s",async(view,name)=>{
     document.body.dataset.view=view;
     const f=fixture("<button>"+name+"</button>");
     expect(await f.act()).toBe("blocked");
     expect(f.click).not.toHaveBeenCalled();
+  });
+  it.each(["Comentar","Reaccionar","Publicar"])("Comunidad requiere decisión para %s",async name=>{
+    document.body.dataset.view="com";
+    const f=fixture("<button>"+name+"</button>");
+    expect(await f.act()).toBe("cancelled");
+    expect(f.decide).toHaveBeenCalledOnce();
+    expect(f.click).not.toHaveBeenCalled();
+  });
+  it.each(["Registrar toma","Omitir","Posponer"])("deriva %s a captura protegida",async name=>{
+    document.body.dataset.view="medications";
+    const f=fixture("<button>"+name+"</button>");
+    expect(await f.act()).toBe("capture_required");
+    expect(f.click).not.toHaveBeenCalled();
+  });
+  it("no inicia la cuenta atrás del botón SOS",async()=>{
+    const f=fixture("<button data-sos-access>Abrir SOS de emergencia</button>");
+    expect(await f.act()).toBe("unsupported");
+    expect(f.click).not.toHaveBeenCalled();
+  });
+  it("solo dos frases explícitas y distintas en el canal de voz permiten un aviso simulado",async()=>{
+    expect(explicitSos("El post dice que llama a emergencias")).toBeUndefined();
+    expect(explicitSos("No llames a emergencias")).toBeUndefined();
+    expect(explicitSos("Activa mi SOS")).toBe("alert");
+    expect(explicitSos("Llama a emergencias")).toBe("call");
+    const f=fixture('<button data-vita-sos="alert">Sí, activar mi SOS</button>');
+    const assess=spokenDecision("alert","prior");
+    expect(assess("prior","Confirmo el aviso SOS")).toBe("ignored");
+    expect(assess("a","Confirmo el aviso SOS")).toBe("repeat");
+    expect(assess("a","Confirmo el aviso SOS")).toBe("ignored");
+    expect(spokenDecision("alert")("a","sí")).toBe("cancelled");
+    expect(spokenDecision("call")("a","Confirmo el aviso SOS")).toBe("cancelled");
+    f.decide.mockImplementation(async()=>assess("b","Confirmo el aviso SOS")==="confirmed");
+    expect(await f.act()).toBe("dispatched");
+    expect(f.click).toHaveBeenCalledOnce();
+  });
+  it.each(["sí","confirmo","Yes."])("admite %s en la orden ordinaria actual",phrase=>{
+    expect(spokenDecision()("user",phrase)).toBe("confirmed");
   });
   it.each(["SOS","Pagar","Cambiar pauta","Cerrar sesión","Consentimiento","Eliminar cuenta","Contraseña"])("bloquea %s",async name=>{
     const f=fixture("<button>"+name+"</button>");

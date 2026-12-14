@@ -1,0 +1,44 @@
+import {afterEach, expect, it, vi} from "vitest";
+import {voiceLoop} from "../voiceLoop";
+import type {PilotSession} from "../PilotHost";
+
+afterEach(()=>vi.useRealTimers());
+function testTurn(progress: boolean) {
+  let state=0;
+  let serial=0;
+  const session: PilotSession = {
+    owner:"qa",id:"test",signal:new AbortController().signal,stop:vi.fn(),checkReceipt:vi.fn(),
+    observe:()=>({screen:"home",nodes:[{
+      ref:String(++serial),role:"tab",name:String(state),zone:"nav",risk:"free",value:undefined,
+      dataOnly:undefined,expanded:undefined,selected:undefined,checked:undefined,disabled:undefined,position:undefined,
+    }]}),
+    interact:vi.fn(async()=>{ if(progress)state++;return "dispatched"; }),
+  };
+  return {session,loop:voiceLoop(session,async()=>{})};
+}
+it("ignora referencias cambiantes cuando el estado no avanza y no repite la acción",async()=>{
+  vi.useFakeTimers();
+  const {session,loop}=testTurn(false);
+  expect((await loop.invoke({action:"observe"})).status).toBe("inactive");
+  loop.begin("turn");
+  await loop.invoke({action:"observe"});
+  const response=loop.invoke({action:"tap",ref:"1"});
+  expect((await loop.invoke({action:"tap",ref:"1"})).status).toBe("inactive");
+  await vi.runAllTimersAsync();
+  expect((await response).status).toBe("unverified");
+  expect(session.interact).toHaveBeenCalledOnce();
+});
+it("el mismo turno no restablece el máximo de 15 acciones verificadas",async()=>{
+  vi.useFakeTimers();
+  const {session,loop}=testTurn(true);
+  loop.begin("turn");
+  await loop.invoke({action:"observe"});
+  for(let i=1;i<=15;i++) {
+    const response=loop.invoke({action:"tap",ref:String(i)});
+    await vi.runAllTimersAsync();
+    expect((await response).status).toBe("changed");
+  }
+  loop.begin("turn");
+  expect((await loop.invoke({action:"tap",ref:"16"})).status).toBe("inactive");
+  expect(session.interact).toHaveBeenCalledTimes(15);
+});

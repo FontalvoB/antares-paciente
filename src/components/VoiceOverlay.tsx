@@ -78,6 +78,7 @@ import { buildVitaModuleContext, VITA_MODULES } from "../features/wellness/vita/
 import { setVitaVoiceOrigin, clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVitaVoiceTurn } from "../services/chat/vita-origin";
 import "./vita-voice-presence.css";
 import { PilotHost, type PilotSession } from "../features/wellness/vita/PilotHost";
+import { explicitSos } from "../features/wellness/vita/spokenDecision";
 
 /**
  * Agente de voz — integración ElevenLabs (change integración-elevenlabs).
@@ -534,6 +535,8 @@ export function VoiceOverlay() {
   }, [voiceOpen, micLevel]);
   const [mode, setMode] = useState<VoiceMode>("idle");
   const [pilot, setPilot] = useState<PilotSession>();
+  const currentPilot = useRef<PilotSession | undefined>(undefined);
+  currentPilot.current = pilot;
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const openRef = useRef(voiceOpen);
@@ -720,6 +723,19 @@ export function VoiceOverlay() {
         }
       };
     return {
+      ...(import.meta.env.VITE_VITA_PILOT_ENABLED === "true" ? {
+        vita_ui: async (input: Record<string, unknown>) => {
+          const current = currentPilot.current;
+          if (!session || session !== activeSession.current || current?.signal !== session.controller.signal ||
+              !current.loop) return JSON.stringify({status:"inactive"});
+          assertSession(session, true);
+          await verifyLegalConsent("voice", lang, session.controller.signal);
+          assertSession(session, true);
+          const result = await current.loop.invoke(input);
+          assertSession(session, true);
+          return JSON.stringify(result);
+        },
+      } : {}),
       get_my_upcoming_appointments: withThinking(() =>
         toolGetUpcomingAppointments(),
       ),
@@ -790,7 +806,14 @@ export function VoiceOverlay() {
     sdkSession!.messages.set(message.id, message);
     upsertVoiceMessage(message);
     if (message.role === "user") {
-      if (pilot?.answer && /^(sí|si|confirmo|yes|confirm)[.!]?$/i.test(message.text.trim())) pilot.answer(true);
+      if (pilot) {
+        if (!pilot.heard) {
+          pilot.requestedSos = explicitSos(message.text);
+          pilot.loop?.begin(message.id);
+        }
+        pilot.heard?.(message.id, message.text);
+        pilot.lastUtterance = message.id;
+      }
       if (pilot && /^(no|para|cancela|detente|stop|cancel)[.!]?$/i.test(message.text.trim())) pilot.stop();
       sdkSession!.transcript.userTurn();
       setThinking(true);
@@ -850,7 +873,7 @@ export function VoiceOverlay() {
     } catch {
       return;
     }
-    pilot?.stop();
+    if (!pilot?.heard) pilot?.stop();
     sdkSession!.transcript.end();
     setThinking(false);
     setBotLine("");

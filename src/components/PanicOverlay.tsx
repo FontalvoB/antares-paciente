@@ -882,6 +882,7 @@ export function PanicOverlay() {
                       <IonButton
                         className="bt sos-act-911"
                         aria-label={t("Llamar a emergencias ({number})", { number: dialNumber })}
+                        data-vita-sos="call"
                         onClick={() => resolveCountdown("called_911")}
                       >
                         <IonIcon icon={call} slot="start" />
@@ -890,6 +891,7 @@ export function PanicOverlay() {
                       <IonButton
                         className="bt sos-act-fam"
                         aria-label={t("Llamar a mi contacto")}
+                        data-vita-sos="call"
                         disabled={!manualContacts.length}
                         onClick={() => resolveCountdown("called_contact")}
                       >
@@ -1222,6 +1224,7 @@ export function PanicOverlay() {
                             fill="solid"
                             className={`sos-service-action service-${service.key}`}
                             data-emergency-service={service.key}
+                            data-vita-sos="call"
                             data-route-source={route.source}
                             disabled={!route.phone}
                             aria-label={t("Llamar: {servicio}", { servicio: t(service.label) })}
@@ -1320,6 +1323,7 @@ export function PanicOverlay() {
                       <IonButton
                         className="bt sos-act-911"
                         aria-label={t("Sí, activar mi SOS")}
+                        data-vita-sos="alert"
                         onClick={() => void confirmActivation()}
                         disabled={activating}
                       >

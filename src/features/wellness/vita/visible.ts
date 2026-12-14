@@ -1,15 +1,15 @@
 /** Referencias de una sola observación. Solo el dispositivo conoce los elementos. */
-type Risk = "free" | "confirm" | "blocked";
+type Risk = "free" | "confirm" | "blocked" | "capture" | "sos";
 export type Gesture = "tap" | "type" | "clear" | "select" | "toggle" | "scroll" | "back" | "open" | "close" | "swipe";
 export interface Instruction { ref: string; action: Gesture; value?: string }
 type View = { screen: string; owner: string };
 type NodeInfo = ReturnType<typeof describeControl>;
 type Flight = (element: HTMLElement, signal: AbortSignal) => Promise<void>;
-type Decision = (name: string, signal: AbortSignal) => Promise<boolean>;
+type Decision = (name: string, signal: AbortSignal, sos?: "call" | "alert") => Promise<boolean>;
 const controls = "button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
-const denied = "[data-vita-block],[data-sos-access],.sos-overlay,.wellness-privacy-gate,.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
+const denied = "[data-vita-block],.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
 const thirdParty = "[data-vita-untrusted],.chat-message,.document-viewer,.community-post,article";
-const sensitive = /\b(sos|emergencia|emergency|panic|llamar|call|pagar|pay|payment|checkout|tarjeta bancaria|eliminar (mi )?(cuenta|datos)|borrar (mi )?(cuenta|datos)|delete (account|data)|consentimiento|consent|privacidad|privacy|cerrar sesion|salir de la cuenta|log ?out|sign out|pauta|prescripcion|dosis|dose|medicacion|medication|receta|contrasena|password|credential|pin|clave|token|codigo de verificacion)\b/;
+const sensitive = /\b(pagar|pago|pay|payment|checkout|tarjeta bancaria|eliminar (mi )?(cuenta|datos)|borrar (mi )?(cuenta|datos)|delete (account|data)|consentimiento|consent|cerrar sesion|salir de la cuenta|log ?out|sign out|pauta|prescripcion|prescription|receta|contrasena|password|credential|pin|clave|token|codigo|verification code)\b/;
 const effect = /\b(guardar|enviar|publicar|reservar|cancelar|borrar|eliminar|confirmar|aceptar|registrar|completar|terminar|iniciar|activar|save|send|submit|post|book|cancel|delete|remove|confirm|accept|finish|start|record)\b/;
 const clean = (text: string) => text.replace(/\s+/g," ").trim();
 const fold = (text: string) => clean(text.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase());
@@ -23,7 +23,7 @@ function within(node: Element, selector: string) {
 }
 function topView() {
   return Array.from(document.querySelectorAll<HTMLElement>(
-    "ion-modal.show-modal,ion-alert:not(.overlay-hidden),ion-action-sheet:not(.overlay-hidden),[role=dialog][aria-modal=true],dialog[open]"
+    ".sos-screen,ion-modal.show-modal,ion-alert:not(.overlay-hidden),ion-action-sheet:not(.overlay-hidden),[role=dialog][aria-modal=true],dialog[open]"
   )).filter(el => el.getClientRects().length).at(-1) ?? document.body;
 }
 function visible(el: HTMLElement) {
@@ -63,25 +63,32 @@ function describeControl(el: HTMLElement, screen: string) {
   const readOnly = role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
-  const manual = /\b(llamar|avisar|enviar alerta|activar sos|cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|emergency call|change prescription)\b/.test(text);
+  const manual = /\b(cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|change prescription)\b/.test(text);
+  const sos = el.getAttribute("data-vita-sos");
+  const communityEffect = community && /\b(publicar|comentar|reaccionar|me gusta|like|comment|post|react|responder|reply)\b/.test(text);
+  const trustedLabel = el.getAttribute("aria-label") || el.getAttribute("title");
   const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
     el.matches("[type=submit],[type=reset]");
-  if (disabled || within(el,denied) || manual ||
+  if (disabled || within(el,denied) || manual || el.matches("[data-vita-untrusted]") ||
       el.matches("a[href]:not([href^='/']),a[href^='//'],input[type=hidden]")) risk = "blocked";
   else if (readOnly && !effect.test(text) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
-  else if (external || community || sensitive.test(text) || form?.querySelector(denied) ||
-      (danger && sensitive.test(fold(danger.textContent ?? ""))) ||
-      ["wellness-emergency","wellness-privacy"].includes(screen) ||
-      (screen === "medications" && /\b(toma|tomar|tomado|tomada|tome|registrar|omitir|posponer|take|taken|skip|snooze)\b/.test(text))) risk = "blocked";
-  else if (within(el,"[data-vita-risk=confirm]") || effect.test(text) ||
+  else if (sensitive.test(text) || form?.querySelector(denied) ||
+      within(el,".wellness-privacy-gate") || (danger && sensitive.test(fold(danger.textContent ?? "")))) risk = "blocked";
+  else if (el.matches("[data-sos-access]")) risk = "free";
+  else if (sos === "call" || sos === "alert") risk = "sos";
+  else if (/\b(sos|llamar|avisar|emergency call|call emergency)\b/.test(text)) risk = "blocked";
+  else if (screen === "medications" && /\b(toma|tomar|tomado|tomada|tome|registrar|omitir|posponer|take|taken|skip|snooze)\b/.test(text)) risk = "capture";
+  else if (external && !trustedLabel && role !== "textbox") risk = "blocked";
+  else if (communityEffect || within(el,"[data-vita-risk=confirm]") || effect.test(text) ||
     isSubmit) risk = "confirm";
-  else if (role === "scroll" || role === "tab" || el.matches("summary,ion-back-button,[aria-controls][aria-expanded],input[type=search]") ||
+  else if (role === "scroll" || role === "tab" || role === "textbox" || el.matches("summary,ion-back-button,[aria-controls][aria-expanded],input[type=search]") ||
+    /^(abrir|ver|leer|mostrar|filtrar|buscar|open|view|read|show|filter|search)\b/.test(text) ||
     (role === "textbox" && within(el,"[data-vita-draft]")) || (within(el,".app-dock") && name) ||
     /^(volver( a inicio)?|inicio|atras|back|go back|hoy|plan|historial|today|history|ver mas|mostrar mas|filtrar|buscar)$/.test(fold(name))) risk = "free";
   const zone = within(el,"nav,header,footer,form,dialog,[role=dialog]")?.localName ?? "main";
   const value = role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
     ? (risk === "free" && within(el,"[data-vita-share-value]") ? el.value.slice(0,48) : el.value ? "[…]" : "") : undefined;
-  return { role, name: external || (community && !readOnly) ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
+  return { role, name: external && !trustedLabel ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
     zone, risk, disabled: disabled || undefined, value, dataOnly: external || community || undefined,
     position: role === "scroll" ? Math.round(el.scrollTop) : undefined,
     expanded: el.getAttribute("aria-expanded") ?? undefined, selected: el.getAttribute("aria-selected") ?? undefined,
@@ -172,7 +179,7 @@ export class VisibleControls {
     }
     return result;
   }
-  async act(step: Instruction, signal: AbortSignal, fly: Flight, decide: Decision) {
+  async act(step: Instruction, signal: AbortSignal, fly: Flight, decide: Decision, reviewSos?: () => void) {
     const entry = this.refs.get(step.ref);
     this.invalidate();
     const current = this.generation;
@@ -185,6 +192,17 @@ export class VisibleControls {
         visible(el) && key === localKey(el,{owner,screen},describeControl(el,screen));
     };
     if (!valid()) return "stale";
+    if (info.risk === "capture") return "capture_required";
+    if (el.matches("[data-sos-access]")) {
+      if (!reviewSos || !["tap","open"].includes(step.action)) return "unsupported";
+      reviewSos();
+      return "dispatched";
+    }
+    if (info.risk === "sos") {
+      const operation = el.dataset.vitaSos;
+      if (step.action !== "tap" || (operation !== "call" && operation !== "alert") ||
+          !await decide(info.name,signal,operation)) return "cancelled";
+    }
     if (info.risk === "confirm" && (!info.name || info.name.length >= 52 ||
       !await decide(info.name,signal))) return "cancelled";
     if (!valid()) return "stale";
