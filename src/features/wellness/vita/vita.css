@@ -21,6 +21,7 @@
   border-color: var(--vita-home-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--vita-home-accent) 32%, transparent);
 }
+.vita-home-tools { display: flex; align-items: center; gap: 4px; }
 .vita-home-composer .vita-home-input {
   flex: 1 1 0;
   width: 0;
@@ -43,6 +44,7 @@
   --border-radius: 50%;
   --color: var(--vita-home-accent);
 }
+.vita-home-tool[hidden] { display: none; }
 .vita-home-tool ion-icon {
   font-size: 21px;
 }
@@ -1234,12 +1236,6 @@ body.vita-panel-open:not(:has(ion-modal.show-modal:not(.vita-panel-modal))) .sos
   --color: var(--ui-danger);
   --border-color: var(--ui-danger);
   min-height: 44px;
-}
-
-/* El campo de Inicio también debe alcanzar 16 px para no ampliar el
-   WebView al enfocar en iOS. Mantener el zoom manual y el texto ampliado. */
-form.vita-home-composer.vita-home-composer-inline ion-input.vita-home-input {
-  font-size: max(1rem, 16px);
 }
 
 .vita-panel-tool[title] {

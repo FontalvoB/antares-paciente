@@ -27,10 +27,47 @@ beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
 describe("useHomeBodyWeight", () => {
+  it("muestra el objetivo remoto sin caché ni historial y conserva el inicio tras el primer cierre", () => {
+    const motor = day();
+    if (motor.kind !== "ready") throw new Error("Se esperaba un plan");
+    const remote = { ...motor.day, real: true, startDate: "2026-12-02", sync: undefined,
+      objective: { goal: "bajar" as const, initialWeightKg: 80, targetWeightKg: 70 } };
+    const initialProps: { view: MotorDayView; account: string | null } = {
+      view: { ...motor, day: remote }, account: "account",
+    };
+    const { result, rerender } = renderHook(({ view, account }) => useHomeBodyWeight(view, account), { initialProps });
+    expect(result.current.latest).toEqual({ date: "2026-12-02", kg: 80, source: "plan" });
+    expect(result.current.target).toEqual({ lo: 70, hi: 70 });
+    rerender({ view: { ...motor, day: { ...remote, logStatus: "recorded", measuredWeightKg: 77 } }, account: "account" });
+    expect(result.current.latest).toEqual({ date: "2026-12-11", kg: 77, source: "close-day" });
+    expect(result.current.start?.kg).toBe(80);
+    rerender({ view: { ...motor, day: remote, stale: true }, account: "account" });
+    expect(result.current.latest).toBeNull();
+    rerender({ view: { ...motor, day: remote }, account: null });
+    expect(result.current.target).toBeNull();
+    expect(result.current.latest).toBeNull();
+  });
+
   it("conserva los cierres cuando la respuesta de historial omite las métricas", () => {
     const result = buildHomeBodyWeight(day(), {} as MetricsHistoryDto, {}, true);
     expect(result.latest).toEqual({ date: "2026-12-08", kg: 83, source: "close-day" });
     expect(result.bmi).toBeNull();
+  });
+
+  it("lee el rango objetivo de la serie y descarta uno incoherente", () => {
+    const withTarget = (target: { lo: number | null; hi: number | null } | null) => buildHomeBodyWeight(day(), {
+      heightCm: 170, metrics: [{ code: "weight", unit: "kg", target, favorableDirection: "down", points: [] }],
+    }, {}, true);
+    expect(withTarget({ lo: 62, hi: 66 }).target).toEqual({ lo: 62, hi: 66 });
+    expect(withTarget({ lo: null, hi: 70 }).target).toEqual({ lo: null, hi: 70 });
+    expect(withTarget({ lo: 70, hi: 60 }).target).toBeNull();
+    expect(withTarget({ lo: 0, hi: null }).target).toBeNull();
+    expect(withTarget(null).target).toBeNull();
+  });
+
+  it("marca la falla de carga solo cuando ya no está cargando", () => {
+    expect(buildHomeBodyWeight(day(), undefined, {}, true, false, true).loadFailed).toBe(true);
+    expect(buildHomeBodyWeight(day(), undefined, {}, true, true, true).loadFailed).toBe(false);
   });
 
   it("une tres fuentes por fecha, prefiere el cierre y compara con la fecha anterior", () => {
@@ -57,6 +94,7 @@ describe("useHomeBodyWeight", () => {
     }))), {}, true);
     expect(result.trend).toHaveLength(8);
     expect(result.trend[0].kg).toBe(85);
+    expect(result.start?.kg).toBe(83);
     expect(result.bmi).toBeNull();
   });
 
@@ -75,4 +113,16 @@ describe("useHomeBodyWeight", () => {
     expect(result.current.latest).toEqual({ date: "2026-12-11", kg: 80, source: "close-day" });
     expect(result.current.canRecordToday).toBe(false);
   });
+});
+
+it("no compara el avance con un registro clínico anterior al plan", () => {
+  const motor = day();
+  if (motor.kind !== "ready") throw new Error("Se esperaba un plan");
+  motor.day.startDate = "2026-12-02";
+  const weight = buildHomeBodyWeight(motor, clinical(174, [
+    { date: "2026-09-01", value: 91 }, { date: "2026-12-05", value: 84 },
+  ]), {}, true);
+  expect(weight.start?.kg).toBe(84);
+  expect(weight.latest?.kg).toBe(83);
+  expect(weight.trend).toHaveLength(3);
 });

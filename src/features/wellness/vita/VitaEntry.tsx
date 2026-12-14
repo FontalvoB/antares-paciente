@@ -125,8 +125,6 @@ export interface VitaEntryProps {
   docked?: boolean;
   /** Muestra el compositor de Inicio junto al panel, sin otro historial. */
   homeComposer?: boolean;
-  /** En Inicio, el compositor pertenece al contenido y no a la barra inferior. */
-  inlineHomeComposer?: boolean;
   /**
    * En el pie compartido: `false` monta solo el panel, sin compositor (Inicio
    * v2 lo sustituye por su barra flotante con el orbe de Vita, AWA-210).
@@ -189,7 +187,6 @@ const ionButtonFocusTarget = (button: HTMLIonButtonElement) =>
 
 export function VitaEntry(props: VitaEntryProps) {
   const footer = useContext(PatientFooter);
-  if (props.inlineHomeComposer) return <VitaPanel {...props} docked={false} homeComposer />;
   if (footer === undefined) return <VitaPanel {...props} />;
   return footer && createPortal(<VitaPanel {...props} docked={false} homeComposer={props.composer !== false} footer />, footer);
 }
@@ -360,7 +357,7 @@ function PanelComposer({ input, draft, preview, pending, busy, hasFiles, submit,
   );
 }
 
-function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live, docked = true, homeComposer = false, inlineHomeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; onExitVoiceChat?: () => void }) {
+function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live, docked = true, homeComposer = false, footer = false }: VitaEntryProps & { footer?: boolean; onExitVoiceChat?: () => void }) {
   const openExploreAfterDismiss = useRef(false);
   const callLabel = useVitaCallLabel();
   const app = useApp();
@@ -732,7 +729,7 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
         }
       }}
     >
-      <IonIcon slot="icon-only" icon={inlineHomeComposer ? cameraOutline : attachOutline} aria-hidden="true" />
+      <IonIcon slot="icon-only" icon={attachOutline} aria-hidden="true" />
     </IonButton>
   );
 
@@ -745,52 +742,53 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
       {footer && nudge && !open && <VitaNudge onOpen={openPanel} onDismiss={() => setNudge(false)} />}
       {homeComposer && (
         <form
-          className={`vita-home-composer${inlineHomeComposer ? " vita-home-composer-inline" : ""}${voiceOpen ? " vita-voice-active" : ""}`}
+          className={`vita-home-composer${voiceOpen ? " vita-voice-active" : ""}`}
           data-vita-home-composer
           data-vita-context={module}
           aria-label={t("Conversación con Vita")}
           tabIndex={-1}
           onSubmit={submitFromHome}
         >
-          {!inlineHomeComposer && homeAttachment}
+          {homeAttachment}
           {voiceOpen && <IonNote className="vita-composer-call-label" role="status">{callLabel || t("Conectando con Vita…")}</IonNote>}
           <IonInput
             key={lang}
             type="text"
             className="vita-home-input"
             aria-label={t("Escribe a Vita…")}
-            placeholder={inlineHomeComposer ? t("Pregúntale a Vita") : t("Escribe a Vita…")}
+            placeholder={t("Escribe a Vita…")}
             autocomplete="off"
             enterkeyhint="send"
             value={homeText}
             onIonInput={(event) => setHomeText(event.detail.value ?? "")}
           />
-          {inlineHomeComposer && homeAttachment}
-          {footer && !homeText.trim() && <IonButton type="button" fill="clear" className="vita-home-tool vita-home-history"
-            aria-label={t("Abrir chat")} aria-haspopup="dialog"
-            onClick={event => { opener.current = ionButtonFocusTarget(event.currentTarget); openPanel(); }}>
-            <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />
-          </IonButton>}
-          <IonButton
-            type="submit"
-            className="vita-home-tool vita-home-send"
-            hidden={(footer || inlineHomeComposer) && !homeText.trim()}
-            aria-label={t("Enviar")}
-            aria-haspopup="dialog"
-            disabled={busy || !homeText.trim()}
-          >
-            <IonIcon slot="icon-only" icon={arrowUpOutline} aria-hidden="true" />
-          </IonButton>
-          <IonButton
-            type="button"
-            {...holdMic}
-            className="vita-home-tool vita-home-mic"
-            aria-label={t("Hablar con Vita")}
-            aria-haspopup="dialog"
-            onClick={openModuleVoice}
-          >
-            <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
-          </IonButton>
+          <div className="vita-home-tools">
+            {footer && !homeText.trim() && <IonButton type="button" fill="clear" className="vita-home-tool vita-home-history"
+              aria-label={t("Abrir chat")} aria-haspopup="dialog"
+              onClick={event => { opener.current = ionButtonFocusTarget(event.currentTarget); openPanel(); }}>
+              <IonIcon slot="icon-only" icon={chatbubbleEllipsesOutline} />
+            </IonButton>}
+            <IonButton
+              type="submit"
+              className="vita-home-tool vita-home-send"
+              hidden={footer && !homeText.trim()}
+              aria-label={t("Enviar")}
+              aria-haspopup="dialog"
+              disabled={busy || !homeText.trim()}
+            >
+              <IonIcon slot="icon-only" icon={arrowUpOutline} aria-hidden="true" />
+            </IonButton>
+            <IonButton
+              type="button"
+              {...holdMic}
+              className="vita-home-tool vita-home-mic"
+              aria-label={t("Hablar con Vita")}
+              aria-haspopup="dialog"
+              onClick={openModuleVoice}
+            >
+              <IonIcon slot="icon-only" icon={mic} aria-hidden="true" />
+            </IonButton>
+          </div>
         </form>
       )}
       {docked && <VitaOrb

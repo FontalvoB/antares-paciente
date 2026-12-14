@@ -3,7 +3,7 @@ import { getWellnessHomeData, subscribeProtocolHistory } from "../state/wellness
 import { useProtocolRewards } from "../protocol/useProtocolRewards";
 import { weeklyRewardAdherence } from "./home-today";
 
-export const GOAL_LABEL = { bajar: "Bajar de peso", masa: "Subir masa muscular", def: "Definir" } as const;
+export const GOAL_LABEL = { bajar: "Bajar de peso", masa: "Subir masa muscular", def: "Definición muscular" } as const;
 
 export function useWellnessOverview(name: string) {
   const [, refresh] = useState(0);

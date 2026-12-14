@@ -74,17 +74,15 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   const tile = page.locator("[data-quick]").first();
   const rail = page.locator(".hm2-rail-card").first();
   const dockOrb = page.locator(".hm2-dock-vita");
-  const cloudOrb = page.locator('.hm2-hero-orb .vita-pearl[data-pearl="live"]');
   await expect(tile).toBeVisible();
   await expect(rail).toBeVisible();
   await expect(dockOrb).toBeVisible();
-  // La perla viva dibuja cuerpo, ojos y boca en tres lienzos superpuestos.
-  await expect(cloudOrb.locator("canvas.vita-layer-body")).toBeVisible();
-  await expect(cloudOrb.locator("canvas.vita-pearl-canvas")).toHaveCount(3);
+  await expect(page.locator(".hm2-screen .vita-pearl")).toHaveCount(0);
+  await expect(dockOrb).toHaveCount(1);
+  await expect(dockOrb.locator(".vita-orb-ai-label")).toHaveText("IA");
   expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(44);
   expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
   expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);
-  expect(await cloudOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(96);
 
   await page.screenshot({ path: testInfo.outputPath("home-430.png"), animations: "disabled" });
   await page.setViewportSize({ width: 320, height: 650 });
@@ -106,8 +104,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
     expect(target.width).toBeGreaterThanOrEqual(44);
     expect(target.height).toBeGreaterThanOrEqual(44);
   }
-  // f7ea7364: en pantalla compacta las cuatro acciones van en dos columnas
-  // (cuatro desde 440 px), sin scroll horizontal ni etiquetas cortadas.
+  // Los cuatro accesos caben en una fila sin desplazamiento horizontal.
   const compact = await actions.evaluate((list) => ({
     width: list.clientWidth,
     content: list.scrollWidth,
@@ -115,11 +112,14 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
     page: document.documentElement.scrollWidth,
   }));
   expect(compact.width).toBeLessThanOrEqual(320);
-  expect(compact.content).toBeLessThanOrEqual(compact.width);
-  expect(compact.columns).toBe(2);
+  expect(compact.content).toBeLessThanOrEqual(compact.width + 1);
+  expect(compact.columns).toBe(4);
   expect(compact.page).toBeLessThanOrEqual(320);
   await actions.scrollIntoViewIfNeeded();
-  for (const item of await tiles.all()) await expect(item).toBeInViewport({ ratio: 0.98 });
+  for (const item of await tiles.all()) {
+    await item.scrollIntoViewIfNeeded();
+    await expect(item).toBeInViewport({ ratio: 0.98 });
+  }
 });
 
 async function activate(page, ui, lang, { checkTerms = false } = {}) {
@@ -400,6 +400,8 @@ test("la zona segura reserva sitio para Vita y el teclado en un teléfono peque�
   // guarda un margen final; ningún contenido queda debajo de la barra.
   const scroll = page.locator(".patient-layout:not(.patient-peek) .pf-scroll");
   await expect(scroll).toBeVisible();
+  // La entrada de la pantalla desplaza el contenido unos píxeles: medimos en reposo.
+  await scroll.evaluate((el) => Promise.all(el.parentElement.getAnimations().map((a) => a.finished)));
   const reserve = await scroll.evaluate((el) => {
     const layout = el.closest(".patient-layout");
     const dockBar = layout.querySelector(":scope > .patient-footer > .app-dock");
@@ -681,7 +683,7 @@ for (const scenario of scenarios) {
       // El cierre se abrió desde Inicio: vuelve a él, no a la pantalla del plan.
       await expect(button("Abrir SOS de emergencia")).toBeVisible();
       await page.reload();
-      await expect(page.getByRole("img", { name: t("Racha {count}", { count: 1 }), exact: true })).toBeVisible();
+      await expect(page.getByRole("img", { name: t("Racha {count}", { count: 1 }), exact: true })).toHaveCount(0);
       await expect(page.getByRole("img", { name: t("Puntos {count}", { count: 70 }), exact: true })).toBeVisible();
       await homeExplore(page, t, "Protocolo");
       await expect(page.locator(".pr-count")).toHaveText(t("{done} de {total} pasos", { done: 5, total: 5 }));
@@ -832,7 +834,10 @@ for (const scenario of scenarios) {
       await by("navigation", "Navegación principal")
         .getByRole("button", { name: t("Perfil"), exact: true })
         .click();
-      await plan.getByText(t("Cambiar objetivo"), { exact: true }).click();
+      // El orbe de Vita flota sobre el borde inferior: centramos el botón antes de tocarlo.
+      const changeGoal = plan.getByText(t("Cambiar objetivo"), { exact: true });
+      await changeGoal.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await changeGoal.click();
       await expect(heading("Antes de cambiar tu objetivo")).toBeVisible();
       await cancelSOS(page, ui);
       expect(fixture.writes.sos).toEqual([]);

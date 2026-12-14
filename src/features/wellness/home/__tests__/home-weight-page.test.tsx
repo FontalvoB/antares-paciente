@@ -33,13 +33,17 @@ vi.mock("@ionic/react", async (original) => ({
     <button type="button" {...{ className, disabled, onClick }}>{children}</button>,
 }));
 
-const clinical = (points: Array<[string, number]>, heightCm: number | null = 174) =>
-  ({ heightCm, metrics: [{ code: "weight", points: points.map(([date, value]) => ({ date, value })) }] }) as unknown as MetricsHistoryDto;
+const clinical = (points: Array<[string, number]>, heightCm: number | null = 174, target: { lo: number | null; hi: number | null } | null = null) =>
+  ({ heightCm, metrics: [{ code: "weight", target, points: points.map(([date, value]) => ({ date, value })) }] }) as unknown as MetricsHistoryDto;
 const closeDay = (entries: Array<[string, number]>) =>
   Object.fromEntries(entries.map(([date, weightKg]) => [date, { weightKg } as DailyCheckin]));
+const reload = vi.fn();
 const weightOf = (opts: {
-  history?: MetricsHistoryDto; local?: Record<string, DailyCheckin>; canRecordToday?: boolean; loading?: boolean;
-}) => buildHomeBodyWeight({ kind: "unlinked" }, opts.history, opts.local ?? {}, opts.canRecordToday ?? true, opts.loading);
+  history?: MetricsHistoryDto; local?: Record<string, DailyCheckin>; canRecordToday?: boolean; loading?: boolean; failed?: boolean;
+}) => ({
+  ...buildHomeBodyWeight({ kind: "unlinked" }, opts.history, opts.local ?? {}, opts.canRecordToday ?? true, opts.loading, opts.failed),
+  reload,
+});
 
 // Sin animaciones: evitan AbortError de WAAPI en happy-dom al desmontar la vista.
 const renderPage = () => render(
@@ -47,9 +51,9 @@ const renderPage = () => render(
 );
 
 const onRecord = vi.fn();
-const mount = (weight: ReturnType<typeof weightOf>, admin = false) => {
+const mount = (weight: ReturnType<typeof weightOf>, admin = false, saved = false) => {
   const { container } = render(
-    <MotionConfig skipAnimations><HomeWeightView weight={weight} admin={admin} onRecord={onRecord} /></MotionConfig>,
+    <MotionConfig skipAnimations><HomeWeightView weight={weight} admin={admin} onRecord={onRecord} saved={saved} /></MotionConfig>,
   );
   return within(container);
 };
@@ -61,6 +65,7 @@ beforeEach(() => {
   online = true;
   vi.spyOn(window.navigator, "onLine", "get").mockImplementation(() => online);
   onRecord.mockClear();
+  reload.mockClear();
   app.navigate.mockClear();
   app.admin = false;
 });
@@ -117,7 +122,9 @@ describe("HomeWeightPage", () => {
       history: clinical([["2026-11-20", 83.4], ["2026-12-03", 83]]),
       local: closeDay([["2026-12-11", 82.4]]),
     }));
-    expect(sheet.getByText("82,4").className).toBe("hm2-wt-num");
+    // Cifra protagonista: entero y decimal separados a la vista, una sola lectura para el lector.
+    expect(sheet.getByText("82,4 kg").className).toBe("hm2-wt-sr");
+    expect(sheet.getByText(",4").closest(".hm2-wt-num")?.textContent).toBe("82,4");
     expect(sheet.getByText("Hoy · Cierre del día")).toBeTruthy();
     expect(sheet.getByText("Registrado hoy")).toBeTruthy();
     // Delta sin signo visible ni color de juicio; el lector recibe el signo.
@@ -171,5 +178,50 @@ describe("HomeWeightPage", () => {
     const sheet = mount(weightOf({}));
     expect(sheet.getByRole("status").textContent).toContain("Cuando vuelvas a estar en línea verás tus registros.");
     expect(sheet.queryByText("Aún no hay registros de peso.")).toBeNull();
+  });
+
+  it("error de carga sin datos: explica, ofrece reintentar y deja registrar igual", () => {
+    const sheet = mount(weightOf({ failed: true }));
+    expect(sheet.getByRole("alert").textContent).toContain("No pudimos cargar tus registros de peso");
+    expect(sheet.queryByText("Aún no hay registros de peso.")).toBeNull();
+    fireEvent.click(sheet.getByText("Reintentar"));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect((sheet.getByText("Registrar peso de hoy") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("error de carga con cierres locales: muestra lo que hay y un aviso con reintento", () => {
+    const sheet = mount(weightOf({ local: closeDay([["2026-12-10", 70]]), failed: true }));
+    expect(sheet.getByText("70,0 kg")).toBeTruthy();
+    expect(sheet.getByRole("status").textContent).toContain("No pudimos cargar los registros de tu equipo de salud.");
+    fireEvent.click(sheet.getByText("Reintentar"));
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("rango objetivo del equipo: distancia, avance real en la ventana y línea en la tendencia", () => {
+    const sheet = mount(weightOf({
+      history: clinical([["2026-11-01", 74.6], ["2026-11-20", 73.2], ["2026-12-10", 71.6]], 168, { lo: 62, hi: 66 }),
+    }));
+    const goal = sheet.getByRole("region", { name: "Rango objetivo" });
+    expect(goal.textContent).toContain("62–66 kg");
+    expect(goal.textContent).toContain("5,6 kg");
+    expect(within(goal).getByRole("img", { name: "3 kg más cerca desde el 1 de nov" })).toBeTruthy();
+    expect(sheet.getByText("Rango objetivo · 66 kg")).toBeTruthy();
+  });
+
+  it("dentro del rango objetivo lo dice sin barra de avance", () => {
+    const sheet = mount(weightOf({ history: clinical([["2026-12-01", 66], ["2026-12-10", 64]], 168, { lo: 62, hi: 66 }) }));
+    expect(sheet.getByText("Estás dentro de tu rango objetivo.")).toBeTruthy();
+    expect(sheet.queryByRole("img")).toBeNull();
+    expect(sheet.queryByText(/Rango objetivo ·/)).toBeNull();
+  });
+
+  it("sin rango objetivo no inventa una meta", () => {
+    const sheet = mount(weightOf({ history: clinical([["2026-12-01", 66], ["2026-12-10", 64]]) }));
+    expect(sheet.queryByRole("region", { name: "Rango objetivo" })).toBeNull();
+  });
+
+  it("registro clínico recién guardado: confirma con un estado breve", () => {
+    const sheet = mount(weightOf({ history: clinical([["2026-12-11", 64]]) }), true, true);
+    expect(sheet.getByRole("status").textContent).toBe("Peso guardado.");
   });
 });

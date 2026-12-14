@@ -1,197 +1,138 @@
-/* ---- Resumen del plan en Inicio (AWA-214) ----
-   Tarjeta lavanda con día/semana, objetivo, anillo de actividades, los cinco
-   pasos del protocolo y el CTA; debajo, "Tu Progreso" del año. Archivo propio
-   para no competir con `home-v2.css`; los selectores van bajo `.hm2-screen`
-   para ganar a las reglas genéricas de `.ia-glass` y `.wh-plan-progress`. */
-
+/* Resumen de hoy: tarjeta lavanda con el día, el título, lo que falta y el
+   anillo de actividades; debajo, los cinco pasos del protocolo y el CTA. */
 .hm2-screen .hm2-hero {
   --hm2-hero-ink: var(--aw-deep);
   --hm2-hero-accent: var(--aw-iris-ink);
-  --hm2-hero-chip: color-mix(in srgb, var(--aw-surface) 70%, transparent);
-  --hm2-hero-glow: color-mix(in srgb, var(--aw-iris-glow) 16%, transparent);
-  --hm2-hero-shadow: 0 1px 2px color-mix(in srgb, var(--aw-ink) 3%, transparent),
-    0 8px 20px color-mix(in srgb, var(--aw-iris-ink) 6%, transparent);
-  margin-top: 16px;
-  padding: 14px 16px 16px;
-  border-radius: 24px;
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
   border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 16%, transparent);
+  border-radius: 24px;
   background:
     radial-gradient(110% 80% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 14%, transparent), transparent 60%),
     linear-gradient(170deg, var(--aw-surface) 0%, color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface)) 100%);
-  box-shadow: var(--hm2-hero-shadow);
-  position: relative;
-  display: block;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--aw-ink) 3%, transparent),
+    0 8px 20px color-mix(in srgb, var(--aw-iris-ink) 6%, transparent);
   color: var(--hm2-hero-ink);
 }
-/* Los chips se apilan si no caben; "Hoy te queda" se queda arriba al final. */
-.hm2-hero-chips {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--ui-space-1);
-  min-height: 32px;
-}
-.hm2-hero-chips .hm2-remaining-pill { padding-inline: var(--ui-space-1); gap: var(--ui-space-1); }
-.hm2-hero-chip-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-1);
-  min-width: 0;
-  padding-top: 2px;
-}
-.hm2-hero-chips > .hm2-remaining-trigger,
-.hm2-hero-chips > .hm2-remaining-skeleton { grid-column: 2; justify-self: end; }
-.hm2-screen ion-badge.hm2-hero-chip {
-  display: inline-flex;
-  --background: var(--hm2-hero-chip);
-  --color: var(--hm2-hero-ink);
-  --padding-start: var(--ui-space-1);
-  --padding-end: var(--ui-space-1);
-  --padding-top: 5px;
-  --padding-bottom: 5px;
-  align-items: center;
-  gap: var(--ui-space-1);
-  min-height: 28px;
-  max-width: 100%;
-  border-radius: 999px;
-  font-size: 0.78125rem;
-  line-height: 1.44;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-  text-align: start;
-}
-.hm2-screen ion-badge.hm2-hero-day { box-shadow: none; }
-.hm2-hero-day ion-icon { flex: none; font-size: 16px; color: var(--aw-iris-violet); }
-.hm2-screen ion-badge.hm2-hero-week { --background: var(--hm2-hero-glow); --color: var(--hm2-hero-accent); }
-
-/* Objetivo y anillo de actividades. */
 .hm2-hero-main {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--ui-space-3);
-  margin-top: var(--ui-space-2);
 }
-.hm2-hero-goal { flex: 1; min-width: 0; padding-bottom: var(--ui-space-4); }
-.hm2-hero-eyebrow {
-  display: block;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+.hm2-hero-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.hm2-hero-meta {
+  margin: 0;
   color: var(--hm2-hero-accent);
+  font: var(--ui-text-label);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .hm2-hero-title {
   margin: 2px 0 0;
-  font-family: var(--aw-font-display, inherit);
-  font-size: clamp(20px, 6.2cqw, 24px);
-  line-height: 1.15;
-  font-weight: 700;
+  font: var(--ui-text-title-m);
   letter-spacing: -0.02em;
   color: var(--hm2-hero-ink);
   overflow-wrap: anywhere;
 }
-.hm2-hero-source { margin: 4px 0 0; font-size: 12.5px; line-height: 18px; color: var(--aw-muted); }
 
-.hm2-hero-ring-col {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 96px;
-}
+/* Anillo de actividades: trofeo y conteo real; «—» si no se conoce. */
 .hm2-screen .hm2-hero-ring {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  padding: 0;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
-  box-shadow: none;
 }
 .hm2-hero-ring .ia-ring-center,
 .hm2-hero-ring-unknown {
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   text-align: center;
   color: var(--hm2-hero-ink);
 }
-.hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 6px var(--aw-line); }
-.hm2-hero-ring ion-icon { font-size: 16px; color: var(--hm2-hero-accent); }
+.hm2-screen .hm2-hero-ring-unknown { box-shadow: inset 0 0 0 5px var(--aw-line); }
+.hm2-hero-ring ion-icon { font-size: 14px; color: var(--hm2-hero-accent); }
 .hm2-hero-ring .hm2-plan-step-count {
-  font-size: 1.125rem;
-  line-height: 1.1;
-  font-weight: 700;
+  font: 700 1rem/1.1 var(--ui-font-sans);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--hm2-hero-ink);
   white-space: nowrap;
 }
-/* Con dos cifras, Inter supera el ancho interior previsto al ampliar el texto. */
-.hm2-hero-ring .hm2-plan-step-count[data-wide] { scale: 0.9 1; }
-.hm2-hero-ring-caption {
-  max-width: 96px;
-  font-size: 0.6875rem;
-  line-height: 1.25;
-  font-weight: 500;
-  text-align: center;
+.hm2-screen .hm2-hero ion-button.hm2-remaining-trigger {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--ui-target);
+  margin: calc(var(--ui-space-2) * -1) 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+.hm2-hero .hm2-remaining-pill {
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
   color: var(--hm2-hero-accent);
-  overflow-wrap: break-word;
+  font: var(--ui-text-label);
+  white-space: normal;
+  line-height: 1.2;
 }
-
-/* Pasos reales del protocolo en círculos blancos (mantiene las clases `hm2-protocol-*`). */
-.hm2-hero .hm2-protocol { margin-top: var(--ui-space-2); gap: 2px; }
+.hm2-hero .hm2-protocol { margin-top: var(--ui-space-2); }
 .hm2-screen .hm2-hero ion-button.hm2-protocol-step {
-  min-height: 72px;
-  --color: var(--hm2-hero-ink);
-  --border-radius: 16px;
-  --background-hover: var(--aw-surface);
-  --background-hover-opacity: 0.5;
-  font-size: 11px;
-  font-weight: 500;
+  min-height: var(--ui-target);
+  --color: var(--ui-text);
+  --border-radius: var(--ui-radius-sm);
+  --padding-start: 0;
+  --padding-end: 0;
+  font: var(--ui-text-label);
+  white-space: normal;
 }
-.hm2-hero .hm2-protocol-stack { gap: 6px; }
 .hm2-hero .hm2-protocol-label {
   white-space: normal;
+  /* Sin recorte: el recorte de una línea cortaba tildes como la de «Ánimo». */
+  overflow: visible;
   overflow-wrap: anywhere;
-  text-overflow: clip;
+  hyphens: auto;
   text-align: center;
 }
 .hm2-hero .hm2-protocol-dot {
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: calc(var(--ui-space-6) + var(--ui-space-2));
+  block-size: calc(var(--ui-space-6) + var(--ui-space-2));
+  color: var(--step-c, var(--ui-primary));
   background: color-mix(in srgb, var(--aw-surface) 78%, transparent);
-  color: var(--hm2-hero-accent);
-  box-shadow: none;
 }
-.hm2-hero .hm2-protocol-dot ion-icon { font-size: 20px; }
-/* Cada paso con su color (--ui-step-*, igual que en la pantalla del protocolo). */
-.hm2-hero [data-state="done"] > .hm2-protocol-step .hm2-protocol-dot {
+.hm2-hero [data-state="done"] .hm2-protocol-dot {
   background: var(--step-c, var(--ui-primary));
   color: var(--ui-on-primary);
 }
-.hm2-hero [data-state="next"] > .hm2-protocol-step .hm2-protocol-dot {
+.hm2-hero [data-state="next"] .hm2-protocol-dot {
   background: var(--ui-surface);
-  color: var(--step-c, var(--ui-primary));
   box-shadow: 0 0 0 2px var(--step-c, var(--ui-primary));
 }
-.hm2-hero [data-state="todo"] > .hm2-protocol-step .hm2-protocol-dot {
-  color: var(--step-c, var(--ui-primary));
-}
 .hm2-hero .hm2-protocol-next {
-  margin: var(--ui-space-2) 0 0;
+  margin: var(--ui-space-1) 0 0;
   text-align: center;
-  font-size: 0.875rem;
+  font: var(--ui-text-label);
   font-weight: 600;
-  color: var(--ui-text);
+  color: var(--hm2-hero-ink);
 }
-.hm2-hero [data-state="todo"] > .hm2-protocol-step { --color: var(--aw-muted); }
-.hm2-hero .hm2-protocol-step:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
+.hm2-hero .hm2-protocol-step::part(native):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+@container (width < 18rem) {
+  .hm2-hero-main { flex-direction: column; align-items: flex-start; }
+  .hm2-hero .hm2-protocol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); }
+}
 
 .hm2-screen ion-button.hm2-day-metrics {
   display: block;
@@ -211,7 +152,7 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.hm2-day-metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: calc(100% - 22px); text-align: start; }
+.hm2-day-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); width: calc(100% - var(--ui-space-6)); text-align: start; }
 .hm2-day-metrics .hm2-metric-label { display: inline-flex; align-items: center; gap: 4px; }
 .hm2-day-metrics .hm2-metric-label ion-icon { font-size: 16px; }
 .hm2-metric-water .hm2-metric-label ion-icon { color: var(--hm2-water); }
@@ -222,25 +163,30 @@
 /* Acción principal del plan. */
 .hm2-screen ion-button.hm2-hero-cta {
   display: flex;
-  width: min(100%, 280px);
-  min-height: 48px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--ui-target);
   height: auto;
   white-space: normal;
-  margin: 14px auto 0;
-  --border-radius: var(--ui-radius-sm);
-  --background: var(--wm-cta);
-  --background-activated: var(--aw-iris-ink);
-  --color: var(--wm-cta-ink);
-  --box-shadow: 0 6px 14px color-mix(in srgb, var(--aw-iris-ink) 18%, transparent);
-  --padding-start: 24px;
-  --padding-end: 20px;
-  font-size: 15.5px;
+  margin: var(--ui-space-3) auto 0;
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --padding-start: var(--ui-space-3);
+  --padding-end: var(--ui-space-3);
+  font: var(--ui-text-body-l);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
 .hm2-hero-cta ion-icon { font-size: 20px; margin-inline-start: 8px; }
 .hm2-screen ion-button.hm2-hero-cta:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 3px; }
+
+/* En pantallas cortas, la acción queda fuera de la esquina del orbe. */
+@media (height < 44rem) {
+  .hm2-hero .hm2-protocol-next { text-align: start; }
+  .hm2-screen ion-button.hm2-hero-cta { margin-inline: 0; }
+}
 
 /* Tu Progreso: tarjeta propia y pulsable bajo el hero. */
 .hm2-hero-progress { margin-top: 12px; }
@@ -261,8 +207,8 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.hm2-hero-progress .wh-plan-progress-copy strong { font-size: 17px; line-height: 22px; font-weight: 700; }
-.hm2-hero-progress .wh-plan-progress-copy > span { font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hm2-hero-progress .wh-plan-progress-copy strong { font: var(--ui-text-title-s); }
+.hm2-hero-progress .wh-plan-progress-copy > span { font: var(--ui-text-label); font-variant-numeric: tabular-nums; }
 .hm2-hero-progress .wh-plan-progress-copy ion-progress-bar {
   height: 8px;
   margin-top: 8px;
@@ -273,30 +219,22 @@
 .hm2-hero-progress .wh-plan-progress > ion-icon { color: var(--aw-iris); }
 .hm2-screen .hm2-hero-progress .wh-plan-progress:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 3px; }
 
-/* Estados: cargando y no disponible con la misma silueta. */
-.hm2-hero-skeleton-chip { width: 132px; max-width: 100%; height: 30px; border-radius: 999px; }
-.hm2-hero-skeleton .hm2-hero-skeleton-ring { flex: none; width: 72px; height: 72px; margin: 0; border-radius: 50%; }
-.hm2-hero-skeleton-caption { width: 72px; height: 10px; margin: 0; border-radius: 5px; }
+.hm2-hero-skeleton-meta { inline-size: 6rem; max-inline-size: 100%; block-size: .75rem; }
+.hm2-hero-skeleton-title { inline-size: 8rem; max-inline-size: 100%; block-size: 1.25rem; }
+.hm2-hero-skeleton-ring { flex: none; inline-size: 64px; block-size: 64px; margin: 0; border-radius: 50%; }
+.hm2-hero-skeleton-steps { inline-size: 100%; block-size: calc(var(--ui-target) + var(--ui-space-6)); }
 .hm2-screen .hm2-hero-state {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ui-space-3);
 }
-.hm2-hero-state h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
-.hm2-hero-state p { margin: 4px 0 0; font-size: 14px; color: var(--aw-muted); }
-
-/* 320 pt: conservar el diámetro del anillo y ajustar el espacio de la tarjeta. */
-@media (max-width: 360px) {
-  .hm2-screen .hm2-hero { padding: 14px 12px 16px; }
-  .hm2-hero .hm2-protocol-dot { inline-size: 40px; block-size: 40px; }
-  .hm2-hero .hm2-protocol-dot ion-icon { font-size: 19px; }
-  .hm2-screen .hm2-hero ion-button.hm2-protocol-step { font-size: 11px; }
-  .hm2-screen ion-badge.hm2-hero-chip { font-size: 0.75rem; --padding-start: 10px; --padding-end: 10px; }
-}
+.hm2-hero-state p { margin: var(--ui-space-1) 0 0; font: var(--ui-text-label); color: var(--ui-text-secondary); }
+.hm2-screen .hm2-hero-state .hm2-link-button { margin: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hm2-hero .hm2-protocol-dot { transition: transform 0.18s ease; }
+  .hm2-hero .hm2-protocol-dot { transition: transform var(--motion-micro) ease; }
   .hm2-hero .hm2-protocol-step:active .hm2-protocol-dot { transform: scale(0.94); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -305,34 +243,27 @@
 
 /* El plan del Inicio y su detalle comparten superficies con el modo del sistema. */
 @media (prefers-color-scheme: dark) {
-  [data-patient-screen="home"] .hm2-plan-region,
+  [data-patient-screen="home"] .hm2-plan-area,
+  [data-patient-screen="wellness-plan"] .wh-screen {
+    --plan-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 30%, transparent);
+  }
   [data-patient-screen="wellness-plan"] .wh-screen {
     --plan-panel: color-mix(in srgb, var(--ui-surface-raised) 80%, var(--ui-primary-soft));
-    --plan-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 30%, transparent);
     --plan-chip: color-mix(in srgb, var(--ui-primary-soft) 80%, var(--ui-surface));
   }
-  .hm2-inner .hm2-plan-region .hm2-hero,
   [data-patient-screen="wellness-plan"] .wh-screen .wh-plan-card {
     background: var(--plan-panel);
     box-shadow: var(--plan-rim);
     color: var(--ui-text);
-    --hm2-hero-ink: var(--ui-text);
-    --hm2-hero-chip: var(--plan-chip);
-    --hm2-hero-accent: var(--ui-primary-pressed);
-    --hm2-hero-glow: var(--plan-chip);
   }
-  .hm2-plan-region .hm2-hero .hm2-hero-chip,
   [data-patient-screen="wellness-plan"] .wh-plan-card .wh-plan-top > :is(h2, span) {
     background: var(--plan-chip);
     color: var(--ui-primary-pressed);
     box-shadow: var(--plan-rim);
   }
-  .hm2-plan-region .hm2-hero-day ion-icon,
-  .hm2-plan-region .hm2-hero-source,
   [data-patient-screen="wellness-plan"] .wh-plan-card .wh-plan-objective :is(small, p) {
     color: var(--ui-text-secondary);
   }
-  .hm2-plan-region .hm2-hero .hm2-hero-ring,
   [data-patient-screen="wellness-plan"] .wh-plan-card .wh-mini-ring {
     --aw-line: var(--ui-border);
     --aw-iris: var(--ui-primary);
@@ -341,15 +272,12 @@
     box-shadow: var(--plan-rim);
     color: var(--ui-primary-pressed);
   }
-  .hm2-plan-region .hm2-hero .hm2-protocol-label,
   [data-patient-screen="wellness-plan"] .wh-mini-ring strong,
   [data-patient-screen="wellness-plan"] .wh-plan-objective h3 { color: var(--ui-text); }
-  .hm2-plan-region .hm2-hero [data-state="todo"] .hm2-protocol-dot,
   [data-patient-screen="wellness-plan"] .wh-plan-stages ion-button:not(.is-done) i {
     background: var(--ui-surface);
     box-shadow: var(--plan-rim);
   }
-  .hm2-plan-region .hm2-hero ion-button.hm2-hero-cta,
   [data-patient-screen="wellness-plan"] .wh-plan-card ion-button.wh-continue {
     --background: var(--ui-primary);
     --background-activated: var(--ui-primary-pressed);

@@ -1,5 +1,3 @@
-import { useAssessmentProgress } from "./useAssessmentProgress";
-import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -7,7 +5,6 @@ import {
   IonContent,
   IonIcon,
   IonItem,
-  IonLabel,
   IonList,
   IonProgressBar,
   IonRefresher,
@@ -15,7 +12,7 @@ import {
   type RefresherEventDetail,
 } from "@ionic/react";
 import { motion } from "framer-motion";
-import { clipboardOutline, grid, mailOutline } from "ionicons/icons";
+import { clipboardOutline, grid } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
 import mealArt from "../../../assets/quick-access/quick-meal.webp";
@@ -31,7 +28,6 @@ import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilit
 import { setCloseDayFocus, type CloseDayFocus } from "../checkin/close-day-focus";
 import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
-import { formatDateForDisplay, toLocalISODate } from "../../../utils/dates";
 import { contactFromProfile } from "../../../utils/emergencyContacts";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { writeNutritionTab } from "../nutrition/nutrition-tab";
@@ -41,10 +37,6 @@ import { MOTOR_PLAN_STATE, motorPlanUserId } from "../calendar/motor-plan-api";
 import { CompletionCheck } from "../components/CompletionCheck";
 import { CAPABILITIES, railCapabilities, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
 import { takeReleasedInterests, useExplorePrefs } from "../explore/explore-preferences";
-import {
-  GENERATION_ARTIFACTS,
-  type GenerationInboxItem,
-} from "../generation/generation-store";
 import type { PaidGeneration } from "../generation/wellness-journey-api";
 import { useGeneration } from "../generation/useGeneration";
 import { wellnessPrivacyActor } from "../privacy/privacy-consent-store";
@@ -66,11 +58,14 @@ import { isContactComplete } from "./home-emergency-contact";
 import { useHomeBodyWeight } from "./useHomeBodyWeight";
 import { useInScrollView } from "./useInScrollView";
 import { HomeTodayCard } from "./HomeTodayCard";
-import { HomeToolbarStats, NotificationsBell } from "./HomeStatusStrip";
+import { HomePoints, NotificationsBell } from "./HomeStatusStrip";
 import { HomeCommunitySection } from "./HomeCommunitySection";
 import { useHomeCommunityHighlight } from "./useHomeCommunityHighlight";
 import { useHomeCommunityEvents, type HomeCommunityEvent } from "./useHomeCommunityEvents";
 import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils/community-home-hint";
+import { HomeLocation } from "./HomeLocation";
+import { homeInsights, homeTodayInsights } from "./home-insights";
+import { HomeGoalProgress } from "./HomeGoalProgress";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
 import { HomeRemaining, HomeRemainingTrigger } from "./HomeRemaining";
@@ -86,49 +81,20 @@ import "./home-vita-presence.css";
 const ARTIFACT_LABEL = {
   exercise: "Ejercicio",
   nutrition: "Nutrición",
-  inbox: "Bandeja",
 } as const;
 
 const ARTIFACT_ERROR = {
   exercise: "No pudimos preparar tu plan de ejercicio",
   nutrition: "No pudimos preparar tu plan de nutrición",
-  inbox: "No pudimos preparar tu bandeja",
 } as const;
 
-const INBOX_COPY = {
-  welcome: [
-    "Te damos la bienvenida",
-    "Aquí recibirás novedades sobre tu plan de bienestar.",
-  ],
-  exercise: [
-    "Tu plan de ejercicio está listo",
-    "Abre Ejercicio para ver tu primera sesión.",
-  ],
-  nutrition: [
-    "Tu plan de nutrición está listo",
-    "Abre Nutrición para consultar tus comidas.",
-  ],
-  questionnaires: [
-    "Tus cuestionarios",
-    "Puedes completarlos a tu ritmo desde Inicio.",
-  ],
-} as const satisfies Record<
-  GenerationInboxItem["id"],
-  readonly [string, string]
->;
-
-/** Fecha del día del plan sin depender de UTC ("2026-12-07" → 7 dic local). */
-function planDate(iso: string): Date {
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
+const PLAN_ARTIFACTS = ["exercise", "nutrition"] as const;
 
 /** Cuánto espera el refresco antes de soltar el indicador si nada responde. */
 const REFRESH_SETTLE_MS = 700;
 
 /**
- * Inicio Perla Viva: saludo junto a Vita, compositor en el contenido,
- * accesos inmediatos y estado real del plan.
+ * Inicio del paciente: cabecera, accesos inmediatos y estado real del plan.
  */
 export function WellnessHome({
   paidGeneration,
@@ -139,15 +105,12 @@ export function WellnessHome({
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const data = useWellnessOverview(user.nombre);
-  const motor = useMotorDay();
+  const motor = useMotorDay({ historyDays: 365 });
   const planOwner = motorPlanUserId();
   const actor = wellnessPrivacyActor(user);
   const vita = useVitaPanel();
   const callLabel = useVitaCallLabel();
   const entrance = useHomeEntrance();
-  const [inboxOpen, setInboxOpen] = useState(false);
-  const assessments = useAssessmentProgress(planOwner, data, inboxOpen);
-  const { batteriesCompleted = 0, batteriesTotal = 0 } = assessments.counts ?? {};
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -207,17 +170,17 @@ export function WellnessHome({
         ? "Tu cuenta no tiene un plan vinculado."
         : "Día del plan no disponible";
 
-  // ---- Generación del plan pagado y bandeja (sin cambios de comportamiento) ----
+  // ---- Generación del plan pagado ----
   const local = useGeneration(!paidGeneration);
   const artifacts = paidGeneration?.job ?? local.job?.artifacts;
-  const failed = GENERATION_ARTIFACTS.filter(
+  const failed = PLAN_ARTIFACTS.filter(
     (id) => artifacts?.[id].status === "failed",
   );
-  const isRunning = GENERATION_ARTIFACTS.some((id) => {
+  const isRunning = PLAN_ARTIFACTS.some((id) => {
     const status = artifacts?.[id].status;
     return status === "pending" || status === "running";
   });
-  const isReady = GENERATION_ARTIFACTS.every(
+  const isReady = PLAN_ARTIFACTS.every(
     (id) => artifacts?.[id].status === "ready",
   );
   const jobKey = paidGeneration?.job.generationId ?? local.job?.key;
@@ -233,16 +196,6 @@ export function WellnessHome({
     const timeout = window.setTimeout(() => setAcknowledgedJob(jobKey), 4500);
     return () => window.clearTimeout(timeout);
   }, [finishedHere, jobKey]);
-  // Excluir únicamente el mensaje de ejemplo recibido con planes de demostración.
-  const inbox =
-    paidGeneration?.job.inbox.items.filter(({ body }) =>
-      !/^(?:los planes de demostración ya están listos|(?:your |the )?demo plans are ready)[.!]?$/i.test(body.trim())
-    ) ??
-    local.job?.inbox.map((item) => {
-      const [title, body] = INBOX_COPY[item.id];
-      return { ...item, title: t(title), body: t(body) };
-    });
-  const inboxStatus = artifacts?.inbox.status;
   const locale = lang === "en" ? "en-US" : "es-CO";
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
 
@@ -261,7 +214,7 @@ export function WellnessHome({
     setVitaVoiceOrigin(buildVitaModuleContext("home", vitaSummary));
     openVoice();
   };
-  const overlayOpen = Boolean(inboxOpen || notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
+  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
     || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending);
   const showVoiceIntro = useHomeVitaIntro(planOwner, lang, overlayOpen, startHomeVoice);
   const askVita = () => {
@@ -277,8 +230,6 @@ export function WellnessHome({
     navigate("wellness-checkin");
   }, [navigate]);
   const openProtocolStep = (screen: AppScreen) => (screen === "wellness-diet" ? openNutritionToday() : navigate(screen));
-  // Racha: la del plan (`plan.streak`), nunca la de protocol-rewards (AWA-187).
-  const streak = today.status === "ready" ? today.streak : null;
   // Puntos: solo el saldo confirmado por el servidor para esta cuenta; sin él no se pinta un 0.
   const rewardsSnapshot = planOwner && data.rewards.account === planOwner && !data.rewards.unavailable
     ? data.rewards.snapshot : undefined;
@@ -316,6 +267,11 @@ export function WellnessHome({
   const supplements = useSupplementsToday();
   const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
   const weight = useHomeBodyWeight(motor, planOwner);
+  const insightFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format;
+  const progressInsights = homeInsights(today, rewardsSnapshot, motor, weight, insightFormat, t);
+  // Sin avance comparable, la onda muestra los datos de hoy: nunca queda vacía.
+  const insights = progressInsights.length ? progressInsights
+    : homeTodayInsights(today, weight, data.totalDays, insightFormat, t);
   const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
   const weightKg = weight.latest?.kg;
   const primaryContact = contactFromProfile(user, 1);
@@ -334,22 +290,23 @@ export function WellnessHome({
           ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : "Registrar suplementos",
           disabled: supplements.status === "loading",
           loading: supplements.status === "loading",
-          meta: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
+          statusText: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")
             : supplementDoses === 1 ? t("1 toma hoy") : t("{count} tomas hoy", { count: decimal.format(supplementDoses) }),
           onOpen: () => navigate("wellness-supplements"),
         },
       { id: "symptoms", art: symptomsArt, label: "Síntomas", ariaLabel: "Registrar síntomas",
         onOpen: () => { if (symptomsPage) navigate("wellness-symptoms"); else openCloseDay("symptoms"); } },
       { id: "emergency", art: emergencyArt, label: "Emergencia", ariaLabel: "Contacto de emergencia",
-        meta: contactName || t("Sin registrar"), tone: contactName ? undefined : "attention",
+        statusText: contactName || t("Sin registrar"), attention: !contactName,
         onOpen: () => navigate("wellness-emergency") },
       { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
-        meta: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
+        statusText: weight.latest?.source === "plan" ? t("Peso inicial")
+          : weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => navigate("wellness-weight") },
     ];
   }, [canManage, contactName, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
-    supplementDoses, supplements.status, t, weight.bmi, weightKg, weightProduct]);
+    supplementDoses, supplements.status, t, weight.bmi, weight.latest?.source, weightKg, weightProduct]);
   const capabilities = useMemo(
     () => withCommunity(withSupplements(CAPABILITIES.filter(item => item.id !== "sos"), supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
@@ -378,6 +335,7 @@ export function WellnessHome({
     setNow(new Date());
     setHighlightRefresh((key) => key + 1);
     data.rewards.refresh();
+    if (planOwner) void weight.reload();
     window.dispatchEvent(new Event(MOTOR_DAY_REFRESH));
     void queryClient.invalidateQueries({ queryKey: programKeys.snapshot });
     window.setTimeout(() => event.detail.complete(), REFRESH_SETTLE_MS);
@@ -390,12 +348,6 @@ export function WellnessHome({
     : hour < 19
       ? name ? t("Buenas tardes, {name}", { name }) : t("Buenas tardes")
       : name ? t("Buenas noches, {name}", { name }) : t("Buenas noches");
-  const dateText = (() => {
-    const text = planDate(today.date).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
-    // "lunes, 7 de diciembre" → "Lunes 7 de diciembre" (Figma).
-    const clean = lang === "en" ? text : text.replace(",", "");
-    return clean.charAt(0).toLocaleUpperCase(locale) + clean.slice(1);
-  })();
   // La entrada sigue el orden de lectura: acciones, plan, generación y Explora.
   const card = (order: number) => entrance.card(order);
 
@@ -406,7 +358,7 @@ export function WellnessHome({
       data-phase={failed.length ? "failed" : showPlanSync ? "syncing" : finishedHere ? "ready" : "running"} {...card(3)}>
       {finishedHere && (
         <div className="wh-card-head">
-          <h2><CompletionCheck animate /> {t("Tu plan y tu bandeja están listos")}</h2>
+          <h2><CompletionCheck animate /> {t("Tu plan está listo")}</h2>
         </div>
       )}
       {showPlanSync && (
@@ -423,7 +375,7 @@ export function WellnessHome({
             <h2>{t("Estamos preparando tu plan")}</h2>
           </div>
           <IonList lines="none" className="wh-generation-list" aria-label={t("Progreso de la generación")}>
-            {GENERATION_ARTIFACTS.map((id) => {
+            {PLAN_ARTIFACTS.map((id) => {
               const artifact = artifacts[id];
               const progress = "progress" in artifact ? artifact.progress : undefined;
               const ready = artifact.status === "ready";
@@ -502,10 +454,8 @@ export function WellnessHome({
               <IonButton className="hm2-toolbar-button" aria-label={t("Abrir accesos")} aria-haspopup="dialog" onClick={() => setShortcutsOpen(true)}>
                 <IonIcon slot="icon-only" icon={grid} aria-hidden="true" />
               </IonButton>
-              <HomeToolbarStats streak={streak} points={points} />
-              <IonButton className="hm2-toolbar-button" aria-label={t("Abrir bandeja")} aria-haspopup="dialog" onClick={() => setInboxOpen(true)}>
-                <IonIcon slot="icon-only" icon={mailOutline} aria-hidden="true" />
-              </IonButton>
+              <HomeLocation key={lang} />
+              <HomePoints points={points} />
               {planOwner && <NotificationsBell open={notificationsOpen} onOpen={() => setNotificationsOpen(true)} />}
             </div>
             <HomeVitaCloud
@@ -519,14 +469,20 @@ export function WellnessHome({
               activeCallLabel={voiceOpen && voiceMinimized ? callLabel || t("Conectando con Vita…") : undefined}
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
-              delay={entrance.cloudDelay}
               greeting={greeting}
+              insights={insights}
+              goalProgress={<HomeGoalProgress
+                goal={verifiedGoal}
+                weight={weight}
+                onOpen={() => navigate("wellness-weight")}
+              />}
             />
           </header>
 
           <VitaEntry
             module="home"
-            inlineHomeComposer
+            docked={false}
+            composer={false}
             live={live}
             explore={{
               open: () => setExploreOpen(true),
@@ -545,10 +501,10 @@ export function WellnessHome({
           <HomeQuickActions actions={quickActions} onSeeAll={() => setExploreOpen(true)} motionProps={card(1)} />
 
           <div className="wh-generation-status" aria-live="polite" aria-atomic="true">
-            {isReady && !syncingPaidPlan && t("Tu plan y tu bandeja están listos")}
+            {isReady && !syncingPaidPlan && t("Tu plan está listo")}
           </div>
 
-          <div className="hm2-plan-region">
+          <div className="hm2-plan-area">
             {showOnboarding ? (
               <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
                 <header className="hm2-onboarding-head">
@@ -575,8 +531,6 @@ export function WellnessHome({
                 <HomeTodayCard
                   today={today}
                   totalDays={data.totalDays}
-                  goal={verifiedGoal}
-                  motorPlan={motor.kind === "ready"}
                   stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
                   statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
                   onOpen={() => navigate("protocol")}
@@ -585,11 +539,6 @@ export function WellnessHome({
                   onOpenMetrics={openNutritionToday}
                   onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
                 />
-                <p className="hm2-plan-date">
-                  {today.day !== null
-                    ? t("{date} · Día {day}", { date: dateText, day: number.format(today.day) })
-                    : dateText}
-                </p>
               </motion.div>
             ) : null}
           </div>
@@ -646,10 +595,9 @@ export function WellnessHome({
         onNavigate={(screen) => afterClosingShortcuts(() => navigate(screen))}
         onHydration={() => afterClosingShortcuts(openNutritionToday)}
         onRemaining={() => afterClosingShortcuts(() => setRemainingOpen(true))}
-        onInbox={() => afterClosingShortcuts(() => setInboxOpen(true))}
+        onTests={() => afterClosingShortcuts(openTests)}
         onAskVita={() => afterClosingShortcuts(askVita)}
         suggestion={suggestion}
-        inboxCount={inbox?.length ?? 0}
       />
 
       <HomeRemaining open={remainingOpen} today={today} exerciseMinutes={exerciseMinutes} unlinked={motor.kind === "unlinked"}
@@ -666,93 +614,6 @@ export function WellnessHome({
 
       {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 
-      <PatientSheet isOpen={inboxOpen} onRequestClose={() => setInboxOpen(false)}
-        onDidDismiss={() => setInboxOpen(false)} heading={t("Bandeja")} headingId="wh-inbox-title" className="wh-inbox-modal">
-        <IonContent>
-          <div className="wh-inbox-content">
-            <section className="wh-inbox" aria-labelledby="wh-inbox-title">
-              {inboxStatus === "pending" || inboxStatus === "running" || (inboxStatus === "failed" && paidGeneration?.retrying) ? (
-                <div className="wh-inbox-empty" role="status">
-                  <p>{t("Preparando tu bandeja")}</p>
-                  <IonProgressBar type="indeterminate" aria-label={t("Cargando…")} />
-                </div>
-              ) : inboxStatus === "failed" ? (
-                <div className="wh-inbox-empty">
-                  <IonIcon icon={mailOutline} aria-hidden="true" />
-                  <p role="alert">{paidGeneration?.retryError
-                    ? t("No pudimos reintentar la generación.")
-                    : t("No pudimos preparar tu bandeja")}</p>
-                  <IonButton fill="outline" disabled={isRunning} onClick={paidGeneration?.retry ?? local.retry}>
-                    {t("Reintentar mensajes")}
-                  </IonButton>
-                </div>
-              ) : inbox?.length ? (
-                <IonList lines="full" className="wh-inbox-list">
-                  {inbox.map((item) => {
-                    const date = toLocalISODate(new Date(item.createdAt));
-                    return (
-                      <IonItem key={item.id}>
-                        <IonLabel className="ion-text-wrap">
-                          <h3>{item.title}</h3>
-                          <p>{item.body}</p>
-                          <time dateTime={item.createdAt}>{formatDateForDisplay(date)}</time>
-                        </IonLabel>
-                      </IonItem>
-                    );
-                  })}
-                </IonList>
-              ) : (
-                <div className="wh-inbox-empty">
-                  <IonIcon icon={mailOutline} aria-hidden="true" />
-                  <p>{t("No tienes mensajes nuevos")}</p>
-                  {batteriesTotal > 0 && batteriesCompleted === batteriesTotal && planOwner && (
-                    <p>{t("{completed} de {total} evaluaciones", {
-                      completed: String(batteriesCompleted), total: String(batteriesTotal),
-                    })}</p>
-                  )}
-                  {batteriesCompleted >= batteriesTotal && (
-                    <IonButton fill="clear" onClick={() => setInboxOpen(false)}>{t("Volver a Inicio")}</IonButton>
-                  )}
-                </div>
-              )}
-            </section>
-
-            {assessments.loading && <IonProgressBar type="indeterminate" aria-label={t("Cargando…")} />}
-            {assessments.error && (
-              <section className="wh-batteries">
-                <h2>{t("Cuestionarios de bienestar")}</h2>
-                <p role="alert">{t("No se pudo cargar la lista.")}</p>
-                <IonButton expand="block" onClick={() => void assessments.retry()}>{t("Reintentar cuestionarios")}</IonButton>
-              </section>
-            )}
-            {batteriesCompleted < batteriesTotal && (
-              <section className="wh-batteries" aria-labelledby="wh-batteries-title">
-                <div className="wh-card-head">
-                  <h2 id="wh-batteries-title">{t("Cuestionarios de bienestar")}</h2>
-                  <span className="wh-counter">
-                    {t("{done} de {total}", {
-                      done: String(batteriesCompleted),
-                      total: String(batteriesTotal),
-                    })}
-                  </span>
-                </div>
-                <p className="wh-body">
-                  {t("Complétalos a tu ritmo para personalizar mejor tu plan. No bloquean tu día.")}
-                </p>
-                <IonProgressBar
-                  aria-labelledby="wh-batteries-title"
-                  value={Math.max(0, batteriesCompleted) / batteriesTotal}
-                />
-                <IonButton expand="block" onClick={() => { setInboxOpen(false); openTests(); }}>
-                  <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
-                  {t("Continuar cuestionarios")}
-                </IonButton>
-              </section>
-            )}
-          </div>
-        </IonContent>
-      </PatientSheet>
-
       <ExploreSheet
         items={capabilities}
         usage={explore.usage}
@@ -763,7 +624,6 @@ export function WellnessHome({
           afterExplore.current = null;
           action?.();
         }}
-        onInbox={() => { afterExplore.current = () => setInboxOpen(true); setExploreOpen(false); }}
         onNotifications={() => { setExploreOpen(false); navigate("wellness-notifications"); }}
         notify={explore.notify}
         onOpen={openCapability}

@@ -148,19 +148,7 @@ test("las tarjetas cargan sus imágenes y se mantienen accesibles en móvil y es
     if (view.width === 1280) {
       assert.ok(Math.max(...bounds.map((box) => box.y)) - Math.min(...bounds.map((box) => box.y)) <= 4, "una fila de accesos en escritorio");
     }
-    const composer = page.locator("[data-vita-home-composer]");
-    const animation = await composer.evaluate((el) => {
-      const pulse = getComputedStyle(el.querySelector(".vita-home-mic"), "::after");
-      return { reveal: getComputedStyle(el).animationName, pulse: pulse.animationName, repeat: Number(pulse.animationIterationCount) };
-    });
-    if (view.reducedMotion === "reduce") {
-      assert.equal(animation.reveal, "none", "sin animación de entrada con movimiento reducido");
-      assert.equal(animation.pulse, "none", "sin pulso del micrófono con movimiento reducido");
-    } else {
-      assert.notEqual(animation.reveal, "none", "el compositor anima su entrada");
-      assert.notEqual(animation.pulse, "none", "el micrófono pulsa al entrar");
-      assert.ok(Number.isFinite(animation.repeat) && animation.repeat > 0, "el pulso no se repite continuamente");
-    }
+    await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
     await noHorizontalOverflow(page);
     if (screenshots) await page.screenshot({ path: join(screenshots, `inicio-${view.width}.png`), animations: "disabled" });
     if (view.width === 320) {
@@ -224,24 +212,19 @@ test("cada acceso abre el módulo previsto y la medicina conserva su disponibili
   await expect(page.getByRole("heading", { name: "Tu Plan de Bienestar" })).toBeVisible();
 });
 
-test("el compositor de Inicio envía texto a Vita y abre su flujo de micrófono", async (t) => {
+test("el orbe de Inicio abre chat, adjuntos y voz", async (t) => {
   const { page, chat, voice } = await openHome(t, { width: 320, reducedMotion: "reduce" });
-  const composer = page.locator("[data-vita-home-composer]");
-  await expect(composer).toBeVisible({ timeout: 3000 });
-  const input = composer.getByRole("textbox", { name: "Escribe a Vita…" });
-  const send = composer.getByRole("button", { name: "Enviar", exact: true });
-  const microphone = composer.getByRole("button", { name: "Hablar con Vita", exact: true });
+  await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
+  const orb = page.locator(".hm2-dock-vita");
   const panel = page.locator('[data-vita-panel="home"]');
-
-  await expect(send).toBeHidden();
-  await expect(microphone).toBeVisible();
+  await orb.press("Shift+Enter");
+  const input = panel.getByRole("textbox", { name: "Escribe un mensaje…" });
   await expect(input).toBeVisible();
   await noHorizontalOverflow(page);
 
   const first = "¿Qué puedo priorizar hoy?";
   await input.fill(first);
-  await expect(send).toBeEnabled();
-  await send.click();
+  await panel.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(panel.getByText(first, { exact: true })).toBeVisible();
   await expect(panel.getByText(answer, { exact: true })).toBeVisible();
   assert.equal(chat.length, 1);
@@ -249,35 +232,20 @@ test("el compositor de Inicio envía texto a Vita y abre su flujo de micrófono"
   assert.equal(chat[0].moduleContext.module, "home");
   assert.equal("threadId" in chat[0], false);
 
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(input).toHaveValue("");
-
-  const second = "¿Cómo organizo mi tarde?";
-  await input.fill(second);
-  await input.press("Enter");
-  await expect(panel.getByText(second, { exact: true })).toBeVisible();
-  await expect.poll(() => chat.length).toBe(2);
-  assert.equal(chat[1].message, second);
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-
   const unfinished = "Un mensaje con adjunto";
   await input.fill(unfinished);
-  await composer.getByRole("button", { name: "Adjuntar al chat" }).click();
-  const attachments = page.locator("ion-action-sheet");
-  await expect(attachments.getByRole("button", { name: "Tomar foto" })).toBeVisible();
-  await expect(attachments.getByRole("button", { name: "Fotos" })).toBeVisible();
-  await expect(attachments.getByRole("button", { name: "Archivo" })).toBeVisible();
-  const cancel = attachments.getByRole("button", { name: "Cancelar" });
-  await cancel.click();
-  await expect(cancel).toBeHidden();
-  await expect(panel.getByRole("textbox", { name: "Escribe un mensaje…" })).toHaveValue(unfinished);
-  assert.equal(chat.length, 2, "abrir el selector no envía el texto sin confirmar");
+  await panel.getByRole("button", { name: "Adjuntar al chat" }).click();
+  const attachments = page.getByRole("dialog", { name: "Adjuntar al chat", exact: true });
+  for (const name of ["Tomar foto", "Fotos", "Archivo"]) {
+    await expect(attachments.getByRole("button", { name, exact: true })).toBeVisible();
+  }
+  await attachments.getByRole("button", { name: "Cancelar" }).click();
+  await expect(input).toHaveValue(unfinished);
+  assert.equal(chat.length, 1, "abrir el selector no envía el texto sin confirmar");
   await panel.getByRole("button", { name: "Cerrar Vita" }).click();
   await expect(panel).toBeHidden();
 
-  await microphone.click();
+  await orb.click();
   await expect(page.locator("ion-modal.voice-modal.show-modal")).toBeVisible();
   await expect.poll(() => voice.length).toBeGreaterThan(0);
   assert.equal(voice[0].moduleContext.module, "home");

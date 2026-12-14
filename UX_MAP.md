@@ -489,7 +489,7 @@ Pasaron 48 pruebas de navegación, shell, SOS y acompañamiento. La prueba de ub
 - Dictado. Permiso local → escucha con texto parcial → enviar o cancelar → espera → respuesta hablada y escrita → cerrar o continuar en el chat. Sin permiso se conserva el acceso escrito. Suspender durante SOS y llamadas.
 - Chat. Sugerencias, historial, adjuntos, enviar, detener, reintentar, acciones, borrar con confirmación y cerrar.
 - Voz. Abrir, silenciar, minimizar, restaurar y colgar. La detección opcional en primer plano se suspende durante dictado.
-- El micrófono de Inicio también abre el dictado al mantenerlo pulsado. La pulsación corta mantiene la llamada.
+- El micrófono del chat abre el dictado al mantenerlo pulsado. La pulsación corta abre la llamada.
 - La foto viaja por el canal de adjuntos. Si el turno falla se ofrece elegir de nuevo o describir el archivo. El borrador conserva el texto al volver a adjuntar.
 
 ### Inicio y Perfil · recorrido autenticado en agent-shell-large
@@ -508,8 +508,8 @@ La captura local `screenshots/2026-12-12/tap/shell-ios-qa-vita-check-large.png` 
 ### Revisión del iPhone · U1 · SOS y Vita
 
 - En las pantallas del paciente la tercera acción de la barra es SOS. Abre la cuenta regresiva existente con Cancelar. El contenido de la página y las hojas dejan de ofrecer botones SOS adicionales. Los recorridos guiados conservan la salida propia y el acceso central solo cuando la cuenta lo permite.
-- Vita flota junto al contenido. Un toque abre la voz y mantener pulsado abre el chat del módulo. Con teclado, Mayús + Intro abre el chat. Si hay una llamada minimizada, se recupera. El micrófono junto al orbe indica la escucha de «Hey Vita».
-- Al arrastrar se suprime el toque. Al soltar se elige el borde y se evita el texto y los controles. Cuando cambia el contenido se vuelve al espacio reservado sobre la barra. Reducir movimiento conserva el rostro sin respiración ni desplazamiento animado.
+- Vita flota junto al contenido. En Inicio, es el único orbe y lleva la identificación de IA. Junto al saludo, la onda muestra un dato por vez. Si hay varios, los puntos indican que se pueden recorrer con un toque. Se comparan dos períodos de siete días completos con registros, sin contar hoy ni el cofre. También se muestran cambios de peso desde el inicio del plan y de cumplimiento entre los últimos dos cierres disponibles. Si no hay cambios comparables, queda solo la onda [frontend]. La onda es decorativa y queda inmóvil al reducir movimiento, fuera de vista o con otra capa abierta. Un toque en el orbe abre la voz y mantener pulsado abre el chat del módulo. Con teclado, Mayús + Intro abre el chat. Si hay una llamada minimizada, se recupera. El micrófono junto al orbe indica la escucha de «Hey Vita».
+- Al arrastrar se suprime el toque. Al soltar se guarda el borde y la altura. En las pantallas con barra, Vita y su mensaje flotan sobre el contenido y conservan esa posición al desplazar o cambiar de pantalla. El final de la página puede subir por encima del orbe. Reducir movimiento conserva el rostro sin respiración ni desplazamiento animado.
 - En agent-shell-large con cuenta de prueba se comprobó el centro de la barra en claro y oscuro y el arrastre lento entre bordes. La pulsación larga se resuelve al soltar. AXe agotó el tiempo al repetir el gesto largo. Con Playwright y servicios simulados se comprobó arrastre, chat, cuenta regresiva y Cancelar sin efectuar llamadas. Vite compiló y el escáner de traducciones no encontró claves faltantes. El primer intento de TypeScript y los dos primeros de Vitest agotaron su tiempo en la Mac compartida.
 ### Vita · Confirmación de registros en chat y llamada
 - La propuesta presenta el resumen y los datos recibidos. Leerla o abrir la conversación no registra nada.
@@ -572,6 +572,8 @@ Modo A. [frontend] Al entrar en Perfil o Protocolo desde Inicio, la primera suge
 ### Inicio y navegación con letra ampliada · 13 de diciembre
 
 Modo A. [frontend] Racha y Puntos conservan sus nombres y sus valores al ampliar la letra. Cuando la barra no admite cinco columnas, Inicio y Nutrición quedan a la izquierda, Ejercicio y Perfil a la derecha. El SOS permanece en el centro y el orbe conserva su espacio por encima.
+
+[frontend] «Para ahora» conserva el orden de sus cuatro accesos. Con letra ampliada se redistribuyen en dos columnas. «Ver todo» queda visible en el encabezado.
 ## Medicación a demanda · MED-A1 · modo C
 
 [frontend] En Mi medicación → Hoy, las pautas a demanda quedan fuera del anillo y de la agenda de tomas obligatorias. La tarjeta muestra la pauta, los límites prescritos y los registros del día. Solo quien puede gestionar la cuenta puede confirmar una toma ya realizada, con motivo opcional. Cancelar descarta el motivo. Cambiar de día o cuenta desmonta la confirmación.
@@ -621,3 +623,58 @@ Un toque conserva la pantalla de origen y abre la llamada compacta. El permiso y
 | Mostrar hora en la próxima toma pendiente de hoy | Hora y siguiente aviso, sin nombre ni dosis. Pausar oculta la hora. | El aviso desaparece y la toma sigue pendiente. |
 
 Si iOS desactiva las actividades, los controles originales siguen disponibles en la app. La distribución sin extensión omite la opción de mostrar la hora.
+
+## Inicio · cabecera y accesos · 14 de diciembre
+
+Modo A para el plan, los puntos y Vita. La ubicación es una función del dispositivo.
+
+- [backend] Los puntos muestran el saldo confirmado; el lector anuncia el valor completo.
+- [frontend] Debajo del saludo, un botón abre Peso e IMC. Muestra el objetivo verificado cuando existe, el peso inicial y el actual. El plan vigente de la cuenta aporta el objetivo, el peso inicial y la meta si existe [backend]. Sin pesajes posteriores se identifica «Peso inicial». Un registro nuevo reemplaza el peso mostrado y mantiene el punto de partida para medir el avance. Si falta la meta se usa el rango clínico. En versiones sin objetivo remoto se admite el plan local solo si coincide el titular y el plan [frontend]. Durante la carga inicial aparece un esqueleto. Si faltan registros, «Registra tu peso» lleva a la pantalla de peso. Si falla la lectura inicial, la entrada «Peso e IMC» lleva al estado con reintento.
+- [frontend] La ubicación encabeza Inicio. «Activar ubicación» solicita permiso. Con permiso, se consulta una posición y se guarda en memoria el nombre de la localidad durante la sesión. Un rechazo oculta el lugar. Una búsqueda fallida permite reintentar.
+- [frontend] Inicio → Accesos → Cuestionarios de bienestar ejecuta `openTests` al cerrar la hoja (dos toques). El acceso también se conserva en el estado sin plan vinculado.
+- [frontend] Inicio → orbe de Vita abre voz con un toque y chat con pulsación larga. En el chat, adjuntar ofrece cámara, fotos y archivos. El archivo elegido queda en el borrador; la persona puede retirarlo o enviarlo.
+- [frontend] «Para ahora» muestra cuatro accesos con el estado en el nombre accesible. Un punto marca el contacto de emergencia pendiente. «Ver todo» abre Explorar.
+- [frontend] «Tu plan de hoy» muestra el día y la semana, los módulos, el paso de ahora y la acción para continuar el protocolo. «Te quedan N» abre la lista de pendientes. Agua/Kcal y el resumen anual viven bajo esta tarjeta.
+
+```mermaid
+flowchart LR
+  Inicio --> Accesos --> Cuestionarios
+  Inicio --> Orbe --> Chat --> Adjuntar --> Borrador --> Enviar
+  Inicio --> Permiso --> Localidad
+  Inicio -->|Objetivo o Registra tu peso| Peso[Peso e IMC]
+  Inicio --> Plan[Tu plan de hoy] --> Protocolo
+```
+
+## Peso e IMC · `screen = "wellness-weight"` (Inicio ▸ Objetivo o Para ahora ▸ Peso)
+
+Modo C: el historial clínico viene del backend; el registro del paciente vive en el cierre del día.
+
+### 1. Dominio
+- **Punto de peso** `[backend+frontend]`: `{ date, kg, source: "clinical" | "close-day" }`. Une `GET /api/v1/me/metrics-history?codes=weight` (contrato FROZEN), los cierres locales y los `logs` del Motor. Si dos fuentes traen la misma fecha, gana el cierre. La tendencia muestra los últimos 8.
+- **Rango objetivo** `[backend]`: `metrics[weight].target {lo, hi}`. Puede no venir. Si `lo > hi` o los valores no son positivos, se ignora. Nunca se inventa una meta.
+- **Talla** `[backend]`: `heightCm` → IMC y categoría OMS.
+- **Permiso** `[backend]`: `useCanRecordWeight`. El administrador abre `WeightRecordModal` (`recordWeight`). El paciente va al cierre del día con el foco en el peso (`setCloseDayFocus("weight")`). El paciente puede registrar solo si el día está abierto y el plan no está en pausa.
+- **Errores**: un 404 `NO_ACTIVE_ENROLLMENT` cuenta como vacío honesto. Cualquier otra falla de `metrics-history` se marca `loadFailed` y la vista ofrece reintentar. También puede faltar la conexión.
+
+### 3. Flujo
+```mermaid
+flowchart LR
+  A[Inicio · Para ahora · Peso] --> B{Carga}
+  B -->|cargando| S[Esqueleto héroe + tendencia]
+  B -->|falla sin datos| E[Error + Reintentar] -->|reintentar| B
+  B -->|sin registros| V[Vacío: primer registro]
+  B -->|datos| D[Cifra + cambio + rango objetivo + tendencia + IMC]
+  D & V & E --> C{¿Puede registrar?}
+  C -->|paciente, día abierto| K[Cierre del día · hoja de medidas] --> D
+  C -->|admin| M[WeightRecordModal · recordWeight] -->|guardado| G[«Peso guardado.» + háptica de éxito] --> D
+  C -->|día cerrado| N[Nota: ya quedó o próximo cierre]
+```
+
+### 6. Contrato de pantalla (14/12/2026)
+- **Propósito**: ver dónde está tu peso hoy y registrar el de hoy. **CTA único** al pie: «Registrar peso de hoy» (paciente) o «Registrar peso» (admin).
+- **Orden**: (1) cifra protagonista con entero grande y decimal menor, fecha y origen, cambio neutro contra el registro anterior; (2) rango objetivo, solo si existe: distancia al rango, barra de avance (solo si hubo avance real en la ventana) o «Estás dentro de tu rango objetivo»; (3) tendencia con la línea punteada del límite del rango; (4) IMC con escala y aviso.
+- **Estados**: carga (esqueleto con la forma final), vacío (invita, CTA al pie), error sin datos (alerta + Reintentar, el CTA sigue activo), error con datos (aviso + Reintentar), sin conexión, día cerrado (nota), guardado (admin: estado «Peso guardado.»).
+- **Movimiento**: entradas ≤ 220 ms, la línea se revela en 400 ms y la barra se llena en 400 ms. Con Reduce Motion solo hay fundidos de 160 ms. Hápticas: ligera al tocar Registrar o Reintentar, éxito al guardar.
+
+### 5. Propuesta pendiente (estructural)
+- La captura del número (cifra grande con regla o ± y háptica de selección) vive hoy en la hoja de medidas del cierre del día (`WellnessCloseDay`) y en `WeightRecordModal`, fuera de esta vista. Para llevar ese momento a la hoja hay que tocar `checkin/` y `components/avatar/`, sin cambiar `saveCheckin` ni `recordWeight`. Queda pendiente de aprobación.

@@ -51,6 +51,21 @@ it("deja libre el anillo de progreso cuando está junto al borde preferido", () 
   expect(top + size).toBeLessThanOrEqual(730);
 });
 
+it("conserva el ancla flotante en una pantalla con barra y contenido en ambos bordes", () => {
+  const button = mount();
+  const rail = button.parentElement!;
+  rail.className = "vita-landing";
+  const dock = document.createElement("nav");
+  dock.className = "app-dock";
+  rail.before(dock);
+  document.querySelector("button")!.getBoundingClientRect = () => new DOMRect(0, 60, 440, 730);
+
+  snapOrb(button, 40, 420);
+  expect(button.dataset.edge).toBe("left");
+  expect(parseFloat(rail.style.getPropertyValue("--orb-lift"))).toBeCloseTo(-398);
+  expect(button.dataset.parked).toBeUndefined();
+});
+
 it.each(["button", "p"])("reserva el pie con 13 filas de %s en ambos bordes, incluso al volver", tag => {
   for (let visit = 0; visit < 2; visit++) {
     const button = mount();

@@ -5,7 +5,6 @@
   --hm2-card-border: rgba(255, 255, 255, 0.9);
   --hm2-shadow: 0 2px 4px rgba(28, 26, 58, 0.05), 0 12px 28px rgba(58, 47, 138, 0.08);
   --hm2-water: #22b8cf;
-  --hm2-streak-fill: #fdeede;
   --hm2-streak-ink: #b4530f;
   background: transparent;
   color: var(--aw-ink);
@@ -36,14 +35,12 @@
 }
 
 /* ---- Cabecera y hero ---- */
-/* Una sola fila: accesos · progreso · bandeja · campana.
-   Las fichas ocupan el espacio central sin reducir los controles táctiles. */
+/* Accesos, localidad, puntos y avisos comparten la primera fila. */
 .hm2-toolbar {
-  --hm2-toolbar-gap: clamp(4px, 1.8cqw, 8px);
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--hm2-toolbar-gap);
+  gap: var(--ui-space-2);
   min-width: 0;
 }
 .hm2-toolbar:has(> .aw-notification-bubble) { z-index: 5; }
@@ -64,7 +61,7 @@
 }
 .hm2-toolbar-button::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
 .hm2-toolbar-button ion-icon { font-size: 19px; }
-.hm2-toolbar-button .hm2-inbox-badge {
+.hm2-toolbar-button .hm2-bell-badge {
   position: absolute;
   top: 2px;
   inset-inline-end: 2px;
@@ -75,141 +72,288 @@
   border-radius: 99px;
   font-size: 10px;
 }
-/* El valor es la línea principal y la etiqueta nunca se abrevia. */
-.hm2-toolbar-stats {
+.hm2-location {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: var(--ui-space-1);
   flex: 1 1 0;
-  gap: var(--hm2-toolbar-gap);
-  min-width: 0;
+  min-inline-size: 0;
+  font: var(--ui-text-label);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+.hm2-location ion-icon { flex: none; color: var(--ui-primary); }
+.hm2-location ion-button {
+  min-height: var(--ui-target);
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--ui-primary-pressed);
+  font: var(--ui-text-label);
+  letter-spacing: normal;
+  text-align: start;
+  white-space: normal;
+}
+.hm2-location ion-skeleton-text {
+  width: min(100%, 8em);
+  height: 1em;
+  margin: 0;
+  --background: var(--ui-border);
 }
 .hm2-screen ion-chip.hm2-stat {
-  flex: 1 1 0;
-  justify-content: center;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  min-width: 0;
-  max-width: 112px;
-  min-height: var(--ui-target);
-  height: auto;
-  padding: var(--ui-space-1);
-  --background: var(--hm2-stat-fill);
-  --color: var(--hm2-stat-ink);
-  border: 1px solid var(--hm2-card-border);
-  border-radius: 15px;
-  cursor: default;
-}
-.hm2-stat-streak {
-  --hm2-stat-fill: color-mix(in srgb, var(--hm2-streak-fill) 76%, var(--aw-surface));
-  --hm2-stat-ink: var(--hm2-streak-ink);
-}
-.hm2-stat-points {
-  --hm2-stat-fill: color-mix(in srgb, var(--aw-iris-soft) 60%, var(--aw-surface));
-  --hm2-stat-ink: var(--aw-iris-ink);
-}
-.hm2-stat-caption {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: max(12px, .75rem);
-  font-weight: 650;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.hm2-screen ion-chip.hm2-stat .hm2-stat-caption ion-icon {
-  margin: 0;
-  font-size: 13px;
-  color: inherit;
   flex: none;
-}
-.hm2-screen ion-chip.hm2-stat .hm2-stat-value {
+  gap: var(--ui-space-1);
   margin: 0;
-  color: var(--aw-ink);
-  font-size: max(1rem, clamp(16px, 4.4cqw, 18px));
-  font-weight: 750;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  height: auto;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  --background: var(--ui-primary-soft);
+  --color: var(--ui-primary-pressed);
+  border-radius: var(--ui-radius-pill);
+  font: var(--ui-text-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: default;
 }
-/* ---- Header corto: saludo + Perla ---- */
+.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0; color: inherit; font-size: 1em; }
+/* ---- Saludo de Inicio ---- */
 .hm2-header {
-  --hm2-pearl-size: clamp(96px, 30cqw, 120px);
   position: relative;
   z-index: 3;
 }
 .hm2-head-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--hm2-pearl-size);
-  align-items: start;
-  column-gap: 4px;
-  min-height: var(--hm2-pearl-size);
-  margin-top: 6px;
-  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-block-start: var(--ui-space-2);
 }
+.hm2-greeting-group { flex: 1 1 8.5rem; min-inline-size: 0; }
 .hm2-greeting {
   position: relative;
   z-index: 1;
   margin: 0;
-  padding-top: 10px;
-  font-size: clamp(28px, 8.6cqw, 36px);
-  line-height: 1.06;
-  font-weight: 720;
+  font: var(--ui-text-title-l);
   letter-spacing: -0.045em;
   color: var(--aw-ink);
   overflow-wrap: anywhere;
 }
-/* .hm2-vita deja de existir como caja: HomeVitaCloud devuelve un fragmento <>orbe + burbuja</>.
-   La entrada (opacity/scale + delay) pasa al motion.div .hm2-hero-orb; la burbuja tiene su propio motion. */
-.hm2-hero-orb {
-  position: relative;
-  inline-size: var(--hm2-pearl-size);
-  aspect-ratio: 1;
-  grid-column: 2;
-}
-.hm2-orb-bounce { position: absolute; inset: 0; }
-.hm2-pearl {
-  position: absolute;
-  inset-inline-start: -38.14%;
-  inset-block-start: -64.42%;
-  width: 203.85%;
-  height: auto;
-  max-width: none;
-  mask-image: radial-gradient(circle closest-side at 43.24% 49.72%, #000 74%, transparent 100%);
-  pointer-events: none;
-  user-select: none;
-}
-.hm2-screen .hm2-hero-orb-action {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* La onda se integra en el saludo, sin superficie propia. */
+.hm2-screen ion-button.hm2-day-signal {
   margin: 0;
-  --border-radius: 50%;
-  --background-activated-opacity: .08;
+  height: auto;
+  min-height: var(--ui-target);
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --background-activated: transparent;
+  --color: var(--ui-primary-pressed);
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
 }
+.hm2-day-signal::part(native):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: var(--ui-focus-offset);
+}
+.hm2-signal-content {
+  display: grid;
+  justify-items: center;
+  inline-size: clamp(8rem, 36vw, 9.5rem);
+  color: var(--ui-primary-pressed);
+  text-align: center;
+  font: var(--ui-text-label);
+  font-variant-numeric: tabular-nums;
+}
+.hm2-signal-content svg {
+  width: 100%;
+  max-width: 152px;
+  color: var(--ui-primary);
+}
+.hm2-signal-reading { display: grid; overflow-wrap: anywhere; }
+.hm2-signal-reading strong { font-size: .875rem; letter-spacing: -.02em; }
+.hm2-signal-reading > span { color: var(--ui-text-secondary); font-weight: 500; }
+.hm2-signal-pages { display: flex; gap: var(--ui-space-1); margin-top: var(--ui-space-1); }
+.hm2-signal-pages i {
+  height: var(--ui-space-1);
+  width: var(--ui-space-1);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-border-strong);
+}
+.hm2-signal-pages [data-current="true"] { width: var(--ui-space-3); background: var(--ui-primary); }
+@media (max-width: 359px) {
+  .hm2-signal-content { inline-size: min(7rem, 80vw); }
+  .hm2-signal-reading strong { font-size: .8125rem; }
+}
+.hm2-signal-pulse { stroke-dashoffset: -27; }
+@media (prefers-reduced-motion: no-preference) {
+  .hm2-signal-content svg[data-active="true"] > * {
+    transform-origin: center;
+    animation: homeSignalWave 4s ease-in-out infinite;
+  }
+  .hm2-signal-content svg[data-active="true"] > :nth-child(2) { animation-delay: -1s; }
+  .hm2-signal-content svg[data-active="true"] > :nth-child(3) { animation-delay: -2s; }
+  .hm2-signal-content svg[data-active="true"] > g { animation-delay: -3s; }
+  .hm2-signal-content svg[data-active="true"] .hm2-signal-pulse {
+    animation: homeSignalPulse 4s ease-in-out infinite;
+  }
+}
+@keyframes homeSignalWave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(.4); }
+}
+@keyframes homeSignalPulse {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+/* Objetivo bajo el saludo: texto de cabecera, sin tarjeta. */
+.hm2-screen ion-button.hm2-goal,
+.hm2-goal-loading {
+  display: block;
+  width: 100%;
+  min-height: var(--ui-target);
+  height: auto;
+  margin: 0;
+}
+.hm2-screen ion-button.hm2-goal {
+  /* El halo del punto sale del botón: no se recorta. */
+  --overflow: visible;
+  overflow: visible;
+  --background: transparent;
+  --background-activated: var(--ui-primary);
+  --background-activated-opacity: .06;
+  --color: var(--ui-text);
+  --border-radius: var(--ui-radius-sm);
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: var(--ui-space-1);
+  --padding-bottom: var(--ui-space-1);
+  font: var(--ui-text-label);
+  letter-spacing: normal;
+  white-space: normal;
+  text-transform: none;
+}
+.hm2-goal-copy {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 6px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.hm2-goal-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.hm2-goal-top > ion-icon { flex: none; font-size: 14px; color: var(--ui-primary-pressed); }
+.hm2-goal-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-pressed);
+}
+.hm2-goal-badge ion-icon { font-size: 13px; }
+.hm2-goal-label { min-inline-size: 0; color: var(--ui-primary-pressed); font: var(--ui-text-label); font-weight: 700; }
+.hm2-goal-target { color: var(--ui-text-secondary); font: var(--ui-text-label); font-weight: 500; }
+.hm2-goal-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--ui-space-2);
+}
+.hm2-goal-value {
+  font: 700 1.75rem/1 var(--ui-font-numeric);
+  letter-spacing: -0.03em;
+  color: var(--ui-text);
+}
+.hm2-goal-value small {
+  margin-inline-start: 3px;
+  font: 600 .8125rem/1 var(--ui-font-sans);
+  letter-spacing: 0;
+  color: var(--ui-text-secondary);
+}
+.hm2-goal-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ui-text-secondary);
+  font: var(--ui-text-label);
+  font-weight: 600;
+}
+.hm2-goal-change ion-icon { font-size: 13px; }
+.hm2-goal-change[data-toward] { color: var(--ui-success, var(--ui-primary-pressed)); }
+.hm2-goal-cta { color: var(--ui-primary-pressed); font: var(--ui-text-title-s); }
+.hm2-goal > ion-icon { flex: none; margin-inline-start: var(--ui-space-2); font-size: 18px; color: var(--ui-text-secondary); }
 
-/* Divulgación de IA persistente (AWA-221) */
-.hm2-ai-tag {
+/* Recorrido de peso: inicio, punto de hoy y bandera de la meta. */
+.hm2-goal-rail { display: grid; gap: 4px; padding-block-start: 4px; }
+.hm2-goal-track {
+  position: relative;
+  block-size: 6px;
+  /* Margen para el punto completo (radio + anillo) en el 0 % y el 100 %. */
+  margin-inline: 10px;
+  border-radius: var(--ui-radius-pill);
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ui-primary) 22%, transparent) 0 4px, transparent 4px 7px);
+}
+.hm2-goal-fill {
   position: absolute;
-  z-index: 2;
-  inset-inline-start: 6px;
-  bottom: 8px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--aw-iris-glow) 40%, transparent);
-  background: color-mix(in srgb, var(--aw-surface) 88%, transparent);
-  color: var(--aw-iris-ink);
-  font: 700 10px/14px var(--ion-font-family);
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  inset-block: 0;
+  inset-inline-start: -10px;
+  inline-size: calc(var(--goal-at) + 10px);
+  border-radius: inherit;
+  background: var(--ui-primary);
 }
-
+.hm2-goal-dot {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--goal-at);
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  box-shadow: 0 0 0 3px var(--ui-primary), 0 2px 6px color-mix(in srgb, var(--ui-primary) 35%, transparent);
+  translate: -50% -50%;
+}
+.hm2-goal-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-primary) 45%, transparent);
+}
+.hm2-goal-rail[data-inside] .hm2-goal-dot { box-shadow: 0 0 0 3px var(--ui-success, var(--ui-primary)), 0 2px 6px color-mix(in srgb, var(--ui-primary) 35%, transparent); }
+.hm2-goal-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  color: var(--ui-text-secondary);
+  font: var(--ui-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+.hm2-goal-end-target { display: inline-flex; align-items: center; gap: 3px; color: var(--ui-text); font-weight: 700; }
+.hm2-goal-end-target ion-icon { font-size: 11px; color: var(--ui-primary-pressed); }
+@media (prefers-reduced-motion: no-preference) {
+  .hm2-goal-fill { animation: hm2GoalFill 400ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: left center; }
+  .hm2-goal-dot::after { animation: hm2GoalPing 2.4s ease-out 400ms infinite; }
+}
+@keyframes hm2GoalFill { from { transform: scaleX(0); } }
+@keyframes hm2GoalPing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-primary) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--ui-primary) 0%, transparent); }
+}
+.hm2-goal::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.hm2-goal-loading { display: grid; gap: 6px; padding-block: var(--ui-space-1); }
+.hm2-goal-skeleton-label { width: 40%; height: .75rem; margin: 0; }
+.hm2-goal-skeleton-value { width: 30%; height: 1.5rem; margin: 0; }
 /* ---- Burbuja de cómic de Vita ---- */
 .hm2-bubble-space {
   display: grid;
@@ -228,8 +372,8 @@
 .hm2-bubble {
   --bubble-bg: color-mix(in srgb, var(--aw-surface) 94%, transparent);
   --bubble-line: color-mix(in srgb, var(--aw-iris-glow) 34%, transparent);
-  inline-size: min(calc(100% - var(--hm2-pearl-size) * 0.35), 300px);
-  transform-origin: calc(100% - 30px) 0;   /* nace de la colita, bajo la Perla */
+  inline-size: min(100%, 300px);
+  transform-origin: calc(100% - 30px) 0;   /* nace de la colita */
   pointer-events: auto;
   touch-action: pan-y;
 }
@@ -307,24 +451,6 @@
 .hm2-bubble-close ion-icon { font-size: 16px; }
 
 /* El mismo compositor funciona aquí sin ocupar la barra inferior. */
-.hm2-screen .vita-home-composer-inline {
-  --vita-home-accent: var(--aw-iris);
-  --vita-home-line: var(--aw-line);
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  padding: 4px 5px 4px 13px;
-  border-color: var(--hm2-card-border);
-  background: var(--hm2-card-fill);
-  box-shadow: var(--hm2-shadow);
-}
-.hm2-screen .vita-home-composer-inline .vita-home-input { order: 0; font-size: 14px; }
-.hm2-screen .vita-home-composer-inline .vita-home-attach { order: 1; }
-.hm2-screen .vita-home-composer-inline .vita-home-send { order: 2; }
-.hm2-screen .vita-home-composer-inline .vita-home-send[hidden] { display: none; }
-.hm2-screen .vita-home-composer-inline .vita-home-mic { order: 3; }
-.hm2-screen .vita-home-composer-inline .vita-home-attach ion-icon { font-size: 19px; color: var(--aw-deep); }
-
 /* ---- Tu plan de hoy ---- */
 .hm2-screen .hm2-today {
   position: relative;
@@ -353,16 +479,12 @@
 .hm2-today-body { flex: 1; min-width: 0; }
 .hm2-today-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 22px; }
 .hm2-today h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
-.hm2-plan-summary { margin-top: 10px; }
 .hm2-screen .hm2-today-ready {
   padding: 4px 0;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
-.hm2-plan-step-count,
-.hm2-plan-date { font-size: max(12px, .75rem); color: var(--aw-muted); }
-.hm2-plan-date { margin: 4px 0 0; }
 /* Protocolo visible: cinco pasos con su estado confirmado (AWA-214). */
 .hm2-protocol {
   display: grid;
@@ -425,7 +547,7 @@
   font-weight: 600;
 }
 .hm2-metric { min-width: 0; }
-.hm2-metric-label { display: block; font-size: 11.5px; line-height: 16px; color: var(--aw-muted); }
+.hm2-metric-label { display: block; font: var(--ui-text-label); color: var(--ui-text-secondary); }
 .hm2-metric ion-progress-bar {
   height: 4px;
   margin: 4px 0;
@@ -434,20 +556,18 @@
 }
 .hm2-metric-water ion-progress-bar { --progress-background: var(--hm2-water); }
 .hm2-metric-kcal ion-progress-bar { --progress-background: var(--aw-iris); }
-/* Trazo de 600 ms con el easing de entrada (spec "anillo y barras"). */
-.hm2-metric ion-progress-bar::part(progress) { border-radius: 2px; transition: transform 600ms cubic-bezier(.16, 1, .3, 1); }
+/* El trazo acompaña la actualización del dato. */
+.hm2-metric ion-progress-bar::part(progress) { border-radius: 2px; transition: transform var(--motion-enter) var(--motion-ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .hm2-metric ion-progress-bar::part(progress) { transition: none; }
 }
 .hm2-metric-value {
   display: block;
-  font-size: 11.5px;
-  line-height: 16px;
+  font: var(--ui-text-label);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .hm2-note { margin: 6px 0 0; font-size: max(12px, .75rem); color: var(--aw-muted); }
 .hm2-today-skeleton { gap: 14px; }
@@ -597,104 +717,66 @@
 /* ---- Para ahora: cuatro accesos ilustrados en una sola fila ---- */
 .hm2-quick {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .8fr);
+  gap: var(--ui-space-1);
   margin: 0;
-  padding: 0;
+  padding: var(--ui-space-1);
   list-style: none;
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-lg);
 }
 .hm2-quick > li { min-width: 0; display: flex; }
-
 .hm2-screen ion-button.hm2-quick-action {
   flex: 1;
   width: 100%;
   height: auto;
-  min-height: 44px;
+  min-height: var(--ui-target);
   margin: 0;
   --padding-start: 0;
   --padding-end: 0;
-  --padding-top: 0;
-  --padding-bottom: 0;
-  --border-radius: var(--radius-sm);
+  --padding-top: var(--ui-space-1);
+  --padding-bottom: var(--ui-space-1);
+  --border-radius: var(--ui-radius-sm);
   --background: transparent;
   --background-hover: transparent;
   --background-activated: transparent;
   --background-focused: transparent;
-  --ripple-color: transparent;
-  --box-shadow: none;
-  --color: var(--aw-ink);
-  font: inherit;
-  letter-spacing: 0;
+  --color: var(--ui-text);
+  font: var(--ui-text-label);
+  letter-spacing: normal;
+  white-space: normal;
   text-transform: none;
 }
-/* Ionic baja la opacidad al 50 % si está deshabilitado. Mientras carga, el
-   acceso sigue visible y solo la meta muestra el esqueleto. */
-.hm2-screen ion-button.hm2-quick-action.button-disabled { opacity: 1; }
-.hm2-quick-action.button-disabled .hm2-quick-art { opacity: 0.55; }
-
 .hm2-quick-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: stretch;
+  display: grid;
+  align-self: start;
+  justify-items: center;
   width: 100%;
   min-width: 0;
-  gap: 2px;
-  padding: 2px 1px;
-  box-sizing: border-box;
+  gap: var(--ui-space-1);
   text-align: center;
 }
-/* Ícono 3D protagonista sobre el fondo de la sección (sin tarjeta). El recorte
-   perdió la sombra: una sombra corta y difusa lo apoya en el piso. */
-.hm2-quick-art {
-  display: block;
-  flex: none;
-  width: 60px;
-  height: 60px;
-  max-width: 100%;
-  margin-bottom: 4px;
-  object-fit: contain;
-  filter:
-    drop-shadow(0 6px 5px color-mix(in srgb, var(--aw-iris-ink) 14%, transparent))
-    drop-shadow(0 1px 1px color-mix(in srgb, var(--aw-iris-ink) 10%, transparent));
+.hm2-quick-icon {
+  position: relative;
+  inline-size: var(--ui-target);
+  max-inline-size: 100%;
 }
-.hm2-quick-label,
-.hm2-quick-meta {
-  max-width: 100%;
-  white-space: normal;
-  /* Etiquetas de una palabra: nunca se parten a mitad («suplemento s»). */
-  overflow-wrap: normal;
-  hyphens: none;
+.hm2-quick-art { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.hm2-quick-icon[data-attention]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--ui-space-1);
+  inset-inline-end: 0;
+  inline-size: var(--ui-space-2);
+  block-size: var(--ui-space-2);
+  border-radius: 50%;
+  background: var(--ui-warning);
+  box-shadow: 0 0 0 2px var(--ui-surface);
 }
-.hm2-quick-label {
-  font-size: 0.6875rem;
-  line-height: 1.15;
-  font-weight: 600;
-}
-.hm2-quick-meta {
-  font-size: 0.625rem;
-  line-height: 1.2;
-  font-weight: 500;
-  color: var(--aw-muted);
-  font-variant-numeric: tabular-nums;
-}
-.hm2-quick-meta[data-tone="attention"] { color: var(--hm2-streak-ink); font-weight: 650; }
-.hm2-quick-meta-skeleton { width: min(100%, 64px); height: 12px; margin: 0; border-radius: 6px; }
+.hm2-quick-label { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 
-/* Por debajo del iPhone más chico (vistas web estrechas): la palabra más
-   larga («Suplementos») sigue cabiendo entera en su columna. */
-@media (max-width: 359px) {
-  .hm2-quick { gap: 4px; }
-  .hm2-quick-label { font-size: 0.65rem; letter-spacing: -0.01em; }
-}
-@media (min-width: 375px) {
-  .hm2-quick { gap: 8px; }
-  .hm2-quick-label { font-size: 0.75rem; }
-  .hm2-quick-meta { font-size: 0.6875rem; }
-  .hm2-quick-art { width: 64px; height: 64px; }
-}
-@media (min-width: 410px) {
-  .hm2-quick-art { width: 72px; height: 72px; }
+@container (width < 18rem) {
+  .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .hm2-quick-action::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
@@ -718,14 +800,12 @@
 .hm2-onboarding p { margin: 6px 0 14px; font-size: 14px; line-height: 1.4; color: var(--aw-muted); }
 .hm2-plan-region { position: relative; }
 .hm2-onboarding-head { display: flex; align-items: center; gap: 8px; }
-/* ---- "Hoy te queda": píldora de 32 px con zona táctil de 44 px ----
-   El ion-button mide 44 y es transparente; la píldora visible es el span.
-   Margen negativo vertical para que la fila de chips siga midiendo 32. */
+/* ---- "Hoy te queda": píldora con zona táctil de 44 px ---- */
 .hm2-screen ion-button.hm2-remaining-trigger {
   flex: none;
   height: 44px;
   min-height: 44px;
-  margin: -6px -4px -6px 0;
+  margin: 0;
   --padding-start: 4px;
   --padding-end: 4px;
   --padding-top: 0;
@@ -756,7 +836,7 @@
 }
 .hm2-remaining-pill ion-icon { font-size: 16px; flex: none; }
 .hm2-remaining-trigger:is([data-remaining-trigger="done"], [data-remaining-trigger="unknown"]) .hm2-remaining-pill {
-  background: var(--hm2-hero-chip, color-mix(in srgb, var(--aw-surface) 70%, transparent));
+  background: var(--ui-surface-sunken);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-line) 80%, transparent);
   color: var(--aw-deep);
 }
@@ -1157,64 +1237,20 @@ ion-modal.hm2-sheet {
 .hm2-weight-cat { justify-self: start; --background: var(--aw-iris-soft); --color: var(--aw-iris-ink); font-weight: 600; }
 .hm2-sheet-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--aw-muted); }
 
-/* Una retícula de cuatro accesos. El plan y Explora empiezan con el mismo
-   margen, incluso si falta el resumen del día. */
-.hm2-inner > .hm2-section,
-.hm2-inner > .hm2-plan-region {
-  margin-block-start: var(--ui-space-6);
-}
+.hm2-inner > .hm2-section { margin-block-start: var(--ui-space-6); }
+.hm2-inner > :is(.hm2-quick-section, .hm2-plan-area) { margin-block-start: var(--ui-space-4); }
 .hm2-inner .hm2-section-head {
   height: auto;
   min-height: var(--ui-target);
   margin-block-end: var(--ui-space-2);
 }
+.hm2-quick-section .hm2-section-head { flex-wrap: wrap; }
 .hm2-inner .hm2-section-head .hm2-link-button {
   margin-block: 0;
+  height: auto;
   --color: var(--ui-primary);
-  font-weight: 600;
-}
-.hm2-inner .hm2-quick {
-  gap: var(--ui-space-1);
-  padding-block: var(--ui-space-2) var(--ui-space-3);
-  background: var(--ui-surface);
-  border-radius: var(--ui-radius-lg);
-}
-.hm2-quick .hm2-quick-inner {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  justify-items: center;
-  align-items: start;
-  gap: var(--ui-space-1);
-}
-.hm2-quick .hm2-quick-art {
-  width: 100%;
-  height: clamp(52px, 15cqw, 68px);
-  margin: 0;
-  filter: none;
-}
-.hm2-quick .hm2-quick-label { color: var(--ui-text); font-size: .75rem; font-weight: 650; }
-.hm2-quick .hm2-quick-meta { color: var(--ui-text-secondary); font-size: .75rem; }
-.hm2-quick .hm2-quick-meta[data-tone="attention"] { color: var(--ui-warning); }
-.hm2-inner .hm2-plan-summary { margin: 0; }
-.hm2-inner .hm2-plan-region .hm2-hero {
-  margin-top: 0;
-  background: var(--ui-surface);
-  border: 0;
-  box-shadow: none;
-  color: var(--ui-text);
-  --hm2-hero-ink: var(--ui-text);
-  --hm2-hero-accent: var(--ui-primary);
-  --hm2-hero-chip: var(--ui-primary-soft);
-}
-.hm2-inner .hm2-hero .hm2-protocol-label { color: var(--ui-text); font-weight: 600; }
-.hm2-inner .hm2-hero [data-state="todo"] .hm2-protocol-dot {
-  background: var(--ui-surface-sunken);
-}
-.hm2-quick-section { container: quick-actions / inline-size; }
-@container quick-actions (max-width: 23rem) {
-  .hm2-quick-inner { grid-template-columns: minmax(0, 1fr); }
-  .hm2-quick-label, .hm2-quick-meta { overflow-wrap: anywhere; }
-  .hm2-inner .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  font: var(--ui-text-label);
+  white-space: normal;
 }
 
 .hm2-inner .hm2-section-title {
@@ -1222,7 +1258,7 @@ ion-modal.hm2-sheet {
   align-items: center;
   gap: var(--ui-space-3);
   margin: 0;
-  font: var(--ui-text-title-l);
+  font: var(--ui-text-title-m);
   color: var(--ui-text);
 }
 .hm2-inner .hm2-section-title ion-icon {

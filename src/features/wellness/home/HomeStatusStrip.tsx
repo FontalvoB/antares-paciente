@@ -1,6 +1,6 @@
 import { IonBadge, IonButton, IonChip, IonIcon, IonLabel } from "@ionic/react";
 import { useCallback, useContext } from "react";
-import { flame, notificationsOutline, star } from "ionicons/icons";
+import { notificationsOutline, star } from "ionicons/icons";
 import { NotificationAnchor } from "../../../components/notifications/notification-anchor";
 import { useNotifications } from "../../../hooks/useNotifications";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -15,7 +15,7 @@ const COMPACT_FROM = 10_000;
  * Número de la ficha: exacto hasta 9.999 y abreviado (12 K, 1,2 M) desde
  * 10.000. El valor exacto siempre va en el nombre accesible de la ficha.
  */
-export function compactCount(value: number, lang: string): string {
+function compactCount(value: number, lang: string): string {
   const locale = lang === "en" ? "en-US" : "es-CO";
   const plain = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   if (Math.abs(value) < COMPACT_FROM) return plain.format(value);
@@ -52,7 +52,7 @@ export function NotificationsBell({ open, onOpen }: { open: boolean; onOpen: () 
     >
       <IonIcon slot="icon-only" icon={notificationsOutline} aria-hidden="true" />
       {unread > 0 && (
-        <IonBadge className="hm2-inbox-badge hm2-bell-badge" aria-hidden="true">
+        <IonBadge className="hm2-bell-badge" aria-hidden="true">
           {unread > MAX_VISIBLE_UNREAD ? `${MAX_VISIBLE_UNREAD}+` : String(unread)}
         </IonBadge>
       )}
@@ -60,39 +60,15 @@ export function NotificationsBell({ open, onOpen }: { open: boolean; onOpen: () 
   );
 }
 
-/**
- * Racha y puntos dentro de la fila única de la cabecera (AWA-214/221).
- *
- * Cada dato aparece solo si se conoce: `streak` es la racha del plan
- * (`plan.streak`) y `points` el saldo confirmado por el servidor. Un `null`
- * oculta la ficha en lugar de pintar un 0 inventado. La etiqueta se ve junto
- * al icono, y el nombre accesible conserva el valor exacto.
- * Este bloque es el único que cede ancho: los botones conservan su tamaño.
- */
-export function HomeToolbarStats({ streak, points }: { streak: number | null; points: number | null }) {
+/** El nombre accesible conserva el saldo exacto aunque la ficha lo abrevie. */
+export function HomePoints({ points }: { points: number | null }) {
   const { t, lang } = useI18n();
-  const whole = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO", { maximumFractionDigits: 0 });
-  const hasStats = streak !== null || points !== null;
+  if (points === null) return null;
+  const count = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO", { maximumFractionDigits: 0 }).format(points);
   return (
-    <div className="hm2-toolbar-stats" role={hasStats ? "group" : undefined} aria-label={hasStats ? t("Tu progreso") : undefined}>
-      {streak !== null && (
-        <IonChip className="hm2-stat hm2-stat-streak" role="img" aria-label={t("Racha {count}", { count: whole.format(streak) })}>
-          <span className="hm2-stat-caption" aria-hidden="true">
-            <IonIcon icon={flame} />
-            {t("Racha")}
-          </span>
-          <IonLabel className="hm2-stat-value" aria-hidden="true">{compactCount(streak, lang)}</IonLabel>
-        </IonChip>
-      )}
-      {points !== null && (
-        <IonChip className="hm2-stat hm2-stat-points" role="img" aria-label={t("Puntos {count}", { count: whole.format(points) })}>
-          <span className="hm2-stat-caption" aria-hidden="true">
-            <IonIcon icon={star} />
-            {t("Puntos")}
-          </span>
-          <IonLabel className="hm2-stat-value" aria-hidden="true">{compactCount(points, lang)}</IonLabel>
-        </IonChip>
-      )}
-    </div>
+    <IonChip className="hm2-stat" role="img" aria-label={t("Puntos {count}", { count })}>
+      <IonIcon icon={star} aria-hidden="true" />
+      <IonLabel aria-hidden="true">{compactCount(points, lang)}</IonLabel>
+    </IonChip>
   );
 }

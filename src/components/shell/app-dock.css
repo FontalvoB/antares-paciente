@@ -134,16 +134,13 @@
   z-index: var(--ui-z-dock);
   pointer-events: none;
 }
-/* El portal del pie permanece fuera del área desplazable. Su hueco no
-   depende del globo, del contenido de la pestaña ni del gesto de volver. */
-.patient-footer:has(> .app-dock)::before {
-  content: "";
-  flex: 0 0 var(--ui-orb-target);
-}
+/* Vita y su mensaje comparten una capa fuera del scroll y del flujo del pie. */
 .patient-footer > .app-dock + .vita-landing {
   position: fixed;
   inset-inline: max(var(--app-safe-left), var(--ui-space-4)) max(var(--app-safe-right), var(--ui-space-4));
-  bottom: calc(var(--app-safe-bottom) + var(--ui-space-2) + var(--ui-dock-h));
+  bottom: calc(var(--app-safe-bottom) + var(--ui-space-3) + var(--ui-dock-h));
+  display: flex;
+  align-items: end;
   width: auto;
   max-width: var(--ui-dock-max-w);
   transform: translate3d(0, 0, 0);
@@ -172,6 +169,17 @@
 .vita-landing .hm2-dock-vita[data-edge="left"] { left: 0; }
 .vita-landing .hm2-dock-vita[data-dragging] { transition: none; cursor: grabbing; will-change: transform; }
 .hm2-dock-vita-art { clip-path: circle(50%); position: relative; display: block; width: 100%; height: 100%; }
+.vita-orb-ai-label {
+  position: absolute;
+  inset-inline-start: var(--ui-space-1);
+  bottom: var(--ui-space-1);
+  padding-inline: var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-surface-raised);
+  color: var(--ui-text);
+  font: var(--ui-text-label);
+  pointer-events: none;
+}
 .hm2-dock-vita[data-pressed] .hm2-dock-vita-art { transform: scale(.92); }
 .hm2-dock-vita:focus-visible, .app-dock .dock-sos.ion-focused {
   outline: var(--ui-focus-width) solid var(--ui-focus);
@@ -198,21 +206,6 @@
 /* Anillo de Tu día: extremos planos como el frame (solo en Inicio). */
 .hm2-today .ia-ring circle { stroke-linecap: butt; }
 
-/* Una propuesta ocupa su altura real en el pie, incluso con texto ampliado.
-   El scroll termina antes del globo y el orbe conserva su ancla al descartarlo. */
-html:not(.kb-open) .patient-layout:has(> .patient-footer > .vita-landing > :is(.vita-speech, [data-parked])) {
-  --shell-foot: 0px;
-  --shell-fade-offset: calc(-1 * var(--ui-space-4));
-}
-.patient-footer:has(> .app-dock + .vita-landing > .vita-speech)::before {
-  content: none;
-}
-.patient-footer > .app-dock + .vita-landing:has(> .vita-speech) {
-  position: relative;
-  inset: auto;
-  display: flex;
-  align-items: center;
-  height: auto;
-  min-height: var(--ui-orb-target);
-  width: min(100%, var(--ui-dock-max-w));
+.app-dock + .vita-landing > .vita-speech {
+  translate: 0 var(--orb-lift, 0px);
 }

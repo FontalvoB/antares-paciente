@@ -34,7 +34,7 @@ export function protocolStepsView(today: HomeToday): ProtocolStepView[] | null {
   const next = PROTOCOL_STEPS.find((step) => !completed.includes(step.id))?.id ?? null;
   return PROTOCOL_STEPS.map((step) => ({
     id: step.id,
-    label: step.label,
+    label: step.id === "emotional" ? "Ánimo" : step.label,
     state: completed.includes(step.id) ? "done" : step.id === next ? "next" : "todo",
     screen: STEP_SCREEN[step.id],
   }));

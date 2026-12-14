@@ -185,11 +185,12 @@ try {
       await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest("button.wh-orb-button")))).toBe(true);
       await expect(homeOrb).toHaveAttribute("aria-expanded", "false");
 
-      // El compositor de Inicio envía el mensaje y abre el mismo panel.
-      const homeComposer = page.locator("[data-vita-home-composer]");
+      // El orbe de Inicio abre el panel donde se escribe el mensaje.
+      await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
       const homeMessage = lang === "en" ? "What should I do now?" : "¿Qué hago ahora?";
-      await homeComposer.getByRole("textbox").fill(homeMessage);
-      await homeComposer.getByRole("button", { name: c.send, exact: true }).click();
+      await page.locator(".hm2-dock-vita").press("Shift+Enter");
+      await dialog.getByRole("textbox", { name: c.input }).fill(homeMessage);
+      await dialog.getByRole("button", { name: c.send, exact: true }).click();
       await expect(dialog.locator("h2", { hasText: "Vita" })).toBeVisible();
       assert.equal(await page.locator("ion-modal.vita-panel-modal.show-modal").count(), 1);
       await expect(dialog.getByText(homeMessage, { exact: true })).toBeVisible();
