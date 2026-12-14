@@ -29,10 +29,15 @@ function today(overrides: Partial<HomeToday> = {}): HomeToday {
   };
 }
 
-const handlers = { onOpen: vi.fn(), onOpenStep: vi.fn(), onRetry: vi.fn(), onOpenMetrics: vi.fn() };
-function renderCard(data: HomeToday, props: Partial<{ totalDays: number; statusMessage: string }> = {}) {
+const handlers = { onOpenStep: vi.fn(), onRetry: vi.fn(), onOpenMetrics: vi.fn() };
+const nextVitals = {
+  tone: "next" as const, eyebrow: "Siguiente paso", label: "Signos vitales", screen: "wellness-vitals" as const,
+  progress: { done: 2, total: 5 },
+};
+const openProtocol = { tone: "rest" as const, eyebrow: "Tu plan de hoy", label: "Abrir protocolo", screen: "protocol" as const };
+function renderCard(data: HomeToday, props: Partial<{ totalDays: number; statusMessage: string; next: typeof nextVitals | typeof openProtocol }> = {}) {
   return render(
-    <HomeTodayCard today={data} totalDays={props.totalDays ?? 365}
+    <HomeTodayCard today={data} totalDays={props.totalDays ?? 365} next={props.next ?? nextVitals}
       statusMessage={props.statusMessage} stepsUnavailable={false} {...handlers}
       trailing={<HomeRemainingTrigger count={3} expanded={false} onOpen={vi.fn()} />} />,
   );
@@ -71,31 +76,35 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
   });
 
   it("sin pasos confirmados conserva la acción principal", () => {
-    renderCard(today({ steps: null, completedStepIds: undefined }));
+    renderCard(today({ steps: null, completedStepIds: undefined }), { next: openProtocol });
     expect(screen.queryByRole("list", { name: "Pasos del protocolo" })).toBeNull();
-    expect(screen.getByLabelText(/^Continuar mi plan: Pasos no disponibles/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Abrir protocolo"));
+    expect(handlers.onOpenStep).toHaveBeenCalledWith("protocol");
   });
 
-  it("los pasos reales abren su pantalla y el CTA abre el protocolo", () => {
+  it("los pasos reales abren su pantalla y el CTA nombra y abre el siguiente paso", () => {
     renderCard(today());
     const list = screen.getByRole("list", { name: "Pasos del protocolo" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(5);
     fireEvent.click(screen.getByLabelText("Vitales: Siguiente"));
     expect(handlers.onOpenStep).toHaveBeenCalledWith("wellness-vitals");
-    fireEvent.click(screen.getByLabelText(/^Continuar mi plan: 2 de 5 pasos\. Abrir protocolo de hoy$/));
-    expect(handlers.onOpen).toHaveBeenCalledOnce();
+    handlers.onOpenStep.mockClear();
+    expect(screen.queryByText(/^Ahora:/)).toBeNull();
+    expect(screen.getByText("Siguiente paso · 2 de 5")).toBeTruthy();
+    fireEvent.click(screen.getByText("Signos vitales"));
+    expect(handlers.onOpenStep).toHaveBeenCalledWith("wellness-vitals");
   });
 
-  it("separa Agua y Kcal, conserva «—» para lo no registrado y abre Nutrición", () => {
+  it("separa Agua y Kcal, muestra 0 en lo aún no registrado y abre Nutrición", () => {
     const { container } = renderCard(today());
-    const metrics = screen.getByLabelText("Agua: 1,2 / 2,5 L. Kcal: — / 1.800. Abrir Nutrición de hoy");
+    const metrics = screen.getByLabelText("Agua: 1,2 / 2,5 L. Kcal: 0 / 1.800. Abrir Nutrición de hoy");
     expect(container.querySelector(".hm2-hero")?.textContent).not.toContain("Agua");
     expect(container.querySelector(".hm2-hero")?.nextElementSibling).toBe(metrics);
     expect(metrics.nextElementSibling?.textContent).toContain("Tu Progreso");
     fireEvent.click(metrics);
     expect(handlers.onOpenMetrics).toHaveBeenCalledOnce();
     expect(screen.getByText("1,2 / 2,5 L")).toBeTruthy();
-    expect(screen.getByText("— / 1.800")).toBeTruthy();
+    expect(screen.getByText("0 / 1.800")).toBeTruthy();
   });
 
   it("muestra una línea de metadatos junto al acceso a pendientes", () => {
@@ -124,7 +133,7 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
     state.lang = "en";
     renderCard(today());
     expect(screen.getByText("Day 39 · Week 6")).toBeTruthy();
-    expect(screen.getByLabelText(/^Continue my plan: 2 of 5 steps/)).toBeTruthy();
+    expect(screen.getByText("Next step · 2 of 5")).toBeTruthy();
     expect(screen.getByLabelText("3 to go: today's actions").textContent).toBe("3 to go");
   });
 

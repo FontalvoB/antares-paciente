@@ -1,13 +1,14 @@
 .hm2-compass {
-  /* El slot fijo de Ionic comparte el área segura y los márgenes de Inicio. */
+  /* Mismo borde y ancho que el botón de la tarjeta del plan: al fijarse, la barra
+     ocupa su lugar (margen de Inicio + relleno y borde de la tarjeta). */
+  --compass-inset: calc(var(--hm2-gutter) + var(--ui-space-4) + 1px);
   inset-block-start: 6px;
-  inset-inline: var(--hm2-gutter);
-  max-inline-size: calc(600px - 2 * var(--hm2-gutter));
+  inset-inline: var(--compass-inset);
+  max-inline-size: calc(600px - 2 * var(--compass-inset));
   margin-inline: auto;
   z-index: 3;
   opacity: 1;
-  translate: 0 0;
-  transition: opacity 180ms ease, translate 180ms ease, visibility 0s;
+  transition: opacity 120ms ease-out, visibility 0s;
   --compass-ink: var(--aw-surface);
   --compass-subtitle: color-mix(in srgb, var(--aw-surface) 91%, var(--aw-iris-glow));
   --compass-base: color-mix(in srgb, var(--aw-ink) 79%, var(--aw-iris-violet));
@@ -21,11 +22,16 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  translate: 0 -6px;
-  transition-delay: 0s, 0s, 180ms;
+  transition-delay: 0s, 120ms;
+}
+/* El botón de la tarjeta se oculta cuando la barra ya cubrió su lugar, y vuelve
+   al instante al soltarla: nunca hay un hueco sin acción. */
+.hm2-content:has(> .hm2-compass:not([inert])) .hm2-compass-inline {
+  visibility: hidden;
+  transition: visibility 0s 120ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hm2-compass, .hm2-compass[inert] { transition: none; }
+  .hm2-compass, .hm2-compass[inert], .hm2-content .hm2-compass-inline { transition: none; }
 }
 .hm2-compass[data-tone="rest"], .hm2-compass[data-tone="done"] {
   --compass-ink: var(--aw-ink);
