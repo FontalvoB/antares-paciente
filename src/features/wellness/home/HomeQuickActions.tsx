@@ -6,7 +6,7 @@ import { motion, type MotionProps } from "framer-motion";
 import { useI18n } from "../../../i18n/I18nContext";
 
 export type QuickAction = {
-  id: "supplements" | "symptoms" | "emergency" | "weight" | "meal";
+  id: "supplements" | "symptoms" | "pace" | "weight" | "meal";
   /** Ilustración recortada (webp con alfa). Nunca va sobre un disco. */
   art: string;
   label: string;

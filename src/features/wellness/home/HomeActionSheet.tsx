@@ -10,7 +10,7 @@ export type HomeActionSheetState = {
 };
 
 export function HomeActionSheet({ open, onClose, onDidDismiss, kind, title, children }: HomeActionSheetState & {
-  kind: "compass" | "pace";
+  kind: "compass";
   title?: string;
   children: ReactNode;
 }) {
@@ -18,7 +18,7 @@ export function HomeActionSheet({ open, onClose, onDidDismiss, kind, title, chil
   const headingId = `hm2-${kind}-title`;
   return (
     <IonModal className={`hm2-sheet hm2-${kind}-sheet`} isOpen={open} breakpoints={[0, 1]}
-      initialBreakpoint={1} handle aria-label={kind === "compass" ? title : undefined}
+      initialBreakpoint={1} handle aria-label={title}
       aria-labelledby={headingId} onDidDismiss={onDidDismiss}>
       <IonContent className="hm2-sheet-content">
         <div className="hm2-remaining-panel">

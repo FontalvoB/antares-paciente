@@ -19,6 +19,7 @@ import yearArt from "../assets/profile-plan/year.webp";
 import vitalsArt from "../assets/profile-plan/vitals.webp";
 import communityArt from "../assets/profile-plan/community.webp";
 import medicationsArt from "../assets/profile-plan/medications.webp";
+import paceArt from "../assets/quick-access/quick-pace.webp";
 import "./profile.css";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
@@ -421,6 +422,23 @@ export function ProfilePage() {
                     </IonButton>
                   ))}
                 </div>
+                <IonButton
+                  fill="clear"
+                  expand="block"
+                  className="pf-pace"
+                  onClick={() => navigate("wellness-pace")}
+                  aria-label={t("Acelerar mi plan")}
+                  aria-description={t("Sube un nivel tu plan, con límites seguros")}
+                >
+                  <span className="pf-pace-content">
+                    <img src={paceArt} alt="" width={56} height={56} loading="lazy" decoding="async" draggable={false} />
+                    <span className="pf-pace-copy">
+                      <strong>{t("Acelerar mi plan")}</strong>
+                      <span>{t("Sube un nivel tu plan, con límites seguros")}</span>
+                    </span>
+                    <IonIcon icon={chevronForward} aria-hidden="true" />
+                  </span>
+                </IonButton>
               </section>
 
               <section

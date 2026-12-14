@@ -2,11 +2,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
 import "./home-action-page.css";
 
-export type HomeActionPageKind = "supplements" | "supplement-register" | "symptoms" | "emergency" | "weight";
+export type HomeActionPageKind = "supplements" | "supplement-register" | "symptoms" | "emergency" | "weight" | "pace";
 
 /**
  * Vista completa de un acceso «Para ahora» de Inicio (Suplementos, Síntomas,
- * Contacto de emergencia, Peso e IMC). La barra común de `PatientLayout` pone
+ * Contacto de emergencia, Peso e IMC, Acelerar). La barra común de `PatientLayout` pone
  * encima el volver a Inicio (flecha, «Volver a Inicio»), el SOS, el botón atrás
  * de Android y el gesto de borde; esta pieza solo da el título `h1`, el
  * desplazamiento y, si la vista lo pide, una acción fija al pie.

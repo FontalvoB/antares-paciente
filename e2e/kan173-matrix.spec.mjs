@@ -93,7 +93,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await expect(tiles).toHaveCount(4);
   await expect(tiles.nth(0)).toContainText(/Suplementos|Producto|Comida/);
   await expect(tiles.nth(1)).toContainText("Síntomas");
-  await expect(tiles.nth(2)).toContainText("Emergencia");
+  await expect(tiles.nth(2)).toContainText("Acelerar");
   await expect(tiles.nth(3)).toContainText("Peso");
   // Etiquetas de una palabra: ninguna se parte ni se sale de su columna.
   for (const label of await actions.locator(".hm2-quick-label").all()) {

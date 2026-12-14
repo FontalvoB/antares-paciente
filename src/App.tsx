@@ -89,6 +89,7 @@ import { SupplementRegisterPage } from "./features/wellness/supplements/Suppleme
 import { HomeSymptomsPage } from "./features/wellness/home/HomeSymptomsPage";
 import { HomeEmergencyContactPage } from "./features/wellness/home/HomeEmergencyContactPage";
 import { HomeWeightPage } from "./features/wellness/home/HomeWeightPage";
+import { HomePacePage } from "./features/wellness/home/HomePacePage";
 import {
   checkinOwner,
   syncMotorCheckins,
@@ -324,6 +325,8 @@ function Router() {
         return <HomeEmergencyContactPage />;
       case "wellness-weight":
         return <HomeWeightPage />;
+      case "wellness-pace":
+        return <HomePacePage />;
       // TODO KAN-146: revisar el c?digo legado antes de volver a exponer m?dulos retirados.
       default:
         return <WellnessHome />;

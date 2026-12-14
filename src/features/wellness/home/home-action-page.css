@@ -8,7 +8,8 @@
   [data-patient-screen="wellness-supplements-new"],
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
-  [data-patient-screen="wellness-weight"]
+  [data-patient-screen="wellness-weight"],
+  [data-patient-screen="wellness-pace"]
 ) .patient-toolbar { background: transparent; }
 
 /* Lienzo de la vista bajo la barra de estado, la barra común y el contenido
@@ -19,21 +20,24 @@
   [data-patient-screen="wellness-supplements-new"],
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
-  [data-patient-screen="wellness-weight"]
+  [data-patient-screen="wellness-weight"],
+  [data-patient-screen="wellness-pace"]
 )),
 .patient-layout:is(
   [data-patient-screen="wellness-supplements"],
   [data-patient-screen="wellness-supplements-new"],
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
-  [data-patient-screen="wellness-weight"]
+  [data-patient-screen="wellness-weight"],
+  [data-patient-screen="wellness-pace"]
 ),
 .patient-layout:is(
   [data-patient-screen="wellness-supplements"],
   [data-patient-screen="wellness-supplements-new"],
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
-  [data-patient-screen="wellness-weight"]
+  [data-patient-screen="wellness-weight"],
+  [data-patient-screen="wellness-pace"]
 ) > .patient-screen { background: var(--aw-canvas); }
 
 /* Suplementos: lienzo lavanda de Explorar con sus luces iris, aqua y menta. */
@@ -146,7 +150,7 @@
 
 @media (prefers-color-scheme: dark) {
   .app-shell:has(.patient-stage):has(.patient-layout:not(.patient-peek):is(
-    [data-patient-screen="wellness-weight"], [data-patient-screen="wellness-symptoms"], [data-patient-screen="wellness-emergency"]
+    [data-patient-screen="wellness-weight"], [data-patient-screen="wellness-pace"], [data-patient-screen="wellness-symptoms"], [data-patient-screen="wellness-emergency"]
   )),
   .patient-stage > .patient-layout[data-patient-screen="wellness-emergency"],
   .patient-stage > .patient-layout[data-patient-screen="wellness-emergency"] > .patient-screen {

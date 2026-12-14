@@ -64,6 +64,38 @@
   .pf-plan-tile:active img { transform: scale(.94); }
 }
 
+/* Acelerar: fila propia bajo la rejilla, para que no quede una tarjeta huérfana. */
+.pf-screen.pf-reference .pf-pace {
+  margin: var(--ui-space-3) 0 0;
+  height: auto;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  --border-radius: var(--ui-radius-md);
+  --box-shadow: none;
+  --padding-start: var(--ui-space-3);
+  --padding-end: var(--ui-space-3);
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+  --background-activated: var(--ui-primary-soft);
+  --background-activated-opacity: 1;
+}
+.pf-pace-content {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  text-align: start;
+}
+.pf-pace-content > img { flex: none; object-fit: contain; }
+.pf-pace-content > ion-icon { flex: none; font-size: 1.125rem; color: var(--ui-text-secondary); }
+.pf-pace-copy { display: grid; gap: 2px; flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.pf-pace-copy strong { font-size: .9375rem; font-weight: 650; }
+.pf-pace-copy span { font-size: .8125rem; color: var(--ui-text-secondary); }
+.pf-pace:focus-within { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
 .pf-emergency-note {
   color: var(--ui-text-secondary);
   font-size: .875rem;

@@ -17,7 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
 import mealArt from "../../../assets/quick-access/quick-meal.webp";
 import symptomsArt from "../../../assets/quick-access/quick-symptoms.webp";
-import emergencyArt from "../../../assets/quick-access/quick-emergency.webp";
+import paceArt from "../../../assets/quick-access/quick-pace.webp";
 import weightArt from "../../../assets/quick-access/quick-weight.webp";
 import { Screen } from "../../../components/Screen";
 import { NotificationsModal } from "../../../components/notifications/NotificationsModal";
@@ -28,7 +28,6 @@ import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilit
 import { setCloseDayFocus, type CloseDayFocus } from "../checkin/close-day-focus";
 import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
-import { contactFromProfile } from "../../../utils/emergencyContacts";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { writeNutritionTab } from "../nutrition/nutrition-tab";
 import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
@@ -54,7 +53,6 @@ import { ExploreSheet } from "../explore/ExploreSheet";
 import { HomeQuickActions, type QuickAction } from "./HomeQuickActions";
 import { HomeCompass, HomeCompassShortcuts } from "./HomeCompass";
 import { homeCompassAction } from "./home-compass";
-import { isContactComplete } from "./home-emergency-contact";
 import { useHomeBodyWeight } from "./useHomeBodyWeight";
 import { useInScrollView } from "./useInScrollView";
 import { HomeTodayCard } from "./HomeTodayCard";
@@ -66,10 +64,6 @@ import { setCommunityClubEventsHint, setCommunityPostHint } from "../../../utils
 import { HomeLocation } from "./HomeLocation";
 import { homeInsights, homeTodayInsights } from "./home-insights";
 import { HomeGoalProgress } from "./HomeGoalProgress";
-import { HomePaceEntry } from "./HomePaceEntry";
-import { HomePaceSheet } from "./HomePaceSheet";
-import { homePaceEntry } from "./home-pace";
-import { useMotorPace } from "./useMotorPace";
 import { HomeVitaCloud } from "./HomeVitaCloud";
 import { HomeShortcuts } from "./HomeShortcuts";
 import { HomeRemaining, HomeRemainingTrigger } from "./HomeRemaining";
@@ -120,8 +114,6 @@ export function WellnessHome({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [compassOpen, setCompassOpen] = useState(false);
   const [remainingOpen, setRemainingOpen] = useState(false);
-  const [paceOpen, setPaceOpen] = useState(false);
-  const afterPace = useRef<(() => void) | null>(null);
   const afterExplore = useRef<(() => void) | null>(null);
   const afterShortcuts = useRef<(() => void) | null>(null);
   const afterCompass = useRef<AppScreen | null>(null);
@@ -172,10 +164,6 @@ export function WellnessHome({
     ? motor.day.exercise.minutes : null;
   const pendingCount = remainingHomeActions(today)?.pending.length ?? null;
   const verifiedGoal = verifiedPlanGoal(data, motor, planOwner);
-  // Acelerar solo existe para objetivos de bajar o definir, con el plan propio confirmado.
-  const paceEnabled = today.status === "ready" && (verifiedGoal === GOAL_LABEL.bajar || verifiedGoal === GOAL_LABEL.def);
-  const pace = useMotorPace(planOwner, paceEnabled);
-  const paceEntry = homePaceEntry(pace.state.status === "off" ? undefined : pace.state.review);
   const motorStatus =
     motor.kind === "locked"
       ? motor.contentReview ? CONTENT_REVIEW_NOTICE : MOTOR_PLAN_STATE.locked
@@ -227,7 +215,7 @@ export function WellnessHome({
     setVitaVoiceOrigin(buildVitaModuleContext("home", vitaSummary));
     openVoice();
   };
-  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen || paceOpen
+  const overlayOpen = Boolean(notificationsOpen || exploreOpen || shortcutsOpen || remainingOpen || compassOpen
     || vita.expanded || voiceOpen || panicOpen || vitaWelcomePending);
   const showVoiceIntro = useHomeVitaIntro(planOwner, lang, overlayOpen, startHomeVoice);
   const askVita = () => {
@@ -287,8 +275,6 @@ export function WellnessHome({
     : homeTodayInsights(today, weight, data.totalDays, insightFormat, t);
   const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
   const weightKg = weight.latest?.kg;
-  const primaryContact = contactFromProfile(user, 1);
-  const contactName = isContactComplete(primaryContact) ? primaryContact.name.trim().split(/\s+/)[0] : null;
   const quickActions = useMemo((): [QuickAction, QuickAction, QuickAction, QuickAction] => {
     const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     const bmiNumber = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -309,16 +295,16 @@ export function WellnessHome({
         },
       { id: "symptoms", art: symptomsArt, label: "Síntomas", ariaLabel: "Registrar síntomas",
         onOpen: () => { if (symptomsPage) navigate("wellness-symptoms"); else openCloseDay("symptoms"); } },
-      { id: "emergency", art: emergencyArt, label: "Emergencia", ariaLabel: "Contacto de emergencia",
-        statusText: contactName || t("Sin registrar"), attention: !contactName,
-        onOpen: () => navigate("wellness-emergency") },
+      // Sin punto de atención ni estado: acelerar nunca se sugiere con urgencia.
+      { id: "pace", art: paceArt, label: "Acelerar", ariaLabel: "Acelerar tu plan",
+        onOpen: () => navigate("wellness-pace") },
       { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
         statusText: weight.latest?.source === "plan" ? t("Peso inicial")
           : weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => navigate("wellness-weight") },
     ];
-  }, [canManage, contactName, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
+  }, [canManage, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
     supplementDoses, supplements.status, t, weight.bmi, weight.latest?.source, weightKg, weightProduct]);
   const capabilities = useMemo(
     () => withCommunity(withSupplements(CAPABILITIES.filter(item => item.id !== "sos"), supplementDoses === null ? null : { dosesToday: supplementDoses })),
@@ -484,14 +470,11 @@ export function WellnessHome({
               inView={headInView}
               greeting={greeting}
               insights={insights}
-              goalProgress={<>
-                <HomeGoalProgress
-                  goal={verifiedGoal}
-                  weight={weight}
-                  onOpen={() => navigate("wellness-weight")}
-                />
-                {paceEntry.kind !== "hidden" && <HomePaceEntry entry={paceEntry} onOpen={() => setPaceOpen(true)} />}
-              </>}
+              goalProgress={<HomeGoalProgress
+                goal={verifiedGoal}
+                weight={weight}
+                onOpen={() => navigate("wellness-weight")}
+              />}
             />
           </header>
 
@@ -627,21 +610,6 @@ export function WellnessHome({
         onOpenStep={(screen) => afterClosingRemaining(() => screen === "wellness-diet" ? openNutritionToday() : navigate(screen))}
         onNoPlan={() => afterClosingRemaining(() => motor.kind === "unlinked" ? openTests() : navigate("wellness-goal"))}
       />
-
-      {planOwner && (
-        <HomePaceSheet open={paceOpen} owner={planOwner} state={pace.state} onRetry={pace.reload}
-          onClose={() => setPaceOpen(false)}
-          onDidDismiss={() => {
-            setPaceOpen(false);
-            const action = afterPace.current;
-            afterPace.current = null;
-            action?.();
-          }}
-          onLogWeight={() => {
-            afterPace.current = () => navigate("wellness-weight");
-            setPaceOpen(false);
-          }} />
-      )}
 
       {planOwner && <NotificationsModal isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />}
 
