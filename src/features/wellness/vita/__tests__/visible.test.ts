@@ -3,7 +3,7 @@ import { VisibleControls, type Gesture } from "../visible";
 
 function fixture(markup: string) {
   document.body.innerHTML = markup;
-  const context = {screen: "home", owner: "qa"};
+  const context = {screen: document.body.dataset.view ?? "home", owner: "qa"};
   const control = new VisibleControls(() => context);
   const node = document.body.firstElementChild as HTMLElement;
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0,0,80,40));
@@ -23,8 +23,22 @@ afterEach(() => {
   vi.restoreAllMocks();
   Reflect.deleteProperty(document,"elementFromPoint");
   document.body.replaceChildren();
+  delete document.body.dataset.view;
 });
 describe("referencias efímeras del piloto", () => {
+  it.each(["com","medications","wellness-privacy","wellness-emergency"])("deja leer y navegar en %s",async view=>{
+    document.body.dataset.view = view;
+    const f=fixture("<button role=tab>Detalle</button>");
+    expect(await f.act()).toBe("dispatched");
+    expect(f.decide).not.toHaveBeenCalled();
+  });
+  it.each([["com","Comentar"],["com","Reaccionar"],["com","Publicar"],["medications","Registrar toma"],
+    ["medications","Cambiar pauta"],["wellness-privacy","Aceptar"],["wellness-emergency","Avisar"]])("impide %s %s",async(view,name)=>{
+    document.body.dataset.view=view;
+    const f=fixture("<button>"+name+"</button>");
+    expect(await f.act()).toBe("blocked");
+    expect(f.click).not.toHaveBeenCalled();
+  });
   it.each(["SOS","Pagar","Cambiar pauta","Cerrar sesión","Consentimiento","Eliminar cuenta","Contraseña"])("bloquea %s",async name=>{
     const f=fixture("<button>"+name+"</button>");
     expect(await f.act()).toBe("blocked");
@@ -55,6 +69,15 @@ describe("referencias efímeras del piloto", () => {
     expect(await f.act()).toBe("dispatched");
     expect(await f.act()).toBe("stale");
     expect(f.click).toHaveBeenCalledOnce();
+  });
+  it("cambiar el formulario invalida la confirmación anterior",async()=>{
+    const f=fixture('<button form="qa">Guardar</button><form id="qa"><input value="1"></form>');
+    f.decide.mockImplementation(async()=>{
+      document.querySelector("input")!.value="2";
+      return true;
+    });
+    expect(await f.act()).toBe("stale");
+    expect(f.click).not.toHaveBeenCalled();
   });
   it.each(["owner","screen","label","disabled","refresh","abort","removed"])("invalida si cambia %s",async what=>{
     const f=fixture("<button role=tab>Hoy</button>");

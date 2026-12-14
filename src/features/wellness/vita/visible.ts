@@ -8,7 +8,7 @@ type Flight = (element: HTMLElement, signal: AbortSignal) => Promise<void>;
 type Decision = (name: string, signal: AbortSignal) => Promise<boolean>;
 const controls = "button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
 const denied = "[data-vita-block],[data-sos-access],.sos-overlay,.wellness-privacy-gate,.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
-const thirdParty = "[data-vita-untrusted],.community-screen,.chat-message,.document-viewer,[data-vita-screen=com]";
+const thirdParty = "[data-vita-untrusted],.chat-message,.document-viewer,.community-post,article";
 const sensitive = /\b(sos|emergencia|emergency|panic|llamar|call|pagar|pay|payment|checkout|tarjeta bancaria|eliminar (mi )?(cuenta|datos)|borrar (mi )?(cuenta|datos)|delete (account|data)|consentimiento|consent|privacidad|privacy|cerrar sesion|salir de la cuenta|log ?out|sign out|pauta|prescripcion|dosis|dose|medicacion|medication|receta|contrasena|password|credential|pin|clave|token|codigo de verificacion)\b/;
 const effect = /\b(guardar|enviar|publicar|reservar|cancelar|borrar|eliminar|confirmar|aceptar|registrar|completar|terminar|iniciar|activar|save|send|submit|post|book|cancel|delete|remove|confirm|accept|finish|start|record)\b/;
 const clean = (text: string) => text.replace(/\s+/g," ").trim();
@@ -49,7 +49,8 @@ function accessible(el: HTMLElement) {
 }
 function describeControl(el: HTMLElement, screen: string) {
   const name = accessible(el);
-  const external = !!within(el,thirdParty) || screen === "com";
+  const community = screen === "com" || !!within(el,".community-screen");
+  const external = !!within(el,thirdParty);
   const text = fold(name + " " + (el.getAttribute("name") ?? "") + " " + (el.getAttribute("href") ?? ""));
   const disabled = !!within(el,":disabled,[disabled],[aria-disabled=true]");
   const role = el.getAttribute("role") || (el.matches(".screen-scroll") ? "scroll" :
@@ -59,23 +60,39 @@ function describeControl(el: HTMLElement, screen: string) {
   let risk: Risk = "confirm";
   const form = within(el,"form");
   const danger = within(el,"[role=dialog],ion-alert,ion-action-sheet,ion-modal,dialog");
-  if (disabled || external || within(el,denied) || sensitive.test(text) || form?.querySelector(denied) ||
-      (danger && sensitive.test(fold(danger.textContent ?? ""))) ||
-      ["wellness-emergency","wellness-privacy","medications"].includes(screen) ||
+  const readOnly = role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
+    !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
+    el.matches("[data-vita-read]");
+  const manual = /\b(llamar|avisar|enviar alerta|activar sos|cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|emergency call|change prescription)\b/.test(text);
+  const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
+    el.matches("[type=submit],[type=reset]");
+  if (disabled || within(el,denied) || manual ||
       el.matches("a[href]:not([href^='/']),a[href^='//'],input[type=hidden]")) risk = "blocked";
+  else if (readOnly && !effect.test(text) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
+  else if (external || community || sensitive.test(text) || form?.querySelector(denied) ||
+      (danger && sensitive.test(fold(danger.textContent ?? ""))) ||
+      ["wellness-emergency","wellness-privacy"].includes(screen) ||
+      (screen === "medications" && /\b(toma|tomar|tomado|tomada|tome|registrar|omitir|posponer|take|taken|skip|snooze)\b/.test(text))) risk = "blocked";
   else if (within(el,"[data-vita-risk=confirm]") || effect.test(text) ||
-    (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
-    el.matches("[type=submit],[type=reset]")) risk = "confirm";
+    isSubmit) risk = "confirm";
   else if (role === "scroll" || role === "tab" || el.matches("summary,ion-back-button,[aria-controls][aria-expanded],input[type=search]") ||
     (role === "textbox" && within(el,"[data-vita-draft]")) || (within(el,".app-dock") && name) ||
     /^(volver( a inicio)?|inicio|atras|back|go back|hoy|plan|historial|today|history|ver mas|mostrar mas|filtrar|buscar)$/.test(fold(name))) risk = "free";
   const zone = within(el,"nav,header,footer,form,dialog,[role=dialog]")?.localName ?? "main";
   const value = role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
     ? (risk === "free" && within(el,"[data-vita-share-value]") ? el.value.slice(0,48) : el.value ? "[…]" : "") : undefined;
-  return { role, name: external ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
-    zone, risk, disabled: disabled || undefined, value, dataOnly: external || undefined,
+  return { role, name: external || (community && !readOnly) ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
+    zone, risk, disabled: disabled || undefined, value, dataOnly: external || community || undefined,
+    position: role === "scroll" ? Math.round(el.scrollTop) : undefined,
     expanded: el.getAttribute("aria-expanded") ?? undefined, selected: el.getAttribute("aria-selected") ?? undefined,
     checked: el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
+}
+// Solo para comparar en memoria. Jamás se incluye en el árbol enviado al modelo.
+function localKey(el: HTMLElement, view: View, info: NodeInfo) {
+  const form = el instanceof HTMLButtonElement ? el.form : within(el,"form");
+  const fields = form?.querySelectorAll<HTMLInputElement>("input,select,textarea");
+  return JSON.stringify([view.owner,view.screen,info,accessible(el),el.getAttribute("href"),
+    fields && [...fields].map(field => [field.name,field.value,field.checked])]);
 }
 function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
   for (const child of root.children) {
@@ -150,7 +167,8 @@ export class VisibleControls {
       if (encoder.encode(JSON.stringify(result)).length > 2020) {
         result.nodes.pop(); result.next = i-1; break;
       }
-      this.refs.set(ref,{el,info,key: JSON.stringify([owner,screen,info,accessible(el)])});
+      if (info.risk !== "blocked") this.refs.set(ref,{el,info,key: localKey(el,{owner,screen},info)});
+      else this.refs.set(ref,{el,info,key:""});
     }
     return result;
   }
@@ -160,14 +178,15 @@ export class VisibleControls {
     const current = this.generation;
     if (!entry) return "stale";
     const {el,info,key} = entry;
+    if (info.risk === "blocked") return "blocked";
     const valid = () => {
       const {owner,screen} = this.view();
       return !signal.aborted && !document.hidden && current === this.generation && this.root === topView() &&
-        visible(el) && key === JSON.stringify([owner,screen,describeControl(el,screen),accessible(el)]);
+        visible(el) && key === localKey(el,{owner,screen},describeControl(el,screen));
     };
     if (!valid()) return "stale";
-    if (info.risk === "blocked") return "blocked";
-    if (info.risk === "confirm" && (!info.name || !await decide(info.name,signal))) return "cancelled";
+    if (info.risk === "confirm" && (!info.name || info.name.length >= 52 ||
+      !await decide(info.name,signal))) return "cancelled";
     if (!valid()) return "stale";
     await fly(el,signal);
     if (!valid()) return "stale";
