@@ -6076,6 +6076,7 @@
   "{module} ya está disponible.": "{module} is now available.",
   "{value} / {goal}": "{value} / {goal}",
   "{value} / {goal} L": "{value} / {goal} L",
+  "{value} L": "{value} L",
   "¡Completaste tu protocolo de hoy! Buen trabajo.": "You completed today's protocol! Great job.",
   "¿Cerramos el día? Te toma menos de un minuto.": "Shall we close the day? It takes less than a minute.",
   "¿En qué te ayudo hoy? Toca para hablar conmigo.": "How can I help today? Tap to talk to me.",

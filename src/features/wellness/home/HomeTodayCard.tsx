@@ -122,19 +122,19 @@ export function HomeTodayCard({
 
   const steps = today.steps;
   const day = today.day;
-  // Registro desconocido: se muestra la meta verificada con "—" en lugar de un 0 falso.
+  // Sin registro todavía, Agua y Kcal arrancan en 0: siempre un número, nunca «—».
   const water = today.water
     ? t("{value} / {goal} L", {
-      value: today.water.value === null ? "—" : liters.format(today.water.value / 1000),
+      value: liters.format((today.water.value ?? 0) / 1000),
       goal: liters.format(today.water.goal / 1000),
     })
-    : "—";
+    : t("{value} L", { value: liters.format(0) });
   const kcal = today.kcal
     ? t("{value} / {goal}", {
-      value: today.kcal.value === null ? "—" : whole.format(today.kcal.value),
+      value: whole.format(today.kcal.value ?? 0),
       goal: whole.format(today.kcal.goal),
     })
-    : "—";
+    : whole.format(0);
   const stepsText = steps
     ? t("{done} de {total} pasos", { done: whole.format(steps.value), total: whole.format(steps.goal) })
     : t("Pasos no disponibles");

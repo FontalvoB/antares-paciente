@@ -95,16 +95,16 @@ describe("HomeTodayCard: resumen del plan (AWA-214)", () => {
     expect(handlers.onOpenStep).toHaveBeenCalledWith("wellness-vitals");
   });
 
-  it("separa Agua y Kcal, conserva «—» para lo no registrado y abre Nutrición", () => {
+  it("separa Agua y Kcal, muestra 0 en lo aún no registrado y abre Nutrición", () => {
     const { container } = renderCard(today());
-    const metrics = screen.getByLabelText("Agua: 1,2 / 2,5 L. Kcal: — / 1.800. Abrir Nutrición de hoy");
+    const metrics = screen.getByLabelText("Agua: 1,2 / 2,5 L. Kcal: 0 / 1.800. Abrir Nutrición de hoy");
     expect(container.querySelector(".hm2-hero")?.textContent).not.toContain("Agua");
     expect(container.querySelector(".hm2-hero")?.nextElementSibling).toBe(metrics);
     expect(metrics.nextElementSibling?.textContent).toContain("Tu Progreso");
     fireEvent.click(metrics);
     expect(handlers.onOpenMetrics).toHaveBeenCalledOnce();
     expect(screen.getByText("1,2 / 2,5 L")).toBeTruthy();
-    expect(screen.getByText("— / 1.800")).toBeTruthy();
+    expect(screen.getByText("0 / 1.800")).toBeTruthy();
   });
 
   it("muestra una línea de metadatos junto al acceso a pendientes", () => {
