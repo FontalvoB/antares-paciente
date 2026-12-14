@@ -1,3 +1,4 @@
+import { hasSessionActivity, useSessionActivity } from "../features/live-activity/useSessionActivity";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -246,6 +247,21 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     return () => window.clearTimeout(timer);
   }, [nextExpiry]);
   const nextDose = mainDoses.find(dose => dose.status === "pending" && !isSnoozed(dose));
+  const [visibleDose, showDose] = useState<string>();
+  const showingDose = isToday && nextDose && nextDose.id === visibleDose;
+  const followingDose = nextDose && mainDoses.find(d => d.status === "pending" && d.id !== nextDose.id);
+  useSessionActivity(showingDose ? {
+    language: lang,
+    dose: true,
+    title: t("Toma pendiente"),
+    deadline: Date.parse(nextDose.scheduledAt),
+    next: followingDose ? t("Próxima toma") + " · " + time(followingDose.scheduledAt) : t("Abre la app para verlo."),
+  } : undefined, event => {
+    if (event.finish) showDose(undefined);
+  }, () => {
+    showDose(undefined);
+    setActionError(t("No se pudo activar el aviso. Intenta de nuevo."));
+  });
   const reportedDoses = workspace?.doses.filter(d => !assignedIds.has(d.treatmentId) && !supplementIds.has(d.treatmentId)) ?? [];
   const adherence = workspace?.adherence;
   const deviating = Boolean(adherence && adherence.offPlanTakenDoses > 0 && adherence.dueDoses > adherence.takenDoses);
@@ -269,6 +285,11 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     const kind = treatment?.productType ?? "medication";
     const instructions = dose.instructions ?? treatment?.instructions;
     return <article className={`medications-dose medications-dose-${dose.status}${isNext ? " medications-dose-next" : ""}`} key={dose.id}>
+      {isNext && isToday && hasSessionActivity() && (
+        <IonButton fill="clear" onClick={() => { setActionError(null); showDose(showingDose ? undefined : dose.id); }}>
+          {showingDose ? t("Ocultar hora en la pantalla bloqueada") : t("Mostrar hora en la pantalla bloqueada")}
+        </IonButton>
+      )}
       {isNext && <span className="medications-next-label">{t(future ? "Próxima toma" : "Toma pendiente")}</span>}
       <div className="medications-dose-line"><span className="medications-time"><IonIcon icon={timeOutline} aria-hidden="true" />{time(dose.scheduledAt)}</span><IonBadge className={`medications-badge medications-badge-${overdue ? "overdue" : dose.status}`}>{t(overdue ? "Atrasada" : doseLabels[dose.status])}</IonBadge></div>
       <div className="medications-dose-product">

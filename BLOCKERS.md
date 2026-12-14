@@ -467,3 +467,8 @@ Al revisar los workflows de dev, los últimos runs eran 49181175822 y 4918117802
 MED-2 sigue sin pauta en la cuenta. La sesión de app permite consultar la lista, pero crear una pauta exige acceso clínico ERP con Medications.Manage. No hay una sesión clínica de prueba disponible.
 
 LISTO PARA DEV agent/ios-ui=e5edca62225b12b0b8446bbbe4783776cd9ae082 (solo docs de ios-assistant sobre 98730ff8: mismo código, E2E 28/28 y suite 3074/3074)
+## 2026-12-13 · F2-A3 · Activar la extensión en distribución
+
+El target SessionWidget solo se genera en la copia de simulador. La app de TestFlight conserva su proyecto y su esquema actuales. El titular del equipo debe registrar en Apple Developer, en Certificates, Identifiers & Profiles → Identifiers → App IDs → App, el identificador explícito `ai.agenticwellness.app.live`. Después debe crear un perfil de distribución App Store Connect para ese identificador con el certificado de distribución vigente y facilitarlo al responsable de firma por el canal seguro del equipo. No enviar perfiles ni claves al repositorio.
+
+Una vez disponible el perfil, ios-builder podrá integrar el target, incluir NSSupportsLiveActivities en la app, retirar previewControl, ajustar la disponibilidad para iOS anteriores a 17 y validar el archivo con ambos identificadores antes de habilitarlo en TestFlight. Para actividades locales no se solicitó un token de ActivityKit. No se han modificado firma, perfiles ni CI.

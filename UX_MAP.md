@@ -612,3 +612,12 @@ flowchart LR
 ### F2-A1 · Conversación de voz
 
 Un toque conserva la pantalla de origen y abre la llamada compacta. El permiso y la conexión preceden a la escucha. Al recibir la frase del usuario se muestra «Pensando…». La voz usa la salida de audio del SDK y la transcripción muestra los fragmentos de texto o, si llegan primero, los caracteres alineados al audio. Hablar encima retira los fragmentos interrumpidos. Solo las frases y correcciones del proveedor alimentan el historial. Colgar o cambiar de cuenta invalida la sesión y descarta la transcripción provisional.
+
+### F2-A3 · Actividades en vivo en la copia de simulador
+
+| Origen | Pantalla bloqueada y Dynamic Island | Al terminar |
+| --- | --- | --- |
+| Sesión guiada activa | Movimiento, tiempo y siguiente paso. Pausar o continuar sincroniza el reloj con la app. | Se conserva la sesión en pausa para retomarla. |
+| Mostrar hora en la próxima toma pendiente de hoy | Hora y siguiente aviso, sin nombre ni dosis. Pausar oculta la hora. | El aviso desaparece y la toma sigue pendiente. |
+
+Si iOS desactiva las actividades, los controles originales siguen disponibles en la app. La distribución sin extensión omite la opción de mostrar la hora.

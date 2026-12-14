@@ -1,3 +1,4 @@
+import { useSessionActivity } from "../../live-activity/useSessionActivity";
 import { currentVitaWorkout, setVitaWorkout, subscribeVitaWorkout, workoutFingerprint } from "../../../services/chat/vita-workout";
 import { WellnessGuidance } from "../WellnessGuidance";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -407,6 +408,24 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
   const totalMinutes = plan.exercises.reduce((sum, item) => sum + (item.allottedMinutes ?? item.dose.minutes ?? 0), 0);
   const letter = server ? patternLetter(server.exercise.type, server.exercise.name.es) : plan.typeCode;
+
+  const following = session && sequence[session.index + 1];
+  useSessionActivity(active && session && currentExercise && !finished ? {
+    language: lang,
+    dose: false,
+    title: currentExercise.name[lang],
+    next: following ? t("Siguiente") + " · " + following.name[lang] : t("Último ejercicio de hoy"),
+    deadline: session.endAt ?? undefined,
+    pausedSeconds: session.paused ? session.remaining : undefined,
+  } : undefined, event => {
+    if (!session || !active) return;
+    if (event.finish) return closeSession();
+    const next = { ...session, paused: event.paused, endAt: event.paused ? null : event.deadline,
+      remaining: event.paused ? event.remaining : Math.max(0, Math.ceil((event.deadline - Date.now()) / 1000)) };
+    setSession(next);
+    setRemaining(next.remaining);
+    write(sessionKey, next);
+  });
 
   if (finished) {
     return (
