@@ -8,7 +8,7 @@ import { createMedicationRequestId } from "../../utils/medicationsApi";
 import { fetchPrn, prnDay, recordPrn } from "../../utils/medicationPrn";
 import type { PrnPlan, PrnIntake, PrnRecord } from "../../utils/medicationPrn";
 import art from "../../assets/explore/medications.webp";
-import "./prn.css";
+import "./prn-section.css";
 
 interface Props {
   owner: string;
