@@ -18,17 +18,21 @@ type Phase =
   | { kind: "failed"; message: string };
 
 type Props = HomeActionSheetState & {
-  owner: string;
+  owner: string | null;
   state: MotorPaceState;
   onRetry: () => void;
   onLogWeight: () => void;
+  onChangeGoal: () => void;
+  onViewPlan: () => void;
 };
 
 /**
  * Revisión deliberada del cambio de ritmo: antes y después, consecuencias,
  * confirmación explícita y un gesto sostenido. Bajar el ritmo siempre es posible.
  */
-export function HomePaceSheet({ open, onClose, onDidDismiss, owner, state, onRetry, onLogWeight }: Props) {
+export function HomePaceSheet({
+  open, onClose, onDidDismiss, owner, state, onRetry, onLogWeight, onChangeGoal, onViewPlan,
+}: Props) {
   const { t, lang } = useI18n();
   const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO");
   const [phase, setPhase] = useState<Phase>({ kind: "review" });
@@ -40,10 +44,10 @@ export function HomePaceSheet({ open, onClose, onDidDismiss, owner, state, onRet
     if (!open) return;
     setPhase({ kind: "review" });
     setUnderstood(false);
-    onRetry();
-  }, [open, onRetry]);
+  }, [open]);
 
   const change = async (to: MotorPaceCode, ver: number, faster: boolean) => {
+    if (!owner) return;
     setPhase({ kind: "saving", to });
     try {
       const next = await changeMotorPace(owner, to, ver);
@@ -71,6 +75,11 @@ export function HomePaceSheet({ open, onClose, onDidDismiss, owner, state, onRet
     <HomeActionSheet kind="pace" title={title} open={open} onClose={onClose} onDidDismiss={onDidDismiss}>
       {phase.kind === "done" ? (
         <PaceDone review={phase.review} onClose={onClose} />
+      ) : state.status === "unavailable" || !owner ? (
+        <div className="hm2-pace-panel">
+          <p className="hm2-pace-lead">{t("Acelerar se activa cuando tu plan de bienestar esté en marcha.")}</p>
+          <IonButton expand="block" className="hm2-sheet-primary" onClick={onViewPlan}>{t("Ver mi plan")}</IonButton>
+        </div>
       ) : !review ? (
         state.status === "error" ? (
           <div className="hm2-pace-panel" role="alert">
@@ -86,7 +95,7 @@ export function HomePaceSheet({ open, onClose, onDidDismiss, owner, state, onRet
       ) : (
         <PaceReview review={review} phase={phase} understood={understood} onUnderstood={setUnderstood}
           onFaster={() => review.faster && change(review.faster.pace, review.ver, true)}
-          onSlower={() => setConfirmSlower(true)} onLogWeight={onLogWeight} onClose={onClose} />
+          onSlower={() => setConfirmSlower(true)} onLogWeight={onLogWeight} onChangeGoal={onChangeGoal} onClose={onClose} />
       )}
       {review?.slower && (
         <IonAlert isOpen={confirmSlower} onDidDismiss={() => setConfirmSlower(false)}
@@ -101,7 +110,7 @@ export function HomePaceSheet({ open, onClose, onDidDismiss, owner, state, onRet
   );
 }
 
-function PaceReview({ review, phase, understood, onUnderstood, onFaster, onSlower, onLogWeight, onClose }: {
+function PaceReview({ review, phase, understood, onUnderstood, onFaster, onSlower, onLogWeight, onChangeGoal, onClose }: {
   review: MotorPaceReview;
   phase: Phase;
   understood: boolean;
@@ -109,6 +118,7 @@ function PaceReview({ review, phase, understood, onUnderstood, onFaster, onSlowe
   onFaster: () => void;
   onSlower: () => void;
   onLogWeight: () => void;
+  onChangeGoal: () => void;
   onClose: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -127,7 +137,11 @@ function PaceReview({ review, phase, understood, onUnderstood, onFaster, onSlowe
       {canSpeedUp && faster ? (
         <>
           <p className="hm2-pace-lead">
-            {t("Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: llegarías antes a tu meta.", { date: tomorrow })}
+            {/* "Antes" solo se promete si la fecha estimada de verdad se adelanta. */}
+            {t(reachesSooner(review.current, faster)
+              ? "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: llegarías antes a tu meta."
+              : "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: avanzarías más hacia tu meta.",
+              { date: tomorrow })}
           </p>
           <PaceCompare current={review.current} next={faster} />
           <ul className="hm2-pace-terms">
@@ -149,17 +163,21 @@ function PaceReview({ review, phase, understood, onUnderstood, onFaster, onSlowe
         </>
       ) : (
         <>
-          <PaceCurrent review={review} />
+          {/* Sin meta que perseguir, una "fecha estimada" confundiría. */}
+          <PaceCurrent review={review} showGoal={blocker !== "goal" && blocker !== "no_target" && blocker !== "maintain"} />
           {blocker && (
             <p className="hm2-pace-reason">
               {t(paceBlockerText(blocker), {
-                date: review.fasterAvailableDate ? formatPlanDate(review.fasterAvailableDate, lang) : "",
+                // "28 de dic." cierra la frase: sin esto quedarían dos puntos seguidos.
+                date: review.fasterAvailableDate ? formatPlanDate(review.fasterAvailableDate, lang).replace(/\.$/, "") : "",
                 limit: number.format(review.accelerationsLimit),
               })}
             </p>
           )}
           {blocker === "weigh_in" ? (
             <IonButton expand="block" className="hm2-sheet-primary" onClick={onLogWeight}>{t("Registrar mi peso")}</IonButton>
+          ) : blocker === "goal" || blocker === "no_target" ? (
+            <IonButton expand="block" className="hm2-sheet-primary" onClick={onChangeGoal}>{t("Revisar mi objetivo")}</IonButton>
           ) : !canSlowDown && (
             <IonButton expand="block" className="hm2-sheet-primary" onClick={onClose}>{t("Entendido")}</IonButton>
           )}
@@ -176,14 +194,14 @@ function PaceReview({ review, phase, understood, onUnderstood, onFaster, onSlowe
   );
 }
 
-function PaceCurrent({ review }: { review: MotorPaceReview }) {
+function PaceCurrent({ review, showGoal }: { review: MotorPaceReview; showGoal: boolean }) {
   const { t, lang } = useI18n();
   const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO");
   return (
     <dl className="hm2-pace-current">
       <div><dt>{t("Ritmo actual")}</dt><dd>{t(PACE_LABEL[review.current.pace])}</dd></div>
       <div><dt>{t("Calorías al día")}</dt><dd>{t("{value} kcal", { value: number.format(review.current.kcal) })}</dd></div>
-      <div><dt>{t("Meta estimada")}</dt><dd>{goalText(review.current, t, lang)}</dd></div>
+      {showGoal && <PaceOutcome option={review.current} />}
     </dl>
   );
 }
@@ -191,10 +209,15 @@ function PaceCurrent({ review }: { review: MotorPaceReview }) {
 function PaceCompare({ current, next }: { current: MotorPaceOption; next: MotorPaceOption }) {
   const { t, lang } = useI18n();
   const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO");
+  // Si ningún ritmo alcanza la meta dentro del plan, dos "Después de este plan" no comparan nada.
+  const byWeight = !current.goalDate && !next.goalDate && current.endWeightKg !== null && next.endWeightKg !== null;
   const rows = [
     { label: t("Calorías al día"), now: t("{value} kcal", { value: number.format(current.kcal) }),
       then: t("{value} kcal", { value: number.format(next.kcal) }) },
-    { label: t("Meta estimada"), now: goalText(current, t, lang), then: goalText(next, t, lang) },
+    byWeight
+      ? { label: t("Peso estimado al terminar"), now: t("{value} kg", { value: number.format(current.endWeightKg!) }),
+        then: t("{value} kg", { value: number.format(next.endWeightKg!) }) }
+      : { label: t("Meta estimada"), now: goalText(current, t, lang), then: goalText(next, t, lang) },
   ];
   return (
     <table className="hm2-pace-compare">
@@ -218,6 +241,21 @@ function PaceCompare({ current, next }: { current: MotorPaceOption; next: MotorP
   );
 }
 
+/** Fecha estimada de la meta o, si no cabe en el plan, el peso al que se llegaría. */
+function PaceOutcome({ option }: { option: MotorPaceOption }) {
+  const { t, lang } = useI18n();
+  const number = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO");
+  return !option.goalDate && option.endWeightKg !== null ? (
+    <div><dt>{t("Peso estimado al terminar")}</dt><dd>{t("{value} kg", { value: number.format(option.endWeightKg) })}</dd></div>
+  ) : (
+    <div><dt>{t("Meta estimada")}</dt><dd>{goalText(option, t, lang)}</dd></div>
+  );
+}
+
+function reachesSooner(current: MotorPaceOption, next: MotorPaceOption) {
+  return next.goalDay !== null && (current.goalDay === null || next.goalDay < current.goalDay);
+}
+
 function goalText(option: MotorPaceOption, t: ReturnType<typeof useI18n>["t"], lang: string) {
   return option.goalDate ? formatPlanDate(option.goalDate, lang, true) : t("Después de este plan");
 }
@@ -235,7 +273,7 @@ function PaceDone({ review, onClose }: { review: MotorPaceReview; onClose: () =>
       </p>
       <dl className="hm2-pace-current">
         <div><dt>{t("Calorías al día")}</dt><dd>{t("{value} kcal", { value: number.format(review.current.kcal) })}</dd></div>
-        <div><dt>{t("Meta estimada")}</dt><dd>{goalText(review.current, t, lang)}</dd></div>
+        <PaceOutcome option={review.current} />
       </dl>
       <p className="hm2-sheet-note">{t("Si algo no se siente bien, puedes volver a tu ritmo anterior desde aquí cuando quieras.")}</p>
       <IonButton expand="block" className="hm2-sheet-primary" onClick={onClose}>{t("Listo")}</IonButton>

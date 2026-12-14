@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatPlanDate, homePaceEntry } from "../home-pace";
+import { formatPlanDate } from "../home-pace";
 import type { MotorPaceReview } from "../motor-pace-api";
+import type { MotorPaceState } from "../useMotorPace";
 
 const change = vi.hoisted(() => vi.fn());
 
@@ -59,36 +60,14 @@ function review(patch: Partial<MotorPaceReview> = {}): MotorPaceReview {
   };
 }
 
-function renderSheet(value = review(), handlers: { onLogWeight?: () => void; onClose?: () => void } = {}) {
-  return render(<HomePaceSheet open owner="user-1" state={{ status: "ready", review: value }} onRetry={vi.fn()}
-    onClose={handlers.onClose ?? vi.fn()} onDidDismiss={vi.fn()} onLogWeight={handlers.onLogWeight ?? vi.fn()} />);
+type Handlers = { onLogWeight?: () => void; onClose?: () => void; onChangeGoal?: () => void; onViewPlan?: () => void };
+function renderSheet(value = review(), handlers: Handlers = {}, state?: MotorPaceState) {
+  return render(<HomePaceSheet open owner="user-1" state={state ?? { status: "ready", review: value }} onRetry={vi.fn()}
+    onClose={handlers.onClose ?? vi.fn()} onDidDismiss={vi.fn()} onLogWeight={handlers.onLogWeight ?? vi.fn()}
+    onChangeGoal={handlers.onChangeGoal ?? vi.fn()} onViewPlan={handlers.onViewPlan ?? vi.fn()} />);
 }
 
-describe("Entrada de Acelerar en Inicio", () => {
-  it("ofrece acelerar solo cuando el plan no tiene bloqueos", () => {
-    expect(homePaceEntry(review())).toEqual({ kind: "ready", pace: "s" });
-    expect(homePaceEntry(undefined)).toEqual({ kind: "hidden" });
-  });
-
-  it("se oculta cuando el objetivo o la fase no admiten cambiar de ritmo", () => {
-    for (const code of ["goal", "no_target", "maintain", "plan_ending"] as const) {
-      expect(homePaceEntry(review({ fasterBlockers: [code, "weigh_in"] })).kind).toBe("hidden");
-    }
-  });
-
-  it("dice desde cuándo podrá acelerar si solo falta esperar", () => {
-    expect(homePaceEntry(review({ fasterBlockers: ["cooldown"], fasterAvailableDate: "2026-12-28" })))
-      .toEqual({ kind: "waiting", pace: "s", date: "2026-12-28" });
-    expect(homePaceEntry(review({ fasterBlockers: ["break", "symptoms"], fasterAvailableDate: "2026-12-28" })))
-      .toEqual({ kind: "blocked", pace: "s", reason: "symptoms" });
-  });
-
-  it("en el ritmo más rápido o sin aceleraciones solo permite ajustar", () => {
-    expect(homePaceEntry(review({ current: option("max", 1600, null), faster: null, fasterBlockers: ["max_pace"] })).kind)
-      .toBe("settled");
-    expect(homePaceEntry(review({ fasterBlockers: ["limit"] })).kind).toBe("settled");
-  });
-
+describe("Fechas del plan", () => {
   it("formatea la fecha civil del plan sin moverla por la zona horaria", () => {
     expect(formatPlanDate("2026-12-01", "es")).toMatch(/^1 de dic/);
     expect(formatPlanDate("2027-10-23", "en", true)).toBe("Oct 23, 2027");
@@ -170,5 +149,39 @@ describe("Revisión de Acelerar", () => {
     await act(async () => { await Promise.resolve(); });
     expect(screen.getByRole("alert").textContent).toBe("Tu plan cambió mientras lo revisabas. Revisa los datos de nuevo.");
     expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+  });
+
+  it("con un objetivo que no admite acelerar lo explica y lleva a revisarlo", () => {
+    const onChangeGoal = vi.fn();
+    renderSheet(review({ goal: "masa", fasterBlockers: ["goal", "weigh_in"] }), { onChangeGoal });
+    expect(screen.getByText(/Acelerar es para quienes quieren bajar de peso o definir/)).toBeTruthy();
+    expect(screen.queryByText("Meta estimada")).toBeNull();
+    expect(screen.queryByText("Mantén presionado para acelerar")).toBeNull();
+    fireEvent.click(screen.getByText("Revisar mi objetivo"));
+    expect(onChangeGoal).toHaveBeenCalledOnce();
+  });
+
+  it("sin plan no ofrece reintentar: explica cuándo se activa", () => {
+    const onViewPlan = vi.fn();
+    renderSheet(review(), { onViewPlan }, { status: "unavailable" });
+    expect(screen.getByText("Acelerar se activa cuando tu plan de bienestar esté en marcha.")).toBeTruthy();
+    expect(screen.queryByText("Reintentar")).toBeNull();
+    fireEvent.click(screen.getByText("Ver mi plan"));
+    expect(onViewPlan).toHaveBeenCalledOnce();
+  });
+
+  it("la fecha de espera no deja dos puntos seguidos", () => {
+    renderSheet(review({ fasterBlockers: ["too_early"], fasterAvailableDate: "2026-12-28" }));
+    const reason = screen.getByText(/Podrás acelerar desde el/).textContent!;
+    expect(reason).toMatch(/28 de dic\. Las primeras/);
+  });
+
+  it("si ningún ritmo alcanza la meta en el plan, compara el peso y no promete llegar antes", () => {
+    renderSheet(review({ faster: { ...option("m", 1760, null), endWeightKg: 72.5 } }));
+    expect(screen.getByText("Peso estimado al terminar")).toBeTruthy();
+    expect(screen.getByText("74 kg")).toBeTruthy();
+    expect(screen.getByText("72,5 kg")).toBeTruthy();
+    expect(screen.getByText(/avanzarías más hacia tu meta/)).toBeTruthy();
+    expect(screen.queryByText(/llegarías antes/)).toBeNull();
   });
 });

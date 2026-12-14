@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import supplementsArt from "../../../../assets/quick-access/quick-supplements.webp";
 import mealArt from "../../../../assets/quick-access/quick-meal.webp";
 import symptomsArt from "../../../../assets/quick-access/quick-symptoms.webp";
-import emergencyArt from "../../../../assets/quick-access/quick-emergency.webp";
+import paceArt from "../../../../assets/quick-access/quick-pace.webp";
 import weightArt from "../../../../assets/quick-access/quick-weight.webp";
 import type { MotorDayView } from "../home-today";
 import { takeCloseDayFocus } from "../../checkin/close-day-focus";
@@ -100,20 +100,21 @@ afterEach(() => {
 });
 
 describe("Para ahora", () => {
-  it("muestra solo cuatro accesos, sin duplicados, con contacto vacío e IMC real", () => {
+  it("muestra solo cuatro accesos, sin duplicados, con Acelerar e IMC real", () => {
     const { container } = mount();
     const shortcuts = [...quick().querySelectorAll("[data-quick]")];
     expect(shortcuts.map((el) => el.getAttribute("data-quick")))
-      .toEqual(["supplements", "symptoms", "emergency", "weight"]);
+      .toEqual(["supplements", "symptoms", "pace", "weight"]);
     const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-quick-art[aria-hidden="true"][alt=""]'));
-    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([supplementsArt, symptomsArt, emergencyArt, weightArt]);
+    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([supplementsArt, symptomsArt, paceArt, weightArt]);
     for (const art of arts) expect(art?.parentElement?.nextElementSibling?.className).toBe("hm2-quick-label");
     expect(quick().querySelector(".hm2-quick-meta")).toBeNull();
     // Etiquetas cortas de una palabra; el nombre accesible conserva la acción completa.
     expect(shortcuts.map((el) => el.querySelector(".hm2-quick-label")?.textContent))
-      .toEqual(["Suplementos", "Síntomas", "Emergencia", "Peso"]);
-    expect(shortcuts[2].querySelector(".hm2-quick-icon[data-attention]")).toBeTruthy();
-    expect(within(quick()).getByRole("button", { name: "Contacto de emergencia. Sin registrar" })).toBe(shortcuts[2]);
+      .toEqual(["Suplementos", "Síntomas", "Acelerar", "Peso"]);
+    // Acelerar no lleva punto de atención: nunca se sugiere con urgencia.
+    expect(quick().querySelector(".hm2-quick-icon[data-attention]")).toBeNull();
+    expect(within(quick()).getByRole("button", { name: "Acelerar tu plan" })).toBe(shortcuts[2]);
     expect(within(quick()).getByRole("button", { name: "Registrar peso. IMC 27,4" })).toBeTruthy();
     expect(container.querySelector(".hm2-carousel")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Atajos directos" })).toBeNull();
@@ -162,22 +163,11 @@ describe("Para ahora", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("usa solo el nombre de pila y abre la vista de contacto", () => {
-    state.user.fam1Nombre = "Contacto Demo";
-    state.user.fam1Cel = "+12025550102";
+  it("Acelerar abre su hoja sobre Inicio sin navegar ni cambiar nada", () => {
     mount();
-    expect(quick().querySelector(".hm2-quick-icon[data-attention]")).toBeNull();
-    const action = within(quick()).getByLabelText("Contacto de emergencia. Contacto");
-    expect(action.hasAttribute("aria-haspopup")).toBe(false);
+    const action = within(quick()).getByLabelText("Acelerar tu plan");
     fireEvent.click(action);
-    expect(state.navigate).toHaveBeenCalledWith("wellness-emergency");
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("muestra el contacto como pendiente cuando falta el teléfono", () => {
-    state.user.fam1Nombre = "Contacto Demo";
-    mount();
-    expect(within(quick()).getByLabelText("Contacto de emergencia. Sin registrar")).toBeTruthy();
+    expect(state.navigate).not.toHaveBeenCalled();
   });
 
   it("abre la vista de peso; el traspaso al cierre vive en la vista", () => {

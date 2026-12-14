@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { MOTOR_ADJUSTMENT_CHANGED, MOTOR_CLOSURE_CONFIRMED, motorPlanUserId } from "../calendar/motor-plan-api";
+import { ApiError } from "../../../utils/apiClient";
 import { readMotorPace, type MotorPaceReview } from "./motor-pace-api";
 
 export type MotorPaceState =
   | { status: "off" }
+  /** La cuenta todavía no tiene un plan que se pueda acelerar. */
+  | { status: "unavailable" }
   | { status: "loading"; review?: MotorPaceReview }
   | { status: "error"; review?: MotorPaceReview }
   | { status: "ready"; review: MotorPaceReview };
+
+const NO_PLAN = new Set([403, 404, 409]);
 
 /**
  * Revisión del ritmo del plan propio. Se vuelve a leer cuando el plan cambia
@@ -28,10 +33,11 @@ export function useMotorPace(owner: string | null, enabled: boolean) {
       (review) => {
         if (!controller.signal.aborted && motorPlanUserId() === owner) setState({ status: "ready", review });
       },
-      () => {
-        if (!controller.signal.aborted) setState((previous) => ({
-          status: "error", review: "review" in previous ? previous.review : undefined,
-        }));
+      (error) => {
+        if (controller.signal.aborted) return;
+        // Sin persona en el motor (404), plan bloqueado (409) o sin acceso (403): reintentar no lo cambia.
+        if (error instanceof ApiError && NO_PLAN.has(error.status ?? 0)) return setState({ status: "unavailable" });
+        setState((previous) => ({ status: "error", review: "review" in previous ? previous.review : undefined }));
       },
     );
     return () => controller.abort();

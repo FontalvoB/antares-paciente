@@ -6613,7 +6613,6 @@
   "Ritmo moderado": "Moderate pace",
   "Ritmo intenso": "Intense pace",
   "Acelerar": "Speed up",
-  "Ajustar ritmo": "Adjust pace",
   "Ritmo de tu plan": "Your plan's pace",
   "Plan acelerado": "Plan sped up",
   "Ritmo actualizado": "Pace updated",
@@ -6651,5 +6650,16 @@
   "Acelerar no cambiaría tu plan en este momento.": "Speeding up wouldn't change your plan right now.",
   "Acelerar no está disponible para tu plan en este momento.": "Speeding up isn't available for your plan right now.",
   "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: llegarías antes a tu meta.": "From tomorrow, {date}, your plan gets one level stricter. Your program still lasts 365 days: you would reach your goal sooner.",
-  "Acelerar. Disponible desde el {date}": "Speed up. Available from {date}"
+  "Acelerar tu plan": "Speed up your plan",
+  "Acelerar mi plan": "Speed up my plan",
+  "Acelerar se activa cuando tu plan de bienestar esté en marcha.": "Speeding up unlocks once your wellness plan is underway.",
+  "Ver mi plan": "View my plan",
+  "Revisar mi objetivo": "Review my goal",
+  "Acelerar es para quienes quieren bajar de peso o definir. Si tu meta cambió, actualízala en tu objetivo.": "Speeding up is for losing weight or toning. If your goal changed, update it in your goal settings.",
+  "Tu objetivo no tiene un peso meta. Agrégalo para saber cuánto antes llegarías.": "Your goal has no target weight. Add one to see how much sooner you'd get there.",
+  "Ya estás cuidando lo que lograste. En mantenimiento no se acelera.": "You're keeping what you achieved. Maintenance isn't sped up.",
+  "Tu programa termina hoy, así que no quedan días por acelerar.": "Your program ends today, so there are no days left to speed up.",
+  "Sube un nivel tu plan, con límites seguros": "Take your plan up a level, within safe limits",
+  "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: avanzarías más hacia tu meta.": "From tomorrow, {date}, your plan goes up a level. Your program still lasts 365 days: you'd get further toward your goal.",
+  "Peso estimado al terminar": "Estimated weight at the end"
 }

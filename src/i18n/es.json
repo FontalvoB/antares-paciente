@@ -6613,7 +6613,6 @@
   "Ritmo moderado": "Ritmo moderado",
   "Ritmo intenso": "Ritmo intenso",
   "Acelerar": "Acelerar",
-  "Ajustar ritmo": "Ajustar ritmo",
   "Ritmo de tu plan": "Ritmo de tu plan",
   "Plan acelerado": "Plan acelerado",
   "Ritmo actualizado": "Ritmo actualizado",
@@ -6651,5 +6650,16 @@
   "Acelerar no cambiaría tu plan en este momento.": "Acelerar no cambiaría tu plan en este momento.",
   "Acelerar no está disponible para tu plan en este momento.": "Acelerar no está disponible para tu plan en este momento.",
   "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: llegarías antes a tu meta.": "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: llegarías antes a tu meta.",
-  "Acelerar. Disponible desde el {date}": "Acelerar. Disponible desde el {date}"
+  "Acelerar tu plan": "Acelerar tu plan",
+  "Acelerar mi plan": "Acelerar mi plan",
+  "Acelerar se activa cuando tu plan de bienestar esté en marcha.": "Acelerar se activa cuando tu plan de bienestar esté en marcha.",
+  "Ver mi plan": "Ver mi plan",
+  "Revisar mi objetivo": "Revisar mi objetivo",
+  "Acelerar es para quienes quieren bajar de peso o definir. Si tu meta cambió, actualízala en tu objetivo.": "Acelerar es para quienes quieren bajar de peso o definir. Si tu meta cambió, actualízala en tu objetivo.",
+  "Tu objetivo no tiene un peso meta. Agrégalo para saber cuánto antes llegarías.": "Tu objetivo no tiene un peso meta. Agrégalo para saber cuánto antes llegarías.",
+  "Ya estás cuidando lo que lograste. En mantenimiento no se acelera.": "Ya estás cuidando lo que lograste. En mantenimiento no se acelera.",
+  "Tu programa termina hoy, así que no quedan días por acelerar.": "Tu programa termina hoy, así que no quedan días por acelerar.",
+  "Sube un nivel tu plan, con límites seguros": "Sube un nivel tu plan, con límites seguros",
+  "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: avanzarías más hacia tu meta.": "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: avanzarías más hacia tu meta.",
+  "Peso estimado al terminar": "Peso estimado al terminar"
 }

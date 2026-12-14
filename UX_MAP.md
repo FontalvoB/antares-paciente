@@ -633,7 +633,7 @@ Modo A para el plan, los puntos y Vita. La ubicación es una función del dispos
 - [frontend] La ubicación encabeza Inicio. «Activar ubicación» solicita permiso. Con permiso, se consulta una posición y se guarda en memoria el nombre de la localidad durante la sesión. Un rechazo oculta el lugar. Una búsqueda fallida permite reintentar.
 - [frontend] Inicio → Accesos → Cuestionarios de bienestar ejecuta `openTests` al cerrar la hoja (dos toques). El acceso también se conserva en el estado sin plan vinculado.
 - [frontend] Inicio → orbe de Vita abre voz con un toque y chat con pulsación larga. En el chat, adjuntar ofrece cámara, fotos y archivos. El archivo elegido queda en el borrador; la persona puede retirarlo o enviarlo.
-- [frontend] «Para ahora» muestra cuatro accesos con el estado en el nombre accesible. Un punto marca el contacto de emergencia pendiente. «Ver todo» abre Explorar.
+- [frontend] «Para ahora» muestra cuatro accesos: Suplementos o Comida, Síntomas, Acelerar y Peso. «Ver todo» abre Explorar. El contacto de emergencia se edita en Perfil y el SOS vive en el centro de la barra inferior.
 - [frontend] «Tu plan de hoy» muestra el día y la semana, los módulos, el paso de ahora y la acción para continuar el protocolo. «Te quedan N» abre la lista de pendientes. Agua/Kcal y el resumen anual viven bajo esta tarjeta.
 
 ```mermaid
@@ -679,10 +679,10 @@ flowchart LR
 ### 5. Propuesta pendiente (estructural)
 - La captura del número (cifra grande con regla o ± y háptica de selección) vive hoy en la hoja de medidas del cierre del día (`WellnessCloseDay`) y en `WeightRecordModal`, fuera de esta vista. Para llevar ese momento a la hoja hay que tocar `checkin/` y `components/avatar/`, sin cambiar `saveCheckin` ni `recordWeight`. Queda pendiente de aprobación.
 
-## Acelerar el plan (Inicio)
+## Acelerar el plan (Inicio ▸ Para ahora y Perfil)
 
-Modo C (mixto): el motor vive en el backend (`coppAddresdBack`, rama `feat/motor365-acelerar`); la entrada y la
-revisión viven en Inicio.
+Modo C (mixto): el motor vive en el backend (`coppAddresdBack`, en `dev`); la misma hoja se abre desde Inicio ▸
+Para ahora ▸ «Acelerar» y desde Perfil ▸ Mi plan ▸ «Acelerar mi plan». El ritmo se lee solo al abrirla.
 
 ### 1. Dominio
 
@@ -695,7 +695,7 @@ revisión viven en Inicio.
   14 días entre aceleraciones; máximo 2 por plan. Bloquean: hambre o mareo en 14 días, sin peso en 7 días,
   PAR-Q/NQS con alguna respuesta "sí", pausa de seguridad, semana de descanso, fase Mantener, o un ritmo que
   tocaría el piso calórico. **Bajar de ritmo** siempre se permite si hay un nivel inferior.
-- Un objetivo nuevo desde el formulario reinicia el historial: el plan arranca de su propio ritmo.
+- Cambiar el objetivo o el ritmo en el formulario recalcula el plan, pero no devuelve aceleraciones.
 
 #### Errores de negocio
 
@@ -709,7 +709,9 @@ revisión viven en Inicio.
 
 ```mermaid
 flowchart TD
-  A[Inicio: «Ritmo suave · Acelerar»] -->|GET /people/me/plan/pace| B{¿Bloqueos?}
+  A[Inicio o Perfil: «Acelerar»] -->|GET /people/me/plan/pace| B{¿Bloqueos?}
+  B -- objetivo o peso meta --> O[Motivo + «Revisar mi objetivo»]
+  B -- 404/409 sin plan --> P[«Ver mi plan»]
   B -- ninguno --> C[Hoja: antes/después, consecuencias]
   C --> D[Casilla «Entiendo…»]
   D --> E[Mantener presionado 1,6 s]
@@ -731,8 +733,8 @@ frecuente y el usuario pidió que no se cambie con un toque).
 - Acción primaria: «Mantén presionado para acelerar» (deshabilitada hasta marcar la casilla).
 - Estados: cargando (skeleton), error de carga (Reintentar), listo, bloqueado (motivo y salida), enviando
   (spinner), éxito, error al enviar (alerta en la hoja).
-- La entrada de Inicio se oculta si el objetivo es masa, no hay meta, el plan terminó o está en Mantener, o el
-  endpoint no responde.
+- La entrada siempre está visible y nunca marca urgencia (sin punto ni estado). Si no se puede acelerar, la hoja
+  explica por qué y ofrece la salida: revisar el objetivo, registrar el peso, ver el plan o esperar la fecha.
 
 ### 7. Contrato de API
 

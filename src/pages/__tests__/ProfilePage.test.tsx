@@ -5,6 +5,10 @@ import type { IonAlert } from "@ionic/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ProfilePage } from "../ProfilePage";
 
+vi.mock("../../features/wellness/home/HomePaceFlow", () => ({
+  HomePaceFlow: ({ open }: { open: boolean }) => open ? <div role="dialog" aria-label="Ritmo de tu plan" /> : null,
+}));
+
 vi.mock("../../components/Screen", () => ({
   Screen: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -339,5 +343,17 @@ describe("ProfilePage v5.1", () => {
     fireEvent.click(screen.getByText("Guardar contacto de emergencia"));
 
     await waitFor(() => expect(profileMock.update).not.toHaveBeenCalled());
+  });
+});
+
+describe("Acelerar en Perfil", () => {
+  it("tiene su propia fila y abre la hoja sin cambiar nada", () => {
+    render(<QueryClientProvider client={new QueryClient()}><ProfilePage /></QueryClientProvider>);
+    expect(screen.queryByRole("dialog", { name: "Ritmo de tu plan" })).toBeNull();
+    const row = screen.getByText("Sube un nivel tu plan, con límites seguros").closest("ion-button")!;
+    navigateMock.mockClear();
+    fireEvent.click(row);
+    expect(screen.getByRole("dialog", { name: "Ritmo de tu plan" })).toBeTruthy();
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 });

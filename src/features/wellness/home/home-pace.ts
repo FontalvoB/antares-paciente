@@ -1,4 +1,4 @@
-import type { MotorPaceBlocker, MotorPaceCode, MotorPaceReview } from "./motor-pace-api";
+import type { MotorPaceBlocker, MotorPaceCode } from "./motor-pace-api";
 
 export const PACE_LABEL: Record<MotorPaceCode, string> = {
   s: "Ritmo suave",
@@ -6,37 +6,16 @@ export const PACE_LABEL: Record<MotorPaceCode, string> = {
   max: "Ritmo intenso",
 };
 
-/** Bloqueos que ocultan la entrada: el plan no admite cambiar de ritmo ahora mismo. */
-const HIDDEN: ReadonlySet<MotorPaceBlocker> = new Set(["goal", "no_target", "plan_ending", "maintain"]);
-/** Bloqueos que se resuelven solos con el calendario: la entrada dice desde cuándo. */
-const WAITING: ReadonlySet<MotorPaceBlocker> = new Set(["too_early", "cooldown", "break"]);
-
-export type HomePaceEntry =
-  | { kind: "hidden" }
-  | { kind: "ready"; pace: MotorPaceCode }
-  | { kind: "waiting"; pace: MotorPaceCode; date: string }
-  | { kind: "blocked"; pace: MotorPaceCode; reason: MotorPaceBlocker }
-  /** Ya va al ritmo más rápido o no quedan aceleraciones: solo puede volver al anterior. */
-  | { kind: "settled"; pace: MotorPaceCode };
-
-export function homePaceEntry(review: MotorPaceReview | undefined): HomePaceEntry {
-  if (!review || review.fasterBlockers.some((code) => HIDDEN.has(code))) return { kind: "hidden" };
-  const pace = review.current.pace;
-  const blockers = review.fasterBlockers;
-  if (blockers.length === 0 && review.faster) return { kind: "ready", pace };
-  if (blockers.includes("max_pace") || blockers.includes("limit")) return { kind: "settled", pace };
-  if (blockers.every((code) => WAITING.has(code)) && review.fasterAvailableDate) {
-    return { kind: "waiting", pace, date: review.fasterAvailableDate };
-  }
-  return { kind: "blocked", pace, reason: blockers.find((code) => !WAITING.has(code)) ?? blockers[0] };
-}
-
 /**
  * Texto humano para cada bloqueo: qué pasa y qué puede hacer la persona.
  * Las fechas llegan ya formateadas.
  */
 export function paceBlockerText(code: MotorPaceBlocker): string {
   switch (code) {
+    case "goal": return "Acelerar es para quienes quieren bajar de peso o definir. Si tu meta cambió, actualízala en tu objetivo.";
+    case "no_target": return "Tu objetivo no tiene un peso meta. Agrégalo para saber cuánto antes llegarías.";
+    case "maintain": return "Ya estás cuidando lo que lograste. En mantenimiento no se acelera.";
+    case "plan_ending": return "Tu programa termina hoy, así que no quedan días por acelerar.";
     case "too_early": return "Podrás acelerar desde el {date}. Las primeras dos semanas son para que tu cuerpo se adapte.";
     case "cooldown": return "Podrás volver a acelerar desde el {date}. Cada cambio necesita dos semanas para mostrar resultados.";
     case "break": return "Esta semana tu plan descansa a propósito. Podrás acelerar desde el {date}.";
