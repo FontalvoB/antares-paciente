@@ -163,7 +163,10 @@ async function openHistory(page, lang, withReadings) {
     .getByRole("button", { name: copy.profile, exact: true });
   await expect(profileItem).toBeVisible({ timeout: 15000 });
   await profileItem.click();
-  await page.getByText(copy.vitals, { exact: true }).click();
+  // El orbe de Vita flota sobre el borde inferior: centramos la fila antes de tocarla.
+  const vitalsRow = page.getByText(copy.vitals, { exact: true });
+  await vitalsRow.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await vitalsRow.click();
   await expect(
     page.getByRole("heading", { name: copy.vitals, exact: true }),
   ).toBeVisible();
