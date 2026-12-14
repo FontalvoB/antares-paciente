@@ -6539,5 +6539,18 @@
   "Nuevo suplemento": "Nuevo suplemento",
   "No se abrió el aviso. Usa el botón SOS de la app.": "No se abrió el aviso. Usa el botón SOS de la app.",
   "No pude verificar esta sesión. Vuelve a intentarlo o pide la rutina de hoy a Vita.": "No pude verificar esta sesión. Vuelve a intentarlo o pide la rutina de hoy a Vita.",
-  "La sesión cambió. Revisa el plan de hoy antes de empezar.": "La sesión cambió. Revisa el plan de hoy antes de empezar."
+  "La sesión cambió. Revisa el plan de hoy antes de empezar.": "La sesión cambió. Revisa el plan de hoy antes de empezar.",
+  "Rango objetivo · {value} kg": "Rango objetivo · {value} kg",
+  "{count} registros": "{count} registros",
+  "Rango objetivo": "Rango objetivo",
+  "{lo}–{hi} kg": "{lo}–{hi} kg",
+  "Hasta {value} kg": "Hasta {value} kg",
+  "Desde {value} kg": "Desde {value} kg",
+  "Estás dentro de tu rango objetivo.": "Estás dentro de tu rango objetivo.",
+  "para llegar a tu rango": "para llegar a tu rango",
+  "{value} kg más cerca desde el {date}": "{value} kg más cerca desde el {date}",
+  "Peso guardado.": "Peso guardado.",
+  "No pudimos cargar los registros de tu equipo de salud.": "No pudimos cargar los registros de tu equipo de salud.",
+  "No pudimos cargar tus registros de peso": "No pudimos cargar tus registros de peso",
+  "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.": "Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual."
 }

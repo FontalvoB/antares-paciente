@@ -1,23 +1,21 @@
 /* Vista "Peso e IMC" (Inicio → Para ahora → Registrar peso).
-   Vive fuera de .hm2-screen: los --hm2-* de Inicio no llegan aquí, así que se
-   declaran los propios sobre la vista. */
+   Vive fuera de .hm2-screen: los --hm2-* de Inicio no llegan aquí. Todo usa
+   --ui-* y --motion-*: superficies sólidas, una sombra suave, sin borde. */
 .screen.hm2-weight-page {
-  --wt-card-fill: linear-gradient(168deg, rgba(255, 255, 255, 0.94) 0%, color-mix(in srgb, var(--aw-iris-soft) 38%, #fff) 100%);
-  --wt-card-border: color-mix(in srgb, var(--aw-iris-glow) 18%, rgba(255, 255, 255, 0.9));
-  --wt-shadow: 0 1px 2px rgba(28, 26, 58, 0.04), 0 10px 26px rgba(58, 47, 138, 0.07);
-  --wt-radius: var(--ui-radius-xl, 26px);
+  --wt-radius: var(--ui-radius-lg);
+  --wt-track: var(--ui-surface-sunken);
 }
 
-.hm2-weight-page .hm2-page-inner { gap: 16px; }
+.hm2-weight-page .hm2-page-inner { gap: var(--ui-space-4); }
 
 .hm2-wt {
   container-type: inline-size;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--ui-space-3);
   min-width: 0;
-  color: var(--aw-ink);
+  color: var(--ui-text);
 }
 
 .hm2-wt-sr {
@@ -32,49 +30,45 @@
   border: 0;
 }
 
-.hm2-wt h3,
+.hm2-wt h2,
 .hm2-wt p { margin: 0; }
 
 .hm2-wt-label {
-  font-size: 12px;
-  line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aw-muted);
+  font: var(--ui-text-title-s);
+  font-size: 0.9375rem;
+  color: var(--ui-text);
 }
 
-.hm2-wt-fine { font-size: 12.5px; line-height: 1.45; color: var(--aw-muted); }
+.hm2-wt-fine { font-size: 0.8125rem; line-height: 1.45; color: var(--ui-text-secondary); }
 
-/* ---- Tarjetas ---- */
-.hm2-wt-card,
-.hm2-wt-hero {
-  position: relative;
+/* ---- Tarjetas: superficie + sombra, sin borde ---- */
+.hm2-wt-card {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
   border-radius: var(--wt-radius);
-  background: var(--wt-card-fill);
-  box-shadow: 0 0 0 1px var(--wt-card-border), var(--wt-shadow);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
 }
-.hm2-wt-card { display: grid; gap: 10px; padding: 16px; }
+.hm2-wt-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--ui-space-3);
+}
+.hm2-wt-card-meta {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
 
-/* ---- Héroe: el número protagonista ---- */
+/* ---- Héroe: la cifra sobre el lienzo, sin tarjeta ---- */
 .hm2-wt-hero {
   display: grid;
-  gap: 6px;
-  padding: 18px 18px 16px;
-  overflow: hidden;
-  isolation: isolate;
-}
-/* Halo perla, decorativo. */
-.hm2-wt-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -40% -30% auto auto;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--aw-iris-glow) 26%, transparent) 0%, color-mix(in srgb, var(--aw-aqua) 10%, transparent) 45%, transparent 70%);
-  pointer-events: none;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) 2px var(--ui-space-2);
 }
 .hm2-wt-hero-top {
   display: flex;
@@ -82,17 +76,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px 10px;
-  min-height: 24px;
+  min-height: 28px;
 }
+.hm2-wt-hero .hm2-wt-label { color: var(--ui-text-secondary); font-weight: 600; }
 .hm2-wt-today {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px 3px 6px;
-  border-radius: var(--ui-radius-pill, 999px);
-  background: color-mix(in srgb, var(--aw-iris-soft) 80%, #fff);
-  color: var(--aw-iris-ink);
-  font-size: 12.5px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-success-soft);
+  color: var(--ui-success-ink);
+  font-size: 0.8125rem;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -102,49 +97,95 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
-  margin: 2px 0 0;
-  color: var(--aw-ink);
+  gap: 0 10px;
+  color: var(--ui-text);
 }
 .hm2-wt-num {
-  font-family: var(--ui-font-numeric, "Space Grotesk", sans-serif);
-  font-size: clamp(44px, 15cqw, 60px);
-  line-height: 1;
+  font-family: var(--ui-font-numeric);
+  /* Crece con el texto, pero nunca más ancho que la vista (pesos de 3 cifras a 320 px). */
+  font-size: min(clamp(4rem, 27cqw, 6rem), 30cqw);
+  line-height: 0.95;
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
-.hm2-wt-unit { font-size: 18px; font-weight: 600; color: var(--aw-muted); }
-.hm2-wt-when { font-size: 13.5px; line-height: 1.4; color: var(--aw-muted); }
-.hm2-wt-delta {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  padding: 6px 12px 6px 8px;
-  border-radius: var(--ui-radius-pill, 999px);
-  background: color-mix(in srgb, var(--aw-surface) 70%, transparent);
-  box-shadow: 0 0 0 1px var(--aw-line);
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--aw-ink);
+/* El decimal va más pequeño: se lee primero el entero, luego la precisión. */
+.hm2-wt-frac { font-size: 0.6em; letter-spacing: -0.03em; }
+.hm2-wt-unit {
+  font: 600 1.25rem/1 var(--ui-font-sans);
+  color: var(--ui-text-secondary);
 }
-/* Dirección neutra: el mismo tono para subir y bajar, sin juicio. */
-.hm2-wt-delta ion-icon { flex: none; font-size: 15px; color: var(--aw-muted); }
+.hm2-wt-when { font-size: 0.875rem; line-height: 1.4; color: var(--ui-text-secondary); }
+/* Dirección neutra: mismo tono al subir y al bajar, sin juicio. */
+.hm2-wt-delta {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--ui-space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ui-text);
+}
+.hm2-wt-delta ion-icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 3px;
+  font-size: 14px;
+  margin-top: 0.05em;
+  border-radius: 50%;
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+}
+
+/* ---- Rango objetivo ---- */
+.hm2-wt-goal-range {
+  font: 600 1.0625rem/1.2 var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+}
+.hm2-wt-goal-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--ui-text-secondary);
+}
+.hm2-wt-goal-line strong {
+  font-family: var(--ui-font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.0625rem;
+  color: var(--ui-text);
+}
+.hm2-wt-goal-line[data-inside] { color: var(--ui-success-ink); font-weight: 600; }
+.hm2-wt-goal-line ion-icon { flex: none; font-size: 20px; color: var(--ui-success); }
+.hm2-wt-goal-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--wt-track);
+}
+.hm2-wt-goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-success);
+  transform-origin: left center;
+}
 
 /* ---- Evolución ---- */
 .hm2-wt-spark {
   position: relative;
-  height: 72px;
-  margin: 2px 4px 0;
+  height: 96px;
+  margin: 4px 4px 0;
 }
 .hm2-wt-spark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.hm2-wt-spark-area { fill: color-mix(in srgb, var(--aw-iris-soft) 75%, transparent); }
+.hm2-wt-spark-area { fill: var(--ui-primary-soft); opacity: 0.55; }
 .hm2-wt-spark-line {
   fill: none;
-  stroke: var(--aw-iris);
-  stroke-width: 2.25;
+  stroke: var(--ui-primary);
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -153,154 +194,198 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--aw-surface);
-  box-shadow: 0 0 0 1.5px var(--aw-iris);
+  background: var(--ui-surface);
+  box-shadow: 0 0 0 1.5px var(--ui-primary);
   transform: translate(-50%, -50%);
 }
 .hm2-wt-spark-dot[data-last] {
   width: 12px;
   height: 12px;
-  background: var(--aw-iris-ink);
-  box-shadow: 0 0 0 3px var(--aw-surface), 0 0 0 7px color-mix(in srgb, var(--aw-iris-glow) 22%, transparent);
+  background: var(--ui-primary);
+  box-shadow: 0 0 0 3px var(--ui-surface), 0 0 0 6px var(--ui-primary-soft);
 }
+/* Límite del rango objetivo: línea punteada con su etiqueta encima. */
+.hm2-wt-spark-goal {
+  position: absolute;
+  inset-inline: -4px;
+  border-top: 1.5px dashed var(--ui-success);
+}
+.hm2-wt-spark-goal span {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ui-success-ink);
+}
+/* La etiqueta va del lado contrario a los datos para no tapar puntos. */
+.hm2-wt-spark-goal[data-above] span { top: auto; bottom: 3px; }
 .hm2-wt-spark-axis {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-  color: var(--aw-muted);
+  gap: 4px 12px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--ui-text-secondary);
   font-variant-numeric: tabular-nums;
 }
+.hm2-wt-spark-axis strong { color: var(--ui-text); font-weight: 650; }
 
-/* ---- IMC: valor, escala y contexto en calma ---- */
-.hm2-wt-bmi-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
+/* ---- IMC ---- */
 .hm2-wt-bmi-value {
-  font-family: var(--ui-font-numeric, "Space Grotesk", sans-serif);
-  font-size: 26px;
-  line-height: 1.1;
-  font-weight: 600;
+  margin-top: -4px;
+  font: 600 1.75rem/1.1 var(--ui-font-numeric);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--aw-ink);
+  color: var(--ui-text);
 }
-.hm2-wt-bmi-cat {
-  align-self: center;
-  margin-inline-start: auto;
-  padding: 5px 10px;
-  --background: color-mix(in srgb, var(--aw-surface) 75%, transparent);
-  --color: var(--aw-muted);
-  box-shadow: 0 0 0 1px var(--aw-line);
-  border-radius: var(--ui-radius-pill, 999px);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: normal;
-  text-align: start;
-}
+.hm2-wt-bmi-cat { font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-secondary); }
 /* La escala compartida usa blancos en Perfil corporal; aquí el fondo es claro. */
-.hm2-wt-bmi .bp-bmi-track { background: var(--aw-line); }
-.hm2-wt-bmi .bp-bmi-healthy { background: color-mix(in srgb, var(--aw-iris-glow) 55%, transparent); }
-.hm2-wt-bmi .bp-bmi-pin { background: var(--aw-iris-ink); border-color: var(--aw-surface); box-shadow: none; }
-.hm2-wt-bmi .bp-bmi-legend { color: var(--aw-muted); }
+.hm2-wt-bmi .bp-bmi-track { background: var(--wt-track); }
+.hm2-wt-bmi .bp-bmi-healthy { background: var(--ui-primary-soft); }
+.hm2-wt-bmi .bp-bmi-pin { background: var(--ui-primary); border-color: var(--ui-surface); box-shadow: none; }
+.hm2-wt-bmi .bp-bmi-legend { color: var(--ui-text-secondary); }
 
+/* ---- Avisos ---- */
 .hm2-wt-hint,
-.hm2-wt-offline,
-.hm2-wt-closed {
+.hm2-wt-notice,
+.hm2-wt-closed,
+.hm2-wt-saved {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--aw-muted);
+  color: var(--ui-text-secondary);
 }
-.hm2-wt-hint { padding: 14px 16px; }
+.hm2-wt-hint > span,
+.hm2-wt-notice > span,
+.hm2-wt-closed > span,
+.hm2-wt-saved > span { flex: 1 1 12rem; min-width: 0; }
 .hm2-wt-hint ion-icon,
-.hm2-wt-offline ion-icon,
-.hm2-wt-closed ion-icon { flex: none; font-size: 20px; margin-top: -1px; color: var(--aw-iris-ink); }
-.hm2-wt-offline {
+.hm2-wt-notice > ion-icon,
+.hm2-wt-closed ion-icon,
+.hm2-wt-saved ion-icon { flex: none; font-size: 20px; color: var(--ui-primary); }
+.hm2-wt-notice {
   padding: 10px 14px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--aw-surface) 80%, transparent);
-  box-shadow: 0 0 0 1px var(--aw-line);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
 }
-.hm2-wt-offline ion-icon { color: var(--aw-muted); }
+.hm2-wt-notice > ion-icon { color: var(--ui-text-secondary); }
+.hm2-wt-saved {
+  padding: 10px 14px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-success-soft);
+  color: var(--ui-success-ink);
+  font-weight: 600;
+}
+.hm2-wt-saved ion-icon { color: var(--ui-success); }
 
-/* ---- Vacío ---- */
+.hm2-weight-page ion-button.hm2-wt-retry {
+  min-height: var(--ui-target);
+  margin: 0;
+  --border-radius: var(--ui-radius-sm);
+  --border-color: var(--ui-border-strong);
+  --color: var(--ui-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* ---- Vacío y error ---- */
 .hm2-wt-empty {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 28px 20px 26px;
+  gap: var(--ui-space-2);
+  padding: 32px 20px 28px;
   text-align: center;
   border-radius: var(--wt-radius);
-  background: var(--wt-card-fill);
-  box-shadow: 0 0 0 1px var(--wt-card-border), var(--wt-shadow);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
 }
 .hm2-wt-empty-art {
   display: grid;
   place-items: center;
   width: 72px;
   height: 72px;
-  margin-bottom: 6px;
+  margin-bottom: var(--ui-space-1);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, #fff 0%, transparent 55%),
-    linear-gradient(150deg, color-mix(in srgb, var(--aw-iris-soft) 90%, #fff), color-mix(in srgb, var(--aw-aqua) 18%, var(--aw-iris-soft)));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 8px 20px color-mix(in srgb, var(--aw-iris) 14%, transparent);
-  color: var(--aw-iris-ink);
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
 }
-.hm2-wt-empty-art ion-icon { font-size: 32px; }
-.hm2-wt-empty h3 { font-size: 17px; line-height: 1.3; font-weight: 700; color: var(--aw-ink); }
-.hm2-wt-empty p { max-width: 30ch; font-size: 14px; line-height: 1.45; color: var(--aw-muted); }
+.hm2-wt-empty-art ion-icon { font-size: 34px; }
+.hm2-wt-empty[role="alert"] .hm2-wt-empty-art { background: var(--ui-surface-sunken); color: var(--ui-text-secondary); }
+.hm2-wt-empty h2 { font: var(--ui-text-title-m); font-size: 1.125rem; color: var(--ui-text); }
+.hm2-wt-empty p { max-width: 32ch; font-size: 0.9375rem; line-height: 1.45; color: var(--ui-text-secondary); }
+.hm2-wt-empty .hm2-wt-empty-steps { font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.hm2-wt-empty .hm2-wt-retry { margin-top: var(--ui-space-2); }
 
-/* ---- Carga ---- */
-.hm2-wt-skel { margin: 0; border-radius: 10px; --background-rgb: 102, 80, 216; }
-.hm2-wt-skel-eyebrow { width: 34%; height: 12px; }
-.hm2-wt-skel-value { width: 52%; height: 48px; margin: 6px 0 4px; border-radius: 14px; }
+/* ---- Carga: misma forma que el contenido ---- */
+.hm2-wt-loading { display: grid; gap: var(--ui-space-3); }
+.hm2-wt-skel { margin: 0; border-radius: 10px; --background-rgb: 80, 82, 212; }
+.hm2-wt-skel-eyebrow { width: 34%; height: 14px; }
+.hm2-wt-skel-value { width: 58%; height: 72px; margin: 8px 0 6px; border-radius: 16px; }
 .hm2-wt-skel-line { width: 70%; height: 14px; }
+.hm2-wt-skel-chart { width: 100%; height: 96px; border-radius: 14px; }
 
-/* ---- Acción ---- */
-/* La acción queda fija al pie de la vista (`.hm2-page-footer`). */
+/* ---- Acción: un CTA sólido, radio del sistema ---- */
 .hm2-weight-page ion-button.hm2-wt-cta {
   min-height: 52px;
-  --box-shadow: 0 10px 24px color-mix(in srgb, var(--aw-iris) 22%, transparent);
-  font-size: 16px;
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-sm);
+  --box-shadow: none;
+  font-size: 1rem;
 }
+/* Con texto grande el rótulo pasa a dos líneas en vez de cortarse. */
+.hm2-weight-page ion-button.hm2-wt-cta,
+.hm2-weight-page ion-button.hm2-wt-retry { height: auto; white-space: normal; }
+.hm2-weight-page ion-button.hm2-wt-cta::part(native) { min-height: 52px; padding-block: 10px; }
+.hm2-weight-page ion-button.hm2-wt-retry::part(native) { min-height: var(--ui-target); padding-block: 6px; }
+.hm2-wt-cta ion-icon { flex: none; font-size: 20px; }
 .hm2-wt-cta-note { text-align: center; }
 .hm2-wt-closed {
   padding: 14px 16px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--aw-iris-soft) 55%, transparent);
-  color: var(--aw-ink);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  color: var(--ui-text);
 }
+.hm2-wt-closed[data-done] { background: var(--ui-success-soft); box-shadow: none; color: var(--ui-success-ink); }
+.hm2-wt-closed[data-done] ion-icon { color: var(--ui-success); }
 
-/* ---- Movimiento: breve y solo si la persona no pidió reducirlo ---- */
+/* ---- Movimiento: ≤ 400 ms y solo si la persona no pidió reducirlo ---- */
 @media (prefers-reduced-motion: no-preference) {
   .hm2-wt-hero,
   .hm2-wt-card,
-  .hm2-wt-empty { animation: hm2-wt-rise var(--motion-enter, 220ms) var(--motion-ease-out, ease-out) both; }
-  .hm2-wt-trend { animation-delay: 40ms; }
+  .hm2-wt-empty,
+  .hm2-wt-saved { animation: hm2-wt-rise var(--motion-enter, 220ms) var(--motion-ease-out, ease-out) both; }
+  .hm2-wt-goal { animation-delay: 40ms; }
+  .hm2-wt-trend { animation-delay: 80ms; }
   .hm2-wt-bmi,
-  .hm2-wt-hint { animation-delay: 80ms; }
-  .hm2-wt-spark svg { animation: hm2-wt-draw 700ms var(--motion-ease-out, ease-out) 120ms both; }
-  .hm2-wt-today { animation: hm2-wt-pop 360ms var(--motion-ease-out, ease-out) 160ms both; }
+  .hm2-wt-hint { animation-delay: 120ms; }
+  .hm2-wt-spark svg { animation: hm2-wt-draw 400ms var(--motion-ease-out, ease-out) 120ms both; }
+  .hm2-wt-spark-dot[data-last] { animation: hm2-wt-dot 240ms var(--motion-ease-out, ease-out) 400ms both; }
+  .hm2-wt-goal-fill { animation: hm2-wt-fill 400ms var(--motion-ease-out, ease-out) 140ms both; }
+  .hm2-wt-hero[data-fresh] .hm2-wt-num { animation: hm2-wt-settle 320ms var(--motion-ease-out, ease-out) both; }
+  .hm2-wt-today,
+  .hm2-wt-saved ion-icon { animation: hm2-wt-pop 280ms var(--motion-ease-out, ease-out) 120ms both; }
+}
+/* Reduce Motion: solo fundidos breves. */
+@media (prefers-reduced-motion: reduce) {
+  .hm2-wt-hero,
+  .hm2-wt-card,
+  .hm2-wt-empty,
+  .hm2-wt-saved { animation: hm2-wt-fade 160ms linear both; }
 }
 @keyframes hm2-wt-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes hm2-wt-fade { from { opacity: 0; } }
 @keyframes hm2-wt-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
-@keyframes hm2-wt-pop { from { opacity: 0; transform: scale(0.92); } }
-
-@media (prefers-color-scheme: dark) {
-  .screen.hm2-weight-page {
-    --wt-card-fill: var(--ui-surface);
-    --wt-card-border: var(--ui-border);
-    --wt-shadow: none;
-  }
-  .hm2-weight-page .hm2-wt-empty-art {
-    background: var(--ui-primary-soft);
-    color: var(--ui-primary);
-  }
-}
+@keyframes hm2-wt-pop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes hm2-wt-dot { from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); } }
+@keyframes hm2-wt-fill { from { transform: scaleX(0); } }
+@keyframes hm2-wt-settle { from { opacity: 0.4; transform: translateY(8px); } }
