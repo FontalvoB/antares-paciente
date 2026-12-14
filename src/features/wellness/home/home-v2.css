@@ -247,7 +247,6 @@
   gap: 2px var(--ui-space-1);
 }
 .hm2-goal-top ion-icon, .hm2-goal-now ion-icon { align-self: center; color: var(--ui-primary-pressed); }
-.hm2-goal-daily .hm2-goal-top { justify-content: space-between; }
 .hm2-goal-label { color: var(--ui-primary-pressed); font: var(--ui-text-label); font-weight: 700; }
 .hm2-goal-target { color: var(--ui-text-secondary); font: var(--ui-text-label); font-weight: 500; }
 .hm2-goal-now {

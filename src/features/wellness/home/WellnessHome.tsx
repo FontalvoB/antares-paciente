@@ -105,7 +105,7 @@ export function WellnessHome({
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const data = useWellnessOverview(user.nombre);
-  const motor = useMotorDay();
+  const motor = useMotorDay({ historyDays: 365 });
   const planOwner = motorPlanUserId();
   const actor = wellnessPrivacyActor(user);
   const vita = useVitaPanel();
@@ -267,8 +267,7 @@ export function WellnessHome({
   const supplements = useSupplementsToday();
   const supplementDoses = supplements.status === "ready" ? supplements.dosesToday : null;
   const weight = useHomeBodyWeight(motor, planOwner);
-  const insights = homeInsights(today, rewardsSnapshot, motor.kind === "ready" ? motor.day.startDate : undefined,
-    weight, exerciseMinutes, new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format, t);
+  const insights = homeInsights(today, rewardsSnapshot, motor, weight, new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format, t);
   const weightProduct = verifiedGoal === GOAL_LABEL.bajar;
   const weightKg = weight.latest?.kg;
   const primaryContact = contactFromProfile(user, 1);
@@ -297,12 +296,13 @@ export function WellnessHome({
         statusText: contactName || t("Sin registrar"), attention: !contactName,
         onOpen: () => navigate("wellness-emergency") },
       { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
-        statusText: weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
+        statusText: weight.latest?.source === "plan" ? t("Peso inicial")
+          : weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
         onOpen: () => navigate("wellness-weight") },
     ];
   }, [canManage, contactName, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
-    supplementDoses, supplements.status, t, weight.bmi, weightKg, weightProduct]);
+    supplementDoses, supplements.status, t, weight.bmi, weight.latest?.source, weightKg, weightProduct]);
   const capabilities = useMemo(
     () => withCommunity(withSupplements(CAPABILITIES.filter(item => item.id !== "sos"), supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
@@ -331,6 +331,7 @@ export function WellnessHome({
     setNow(new Date());
     setHighlightRefresh((key) => key + 1);
     data.rewards.refresh();
+    if (planOwner) void weight.reload();
     window.dispatchEvent(new Event(MOTOR_DAY_REFRESH));
     void queryClient.invalidateQueries({ queryKey: programKeys.snapshot });
     window.setTimeout(() => event.detail.complete(), REFRESH_SETTLE_MS);
@@ -468,8 +469,6 @@ export function WellnessHome({
               insights={insights}
               goalProgress={<HomeGoalProgress
                 goal={verifiedGoal}
-                steps={today.paused ? null : today.steps}
-                onOpenPlan={() => navigate("protocol")}
                 weight={weight}
                 onOpen={() => navigate("wellness-weight")}
               />}

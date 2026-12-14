@@ -37,7 +37,9 @@ vi.mock("../../calendar/useMotorDay", async (original) => ({
 vi.mock("../../calendar/motor-plan-api", async (original) => ({
   ...(await original<object>()), motorPlanUserId: () => "test-account",
 }));
-vi.mock("../home-plan-goal", () => ({ verifiedPlanGoal: () => state.goal }));
+vi.mock("../home-plan-goal", async (original) => ({
+  ...(await original<object>()), verifiedPlanGoal: () => state.goal,
+}));
 vi.mock("../useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 vi.mock("../useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
 vi.mock("../../../../hooks/useDailyMedications", () => ({ useDailyMedications: () => state.medications }));

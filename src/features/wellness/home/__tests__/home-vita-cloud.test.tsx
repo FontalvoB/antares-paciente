@@ -14,14 +14,14 @@ describe("HomeVitaCloud: avisos de Vita", () => {
   });
 
   it("alterna datos sin mostrar la fecha ni activar Vita y detiene la onda fuera de vista", () => {
-    const props = { insights: [{ headline: "1 actividad", detail: "en los últimos 7 días" },
-      { headline: "15 min", detail: "de ejercicio para hoy" }], suggestion: null, loading: false, expanded: false, onOpen: vi.fn() };
+    const props = { insights: [{ headline: "1 actividad más", detail: "en 7 días. ¡Sigue así!" },
+      { headline: "3 kg más cerca", detail: "de tu meta de peso" }], suggestion: null, loading: false, expanded: false, onOpen: vi.fn() };
     const view = render(<HomeVitaCloud {...props} />);
     expect(view.container.querySelector("time")).toBeNull();
     const signal = view.container.querySelector(".hm2-signal-content svg");
     expect(signal?.getAttribute("data-active")).toBe("true");
-    fireEvent.click(view.getByText("1 actividad"));
-    expect(view.getByText("15 min")).toBeTruthy();
+    fireEvent.click(view.getByText("1 actividad más"));
+    expect(view.getByText("3 kg más cerca")).toBeTruthy();
     expect(props.onOpen).not.toHaveBeenCalled();
     view.rerender(<HomeVitaCloud {...props} blocked />);
     expect(signal?.getAttribute("data-active")).toBe("false");

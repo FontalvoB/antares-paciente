@@ -58,10 +58,15 @@ async function review(width, height, lang, variant = "weight") {
   });
   try {
     await context.grantPermissions(["geolocation"], { origin });
-    const weightHistory = variant === "empty" ? undefined
+    const patientPlan = ["onboarding", "recorded"].includes(variant) ? {
+      sync: undefined,
+      objective: { goal: "bajar", initialWeightKg: 76.5, targetWeightKg: 68 },
+      ...(variant === "recorded" && { logStatus: "recorded", measuredWeightKg: 74 }),
+    } : undefined;
+    const weightHistory = variant === "empty" || patientPlan ? undefined
       : variant === "gain" ? weights(gain, 62, 68)
-      : weights(["no-target", "daily", "saved"].includes(variant) ? null : loss, 74.6, 71.6);
-    await installFixture(context, origin, lang, { supplements: true, timeZoneId, weightHistory, localDate: "2026-12-14" });
+      : weights(["no-target", "saved"].includes(variant) ? null : loss, 74.6, 71.6);
+    await installFixture(context, origin, lang, { supplements: true, timeZoneId, weightHistory, patientPlan, localDate: "2026-12-14" });
     await context.route(`${origin}/**`, async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname.startsWith("/api/")) return route.fallback();
@@ -80,7 +85,7 @@ async function review(width, height, lang, variant = "weight") {
         version: "2026-11-21-health", acceptedAt: "2026-11-29T15:00:00Z",
       }));
     });
-    if (variant !== "daily") await context.addInitScript(({ goal, targetWeightKg }) => {
+    if (!patientPlan) await context.addInitScript(({ goal, targetWeightKg }) => {
       localStorage.setItem("wellness.plan.v1", JSON.stringify({
         name: "Ana", goal, targetWeightKg, goalOwner: "11111111-1111-4111-8111-111111111111",
         startDate: "2026-11-29", createdAt: "2026-11-29T15:00:00Z", totalDays: 365,
@@ -89,12 +94,15 @@ async function review(width, height, lang, variant = "weight") {
     await context.route("https://api.bigdatacloud.net/**", (route) => route.fulfill({
       json: { city: "Bogotá" }, headers: { "access-control-allow-origin": "*" },
     }));
-    if (variant === "activity") {
+    if (variant === "activity" || variant === "decline") {
       await context.route("**/api/v1/people/me/protocol-rewards", route => {
         const day = (localDate, steps) => ({ localDate, steps, bonus: 0, closed: false });
+        const more = { exercise: 10, diet: 10, vitals: 10 };
+        const less = { diet: 10 };
+        const decline = variant === "decline";
         return route.fulfill({ json: {
           today: day("2026-12-14", {}), balance: 50, level: 1, levelName: "Semilla", streak: 0, longestStreak: 0,
-          history: [day("2026-12-13", { exercise: 10, diet: 10, vitals: 10 }), day("2026-12-06", { diet: 10 })],
+          history: [day("2026-12-13", decline ? less : more), day("2026-12-06", decline ? more : less)],
         } });
       });
     }
@@ -103,8 +111,8 @@ async function review(width, height, lang, variant = "weight") {
     await page.goto(origin);
     await expect(page.locator(".hm2-location")).toContainText("Bogotá");
     await expect(page.locator(".hm2-protocol-next")).toBeVisible();
-    await expect(page.getByRole("button", { name: lang === "es"
-      ? "Registrar suplementos. 3 tomas hoy" : "Log supplements. 3 doses today", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: patientPlan
+      ? "Registrar tu producto de control de peso. 3 tomas hoy" : lang === "es" ? "Registrar suplementos. 3 tomas hoy" : "Log supplements. 3 doses today", exact: true })).toBeEnabled();
     const tip = page.getByRole("button", { name: lang === "es" ? "Entendido" : "Got it", exact: true });
     if (await tip.isVisible()) await tip.click();
     await page.mouse.move(0, 0);
@@ -113,21 +121,29 @@ async function review(width, height, lang, variant = "weight") {
     await expect(page.locator(".hm2-quick-section")).toHaveCSS("opacity", "1");
     await expect(page.locator(".hm2-section-title ion-icon svg").first()).toBeVisible();
     await page.locator(".hm2-quick-art").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
-    const goal = page.locator(".hm2-goal:not(.hm2-goal-daily)");
+    const goal = page.locator(".hm2-goal");
     if (phase === "after") {
       await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
       await expect(page.locator(".hm2-quick-meta")).toHaveCount(0);
       if (variant === "gain") await expect(goal).toContainText("Subir masa muscular");
       if (variant === "weight") await expect(goal).toContainText(lang === "es" ? "Definición muscular" : "Muscle definition");
-      await expect(goal).toContainText(variant === "empty" ? "Registra tu peso"
+      await expect(page.locator(".hm2-head-row")).not.toContainText("Objetivo de hoy");
+      if (patientPlan) {
+        await expect(goal).toContainText("Bajar de peso");
+        await expect(goal).toContainText("Meta 68 kg");
+        await expect(goal).not.toContainText("Registra tu peso");
+        await expect(goal).toContainText(variant === "onboarding" ? "Peso inicial" : "2,5 kg desde 76,5 kg");
+      }
+      await expect(goal).toContainText(variant === "onboarding" ? "76,5kg" : variant === "recorded" ? "74kg"
+        : variant === "empty" ? "Registra tu peso"
         : variant === "gain" ? "68kg" : lang === "es" ? "71,6kg" : "71.6kg");
       const progress = goal.locator("ion-progress-bar");
-      if (variant === "empty" || variant === "no-target" || variant === "daily") {
+      if (variant === "empty" || variant === "no-target") {
         await expect(progress).toHaveCount(0);
         if (variant === "no-target") await expect(goal).toContainText(lang === "es" ? "3 kg desde 74,6 kg" : "3 kg since 74.6 kg");
       } else {
         await expect.poll(() => progress.evaluate((bar) => bar.value))
-          .toBeCloseTo(variant === "gain" ? 0.5 : 3 / 8.6);
+          .toBeCloseTo(variant === "onboarding" ? 0 : variant === "recorded" ? 2.5 / 8.5 : variant === "gain" ? 0.5 : 3 / 8.6);
       }
     }
 
@@ -151,26 +167,24 @@ async function review(width, height, lang, variant = "weight") {
     await expect(page.locator(".hm2-head-row time")).toHaveCount(0);
     await expect(signal).not.toContainText(lang === "es" ? "Tu día" : "Your day");
     await expect(signal.locator(".hm2-signal-pulse")).toHaveCSS("animation-name", variant === "gain" ? "homeSignalPulse" : "none");
-    const greeting = await page.locator(".hm2-greeting").boundingBox();
+    const greeting = await page.locator(".hm2-greeting-group").boundingBox();
     assert.ok((await signal.boundingBox()).y < greeting.y + greeting.height);
     if (variant === "weight" || variant === "saved") {
       await expect(signal).toContainText(lang === "es" ? "3 kg más cerca" : "3 kg closer");
-      await signal.click();
-      await expect(signal).toContainText("1 min");
-      await signal.click();
+      await expect(page.locator(".hm2-day-signal")).toHaveCount(0);
       assert.equal((await geometry(page)).planBottom, initial.planBottom);
     }
-    if (variant === "activity") {
-      await expect(signal).toContainText("2 actividades más");
+    if (variant === "activity" || variant === "decline") {
+      await expect(signal).toContainText(variant === "decline" ? "2 actividades menos" : "2 actividades más");
+      if (variant === "decline") await expect(signal).toContainText("Hoy puedes retomar.");
       await signal.click();
       await expect(signal).toContainText("3 kg más cerca");
     }
-    if (variant === "daily") {
-      const daily = page.locator(".hm2-goal-daily");
-      await expect(daily).toContainText("Objetivo de hoy");
-      await expect(daily).toContainText("0 de 5 actividades");
-      await expect(daily.locator("ion-progress-bar")).toBeVisible();
+    await expect(signal).not.toContainText(/\bmin\b|ejercicio para hoy/);
+    if (variant === "onboarding" || variant === "empty") {
+      await expect(signal.locator(".hm2-signal-reading")).toHaveCount(0);
     }
+    if (variant === "recorded") await expect(signal).toContainText("2,5 kg más cerca");
     if (width === 390) {
       assert.ok(initial.planBottom <= initial.dockTop, JSON.stringify(initial));
       assert.ok(initial.nowBottom <= initial.dockTop && initial.stepsBottom <= initial.dockTop);
@@ -218,9 +232,14 @@ async function review(width, height, lang, variant = "weight") {
       await expect(panel).toBeHidden();
       await expect(goal).toBeVisible();
     }
-    if (variant === "gain" || variant === "empty") {
+    if (variant === "gain" || variant === "empty" || patientPlan) {
       await goal.click();
       await expect(page.getByRole("heading", { name: "Peso e IMC", exact: true })).toBeVisible();
+      if (patientPlan) {
+        await expect(page.locator(".hm2-wt-goal-range")).toContainText("68 kg");
+        await expect(page.locator("#hm2-wt-hero-label")).toHaveText(variant === "onboarding" ? "Peso inicial" : "Último registro");
+        if (capture) await screenshot("-weight");
+      }
     }
   } finally {
     await context.close();
@@ -232,7 +251,7 @@ try {
     for (const lang of ["es", "en"]) await review(width, height, lang);
   }
   if (phase === "after") {
-    for (const variant of ["empty", "gain", "no-target", "saved", "daily", "activity"]) await review(390, 763, "es", variant);
+    for (const variant of ["empty", "gain", "no-target", "saved", "onboarding", "recorded", "activity", "decline"]) await review(390, 763, "es", variant);
   }
 } finally {
   await browser.close();

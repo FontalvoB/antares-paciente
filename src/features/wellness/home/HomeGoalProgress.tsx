@@ -1,7 +1,6 @@
 import { IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
 import { arrowDown, arrowUp, chevronForward } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
-import type { Progress } from "./home-today";
 import type { useHomeBodyWeight } from "./useHomeBodyWeight";
 import { formatWeightTarget, weightGoalProgress } from "./weight-goal";
 
@@ -9,8 +8,6 @@ type Props = {
   goal: string | null;
   weight: Pick<ReturnType<typeof useHomeBodyWeight>, "start" | "latest" | "target" | "status" | "loadFailed">;
   onOpen: () => void;
-  steps?: Progress | null;
-  onOpenPlan?: () => void;
 };
 
 /**
@@ -18,32 +15,7 @@ type Props = {
  * tarjeta): objetivo y meta, peso actual con su cambio y una barra fina de
  * avance. Solo datos reales; sin registros invita a pesarse.
  */
-export function HomeGoalProgress({ steps, onOpenPlan, ...props }: Props) {
-  const { t } = useI18n();
-  const daily = !props.goal && !props.weight.target && steps && steps.goal > 0 && onOpenPlan && props.weight.status === "ready";
-  return (
-    <>
-      {daily && (
-        <IonButton className="hm2-goal hm2-goal-daily" fill="clear" onClick={onOpenPlan}>
-          <span className="hm2-goal-copy">
-            <span className="hm2-goal-top">
-              <span className="hm2-goal-label">{t("Objetivo de hoy")}</span>
-              <span className="hm2-goal-target" aria-hidden="true">{steps.value}/{steps.goal}</span>
-              <span className="wl-sr-only">{t("{done} de {total} actividades", {
-                done: String(steps.value), total: String(steps.goal),
-              })}</span>
-            </span>
-            <IonProgressBar aria-hidden="true" value={steps.value / steps.goal} />
-          </span>
-          <IonIcon slot="end" icon={chevronForward} aria-hidden="true" />
-        </IonButton>
-      )}
-      <WeightProgress {...props} showTitle={!daily} />
-    </>
-  );
-}
-
-function WeightProgress({ goal, weight, onOpen, showTitle }: Props & { showTitle: boolean }) {
+export function HomeGoalProgress({ goal, weight, onOpen }: Props) {
   const { t, lang } = useI18n();
   const { start, latest, target, status, loadFailed } = weight;
   if (status === "loading" && !latest) {
@@ -60,7 +32,7 @@ function WeightProgress({ goal, weight, onOpen, showTitle }: Props & { showTitle
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
   const title = goal ? t(goal) : target ? t("Objetivo de peso") : t("Peso e IMC");
   const targetText = target ? t("Meta {range}", { range: formatWeightTarget(target, number.format, t) }) : null;
-  const header = showTitle && (
+  const header = (
     <span className="hm2-goal-top">
       <span className="hm2-goal-label">{title}</span>
       <IonIcon icon={chevronForward} aria-hidden="true" />
@@ -91,19 +63,20 @@ function WeightProgress({ goal, weight, onOpen, showTitle }: Props & { showTitle
   const progressLabel = progress && (progress.inside
     ? t("Estás dentro de tu rango objetivo.")
     : t("{progress} de avance hacia tu meta de peso", { progress: percent.format(progress.share) }));
+  const initialOnly = latest.source === "plan";
   const current = t("{value} kg", { value: number.format(latest.kg) });
 
   return (
     <IonButton fill="clear" className="hm2-goal" onClick={onOpen}
-      aria-label={[goal ? t("Objetivo · {goal}", { goal: title }) : title, targetText, current, changeText && (change! < 0 ? `−${changeText}` : `+${changeText}`), progressLabel]
+      aria-label={[goal ? t("Objetivo · {goal}", { goal: title }) : title, targetText, initialOnly && t("Peso inicial"), current, changeText && (change === 0 ? changeText : change! < 0 ? `−${changeText}` : `+${changeText}`), progressLabel]
         .filter(Boolean).join(". ")}>
       <span className="hm2-goal-copy" aria-hidden="true">
         {header}
         <span className="hm2-goal-now">
           <strong className="hm2-goal-value">{number.format(latest.kg)}<small>kg</small></strong>
           {targetText && <span className="hm2-goal-target">{targetText}</span>}
-          {!showTitle && <IonIcon icon={chevronForward} aria-hidden="true" />}
         </span>
+        {initialOnly && <span className="hm2-goal-change">{t("Peso inicial")}</span>}
         {changeText && (
           <span className="hm2-goal-change" data-toward={progress && !progress.inside && progress.closer > 0 ? "" : undefined}>
             {change !== 0 && <IonIcon icon={change! < 0 ? arrowDown : arrowUp} />}

@@ -16,7 +16,7 @@ const technique = { n: "QA", s: ["QA"], b: "QA", m: "QA", e: "QA", h: "QA" };
 const name = text("Marcha suave", "Gentle walk");
 const totals = { kcal: 400, protein: 20, carbs: 40, fat: 10 };
 
-export async function installFixture(context, baseURL, lang, { activation = false, timeZoneId, supplements = false, localDate: initialDate, weightHistory } = {}) {
+export async function installFixture(context, baseURL, lang, { activation = false, timeZoneId, supplements = false, localDate: initialDate, weightHistory, patientPlan } = {}) {
   let signedIn = !activation;
   let today = 1;
   // `localDate` opcional: las pruebas con la fecha real (nutrition-states) marcan pasos del mismo día.
@@ -72,6 +72,7 @@ export async function installFixture(context, baseURL, lang, { activation = fals
         options: [{ id: 1, totals, items: [{ food: "oats", name: text("Avena", "Oats"), grams: 80 }] }],
       })),
     },
+    ...patientPlan,
   });
 
   await context.addInitScript((language) => localStorage.setItem("antares_lang", language), lang);

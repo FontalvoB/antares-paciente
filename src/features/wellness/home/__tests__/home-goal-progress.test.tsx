@@ -65,15 +65,12 @@ it("mantiene visible la meta exacta aun sin mediciones", () => {
   expect(screen.getByText("Registra tu peso")).toBeTruthy();
 });
 
-it("sin meta personal ofrece el objetivo diario y separa el registro de peso", () => {
-  const onOpen = vi.fn();
-  const onOpenPlan = vi.fn();
-  const view = render(<HomeGoalProgress goal={null} weight={initial} steps={{ value: 2, goal: 5 }}
-    onOpen={onOpen} onOpenPlan={onOpenPlan} />);
-  expect(view.container.querySelector("ion-progress-bar")?.value).toBeCloseTo(0.4);
-  fireEvent.click(screen.getByText("Objetivo de hoy"));
-  expect(onOpenPlan).toHaveBeenCalledOnce();
-  expect(onOpen).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("Registra tu peso"));
-  expect(onOpen).toHaveBeenCalledOnce();
+it("identifica la línea de base sin presentarla como una medición de hoy", () => {
+  const start = { kg: 75, date: "2026-11-29", source: "plan" } as const;
+  renderGoal({ start, latest: start, target: { lo: 70, hi: 70 } });
+  expect(screen.getByText("Peso inicial")).toBeTruthy();
+  expect(screen.getByText("Bajar de peso")).toBeTruthy();
+  expect(screen.getByText("Meta 70 kg")).toBeTruthy();
+  expect(screen.queryByText("Objetivo de hoy")).toBeNull();
+  expect(screen.queryByText("Registra tu peso")).toBeNull();
 });

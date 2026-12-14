@@ -68,6 +68,9 @@ export interface MotorDay {
   today: number;
   todayLocalDate: string;
   startDate?: string;
+  /** Solo en la lectura del plan propio actual. El peso inicial no es un registro de hoy. */
+  objective?: { goal: "bajar" | "masa" | "def"; initialWeightKg: number; targetWeightKg?: number | null };
+  measuredWeightKg?: number | null;
   timeZoneId?: string;
   status: { state: "active" | "paused" | "maint" };
   logStatus: "open" | "recorded" | "missing";

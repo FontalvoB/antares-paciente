@@ -27,6 +27,27 @@ beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
 describe("useHomeBodyWeight", () => {
+  it("muestra el objetivo remoto sin caché ni historial y conserva el inicio tras el primer cierre", () => {
+    const motor = day();
+    if (motor.kind !== "ready") throw new Error("Se esperaba un plan");
+    const remote = { ...motor.day, real: true, startDate: "2026-12-02", sync: undefined,
+      objective: { goal: "bajar" as const, initialWeightKg: 80, targetWeightKg: 70 } };
+    const initialProps: { view: MotorDayView; account: string | null } = {
+      view: { ...motor, day: remote }, account: "account",
+    };
+    const { result, rerender } = renderHook(({ view, account }) => useHomeBodyWeight(view, account), { initialProps });
+    expect(result.current.latest).toEqual({ date: "2026-12-02", kg: 80, source: "plan" });
+    expect(result.current.target).toEqual({ lo: 70, hi: 70 });
+    rerender({ view: { ...motor, day: { ...remote, logStatus: "recorded", measuredWeightKg: 77 } }, account: "account" });
+    expect(result.current.latest).toEqual({ date: "2026-12-11", kg: 77, source: "close-day" });
+    expect(result.current.start?.kg).toBe(80);
+    rerender({ view: { ...motor, day: remote, stale: true }, account: "account" });
+    expect(result.current.latest).toBeNull();
+    rerender({ view: { ...motor, day: remote }, account: null });
+    expect(result.current.target).toBeNull();
+    expect(result.current.latest).toBeNull();
+  });
+
   it("conserva los cierres cuando la respuesta de historial omite las métricas", () => {
     const result = buildHomeBodyWeight(day(), {} as MetricsHistoryDto, {}, true);
     expect(result.latest).toEqual({ date: "2026-12-08", kg: 83, source: "close-day" });

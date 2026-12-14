@@ -1,41 +1,60 @@
 import { describe, expect, it } from "vitest";
 import type { ProtocolRewardDay, ProtocolRewards } from "../../protocol/protocol-rewards-api";
-import { homeInsights, recentActivity } from "../home-insights";
-import type { HomeToday } from "../home-today";
+import { activityChange, homeInsights } from "../home-insights";
+import type { HomeToday, MotorDayView } from "../home-today";
 
-const date = "2026-12-14";
+const date = "2026-12-15";
+const startDate = "2026-12-01";
 const record = (localDate: string, steps: ProtocolRewardDay["steps"]) => ({ localDate, steps, bonus: 0, closed: false });
 const snapshot: ProtocolRewards = {
-  today: record(date, { exercise: 0, chest: 2 }),
-  history: [record(date, { exercise: 10 }), record("2026-12-08", { diet: 10, vitals: 0 }),
-    record("2026-12-07", { exercise: 10 }), record("2026-11-30", { emotional: 10 })],
-  balance: 0, legacyBalance: 0, level: 1, levelName: "", streak: 0, longestStreak: 0,
+  today: record(date, {}),
+  history: [record(date, { exercise: 10 }), record("2026-12-14", { exercise: 0, chest: 10 }),
+    record("2026-12-08", { diet: 10, vitals: 0 }), record("2026-12-07", { exercise: 10 }),
+    record("2026-11-30", { emotional: 10 })],
+  balance: 50, legacyBalance: 0, level: 1, levelName: "", streak: 0, longestStreak: 0,
 };
 const today: HomeToday = {
-  status: "ready", date, day: 14, steps: { value: 2, goal: 5, nextStep: "diet" },
-  completedStepIds: ["exercise", "chest"], paused: false, water: null, kcal: null, streak: null, closeDayOpen: true,
+  status: "ready", date, day: 15, steps: { value: 0, goal: 5, nextStep: "exercise" },
+  completedStepIds: [], paused: false, water: null, kcal: null, streak: null, closeDayOpen: true,
 };
+const motor: MotorDayView = { kind: "ready", day: { startDate, today: 15, todayLocalDate: date, real: true,
+  status: { state: "active" }, logStatus: "open", streak: 0 } };
 const point = (kg: number, date: string) => ({ date, kg, source: "clinical" as const });
-const weight = { start: point(80, "2026-12-01"), latest: point(77, date), target: { lo: 68, hi: 72 } };
-const translate = (key: string, params?: Record<string, string>) => key.replace("{n}", params?.n ?? "");
+const weight = { start: point(80, startDate), latest: point(77, date), target: { lo: 68, hi: 72 } };
+const translate = (key: string, params?: Record<string, string>) =>
+  key.replace(/\{(\w+)\}/g, (_, key) => params?.[key] ?? "");
 
-describe("Datos de avance junto al saludo", () => {
-  it("compara dos semanas del plan sin duplicar hoy, sumar cofres ni descartar actividades de cero puntos", () => {
-    expect(recentActivity(snapshot, date, "2026-12-01")).toEqual({ recent: 3, gain: 2 });
-    expect(homeInsights(today, snapshot, "2026-12-01", weight, 25, String, translate).map(item => item.headline))
+describe("Cambios junto al saludo", () => {
+  it("compara dos semanas cerradas sin contar hoy, el cofre ni fechas fuera del intervalo", () => {
+    expect(activityChange(snapshot, date, startDate)).toBe(2);
+    expect(homeInsights(today, snapshot, motor, weight, String, translate).map(item => item.headline))
       .toEqual(["2 actividades más", "3 kg más cerca"]);
   });
 
-  it("no anuncia mejoras con periodos parciales, otra fecha o sin registros previos", () => {
-    expect(recentActivity(snapshot, date, "2026-12-04")).toEqual({ recent: 3, gain: 0 });
-    expect(recentActivity(snapshot, "2026-12-13")).toBeNull();
-    expect(recentActivity({ ...snapshot, history: [] }, date)).toEqual({ recent: 1, gain: 0 });
+  it("muestra un descenso con ánimo para retomar", () => {
+    const less = { ...snapshot, history: [record("2026-12-07", { diet: 0, exercise: 0 }), record("2026-12-14", { diet: 0 })] };
+    expect(homeInsights(today, less, motor, weight, String, translate)[0])
+      .toEqual({ headline: "1 actividad menos", detail: "en 7 días. Hoy puedes retomar." });
   });
 
-  it("sin meta, con datos previos al plan o si el peso se aleja, no califica el cambio como mejora", () => {
-    for (const input of [{ ...weight, target: null }, { ...weight, latest: point(81, date) },
-      { ...weight, start: point(80, "2026-11-28") }]) {
-      expect(homeInsights(today, undefined, "2026-12-01", input, null, String, translate)).toEqual([]);
-    }
+  it("sin dos periodos comparables no sustituye el avance con una tarea o un total", () => {
+    expect(activityChange(snapshot, date, "2026-12-04")).toBeNull();
+    expect(activityChange(snapshot, "2026-12-13", startDate)).toBeNull();
+    const partial = { ...snapshot, history: [record("2026-12-14", { diet: 0 })] };
+    expect(homeInsights(today, partial, motor, { ...weight, latest: weight.start }, String, translate)).toEqual([]);
+    expect(homeInsights(today, undefined, motor, { ...weight, start: point(81, "2026-11-28") }, String, translate)).toEqual([]);
+  });
+
+  it("muestra la variación del peso sin calificar una subida o una bajada como favorable por sí sola", () => {
+    expect(homeInsights(today, undefined, motor, { ...weight, target: null }, String, translate)[0].headline).toBe("3 kg menos");
+    expect(homeInsights(today, undefined, motor, { ...weight, latest: point(81, date) }, String, translate)[0].headline).toBe("1 kg más");
+  });
+
+  it("compara la adherencia de los últimos dos cierres", () => {
+    const logs = [0.4, 0.7].map((adherence, i) => ({
+      day: i + 1, date: "2026-12-0" + (i + 1), adherence, waistCm: null, weightKg: null, completedExercise: true,
+    }));
+    const withLogs: MotorDayView = { kind: "ready", day: { ...motor.day, sync: { events: [], personId: "qa", logs } } };
+    expect(homeInsights(today, undefined, withLogs, weight, String, translate).at(-1)?.headline).toBe("Del 40% al 70%");
   });
 });

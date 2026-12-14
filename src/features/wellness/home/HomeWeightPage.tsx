@@ -113,22 +113,23 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
 }) {
   const { t } = useI18n();
   const range = formatWeightTarget(target, format, t);
+  const exact = target.lo !== null && target.lo === target.hi;
   const { inside, away, closer, share } = weightGoalProgress(start, latest, target);
   return (
     <section className="hm2-wt-card hm2-wt-goal" aria-labelledby="hm2-wt-goal-title">
       <div className="hm2-wt-card-head">
-        <h2 id="hm2-wt-goal-title" className="hm2-wt-label">{t("Rango objetivo")}</h2>
+        <h2 id="hm2-wt-goal-title" className="hm2-wt-label">{exact ? t("Peso meta") : t("Rango objetivo")}</h2>
         <strong className="hm2-wt-goal-range">{range}</strong>
       </div>
       {inside ? (
         <p className="hm2-wt-goal-line" data-inside="">
           <IonIcon icon={checkmarkCircle} aria-hidden="true" />
-          <span>{t("Estás dentro de tu rango objetivo.")}</span>
+          <span>{exact ? t("Meta alcanzada") : t("Estás dentro de tu rango objetivo.")}</span>
         </p>
       ) : (
         <>
           <p className="hm2-wt-goal-line">
-            <span><strong>{t("{value} kg", { value: format(away) })}</strong> {t("para llegar a tu rango")}</span>
+            <span><strong>{t("{value} kg", { value: format(away) })}</strong> {exact ? t("para llegar a tu meta") : t("para llegar a tu rango")}</span>
           </p>
           {closer > 0 && (
             <>
@@ -156,7 +157,7 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
 export function HomeWeightPage() {
   const { navigate } = useApp();
   const queryClient = useQueryClient();
-  const motor = useMotorDay();
+  const motor = useMotorDay({ historyDays: 365 });
   const planOwner = motorPlanUserId();
   const weight = useHomeBodyWeight(motor, planOwner);
   const admin = useCanRecordWeight(true, planOwner);
@@ -274,7 +275,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
           <>
             <section className="hm2-wt-hero" aria-labelledby="hm2-wt-hero-label" data-fresh={saved || recordedToday || undefined}>
               <div className="hm2-wt-hero-top">
-                <h2 id="hm2-wt-hero-label" className="hm2-wt-label">{t("Último registro")}</h2>
+                <h2 id="hm2-wt-hero-label" className="hm2-wt-label">{latest.source === "plan" ? t("Peso inicial") : t("Último registro")}</h2>
                 {recordedToday && (
                   <span className="hm2-wt-today">
                     <IonIcon icon={checkmarkCircle} aria-hidden="true" />
@@ -284,9 +285,9 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
               </div>
               <WeightFigure kg={latest.kg} locale={locale} unit={t("kg")} />
               <p className="hm2-wt-when">
-                {when} · {latest.source === "clinical" ? t("Registrado por tu equipo de salud") : t("Cierre del día")}
+                {when} · {latest.source === "plan" ? t("Inicio del plan") : latest.source === "clinical" ? t("Registrado por tu equipo de salud") : t("Cierre del día")}
               </p>
-              {previous && (
+              {previous && latest.source !== "plan" && (
                 <p className="hm2-wt-delta">
                   <IonIcon icon={delta < 0 ? arrowDownOutline : delta > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
                   {delta === 0 ? <span>{t("Sin cambios desde el {date}", { date: formatDay(previous.date) })}</span>
@@ -298,7 +299,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
               )}
             </section>
 
-            {target && <WeightGoal latest={latest} start={trend[0]} target={target} format={number.format} formatDay={formatDay} />}
+            {target && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
 
             <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />
 
