@@ -28,7 +28,6 @@ import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilit
 import { setCloseDayFocus, type CloseDayFocus } from "../checkin/close-day-focus";
 import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
-import { toLocalISODate } from "../../../utils/dates";
 import { contactFromProfile } from "../../../utils/emergencyContacts";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { writeNutritionTab } from "../nutrition/nutrition-tab";
@@ -463,8 +462,7 @@ export function WellnessHome({
               blocked={overlayOpen || screen !== "home"}
               inView={headInView}
               greeting={greeting}
-              localDate={toLocalISODate(now)}
-              steps={today.steps}
+              onOpenDay={() => setRemainingOpen(true)}
               goalProgress={<HomeGoalProgress
                 goal={verifiedGoal}
                 weight={weight}

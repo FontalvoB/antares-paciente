@@ -13,21 +13,19 @@ describe("HomeVitaCloud: avisos de Vita", () => {
     vi.useRealTimers();
   });
 
-  it("alterna fecha y actividades confirmadas y vuelve a la fecha al cambiar el día", () => {
-    const props = { localDate: "2026-12-14", suggestion: null, loading: false, expanded: false, onOpen: vi.fn() };
-    const view = render(<HomeVitaCloud {...props} steps={null} />);
-    expect(view.container.querySelector("time")?.dateTime).toBe(props.localDate);
-    expect(view.container.querySelector(".hm2-day-toggle")).toBeNull();
-
-    view.rerender(<HomeVitaCloud {...props} steps={{ value: 3, goal: 5 }} />);
-    fireEvent.click(view.getByText("Mostrar actividades completadas"));
-    expect(view.getByText("3/5")).toBeTruthy();
-    expect(view.container.querySelectorAll('.hm2-day-bar[data-lit="true"]')).toHaveLength(3);
-    view.rerender(<HomeVitaCloud {...props} steps={{ value: 4, goal: 5 }} />);
-    expect(view.getByText("4/5")).toBeTruthy();
-    view.rerender(<HomeVitaCloud {...props} localDate="2026-12-15" steps={{ value: 0, goal: 5 }} />);
-    expect(view.container.querySelector("time")?.dateTime).toBe("2026-12-15");
+  it("abre el resumen sin mostrar la fecha ni activar Vita y detiene la onda fuera de vista", () => {
+    const props = { onOpenDay: vi.fn(), suggestion: null, loading: false, expanded: false, onOpen: vi.fn() };
+    const view = render(<HomeVitaCloud {...props} />);
+    expect(view.container.querySelector("time")).toBeNull();
+    const signal = view.container.querySelector(".hm2-signal-content svg");
+    expect(signal?.getAttribute("data-active")).toBe("true");
+    fireEvent.click(view.getByText("Tu día"));
+    expect(props.onOpenDay).toHaveBeenCalledOnce();
     expect(props.onOpen).not.toHaveBeenCalled();
+    view.rerender(<HomeVitaCloud {...props} blocked />);
+    expect(signal?.getAttribute("data-active")).toBe("false");
+    view.rerender(<HomeVitaCloud {...props} inView={false} />);
+    expect(signal?.getAttribute("data-active")).toBe("false");
   });
 
   it("la nube de llamada activa restaura la llamada", () => {

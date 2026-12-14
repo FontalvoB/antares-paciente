@@ -26,7 +26,7 @@ async function geometry(page) {
   return page.evaluate(async () => {
     const scroll = await document.querySelector(".hm2-content").getScrollElement();
     const bottom = (selector) => document.querySelector(selector)?.getBoundingClientRect().bottom;
-    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-toggle, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-hero-cta, .hm2-remaining-trigger")].map((el) => {
+    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-signal, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-hero-cta, .hm2-remaining-trigger")].map((el) => {
       const native = el.shadowRoot?.querySelector('[part="native"]') ?? el;
       const { width, height } = native.getBoundingClientRect();
       return { width, height };
@@ -40,7 +40,7 @@ async function geometry(page) {
       scrollTop: scroll.scrollTop,
       scrollX: scroll.scrollWidth - scroll.clientWidth,
       documentScrollX: document.documentElement.scrollWidth - innerWidth,
-      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-day-reading, .hm2-metric-value, .wh-plan-progress-copy")]
+      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-signal-content, .hm2-metric-value, .wh-plan-progress-copy")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
       smallestTarget: Math.min(...controls.flatMap(({ width, height }) => [width, height])),
       labelSizes: [".hm2-quick-label", ".hm2-protocol-label", ".hm2-hero-meta"].map((selector) => {
@@ -138,23 +138,20 @@ async function review(width, height, lang, variant = "weight") {
     };
     assertReflow(initial);
     assert.equal(initial.scrollTop, 0);
-    const display = page.locator(".hm2-day-toggle");
-    const optics = display.locator(".hm2-day-optics");
-    await expect(display.locator("time")).toHaveAttribute("datetime", "2026-12-14");
-    await expect(optics).toHaveCSS("animation-name", variant === "gain" ? "dayOpticsScan" : "none");
+    const signal = page.locator(".hm2-day-signal");
+    await expect(page.locator(".hm2-head-row time")).toHaveCount(0);
+    await expect(signal.getByRole("button")).toHaveAccessibleName(lang === "es" ? "Tu día" : "Your day");
+    await expect(signal.locator(".hm2-signal-pulse")).toHaveCSS("animation-name", variant === "gain" ? "homeSignalPulse" : "none");
     const greeting = await page.locator(".hm2-greeting").boundingBox();
-    assert.ok((await display.boundingBox()).y < greeting.y + greeting.height);
-    await display.click();
-    await expect(display.locator("strong")).toHaveText("0/5");
-    await expect(display.locator(".hm2-day-bar")).toHaveCount(5);
-    assert.equal((await geometry(page)).planBottom, initial.planBottom);
-    if (capture && width === 390 && lang === "es" && variant === "weight") {
-      await page.mouse.move(0, 0);
-      await expect(display).toHaveCSS("opacity", "1");
-      await screenshot("-activity");
+    assert.ok((await signal.boundingBox()).y < greeting.y + greeting.height);
+    if (width === 390 && variant === "weight") {
+      await signal.click();
+      const sheet = page.locator("ion-modal.hm2-remaining");
+      await expect(sheet.locator(".hm2-remaining-list")).toBeVisible();
+      await sheet.locator(".hm2-remaining-close").click();
+      await expect(sheet).toBeHidden();
+      assert.equal((await geometry(page)).planBottom, initial.planBottom);
     }
-    await display.click();
-    await expect(display.locator("time")).toBeVisible();
     if (width === 390) {
       assert.ok(initial.planBottom <= initial.dockTop, JSON.stringify(initial));
       assert.ok(initial.nowBottom <= initial.dockTop && initial.stepsBottom <= initial.dockTop);

@@ -137,8 +137,8 @@
   color: var(--aw-ink);
   overflow-wrap: anywhere;
 }
-/* Visor de fecha y actividad. La trama LED es decorativa. */
-.hm2-screen ion-button.hm2-day-toggle {
+/* La onda se integra en el saludo, sin superficie propia. */
+.hm2-screen ion-button.hm2-day-signal {
   margin: 0;
   height: auto;
   min-height: var(--ui-target);
@@ -146,95 +146,54 @@
   --padding-end: 0;
   --padding-top: 0;
   --padding-bottom: 0;
-  --border-radius: var(--ui-radius-sm);
   --background-activated: transparent;
+  --color: var(--ui-primary-pressed);
   text-transform: none;
   letter-spacing: normal;
 }
-.hm2-day-toggle::part(native):focus-visible {
+.hm2-day-signal::part(native):focus-visible {
   outline: var(--ui-focus-width) solid var(--ui-focus);
   outline-offset: var(--ui-focus-offset);
 }
-.hm2-day-display {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-2);
-  min-block-size: var(--ui-target);
-  padding: var(--ui-space-1) var(--ui-space-2);
-  background: var(--ui-surface-media);
-  border-radius: var(--ui-radius-sm);
-  color: var(--ui-on-primary);
-}
-.hm2-day-matrix {
-  --dot: var(--ui-space-1);
-  display: flex;
-  position: relative;
-  justify-content: space-between;
-  align-items: center;
-  width: calc(9 * var(--dot));
-  height: calc(7 * var(--dot));
-  color: var(--ui-display-led);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  -webkit-mask-image: radial-gradient(circle, black 56%, transparent 64%);
-  mask-image: radial-gradient(circle, black 56%, transparent 64%);
-  -webkit-mask-size: var(--dot) var(--dot);
-  mask-size: var(--dot) var(--dot);
-}
-.hm2-day-optics {
-  position: absolute;
-  inset: var(--dot);
-  display: flex;
-  justify-content: space-between;
-}
-.hm2-day-optics::before,
-.hm2-day-optics::after {
-  content: "";
-  width: calc(2 * var(--dot));
-  border-radius: var(--ui-radius-pill);
-  background: currentColor;
-}
-.hm2-day-bar {
-  width: var(--dot);
-  height: var(--dot);
-  background: currentColor;
-}
-.hm2-day-bar[data-lit="true"] { height: 100%; }
-.hm2-day-reading {
+.hm2-signal-content {
   display: grid;
-  inline-size: 4.5rem;
-  text-align: end;
+  justify-items: center;
   font: var(--ui-text-label);
   font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: 1.2;
 }
-@media (max-width: 359px) {
-  .hm2-day-display { gap: var(--ui-space-1); }
+.hm2-signal-content > span {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
 }
-.hm2-day-reading > span {
-  color: var(--ui-display-led);
+.hm2-signal-content svg {
+  width: 5.5rem;
+  max-width: 112px;
+  color: var(--ui-primary);
 }
-.hm2-day-reading > span::first-letter { text-transform: uppercase; }
-.hm2-day-reading strong { font-size: 1rem; }
+.hm2-signal-pulse { stroke-dashoffset: -27; }
 @media (prefers-reduced-motion: no-preference) {
-  .hm2-day-optics { animation: dayOpticsScan 5s infinite; }
-  .hm2-day-bar { animation: dayBarScan var(--motion-enter) var(--motion-ease-out) backwards; }
-  .hm2-day-bar:nth-child(2) { animation-delay: 30ms; }
-  .hm2-day-bar:nth-child(3) { animation-delay: 60ms; }
-  .hm2-day-bar:nth-child(4) { animation-delay: 90ms; }
-  .hm2-day-bar:nth-child(5) { animation-delay: 120ms; }
-  .hm2-day-reading { animation: dayReadingIn var(--motion-base) var(--motion-ease-out); }
+  .hm2-signal-content svg[data-active="true"] > * {
+    transform-origin: center;
+    animation: homeSignalWave 4s ease-in-out infinite;
+  }
+  .hm2-signal-content svg[data-active="true"] > :nth-child(2) { animation-delay: -1s; }
+  .hm2-signal-content svg[data-active="true"] > :nth-child(3) { animation-delay: -2s; }
+  .hm2-signal-content svg[data-active="true"] > g { animation-delay: -3s; }
+  .hm2-signal-content svg[data-active="true"] .hm2-signal-pulse {
+    animation: homeSignalPulse 4s ease-in-out infinite;
+  }
 }
-/* Pausas entre gestos. Cada barrido o parpadeo dura como máximo 300 ms. */
-@keyframes dayOpticsScan {
-  0%, 6%, 50%, 56%, 100% { transform: none; }
-  3%, 53% { transform: scaleY(.2); }
-  12%, 28% { transform: translateX(calc(-1 * var(--dot))); }
-  34%, 44% { transform: translateX(var(--dot)); }
+@keyframes homeSignalWave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(.4); }
 }
-@keyframes dayBarScan { from { height: 100%; } }
-@keyframes dayReadingIn { from { opacity: 0; transform: translateY(var(--ui-space-1)); } }
+@keyframes homeSignalPulse {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
 /* Objetivo bajo el saludo: texto de cabecera, sin tarjeta. */
 .hm2-screen ion-button.hm2-goal,
 .hm2-goal-loading {

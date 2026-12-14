@@ -6,8 +6,7 @@ import { useI18n } from "../../../i18n/I18nContext";
 import type { VitaSuggestion } from "../vita/vita-suggestions";
 import { vitaBubble } from "../vita/vita-bubble";
 import { useHomeEntrance } from "./home-motion";
-import { HomeDayDisplay } from "./HomeDayDisplay";
-import type { Progress } from "./home-today";
+import { HomeDaySignal } from "./HomeDaySignal";
 import { HomeVitaBubble } from "./HomeVitaBubble";
 import { BUBBLE_TIMING, useVitaBubbleSchedule } from "./useVitaBubbleSchedule";
 
@@ -16,8 +15,7 @@ const seenTipsThisSession = new Set<string>();
 
 interface CloudProps {
   greeting?: string;
-  localDate?: string;
-  steps?: Progress | null;
+  onOpenDay?: () => void;
   children?: ReactNode;
   goalProgress?: ReactNode;
   headRef?: Ref<HTMLDivElement>;
@@ -55,7 +53,7 @@ type ViewProps = Omit<CloudProps, "onOpen" | "onDismiss" | "intro" | "suggestion
 };
 
 const CloudView = memo(function CloudView({
-  children, goalProgress, greeting, localDate, steps, headRef, expanded, activeCallLabel, blocked = false, inView = true,
+  children, goalProgress, greeting, onOpenDay, headRef, expanded, activeCallLabel, blocked = false, inView = true,
   actions, tipId, tipText, introText,
 }: ViewProps) {
 
@@ -123,7 +121,7 @@ const CloudView = memo(function CloudView({
         <div className="hm2-greeting-group" ref={greetingRef} tabIndex={-1}>
           {greeting ? <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1> : children}
         </div>
-        {localDate && <HomeDayDisplay key={localDate} localDate={localDate} steps={steps} />}
+        {onOpenDay && <HomeDaySignal active={inView && !blocked && !expanded} onOpen={onOpenDay} />}
       </div>
       {goalProgress}
       <div className="hm2-bubble-space">
