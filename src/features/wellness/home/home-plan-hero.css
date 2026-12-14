@@ -45,6 +45,8 @@
 }
 .hm2-hero .hm2-protocol-label {
   white-space: normal;
+  /* Sin recorte: el recorte de una línea cortaba tildes como la de «Ánimo». */
+  overflow: visible;
   overflow-wrap: anywhere;
   hyphens: auto;
   text-align: center;

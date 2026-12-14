@@ -159,7 +159,7 @@ describe("verifiedPlanGoal (AWA-214)", () => {
   });
   it("con cuenta del Motor exige dueño y fecha del plan vigente", () => {
     const owned = plan("def", "acct");
-    expect(verifiedPlanGoal(owned, ready("2026-11-02"), "acct")).toBe("Definir");
+    expect(verifiedPlanGoal(owned, ready("2026-11-02"), "acct")).toBe("Definición muscular");
     expect(verifiedPlanGoal(owned, ready("2026-11-02"), "other")).toBeNull();
     expect(verifiedPlanGoal(plan("def"), ready("2026-11-02"), "acct")).toBeNull();
     expect(verifiedPlanGoal(owned, ready("2026-10-01"), "acct")).toBeNull();

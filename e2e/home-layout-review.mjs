@@ -109,7 +109,7 @@ async function review(width, height, lang, variant = "weight") {
       await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
       await expect(page.locator(".hm2-quick-meta")).toHaveCount(0);
       if (variant === "gain") await expect(goal).toContainText("Subir masa muscular");
-      if (variant === "weight") await expect(goal).toContainText(lang === "es" ? "Definir" : "Improve muscle definition");
+      if (variant === "weight") await expect(goal).toContainText(lang === "es" ? "Definición muscular" : "Muscle definition");
       await expect(goal).toContainText(variant === "empty" ? "Registra tu peso"
         : variant === "gain" ? "62 → 68 kg" : lang === "es" ? "74,6 → 71,6 kg" : "74.6 → 71.6 kg");
       const progress = goal.locator("ion-progress-bar");
