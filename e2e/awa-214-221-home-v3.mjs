@@ -240,11 +240,11 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
         await page.setViewportSize({ width, height: 870 });
         const shortcuts = page.locator(".hm2-quick");
         await shortcuts.locator('[data-quick="symptoms"]').getByRole("button").press("Tab");
-        const emergency = shortcuts.locator('[data-quick="emergency"]').getByRole("button", {
-          name: "Contacto de emergencia. Sin registrar", exact: true,
+        const pace = shortcuts.locator('[data-quick="pace"]').getByRole("button", {
+          name: lang === "es" ? "Acelerar tu plan" : "Speed up your plan", exact: true,
         });
-        await expect(emergency).toBeFocused();
-        await expect(emergency).toHaveCSS("outline-width", "2px");
+        await expect(pace).toBeFocused();
+        await expect(pace).toHaveCSS("outline-width", "2px");
       }
     }
     const es = lang === "es";
