@@ -168,6 +168,10 @@ async function review(width, height, lang, variant = "weight") {
       if (width !== 390) await page.locator(".hm2-hero-cta").click({ trial: true });
     }
     if (width === 390 && lang === "es" && variant === "weight") {
+      await page.locator(".hm2-content").evaluate(async (content) => {
+        const scroll = await content.getScrollElement();
+        scroll.scrollTop = 0;
+      });
       await page.locator(".hm2-dock-vita").press("Shift+Enter");
       const panel = page.locator('[data-vita-panel="home"]');
       await panel.getByRole("button", { name: "Adjuntar al chat" }).click();
@@ -176,10 +180,12 @@ async function review(width, height, lang, variant = "weight") {
         await expect(attachments.getByRole("button", { name, exact: true })).toBeVisible();
       }
       await attachments.getByRole("button", { name: "Cancelar", exact: true }).click();
+      await expect(attachments).toBeHidden();
       await panel.getByRole("button", { name: "Cerrar Vita" }).click();
       await expect(panel).toBeHidden();
+      await expect(goal).toBeVisible();
     }
-    if (width === 390 && lang === "es" && (variant === "weight" || variant === "empty")) {
+    if (variant === "gain" || variant === "empty") {
       await goal.click();
       await expect(page.getByRole("heading", { name: "Peso e IMC", exact: true })).toBeVisible();
     }
