@@ -7,6 +7,23 @@ export const captureLabels: Record<string, string> = {
   step: "Paso", symptom: "Síntoma", day: "Día del plan", minutes: "Duración (min)",
 };
 
+const metrics: Record<string, string> = {
+  weight: "Peso", heart_rate: "Frecuencia cardíaca", systolic_bp: "Presión sistólica",
+  diastolic_bp: "Presión diastólica", o2_saturation: "Saturación de oxígeno", temperature_c: "Temperatura",
+};
+const units: Record<string, string> = { kg: "kg", mmhg: "mmHg", pct: "%", celsius: "°C" };
+
+export function captureRows(data: Record<string, string | number>, lang: string, t: (key: string) => string) {
+  const metric = metrics[data.metricCode];
+  const unit = data.unitCode === "bpm" ? t("lpm") : units[data.unitCode];
+  const merge = metric && unit && typeof data.value === "number";
+  return Object.entries(data).flatMap(([key, value]) => {
+    if (merge && (key === "metricCode" || key === "unitCode")) return [];
+    if (merge && key === "value") return [{ label: t(metric), value: `${displayValue(key,value,lang)} ${unit}` }];
+    return [{ label: t(captureLabels[key]), value: displayValue(key,value,lang) }];
+  });
+}
+
 export function displayValue(field: string, value: string | number, language: string) {
   if (field === "mealCode" && typeof value === "string") {
     const meals: Record<string, [string, string]> = {

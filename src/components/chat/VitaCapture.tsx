@@ -5,7 +5,7 @@ import { sessionUserId } from "../../utils/sessionIdentity";
 import { confirmCapture, hasCaptureDetails, type CaptureAction } from "../../services/chat/vita-capture";
 import { VitaCaptureCard } from "./VitaCaptureCard";
 
-import { captureLabels as labels, displayValue } from "./captureFields";
+import { captureRows } from "./captureFields";
 
 export function VitaCapture({ action, channel, onEdit, onDecision }: {
   action: CaptureAction;
@@ -23,9 +23,7 @@ export function VitaCapture({ action, channel, onEdit, onDecision }: {
         id: action.proposalId,
         incomplete: !hasCaptureDetails(action),
         summary: action.resumen,
-        fields: Object.entries(action.campos).map(([key, value]) => ({
-          label: t(labels[key]), value: displayValue(key, value, lang),
-        })),
+        fields: captureRows(action.campos, lang, t),
         expiresAt: action.expiresAt,
         unusual: action.requiresAdditionalConfirmation,
       }}

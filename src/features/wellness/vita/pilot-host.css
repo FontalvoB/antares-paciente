@@ -62,16 +62,46 @@
 .vita-pilot-sheet ion-input { margin-bottom: 10px; }
 .vita-pilot-sheet ion-button { min-height: 44px; min-width: 44px; }
 .vita-pilot-sheet .vita-capture { width: 100%; margin: 0; }
-.vita-pilot-batch section {
-  background: color-mix(in srgb, var(--ion-color-primary) 8%, transparent);
-  border-radius: 16px;
-  padding: 12px;
-  margin-block: 8px;
-  overflow-wrap: anywhere;
+.vita-pilot-batch { font: var(--ui-text-body-l); color: var(--aw-ink); }
+.vita-pilot-batch section { border-bottom: 1px solid var(--aw-line); }
+.vita-batch-item { display: flex; gap: 8px; align-items: flex-start; }
+.vita-batch-item > img, .vita-batch-item > ion-icon {
+  margin-top: 9px; width: 30px; height: 30px; flex: none; border-radius: 10px;
+  object-fit: cover; box-sizing: border-box; padding: 4px;
+  color: var(--aw-iris-ink); background: var(--aw-iris-soft);
 }
-.vita-pilot-batch dl { margin: 6px 0 0; }
-.vita-pilot-batch dl > div { display: flex; justify-content: space-between; gap: 8px; }
-.vita-pilot-batch dd { font-weight: 600; margin: 0; text-align: right; }
+[data-kind="record_water"] .vita-batch-item > ion-icon:first-child {
+  background: color-mix(in srgb, var(--aw-aqua) 25%, var(--aw-surface)); color: var(--aw-deep);
+}
+.vita-batch-item > img, .vita-batch-item > .vita-received {
+  background: var(--ui-success-soft); color: var(--ui-success-ink);
+}
+.vita-batch-item details { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vita-batch-item summary {
+  cursor: pointer; display: flex; gap: 4px; min-height: 48px; align-items: center;
+  justify-content: space-between;
+}
+.vita-batch-item summary::-webkit-details-marker { display:none; }
+.vita-batch-item summary span:first-child { font-weight: 500; }
+.vita-batch-item summary span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.vita-batch-item dl, .vita-batch-item details > div { font: var(--ui-text-body); }
+.vita-batch-item dl > div { display:flex; justify-content:space-between; gap:4px; }
+.vita-batch-item dd { margin: 0; }
+.vita-batch-item ion-button { flex-shrink: 0; margin: 0; height: 48px; --padding-start: 4px; --padding-end: 4px; }
+.vita-batch-item > .vita-received { margin-inline: 9px; }
+.vita-pilot-batch ion-button[fill="clear"] { --color: var(--aw-iris-ink); }
+.vita-pilot-batch p { font: var(--ui-text-body); }
+.vita-pilot-sheet:has(.vita-pilot-batch) header {
+  position: sticky; top: -14px; z-index: 2; background: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vita-pilot-sheet:has(.vita-pilot-batch) { animation: vita-sheet-arrive 260ms cubic-bezier(.2,.85,.32,1.16); }
+  .vita-pilot-batch section { animation: vita-item-arrive 180ms ease-out backwards; }
+  .vita-received { animation: vita-check 220ms cubic-bezier(.22,.98,.4,1.2); }
+}
+@keyframes vita-sheet-arrive { from { translate: 0 18px; opacity: 0; } }
+@keyframes vita-item-arrive { from { translate: 0 8px; opacity: 0; } }
+@keyframes vita-check { from { scale: .8; opacity: 0; } }
 .vita-pilot-backdrop { position: fixed; inset: 0 0 var(--pilot-dock, var(--nav-h)); background: rgb(20 19 46 / 22%); z-index: 20999; }
 .vita-pilot-sheet:focus { outline: none; }
 .vita-pilot-card > p { text-align: center; font-size: .9375rem; margin: 10px 0 0; }
