@@ -1,6 +1,7 @@
 import { ApiError, apiFetch } from "../../utils/apiClient";
-import { assertLegalConsentOwner, requireLegalConsent } from "../../utils/legalConsents";
+import { assertLegalConsentOwner, isLegalConsentError, requireLegalConsent } from "../../utils/legalConsents";
 import type { VitaRequestContext } from "./vita-service";
+import { voiceEvent } from "./vita-voice-events";
 
 const fieldsByKind = {
   record_measurement: ["metricCode", "value", "unitCode", "observedAt"],
@@ -78,6 +79,27 @@ interface CaptureReceipt {
 }
 
 export async function confirmCapture(action: CaptureAction, unusual: boolean,
+  context: VitaRequestContext, channel: "voice" | "chat") {
+  if (channel !== "voice") return submitCapture(action, unusual, context, channel);
+  const since = performance.now();
+  const tool = action.kind;
+  voiceEvent("confirm", "confirmed", { tool });
+  try {
+    const status = await submitCapture(action, unusual, context, channel);
+    if (status === "saved") voiceEvent("receipt", "received", { since, tool });
+    else if (status === "expired") voiceEvent("confirm", "expired", { since, tool });
+    // `unusual` vuelve a preguntar: todavía no hay resultado.
+    else if (status === "blocked") voiceEvent("receipt", "error", { since, tool });
+    return status;
+  } catch (error) {
+    if (isLegalConsentError(error)) voiceEvent("consent", "voice_missing", { tool });
+    // Si la persona cerró antes de la respuesta, el resultado no se conoce.
+    else if (!context.signal.aborted) voiceEvent("receipt", error instanceof ApiError && error.errorType === "TIMEOUT" ? "timeout" : "error", { since, tool });
+    throw error;
+  }
+}
+
+async function submitCapture(action: CaptureAction, unusual: boolean,
   context: VitaRequestContext, channel: "voice" | "chat") {
   const { owner, signal, language } = context;
   if (!owner || !hasCaptureDetails(action) || (action.requiresAdditionalConfirmation && !unusual)) return "blocked";

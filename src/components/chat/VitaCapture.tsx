@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useI18n } from "../../i18n/I18nContext";
 import { getAccessToken } from "../../utils/authApi";
 import { sessionUserId } from "../../utils/sessionIdentity";
 import { confirmCapture, hasCaptureDetails, type CaptureAction } from "../../services/chat/vita-capture";
+import { voiceEvent } from "../../services/chat/vita-voice-events";
 import { VitaCaptureCard } from "./VitaCaptureCard";
 
 import { captureRows } from "./captureFields";
@@ -16,6 +17,10 @@ export function VitaCapture({ action, channel, onEdit, onDecision }: {
   const { t, lang } = useI18n();
   const owner = sessionUserId(getAccessToken());
   const initialOwner = useRef(owner);
+  const { proposalId, kind } = action;
+  useEffect(() => {
+    if (channel === "voice") voiceEvent("card_shown", "shown", { tool: kind });
+  }, [channel, proposalId, kind]);
   if (!owner || initialOwner.current !== owner) return null;
   return (
     <VitaCaptureCard
@@ -29,6 +34,7 @@ export function VitaCapture({ action, channel, onEdit, onDecision }: {
       }}
       decide={async (decision, signal) => {
         if (decision === "cancel") {
+          if (channel === "voice") voiceEvent("confirm", "declined", { tool: kind });
           onDecision?.("cancelled");
           return { status: "cancelled" };
         }

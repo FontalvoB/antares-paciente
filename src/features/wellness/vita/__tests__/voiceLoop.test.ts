@@ -3,6 +3,9 @@ import {inboxEntry} from "../inbox-action";
 import {voiceLoop} from "../voiceLoop";
 import type {PilotSession} from "../PilotHost";
 
+const recorded=vi.hoisted(()=>vi.fn());
+vi.mock("../../../../services/chat/vita-voice-events",()=>({voiceEvent:recorded}));
+
 afterEach(()=>vi.useRealTimers());
 function testTurn(progress: boolean) {
   let state=0;
@@ -90,4 +93,20 @@ it.each(["wellness-vitals","protocol","prof"])("espera el fin del scroll en %s a
   await vi.advanceTimersByTimeAsync(400);
   expect(await response).toMatchObject({status:"changed",view:{nodes:[{ref:"5",position:452}]}});
   expect(session.interact).toHaveBeenCalledTimes(1);
+});
+
+it("registra el resultado de cada gesto sin referencias ni valores",async()=>{
+  vi.useFakeTimers();
+  recorded.mockClear();
+  const {loop}=testTurn(true);
+  loop.begin("turn");
+  await loop.invoke({action:"observe"});
+  const response=loop.invoke({action:"tap",ref:"1",value:"dato privado"});
+  await vi.runAllTimersAsync();
+  await response;
+  await loop.invoke({action:"tap",ref:"no existe"});
+  expect(recorded.mock.calls.map(([stage,code,details])=>[stage,code,details.screen,details.tool])).toEqual([
+    ["gesture","observed","home","observe"],["gesture","changed","home","tap"],["gesture","stale","home","tap"],
+  ]);
+  expect(JSON.stringify(recorded.mock.calls)).not.toContain("dato privado");
 });

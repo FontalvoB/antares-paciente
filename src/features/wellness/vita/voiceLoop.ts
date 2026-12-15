@@ -2,6 +2,7 @@ import { inboxEntry } from "./inbox-action";
 import contract from "./pilot-catalog.json";
 import type { PilotSession } from "./PilotHost";
 import type { Gesture } from "./visible";
+import { voiceEvent, type VoiceStages } from "../../../services/chat/vita-voice-events";
 
 const gestures = new Set(["tap","type","clear","select","toggle","scroll","back","open","close","swipe"]);
 type Snapshot = ReturnType<NonNullable<PilotSession["observe"]>>;
@@ -17,7 +18,7 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
   let offset = 0;
   const valid = () => session.observe && session.interact && !session.signal.aborted &&
     !document.hidden && remaining > 0 && performance.now() < expires;
-  return {
+  const loop = {
     begin(id: string) {
       if (id && id !== turn && !busy) {
         turn = id;
@@ -97,6 +98,19 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
         remaining = 0;
         return {status:"interrupted"};
       } finally { busy = false; }
+    },
+  };
+  return {
+    begin: loop.begin,
+    async invoke(input: Record<string,unknown>) {
+      const since = performance.now();
+      const screen = observed?.screen;
+      const result = await loop.invoke(input);
+      voiceEvent("gesture", result.status as VoiceStages["gesture"], {
+        since, screen: "view" in result ? result.view?.screen : screen,
+        tool: typeof input.action === "string" ? input.action : undefined,
+      });
+      return result;
     },
   };
 }
