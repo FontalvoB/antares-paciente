@@ -493,11 +493,28 @@ export function PilotHost({ session }: { session: PilotSession }) {
         }
       }
     };
-    session.loop = voiceLoop(session, async () => {
+    session.loop = voiceLoop(session, async destination => {
       guard();
       if (active || sheet.current) throw Error("PILOT_BUSY");
       latest.current.minimizeVoice();
       await mounted(() => revision && !document.querySelector(".voice-modal.show-modal") ? true : undefined,signal);
+      if (!destination || destination === latest.current.screen) return;
+      guard();
+      if (active || sheet.current || !Object.hasOwn(vitaScreens,destination) || !safeToMove())
+        throw Error("PILOT_BLOCKED");
+      reading?.abort();
+      local = active = true;
+      setRunning(true);
+      try {
+        await takeOff();
+        await goto(destination as Screen);
+        await send("screen");
+      } finally {
+        land();
+        local = active = false;
+        setRunning(false);
+        if (!signal.aborted) void listen().catch(fail);
+      }
     });
     if (!session.signal.aborted) void send("start").then(listen).catch(fail);
     return () => {

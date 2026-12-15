@@ -1,3 +1,4 @@
+import contract from "./pilot-catalog.json";
 import type { PilotSession } from "./PilotHost";
 import type { Gesture } from "./visible";
 
@@ -6,7 +7,7 @@ type Snapshot = ReturnType<NonNullable<PilotSession["observe"]>>;
 const signature = (view: Snapshot) => JSON.stringify(view, (field, value) => field === "ref" ? undefined : value);
 
 /** El modelo elige el siguiente paso. El dispositivo custodia turno, referencias y decisiones. */
-export function voiceLoop(session: PilotSession, prepare: () => Promise<void>) {
+export function voiceLoop(session: PilotSession, prepare: (destination?: string) => Promise<void>) {
   let remaining = 0;
   let busy = false;
   let turn = "";
@@ -31,9 +32,19 @@ export function voiceLoop(session: PilotSession, prepare: () => Promise<void>) {
         if (input.action === "observe") {
           if (input.offset !== undefined && (!Number.isSafeInteger(input.offset) || Number(input.offset)<0)) return { status:"invalid" };
           offset = Number(input.offset ?? 0);
-          await prepare();
+          const route = input.value;
+          if (route !== undefined && (typeof route !== "string" || route.length > 1024 || offset))
+            return {status:"invalid"};
+          const destination = typeof route === "string" ? route.split("|",1)[0] : "";
+          if (destination && !contract.catalog.navigate.includes(destination)) return {status:"invalid"};
+          await prepare(destination || undefined);
           if (!valid()) return {status:"inactive"};
           observed = session.observe!(offset);
+          if (destination && observed.screen !== destination) {
+            observed = undefined;
+            remaining = 0;
+            return {status:"unverified"};
+          }
           return {status:"observed",dataOnly:true,remaining,view:observed};
         }
         const {ref,action,value} = input;

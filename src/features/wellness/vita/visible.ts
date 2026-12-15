@@ -208,7 +208,12 @@ export class VisibleControls {
     for (const el of walk(root)) {
       if (!visible(el) || i++ < offset) continue;
       const info = describeControl(el,screen);
-      const ref = this.generation.toString(36)+"."+i.toString(36)+"."+crypto.randomUUID().slice(0,8);
+      // Una generación no reutiliza las refs de otra página. El sufijo conserva 32 bits
+      // de entropía y evita confundir números dictados con identificadores del dispositivo.
+      const suffix = crypto.randomUUID().slice(0,8).replace(/[0-9a-f]/g,
+        digit => String.fromCharCode(97+parseInt(digit,16)));
+      const ref = this.generation.toString(36)+"."+suffix;
+      if (this.refs.has(ref)) throw Error("PILOT_DUPLICATE_REF");
       result.nodes.push({ref,...info});
       if (encoder.encode(JSON.stringify(result)).length > 2020) {
         result.nodes.pop(); result.next = i-1; break;
