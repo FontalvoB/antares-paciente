@@ -52,6 +52,31 @@ it("no acepta etiquetas de navegación de un artículo externo",()=>{
   article.append(node);
   expect(control.observe().nodes[0]).toMatchObject({dataOnly:true,name:"[contenido externo]"});
 });
+it("usa el viewport interno de Inicio sin enviar su contenido",async()=>{
+  const {node,control,fly,decide,controller}=fixture('<button>Inicio</button>');
+  const content=document.createElement("ion-content");
+  content.className="hm2-content";
+  content.textContent="dato privado";
+  const inner=document.createElement("div");
+  inner.setAttribute("part","scroll");
+  inner.scrollBy=vi.fn();
+  inner.scrollTop=24;
+  content.attachShadow({mode:"open"}).appendChild(inner);
+  node.replaceWith(content);
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>content});
+  const [viewport]=control.observe().nodes;
+  expect(viewport).toMatchObject({role:"scroll",risk:"free",name:"",position:24});
+  expect(await control.act({ref:viewport.ref,action:"scroll",value:"down"},controller.signal,fly,decide)).toBe("dispatched");
+  expect(inner.scrollBy).toHaveBeenCalledOnce();
+  expect(decide).not.toHaveBeenCalled();
+});
+it("avanza la tarjeta real de Inicio con un solo gesto",async()=>{
+  const {act,click,decide,snapshot}=fixture('<ion-button class="hm2-day-signal" data-vita-read>Dato<span class="hm2-signal-pages"><i data-current="true"></i></span></ion-button>');
+  expect(snapshot.nodes[0]).toMatchObject({name:"Carrusel",position:0,risk:"free"});
+  expect(await act("swipe","right")).toBe("dispatched");
+  expect(click).toHaveBeenCalledOnce();
+  expect(decide).not.toHaveBeenCalled();
+});
 it("solo expone la tarjeta parcialmente tapada si queda una zona alcanzable",()=>{
   const {node,control}=fixture('<button data-vita-read>Año 365</button>');
   vi.mocked(node.getBoundingClientRect).mockReturnValue(new DOMRect(0,600,120,140));
