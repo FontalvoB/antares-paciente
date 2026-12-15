@@ -9,6 +9,7 @@ type View = { screen: string; owner: string };
 type NodeInfo = ReturnType<typeof describeControl>;
 type Flight = (element: HTMLElement, signal: AbortSignal) => Promise<void>;
 type Decision = (name: string, signal: AbortSignal, sos?: "call" | "alert") => Promise<boolean>;
+const languageRow = 'ion-item.pf-menu-row[data-vita-language][data-vita-risk="confirm"]';
 const privacyNotice = 'section.wellness-privacy-card[data-vita-read="privacy-notice"]';
 const controls = privacyNotice + ",[data-vita-plan-read],button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
 const denied = "[data-vita-block],.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
@@ -243,7 +244,11 @@ function describeControl(el: HTMLElement, screen: string) {
   const code = risk === "blocked" && !external ? capability(name) : undefined;
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
+    value,
     ...readSection,
+    ...(screen === "prof" && !external && !untrusted && risk === "confirm" &&
+      el.matches(languageRow) && (el.dataset.vitaLanguage === "es" || el.dataset.vitaLanguage === "en")
+      ? {value:el.dataset.vitaLanguage} : {}),
     ...(screen === "protocol" && !untrusted && !external && risk === "free" &&
       el.matches('.pr-steps > li:first-child > button.pr-step-row[type="button"][aria-expanded="false"][aria-controls^="pr-step-"][data-vita-read="protocol-first"]')
       ? {name:"Abrir detalle"} : {}),
@@ -252,7 +257,7 @@ function describeControl(el: HTMLElement, screen: string) {
       ? {name:"Peso"} : {}),
     ...(code ? {capability: code} : {}),
     ...(section || contact ? {focused: document.activeElement === el} : {}),
-    zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
+    zone, risk, disabled: disabled || undefined, dataOnly: untrusted || undefined,
     ...(risk === "free" && !untrusted && !external && screen === "wellness-plan" &&
       el.matches('ion-button.wh-plan-progress[data-vita-calendar][data-vita-read="navigation"]')
       ? {name:"Calendario"} : {}),
@@ -433,7 +438,9 @@ export class VisibleControls {
       if (this.refs.has(ref)) throw Error("PILOT_DUPLICATE_REF");
       // El nombre de confirmación queda localizado. Solo hay alias si el objetivo es único.
       const alias = info.risk === "confirm" && !info.dataOnly &&
-        (screen === "wellness-supplements" && el.matches("ion-button.sp-take")
+        (screen === "prof" && el.matches(languageRow) && info.value && !info.disabled
+          ? "Guardar idioma"
+          : screen === "wellness-supplements" && el.matches("ion-button.sp-take")
           ? "Registrar consumo"
           : screen === "wellness-notifications" && !info.disabled &&
             el.matches('ion-toggle[data-vita-reminder="protocol"]') &&
@@ -456,6 +463,10 @@ export class VisibleControls {
     if (!entry) return "stale";
     const {el,info,key} = entry;
     if (info.risk === "blocked") return "blocked";
+    const language = el.matches(languageRow);
+    if (language && (this.view().screen !== "prof" || info.risk !== "confirm" ||
+        info.dataOnly || step.action !== "tap" || !info.value ||
+        (step.value !== "es" && step.value !== "en") || step.value === info.value)) return "unsupported";
     if (el.matches(contactSummary) && (this.view().screen !== "wellness-emergency" ||
         info.role !== "region" || info.risk !== "free" || info.dataOnly ||
         !["tap","open"].includes(step.action))) return "unsupported";
@@ -482,8 +493,11 @@ export class VisibleControls {
       if (step.action !== "tap" || (operation !== "call" && operation !== "alert") ||
           !await decide(info.name,signal,operation)) return "cancelled";
     }
-    if (info.risk === "confirm" && (!info.name || info.name.length >= 52 ||
-      !await decide(info.name,signal))) return "cancelled";
+    const label = language
+      ? (step.value === "en" ? "Cambiar a inglés" : "Switch to Spanish")
+      : info.name;
+    if (info.risk === "confirm" && (!label || label.length >= 52 ||
+      !await decide(label,signal))) return "cancelled";
     if (!valid()) return "stale";
     await fly(el,signal);
     if (!valid()) return "stale";

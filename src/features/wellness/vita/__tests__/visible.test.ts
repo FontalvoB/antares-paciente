@@ -44,6 +44,38 @@ it("ofrece solo el primer detalle de protocolo cerrado y descarta su referencia 
   expect(f.control.observe().nodes[0].name).not.toBe("Abrir detalle");
 });
 
+const languageItem = '<ion-item class="pf-menu-row" data-vita-language="es" data-vita-risk="confirm" aria-label="Idioma" button></ion-item>';
+it.each([undefined,"es","fr"])("evita invertir el idioma con destino %s",async value=>{
+  document.body.dataset.view="prof";
+  const f=fixture(languageItem);
+  expect(f.snapshot.nodes[0]).toMatchObject({name:"Guardar idioma",value:"es",risk:"confirm"});
+  expect(await f.act("tap",value)).toBe("unsupported");
+  expect(f.decide).not.toHaveBeenCalled();
+  expect(f.click).not.toHaveBeenCalled();
+});
+it("pide el destino explícito y no cambia el idioma sin confirmación",async()=>{
+  document.body.dataset.view="prof";
+  const f=fixture(languageItem);
+  expect(await f.act("tap","en")).toBe("cancelled");
+  expect(f.decide).toHaveBeenCalledWith("Cambiar a inglés",f.controller.signal);
+  expect(f.click).not.toHaveBeenCalled();
+});
+it("invalida la referencia si cambia el idioma durante la revisión",async()=>{
+  document.body.dataset.view="prof";
+  const f=fixture(languageItem);
+  f.decide.mockImplementation(async()=>{ f.node.dataset.vitaLanguage="en";return true; });
+  expect(await f.act("tap","en")).toBe("stale");
+  expect(f.click).not.toHaveBeenCalled();
+});
+it("aplica una sola vez el destino confirmado",async()=>{
+  document.body.dataset.view="prof";
+  const f=fixture(languageItem.replace('"es"','"en"'));
+  f.decide.mockResolvedValue(true);
+  expect(await f.act("tap","es")).toBe("dispatched");
+  expect(f.decide).toHaveBeenCalledWith("Switch to Spanish",f.controller.signal);
+  expect(f.click).toHaveBeenCalledTimes(1);
+});
+
 function fixture(markup: string) {
   document.body.innerHTML = markup;
   const context = {screen: document.body.dataset.view ?? "home", owner: "qa"};

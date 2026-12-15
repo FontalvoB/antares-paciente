@@ -496,6 +496,7 @@ export function ProfilePage() {
                     className="pf-menu-row"
                     aria-label={t("Idioma")}
                     data-vita-risk="confirm"
+                    data-vita-language={lang}
                     onClick={toggleLang}
                   >
                     <span slot="start" className="pf-menu-icon neutral">
