@@ -24,6 +24,26 @@ it.each([reminder.replace("protocol","chest"),reminder.replace('aria-checked="fa
   expect(fixture(markup).snapshot.nodes[0].name).not.toBe("Activar recordatorio");
 });
 
+it("ofrece solo el primer detalle de protocolo cerrado y descarta su referencia al abrirse",async()=>{
+  document.body.dataset.view="protocol";
+  const f=fixture('<button type="button" class="pr-step-row" aria-expanded="false" aria-controls="pr-step-a" data-vita-read="protocol-first">First step</button>');
+  const list=document.createElement("ol");
+  list.className="pr-steps";
+  const item=document.createElement("li");
+  document.body.append(list);
+  list.append(item);
+  item.append(f.node);
+  const first=f.control.observe().nodes[0];
+  expect(first).toMatchObject({name:"Abrir detalle",risk:"free"});
+  f.node.setAttribute("aria-expanded","true");
+  expect(await f.control.act({ref:first.ref,action:"tap"},f.controller.signal,f.fly,f.decide)).toBe("stale");
+  expect(f.click).not.toHaveBeenCalled();
+  expect(f.control.observe().nodes[0].name).not.toBe("Abrir detalle");
+  f.node.setAttribute("aria-expanded","false");
+  list.prepend(document.createElement("li"));
+  expect(f.control.observe().nodes[0].name).not.toBe("Abrir detalle");
+});
+
 function fixture(markup: string) {
   document.body.innerHTML = markup;
   const context = {screen: document.body.dataset.view ?? "home", owner: "qa"};
