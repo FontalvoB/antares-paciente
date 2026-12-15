@@ -120,10 +120,10 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
   return undefined;
 }
 
-const routine = 'h2#sp-today-title[data-vita-section="supplements"]';
 const doseField = '.sp-dose-row[data-vita-draft="supplement-dose"] .ia-stepper-value[role="spinbutton"]';
 // Acusar la edición sin transmitir la dosis ni el nombre del suplemento.
 const doseRevision = new WeakMap<HTMLElement,number>();
+const routine = 'h2#sp-today-title[data-vita-section="supplements"]';
 const unitGroup = '.sp-dose-row .sp-units [role="radiogroup"]';
 function describeControl(el: HTMLElement, screen: string) {
   const inbox = inboxAction(el);
@@ -401,12 +401,12 @@ export class VisibleControls {
     if (!entry) return "stale";
     const {el,info,key} = entry;
     if (info.risk === "blocked") return "blocked";
-    if (el.matches(doseField) && (this.view().screen !== "wellness-supplements-new" ||
-        info.risk !== "free" || info.dataOnly || step.action !== "type")) return "unsupported";
     if (el.matches(routine) && (info.role !== "heading" || info.risk !== "free" ||
         info.dataOnly || !["tap","open"].includes(step.action))) return "unsupported";
     if (el.matches(unitGroup) && (this.view().screen !== "wellness-supplements-new" ||
         info.dataOnly || step.action !== "select")) return "unsupported";
+    if (el.matches(doseField) && (this.view().screen !== "wellness-supplements-new" ||
+        info.risk !== "free" || info.dataOnly || step.action !== "type")) return "unsupported";
     const valid = () => {
       const {owner,screen} = this.view();
       return !signal.aborted && !document.hidden && current === this.generation && this.root === topView() &&
@@ -429,13 +429,13 @@ export class VisibleControls {
     if (!valid()) return "stale";
     await fly(el,signal);
     if (!valid()) return "stale";
-    if (el.matches(doseField)) {
-      if (entry.initialDose !== el.getAttribute("aria-valuenow")) return "stale";
-      return await editDose(el,step.value ?? "",valid) ? "dispatched" : "unsupported";
-    }
     if (el.matches(routine)) {
       el.focus({preventScroll:true});
       return document.activeElement === el ? "dispatched" : "unsupported";
+    }
+    if (el.matches(doseField)) {
+      if (entry.initialDose !== el.getAttribute("aria-valuenow")) return "stale";
+      return await editDose(el,step.value ?? "",valid) ? "dispatched" : "unsupported";
     }
     return perform(el,step) ? "dispatched" : "unsupported";
   }
