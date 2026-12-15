@@ -45,6 +45,7 @@ try {
   browser = await chromium.launch();
   for (const [width, height, mode, journey] of c1b ? journeys.map(j=>[390,844,"c1b",j]) : process.env.COP_BATCH ? [[390,844,"batch"],[320,720,"partial"],[430,932,"reject"],[390,844,"editItem"]] :
     process.env.COP_VISIBLE ? [[390,844,"visible"]] :
+    process.env.COP_LOST ? [[390,844,"lost"],[390,844,"expired"],[390,844,"lostScreen"]] :
     [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
       ...(["touch","visible","batch"].includes(mode) ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
@@ -63,6 +64,11 @@ try {
     const shot = name => page.screenshot({ path: resolve(evidence, mode + "-" + name + ".png") });
     await page.addInitScript(({id, token, mode}) => {
       window.pilotFlights = [];
+      if (mode === "expired") {
+        // Cinco minutos sin actividad, acortados solo en la fixture.
+        const later = window.setTimeout;
+        window.setTimeout = (run, ms, ...rest) => later(run, ms === 300250 ? 1500 : ms, ...rest);
+      }
       window.sosChecks = { frames: 0, blocked: 0 };
       window.stopChecks = { frames: 0, overlap: 0 };
       function checkDock() {
@@ -111,7 +117,7 @@ try {
         version: "2026-11-21-health", acceptedAt: now.toISOString(),
       }));
     }, {id, token, mode});
-    let revision = 0, confirmed = 0, published = 0, cancelled = false, ready = 0;
+    let revision = 0, confirmed = 0, published = 0, cancelled = false, ready = 0, starts = 0, lost = 0, reopened = 0;
     const acks = [];
     const clock = {};
     await page.route("**/api/**", async route => {
@@ -140,6 +146,26 @@ try {
       if (path.endsWith("/legal-consents")) return reply({locale: "es", scopes: ["chat","food","voice"].map(scope =>
         ({scope, available:true, accepted:true, disclosureId:"qa", receiptId:"qa", documents:[{locale:"es", versionId:"qa", content:"QA"}]}))});
       if (path.endsWith("/pilot/events")) {
+        if (mode === "expired" && !lost) {
+          // El servidor retiene la espera aunque la sesión caduque mientras tanto.
+          if (clock.waiting) lost = performance.now();
+          else {
+            clock.waiting = true;
+            await new Promise(done => setTimeout(done, 6000));
+            return route.fulfill({contentType:"text/event-stream",body:": keepalive\n\n"}).catch(() => {});
+          }
+        }
+        if (mode === "lostScreen") {
+          await new Promise(done => setTimeout(done, 1000));
+          return route.fulfill({contentType:"text/event-stream",body:": keepalive\n\n"}).catch(() => {});
+        }
+        if ((mode === "lost" && !lost) || (mode === "expired" && !reopened)) {
+          // La sesión anterior ya no se puede abrir: la nueva empieza con su propia revisión.
+          lost = performance.now();
+          revision = 0;
+          return route.fulfill({status:409,contentType:"application/problem+json",
+            body:JSON.stringify({status:409,title:"Conflict",detail:"VITA_PILOT_SESSION_LOST"})});
+        }
         if (journey && !published) {
           published = clock.start = performance.now();
           const frame = {planVersion:1,revision:++revision,index:0,screen:request.postDataJSON().screen,
@@ -170,6 +196,17 @@ try {
       }
       if (path.endsWith("/pilot")) {
         const {operation, screen} = request.postDataJSON();
+        if (operation === "start") {
+          starts++;
+          assert.equal(request.postDataJSON().revision,0);
+          if (lost) reopened = performance.now();
+        }
+        if (operation === "screen" && mode === "lostScreen" && !lost) {
+          lost = performance.now();
+          revision = 0;
+          return route.fulfill({status:409,contentType:"application/problem+json",
+            body:JSON.stringify({status:409,title:"Conflict",detail:"VITA_PILOT_SESSION_LOST"})});
+        }
         if (operation === "ready") ready = Date.now();
         if (operation === "mounted") acks.push([screen, confirmed]);
         if (operation === "cancel") cancelled = true;
@@ -197,6 +234,24 @@ try {
         await execute(page, journey, acks, clock, results);
         assert.equal(confirmed,0);
         assert.deepEqual(errors,[]);
+        continue;
+      }
+      if (["lost","expired","lostScreen"].includes(mode)) {
+        if (mode === "lostScreen") {
+          await page.waitForTimeout(1200);
+          const result = await page.evaluate(async () => {
+            window.qaPilot.loop.begin("orden-1");
+            return window.qaPilot.loop.invoke({action:"observe",value:"prof"});
+          });
+          // La misma orden termina bien: nadie la repite.
+          assert.deepEqual([result.status,result.view?.screen],["observed","prof"]);
+        }
+        // La orden siguiente llega a la sesión nueva sin que la persona haga nada.
+        else await expect(page.locator(".vita-pilot-card")).toContainText("320");
+        assert.deepEqual([starts,cancelled,confirmed],[2,false,0]);
+        assert.deepEqual(errors.filter(e=>!/\/pilot(\/events)?$|409/.test(e)),[]);
+        await shot("reopened");
+        console.log(JSON.stringify({mode,starts,cancelled,confirmed,reopenMs:Math.round(reopened-lost)}));
         continue;
       }
       if (process.env.COP_BATCH) {

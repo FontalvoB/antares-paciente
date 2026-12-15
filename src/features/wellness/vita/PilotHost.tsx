@@ -19,7 +19,7 @@ import type { Screen } from "../../../types";
 import { ApiError, apiPost } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
-import { mounted, parseFrame, safeToMove, visit, visitElement } from "./pilot";
+import { mounted, parseFrame, safeToMove, sessionLifetime, sessionLost, visit, visitElement } from "./pilot";
 import { VisibleControls, type Instruction } from "./visible";
 import { vitaScreens } from "../../../utils/vitaActions";
 import { spokenDecision } from "./spokenDecision";
@@ -156,6 +156,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
     const path = "/api/v1/vita/me/pilot";
     const opts = { expectedUserId: session.owner, signal };
     let revision = 0;
+    let expiry: ReturnType<typeof setTimeout> | undefined;
     let active = false;
     let local = false;
     const controls = new VisibleControls(() => ({
@@ -202,16 +203,42 @@ export function PilotHost({ session }: { session: PilotSession }) {
     });
     const send = async (operation: string) => {
       guard();
-      const raw = await apiPost<unknown>(path, body(operation), opts);
+      let raw: unknown;
+      try {
+        raw = await apiPost<unknown>(path, body(operation), opts);
+      } catch (error) {
+        // Informar la pantalla y abrir sesión dicen lo mismo: se repite una vez sin perder la orden.
+        if (operation !== "screen" || !sessionLost(error)) throw error;
+        guard();
+        revision = 0;
+        raw = await apiPost<unknown>(path, body("start"), opts);
+      }
       guard();
       const frame = parseFrame(raw);
       if (frame.revision <= revision) throw Error("PILOT_STALE");
-      revision = frame.revision;
+      advance(frame.revision);
       return frame;
+    };
+    const advance = (next: number) => {
+      revision = next;
+      clearTimeout(expiry);
+      // Al cumplirse el plazo se vuelve a preguntar. Así la sesión nueva está lista antes de otra orden.
+      expiry = setTimeout(() => {
+        if (signal.aborted || active || sheet.current) return;
+        reading?.abort();
+        void listen().catch(fail);
+      }, sessionLifetime + 250);
+    };
+    const reopen = async () => {
+      revision = 0;
+      const frame = await send("start");
+      if (frame.screen !== latest.current.screen) await send("screen");
+      await listen();
     };
     const stop = () => {
       if (signal.aborted) return;
       lifetime.abort();
+      clearTimeout(expiry);
       controls.invalidate();
       delete session.observe;
       delete session.interact;
@@ -228,8 +255,16 @@ export function PilotHost({ session }: { session: PilotSession }) {
       }
     };
     session.stop = stop;
-    const fail = () => {
+    let reopenedAt = -Infinity;
+    const fail = (error?: unknown) => {
       if (signal.aborted) return;
+      // Un despliegue o la caducidad dejan la sesión ilegible. Sin nada en curso se abre otra.
+      if (sessionLost(error) && !active && !sheet.current && performance.now() - reopenedAt > 5000) {
+        reopenedAt = performance.now();
+        reading?.abort();
+        void reopen().catch(fail);
+        return;
+      }
       if (active) setNotice("Se detuvo el recorrido. Revisa el último paso antes de continuar.");
       stop();
     };
@@ -408,7 +443,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
         const frame = parseFrame(raw);
         if (frame.revision <= revision || frame.index !== 0 || frame.screen !== latest.current.screen)
           throw Error("PILOT_STALE");
-        revision = frame.revision;
+        advance(frame.revision);
         if (!frame.steps.length) continue;
         setDraft(undefined);
         setEditing(false);

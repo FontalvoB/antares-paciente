@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseFrame, pilotControl, safeToMove, visit } from "../pilot";
+import { parseFrame, pilotControl, safeToMove, sessionLost, visit } from "../pilot";
+import { ApiError } from "../../../../utils/apiClient";
 import contract from "../pilot-catalog.json";
 import { vitaScreens } from "../../../../utils/vitaActions";
 
@@ -113,5 +114,14 @@ describe("piloto", () => {
     controller.abort();
     await expect(visit("nutrition.entry", undefined, orb, controller.signal, true)).rejects.toThrow();
     expect(run).toHaveBeenCalledOnce();
+  });
+});
+
+describe("sesión del piloto perdida", () => {
+  it("solo el código propio permite abrir otra", () => {
+    const error = (status: number, detail?: string) => new ApiError({ message: "x", status, detail });
+    expect(sessionLost(error(409, "VITA_PILOT_SESSION_LOST"))).toBe(true);
+    for (const other of [error(409, "VITA_PILOT_STALE"), error(403, "VITA_PILOT_SESSION_LOST"), error(409), Error("VITA_PILOT_SESSION_LOST"), undefined])
+      expect(sessionLost(other)).toBe(false);
   });
 });

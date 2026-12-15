@@ -1,5 +1,6 @@
 import contract from "./pilot-catalog.json";
 import { vitaScreens } from "../../../utils/vitaActions";
+import { ApiError } from "../../../utils/apiClient";
 import { hasCaptureDetails, parseCapture, type CaptureAction } from "../../../services/chat/vita-capture";
 import type { Screen } from "../../../types";
 import { light } from "../../../services/haptics";
@@ -13,6 +14,13 @@ export type PilotAction = { type: "navigate"; destination: Screen } | CaptureAct
 export type PilotFrame = { revision: number; screen: Screen; steps: PilotAction[]; index: number };
 const screen = (v: unknown): v is Screen => typeof v === "string" &&
   contract.catalog.navigate.includes(v) && Object.hasOwn(vitaScreens, v);
+
+/** Vida de la sesión en el servidor sin actividad. No se prolonga: al cumplirse se abre otra. */
+export const sessionLifetime = 5 * 60_000;
+
+/** El servidor ya no puede abrir esta sesión del piloto: se abre otra en la misma llamada. */
+export const sessionLost = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 409 && error.detail === "VITA_PILOT_SESSION_LOST";
 
 export function parseFrame(raw: unknown): PilotFrame {
   if (!raw || typeof raw !== "object") throw Error("PILOT_INVALID");
