@@ -98,9 +98,12 @@ function unique(id: string, page?: Screen) {
   return candidates[0];
 }
 
-export function safeToMove() {
+export function safeToMove(weightSheet: Element | null = null) {
+  const modals = document.querySelectorAll("ion-modal.show-modal:not(.voice-modal)");
+  if (modals.length && !(modals.length === 1 && modals[0] === weightSheet &&
+      weightSheet.matches("ion-modal.wc-sheet"))) return false;
   return !document.hidden && !document.querySelector(
-    "ion-modal.show-modal:not(.voice-modal),ion-alert:not(.overlay-hidden),.sos-overlay," +
+    "ion-alert:not(.overlay-hidden),.sos-overlay," +
     "ion-action-sheet:not(.overlay-hidden),[data-vita-dirty=true],.kb-open,.wellness-privacy-gate"
   );
 }

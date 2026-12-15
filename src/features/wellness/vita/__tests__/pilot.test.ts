@@ -36,6 +36,21 @@ describe("piloto", () => {
     expect(() => parseFrame({ ...frame, steps: Array(6).fill(move) })).toThrow();
     expect(() => parseFrame({ ...frame, planVersion: 2, steps: [move] })).toThrow();
   });
+  it("solo permite editar en la hoja de peso identificada y sin otros bloqueos", () => {
+    const modal = document.createElement("ion-modal");
+    modal.className = "show-modal wc-sheet";
+    document.body.append(modal);
+    expect(safeToMove()).toBe(false);
+    expect(safeToMove(modal)).toBe(true);
+    modal.dataset.vitaDirty = "true";
+    expect(safeToMove(modal)).toBe(false);
+    delete modal.dataset.vitaDirty;
+    const other = modal.cloneNode() as HTMLElement;
+    document.body.append(other);
+    expect(safeToMove(modal)).toBe(false);
+    modal.remove();
+    other.remove();
+  });
   it("protege el borrador editado", () => {
     const input = document.createElement("input");
     document.body.className = "router-page";

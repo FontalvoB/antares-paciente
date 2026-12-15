@@ -126,6 +126,7 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
   return undefined;
 }
 
+const weightField = '.wc-sheet ion-input[data-vita-draft="weight"] input[name="weightKg"][type="text"]';
 const doseField = '.sp-dose-row[data-vita-draft="supplement-dose"] .ia-stepper-value[role="spinbutton"]';
 // Acusar la edición sin transmitir la dosis ni el nombre del suplemento.
 const doseRevision = new WeakMap<HTMLElement,number>();
@@ -236,7 +237,7 @@ function describeControl(el: HTMLElement, screen: string) {
       (risk === "free" && filter) || name.slice(0,52),
     ...readSection,
     ...(screen === "wellness-checkin" && !untrusted && !external && risk === "free" &&
-      el.matches('.wc-sheet ion-input[data-vita-draft="weight"] input[name="weightKg"][type="text"]')
+      el.matches(weightField)
       ? {name:"Peso"} : {}),
     ...(code ? {capability: code} : {}),
     ...(section || contact ? {focused: document.activeElement === el} : {}),
@@ -260,6 +261,7 @@ function localKey(el: HTMLElement, view: View, info: NodeInfo) {
   const fields = form?.querySelectorAll<HTMLInputElement>("input,select,textarea");
   return JSON.stringify([view.owner,view.screen,info,accessible(el),el.getAttribute("href"),
     inboxAction(el)?.goalLabel,
+    el instanceof HTMLInputElement && el.matches(weightField) ? el.value : undefined,
     fields && [...fields].map(field => [field.name,field.value,field.checked])]);
 }
 function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
@@ -393,6 +395,14 @@ export class VisibleControls {
   private readonly view: () => View;
   constructor(view: () => View) { this.view = view; }
   invalidate() { this.refs.clear(); this.generation++; }
+  weightDraftSheet(step: Instruction) {
+    const entry = this.refs.get(step.ref);
+    if (this.view().screen !== "wellness-checkin" || !entry || entry.info.risk !== "free" ||
+        entry.info.dataOnly || !entry.el.matches(weightField) ||
+        (step.action !== "type" && step.action !== "clear")) return null;
+    const modal = entry.el.closest("ion-modal.wc-sheet.show-modal");
+    return modal === this.root && modal === topView() ? modal : null;
+  }
   observe(offset = 0) {
     this.invalidate();
     const {owner, screen} = this.view();
