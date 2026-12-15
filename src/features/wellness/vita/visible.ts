@@ -169,11 +169,13 @@ function describeControl(el: HTMLElement, screen: string) {
   const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
     el.matches("[type=submit],[type=reset]");
   // El destino del historial puede empezar por «Registrar» sin que volver guarde nada.
+  const openWeight = screen === "wellness-weight" && !external && !community && !form && !danger &&
+    el.matches('ion-button.hm2-wt-cta[data-vita-read="weight-draft"]');
   const back = !external && el.matches('ion-button.ui-back[data-vita-read="navigation"]') &&
     /^(volver a|back to)\s/.test(fold(name));
   if (disabled || within(el,denied) || manual || el.matches("[data-vita-untrusted]") ||
       el.matches("a[href]:not([href^='/']),a[href^='//'],input[type=hidden]")) risk = "blocked";
-  else if (readOnly && (back || !effect.test(text)) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
+  else if (readOnly && (back || openWeight || !effect.test(text)) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
   else if (sensitive.test(text) || form?.querySelector(denied) ||
       within(el,".wellness-privacy-gate") || (danger && sensitive.test(fold(danger.textContent ?? "")))) risk = "blocked";
   else if (inbox) risk = "confirm";
@@ -233,6 +235,9 @@ function describeControl(el: HTMLElement, screen: string) {
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
     ...readSection,
+    ...(screen === "wellness-checkin" && !untrusted && !external && risk === "free" &&
+      el.matches('.wc-sheet ion-input[data-vita-draft="weight"] input[name="weightKg"][type="text"]')
+      ? {name:"Peso"} : {}),
     ...(code ? {capability: code} : {}),
     ...(section || contact ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
@@ -262,6 +267,12 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
     if (!(child instanceof HTMLElement) || child.matches("[hidden],[inert],.vita-pilot-portal,.hm2-dock-vita")) continue;
     const control = child.matches(controls + ",[role=radio],ion-radio,ion-item[data-vita-read],ion-item[data-vita-risk]");
     if (control || homeScroll(child) || child.matches(unitGroup) || child.matches(routine) || child.matches(contactSummary)) yield child;
+    // Ionic omite el input interno en children. Consultar únicamente el campo del borrador.
+    if (child.matches('.wc-sheet ion-input[data-vita-draft="weight"]')) {
+      const field = child.querySelector<HTMLInputElement>('input[name="weightKg"][type="text"]');
+      if (field) yield field;
+      continue;
+    }
     if (child.shadowRoot && !control) yield* walk(child.shadowRoot);
     yield* walk(child);
   }

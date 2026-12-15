@@ -77,6 +77,29 @@ it("nombra la toma sin transmitir el nombre y exige decisión local", async()=>{
   expect(f.decide).toHaveBeenCalledWith("Tomar Omega",f.controller.signal);
   expect(f.click).not.toHaveBeenCalled();
 });
+it("abrir el borrador no confirma ni afecta al registro normal",async()=>{
+  document.body.dataset.view="wellness-weight";
+  const f=fixture('<ion-button class="hm2-wt-cta" data-vita-read="weight-draft">Registrar peso de hoy</ion-button>');
+  expect(await f.act("open")).toBe("dispatched");
+  expect(f.decide).not.toHaveBeenCalled();
+  f.node.removeAttribute("data-vita-read");
+  expect(f.control.observe().nodes[0].risk).toBe("confirm");
+});
+it("solo expone una referencia al peso visible y oculta su valor",async()=>{
+  document.body.dataset.view="wellness-checkin";
+  const f=fixture("<button>Inicio</button>");
+  document.body.innerHTML='<div class="wc-sheet"><ion-input data-vita-draft="weight"><input name="weightKg" type="text" value="72.9"></ion-input></div>';
+  const field=document.querySelector("input")!;
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>field});
+  const view=f.control.observe();
+  expect(view.nodes).toHaveLength(1);
+  expect(view.nodes[0]).toMatchObject({name:"Peso",role:"textbox",risk:"free",value:"[…]"});
+  expect(JSON.stringify(view)).not.toContain("72.9");
+  expect(await f.control.act({action:"clear",ref:view.nodes[0].ref},f.controller.signal,f.fly,f.decide)).toBe("dispatched");
+  expect(field.value).toBe("");
+  field.hidden=true;
+  expect(f.control.observe().nodes).toHaveLength(0);
+});
 it.each(["mg","ml","g"])("selecciona solo unidades disponibles del grupo visible: %s",async unit=>{
   document.body.dataset.view="wellness-supplements-new";
   const {node,control,fly,decide,controller}=fixture("<button>Inicio</button>");
