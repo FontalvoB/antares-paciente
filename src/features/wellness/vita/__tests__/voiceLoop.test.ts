@@ -16,6 +16,20 @@ function testTurn(progress: boolean) {
   };
   return {session,loop:voiceLoop(session,async()=>{})};
 }
+it("navega solo a destinos del catálogo y exige verificar su montaje",async()=>{
+  const {session}=testTurn(true);
+  const prepare=vi.fn(async (_screen?:string)=>{});
+  const loop=voiceLoop(session,prepare);
+  loop.begin("command");
+  expect((await loop.invoke({action:"observe",value:"unlisted"})).status).toBe("invalid");
+  expect(prepare).not.toHaveBeenCalled();
+  expect((await loop.invoke({action:"observe",value:"home|[]"})).status).toBe("observed");
+  expect(prepare).toHaveBeenCalledWith("home");
+  expect((await loop.invoke({action:"observe",value:"wellness-diet|[]"})).status).toBe("unverified");
+  expect((await loop.invoke({action:"tap",ref:"2"})).status).toBe("inactive");
+  expect(session.interact).not.toHaveBeenCalled();
+});
+
 it("ignora referencias cambiantes cuando el estado no avanza y no repite la acción",async()=>{
   vi.useFakeTimers();
   const {session,loop}=testTurn(false);
