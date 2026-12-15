@@ -1,3 +1,5 @@
+import { inboxAction } from "./inbox-action";
+
 /** Referencias de una sola observación. Solo el dispositivo conoce los elementos. */
 type Risk = "free" | "confirm" | "blocked" | "capture" | "sos";
 export type Gesture = "tap" | "type" | "clear" | "select" | "toggle" | "scroll" | "back" | "open" | "close" | "swipe";
@@ -89,11 +91,14 @@ function capability(name: string) {
 }
 
 function describeControl(el: HTMLElement, screen: string) {
-  const name = accessible(el);
+  const inbox = inboxAction(el);
+  const name = inbox?.label ?? accessible(el);
   const community = screen === "com" || !!within(el,".community-screen");
   const external = !!within(el,thirdParty);
   const text = fold(name + " " + (el.getAttribute("name") ?? "") + " " + (el.getAttribute("href") ?? ""));
-  const disabled = !!within(el,":disabled,[disabled],[aria-disabled=true]");
+  const disabled = !!within(el,":disabled,[disabled],[aria-disabled=true]") ||
+    (screen === "wellness-notifications" &&
+      /^(permitir avisos del dispositivo|allow device notifications)$/.test(fold(name)));
   const role = el.getAttribute("role") || (el.matches(".screen-scroll") ? "scroll" :
     el.matches("input[type=checkbox],ion-checkbox,ion-toggle") ? "checkbox" :
     el.matches("input,textarea") ? "textbox" : el.matches("a") ? "link" :
@@ -116,6 +121,7 @@ function describeControl(el: HTMLElement, screen: string) {
   else if (readOnly && !effect.test(text) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
   else if (sensitive.test(text) || form?.querySelector(denied) ||
       within(el,".wellness-privacy-gate") || (danger && sensitive.test(fold(danger.textContent ?? "")))) risk = "blocked";
+  else if (inbox) risk = "confirm";
   else if (el.matches("[data-sos-access]")) risk = "free";
   else if (sos === "call" || sos === "alert") risk = "sos";
   else if (/\b(sos|llamar|avisar|emergency call|call emergency)\b/.test(text)) risk = "blocked";
@@ -149,6 +155,7 @@ function localKey(el: HTMLElement, view: View, info: NodeInfo) {
   const form = el instanceof HTMLButtonElement ? el.form : within(el,"form");
   const fields = form?.querySelectorAll<HTMLInputElement>("input,select,textarea");
   return JSON.stringify([view.owner,view.screen,info,accessible(el),el.getAttribute("href"),
+    inboxAction(el)?.goalLabel,
     fields && [...fields].map(field => [field.name,field.value,field.checked])]);
 }
 function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
@@ -226,7 +233,9 @@ export class VisibleControls {
         digit => String.fromCharCode(97+parseInt(digit,16)));
       const ref = this.generation.toString(36)+"."+suffix;
       if (this.refs.has(ref)) throw Error("PILOT_DUPLICATE_REF");
-      result.nodes.push({ref,...info});
+      // El nombre de confirmación queda localizado. Solo hay alias si el objetivo es único.
+      const alias = info.risk === "confirm" && !info.dataOnly && inboxAction(el)?.goalLabel;
+      result.nodes.push({ref,...info,...(alias ? {name:alias} : {})});
       if (encoder.encode(JSON.stringify(result)).length > 2020) {
         result.nodes.pop(); result.next = i-1; break;
       }
