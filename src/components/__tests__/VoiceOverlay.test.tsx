@@ -599,6 +599,16 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(mocks.app.upsertVoiceMessage).not.toHaveBeenCalled();
   });
 
+  it("un corte del proveedor cierra la sesión con su motivo en códigos", async () => {
+    mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", runtimeMode: "vita", conversationId: "conversation", sessionId: "server-session", threadId: "thread-a", sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() });
+    const { unmount } = render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    act(() => mocks.callbacks.onConnect());
+    act(() => mocks.callbacks.onDisconnect({ reason: "error", message: "texto privado", closeCode: 1008, context: { type: "close" } }));
+    unmount();
+    await waitFor(() => expect(mocks.revoke).toHaveBeenCalledWith("server-session", expect.any(String), { reason: "error", code: 1008 }));
+  });
+
   it.each(["vita", "legacy"] as const)("abre %s vinculado y revoca con JWT original sin refrescar la cuenta nueva", async runtimeMode => {
     mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", runtimeMode, conversationId: "conversation", sessionId: "server-session", threadId: "thread-a", ...(runtimeMode === "vita" ? { sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() } : {}) });
     const originalToken = localStorage.getItem("copp_access_token");
@@ -610,7 +620,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     localStorage.setItem("copp_access_token", "other-account");
     unmount();
     await act(async () => { await Promise.resolve(); });
-    expect(mocks.revoke).toHaveBeenCalledWith("server-session", originalToken);
+    expect(mocks.revoke).toHaveBeenCalledWith("server-session", originalToken, undefined);
     expect(mocks.eleven.endSession).toHaveBeenCalled();
     expect(mocks.app.refreshChatHistory).not.toHaveBeenCalled();
   });
@@ -654,6 +664,6 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     await waitFor(() => expect(mocks.app.closeVoice).toHaveBeenCalled());
     expect(mocks.eleven.startSession).not.toHaveBeenCalled();
     expect(mocks.speech.startListening).not.toHaveBeenCalled();
-    expect(mocks.revoke).toHaveBeenCalledWith("server-session", expect.any(String));
+    expect(mocks.revoke).toHaveBeenCalledWith("server-session", expect.any(String), undefined);
   });
 });

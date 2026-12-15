@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { linkedVoiceSessionId, requestVoiceSession, revokeVoiceSession, voiceSessionStartOptions } from "../voiceApi";
+import { linkedVoiceSessionId, requestVoiceSession, revokeVoiceSession, voiceCloseCause, voiceSessionStartOptions } from "../voiceApi";
 vi.mock("../legalConsents", async original => ({ ...await original<object>(), requireLegalConsent: vi.fn().mockResolvedValue(undefined) }));
 
 describe("contrato de sesión Vita", () => {
@@ -50,6 +50,17 @@ describe("contrato de sesión Vita", () => {
   });
   it.each([{ sessionId: "id" }, { sessionId: "id", threadId: "another" }, { sessionId: "", threadId: "thread" }])("rechaza vínculo legacy incompleto o contradictorio: %j", binding => {
     expect(() => voiceSessionStartOptions({ signedUrl: session.signedUrl, agentId: "legacy", runtimeMode: "legacy", ...binding }, "thread")).toThrow();
+  });
+  it("el DELETE lleva el motivo en códigos y nunca el texto del proveedor", async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetch);
+    const details = { reason: "error", message: "texto privado", closeReason: "texto privado", closeCode: 1008, context: { type: "close" } };
+    await revokeVoiceSession("session-id", "token", voiceCloseCause(details));
+    expect(fetch.mock.calls[0][0]).toMatch(/session-id\?reason=error&code=1008$/);
+    expect(voiceCloseCause({ reason: "agent", context: { code: 1000 } })).toEqual({ reason: "agent", code: 1000 });
+    expect(voiceCloseCause({ reason: "user" })).toEqual({ reason: "user" });
+    expect(voiceCloseCause({ reason: "texto privado" })).toBeUndefined();
+    expect(voiceCloseCause()).toBeUndefined();
   });
   it("DELETE conserva JWT original tras cambiar cuenta y no refresca con la cuenta nueva", async () => {
     localStorage.setItem("copp_access_token", "new-account-token");
