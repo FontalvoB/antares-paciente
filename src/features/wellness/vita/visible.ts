@@ -10,6 +10,11 @@ type Flight = (element: HTMLElement, signal: AbortSignal) => Promise<void>;
 type Decision = (name: string, signal: AbortSignal, sos?: "call" | "alert") => Promise<boolean>;
 const controls = "[data-vita-plan-read],button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
 const denied = "[data-vita-block],.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
+const sosAccess = [
+  ".app-dock ion-button.dock-sos[data-sos-access]",
+  ".patient-footer .guided-actions ion-button.dock-sos[data-sos-access]",
+  "nav.bnav ion-button.ni-center[data-sos-access]",
+].join(",");
 const thirdParty = "[data-vita-untrusted],.chat-message,.document-viewer,.community-post,article";
 const sensitive = /\b(pagar|pago|pay|payment|checkout|tarjeta bancaria|eliminar (mi )?(cuenta|datos)|borrar (mi )?(cuenta|datos)|delete (account|data)|consentimiento|consent|cerrar sesion|salir de la cuenta|log ?out|sign out|pauta|prescripcion|prescription|receta|contrasena|password|credential|pin|clave|token|codigo|verification code)\b/;
 const effect = /\b(guardar|enviar|publicar|reservar|cancelar|borrar|eliminar|confirmar|aceptar|registrar|completar|terminar|iniciar|activar|save|send|submit|post|book|cancel|delete|remove|confirm|accept|finish|start|record)\b/;
@@ -194,9 +199,10 @@ function describeControl(el: HTMLElement, screen: string) {
     el.matches('[data-vita-read="community-tab"]');
   const navigation = !external && risk === "free" && el.matches('ion-button[data-vita-read="navigation"]') &&
     !!within(el, ".patient-toolbar,ion-popover.patient-menu");
+  const reviewAccess = !external && risk === "free" && el.matches(sosAccess);
   const untrusted = !!within(el,"[data-vita-untrusted],.chat-message,.document-viewer") ||
     (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
-    (community && !navigation && !communityTab && !communityActions.has(fold(name)) && role !== "scroll");
+    (community && !reviewAccess && !navigation && !communityTab && !communityActions.has(fold(name)) && role !== "scroll");
   // Solo exponer la etiqueta de la sección, nunca el valor sanitario.
   let planSection: {role:string; name:string; focused:boolean} | undefined;
   if (el.hasAttribute("data-vita-plan-read")) {
@@ -244,8 +250,9 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
 // Reservar el inicio de la primera página al acceso de revisión del dock.
 // La misma ordenación en cada página evita repetir o saltar controles.
 function* orderedControls(root: Element) {
-  const review = root.querySelector<HTMLElement>(".app-dock ion-button.dock-sos[data-sos-access]");
-  if (review && !within(review, ".vita-pilot-portal,.hm2-dock-vita," + thirdParty)) {
+  const review = [...root.querySelectorAll<HTMLElement>(sosAccess)].find(el =>
+    !within(el, ".vita-pilot-portal,.hm2-dock-vita," + thirdParty) && visible(el));
+  if (review) {
     yield review;
     for (const el of walk(root)) if (el !== review) yield el;
   } else {
@@ -373,7 +380,7 @@ export class VisibleControls {
     if (!valid()) return "stale";
     if (info.risk === "capture") return "capture_required";
     if (el.matches("[data-sos-access]")) {
-      if (!reviewSos || !["tap","open"].includes(step.action)) return "unsupported";
+      if (info.dataOnly || !reviewSos || !["tap","open"].includes(step.action)) return "unsupported";
       reviewSos();
       return "dispatched";
     }
