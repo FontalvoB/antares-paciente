@@ -1,3 +1,4 @@
+import { supplementStep } from "../supplements/supplement-step";
 import { inboxAction } from "./inbox-action";
 
 /** Referencias de una sola observación. Solo el dispositivo conoce los elementos. */
@@ -120,6 +121,9 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
 }
 
 const routine = 'h2#sp-today-title[data-vita-section="supplements"]';
+const doseField = '.sp-dose-row[data-vita-draft="supplement-dose"] .ia-stepper-value[role="spinbutton"]';
+// Acusar la edición sin transmitir la dosis ni el nombre del suplemento.
+const doseRevision = new WeakMap<HTMLElement,number>();
 const unitGroup = '.sp-dose-row .sp-units [role="radiogroup"]';
 function describeControl(el: HTMLElement, screen: string) {
   const inbox = inboxAction(el);
@@ -144,6 +148,7 @@ function describeControl(el: HTMLElement, screen: string) {
   const form = within(el,"form");
   const danger = within(el,"[role=dialog],ion-alert,ion-action-sheet,ion-modal,dialog");
   const filter = !external && !community ? weeklyFilter(el,screen,name) : undefined;
+  const dose = screen === "wellness-supplements-new" && el.matches(doseField);
   const readOnly = section || !!filter || role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
     (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
@@ -176,7 +181,7 @@ function describeControl(el: HTMLElement, screen: string) {
   else if (!external && !community && (
     (screen === "wellness-checkin" && el.matches("ion-button.wc-step,.wc-symptoms ion-checkbox.wc-chip")) ||
     (screen === "wellness-symptoms" && el.matches('.hs-form button.hs-chip[type="button"][aria-pressed]')) ||
-    (screen === "wellness-supplements-new" && el.matches(".sp-dose-row ion-button.ia-stepper-button"))
+    dose || (screen === "wellness-supplements-new" && el.matches(".sp-dose-row ion-button.ia-stepper-button"))
   )) risk = "free";
   else if ((screen === "wellness-supplements-new" && /^(unidad|unit)$/.test(fold(name))) ||
     (["wellness-supplements-new","wellness-checkin"].includes(screen) && role === "radio") ||
@@ -219,6 +224,8 @@ function describeControl(el: HTMLElement, screen: string) {
       el.matches('ion-button.wh-plan-progress[data-vita-calendar][data-vita-read="navigation"]')
       ? {name:"Calendario"} : {}),
     position: role === "scroll" ? Math.round((scroll ?? el).scrollTop) : slide,
+    ...(dose && risk === "free" && !untrusted && !external
+      ? {name:"Dosis",revision:doseRevision.get(el) ?? 0} : {}),
     expanded: el.getAttribute("aria-expanded") ?? undefined,
     selected: el.getAttribute("aria-selected") ?? (communityTab ? el.getAttribute("aria-current") : null) ??
       (filter || communityTab ? el.getAttribute("aria-pressed") : null) ?? undefined,
@@ -251,6 +258,38 @@ function* orderedControls(root: Element) {
   } else {
     yield* walk(root);
   }
+}
+
+// Solo teclas que el selector real admite. Planificar antes de tocar para no
+// dejar una dosis intermedia si el valor no se puede alcanzar en pocos pasos.
+async function editDose(el: HTMLElement, value: string, valid: () => boolean) {
+  const literal = value.trim().toLowerCase();
+  const target = ["dos","two"].includes(literal) ? 2 :
+    /^\d{1,4}(?:[.,]\d+)?$/.test(literal) ? Number(literal.replace(",",".")) : NaN;
+  const read = () => Number(el.getAttribute("aria-valuenow") ?? NaN);
+  const min = Number(el.getAttribute("aria-valuemin") ?? NaN);
+  const max = Number(el.getAttribute("aria-valuemax") ?? NaN);
+  const start = read();
+  if (!(start >= min && start <= max && target >= min && target <= max) || start === target) return false;
+  const up = target > start;
+  const path = [start];
+  while (path.length <= 10 && path.at(-1) !== target) {
+    const last = path.at(-1)!;
+    const next = last + (up ? 1 : -1) * supplementStep(last);
+    if (up ? next > target : next < target) return false;
+    path.push(next);
+  }
+  if (path.at(-1) !== target) return false;
+  for (const previous of path.slice(0,-1)) {
+    if (!valid() || read() !== previous) return false;
+    el.dispatchEvent(new KeyboardEvent("keydown", {
+      key: up ? "ArrowUp" : "ArrowDown", bubbles:true, cancelable:true,
+    }));
+    await new Promise(resolve => setTimeout(resolve,0));
+  }
+  if (!valid() || read() !== target) return false;
+  doseRevision.set(el,(doseRevision.get(el) ?? 0)+1);
+  return true;
 }
 
 function perform(el: HTMLElement, step: Instruction) {
@@ -318,7 +357,7 @@ function perform(el: HTMLElement, step: Instruction) {
 
 /** Un objeto por sesión. El llamador aporta la decisión humana y el vuelo local. */
 export class VisibleControls {
-  private refs = new Map<string,{el: HTMLElement; info: NodeInfo; key: string}>();
+  private refs = new Map<string,{el: HTMLElement; info: NodeInfo; key: string; initialDose?: string | null}>();
   private root?: Element;
   private generation = 0;
   private readonly view: () => View;
@@ -349,7 +388,8 @@ export class VisibleControls {
       if (encoder.encode(JSON.stringify(result)).length > 2020) {
         result.nodes.pop(); result.next = i-1; break;
       }
-      if (info.risk !== "blocked") this.refs.set(ref,{el,info,key: localKey(el,{owner,screen},info)});
+      if (info.risk !== "blocked") this.refs.set(ref,{el,info,key: localKey(el,{owner,screen},info),
+        initialDose: el.matches(doseField) ? el.getAttribute("aria-valuenow") : undefined});
       else this.refs.set(ref,{el,info,key:""});
     }
     return result;
@@ -361,6 +401,8 @@ export class VisibleControls {
     if (!entry) return "stale";
     const {el,info,key} = entry;
     if (info.risk === "blocked") return "blocked";
+    if (el.matches(doseField) && (this.view().screen !== "wellness-supplements-new" ||
+        info.risk !== "free" || info.dataOnly || step.action !== "type")) return "unsupported";
     if (el.matches(routine) && (info.role !== "heading" || info.risk !== "free" ||
         info.dataOnly || !["tap","open"].includes(step.action))) return "unsupported";
     if (el.matches(unitGroup) && (this.view().screen !== "wellness-supplements-new" ||
@@ -387,6 +429,10 @@ export class VisibleControls {
     if (!valid()) return "stale";
     await fly(el,signal);
     if (!valid()) return "stale";
+    if (el.matches(doseField)) {
+      if (entry.initialDose !== el.getAttribute("aria-valuenow")) return "stale";
+      return await editDose(el,step.value ?? "",valid) ? "dispatched" : "unsupported";
+    }
     if (el.matches(routine)) {
       el.focus({preventScroll:true});
       return document.activeElement === el ? "dispatched" : "unsupported";
