@@ -117,6 +117,8 @@ export function WellnessNotifications() {
                   <IonToggle
                     labelPlacement="start"
                     justify="space-between"
+                    data-vita-reminder={type === "protocol" ? "protocol" : undefined}
+                    data-vita-risk="confirm"
                     checked={pref.enabled}
                     onIonChange={(event) => save(type, { enabled: event.detail.checked })}
                   >{t(label)}</IonToggle>

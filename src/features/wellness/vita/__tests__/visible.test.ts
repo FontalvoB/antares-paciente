@@ -2,6 +2,28 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { VisibleControls, type Gesture } from "../visible";
 import { explicitSos, spokenDecision } from "../spokenDecision";
 
+const reminder = '<ion-toggle data-vita-risk="confirm" data-vita-reminder="protocol" aria-checked="false">Protocol reminder</ion-toggle>';
+it("ofrece activar solo el protocolo apagado y confirma con el nombre local",async()=>{
+  document.body.dataset.view="wellness-notifications";
+  const f=fixture(reminder);
+  expect(f.snapshot.nodes[0]).toMatchObject({name:"Activar recordatorio",risk:"confirm"});
+  expect(await f.act("toggle")).toBe("cancelled");
+  expect(f.decide).toHaveBeenCalledWith("Protocol reminder",f.controller.signal);
+  expect(f.click).not.toHaveBeenCalled();
+});
+it("no invierte un aviso ya activado mientras se confirma",async()=>{
+  document.body.dataset.view="wellness-notifications";
+  const f=fixture(reminder);
+  f.decide.mockImplementation(async()=>{f.node.setAttribute("aria-checked","true"); return true;});
+  expect(await f.act("toggle")).toBe("stale");
+  expect(f.control.observe().nodes[0].name).not.toBe("Activar recordatorio");
+  expect(f.click).not.toHaveBeenCalled();
+});
+it.each([reminder.replace("protocol","chest"),reminder.replace('aria-checked="false"',""),reminder.replace("ion-toggle ","ion-toggle disabled ")])("evita ofrecer activación sin un protocolo disponible %s",markup=>{
+  document.body.dataset.view="wellness-notifications";
+  expect(fixture(markup).snapshot.nodes[0].name).not.toBe("Activar recordatorio");
+});
+
 function fixture(markup: string) {
   document.body.innerHTML = markup;
   const context = {screen: document.body.dataset.view ?? "home", owner: "qa"};

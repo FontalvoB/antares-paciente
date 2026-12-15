@@ -245,7 +245,9 @@ function describeControl(el: HTMLElement, screen: string) {
     expanded: el.getAttribute("aria-expanded") ?? undefined,
     selected: el.getAttribute("aria-selected") ?? (communityTab ? el.getAttribute("aria-current") : null) ??
       (filter || communityTab ? el.getAttribute("aria-pressed") : null) ?? undefined,
-    checked: el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
+    checked: screen === "wellness-notifications" && el.matches('ion-toggle[data-vita-reminder="protocol"]')
+      ? (el as HTMLIonToggleElement).checked ?? el.getAttribute("aria-checked") ?? undefined
+      : el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
 }
 // Solo para comparar en memoria. Jamás se incluye en el árbol enviado al modelo.
 function localKey(el: HTMLElement, view: View, info: NodeInfo) {
@@ -400,7 +402,11 @@ export class VisibleControls {
       // El nombre de confirmación queda localizado. Solo hay alias si el objetivo es único.
       const alias = info.risk === "confirm" && !info.dataOnly &&
         (screen === "wellness-supplements" && el.matches("ion-button.sp-take")
-          ? "Registrar consumo" : inboxAction(el)?.goalLabel);
+          ? "Registrar consumo"
+          : screen === "wellness-notifications" && !info.disabled &&
+            el.matches('ion-toggle[data-vita-reminder="protocol"]') &&
+            (info.checked === false || info.checked === "false")
+          ? "Activar recordatorio" : inboxAction(el)?.goalLabel);
       result.nodes.push({ref,...info,...(alias ? {name:alias} : {})});
       if (encoder.encode(JSON.stringify(result)).length > 2020) {
         result.nodes.pop(); result.next = i-1; break;
