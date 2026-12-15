@@ -641,3 +641,30 @@ it.each([
   document.body.dataset.view="home";
   expect(fixture(markup).snapshot.nodes[0].risk).toBe("blocked");
 });
+
+
+it.each(["Para ti","Siguiendo","For you","Following"])("verifica el mismo filtro activo tras tocar %s",async label=>{
+  document.body.dataset.view="com";
+  const f=fixture('<button class="com-scope-btn" data-vita-read="community-tab" aria-pressed="true">'+label+'</button>');
+  expect(await f.act()).toBe("already_selected");
+  expect(f.click).toHaveBeenCalledOnce();
+  expect(f.decide).not.toHaveBeenCalled();
+});
+
+it.each(["Martes","Tuesday"])("solo acredita %s si sigue visible el detalle del día",async label=>{
+  document.body.dataset.view="wellness-exercise";
+  const f=fixture('<button class="ex-week-day" type="button" aria-controls="ex-week-detail" aria-pressed="true">'+label+'</button>');
+  const detail=document.createElement("section");
+  detail.id="ex-week-detail";
+  Object.defineProperty(detail,"getClientRects",{value:()=>[new DOMRect(0,0,100,100)]});
+  document.body.append(detail);
+  f.node.addEventListener("click",()=>detail.remove());
+  expect(await f.act()).toBe("unverified");
+});
+
+it("no acredita un filtro que perdió su selección durante el gesto",async()=>{
+  document.body.dataset.view="com";
+  const f=fixture('<button class="com-scope-btn" data-vita-read="community-tab" aria-pressed="true">Para ti</button>');
+  f.node.addEventListener("click",()=>f.node.setAttribute("aria-pressed","false"));
+  expect(await f.act()).toBe("unverified");
+});

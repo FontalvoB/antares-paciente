@@ -520,6 +520,18 @@ export class VisibleControls {
       if (entry.initialDose !== el.getAttribute("aria-valuenow")) return "stale";
       return await editDose(el,step.value ?? "",valid) ? "dispatched" : "unsupported";
     }
-    return perform(el,step) ? "dispatched" : "unsupported";
+    // Estos filtros no alternan al volver a pulsarlos. No atribuirles una mutación.
+    const selectedFilter = () => info.risk === "free" && !info.dataOnly &&
+      step.action === "tap" && info.selected === "true" && el.getAttribute("aria-pressed") === "true" &&
+      ((this.view().screen === "com" &&
+        el.matches('button.com-scope-btn[data-vita-read="community-tab"]')) ||
+       (this.view().screen === "wellness-exercise" &&
+        el.matches('button.ex-week-day[aria-controls="ex-week-detail"]') &&
+        !!document.getElementById("ex-week-detail")?.getClientRects().length));
+    const selected = selectedFilter();
+    if (!perform(el,step)) return "unsupported";
+    if (!selected) return "dispatched";
+    await new Promise(resolve => setTimeout(resolve,100));
+    return valid() && selectedFilter() ? "already_selected" : "unverified";
   }
 }
