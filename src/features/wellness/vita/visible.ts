@@ -203,6 +203,9 @@ function describeControl(el: HTMLElement, screen: string) {
     ...(code ? {capability: code} : {}),
     ...(section ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
+    ...(risk === "free" && !untrusted && !external && screen === "wellness-plan" &&
+      el.matches('ion-button.wh-plan-progress[data-vita-calendar][data-vita-read="navigation"]')
+      ? {name:"Calendario"} : {}),
     position: role === "scroll" ? Math.round((scroll ?? el).scrollTop) : slide,
     expanded: el.getAttribute("aria-expanded") ?? undefined,
     selected: el.getAttribute("aria-selected") ?? (communityTab ? el.getAttribute("aria-current") : null) ??
