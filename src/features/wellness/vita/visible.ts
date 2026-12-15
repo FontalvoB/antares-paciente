@@ -33,16 +33,20 @@ function visible(el: HTMLElement) {
   if (["hidden","collapse"].includes(getComputedStyle(el).visibility)) return false;
   const x = (Math.max(0,r.left)+Math.min(innerWidth,r.right))/2;
   const y = (Math.max(0,r.top)+Math.min(innerHeight,r.bottom))/2;
-  const reachable = (at: number) => {
-    let hit = document.elementFromPoint(x,at);
+  const reachable = (at: number, left = x) => {
+    let hit = document.elementFromPoint(left,at);
     if (hit && within(hit,"[data-piloting]"))
-      hit = document.elementsFromPoint(x,at).find(node => !within(node,"[data-piloting]")) ?? null;
+      hit = document.elementsFromPoint(left,at).find(node => !within(node,"[data-piloting]")) ?? null;
     return !!hit && (el.contains(hit) || within(el,"ion-input,ion-textarea,ion-searchbar") === hit ||
       (el.getRootNode() instanceof ShadowRoot && (el.getRootNode() as ShadowRoot).host === hit));
   };
-  // Una tarjeta de navegación puede asomar por encima del dock sin mostrar su centro.
-  return reachable(y) || (el.matches("[data-vita-read]") && r.height > 44 &&
-    r.top >= 0 && r.top + 12 < innerHeight && reachable(r.top + 12));
+  if (reachable(y)) return true;
+  // La Perla en reposo puede cubrir el centro. Exigir una zona alcanzable de la
+  // misma tarjeta antes de centrarla con scroll y volver a validar su referencia.
+  if (!el.matches("[data-vita-read]") || r.height <= 44 || r.top < 0 ||
+      r.top + 12 >= innerHeight) return false;
+  const span = Math.min(innerWidth,r.right) - Math.max(0,r.left);
+  return [x, x - span / 4, x + span / 4].some(left => reachable(r.top + 12, left));
 }
 function accessible(el: HTMLElement) {
   const host = within(el,"ion-input,ion-textarea,ion-searchbar");
