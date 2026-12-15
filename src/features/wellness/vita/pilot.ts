@@ -122,7 +122,8 @@ export async function visitElement(node: HTMLElement, orb: HTMLElement, signal: 
   const control = controls.get(node);
   if (activate && !control) throw Error("PILOT_NO_ADAPTER");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tile = node.matches("[data-vita-read]") && node.getBoundingClientRect().height > 44;
+  const tile = node.matches('ion-button.sp-take[data-vita-risk="confirm"]') ||
+    (node.matches("[data-vita-read]") && node.getBoundingClientRect().height > 44);
   node.scrollIntoView({ block: tile ? "center" : "nearest", inline: "nearest", behavior: reduced ? "instant" : "smooth" });
   if (!reduced) {
     let previous = node.getBoundingClientRect();

@@ -201,6 +201,35 @@ it("solo expone la tarjeta parcialmente tapada si queda una zona alcanzable",()=
   Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>document.body});
   expect(control.observe().nodes).toHaveLength(0);
 });
+it("una toma parcialmente visible pide confirmación y nunca atraviesa otra capa",async()=>{
+  document.body.dataset.view="wellness-supplements";
+  const {node,control,fly,decide,click,controller}=fixture(
+    '<ion-button class="sp-take" data-vita-risk="confirm" aria-label="Tomar Omega">Tomar</ion-button>');
+  const section=document.createElement("section");
+  section.className="sp-today";
+  document.body.append(section);
+  section.append(node);
+  const orb=document.createElement("div");
+  orb.className="hm2-dock-vita";
+  document.body.append(orb);
+  vi.mocked(node.getBoundingClientRect).mockReturnValue(new DOMRect(260,675,96,44));
+  let span=32;
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,
+    value:(x:number)=>x<260+span ? node : orb});
+  const {nodes}=control.observe();
+  expect(nodes).toMatchObject([{name:"Registrar consumo",risk:"confirm"}]);
+  expect(await control.act({action:"tap",ref:nodes[0].ref},controller.signal,fly,decide)).toBe("cancelled");
+  expect(decide).toHaveBeenCalledWith("Tomar Omega",controller.signal);
+  expect(click).not.toHaveBeenCalled();
+  span=12;
+  expect(control.observe().nodes).toHaveLength(0);
+  span=32;
+  orb.className="unrelated";
+  expect(control.observe().nodes).toHaveLength(0);
+  orb.className="hm2-dock-vita";
+  section.append(node.cloneNode(true));
+  expect(control.observe().nodes).toHaveLength(0);
+});
 it("encuentra Signos vitales por la zona libre y nunca atraviesa la Perla",async()=>{
   const {node,control,fly,decide,click}=fixture('<button data-vita-read>Signos vitales</button>');
   const orb=document.createElement("button");

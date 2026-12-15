@@ -201,6 +201,7 @@ export function SupplementsPage() {
         {state === "due" && (
           <IonButton
             className={`sp-take${busy === dose.id ? " is-busy" : ""}`}
+            data-vita-risk="confirm"
             disabled={!canManage || busy !== null}
             aria-label={t("Tomar {name}", { name: dose.name })}
             onClick={() => void take(dose)}
