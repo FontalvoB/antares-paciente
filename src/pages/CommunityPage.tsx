@@ -947,6 +947,7 @@ export function CommunityPage() {
                           <button
                             type="button"
                             className={`com-scope-btn ${feedScope === "forYou" ? "on" : ""}`}
+                            data-vita-read="community-tab"
                             onClick={() => setFeedScope("forYou")}
                             aria-pressed={feedScope === "forYou"}
                           >
@@ -955,6 +956,7 @@ export function CommunityPage() {
                           <button
                             type="button"
                             className={`com-scope-btn ${feedScope === "following" ? "on" : ""}`}
+                            data-vita-read="community-tab"
                             onClick={() => setFeedScope("following")}
                             aria-pressed={feedScope === "following"}
                           >
@@ -1968,7 +1970,7 @@ export function CommunityPage() {
           />
 
           <nav className="com-main-nav" aria-label={t("Navegación de comunidad")}>
-            {([{id:"feed",label:"Feed",icon:globeOutline},{id:"amigos",label:"Descubrir",icon:peopleOutline},{id:"clubes",label:"Clubes",icon:peopleIcon},{id:"chat",label:"Chats",icon:chatbubblesOutline},{id:"perfil",label:"Perfil",icon:personOutline}] as const).map(item => <IonButton key={item.id} fill="clear" className={tab === item.id && !viewingId ? "is-current" : undefined} aria-current={tab === item.id && !viewingId ? "page" : undefined} onClick={() => handleFab(item.id)}><span className="com-nav-content"><IonIcon icon={item.icon} /><span>{t(item.label)}</span></span></IonButton>)}
+            {([{id:"feed",label:"Feed",icon:globeOutline},{id:"amigos",label:"Descubrir",icon:peopleOutline},{id:"clubes",label:"Clubes",icon:peopleIcon},{id:"chat",label:"Chats",icon:chatbubblesOutline},{id:"perfil",label:"Perfil",icon:personOutline}] as const).map(item => <IonButton key={item.id} data-vita-read="community-tab" fill="clear" className={tab === item.id && !viewingId ? "is-current" : undefined} aria-current={tab === item.id && !viewingId ? "page" : undefined} onClick={() => handleFab(item.id)}><span className="com-nav-content"><IonIcon icon={item.icon} /><span>{t(item.label)}</span></span></IonButton>)}
           </nav>
 
           {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}

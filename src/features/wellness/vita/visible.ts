@@ -175,11 +175,13 @@ function describeControl(el: HTMLElement, screen: string) {
   const value = role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
     ? (risk === "free" && within(el,"[data-vita-share-value]") ? el.value.slice(0,48) : el.value ? "[…]" : "") : undefined;
   // El menú pertenece a la aplicación incluso cuando la pantalla activa es Comunidad.
+  const communityTab = community && !external && risk === "free" &&
+    el.matches('[data-vita-read="community-tab"]');
   const navigation = !external && risk === "free" && el.matches('ion-button[data-vita-read="navigation"]') &&
     !!within(el, ".patient-toolbar,ion-popover.patient-menu");
   const untrusted = !!within(el,"[data-vita-untrusted],.chat-message,.document-viewer") ||
     (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
-    (community && !navigation && !communityActions.has(fold(name)) && role !== "scroll");
+    (community && !navigation && !communityTab && !communityActions.has(fold(name)) && role !== "scroll");
   const code = risk === "blocked" && !external ? capability(name) : undefined;
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
@@ -187,7 +189,8 @@ function describeControl(el: HTMLElement, screen: string) {
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
     position: role === "scroll" ? Math.round(el.scrollTop) : undefined,
     expanded: el.getAttribute("aria-expanded") ?? undefined,
-    selected: el.getAttribute("aria-selected") ?? (filter ? el.getAttribute("aria-pressed") : null) ?? undefined,
+    selected: el.getAttribute("aria-selected") ?? (communityTab ? el.getAttribute("aria-current") : null) ??
+      (filter || communityTab ? el.getAttribute("aria-pressed") : null) ?? undefined,
     checked: el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
 }
 // Solo para comparar en memoria. Jamás se incluye en el árbol enviado al modelo.

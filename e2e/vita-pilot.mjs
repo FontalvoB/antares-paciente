@@ -174,6 +174,8 @@ try {
       if (path.endsWith("/capture/receipt") || path.endsWith("/capture/confirm"))
         return reply({receiptId:"qa",entityId:"item",entityType:"meal"});
       if (path.includes("/threads/")) return reply({messages:[],messageCount:0});
+      // Las lecturas GraphQL de Comunidad requieren el JSON sintético de kan173.
+      if (path === "/api/v1/community/graphql" && request.method() === "GET") return route.fallback();
       if (path.endsWith("/people/me/plan") || path.endsWith("/protocol-rewards")) return route.fallback();
       return route.fulfill({status:204});
     });

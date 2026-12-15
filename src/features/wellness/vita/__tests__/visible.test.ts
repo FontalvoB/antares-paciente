@@ -26,6 +26,22 @@ it.each(["Volver a Registrar síntomas","Back to Record symptoms"])("vuelve sin 
   expect(decide).not.toHaveBeenCalled();
   expect(click).toHaveBeenCalledOnce();
 });
+it.each(["Para ti","Siguiendo","Clubes","Eventos","Following","Clubs"])(
+  "expone la pestaña propia %s sin confirmar ni confundirla con una reacción",async name=>{
+    document.body.dataset.view="com";
+    const f=fixture('<button data-vita-read="community-tab" aria-pressed="false">'+name+'</button>');
+    expect(f.snapshot.nodes[0]).toMatchObject({name,risk:"free",selected:"false"});
+    expect(await f.act()).toBe("dispatched");
+    expect(f.decide).not.toHaveBeenCalled();
+    f.node.setAttribute("aria-pressed","true");
+    expect(f.control.observe().nodes[0].selected).toBe("true");
+  },
+);
+it("no interpreta una etiqueta de terceros como navegación de comunidad",()=>{
+  document.body.dataset.view="com";
+  const f=fixture('<button data-vita-untrusted data-vita-read="community-tab">Siguiendo</button>');
+  expect(f.snapshot.nodes[0]).toMatchObject({risk:"blocked",dataOnly:true});
+});
 it("aísla el menú de Comunidad y descarta sus referencias al cerrarlo",async()=>{
   document.body.dataset.view="com";
   const {node,control,fly,decide}=fixture('<button>Perfil</button>');
