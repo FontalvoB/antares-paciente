@@ -199,6 +199,20 @@ describe("referencias efímeras del piloto", () => {
     expect(fly).not.toHaveBeenCalled();
     expect(click).not.toHaveBeenCalled();
   });
+  it.each(["Tu Progreso 1 de 365 días","Your progress 3 of 365 days"])("el progreso del plan abre el calendario: %s",async label=>{
+    document.body.dataset.view="wellness-plan";
+    const html='<ion-button class="wh-plan-progress" data-vita-calendar data-vita-read="navigation">'+label+'</ion-button>';
+    const f=fixture(html);
+    expect(f.snapshot.nodes[0]).toMatchObject({name:"Calendario",risk:"free"});
+    expect(await f.act("tap")).toBe("dispatched");
+    expect(f.click).toHaveBeenCalledOnce();
+    expect(f.decide).not.toHaveBeenCalled();
+    f.node.setAttribute("disabled","");
+    expect(f.control.observe().nodes[0].risk).toBe("blocked");
+    document.body.dataset.view="home";
+    expect(fixture(html).snapshot.nodes[0].name).toBe(label);
+  });
+
   it("conserva la lectura libre de políticas",async()=>{
     document.body.dataset.view="wellness-privacy";
     const {act,decide}=fixture('<button class="wellness-privacy-card">Ver políticas</button>');

@@ -178,6 +178,8 @@ export function WellnessProgress({
     <IonButton
       fill="clear"
       className="wh-plan-progress"
+      aria-description={t("Calendario del plan")}
+      data-vita-calendar=""
       data-vita-read="navigation"
       onClick={() => navigate("wellness-year")}
     >
