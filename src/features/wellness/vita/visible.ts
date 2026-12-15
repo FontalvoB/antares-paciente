@@ -88,6 +88,21 @@ function capability(name: string) {
     [...blockedCapabilities.values()].find(code => code.replaceAll("_"," ") === label);
 }
 
+// El itinerario compara etiquetas canónicas. VoiceOver conserva el nombre completo
+// (día, entrenamiento y estado), que también sigue formando parte de la clave local.
+const weekdays = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const englishWeekdays = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function weeklyFilter(el: HTMLElement, screen: string, name: string) {
+  if (screen === "wellness-exercise" &&
+      el.matches('button.ex-week-day[type="button"][aria-controls="ex-week-detail"][aria-pressed]')) {
+    const day = name.split(",",1)[0];
+    return weekdays.includes(day) ? day : weekdays[englishWeekdays.indexOf(day)];
+  }
+  if (screen === "wellness-vitals" && el.matches(".wv-history ion-segment-button") &&
+      /^(7 días|7 days)$/.test(name)) return "Última semana";
+  return undefined;
+}
+
 function describeControl(el: HTMLElement, screen: string) {
   const name = accessible(el);
   const community = screen === "com" || !!within(el,".community-screen");
@@ -101,7 +116,8 @@ function describeControl(el: HTMLElement, screen: string) {
   let risk: Risk = "confirm";
   const form = within(el,"form");
   const danger = within(el,"[role=dialog],ion-alert,ion-action-sheet,ion-modal,dialog");
-  const readOnly = role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
+  const filter = !external && !community ? weeklyFilter(el,screen,name) : undefined;
+  const readOnly = !!filter || role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
     (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
@@ -137,11 +153,13 @@ function describeControl(el: HTMLElement, screen: string) {
     (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
     (community && !communityActions.has(fold(name)) && role !== "scroll");
   const code = risk === "blocked" && !external ? capability(name) : undefined;
-  return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
+  return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
+      (risk === "free" && filter) || name.slice(0,52),
     ...(code ? {capability: code} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
     position: role === "scroll" ? Math.round(el.scrollTop) : undefined,
-    expanded: el.getAttribute("aria-expanded") ?? undefined, selected: el.getAttribute("aria-selected") ?? undefined,
+    expanded: el.getAttribute("aria-expanded") ?? undefined,
+    selected: el.getAttribute("aria-selected") ?? (filter ? el.getAttribute("aria-pressed") : null) ?? undefined,
     checked: el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
 }
 // Solo para comparar en memoria. Jamás se incluye en el árbol enviado al modelo.
