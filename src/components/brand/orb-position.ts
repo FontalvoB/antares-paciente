@@ -1,13 +1,28 @@
 const key = "vita.orb.position.v1";
-type Anchor = { edge: "left" | "right"; height: number };
+type Anchor = { edge: "left" | "right"; height: number; x?: number };
 
 function readAnchor(): Anchor {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
     if ((saved?.edge === "left" || saved?.edge === "right")
-      && Number.isFinite(saved.height) && saved.height >= 0 && saved.height <= 1) return saved;
+      && Number.isFinite(saved.height) && saved.height >= 0 && saved.height <= 1
+      && (saved.x === undefined || (Number.isFinite(saved.x) && saved.x >= 0 && saved.x <= 1))) return saved;
   } catch { /* WebView sin almacenamiento o preferencia antigua. */ }
   return { edge: "right", height: 1 };
+}
+
+/** Rectángulo de posiciones de la esquina de la Perla, sin invadir el dock. */
+export function orbBounds(button: HTMLElement) {
+  const layout = button.closest(".patient-layout");
+  const rail = button.parentElement?.getBoundingClientRect();
+  const page = layout?.querySelector(".patient-screen")?.getBoundingClientRect();
+  if (!page || !rail) return;
+  const dock = layout?.querySelector(".app-dock")?.getBoundingClientRect();
+  const size = button.offsetHeight;
+  const safeTop = parseFloat(getComputedStyle(button).getPropertyValue("--app-safe-top")) || 0;
+  const top = Math.max(safeTop, page.top);
+  const bottom = dock?.height ? Math.min(rail.top, dock.top - size - 6) : rail.top;
+  return {left:rail.left, top, width:Math.max(0,rail.width-size), height:Math.max(0,bottom-top)};
 }
 
 /** Guarda la intención del arrastre, independiente del tamaño y del contenido de la ruta. */
@@ -15,10 +30,15 @@ export function snapOrb(button: HTMLElement, x: number, y: number) {
   const area = button.closest(".patient-layout")?.getBoundingClientRect();
   const rail = button.parentElement?.getBoundingClientRect();
   if (!area || !rail) return;
+  const bounds = orbBounds(button);
   const anchor: Anchor = {
     edge: x < area.left + area.width / 2 ? "left" : "right",
     height: Math.max(0, Math.min(1, (y - area.top - button.offsetHeight / 2) / Math.max(1, rail.top - area.top))),
   };
+  if (bounds && button.parentElement?.matches(".app-dock + .vita-landing")) {
+    anchor.x = Math.max(0, Math.min(1,(x - bounds.left - button.offsetHeight / 2) / Math.max(1,bounds.width)));
+    anchor.height = Math.max(0, Math.min(1,(y - bounds.top - button.offsetHeight / 2) / Math.max(1,bounds.height)));
+  }
   try { localStorage.setItem(key, JSON.stringify(anchor)); } catch { /* La sesión sigue siendo utilizable. */ }
   placeOrb(button, anchor);
 }
@@ -42,11 +62,20 @@ export function placeOrb(button: HTMLElement, anchor = readAnchor()) {
   const top = page.getBoundingClientRect().top;
   const target = top + (bounds.top - top) * anchor.height;
   if (rail.matches(".app-dock + .vita-landing")) {
+    const safe = orbBounds(button)!;
+    const horizontal = anchor.x ?? (anchor.edge === "left" ? 0 : 1);
+    button.style.setProperty("--orb-x", horizontal * safe.width + "px");
     const speech = rail.querySelector<HTMLElement>(".vita-speech");
     const speechOverhang = Math.max(0, (speech?.offsetHeight ?? 0) - size);
-    const visibleTop = Math.min(bounds.top, Math.max(target, top + speechOverhang));
+    const visibleTop = safe.top + Math.min(safe.height, Math.max(anchor.height * safe.height, speechOverhang));
     button.dataset.edge = anchor.edge;
     rail.style.setProperty("--orb-lift", `${visibleTop - bounds.top}px`);
+    // En el interior, la burbuja lateral invadiría el objetivo de arrastre.
+    const interior = horizontal > 0 && horizontal < 1;
+    rail.toggleAttribute("data-orb-interior", interior);
+    const messageHeight = speech?.offsetHeight ?? 0;
+    const shift = visibleTop - safe.top >= messageHeight + 8 ? -size - 8 : messageHeight + 8;
+    rail.style.setProperty("--speech-shift", `${interior ? shift : 0}px`);
     return;
   }
   const obstacles = Array.from(page.querySelectorAll(
