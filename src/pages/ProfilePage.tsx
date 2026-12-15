@@ -405,6 +405,7 @@ export function ProfilePage() {
                       key={item.title}
                       fill="clear"
                       className="pf-plan-tile"
+                      data-vita-read=""
                       onClick={item.action}
                       aria-label={t(item.title)}
                       aria-description={t(item.sub)}

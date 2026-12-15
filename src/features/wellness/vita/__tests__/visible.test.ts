@@ -20,6 +20,26 @@ function fixture(markup: string) {
     control.act({ref,action,value},controller.signal,fly,decide);
   return {control,node,snapshot,context,act,decide,click,fly,controller};
 }
+it("solo expone la tarjeta parcialmente tapada si queda una zona alcanzable",()=>{
+  const {node,control}=fixture('<button data-vita-read>Año 365</button>');
+  vi.mocked(node.getBoundingClientRect).mockReturnValue(new DOMRect(0,600,120,140));
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,
+    value:(_x:number,y:number)=>y<630 ? node : document.body});
+  expect(control.observe().nodes).toMatchObject([{name:"Año 365",risk:"free"}]);
+  node.removeAttribute("data-vita-read");
+  expect(control.observe().nodes).toHaveLength(0);
+  node.setAttribute("data-vita-read","");
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>document.body});
+  expect(control.observe().nodes).toHaveLength(0);
+});
+it("conserva la referencia cuando Ionic mueve el nombre al botón nativo",async()=>{
+  const {node,act,control,click}=fixture('<ion-button data-vita-read aria-label="Notificaciones"></ion-button>');
+  node.removeAttribute("aria-label");
+  node.attachShadow({mode:"open"}).innerHTML='<button aria-label="Notificaciones"></button>';
+  expect(await act()).toBe("dispatched");
+  expect(click).toHaveBeenCalledOnce();
+  expect(control.observe().nodes).toMatchObject([{name:"Notificaciones",risk:"free"}]);
+});
 afterEach(() => {
   vi.restoreAllMocks();
   Reflect.deleteProperty(document,"elementFromPoint");

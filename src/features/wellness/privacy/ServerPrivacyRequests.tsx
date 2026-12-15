@@ -50,9 +50,11 @@ function RequestsPanel({ expectedUserId }: { expectedUserId: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void apiFetch<Pending>(path, { expectedUserId, signal: controller.signal })
+    void apiFetch<Pending | undefined>(path, { expectedUserId, signal: controller.signal })
       .then(pending => {
-        if (!controller.signal.aborted) setRead({ state: "ready", pending });
+        if (controller.signal.aborted) return;
+        // Un 204 no demuestra que el titular no tenga solicitudes pendientes.
+        setRead(pending ? { state: "ready", pending } : { state: "error" });
       })
       .catch(error => {
         if (controller.signal.aborted || sessionUserId(getAccessToken()) !== expectedUserId) return;
