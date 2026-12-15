@@ -6749,7 +6749,6 @@
   "Periodo del gráfico": "Chart period",
   "Por alcanzar": "Still to reach",
   "Promedio de las últimas 4 semanas": "Average of the last 4 weeks",
-  "Promedio por semana": "Weekly average",
   "Ritmo semanal": "Weekly pace",
   "Semanas de tu plan": "Your plan's weeks",
   "Si sigues tu plan, llegarías a {value} kg hacia esa fecha. Es una estimación: cambia con tus registros.": "If you follow your plan, you could reach {value} kg around that date. It's an estimate: it changes with your entries.",
@@ -6840,7 +6839,6 @@
   "Tu historial": "Your history",
   "Recientes": "Recent",
   "Frecuentes": "Most common",
-  "No significa que sea la causa.": "It doesn't mean it's the cause.",
   "No es un diagnóstico: tu equipo de salud lo interpreta contigo.": "This is not a diagnosis: your health team reviews it with you.",
   "Agregar medicamento o nota": "Add a medication or note",
   "Agregar una nota": "Add a note",
@@ -6849,5 +6847,8 @@
   "Semana {n}: {avg} kg": "Week {n}: {avg} kg",
   "Semana {n}: {avg} kg, {delta} kg": "Week {n}: {avg} kg, {delta} kg",
   "S{n}": "W{n}",
-  "El IMC es una referencia general: no distingue músculo de grasa.": "BMI is a general reference: it doesn't tell muscle from fat."
+  "Cambio por semana": "Change per week",
+  "El IMC es una referencia general: no distingue músculo de grasa. Consulta a tu equipo de salud.": "BMI is a general reference: it doesn't tell muscle from fat. Talk to your health team.",
+  "Medicamento o nota agregados": "Medication or note added",
+  "Elegirlo al reportar no significa que sea la causa.": "Picking it when you report doesn't mean it's the cause."
 }

@@ -6749,7 +6749,6 @@
   "Periodo del gráfico": "Periodo del gráfico",
   "Por alcanzar": "Por alcanzar",
   "Promedio de las últimas 4 semanas": "Promedio de las últimas 4 semanas",
-  "Promedio por semana": "Promedio por semana",
   "Ritmo semanal": "Ritmo semanal",
   "Semanas de tu plan": "Semanas de tu plan",
   "Si sigues tu plan, llegarías a {value} kg hacia esa fecha. Es una estimación: cambia con tus registros.": "Si sigues tu plan, llegarías a {value} kg hacia esa fecha. Es una estimación: cambia con tus registros.",
@@ -6840,7 +6839,6 @@
   "Tu historial": "Tu historial",
   "Recientes": "Recientes",
   "Frecuentes": "Frecuentes",
-  "No significa que sea la causa.": "No significa que sea la causa.",
   "No es un diagnóstico: tu equipo de salud lo interpreta contigo.": "No es un diagnóstico: tu equipo de salud lo interpreta contigo.",
   "Agregar medicamento o nota": "Agregar medicamento o nota",
   "Agregar una nota": "Agregar una nota",
@@ -6849,5 +6847,8 @@
   "Semana {n}: {avg} kg": "Semana {n}: {avg} kg",
   "Semana {n}: {avg} kg, {delta} kg": "Semana {n}: {avg} kg, {delta} kg",
   "S{n}": "S{n}",
-  "El IMC es una referencia general: no distingue músculo de grasa.": "El IMC es una referencia general: no distingue músculo de grasa."
+  "Cambio por semana": "Cambio por semana",
+  "El IMC es una referencia general: no distingue músculo de grasa. Consulta a tu equipo de salud.": "El IMC es una referencia general: no distingue músculo de grasa. Consulta a tu equipo de salud.",
+  "Medicamento o nota agregados": "Medicamento o nota agregados",
+  "Elegirlo al reportar no significa que sea la causa.": "Elegirlo al reportar no significa que sea la causa."
 }

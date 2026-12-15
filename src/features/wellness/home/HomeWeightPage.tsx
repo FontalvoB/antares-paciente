@@ -349,8 +349,8 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
             {data ? <WeightJourney progress={data} fmt={fmt} />
               : <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />}
 
-            {/* Con el motor, la tarjeta «Tu meta» ya dice cuánto falta: «Peso meta» solo queda sin él. */}
-            {target && !(startOnly && roadTarget !== null) && !(data && data.targetWeightKg !== null) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
+            {/* Con el motor y una meta exacta, «Tu meta» ya dice lo mismo. Un rango («Rango objetivo») sigue con su tarjeta. */}
+            {target && !(startOnly && roadTarget !== null) && !(data && data.targetWeightKg !== null && target.lo !== null && target.lo === target.hi) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
             {data && <WeightGoalCard progress={data} fmt={fmt} />}
             {data && <WeightWeeks progress={data} fmt={fmt} />}
 
@@ -377,7 +377,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                     </span>
                   </p>
                 )}
-                <WeightNote>{t("El IMC es una referencia general: no distingue músculo de grasa.")}</WeightNote>
+                <WeightNote>{t("El IMC es una referencia general: no distingue músculo de grasa. Consulta a tu equipo de salud.")}</WeightNote>
               </section>
             ) : null}
             {data && <WeightHistory entries={data.entries} fmt={fmt} />}

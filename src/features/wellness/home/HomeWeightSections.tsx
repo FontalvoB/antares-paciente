@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { IonButton, IonIcon, IonSegment, IonSegmentButton } from "@ionic/react";
 import {
-  alarmOutline, arrowDownOutline, arrowUpOutline, calendarOutline, chevronDownOutline, chevronUpOutline,
+  alarmOutline, arrowDownOutline, arrowUpOutline, calendarOutline, checkmarkCircle, chevronDownOutline, chevronUpOutline,
   informationCircleOutline, removeOutline,
 } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -251,6 +251,12 @@ export function WeightGoalCard({ progress, fmt }: { progress: MotorWeightProgres
           })}
         </ol>
       )}
+      {reached && (
+        <p className="hm2-wt-goal-line" data-inside="">
+          <IonIcon icon={checkmarkCircle} aria-hidden="true" />
+          <span>{t("Meta alcanzada")}</span>
+        </p>
+      )}
       {!reached && (projectedGoalDate ? (
         <div className="hm2-wt-eta">
           <IonIcon icon={calendarOutline} aria-hidden="true" />
@@ -273,7 +279,7 @@ export function WeightGoalCard({ progress, fmt }: { progress: MotorWeightProgres
 /* ------------------------------------------------------------------ Semanas */
 
 /**
- * Promedio por semana como columnas: cuánto cambió cada semana, de la más antigua a la
+ * Cambio por semana como columnas: cuánto cambió cada semana, de la más antigua a la
  * más reciente. Cada columna lleva su lectura completa para lectores de pantalla.
  */
 export function WeightWeeks({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
@@ -283,7 +289,7 @@ export function WeightWeeks({ progress, fmt }: { progress: MotorWeightProgress; 
   const maxAbs = Math.max(0.1, ...weeks.map((week) => Math.abs(week.deltaKg ?? 0)));
   return (
     <section className="hm2-wt-card" aria-labelledby="hm2-wt-weeks-title">
-      <SectionHeading id="hm2-wt-weeks-title" art="calendar">{t("Promedio por semana")}</SectionHeading>
+      <SectionHeading id="hm2-wt-weeks-title" art="calendar">{t("Cambio por semana")}</SectionHeading>
       <ol className="hm2-wt-weeks" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
         {weeks.map((week) => {
           const best = week.week === progress.bestWeek;
