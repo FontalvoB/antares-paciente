@@ -1,5 +1,33 @@
 # Agentic Wellness · Vita QA
 
+## C1b · ejecución con Playwright
+
+Desde Antares, ejecutar `node e2e/vita-pilot.mjs --c1b`. Se genera
+`test-results/c1b/report.json`. El proceso falla si completa menos del 90 %
+de las 20 trayectorias o si el p95 supera 1200 ms. Requiere un paso medido
+por cada navegación, observación y gesto intentado. Cada fallo se conserva.
+
+La prueba monta PilotHost en el bundle real con API, sesión y planes sintéticos.
+Cada tarea parte de una sesión aislada y navega por un frame del piloto.
+Se exige el acuse de montaje y la pantalla visible. El bucle pagina mediante
+`next`, usa la ref de la última observación y excluye controles deshabilitados,
+restringidos o de terceros. Solo acepta confirmaciones de navegación previstas.
+Verifica pantalla, panel, modal o desplazamiento además del estado del gesto.
+No reinicia turnos agotados. No mide comprensión, red del proveedor ni audio.
+
+En `47b52454`, con el runner `8970eb5e`, completó **9/20 (45 %)**.
+Los 80 pasos dieron p50 de 747,6 ms y p95 de 1164 ms (rango superior).
+Por operación, p95 de 1177 ms en navegación, 58,3 ms en observación y
+1103,6 ms en gestos con verificación. El umbral de tareas sigue incumplido.
+
+- Faltó Notificaciones en signos vitales, objetivo, nuevo suplemento y emergencia.
+- Faltaron Signos vitales y Año 365 al llegar al perfil, Agregar en suplementos
+  y Ver mi plan en ritmo.
+- Plan y perfil devolvieron inactive al observar tras confirmar.
+- Privacidad no acusó el montaje dentro del plazo de 6,5 s.
+
+## Inventario y corpus
+
 Desde la raíz de Antares con Node 24+, dependencias del repo y Chromium de Playwright.
 
 ```sh

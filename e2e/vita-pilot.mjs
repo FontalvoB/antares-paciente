@@ -7,7 +7,11 @@ import assert from "node:assert/strict";
 import { openVitaHome } from "./fixtures/vita-home.mjs";
 import { installFixture } from "./fixtures/kan173.mjs";
 
-const outDir = resolve("node_modules/.tmp/pilot-e2e");
+import { journeys, execute, summarize } from "./vita-evals/trajectories.mjs";
+const c1b = process.argv.includes("--c1b");
+const results = [];
+if (c1b) assert.ok(!process.env.COP_BATCH && !process.env.COP_VISIBLE);
+const outDir = resolve(c1b ? "test-results/c1b/bundle" : "node_modules/.tmp/pilot-e2e");
 const evidence = resolve(process.env.COP_E2E_SHOTS || "node_modules/.tmp/pilot-evidence");
 mkdirSync(evidence, { recursive: true });
 const id = "11111111-1111-4111-8111-111111111111";
@@ -37,7 +41,7 @@ let browser;
 try {
   assert.equal((await fetch(origin)).status, 200);
   browser = await chromium.launch();
-  for (const [width, height, mode] of process.env.COP_BATCH ? [[390,844,"batch"],[320,720,"partial"],[430,932,"reject"],[390,844,"editItem"]] :
+  for (const [width, height, mode, journey] of c1b ? journeys.map(j=>[390,844,"c1b",j]) : process.env.COP_BATCH ? [[390,844,"batch"],[320,720,"partial"],[430,932,"reject"],[390,844,"editItem"]] :
     process.env.COP_VISIBLE ? [[390,844,"visible"]] :
     [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
@@ -107,6 +111,7 @@ try {
     }, {id, token, mode});
     let revision = 0, confirmed = 0, published = 0, cancelled = false, ready = 0;
     const acks = [];
+    const clock = {};
     await page.route("**/api/**", async route => {
       const request = route.request();
       const path = new URL(request.url()).pathname;
@@ -123,6 +128,12 @@ try {
       if (path.endsWith("/legal-consents")) return reply({locale: "es", scopes: ["chat","food","voice"].map(scope =>
         ({scope, available:true, accepted:true, disclosureId:"qa", receiptId:"qa", documents:[{locale:"es", versionId:"qa", content:"QA"}]}))});
       if (path.endsWith("/pilot/events")) {
+        if (journey && !published) {
+          published = clock.start = performance.now();
+          const frame = {planVersion:1,revision:++revision,index:0,screen:request.postDataJSON().screen,
+            steps:[{type:"navigate",destination:journey.start}]};
+          return route.fulfill({contentType:"text/event-stream",body:"data: "+JSON.stringify(frame)+"\n\n"});
+        }
         if (published || mode === "visible") {
           await new Promise(done => setTimeout(done, 1000));
           return route.fulfill({contentType:"text/event-stream",body:": keepalive\n\n"});
@@ -166,6 +177,12 @@ try {
     });
     try {
       await openVitaHome(page, origin);
+      if (journey) {
+        await execute(page, journey, acks, clock, results);
+        assert.equal(confirmed,0);
+        assert.deepEqual(errors,[]);
+        continue;
+      }
       if (process.env.COP_BATCH) {
         const batch = page.locator(".vita-pilot-batch");
         await expect(batch.getByRole("button",{name:"Confirmar"})).toBeEnabled();
@@ -341,6 +358,14 @@ try {
       assert.equal(sos.blocked,0);
       assert.deepEqual(errors,[]);
     } catch (error) {
+      if (journey) {
+        const result = results.find(r=>r.id===journey.id) ?? {id:journey.id, steps:[]};
+        if (!results.includes(result)) results.push(result);
+        result.success=false;
+        result.error=error.message.split("\n")[0].slice(0,150);
+        console.log(JSON.stringify(result));
+        continue;
+      }
       await shot("failure");
       console.log(JSON.stringify({mode,revision,confirmed,acks,cancelled,errors:errors.slice(0,4)}));
       throw error;
@@ -349,6 +374,7 @@ try {
       if (page.video()) renameSync(await page.video().path(), resolve(evidence, "pilot.webm"));
     }
   }
+  if (c1b) summarize(results);
   console.log("QA del piloto finalizada");
 } finally {
   await browser?.close();
