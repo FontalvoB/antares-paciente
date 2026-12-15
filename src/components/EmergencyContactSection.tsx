@@ -156,7 +156,8 @@ export function EmergencyContactSection({ prefix = "pf-emg", headingId, onSaved,
             const error = invalidSlot === id && contactError;
             return (
               <IonAccordion key={id} value={id} disabled={saving}>
-                <IonItem slot="header" lines="none">
+                <IonItem slot="header" lines="none" data-vita-read="true"
+                  aria-label={t(label)} aria-expanded={expanded === id} aria-disabled={saving}>
                   <IonIcon icon={icon} slot="start" aria-hidden="true" />
                   <IonLabel className="ion-text-wrap">
                     <h3>{t(label)}</h3>

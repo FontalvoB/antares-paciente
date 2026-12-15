@@ -35,6 +35,14 @@ describe("referencias efímeras del piloto", () => {
     document.body.dataset.view=screen;
     expect(fixture(`<button>${name}</button>`).snapshot.nodes[0].risk).toBe(risk);
   });
+  it.each(["Contacto principal","Contacto opcional"])("abre %s sin compartir nombres",async label=>{
+    document.body.dataset.view="prof";
+    const f=fixture(`<ion-item slot="header" data-vita-read="true" aria-label="${label}" aria-expanded="false"><p>Persona privada</p></ion-item>`);
+    expect(f.snapshot.nodes[0]).toMatchObject({name:label,risk:"free"});
+    expect(JSON.stringify(f.snapshot)).not.toContain("Persona privada");
+    expect(await f.act()).toBe("dispatched");
+    expect(f.click).toHaveBeenCalledOnce();
+  });
   it.each(["ion-chip","ion-radio"])("expone %s fuera del orden del tabulador",tag=>{
     document.body.dataset.view="wellness-checkin";
     expect(fixture(`<${tag} role="radio" aria-label="Casi" tabindex="-1" aria-checked="false"></${tag}>`).snapshot.nodes[0])
