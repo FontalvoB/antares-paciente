@@ -32,6 +32,24 @@ it("solo expone la tarjeta parcialmente tapada si queda una zona alcanzable",()=
   Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>document.body});
   expect(control.observe().nodes).toHaveLength(0);
 });
+it("encuentra Signos vitales por la zona libre y nunca atraviesa la Perla",async()=>{
+  const {node,control,fly,decide,click}=fixture('<button data-vita-read>Signos vitales</button>');
+  const orb=document.createElement("button");
+  orb.className="hm2-dock-vita";
+  document.body.appendChild(orb);
+  vi.mocked(node.getBoundingClientRect).mockReturnValue(new DOMRect(190,600,172,130));
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,
+    value:(x:number,y:number)=>y>640 ? document.body : x>245 ? orb : node});
+  const {nodes}=control.observe();
+  expect(nodes).toMatchObject([{name:"Signos vitales",risk:"free"}]);
+  fly.mockImplementationOnce(async()=>{
+    Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>orb});
+  });
+  const status=await control.act({ref:nodes[0].ref,action:"tap"},new AbortController().signal,fly,decide);
+  expect(status).toBe("stale");
+  expect(click).not.toHaveBeenCalled();
+  expect(control.observe().nodes).toHaveLength(0);
+});
 it("conserva la referencia cuando Ionic mueve el nombre al botón nativo",async()=>{
   const {node,act,control,click}=fixture('<ion-button data-vita-read aria-label="Notificaciones"></ion-button>');
   node.removeAttribute("aria-label");
