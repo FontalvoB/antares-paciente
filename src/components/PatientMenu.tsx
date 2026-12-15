@@ -63,7 +63,7 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
     {leading}
     <div className="patient-toolbar-actions">
       {extraActions}
-      <IonButton fill="clear" aria-label={t(onInbox ? "Bandeja" : "Notificaciones")}
+      <IonButton fill="clear" data-vita-read="" aria-label={t(onInbox ? "Bandeja" : "Notificaciones")}
         onClick={onInbox ?? onNotifications ?? (() => navigate("wellness-notifications"))}><IonIcon slot="icon-only" icon={notificationsOutline} /></IonButton>
       <IonButton fill="clear" aria-label={t("Más opciones")} aria-haspopup="dialog" aria-expanded={!!anchor}
         onClick={event => setAnchor(event.nativeEvent)}><IonIcon slot="icon-only" icon={ellipsisHorizontal} /></IonButton>

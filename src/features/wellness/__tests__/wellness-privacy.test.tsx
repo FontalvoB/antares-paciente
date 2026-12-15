@@ -74,6 +74,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it("mantiene Privacidad montada si las solicitudes llegan sin cuerpo", async () => {
+  mocks.token = "e30.eyJzdWIiOiJqd3Qtb3duZXIifQ.sig";
+  const fetcher = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
+  render(<WellnessPrivacy />);
+  expect(await screen.findByText("No pudimos consultar tus solicitudes.")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Privacidad y datos" })).toBeTruthy();
+  expect(fetcher).toHaveBeenCalledOnce();
+});
+
 it("presenta los permisos por separado y acepta un consentimiento a la vez", () => {
   render(<WellnessPrivacy />);
   expect(screen.queryByText("Borrador para revisión legal")).toBeNull();
