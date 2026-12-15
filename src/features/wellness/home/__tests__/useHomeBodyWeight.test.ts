@@ -54,6 +54,16 @@ describe("useHomeBodyWeight", () => {
     expect(result.bmi).toBeNull();
   });
 
+  it("calcula el IMC con la talla del cuestionario cuando el historial clínico no trae una", () => {
+    const history = (heightCm: number | null) => ({ heightCm, metrics: [] }) as unknown as MetricsHistoryDto;
+    const noHeight = buildHomeBodyWeight(day(), history(null), {}, true, false, false, undefined, 170);
+    expect(noHeight.heightM).toBe(1.7);
+    expect(noHeight.bmi).toBeCloseTo(83 / 1.7 ** 2, 5);
+    // La talla clínica manda sobre la del cuestionario.
+    expect(buildHomeBodyWeight(day(), history(180), {}, true, false, false, undefined, 170).heightM).toBe(1.8);
+    expect(buildHomeBodyWeight(day(), history(null), {}, true).bmi).toBeNull();
+  });
+
   it("lee el rango objetivo de la serie y descarta uno incoherente", () => {
     const withTarget = (target: { lo: number | null; hi: number | null } | null) => buildHomeBodyWeight(day(), {
       heightCm: 170, metrics: [{ code: "weight", unit: "kg", target, favorableDirection: "down", points: [] }],

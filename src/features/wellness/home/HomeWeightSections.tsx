@@ -1,0 +1,372 @@
+import { useMemo, useState } from "react";
+import { IonButton, IonIcon, IonSegment, IonSegmentButton } from "@ionic/react";
+import {
+  alarmOutline, arrowDownOutline, arrowUpOutline, chevronDownOutline, chevronUpOutline, removeOutline,
+} from "ionicons/icons";
+import { useI18n } from "../../../i18n/I18nContext";
+import type { MotorWeightEntry, MotorWeightProgress } from "./motor-weight-api";
+import { WeightArt, type WeightArtName } from "./WeightArt";
+import "./home-weight-progress.css";
+
+/** Cifras y fechas en el idioma activo, compartidas por todas las secciones. */
+export function useWeightFormats() {
+  const { lang } = useI18n();
+  const locale = lang === "en" ? "en-US" : "es-CO";
+  return useMemo(() => {
+    const one = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const two = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    const signed = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
+    const short = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+    const long = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    const full = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const at = (iso: string) => new Date(`${iso}T00:00:00Z`);
+    return {
+      one: one.format, two: two.format, whole: whole.format, signed: signed.format,
+      day: (iso: string) => short.format(at(iso)), weekday: (iso: string) => long.format(at(iso)),
+      full: (iso: string) => full.format(at(iso)),
+    };
+  }, [locale]);
+}
+type Formats = ReturnType<typeof useWeightFormats>;
+
+const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+
+/** Título de sección con su ilustración. */
+function SectionHeading({ id, art, children }: { id: string; art?: WeightArtName; children: string }) {
+  return (
+    <div className="hm2-wt-heading">
+      {art && <WeightArt name={art} size="md" />}
+      <h2 id={id} className="hm2-wt-label">{children}</h2>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------- Ruta */
+
+/** Del peso inicial a la meta, con el peso de hoy marcado: dónde estás en el camino de un vistazo. */
+export function WeightRoad({ start, current, target, fmt }: { start: number; current: number; target: number; fmt: Formats }) {
+  const { t } = useI18n();
+  if (start === target) return null;
+  // Igual para bajar que para subir; pasarse de la meta o retroceder no sale de la pista.
+  const share = Math.min(1, Math.max(0, (start - current) / (start - target)));
+  const pct = Math.round(share * 100);
+  return (
+    <div className="hm2-wt-road" role="img"
+      aria-label={t("Camino: empezaste en {start} kg, hoy estás en {current} kg y tu meta es {target} kg.", {
+        start: fmt.one(start), current: fmt.one(current), target: fmt.one(target),
+      })}>
+      <div className="hm2-wt-road-row" aria-hidden="true">
+        <div className="hm2-wt-road-track">
+          <span className="hm2-wt-road-fill" style={{ width: `${pct}%` }} />
+          <span className="hm2-wt-road-now" style={{ left: `${pct}%` }} data-edge={pct < 20 ? "start" : pct > 80 ? "end" : undefined}>
+            <span className="hm2-wt-road-now-tag">{t("Hoy")} · {fmt.one(current)}</span>
+          </span>
+        </div>
+        <WeightArt name="goal" size="md" />
+      </div>
+      <div className="hm2-wt-road-ends" aria-hidden="true">
+        <span><small>{t("Al inicio")}</small><strong>{fmt.one(start)}</strong></span>
+        <span><small>{t("Meta")}</small><strong>{fmt.one(target)}</strong></span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Resumen */
+
+/** Cuatro cifras que responden "¿cómo voy?": cambio, ritmo, avance y constancia. */
+export function WeightStats({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+  const { t } = useI18n();
+  const { changeKg, changePct, weeklyRateKg, goalProgressPct, remainingKg, weighInWeeksInARow, weighInsLast30Days } = progress;
+  const tiles = [
+    {
+      id: "change", label: t("Cambio total"), art: "scale" as WeightArtName,
+      value: changeKg === null ? null : fmt.signed(changeKg), unit: t("kg"),
+      note: changePct === null ? "" : `${fmt.signed(changePct)} %`,
+    },
+    {
+      id: "rate", label: t("Por semana"), art: "pace" as WeightArtName,
+      value: weeklyRateKg === null ? null : fmt.signed(weeklyRateKg), unit: t("kg"),
+      note: weeklyRateKg === null ? t("Con 1 semana de pesajes") : "",
+    },
+    goalProgressPct !== null
+      ? {
+        id: "goal", label: t("Avance a tu meta"), art: "goal" as WeightArtName,
+        value: fmt.whole(goalProgressPct), unit: "%",
+        note: remainingKg === null ? "" : t("{value} kg por recorrer", { value: fmt.one(remainingKg) }),
+      }
+      : {
+        id: "goal", label: t("Peso inicial"), art: "scale" as WeightArtName,
+        value: fmt.one(progress.startWeightKg), unit: t("kg"), note: "",
+      },
+    {
+      id: "streak", label: t("Constancia"), art: "chest" as WeightArtName,
+      value: fmt.whole(weighInWeeksInARow), unit: t("semanas"),
+      note: t("{count} pesajes en 30 días", { count: fmt.whole(weighInsLast30Days) }),
+    },
+  ];
+  return (
+    <section className="hm2-wt-section" aria-labelledby="hm2-wt-stats-title">
+      <SectionHeading id="hm2-wt-stats-title">{t("Tu progreso")}</SectionHeading>
+      <ul className="hm2-wt-stats">
+        {tiles.map((tile) => (
+          <li key={tile.id} className="hm2-wt-stat" data-empty={tile.value === null || undefined}>
+            <WeightArt name={tile.art} size="lg" />
+            <span className="hm2-wt-stat-label">{tile.label}</span>
+            <span className="hm2-wt-stat-value">
+              {tile.value ?? "–"}
+              {tile.value !== null && <span className="hm2-wt-stat-unit">{tile.unit}</span>}
+            </span>
+            {tile.note && <span className="hm2-wt-stat-note">{tile.note}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ Camino */
+
+type Range = "30" | "90" | "all";
+const WIDTH = 300;
+const HEIGHT = 150;
+const PAD = { top: 12, right: 8, bottom: 8, left: 8 };
+
+/** Todo el historial contra la curva del plan, con rango de 30 días, 90 días o todo. */
+export function WeightJourney({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+  const { t } = useI18n();
+  const [range, setRange] = useState<Range>("all");
+  const to = dayNumber(progress.todayDate);
+  const from = range === "all" ? dayNumber(progress.startDate) : to - Number(range);
+  const series = [...progress.entries].reverse().filter((entry) => dayNumber(entry.date) >= from);
+  const plan = progress.plan.filter((point) => dayNumber(point.date) >= from && dayNumber(point.date) <= to);
+
+  const values = [...series.map(({ kg }) => kg), ...plan.map(({ kg }) => kg)];
+  const dataLo = values.length ? Math.min(...values) : 0;
+  const dataHi = values.length ? Math.max(...values) : 0;
+  // La meta solo entra en la escala si está cerca de los datos; lejos, aplastaría la línea y la tarjeta de meta ya la cuenta.
+  const reach = Math.max(dataHi - dataLo, 2);
+  const goal = progress.targetWeightKg;
+  const target = goal !== null && goal >= dataLo - reach && goal <= dataHi + reach ? goal : null;
+  const lo = target === null ? dataLo : Math.min(dataLo, target);
+  const hi = target === null ? dataHi : Math.max(dataHi, target);
+  const span = Math.max(hi - lo, 2);
+  const floor = (lo + hi) / 2 - span / 2;
+  const innerW = WIDTH - PAD.left - PAD.right;
+  const innerH = HEIGHT - PAD.top - PAD.bottom;
+  const spanDays = Math.max(to - from, 1);
+  const x = (iso: string) => PAD.left + ((dayNumber(iso) - from) / spanDays) * innerW;
+  const y = (kg: number) => PAD.top + innerH - ((kg - floor) / span) * innerH;
+  const path = (points: Array<{ date: string; kg: number }>) =>
+    points.map((point, index) => `${index ? "L" : "M"} ${x(point.date).toFixed(1)} ${y(point.kg).toFixed(1)}`).join(" ");
+  const last = series.at(-1);
+  const first = series[0];
+  const area = series.length > 1 ? `${path(series)} L ${x(series.at(-1)!.date).toFixed(1)} ${HEIGHT} L ${x(series[0].date).toFixed(1)} ${HEIGHT} Z` : "";
+
+  return (
+    <section className="hm2-wt-card hm2-wt-journey" aria-labelledby="hm2-wt-journey-title">
+      <div className="hm2-wt-card-head">
+        <SectionHeading id="hm2-wt-journey-title" art="scale">{t("Tu camino")}</SectionHeading>
+        <span className="hm2-wt-card-meta" aria-hidden="true">{fmt.whole(series.length)}</span>
+      </div>
+      <IonSegment className="hm2-wt-range" value={range} aria-label={t("Periodo del gráfico")}
+        onIonChange={(event) => { const next = event.detail.value; if (next === "30" || next === "90" || next === "all") setRange(next); }}>
+        <IonSegmentButton value="30"><span>{t("30 días")}</span></IonSegmentButton>
+        <IonSegmentButton value="90"><span>{t("90 días")}</span></IonSegmentButton>
+        <IonSegmentButton value="all"><span>{t("Todo")}</span></IonSegmentButton>
+      </IonSegment>
+      {series.length < 2 ? (
+        <p className="hm2-wt-fine hm2-wt-journey-empty">
+          <WeightArt name="scale" size="lg" dim />
+          {series.length === 0 ? t("Aún no hay registros en este periodo.") : t("Con un registro más verás la línea de tu camino.")}
+        </p>
+      ) : (
+        <>
+          <div className="hm2-wt-chart" role="img"
+            aria-label={t("Gráfico de tu peso: de {first} a {last} kg entre el {from} y el {to}.", {
+              first: fmt.one(first.kg), last: fmt.one(last!.kg), from: fmt.day(first.date), to: fmt.day(last!.date),
+            })}>
+            <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+              {target !== null && <line className="hm2-wt-chart-goal" x1={PAD.left} x2={WIDTH - PAD.right} y1={y(target)} y2={y(target)} vectorEffect="non-scaling-stroke" />}
+              {plan.length > 1 && <path className="hm2-wt-chart-plan" d={path(plan)} vectorEffect="non-scaling-stroke" />}
+              {area && <path className="hm2-wt-chart-area" d={area} />}
+              <path className="hm2-wt-chart-line" d={path(series)} vectorEffect="non-scaling-stroke" />
+            </svg>
+            {series.length <= 14 && series.map((entry) => (
+              <span key={entry.date} className="hm2-wt-chart-dot" data-last={entry === last || undefined}
+                style={{ left: `${(x(entry.date) / WIDTH) * 100}%`, top: `${(y(entry.kg) / HEIGHT) * 100}%` }} />
+            ))}
+            {series.length > 14 && last && (
+              <span className="hm2-wt-chart-dot" data-last style={{ left: `${(x(last.date) / WIDTH) * 100}%`, top: `${(y(last.kg) / HEIGHT) * 100}%` }} />
+            )}
+            <span className="hm2-wt-chart-y" data-edge="hi" aria-hidden="true">{fmt.one(hi)}</span>
+            <span className="hm2-wt-chart-y" data-edge="lo" aria-hidden="true">{fmt.one(lo)}</span>
+          </div>
+          <div className="hm2-wt-spark-axis" aria-hidden="true">
+            <span><strong>{fmt.one(first.kg)}</strong> {fmt.day(first.date)}</span>
+            <span><strong>{fmt.one(last!.kg)}</strong> {fmt.day(last!.date)}</span>
+          </div>
+          <ul className="hm2-wt-legend" aria-hidden="true">
+            <li data-key="real">{t("Tu peso")}</li>
+            {plan.length > 1 && <li data-key="plan">{t("Lo que espera tu plan")}</li>}
+            {target !== null && <li data-key="goal">{t("Tu meta · {value} kg", { value: fmt.one(target) })}</li>}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- Proyección */
+
+/** Cuándo llegaría a la meta con el plan actual. Es una estimación y se dice como tal. */
+export function WeightProjection({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+  const { t } = useI18n();
+  const { targetWeightKg, projectedGoalDate, goalProgressPct } = progress;
+  if (targetWeightKg === null || goalProgressPct === 100) return null;
+  return (
+    <section className="hm2-wt-card hm2-wt-projection" aria-labelledby="hm2-wt-projection-title" data-pending={projectedGoalDate ? undefined : ""}>
+      <WeightArt name="calendar" size="lg" />
+      <div className="hm2-wt-projection-body">
+        <h2 id="hm2-wt-projection-title" className="hm2-wt-label">{t("Tu fecha estimada")}</h2>
+        {projectedGoalDate ? (
+          <>
+            <p className="hm2-wt-projection-date">{fmt.full(projectedGoalDate)}</p>
+            <p className="hm2-wt-fine">{t("Es una estimación: cambia con tus registros.")}</p>
+          </>
+        ) : (
+          <p className="hm2-wt-fine">{t("Se calcula con más pesajes.")}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------- Hitos */
+
+/** Cuartos del camino hacia la meta, con el día en que se alcanzó cada uno. */
+export function WeightMilestones({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+  const { t } = useI18n();
+  if (progress.milestones.length === 0) return null;
+  return (
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-milestones-title">
+      <SectionHeading id="hm2-wt-milestones-title" art="chestOpen">{t("Hitos del camino")}</SectionHeading>
+      <ol className="hm2-wt-milestones">
+        {progress.milestones.map((milestone) => {
+          const reached = Boolean(milestone.reachedOn);
+          const final = milestone.pct === 100;
+          return (
+            <li key={milestone.pct} data-reached={reached ? "" : undefined}>
+              <WeightArt name={final ? "goal" : reached ? "chestOpen" : "chest"} size="md" dim={!reached} />
+              <span className="hm2-wt-milestone-pct">{final ? t("Meta") : `${fmt.whole(milestone.pct)} %`}</span>
+              <span className="hm2-wt-milestone-note">{milestone.reachedOn ? fmt.day(milestone.reachedOn) : t("Por alcanzar")}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ Semanas */
+
+/** Promedio por semana del plan: suaviza el sube y baja del día a día. */
+export function WeightWeeks({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+  const { t } = useI18n();
+  const weeks = progress.weeks.slice(-8);
+  if (weeks.length < 2) return null;
+  const maxAbs = Math.max(0.1, ...weeks.map((week) => Math.abs(week.deltaKg ?? 0)));
+  return (
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-weeks-title">
+      <SectionHeading id="hm2-wt-weeks-title" art="calendar">{t("Promedio por semana")}</SectionHeading>
+      <ul className="hm2-wt-weeks">
+        {[...weeks].reverse().map((week) => {
+          const best = week.week === progress.bestWeek;
+          return (
+            <li key={week.week} data-best={best || undefined}>
+              <span className="hm2-wt-week-name">
+                {t("Semana {n}", { n: fmt.whole(week.week) })}
+                {best && <span className="hm2-wt-best"><WeightArt name="chestOpen" size="sm" /><span className="hm2-wt-sr">{t("Tu semana con más avance")}</span></span>}
+              </span>
+              <span className="hm2-wt-week-bar" aria-hidden="true">
+                {week.deltaKg !== null && week.deltaKg !== 0 && (
+                  <span data-dir={week.deltaKg < 0 ? "down" : "up"} style={{ width: `${Math.max(8, Math.abs(week.deltaKg) / maxAbs * 100)}%` }} />
+                )}
+              </span>
+              <span className="hm2-wt-week-avg">{t("{value} kg", { value: fmt.one(week.avgKg) })}</span>
+              <span className="hm2-wt-week-delta">
+                {week.deltaKg === null ? null : (
+                  <>
+                    <IonIcon icon={week.deltaKg < 0 ? arrowDownOutline : week.deltaKg > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
+                    {fmt.signed(week.deltaKg)}
+                  </>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- Historial */
+
+const PAGE = 6;
+
+/** Cada pesaje con su cambio y de dónde viene, del más reciente al más antiguo. */
+export function WeightHistory({ entries, fmt }: { entries: MotorWeightEntry[]; fmt: Formats }) {
+  const { t } = useI18n();
+  const [expanded, setExpanded] = useState(false);
+  if (entries.length === 0) return null;
+  const shown = expanded ? entries : entries.slice(0, PAGE);
+  return (
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-history-title">
+      <div className="hm2-wt-card-head">
+        <SectionHeading id="hm2-wt-history-title" art="scale">{t("Historial de pesajes")}</SectionHeading>
+        <span className="hm2-wt-card-meta">{fmt.whole(entries.length)}</span>
+      </div>
+      <ul className="hm2-wt-history">
+        {shown.map((entry) => (
+          <li key={entry.date}>
+            <WeightArt name={entry.source === "clinical" ? "team" : "scale"} size="md" />
+            <span className="hm2-wt-history-main">
+              <strong>{fmt.weekday(entry.date)}</strong>
+              <span className="hm2-wt-sr">{entry.source === "clinical" ? t("Registrado por tu equipo de salud") : t("Cierre del día")}</span>
+            </span>
+            <span className="hm2-wt-history-kg">{t("{value} kg", { value: fmt.one(entry.kg) })}</span>
+            <span className="hm2-wt-history-delta">
+              {entry.deltaKg === null ? null : (
+                <>
+                  <IonIcon icon={entry.deltaKg < 0 ? arrowDownOutline : entry.deltaKg > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
+                  {fmt.signed(entry.deltaKg)}
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {entries.length > PAGE && (
+        <IonButton fill="clear" size="small" className="hm2-wt-more" aria-expanded={expanded ? "true" : "false"} onClick={() => setExpanded((value) => !value)}>
+          {expanded ? t("Ver menos") : t("Ver todos los pesajes")}
+          <IonIcon slot="end" icon={expanded ? chevronUpOutline : chevronDownOutline} aria-hidden="true" />
+        </IonButton>
+      )}
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------- Recordatorio */
+
+/** Aviso amable cuando pasó una semana sin pesarse. No regaña: invita. */
+export function WeightNudge({ days, fmt }: { days: number | null; fmt: Formats }) {
+  const { t } = useI18n();
+  if (days === null || days < 7) return null;
+  return (
+    <p className="hm2-wt-notice hm2-wt-nudge" role="note">
+      <IonIcon icon={alarmOutline} aria-hidden="true" />
+      <span>{t("Hace {days} días sin pesarte", { days: fmt.whole(days) })}</span>
+    </p>
+  );
+}

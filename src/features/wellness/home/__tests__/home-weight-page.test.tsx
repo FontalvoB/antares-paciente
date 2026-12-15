@@ -112,7 +112,7 @@ describe("HomeWeightPage", () => {
   it("sin registros invita con calma y envía al cierre", () => {
     const sheet = mount(weightOf({}));
     expect(sheet.getByRole("heading", { name: "Aún no hay registros de peso." })).toBeTruthy();
-    expect(sheet.getByText("Se guarda en tu cierre del día.")).toBeTruthy();
+    expect(sheet.queryByText("Se guarda en tu cierre del día.")).toBeNull();
     fireEvent.click(sheet.getByText("Registrar peso de hoy"));
     expect(onRecord).toHaveBeenCalledTimes(1);
   });
@@ -134,15 +134,16 @@ describe("HomeWeightPage", () => {
     expect(sheet.getByText("Tendencia de 3 registros: de 83,4 a 82,4 kg.")).toBeTruthy();
     expect(sheet.getByText("27,2")).toBeTruthy();
     expect(sheet.getByText("Sobrepeso · OMS")).toBeTruthy();
-    expect(sheet.getByText(/El IMC es una referencia general/).textContent).toContain("Talla 1,74 m.");
+    expect(sheet.getByText(/El IMC es una referencia general/)).toBeTruthy();
+    expect(sheet.getByText("Talla 1,74 m")).toBeTruthy();
   });
 
-  it("dato clínico sin talla: atribuye el origen y explica por qué no hay IMC", () => {
+  it("dato clínico sin talla: atribuye el origen y no muestra IMC ni avisos de talla", () => {
     const sheet = mount(weightOf({ history: clinical([["2026-12-10", 70]], null) }));
     expect(sheet.getByText("Ayer · Registrado por tu equipo de salud")).toBeTruthy();
     expect(sheet.queryByText("Registrado hoy")).toBeNull();
     expect(sheet.queryByRole("region", { name: "Tus últimos registros" })).toBeNull();
-    expect(sheet.getByText("Falta tu talla para calcular el IMC. Tu equipo de salud puede registrarla.")).toBeTruthy();
+    expect(sheet.queryByText(/Falta tu talla/)).toBeNull();
     expect(sheet.queryByText(/OMS/)).toBeNull();
   });
 
