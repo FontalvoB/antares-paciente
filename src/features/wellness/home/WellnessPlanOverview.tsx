@@ -134,6 +134,7 @@ export function WellnessPlanOverview({
               className={stage.done ? "is-done" : ""}
               aria-description={t(stage.done ? "Completado" : "Pendiente")}
               key={stage.title}
+              data-vita-read="navigation"
               onClick={stage.action}
             >
               <span>
@@ -146,7 +147,7 @@ export function WellnessPlanOverview({
             </IonButton>
           ))}
         </div>
-        <IonButton className="wh-continue" onClick={() => navigate("protocol")}>
+        <IonButton className="wh-continue" data-vita-read="navigation" onClick={() => navigate("protocol")}>
           {t("Continuar mi plan")}
           <IonIcon slot="end" icon={arrowForward} />
         </IonButton>
@@ -177,6 +178,7 @@ export function WellnessProgress({
     <IonButton
       fill="clear"
       className="wh-plan-progress"
+      data-vita-read="navigation"
       onClick={() => navigate("wellness-year")}
     >
       <span className="wh-bars" aria-hidden="true">
@@ -238,6 +240,7 @@ export function WellnessModules() {
             fill="clear"
             className={`wh-shortcut wh-shortcut-${module.id}`}
             key={module.id}
+            data-vita-read="navigation"
             aria-label={t(module.title)}
             aria-description={t(module.copy)}
             onClick={module.action}
