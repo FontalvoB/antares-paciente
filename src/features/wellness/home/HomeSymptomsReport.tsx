@@ -251,7 +251,9 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
         <button type="button" className="hs-extra-toggle" aria-expanded={extraOpen} aria-controls={`${ids}-extra`}
           disabled={saving} onClick={() => setExtraOpen((open) => !open)}>
           <IonIcon icon={hasExtra ? checkmarkCircle : addCircleOutline} className="hs-extra-lead" aria-hidden="true" />
-          <span className="hs-extra-label">{t(treatments.length > 0 ? "Agregar medicamento o nota" : "Agregar una nota")}</span>
+          <span className="hs-extra-label">{t(hasExtra
+            ? "Medicamento o nota agregados"
+            : treatments.length > 0 ? "Agregar medicamento o nota" : "Agregar una nota")}</span>
           <IonIcon icon={chevronDownOutline} className="hs-extra-chevron" aria-hidden="true" />
         </button>
         <div id={`${ids}-extra`} className="hs-extra-body" hidden={!extraOpen}>

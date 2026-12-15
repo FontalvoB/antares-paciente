@@ -137,7 +137,7 @@ for (const [name, scenario] of Object.entries(scenarios)) {
     await expect(page.getByText("Come porciones pequeñas")).toBeVisible();
     await page.locator(`ion-segment-button[value="top"]`).click();
     await expect(page.getByRole("list", { name: "Lo que más reportas" })).toBeVisible();
-    await expect(page.getByText("No significa que sea la causa.")).toBeVisible();
+    await expect(page.getByText("Elegirlo al reportar no significa que sea la causa.")).toBeVisible();
     await page.locator(`ion-segment-button[value="weeks"]`).click();
     await expect(page.getByLabel(/Semana del .*: 5 reportes/)).toBeVisible();
     await page.locator(`ion-segment-button[value="recent"]`).click();

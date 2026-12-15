@@ -117,7 +117,7 @@ describe("Historial de síntomas", () => {
     expect(screen.getByText("1 vez")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Cerca de tus tratamientos" })).toBeTruthy();
     // Junto a los tratamientos siempre va el aviso de que no indica la causa.
-    expect(screen.getByText("No significa que sea la causa.")).toBeTruthy();
+    expect(screen.getByText("Elegirlo al reportar no significa que sea la causa.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: "Por semana" }));
     expect(screen.getByLabelText(/Semana del .*: 3 reportes, intensidad máxima moderado/)).toBeTruthy();

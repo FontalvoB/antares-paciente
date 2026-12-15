@@ -160,6 +160,9 @@ describe("Registrar síntomas", () => {
     fireEvent.click(more);
     expect(more.getAttribute("aria-expanded")).toBe("true");
     fireEvent.change(sheet().getByLabelText("Detalles (opcional)"), { target: { value: " Desde la mañana " } });
+    // Plegado, el botón dice que hay algo agregado y la nota igual se envía.
+    fireEvent.click(more);
+    expect(sheet().getByRole("button", { name: "Medicamento o nota agregados" }).getAttribute("aria-expanded")).toBe("false");
     submit();
     expect(sheet().getByRole("button", { name: "Enviando…" })).toHaveProperty("disabled", true);
     expect(sheet().getByRole("button", { name: "Mareo" })).toHaveProperty("disabled", true);

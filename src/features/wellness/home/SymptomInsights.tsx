@@ -222,7 +222,7 @@ function Top({ data }: { data: EffectInsights }) {
             ))}
           </ul>
           {/* Sin esta línea, «Semaglutida · 6 reportes» se leería como una causa. */}
-          <Fine>{t("No significa que sea la causa.")}</Fine>
+          <Fine>{t("Elegirlo al reportar no significa que sea la causa.")}</Fine>
         </div>
       )}
     </>
