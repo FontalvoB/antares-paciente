@@ -117,7 +117,8 @@
 .vita-pilot-sheet:focus { outline: none; }
 .vita-pilot-card > p { text-align: center; font-size: .9375rem; margin: 10px 0 0; }
 .vita-pilot-card .vita-capture-summary { display: none; }
-body:has([data-piloting], .vita-pilot-sheet) .vita-speech { display: none; }
+body:has(.vita-pilot-sheet) .vita-speech,
+body:has([data-piloting]) .vita-speech:not(:has(> [data-vita-visiting])) { display: none; }
 
 /* La perla y el mensaje ocupan una fila propia encima del dock al llegar a Ejercicio. */
 body:has(.vita-pilot-portal):has([data-vita-screen="wellness-exercise"]) .patient-footer > .app-dock + .vita-landing {

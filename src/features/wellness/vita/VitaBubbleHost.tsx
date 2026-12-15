@@ -57,6 +57,8 @@ export function VitaBubbleHost({ source, blocked }: { source: VitaModuleId; bloc
 
   if (!message || blocked) return null;
   const dismiss = () => show(undefined);
+  const push = message.id.startsWith("push.");
+  const homeHint = source === "home" && !push && !message.action;
   return (
     <aside className="vita-speech" aria-label="Vita"
       onPointerDown={event => { origin.current = event.clientX; }}
@@ -69,11 +71,13 @@ export function VitaBubbleHost({ source, blocked }: { source: VitaModuleId; bloc
         origin.current = null;
       }}>
       <span className="wl-sr-only" role="status" aria-live="polite" aria-atomic="true">{t("Vita: {text}", { text: message.text })}</span>
-      <IonButton className="vita-speech-text" fill="clear" aria-haspopup="dialog"
+      <IonButton className="vita-speech-text"
+        data-vita-bubble={homeHint ? "chat" : undefined} data-vita-untrusted={push ? "true" : undefined}
+        fill="clear" aria-haspopup="dialog"
         onClick={() => { if (requestVitaPanel(message)) dismiss(); }}>
         <span>{message.text}</span>
       </IonButton>
-      <IonButton fill="clear" aria-label={t("Descartar aviso de Vita")} onClick={event => {
+      <IonButton data-vita-bubble={homeHint ? "dismiss" : undefined} fill="clear" aria-label={t("Descartar aviso de Vita")} onClick={event => {
         event.currentTarget.closest(".vita-landing")?.querySelector<HTMLElement>(".hm2-dock-vita")?.focus({ preventScroll: true });
         dismiss();
       }}>
