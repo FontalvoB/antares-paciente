@@ -36,6 +36,21 @@ describe("piloto", () => {
     expect(() => parseFrame({ ...frame, steps: Array(6).fill(move) })).toThrow();
     expect(() => parseFrame({ ...frame, planVersion: 2, steps: [move] })).toThrow();
   });
+  it("solo permite la tarjeta pendiente de la bandeja activa, nunca marcar todas", () => {
+    const modal = document.createElement("ion-modal");
+    modal.className = "show-modal notifications-modal";
+    modal.innerHTML = '<div class="nt-sheet" data-vita-unread="1"><button class="nt-card unread"></button><button class="nt-mark-all"></button></div>';
+    document.body.append(modal);
+    try {
+      const card = modal.querySelector(".nt-card");
+      expect(safeToMove()).toBe(false);
+      expect(safeToMove(modal)).toBe(false);
+      expect(safeToMove(null,modal.querySelector(".nt-mark-all"))).toBe(false);
+      expect(safeToMove(null,card)).toBe(true);
+      modal.dataset.vitaDirty = "true";
+      expect(safeToMove(null,card)).toBe(false);
+    } finally { modal.remove(); }
+  });
   it("solo permite editar en la hoja de peso identificada y sin otros bloqueos", () => {
     const modal = document.createElement("ion-modal");
     modal.className = "show-modal wc-sheet";

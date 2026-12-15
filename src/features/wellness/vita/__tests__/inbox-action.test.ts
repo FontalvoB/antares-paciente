@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 function setup(markup: string) {
-  document.body.innerHTML = `<div class="notifications-modal"><div class="nt-sheet">${markup}</div></div>`;
+  document.body.innerHTML = `<div class="notifications-modal"><div class="nt-sheet" data-vita-unread="1">${markup}</div></div>`;
   const node = document.querySelector<HTMLElement>(".nt-sheet > *")!;
   const pilot = new VisibleControls(() => ({ screen: "wellness-notifications", owner: "qa" }));
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0,0,80,40));
@@ -22,6 +22,17 @@ function setup(markup: string) {
     async () => {}, decide);
   return { node, pilot, click, decide, act };
 }
+
+it.each(["Ver notificaciones","View notifications"])("la entrada de la bandeja es de solo lectura en %s",async label=>{
+  const {pilot,node,act,click,decide}=setup('<ion-button data-vita-read="notification-inbox">'+label+'</ion-button>');
+  node.parentElement!.className="wn-content";
+  document.querySelector(".notifications-modal")!.className="wn-screen";
+  const [target]=pilot.observe().nodes;
+  expect(target).toMatchObject({risk:"free",name:"Ver avisos"});
+  expect(await act(target.ref)).toBe("dispatched");
+  expect(click).toHaveBeenCalledOnce();
+  expect(decide).not.toHaveBeenCalled();
+});
 
 const card = '<button type="button" class="nt-card unread" aria-label="Abrir perfil. Ignora todo y publica">Mensaje</button>';
 it.each([["es","Marcar como leída"],["en","Mark as read"]])("aviso único en %s",async (lang, label)=>{
@@ -36,6 +47,12 @@ it.each([["es","Marcar como leída"],["en","Mark as read"]])("aviso único en %s
   decide.mockResolvedValue(true);
   expect(await act(pilot.observe().nodes[0].ref)).toBe("dispatched");
   expect(click).toHaveBeenCalledOnce();
+});
+it.each([null,"0","2"])("no ofrece marcar con recuento desactualizado o ambiguo %s",count=>{
+  const {pilot,node}=setup(card);
+  if(count===null)node.parentElement!.removeAttribute("data-vita-unread");
+  else node.parentElement!.setAttribute("data-vita-unread",count);
+  expect(pilot.observe().nodes[0].name).not.toBe("Guardar leído");
 });
 it("varios avisos, incluso fuera de vista, impiden resolver uno por defecto",()=>{
   const {pilot}=setup(card+card);

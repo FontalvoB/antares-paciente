@@ -118,6 +118,7 @@ export function NotificationsModal({
     notifications,
     unreadCount,
     isLoading,
+    hasFreshResult,
     isError,
     markAsRead,
     markAllAsRead,
@@ -209,7 +210,7 @@ export function NotificationsModal({
       )}</>}
     >
       <IonContent>
-        <div className="nt-sheet">
+        <div className="nt-sheet" data-vita-unread={hasFreshResult ? unreadCount : undefined}>
           <div className="nt-kicker">{t("Tus avisos de salud")}</div>
           {markState === "failed" && unreadCount > 0 && (
             <p role="alert" className="nt-mark-error">

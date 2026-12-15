@@ -56,6 +56,8 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
         remaining--;
         const awaitScroll = ["wellness-vitals", "protocol", "prof"].includes(observed.screen) && action === "scroll" &&
           target.role === "scroll" && target.position !== undefined;
+        const observedInbox = observed.screen === "wellness-notifications" &&
+          action === "tap" && target.name === "Ver avisos" && target.risk === "free";
         const before = signature(observed);
         observed = undefined;
         const result = await session.interact!({ref,action:action as Gesture,value});
@@ -76,6 +78,11 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
             const settled = position !== undefined && position !== target.position && position === previous;
             previous = position;
             if (!settled) continue;
+          }
+          if (observedInbox) {
+            const inbox = document.querySelector(".notifications-modal .nt-sheet[data-vita-unread]");
+            if (!inbox || (inbox.getAttribute("data-vita-unread") === "1" &&
+                !next.nodes.some(n => n.name === "Guardar leído" && n.risk === "confirm"))) continue;
           }
           if (signature(next) !== before) {
             observed = next;

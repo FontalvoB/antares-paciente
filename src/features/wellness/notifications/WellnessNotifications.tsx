@@ -101,7 +101,7 @@ export function WellnessNotifications() {
             <p><IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />{t("En la pantalla de bloqueo solo verás un aviso genérico.")}</p>
             <p>{t("Usamos la hora local del dispositivo. Si las horas de silencio coinciden, no hay silencio.")}</p>
           </header>
-          <IonButton expand="block" fill="outline" onClick={() => setInboxOpen(true)}>
+          <IonButton expand="block" fill="outline" data-vita-read="notification-inbox" onClick={() => setInboxOpen(true)}>
             <IonIcon slot="start" icon={notificationsOutline} aria-hidden="true" />
             {t("Ver notificaciones")}
           </IonButton>

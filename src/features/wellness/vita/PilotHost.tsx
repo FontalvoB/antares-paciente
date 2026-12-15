@@ -448,7 +448,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
     };
     session.interact = async step => {
       guard();
-      if (!revision || active || sheet.current || !safeToMove(controls.weightDraftSheet(step))) return "busy";
+      if (!revision || active || sheet.current || !safeToMove(controls.weightDraftSheet(step), controls.unreadCard(step))) return "busy";
       const before = latest.current.screen;
       reading?.abort();
       local = active = true;
