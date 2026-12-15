@@ -104,6 +104,9 @@ const blockedCapabilities = new Map([
 // el titular haya abierto directamente la confirmación nativa de Ionic.
 function privateDecision(el: HTMLElement, screen: string, label: string) {
   if (within(el, ".wellness-privacy-consent,.wellness-privacy-actions,.account-legal-check,.account-legal-submit")) return true;
+  // Aceptar que Vita escriba es un permiso: Vita llega hasta el aviso y lo concede la persona.
+  if (screen === "wellness-notifications" && within(el, "ion-alert"))
+    return !/^(cancelar|cancel)$/.test(label);
   if (screen !== "wellness-privacy") return false;
   if (within(el, "ion-alert")) return !/^(cancelar|cancel|volver|back)$/.test(label);
   return !!within(el, ".wellness-privacy-card") && /^(descargar|download)\b/.test(label);

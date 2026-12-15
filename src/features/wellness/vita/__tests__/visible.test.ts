@@ -24,6 +24,24 @@ it.each([reminder.replace("protocol","chest"),reminder.replace('aria-checked="fa
   expect(fixture(markup).snapshot.nodes[0].name).not.toBe("Activar recordatorio");
 });
 
+it.each([["Activar avisos de Vita","Permitir avisos","Cancelar"],["Turn on Vita notifications","Allow notifications","Cancel"]])(
+  "llega hasta el permiso de %s pero no lo concede",async(open,allow,cancel)=>{
+    document.body.dataset.view="wellness-notifications";
+    const f=fixture(`<ion-button>${open}</ion-button>`);
+    expect(f.snapshot.nodes[0]).toMatchObject({name:open,role:"button",risk:"confirm"});
+    const alert=document.createElement("ion-alert");
+    document.body.append(alert);
+    f.node.textContent=allow;
+    alert.append(f.node);
+    f.decide.mockResolvedValue(true);
+    const node=f.control.observe().nodes[0];
+    expect(node).toMatchObject({name:"[restringido]",risk:"blocked"});
+    expect(await f.control.act({ref:node.ref,action:"tap"},f.controller.signal,f.fly,f.decide)).toBe("blocked");
+    expect(f.click).not.toHaveBeenCalled();
+    f.node.textContent=cancel;
+    expect(f.control.observe().nodes[0].risk).not.toBe("blocked");
+  });
+
 it("ofrece solo el primer detalle de protocolo cerrado y descarta su referencia al abrirse",async()=>{
   document.body.dataset.view="protocol";
   const f=fixture('<button type="button" class="pr-step-row" aria-expanded="false" aria-controls="pr-step-a" data-vita-read="protocol-first">First step</button>');
