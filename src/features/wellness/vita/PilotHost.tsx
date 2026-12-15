@@ -37,6 +37,8 @@ export interface PilotSession {
   answer?: (approved: boolean) => void;
   heard?: (id: string, phrase: string) => void;
   lastUtterance?: string;
+  /** Hay una tarjeta esperando respuesta. Hablar encima de Vita no la cancela. */
+  reviewing?: boolean;
   requestedSos?: "call" | "alert";
   loop?: ReturnType<typeof voiceLoop>;
 }
@@ -243,6 +245,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       delete session.observe;
       delete session.interact;
       delete session.loop;
+      delete session.reviewing;
       setQuestion("");
       reading?.abort();
       land();
@@ -306,6 +309,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       setReady(false);
       setFilled(false);
       setDraft(action);
+      session.reviewing = true;
       await visit("draft.field", undefined, orb, signal);
       // set_field solo copia la carga protegida. Ni la IA ni el DOM pueden editar el token.
       setFilled(true);
@@ -332,6 +336,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       });
       pending = undefined;
       decision = undefined;
+      delete session.reviewing;
       guard();
       if (!accepted) {
         await send("cancel");

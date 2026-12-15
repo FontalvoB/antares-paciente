@@ -10,7 +10,12 @@ vi.mock("../../features/wellness/vita/VitaEntry", () => ({
     <button onClick={onDismiss}>Cerrar panel temporal</button>,
 }));
 
+vi.mock("../../features/wellness/vita/PilotHost", () => ({
+  PilotHost: ({ session }: { session: typeof mocks.pilot }) => { mocks.pilot = session; return null; },
+}));
+
 const mocks = vi.hoisted(() => ({
+  pilot: undefined as undefined | { stop: () => void; reviewing?: boolean; heard?: () => void },
   lang: "es" as "es" | "en",
   stop: null as (() => Promise<void>) | null,
   sdkCallbacks: {} as { onDisconnect?: () => void },
@@ -113,6 +118,25 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(screen.queryByText("Audio")).toBeNull();
     expect(mocks.app.upsertVoiceMessage.mock.calls.at(-1)![0].text).toBe("Texto final");
   });
+
+  it.each([["sin tarjeta", false, 1], ["con una tarjeta esperando", true, 0]])(
+    "hablar encima de Vita %s", async (_name, reviewing, stops) => {
+      vi.stubEnv("VITE_VITA_PILOT_ENABLED", "true");
+      mocks.pilot = undefined;
+      const sessionId = "11111111-1111-4111-8111-111111111111";
+      mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", sessionId, threadId: "thread-a", runtimeMode: "vita",
+        conversationId: "conversation", sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      render(<VoiceOverlay />);
+      await waitFor(() => expect(mocks.pilot).toBeTruthy());
+      const stop = vi.fn();
+      Object.assign(mocks.pilot!, { stop, reviewing });
+      act(() => mocks.callbacks.onInterruption({ event_id: 3 }));
+      expect(stop).toHaveBeenCalledTimes(stops);
+      // «No» siempre detiene, también con la tarjeta abierta.
+      act(() => mocks.callbacks.onMessage({ role: "user", source: "user", message: "No", event_id: 4 }));
+      expect(stop).toHaveBeenCalledTimes(stops + 1);
+      vi.unstubAllEnvs();
+    });
 
   it("acepta vita:open una vez, valida la pantalla y abre la sesión de voz sin otro toque", async () => {
     mocks.app.voiceOpen = false;
