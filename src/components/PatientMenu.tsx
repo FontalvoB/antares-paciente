@@ -52,7 +52,7 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
     </span>
   );
   const link = ([target, label, icon]: readonly [Screen, string, string]) => (
-    <IonButton key={target} fill="clear" aria-current={screen === target ? "page" : undefined}
+    <IonButton key={target} fill="clear" data-vita-read="navigation" aria-current={screen === target ? "page" : undefined}
       onClick={() => choose(() => navigate(target))}>
       {row(label, icon)}
     </IonButton>
@@ -65,7 +65,7 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
       {extraActions}
       <IonButton fill="clear" data-vita-read="" aria-label={t(onInbox ? "Bandeja" : "Notificaciones")}
         onClick={onInbox ?? onNotifications ?? (() => navigate("wellness-notifications"))}><IonIcon slot="icon-only" icon={notificationsOutline} /></IonButton>
-      <IonButton fill="clear" aria-label={t("Más opciones")} aria-haspopup="dialog" aria-expanded={!!anchor}
+      <IonButton fill="clear" data-vita-read="navigation" aria-label={t("Más opciones")} aria-haspopup="dialog" aria-expanded={!!anchor}
         onClick={event => setAnchor(event.nativeEvent)}><IonIcon slot="icon-only" icon={ellipsisHorizontal} /></IonButton>
     </div>
     <IonPopover className="patient-menu" isOpen={!!anchor} event={anchor} alignment="end" side="bottom" arrow={false}
@@ -77,7 +77,7 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
         </div>
         <div className="patient-menu-list">
           {more.map(link)}
-          <IonButton fill="clear" onClick={() => choose(openTests)}>{row("Continuar cuestionarios", clipboardOutline)}</IonButton>
+          <IonButton fill="clear" data-vita-read="navigation" onClick={() => choose(openTests)}>{row("Continuar cuestionarios", clipboardOutline)}</IonButton>
         </div>
         <LanguageToggle />
       </nav>
