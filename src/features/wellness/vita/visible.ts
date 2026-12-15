@@ -220,6 +220,18 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
     yield* walk(child);
   }
 }
+// Reservar el inicio de la primera página al acceso de revisión del dock.
+// La misma ordenación en cada página evita repetir o saltar controles.
+function* orderedControls(root: Element) {
+  const review = root.querySelector<HTMLElement>(".app-dock ion-button.dock-sos[data-sos-access]");
+  if (review && !within(review, ".vita-pilot-portal,.hm2-dock-vita," + thirdParty)) {
+    yield review;
+    for (const el of walk(root)) if (el !== review) yield el;
+  } else {
+    yield* walk(root);
+  }
+}
+
 function perform(el: HTMLElement, step: Instruction) {
   if (homeScroll(el) && step.action !== "scroll") return false;
   switch (step.action) {
@@ -284,7 +296,7 @@ export class VisibleControls {
     if (!owner || document.hidden || !Number.isSafeInteger(offset) || offset < 0) return result;
     let i = 0;
     const encoder = new TextEncoder();
-    for (const el of walk(root)) {
+    for (const el of orderedControls(root)) {
       if (!visible(el) || i++ < offset) continue;
       const info = describeControl(el,screen);
       // Una generación no reutiliza las refs de otra página. El sufijo conserva 32 bits
