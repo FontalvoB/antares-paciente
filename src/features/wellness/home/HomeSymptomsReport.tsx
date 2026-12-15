@@ -8,7 +8,16 @@ import {
   IonSpinner,
   IonTextarea,
 } from "@ionic/react";
-import { alertCircleOutline, checkmark, cloudOfflineOutline, medkitOutline } from "ionicons/icons";
+import {
+  addCircleOutline,
+  alertCircleOutline,
+  checkmark,
+  checkmarkCircle,
+  chevronDownOutline,
+  cloudOfflineOutline,
+  medkitOutline,
+  peopleOutline,
+} from "ionicons/icons";
 import heartArt from "../../../assets/explore/heart.webp";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -76,6 +85,8 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
   const [severity, setSeverity] = useState<SymptomSeverity>("mild");
   const [treatmentId, setTreatmentId] = useState("");
   const [notes, setNotes] = useState("");
+  // Medicamento y nota son opcionales: quedan tras un botón para que el formulario sea corto.
+  const [extraOpen, setExtraOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<FormError | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -139,6 +150,7 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
     setSeverity("mild");
     setTreatmentId("");
     setNotes("");
+    setExtraOpen(false);
     setError(null);
     setSaved(null);
   }
@@ -164,11 +176,12 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
   }
 
   const missing = error?.kind === "missing";
+  const hasExtra = Boolean(treatmentId || notes.trim());
+  const selectedHint = SYMPTOM_SEVERITIES.find((option) => option.value === severity)?.hint ?? "";
   const failure = error?.kind === "save" ? error.failure : null;
   return (
     <form ref={form} className="hs-form" noValidate aria-busy={saving || undefined}
       onSubmit={(event) => { event.preventDefault(); void save(); }}>
-      <p className="hs-intro">{t("Tu equipo de salud verá este reporte.")}</p>
       <SymptomsSosRow />
       {!online && failure !== "offline" && (
         <p className="hs-notice" data-tone="offline" role="status">
@@ -224,34 +237,46 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
                 aria-describedby={`${ids}-${option.value}-hint`} />
               <span className="hs-bars" aria-hidden="true"><i /><i /><i /></span>
               <span className="hs-severity-label">{t(option.label)}</span>
-              <span className="hs-severity-hint" id={`${ids}-${option.value}-hint`}>{t(option.hint)}</span>
+              <span className="hs-sr" id={`${ids}-${option.value}-hint`}>{t(option.hint)}</span>
             </label>
           ))}
         </div>
+        {/* Solo la pista de la opción elegida: el lector ya la oye en cada opción. */}
+        <p className="hs-severity-hint" aria-hidden="true">{t(selectedHint)}</p>
         {severity === "severe" && <SymptomsSosRow raised />}
       </fieldset>
 
-      <section className="hs-card hs-extra" aria-labelledby={`${ids}-more`}>
-        <h3 className="hs-step" id={`${ids}-more`}>{t("Un poco más de contexto")}</h3>
-        {treatments.length > 0 && (
-          <div className="hs-field hs-field-rich">
-            <InsightArt name="capsule" size="md" />
-            <IonSelect label={t("Medicamento asociado (opcional)")} labelPlacement="stacked" value={treatmentId}
-              interface="popover" disabled={saving} onIonChange={(event) => setTreatmentId(String(event.detail.value ?? ""))}>
-              <IonSelectOption value="">{t("Sin medicamento asociado")}</IonSelectOption>
-              {treatments.map((treatment) => (
-                <IonSelectOption key={treatment.id} value={treatment.id}>{treatment.name}</IonSelectOption>
-              ))}
-            </IonSelect>
-          </div>
-        )}
-        <div className="hs-field hs-field-rich" data-multiline>
-          <InsightArt name="team" size="md" />
-          <IonTextarea label={t("Detalles (opcional)")} labelPlacement="stacked"
-            placeholder={t("Por ejemplo: desde cuándo o qué estabas haciendo")} value={notes} maxlength={1000}
-            counter rows={3} autoGrow autocapitalize="sentences" disabled={saving}
-            onIonFocus={(event) => revealField(event.target)}
-            onIonInput={(event) => setNotes(event.detail.value ?? "")} />
+      <section className="hs-card hs-extra" aria-label={t("Un poco más de contexto")}>
+        {/* Botón nativo: ion-button copia aria-expanded al botón interno solo al montarse y no lo actualiza. */}
+        <button type="button" className="hs-extra-toggle" aria-expanded={extraOpen} aria-controls={`${ids}-extra`}
+          disabled={saving} onClick={() => setExtraOpen((open) => !open)}>
+          <IonIcon icon={hasExtra ? checkmarkCircle : addCircleOutline} className="hs-extra-lead" aria-hidden="true" />
+          <span className="hs-extra-label">{t(treatments.length > 0 ? "Agregar medicamento o nota" : "Agregar una nota")}</span>
+          <IonIcon icon={chevronDownOutline} className="hs-extra-chevron" aria-hidden="true" />
+        </button>
+        <div id={`${ids}-extra`} className="hs-extra-body" hidden={!extraOpen}>
+          {extraOpen && treatments.length > 0 && (
+            <div className="hs-field hs-field-rich">
+              <InsightArt name="capsule" size="md" />
+              <IonSelect label={t("Medicamento asociado (opcional)")} labelPlacement="stacked" value={treatmentId}
+                interface="popover" disabled={saving} onIonChange={(event) => setTreatmentId(String(event.detail.value ?? ""))}>
+                <IonSelectOption value="">{t("Sin medicamento asociado")}</IonSelectOption>
+                {treatments.map((treatment) => (
+                  <IonSelectOption key={treatment.id} value={treatment.id}>{treatment.name}</IonSelectOption>
+                ))}
+              </IonSelect>
+            </div>
+          )}
+          {extraOpen && (
+            <div className="hs-field hs-field-rich" data-multiline>
+              <InsightArt name="team" size="md" />
+              <IonTextarea label={t("Detalles (opcional)")} labelPlacement="stacked"
+                placeholder={t("Por ejemplo: desde cuándo o qué estabas haciendo")} value={notes} maxlength={1000}
+                counter rows={3} autoGrow autocapitalize="sentences" disabled={saving}
+                onIonFocus={(event) => revealField(event.target)}
+                onIonInput={(event) => setNotes(event.detail.value ?? "")} />
+            </div>
+          )}
         </div>
       </section>
 
@@ -261,6 +286,10 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
           <span>{t(SAVE_FAILURE_COPY[failure])}</span>
         </p>
       )}
+      <p className="hs-team">
+        <IonIcon icon={peopleOutline} aria-hidden="true" />
+        <span>{t("Tu equipo de salud verá este reporte.")}</span>
+      </p>
       <IonButton type="submit" expand="block" className="hs-primary" disabled={saving}>
         {saving && <IonSpinner name="crescent" className="hs-spinner" aria-hidden="true" />}
         {t(saving ? "Enviando…" : failure ? "Reintentar" : "Enviar reporte")}

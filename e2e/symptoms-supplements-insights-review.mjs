@@ -133,13 +133,17 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   if (!reads.effects) throw new Error("The symptom summary was never requested");
   if (name === "full") {
     await expect(page.getByRole("heading", { name: "Tus reportes" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Lo que más reportas" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Semana a semana" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Tus últimos reportes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tu historial" })).toBeVisible();
     await expect(page.getByText("Come porciones pequeñas")).toBeVisible();
+    await page.locator(`ion-segment-button[value="top"]`).click();
+    await expect(page.getByRole("list", { name: "Lo que más reportas" })).toBeVisible();
+    await expect(page.getByText("No significa que sea la causa.")).toBeVisible();
+    await page.locator(`ion-segment-button[value="weeks"]`).click();
+    await expect(page.getByLabel(/Semana del .*: 5 reportes/)).toBeVisible();
+    await page.locator(`ion-segment-button[value="recent"]`).click();
   } else if (name === "empty") {
     await expect(page.getByRole("heading", { name: "Aún no tienes reportes" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Lo que más reportas" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Tu historial" })).toHaveCount(0);
   } else {
     await expect(page.getByText("No pudimos cargar tu historial de reportes.")).toBeVisible();
     await expect(page.getByLabel("Síntoma")).toBeVisible();

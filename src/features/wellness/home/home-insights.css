@@ -17,6 +17,22 @@
 .ins-aside { margin-left: auto; font-size: 0.8125rem; color: var(--ui-text-secondary); }
 .ins-fine { font-size: 0.8125rem; line-height: 1.45; color: var(--ui-text-secondary); }
 .ins-disclaimer { padding: 0 var(--ui-space-2); }
+.ins-fine-icon { display: flex; align-items: flex-start; gap: 6px; }
+.ins-fine-icon ion-icon { flex: none; margin-top: 1px; font-size: 1rem; }
+
+/* Historial con pestañas: un bloque en vez de varias tarjetas seguidas. */
+.ins-tabs { --background: var(--ui-surface-sunken); border-radius: var(--ui-radius-pill, 999px); }
+.ins-tabs ion-segment-button {
+  --indicator-color: var(--ui-surface);
+  --color: var(--ui-text-secondary);
+  --color-checked: var(--ui-text);
+  --border-radius: var(--ui-radius-pill, 999px);
+  min-height: 36px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+.ins-panel { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.ins-sub { display: grid; gap: var(--ui-space-2); padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }
+.ins-sub:first-child { padding-top: 0; border-top: 0; }
+.ins-subtitle { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-text); }
 .ins-heading { display: flex; align-items: center; gap: var(--ui-space-2); min-width: 0; }
 
 /* Ilustraciones 3D de la app */
@@ -42,11 +58,20 @@
 .ins-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
 .ins-big strong { font-size: 2.5rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-text); }
 .ins-big span { font-size: 0.9375rem; color: var(--ui-text-secondary); }
-.ins-trend { display: flex; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--ui-text); }
-.ins-trend ion-icon { flex: none; font-size: 1rem; color: var(--ui-text-secondary); }
+/* Tendencia y último reporte: fichas cortas con ícono. */
+.ins-chips { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ins-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px;
+  border-radius: var(--ui-radius-pill, 999px); background: var(--ui-surface-sunken);
+  font-size: 0.8125rem; font-weight: 600; color: var(--ui-text);
+}
+.ins-chip ion-icon { flex: none; font-size: 0.9375rem; color: var(--ui-text-secondary); }
+.ins-chip[data-trend="fewer"] ion-icon { color: var(--ui-success-ink); }
+.ins-chip[data-trend="more"] ion-icon { color: var(--ui-warning); }
 .ins-states { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ins-states li ion-icon, .ins-status ion-icon { flex: none; font-size: 0.9375rem; }
 .ins-states li, .ins-status {
-  display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 2px 10px;
   border-radius: var(--ui-radius-pill, 999px); font-size: 0.8125rem; font-weight: 600;
   background: var(--ui-surface-sunken); color: var(--ui-text);
 }
