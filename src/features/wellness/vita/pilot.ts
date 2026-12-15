@@ -98,10 +98,14 @@ function unique(id: string, page?: Screen) {
   return candidates[0];
 }
 
-export function safeToMove(weightSheet: Element | null = null) {
+export function safeToMove(weightSheet: Element | null = null, unreadCard: Element | null = null) {
   const modals = document.querySelectorAll("ion-modal.show-modal:not(.voice-modal)");
-  if (modals.length && !(modals.length === 1 && modals[0] === weightSheet &&
-      weightSheet.matches("ion-modal.wc-sheet"))) return false;
+  if (modals.length) {
+    const weight = modals[0] === weightSheet && weightSheet.matches("ion-modal.wc-sheet");
+    const inbox = unreadCard?.matches('.nt-sheet[data-vita-unread="1"] button.nt-card.unread') &&
+      unreadCard.closest("ion-modal.notifications-modal") === modals[0];
+    if (modals.length !== 1 || (!weight && !inbox)) return false;
+  }
   return !document.hidden && !document.querySelector(
     "ion-alert:not(.overlay-hidden),.sos-overlay," +
     "ion-action-sheet:not(.overlay-hidden),[data-vita-dirty=true],.kb-open,.wellness-privacy-gate"

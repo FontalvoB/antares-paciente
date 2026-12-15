@@ -1,5 +1,5 @@
 import { supplementStep } from "../supplements/supplement-step";
-import { inboxAction } from "./inbox-action";
+import { inboxAction, inboxEntry } from "./inbox-action";
 
 /** Referencias de una sola observación. Solo el dispositivo conoce los elementos. */
 type Risk = "free" | "confirm" | "blocked" | "capture" | "sos";
@@ -255,6 +255,9 @@ function describeControl(el: HTMLElement, screen: string) {
     ...(screen === "wellness-checkin" && !untrusted && !external && risk === "free" &&
       el.matches(weightField)
       ? {name:"Peso"} : {}),
+    ...(screen === "wellness-notifications" && !external && !untrusted && risk === "free" &&
+      el.matches('.wn-content > ion-button[data-vita-read="notification-inbox"]')
+      ? {name:"Ver avisos",[inboxEntry]:true} : {}),
     ...(code ? {capability: code} : {}),
     ...(section || contact ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, dataOnly: untrusted || undefined,
@@ -411,6 +414,14 @@ export class VisibleControls {
   private readonly view: () => View;
   constructor(view: () => View) { this.view = view; }
   invalidate() { this.refs.clear(); this.generation++; }
+  unreadCard(step: Instruction) {
+    const entry = this.refs.get(step.ref);
+    if (this.view().screen !== "wellness-notifications" || step.action !== "tap" ||
+        !entry || entry.info.risk !== "confirm" || entry.info.dataOnly ||
+        inboxAction(entry.el)?.goalLabel !== "Guardar leído") return null;
+    const modal = entry.el.closest("ion-modal.notifications-modal.show-modal");
+    return modal && modal === this.root && modal === topView() ? entry.el : null;
+  }
   weightDraftSheet(step: Instruction) {
     const entry = this.refs.get(step.ref);
     if (this.view().screen !== "wellness-checkin" || !entry || entry.info.risk !== "free" ||
