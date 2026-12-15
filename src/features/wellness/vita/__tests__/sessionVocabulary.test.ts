@@ -38,7 +38,9 @@ it("no pide tratamientos sin permiso ni tras cancelar",async()=>{
 it("acota el vocabulario de cada conversación y descarta una respuesta tardía",async()=>{
   api.fetchMyMedications.mockResolvedValue({access:{enabled:true},treatments:
     Array.from({length:60},(_,i)=>({...item,name:"Ejemplo"+String.fromCharCode(97+Math.floor(i/26),97+i%26)}))});
-  expect(await sessionVocabulary("qa","en")).toHaveLength(50);
+  const full=await sessionVocabulary("qa","en");
+  expect(full).toHaveLength(50);
+  expect(full.filter(name=>name.startsWith("Ejemplo"))).toHaveLength(35);
   const lifecycle=new AbortController();
   api.fetchMyMedications.mockImplementationOnce(async()=>{
     lifecycle.abort();
@@ -46,3 +48,16 @@ it("acota el vocabulario de cada conversación y descarta una respuesta tardía"
   });
   expect(await sessionVocabulary("qa","en",lifecycle.signal)).toEqual(await sessionVocabulary(null,"en"));
 });
+
+it.each([["en","following","siguiendo"],["es","siguiendo","following"]] as const)(
+  "incluye la pestaña nativa en %s sin mezclar idiomas ni duplicarla",
+  async (language,label,foreign)=>{
+    const base=await sessionVocabulary(null,language);
+    expect(base).toContain(label);
+    expect(base).not.toContain(foreign);
+    api.fetchMyMedications.mockResolvedValue({access:{enabled:true},treatments:[item]});
+    const terms=await sessionVocabulary("qa",language);
+    expect(terms.filter(term=>term===label)).toHaveLength(1);
+    expect(terms).toContain("Metformina");
+  },
+);

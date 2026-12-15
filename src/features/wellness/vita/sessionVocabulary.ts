@@ -12,7 +12,8 @@ const modules = {
 
 /** Datos efímeros de una sola sesión. Nunca enviar IDs, pauta, dosis ni instrucciones. */
 export async function sessionVocabulary(owner: string | null, language: "es" | "en", signal?: AbortSignal) {
-  const base = ["Vita", "Agentic Wellness", ...modules[language]];
+  const following = language === "en" ? "following" : "siguiendo";
+  const base = ["Vita", "Agentic Wellness", ...modules[language], following];
   if (!owner || signal?.aborted) return base;
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -35,7 +36,11 @@ export async function sessionVocabulary(owner: string | null, language: "es" | "
       if (name.length < 3 || name.length > 40 ||
           !/^[\p{L}]+(?:[ -][\p{L}]+){0,3}$/u.test(name)) continue;
       if (!terms.has(name.toLowerCase())) terms.set(name.toLowerCase(),name);
-      if (terms.size === 50) break;
+      // Conservar los 35 nombres de tratamiento si se alcanza el límite del ASR.
+      if (terms.size > 50) {
+        terms.delete(following);
+        break;
+      }
     }
     return [...terms.values()];
   } catch (error) {
