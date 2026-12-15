@@ -20,6 +20,40 @@ function fixture(markup: string) {
     control.act({ref,action,value},controller.signal,fly,decide);
   return {control,node,snapshot,context,act,decide,click,fly,controller};
 }
+it("enfoca la rutina existente sin pulsar ni enviar contenido",async()=>{
+  document.body.dataset.view="wellness-supplements";
+  const f=fixture('<h2 id="sp-today-title" tabindex="-1" data-vita-section="supplements">Rutina</h2>');
+  expect(f.snapshot.nodes[0]).toMatchObject({name:"Ver suplementos",role:"heading",risk:"free",focused:false});
+  expect(await f.act("open")).toBe("dispatched");
+  expect(f.control.observe().nodes[0]).toMatchObject({focused:true});
+  expect(f.click).not.toHaveBeenCalled();
+  expect(f.decide).not.toHaveBeenCalled();
+});
+it("nombra la toma sin transmitir el nombre y exige decisión local", async()=>{
+  document.body.dataset.view="wellness-supplements";
+  const f=fixture('<ion-button class="sp-take" aria-label="Tomar Omega">Tomar</ion-button>');
+  expect(f.snapshot.nodes[0]).toMatchObject({name:"Registrar consumo",risk:"confirm"});
+  expect(JSON.stringify(f.snapshot)).not.toContain("Omega");
+  expect(await f.act()).toBe("cancelled");
+  expect(f.decide).toHaveBeenCalledWith("Tomar Omega",f.controller.signal);
+  expect(f.click).not.toHaveBeenCalled();
+});
+it.each(["mg","ml","g"])("selecciona solo unidades disponibles del grupo visible: %s",async unit=>{
+  document.body.dataset.view="wellness-supplements-new";
+  const {node,control,fly,decide,controller}=fixture("<button>Inicio</button>");
+  node.outerHTML='<div class="sp-dose-row"><div class="sp-units"><div role="radiogroup" aria-label="Unidad">'+
+    '<ion-chip role="radio">mg</ion-chip><ion-chip role="radio" disabled>g</ion-chip></div></div></div>';
+  const option=document.querySelector("ion-chip")!;
+  const click=vi.fn();
+  option.addEventListener("click",click);
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>option});
+  const [group]=control.observe().nodes;
+  expect(group).toMatchObject({name:"Unidad",risk:"free",role:"radiogroup"});
+  expect(await control.act({action:"select",ref:group.ref,value:unit},controller.signal,fly,decide))
+    .toBe(unit==="mg"?"dispatched":"unsupported");
+  expect(click).toHaveBeenCalledTimes(unit==="mg"?1:0);
+  expect(decide).not.toHaveBeenCalled();
+});
 it.each(["Volver a Registrar síntomas","Back to Record symptoms"])("vuelve sin escribir: %s",async label=>{
   const {act,decide,click}=fixture(`<ion-button class="ui-back" data-vita-read="navigation">${label}</ion-button>`);
   expect(await act("back")).toBe("dispatched");

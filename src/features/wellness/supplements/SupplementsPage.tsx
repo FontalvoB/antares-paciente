@@ -419,12 +419,13 @@ export function SupplementsPage() {
       {data && !empty && (
         <section className="sp-today" aria-labelledby="sp-today-title">
           <div className="sp-section-head">
-            <h2 id="sp-today-title" className="sp-section-title">
+            <h2 id="sp-today-title" tabIndex={-1} data-vita-section="supplements" className="sp-section-title">
               {t("Tu rutina de hoy")}
             </h2>
             {canManage && (
               <IonButton
                 className="sp-add"
+                data-vita-read="navigation"
                 fill="clear"
                 onClick={() => navigate("wellness-supplements-new")}
                 aria-label={t("Agregar suplemento")}

@@ -48,7 +48,7 @@ try {
     [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
       ...(["touch","visible","batch"].includes(mode) ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
-    await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", localDate:new Date().toISOString().slice(0,10) });
+    await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", supplements:true, localDate:new Date().toISOString().slice(0,10) });
     const page = await context.newPage();
     page.setDefaultTimeout(12500);
     const errors = [];
@@ -176,6 +176,8 @@ try {
       if (path.includes("/threads/")) return reply({messages:[],messageCount:0});
       // Las lecturas GraphQL de Comunidad requieren el JSON sintético de kan173.
       if (path === "/api/v1/community/graphql" && request.method() === "GET") return route.fallback();
+      if (request.method() === "GET" && ["/api/v1/me/capabilities","/api/v1/me/medications"].includes(path))
+        return route.fallback();
       if (path.endsWith("/people/me/plan") || path.endsWith("/protocol-rewards")) return route.fallback();
       return route.fulfill({status:204});
     });
