@@ -211,7 +211,7 @@ describe("Vista de Acelerar", () => {
 
   it("la fecha de espera no deja dos puntos seguidos", () => {
     renderPage(review({ fasterBlockers: ["too_early"], fasterAvailableDate: "2026-12-28" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Nivel moderado/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Ritmo moderado/ }));
     expect(screen.getByText(/Podrás subir desde el/).textContent).toMatch(/28 de dic\.$/);
   });
 
@@ -244,8 +244,8 @@ describe("Vista de Acelerar", () => {
 });
 
 describe("Escalera de niveles", () => {
-  // El mock de t() devuelve la clave: «Nivel intenso» es lo que en pantalla se lee «Intenso».
-  const level = (name: string) => screen.getByRole("button", { name: new RegExp(`^Nivel ${name.toLowerCase()}`) });
+  // El mock de t() devuelve la clave: el nombre de cada ficha es el de PACE_LABEL.
+  const level = (name: string) => screen.getByRole("button", { name: new RegExp(`^Ritmo ${name.toLowerCase()}`) });
   const sheet = () => screen.getByRole("dialog");
 
   it("cada nivel abre una hoja que explica, sin cambiar el ritmo, por qué aún no se puede subir", async () => {
@@ -256,7 +256,7 @@ describe("Escalera de niveles", () => {
     expect(screen.getByText("Mantén tu ritmo por ahora")).toBeTruthy();
     expect(screen.getByText("Falta 1 condición")).toBeTruthy();
     // Las fichas son botones que Vita puede leer: su nombre no lleva kcal.
-    for (const tile of screen.getAllByRole("button", { name: /^Nivel / })) expect(tile.textContent).not.toMatch(/kcal/);
+    for (const tile of screen.getAllByRole("button", { name: /^Ritmo (suave|moderado|intenso)/ })) expect(tile.textContent).not.toMatch(/kcal/);
     fireEvent.click(level("Intenso"));
     expect(sheet().textContent).toMatch(/Ritmo intenso/);
     expect(sheet().textContent).toMatch(/Aún no disponible/);

@@ -9,13 +9,14 @@ export const PACE_LABEL: Record<MotorPaceCode, string> = {
 };
 
 /**
- * Los tres niveles del programa, del más flexible al más exigente. Claves propias
- * («Nivel intenso»): «Intenso» ya es la intensidad de un síntoma y en inglés es «Severe».
+ * Los tres niveles del programa, del más flexible al más exigente. El nombre es el
+ * mismo de PACE_LABEL («Ritmo intenso»): «Intenso» solo ya es la intensidad de un
+ * síntoma y en inglés se lee «Severe».
  */
 export const PACE_STEPS: readonly { code: MotorPaceCode; name: string; hint: string }[] = [
-  { code: "s", name: "Nivel suave", hint: "Recorte pequeño" },
-  { code: "m", name: "Nivel moderado", hint: "Recorte medio" },
-  { code: "max", name: "Nivel intenso", hint: "El máximo" },
+  { code: "s", name: PACE_LABEL.s, hint: "Recorte pequeño" },
+  { code: "m", name: PACE_LABEL.m, hint: "Recorte medio" },
+  { code: "max", name: PACE_LABEL.max, hint: "El máximo" },
 ];
 
 /** Posición del ritmo en la escalera: 0 suave, 1 moderado, 2 intenso. */
