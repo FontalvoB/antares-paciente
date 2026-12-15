@@ -99,6 +99,11 @@ function capability(name: string) {
     [...blockedCapabilities.values()].find(code => code.replaceAll("_"," ") === label);
 }
 
+function homeScroll(el: HTMLElement) {
+  return el.matches("ion-content.hm2-content")
+    ? el.shadowRoot?.querySelector<HTMLElement>("[part=scroll]") : undefined;
+}
+
 // El itinerario compara etiquetas canónicas. VoiceOver conserva el nombre completo
 // (día, entrenamiento y estado), que también sigue formando parte de la clave local.
 const weekdays = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
@@ -116,14 +121,19 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
 
 function describeControl(el: HTMLElement, screen: string) {
   const inbox = inboxAction(el);
-  const name = inbox?.label ?? accessible(el);
+  const scroll = homeScroll(el);
+  // Ionic conserva atributos iniciales del host. Observar la página realmente activa.
+  const slide = el.matches("ion-button.hm2-day-signal")
+    ? [...el.querySelectorAll(".hm2-signal-pages i")].findIndex(i => i.matches("[data-current=true]"))
+    : undefined;
+  const name = scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el));
   const community = screen === "com" || !!within(el,".community-screen");
   const external = !!within(el,thirdParty);
   const text = fold(name + " " + (el.getAttribute("name") ?? "") + " " + (el.getAttribute("href") ?? ""));
   const disabled = !!within(el,":disabled,[disabled],[aria-disabled=true]") ||
     (screen === "wellness-notifications" &&
       /^(permitir avisos del dispositivo|allow device notifications)$/.test(fold(name)));
-  const role = el.getAttribute("role") || (el.matches(".screen-scroll") ? "scroll" :
+  const role = scroll ? "scroll" : el.getAttribute("role") || (el.matches(".screen-scroll") ? "scroll" :
     el.matches("input[type=checkbox],ion-checkbox,ion-toggle") ? "checkbox" :
     el.matches("input,textarea") ? "textbox" : el.matches("a") ? "link" :
     el.matches("select,ion-select") ? "combobox" : el.matches("ion-segment-button") ? "tab" : "button");
@@ -185,7 +195,7 @@ function describeControl(el: HTMLElement, screen: string) {
       (risk === "free" && filter) || name.slice(0,52),
     ...(code ? {capability: code} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
-    position: role === "scroll" ? Math.round(el.scrollTop) : undefined,
+    position: role === "scroll" ? Math.round((scroll ?? el).scrollTop) : slide,
     expanded: el.getAttribute("aria-expanded") ?? undefined,
     selected: el.getAttribute("aria-selected") ?? (filter ? el.getAttribute("aria-pressed") : null) ?? undefined,
     checked: el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
@@ -202,12 +212,13 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
   for (const child of root.children) {
     if (!(child instanceof HTMLElement) || child.matches("[hidden],[inert],.vita-pilot-portal,.hm2-dock-vita")) continue;
     const control = child.matches(controls + ",[role=radio],ion-radio,ion-item[data-vita-read],ion-item[data-vita-risk]");
-    if (control) yield child;
+    if (control || homeScroll(child)) yield child;
     if (child.shadowRoot && !control) yield* walk(child.shadowRoot);
     yield* walk(child);
   }
 }
 function perform(el: HTMLElement, step: Instruction) {
+  if (homeScroll(el) && step.action !== "scroll") return false;
   switch (step.action) {
     case "clear":
     case "type":
@@ -228,11 +239,17 @@ function perform(el: HTMLElement, step: Instruction) {
     }
     case "scroll":
     case "swipe": {
+      if (step.action === "swipe" && step.value === "right" && el.matches("ion-button.hm2-day-signal")) {
+        el.click();
+        return true;
+      }
       const axis = step.action === "scroll" ? "top" : "left";
       const directions = axis === "top" ? ["up","down"] : ["left","right"];
       const direction = directions.indexOf(step.value ?? "");
-      if (direction < 0 || !el.matches(".screen-scroll,[aria-roledescription=carousel]")) return false;
-      el.scrollBy({ [axis]: (direction ? 1 : -1) * .7 * (axis === "top" ? el.clientHeight : el.clientWidth),
+      const scroll = homeScroll(el);
+      if (direction < 0 || !(scroll || el.matches(".screen-scroll,[aria-roledescription=carousel]"))) return false;
+      const viewport = scroll ?? el;
+      viewport.scrollBy({ [axis]: (direction ? 1 : -1) * .7 * (axis === "top" ? viewport.clientHeight : viewport.clientWidth),
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       return true;
     }

@@ -38,7 +38,8 @@ export function HomeDaySignal({ active, insights }: { active: boolean; insights:
   );
   if (insights.length < 2) return content;
   return (
-    <IonButton className="hm2-day-signal" fill="clear" onClick={() => setIndex((selected + 1) % insights.length)}>
+    <IonButton className="hm2-day-signal" data-vita-read=""
+      fill="clear" onClick={() => setIndex((selected + 1) % insights.length)}>
       {content}
       <span className="wl-sr-only">{t("Ver el siguiente dato")}</span>
     </IonButton>
