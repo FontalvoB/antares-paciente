@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { parseHomeCommunityHighlight, parseHomeCommunityImagePost, pickHomeCommunityPost } from "../useHomeCommunityHighlight";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseHomeCommunityHighlight, parseHomeCommunityImagePost, pickHomeCommunityPost, preloadCommunityImage } from "../useHomeCommunityHighlight";
 
 const post = {
   id: "30303030-3030-4030-8030-303030303030",
@@ -51,5 +51,43 @@ describe("Inicio · publicación de Comunidad al azar", () => {
     for (const r of [0, 0.5, 0.99]) expect(pickHomeCommunityPost(posts, ids[1], () => r)?.id).not.toBe(ids[1]);
     expect(pickHomeCommunityPost([posts[0]], ids[0], () => 0.5)?.id).toBe(ids[0]);
     expect(pickHomeCommunityPost([], null)).toBeNull();
+  });
+});
+
+describe("preloadCommunityImage", () => {
+  const OriginalImage = globalThis.Image;
+  afterEach(() => { globalThis.Image = OriginalImage; vi.useRealTimers(); });
+
+  it("resolves once the photo is downloaded and decoded", async () => {
+    const created: string[] = [];
+    class FakeImage {
+      decoding = "";
+      src = "";
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      decode = () => Promise.resolve();
+      constructor() { setTimeout(() => { created.push(this.src); this.onload?.(); }, 0); }
+    }
+    globalThis.Image = FakeImage as unknown as typeof Image;
+    await expect(preloadCommunityImage("https://cdn.test/a.jpg")).resolves.toBeUndefined();
+    expect(created).toEqual(["https://cdn.test/a.jpg"]);
+  });
+
+  it("does not block the card when the photo fails or never answers", async () => {
+    class FailingImage {
+      src = "";
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor() { setTimeout(() => this.onerror?.(), 0); }
+    }
+    globalThis.Image = FailingImage as unknown as typeof Image;
+    await expect(preloadCommunityImage("https://cdn.test/b.jpg")).resolves.toBeUndefined();
+
+    vi.useFakeTimers();
+    class SilentImage { src = ""; onload = null; onerror = null; }
+    globalThis.Image = SilentImage as unknown as typeof Image;
+    const pending = preloadCommunityImage("https://cdn.test/c.jpg", 500);
+    await vi.advanceTimersByTimeAsync(500);
+    await expect(pending).resolves.toBeUndefined();
   });
 });

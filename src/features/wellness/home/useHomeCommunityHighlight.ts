@@ -73,6 +73,34 @@ export function pickHomeCommunityPost(
   return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }
 
+/** Tiempo máximo que se espera la foto antes de mostrar la tarjeta igual. */
+const PRELOAD_TIMEOUT_MS = 4000;
+
+/**
+ * Descarga y decodifica la foto antes de mostrar la tarjeta, para que al llegar
+ * con el scroll ya esté lista (sin recuadro vacío ni aparición tardía). Nunca
+ * rechaza: si falla o tarda, la tarjeta sigue su curso (la propia tarjeta
+ * oculta la publicación si la foto no carga).
+ */
+export function preloadCommunityImage(url: string, timeoutMs = PRELOAD_TIMEOUT_MS): Promise<void> {
+  if (typeof Image === "undefined") return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new Image();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    img.decoding = "async";
+    img.onload = () => { (img.decode ? img.decode() : Promise.resolve()).then(finish, finish); };
+    img.onerror = finish;
+    img.src = url;
+  });
+}
+
 function readLastShown(owner: string): string | null {
   try { return localStorage.getItem(LAST_SHOWN_KEY + owner); } catch { return null; }
 }
@@ -115,7 +143,8 @@ export function useHomeCommunityHighlight(owner: string | null, refreshKey = 0):
   useEffect(() => {
     if (!owner) return;
     let live = true;
-    const settle = (value: HomeCommunityHighlight | null) => {
+    const settle = async (value: HomeCommunityHighlight | null) => {
+      if (value) await preloadCommunityImage(value.imageUrl);
       if (!live) return;
       if (value) rememberShown(owner, value.id);
       setState({ owner, client, value });
