@@ -46,10 +46,12 @@ try {
   for (const [width, height, mode, journey] of c1b ? journeys.map(j=>[390,844,"c1b",j]) : process.env.COP_BATCH ? [[390,844,"batch"],[320,720,"partial"],[430,932,"reject"],[390,844,"editItem"]] :
     process.env.COP_VISIBLE ? [[390,844,"visible"]] :
     process.env.COP_LOST ? [[390,844,"lost"],[390,844,"expired"],[390,844,"lostScreen"]] :
+    process.env.COP_CONSENT ? ["consentEs","consentEn","symptomEs","symptomEn"].map(m=>[390,844,m]) :
     [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
+    const lang = mode.endsWith("En") ? "en" : "es";
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
       ...(["touch","visible","batch"].includes(mode) ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
-    await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", supplements:true, localDate:new Date().toISOString().slice(0,10) });
+    await installFixture(context, origin, lang, { timeZoneId:"America/Bogota", supplements:true, localDate:new Date().toISOString().slice(0,10) });
     const page = await context.newPage();
     page.setDefaultTimeout(12500);
     const errors = [];
@@ -62,7 +64,7 @@ try {
     page.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0,90)); });
     page.on("response", r => { if (r.status() >= 400) errors.push(new URL(r.url()).pathname); });
     const shot = name => page.screenshot({ path: resolve(evidence, mode + "-" + name + ".png") });
-    await page.addInitScript(({id, token, mode}) => {
+    await page.addInitScript(({id, token, mode, lang}) => {
       window.pilotFlights = [];
       if (mode === "expired") {
         // Cinco minutos sin actividad, acortados solo en la fixture.
@@ -102,11 +104,11 @@ try {
           window.pilotFlights.push(flight.effect.getTiming().duration);
         return flight;
       };
-      localStorage.setItem("fixture-permission", mode === "denied" ? "no" : "yes");
+      localStorage.setItem("fixture-permission", mode === "denied" || mode.startsWith("consent") ? "no" : "yes");
       localStorage.setItem("vita.orb.hint.v1","1");
       localStorage.setItem("wellness.reminder-preferences.v1."+id, JSON.stringify({protocol:{enabled:false},chest:{enabled:false},streak:{enabled:false},ai:{enabled:false}}));
       localStorage.setItem("copp_access_token", token);
-      localStorage.setItem("antares_lang", "es");
+      localStorage.setItem("antares_lang", lang);
       const now = new Date();
       localStorage.setItem("wellness.plan.v1", JSON.stringify({
         name: "Paciente QA", goal: "bajar", startDate: now.toISOString().slice(0,10), createdAt: now.toISOString(),
@@ -116,7 +118,7 @@ try {
       localStorage.setItem("copp.ai-disclosure." + id, JSON.stringify({
         version: "2026-11-21-health", acceptedAt: now.toISOString(),
       }));
-    }, {id, token, mode});
+    }, {id, token, mode, lang});
     let revision = 0, confirmed = 0, published = 0, cancelled = false, ready = 0, starts = 0, lost = 0, reopened = 0;
     const acks = [];
     const clock = {};
@@ -184,6 +186,10 @@ try {
             campos:{mealCode:"des",calories:320,proteinG:12,carbsG:50,fatG:8,items:[{name:"Avena",portion:"1 taza"},{name:"Manzana"}]},
             expiresAt:new Date(Date.now()+60000).toISOString(), requiresAdditionalConfirmation:false },
           { type:"navigate",destination:"wellness-exercise" }] };
+        if (mode.startsWith("consent")) frame.steps = [{...frame.steps[0],kind:"record_measurement",
+          resumen:"Peso",campos:{metricCode:"weight",value:75,unitCode:"kg"}}];
+        if (mode.startsWith("symptom")) frame.steps = [{...frame.steps[0],kind:"record_symptom",
+          resumen:lang === "en" ? "Symptom" : "Síntoma",campos:{symptom:lang === "en" ? "Headache" : "Dolor de cabeza",severity:"mild"}}];
         if (process.env.COP_BATCH) {
           frame.supportsBatch = true;
           const base = frame.steps[0];
@@ -252,6 +258,37 @@ try {
         assert.deepEqual(errors.filter(e=>!/\/pilot(\/events)?$|409/.test(e)),[]);
         await shot("reopened");
         console.log(JSON.stringify({mode,starts,cancelled,confirmed,reopenMs:Math.round(reopened-lost)}));
+        continue;
+      }
+      if (mode.startsWith("consent")) {
+        // La persona ve qué falta y lo abre. Nada se publica, se confirma ni se acepta por ella.
+        const notice = page.locator(".vita-pilot-consent");
+        await expect(notice).toContainText(lang === "en" ? "sensitive data permission is missing" : "Falta tu permiso de datos sensibles");
+        await expect(page.locator(".vita-pilot-card")).toHaveCount(0);
+        await expect.poll(() => cancelled).toBe(true);
+        await page.waitForTimeout(600);
+        await shot("notice");
+        const box = await notice.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+        await notice.getByRole("button",{name:lang === "en" ? "Review permission" : "Revisar permiso"}).click();
+        await expect(notice).toHaveCount(0);
+        await expect(page.locator(".wellness-privacy-gate")).toBeFocused();
+        await page.waitForTimeout(400);
+        await shot("review");
+        assert.equal(confirmed,0);
+        assert.deepEqual(acks,[]);
+        assert.deepEqual(errors,[]);
+        console.log(JSON.stringify({mode,confirmed,acks,cancelled,errors}));
+        continue;
+      }
+      if (mode.startsWith("symptom")) {
+        const card = page.locator(".vita-pilot-sheet");
+        await expect(card).toContainText(lang === "en" ? "Mild" : "Leve");
+        await page.waitForTimeout(750);
+        await shot("card");
+        assert.equal(confirmed,0);
+        assert.deepEqual(errors,[]);
+        console.log(JSON.stringify({mode,confirmed,errors}));
         continue;
       }
       if (process.env.COP_BATCH) {

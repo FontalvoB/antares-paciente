@@ -120,9 +120,15 @@ export function safeToMove(weightSheet: Element | null = null, unreadCard: Eleme
   );
 }
 
+/** El muro de consentimiento ocupa la pantalla. Solo la persona puede aceptarlo. */
+export const consentGate = () => document.querySelector<HTMLElement>(".wellness-privacy-gate");
+
 export async function visit(id: string, page: Screen | undefined, orb: HTMLElement,
   signal: AbortSignal, activate = false) {
-  const node = await mounted(() => unique(id, page), signal);
+  const node = await mounted(() => {
+    if (id === "screen.heading" && consentGate()) throw Error("PILOT_CONSENT");
+    return unique(id, page);
+  }, signal);
   return visitElement(node, orb, signal, () => unique(id, page) === node, activate, id === "screen.heading");
 }
 

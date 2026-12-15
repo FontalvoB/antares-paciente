@@ -9,6 +9,8 @@
   "Registro": "Entry",
   "Di «sí» o toca Confirmar.": "Say “yes” or tap Confirm.",
   "No se pudo sincronizar la pausa. El piloto se detuvo.": "The pause could not be synced. The pilot stopped.",
+  "Falta tu permiso de datos sensibles en este dispositivo. No se guardó nada.": "Your sensitive data permission is missing on this device. Nothing was saved.",
+  "Revisar permiso": "Review permission",
   "Se detuvo el recorrido. Revisa el último paso antes de continuar.": "The pilot stopped. Review the last step before continuing.",
   "Hiciste todo tu plan de hoy.": "You finished today's plan.",
   "{n} actividades": "{n} activities",
