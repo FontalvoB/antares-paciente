@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { inboxEntry } from "../inbox-action";
 import { VisibleControls } from "../visible";
 
 const language = document.documentElement.lang;
@@ -29,6 +30,7 @@ it.each(["Ver notificaciones","View notifications"])("la entrada de la bandeja e
   document.querySelector(".notifications-modal")!.className="wn-screen";
   const [target]=pilot.observe().nodes;
   expect(target).toMatchObject({risk:"free",name:"Ver avisos"});
+  expect(target[inboxEntry]).toBe(true);
   expect(await act(target.ref)).toBe("dispatched");
   expect(click).toHaveBeenCalledOnce();
   expect(decide).not.toHaveBeenCalled();

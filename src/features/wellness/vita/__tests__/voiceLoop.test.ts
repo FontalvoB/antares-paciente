@@ -1,4 +1,5 @@
 import {afterEach, expect, it, vi} from "vitest";
+import {inboxEntry} from "../inbox-action";
 import {voiceLoop} from "../voiceLoop";
 import type {PilotSession} from "../PilotHost";
 
@@ -16,6 +17,23 @@ function testTurn(progress: boolean) {
   };
   return {session,loop:voiceLoop(session,async()=>{})};
 }
+it.each([false,true])("espera el montaje solo para la entrada real de avisos (%s)",async marked=>{
+  vi.useFakeTimers();
+  const {session,loop}=testTurn(true);
+  const observe=session.observe!;
+  session.observe=()=>{
+    const {nodes:[node]}=observe(0);
+    return {screen:"wellness-notifications",nodes:[{...node,name:"Ver avisos",
+      expanded:String(node.name==="1"),...(marked?{[inboxEntry]:true}:{})}]};
+  };
+  loop.begin("inbox");
+  await loop.invoke({action:"observe"});
+  const response=loop.invoke({action:"tap",ref:"1"});
+  await vi.advanceTimersByTimeAsync(1100);
+  expect((await response).status).toBe(marked?"unverified":"changed");
+  expect(session.interact).toHaveBeenCalledOnce();
+});
+
 it("navega solo a destinos del catálogo y exige verificar su montaje",async()=>{
   const {session}=testTurn(true);
   const prepare=vi.fn(async (_screen?:string)=>{});

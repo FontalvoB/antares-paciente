@@ -1,5 +1,5 @@
 import { supplementStep } from "../supplements/supplement-step";
-import { inboxAction } from "./inbox-action";
+import { inboxAction, inboxEntry } from "./inbox-action";
 
 /** Referencias de una sola observación. Solo el dispositivo conoce los elementos. */
 type Risk = "free" | "confirm" | "blocked" | "capture" | "sos";
@@ -257,7 +257,7 @@ function describeControl(el: HTMLElement, screen: string) {
       ? {name:"Peso"} : {}),
     ...(screen === "wellness-notifications" && !external && !untrusted && risk === "free" &&
       el.matches('.wn-content > ion-button[data-vita-read="notification-inbox"]')
-      ? {name:"Ver avisos"} : {}),
+      ? {name:"Ver avisos",[inboxEntry]:true} : {}),
     ...(code ? {capability: code} : {}),
     ...(section || contact ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, dataOnly: untrusted || undefined,

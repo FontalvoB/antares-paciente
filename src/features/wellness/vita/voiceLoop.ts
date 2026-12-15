@@ -1,3 +1,4 @@
+import { inboxEntry } from "./inbox-action";
 import contract from "./pilot-catalog.json";
 import type { PilotSession } from "./PilotHost";
 import type { Gesture } from "./visible";
@@ -57,7 +58,7 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
         const awaitScroll = ["wellness-vitals", "protocol", "prof"].includes(observed.screen) && action === "scroll" &&
           target.role === "scroll" && target.position !== undefined;
         const observedInbox = observed.screen === "wellness-notifications" &&
-          action === "tap" && target.name === "Ver avisos" && target.risk === "free";
+          action === "tap" && target[inboxEntry] === true && target.risk === "free";
         const before = signature(observed);
         observed = undefined;
         const result = await session.interact!({ref,action:action as Gesture,value});

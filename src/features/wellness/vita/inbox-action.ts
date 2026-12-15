@@ -1,6 +1,9 @@
 import en from "../../../i18n/en.json";
 import es from "../../../i18n/es.json";
 
+/** Identidad local de la entrada real. No se serializa en la vista enviada al modelo. */
+export const inboxEntry = Symbol("notification-inbox");
+
 /** Las tarjetas marcan leído al abrirse. El título y el cuerpo son datos externos. */
 export function inboxAction(el: HTMLElement) {
   if (!el.matches("button.nt-card,ion-button.nt-mark-all")) return;
