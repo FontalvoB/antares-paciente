@@ -233,6 +233,14 @@ it("usa el viewport interno de Inicio sin enviar su contenido",async()=>{
   expect(await control.act({ref:viewport.ref,action:"scroll",value:"down"},controller.signal,fly,decide)).toBe("dispatched");
   expect(inner.scrollBy).toHaveBeenCalledOnce();
   expect(decide).not.toHaveBeenCalled();
+  // Los datos y la inercia cambian solos durante el vuelo. El panel sigue siendo el mismo.
+  const [again]=control.observe().nodes;
+  fly.mockImplementationOnce(async()=>{content.firstChild!.nodeValue="otro dato"; inner.scrollTop=90;});
+  expect(await control.act({ref:again.ref,action:"scroll",value:"down"},controller.signal,fly,decide)).toBe("dispatched");
+  // Otra pantalla u otro panel sí invalidan el gesto.
+  const [last]=control.observe().nodes;
+  fly.mockImplementationOnce(async()=>{content.remove();});
+  expect(await control.act({ref:last.ref,action:"scroll",value:"down"},controller.signal,fly,decide)).toBe("stale");
 });
 it("avanza la tarjeta real de Inicio con un solo gesto",async()=>{
   const {act,click,decide,snapshot}=fixture('<ion-button class="hm2-day-signal" data-vita-read>Dato<span class="hm2-signal-pages"><i data-current="true"></i></span></ion-button>');

@@ -282,6 +282,9 @@ function describeControl(el: HTMLElement, screen: string) {
 }
 // Solo para comparar en memoria. Jamás se incluye en el árbol enviado al modelo.
 function localKey(el: HTMLElement, view: View, info: NodeInfo) {
+  // Desplazar es relativo y sin efecto. El texto de Inicio o una inercia en curso cambian solos
+  // mientras la Perla llega y no hacen que el panel sea otro.
+  if (info.role === "scroll") return JSON.stringify([view.owner,view.screen,{...info,position:undefined}]);
   const form = el instanceof HTMLButtonElement ? el.form : within(el,"form");
   const fields = form?.querySelectorAll<HTMLInputElement>("input,select,textarea");
   return JSON.stringify([view.owner,view.screen,info,accessible(el),el.getAttribute("href"),

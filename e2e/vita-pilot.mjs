@@ -269,6 +269,14 @@ try {
           } while (offset);
           return "missing " + name;
         }, {name,action,value});
+        // «Baja un poco» en Inicio, con la burbuja de Vita y datos que cambian solos.
+        const moving = act("scroll","scroll","down");
+        await page.waitForTimeout(250);
+        await page.evaluate(() => { document.querySelector("#hm2-today-title").textContent = "Tu plan cambió"; });
+        assert.equal(await moving,"changed");
+        // Subir con la inercia del gesto anterior todavía en curso.
+        assert.equal(await act("scroll","scroll","up"),"changed");
+        await page.waitForTimeout(700);
         assert.equal(await act("Nutrición"),"changed");
         await expect(page.locator('[data-vita-screen="wellness-diet"]')).toBeVisible();
         await page.waitForTimeout(900);
