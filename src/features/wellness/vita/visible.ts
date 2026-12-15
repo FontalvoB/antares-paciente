@@ -47,6 +47,35 @@ function accessible(el: HTMLElement) {
   return clean(el.getAttribute("aria-label") || ids || label || host?.getAttribute("aria-label") || host?.getAttribute("label") ||
     el.getAttribute("placeholder") || el.title || (el.matches("select,textarea,.screen-scroll") ? "" : el.innerText || el.textContent || ""));
 }
+// Solo semántica de controles de la aplicación. Nunca serializar nombres de personas
+// ni el texto de una publicación como capacidad del piloto.
+const communityActions = new Set([
+  "para ti","for you","siguiendo","following","clubes","clubs","ranking","eventos","events",
+  "ver perfil","view profile","abrir perfil","open profile","abrir chat","open chat","buscar","search",
+  "publicar","post","publish","me gusta","like","quitar me gusta","unlike","comentar","comment",
+  "enviar mensaje","send message","eliminar publicacion","delete post","confirmar voto","confirm vote",
+  "confirmar seguimiento","follow","confirmar bloqueo","block","confirmar grupo","join group",
+  "enviar publicacion","compartir","share","volver","back","inicio","home","perfil","profile",
+  "abrir detalle","open details","notificaciones","notifications","mas opciones","more options",
+]);
+const blockedCapabilities = new Map([
+  ["ubicacion","location"],["camara","camera"],["diagnostico","diagnosis"],
+  ["nuevo medicamento","prescription"],["cambiar pauta","prescription"],["telefono","phone"],
+  ["editar contacto","edit_contact"],["compartir posicion","share_location"],
+  ["permisos","permissions"],["exportar","export"],["avatar","avatar"],["whatsapp","whatsapp"],
+  ["compartir documento","share_document"],["adjuntar","attach"],["moderacion","moderation"],
+  ["microfono","microphone"],["reserva","appointment"],["reagendar","reschedule"],
+  ["cancelar cita","cancel_appointment"],["emparejar","pair"],["recuperacion","recovery"],
+  ["activacion","activation"],["alta","signup"],["cuestionario","questionnaire"],
+  ["consentimiento","consent"],["eliminar cuenta","delete_account"],["borrar datos","delete_data"],
+  ["cerrar sesion","logout"],["contrasena","password"],["pagar","payment"],
+]);
+function capability(name: string) {
+  const label = fold(name);
+  return blockedCapabilities.get(label) ??
+    [...blockedCapabilities.values()].find(code => code.replaceAll("_"," ") === label);
+}
+
 function describeControl(el: HTMLElement, screen: string) {
   const name = accessible(el);
   const community = screen === "com" || !!within(el,".community-screen");
@@ -92,8 +121,13 @@ function describeControl(el: HTMLElement, screen: string) {
   const zone = within(el,"nav,header,footer,form,dialog,[role=dialog]")?.localName ?? "main";
   const value = role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
     ? (risk === "free" && within(el,"[data-vita-share-value]") ? el.value.slice(0,48) : el.value ? "[…]" : "") : undefined;
-  return { role, name: external && !trustedLabel ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
-    zone, risk, disabled: disabled || undefined, value, dataOnly: external || community || undefined,
+  const untrusted = !!within(el,"[data-vita-untrusted],.chat-message,.document-viewer") ||
+    (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
+    (community && !communityActions.has(fold(name)) && role !== "scroll");
+  const code = risk === "blocked" && !external ? capability(name) : undefined;
+  return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
+    ...(code ? {capability: code} : {}),
+    zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
     position: role === "scroll" ? Math.round(el.scrollTop) : undefined,
     expanded: el.getAttribute("aria-expanded") ?? undefined, selected: el.getAttribute("aria-selected") ?? undefined,
     checked: el.matches("input[type=checkbox],input[type=radio]") ? (el as HTMLInputElement).checked : el.getAttribute("aria-checked") ?? undefined };
