@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addPlanDays, formatPlanDate, goalShare, paceRules, paceWeight, type PaceWeight } from "../home-pace";
+import {
+  addPlanDays, formatPlanDate, goalShare, paceBlockerAction, paceLevelInfo, paceRules, paceWeight, type PaceWeight,
+} from "../home-pace";
 import type { MotorPaceReview } from "../motor-pace-api";
 import type { MotorPaceState } from "../useMotorPace";
 
@@ -23,7 +25,18 @@ vi.mock("../HomeActionPage", () => ({
     <main><h1>{title}</h1>{children}<footer>{footer}</footer></main>,
 }));
 vi.mock("../../../../context/AppContext", () => ({ useApp: () => ({}) }));
-vi.mock("@ionic/react", () => ({
+vi.mock("@ionic/react", async () => {
+  const { useEffect, useRef } = await import("react");
+  return {
+  // La hoja: abierta muestra su contenido; al cerrarse avisa como Ionic (onDidDismiss).
+  IonModal: ({ isOpen, children, onDidDismiss }: { isOpen: boolean; children: ReactNode; onDidDismiss?: () => void }) => {
+    const was = useRef(isOpen);
+    useEffect(() => {
+      if (was.current && !isOpen) onDidDismiss?.();
+      was.current = isOpen;
+    }, [isOpen, onDidDismiss]);
+    return isOpen ? <div role="dialog">{children}</div> : null;
+  },
   IonButton: ({ children, ...props }: Record<string, unknown> & { children?: ReactNode }) => {
     const { expand: _expand, fill: _fill, size: _size, ...rest } = props;
     return <button type="button" {...(rest as object)}>{children}</button>;
@@ -45,7 +58,8 @@ vi.mock("@ionic/react", () => ({
   IonIcon: () => <span />,
   IonSkeletonText: () => <span />,
   IonSpinner: () => <span>…</span>,
-}));
+  };
+});
 
 const { HomePaceView } = await import("../HomePacePage");
 
@@ -93,9 +107,9 @@ describe("Vista de Acelerar", () => {
     expect(screen.getByText("1.760")).toBeTruthy();
     expect(screen.getByText("Después de este plan")).toBeTruthy();
     expect(screen.getByText("110 kcal menos al día")).toBeTruthy();
-    expect(screen.getByText("Por encima del mínimo de 1.200 kcal al día")).toBeTruthy();
+    expect(screen.getByText("Sobre el mínimo de 1.200 kcal")).toBeTruthy();
     expect(screen.getByText("Te quedan 2 de 2 aceleraciones")).toBeTruthy();
-    expect(screen.getByText("Tu meta diaria pasa a 1.760 kcal y tus comidas se ajustan.")).toBeTruthy();
+    expect(screen.getByText("Tu meta pasa a 1.760 kcal y tus comidas se ajustan.")).toBeTruthy();
     expect(screen.getByText("Puedes volver a ritmo suave, sin límite de veces.")).toBeTruthy();
     expect(screen.getByText(`Desde el ${formatPlanDate("2026-12-29", "es").replace(/\.$/, "")}`)).toBeTruthy();
     expect(screen.queryByText("Tu camino a {value} kg")).toBeNull();
@@ -148,7 +162,7 @@ describe("Vista de Acelerar", () => {
     const onLogWeight = vi.fn();
     renderPage(review({ fasterBlockers: ["weigh_in"] }), { onLogWeight });
     expect(screen.queryByText("Mantén presionado para acelerar")).toBeNull();
-    expect(screen.getByText("Registra tu peso de esta semana para calcular el cambio con datos reales.")).toBeTruthy();
+    expect(screen.getByText("Falta tu peso de la semana")).toBeTruthy();
     fireEvent.click(screen.getByText("Registrar mi peso"));
     expect(onLogWeight).toHaveBeenCalledOnce();
   });
@@ -178,7 +192,7 @@ describe("Vista de Acelerar", () => {
   it("con un objetivo que no admite acelerar lo explica y lleva a revisarlo", () => {
     const onChangeGoal = vi.fn();
     renderPage(review({ goal: "masa", fasterBlockers: ["goal", "weigh_in"] }), { onChangeGoal });
-    expect(screen.getByText(/Acelerar es para quienes quieren bajar de peso o definir/)).toBeTruthy();
+    expect(screen.getByText("Acelerar no aplica a tu objetivo")).toBeTruthy();
     expect(screen.queryByText("Cómo te cuidamos")).toBeNull();
     expect(screen.queryByText("Mantén presionado para acelerar")).toBeNull();
     fireEvent.click(screen.getByText("Revisar mi objetivo"));
@@ -197,8 +211,8 @@ describe("Vista de Acelerar", () => {
 
   it("la fecha de espera no deja dos puntos seguidos", () => {
     renderPage(review({ fasterBlockers: ["too_early"], fasterAvailableDate: "2026-12-28" }));
-    const reason = screen.getByText(/Podrás acelerar desde el/).textContent!;
-    expect(reason).toMatch(/28 de dic\. Las primeras/);
+    fireEvent.click(screen.getByRole("button", { name: /^Ritmo moderado/ }));
+    expect(screen.getByText(/Podrás subir desde el/).textContent).toMatch(/28 de dic\.$/);
   });
 
   it("si ningún ritmo alcanza la meta en el plan, compara el peso y no promete llegar antes", () => {
@@ -214,8 +228,8 @@ describe("Vista de Acelerar", () => {
     renderPage(review({ fasterBlockers: ["cooldown"], fasterAvailableDay: 39, fasterAvailableDate: "2026-12-23",
       accelerationsUsed: 1, faster: option("max", 1650, null) }));
     expect(screen.getByText("Faltan 9 días")).toBeTruthy();
-    expect(screen.getByText("Dos semanas desde tu última aceleración").closest("li")!.hasAttribute("data-ok")).toBe(false);
-    expect(screen.getByText("Peso registrado en los últimos 7 días").closest("li")!.hasAttribute("data-ok")).toBe(true);
+    expect(screen.getByText("2 semanas desde tu último cambio").closest("li")!.hasAttribute("data-ok")).toBe(false);
+    expect(screen.getByText("Peso de los últimos 7 días").closest("li")!.hasAttribute("data-ok")).toBe(true);
   });
 
   it("al bajar el ritmo confirma sin anunciar una nueva aceleración", async () => {
@@ -229,7 +243,133 @@ describe("Vista de Acelerar", () => {
   });
 });
 
+describe("Escalera de niveles", () => {
+  // El mock de t() devuelve la clave: el nombre de cada ficha es el de PACE_LABEL.
+  const level = (name: string) => screen.getByRole("button", { name: new RegExp(`^Ritmo ${name.toLowerCase()}`) });
+  const sheet = () => screen.getByRole("dialog");
+
+  it("cada nivel abre una hoja que explica, sin cambiar el ritmo, por qué aún no se puede subir", async () => {
+    renderPage(review({
+      current: option("m", 1760, "2027-10-23"), faster: option("max", 1650, "2027-08-02"), fasterBlockers: ["symptoms"],
+      slower: option("s", 1870, null), slowerBlockers: [], accelerationsUsed: 1,
+    }));
+    expect(screen.getByText("Mantén tu ritmo por ahora")).toBeTruthy();
+    expect(screen.getByText("Falta 1 condición")).toBeTruthy();
+    // Las fichas son botones que Vita puede leer: su nombre no lleva kcal.
+    for (const tile of screen.getAllByRole("button", { name: /^Ritmo (suave|moderado|intenso)/ })) expect(tile.textContent).not.toMatch(/kcal/);
+    fireEvent.click(level("Intenso"));
+    expect(sheet().textContent).toMatch(/Ritmo intenso/);
+    expect(sheet().textContent).toMatch(/Aún no disponible/);
+    expect(sheet().textContent).toMatch(/Sin hambre ni mareo en 2 semanas/);
+    expect(sheet().textContent).toMatch(/Se libera tras dos semanas sin hambre ni mareo/);
+    expect(screen.queryByText("Revisar y confirmar")).toBeNull();
+    expect(change).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("Entendido"));
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("con el siguiente nivel disponible lleva a confirmar, que sigue pidiendo casilla y presión", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    renderPage();
+    fireEvent.click(level("Moderado"));
+    expect(sheet().textContent).toMatch(/Disponible desde mañana/);
+    expect(sheet().textContent).toMatch(/1\.760/);
+    expect(sheet().textContent).toMatch(/110 kcal menos/);
+    fireEvent.click(screen.getByText("Revisar y confirmar"));
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+    const card = screen.getByRole("heading", { name: "Confirmar el cambio" });
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(card);
+    expect(card.closest("section")!.hasAttribute("data-attention")).toBe(true);
+    expect(holdButton().disabled).toBe(true);
+    expect(change).not.toHaveBeenCalled();
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("a dos niveles explica que se sube de uno en uno y lo que falta para el primero", async () => {
+    const onLogWeight = vi.fn();
+    renderPage(review({ fasterBlockers: ["weigh_in"] }), { onLogWeight });
+    fireEvent.click(level("Intenso"));
+    expect(sheet().textContent).toMatch(/Se sube un nivel a la vez/);
+    expect(sheet().textContent).toMatch(/Primero pasas a ritmo moderado/);
+    expect(sheet().textContent).toMatch(/Para pasar a ritmo moderado te falta/);
+    const [inSheet] = screen.getAllByText("Registrar mi peso").filter((node) => sheet().contains(node));
+    fireEvent.click(inSheet);
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+    expect(onLogWeight).toHaveBeenCalledOnce();
+  });
+
+  it("el nivel de hoy dice cuánto comes y bajar pasa por la alerta de confirmación", async () => {
+    change.mockResolvedValue(review({ current: option("s", 1870, null) }));
+    renderPage(review({ current: option("m", 1760, null), faster: option("max", 1650, null), fasterBlockers: ["limit"],
+      slower: option("s", 1870, null), slowerBlockers: [], accelerationsUsed: 2 }));
+    expect(screen.getByText("No disponible")).toBeTruthy();
+    expect(screen.getByText("Usaste tus aceleraciones")).toBeTruthy();
+    fireEvent.click(level("Moderado"));
+    expect(sheet().textContent).toMatch(/Tu ritmo de hoy/);
+    expect(sheet().textContent).toMatch(/1\.760/);
+    fireEvent.click(screen.getByText("Entendido"));
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+
+    fireEvent.click(level("Intenso"));
+    expect(sheet().textContent).toMatch(/Ya usaste las 2 aceleraciones de este plan\./);
+    fireEvent.click(screen.getByText("Entendido"));
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+
+    fireEvent.click(level("Suave"));
+    expect(sheet().textContent).toMatch(/Puedes volver desde mañana/);
+    const [inSheet] = screen.getAllByText("Volver a ritmo suave").filter((node) => sheet().contains(node));
+    fireEvent.click(inSheet);
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+    expect(change).not.toHaveBeenCalled();
+    await act(async () => { alertButtons.at(-1)!.handler!(); await Promise.resolve(); });
+    expect(change).toHaveBeenCalledWith("user-1", "s", 3);
+  });
+
+  it("si solo falta esperar, la escalera muestra la fecha", () => {
+    renderPage(review({ fasterBlockers: ["too_early"], fasterAvailableDate: "2026-12-28" }));
+    expect(screen.getByText(`Desde el ${formatPlanDate("2026-12-28", "es").replace(/\.$/, "")}`)).toBeTruthy();
+  });
+
+  it("con un objetivo que no admite acelerar, la hoja lleva a revisarlo", async () => {
+    const onChangeGoal = vi.fn();
+    renderPage(review({ goal: "masa", fasterBlockers: ["goal"] }), { onChangeGoal });
+    fireEvent.click(level("Moderado"));
+    expect(sheet().textContent).toMatch(/Acelerar es para quienes quieren bajar de peso o definir/);
+    const [inSheet] = screen.getAllByText("Revisar mi objetivo").filter((node) => sheet().contains(node));
+    fireEvent.click(inSheet);
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+    expect(onChangeGoal).toHaveBeenCalledOnce();
+  });
+
+  it("ofrece registrar el peso aunque el primer bloqueo sea otro", () => {
+    const onLogWeight = vi.fn();
+    renderPage(review({ fasterBlockers: ["symptoms", "weigh_in"] }), { onLogWeight });
+    fireEvent.click(screen.getByText("Registrar mi peso"));
+    expect(onLogWeight).toHaveBeenCalledOnce();
+  });
+});
+
 describe("Cálculos de la vista", () => {
+  it("elige la acción útil entre todos los bloqueos", () => {
+    expect(paceBlockerAction(["symptoms", "weigh_in"])).toBe("weigh_in");
+    expect(paceBlockerAction(["goal", "weigh_in"])).toBe("goal");
+    expect(paceBlockerAction(["limit", "weigh_in"])).toBeNull();
+    expect(paceBlockerAction(["symptoms"])).toBeNull();
+  });
+
+  it("describe cada nivel respecto al de hoy", () => {
+    const base = review({ fasterBlockers: ["symptoms"] });
+    expect(paceLevelInfo(base, "s")).toEqual({ kind: "now", code: "s" });
+    expect(paceLevelInfo(base, "max")).toMatchObject({ kind: "up", step: "m", skipped: true, final: null,
+      pending: [expect.objectContaining({ id: "symptoms" })] });
+    expect(paceLevelInfo(review({ current: option("max", 1650, null), faster: null, fasterBlockers: ["max_pace"],
+      slower: option("m", 1760, null), slowerBlockers: [] }), "s")).toMatchObject({ kind: "down", step: "m", skipped: true, final: null });
+  });
+
   it("usa el último pesaje del motor y la meta del objetivo, nunca un peso ajeno al plan", () => {
     const day = {
       real: true, objective: { goal: "def", initialWeightKg: 82, targetWeightKg: 72 },

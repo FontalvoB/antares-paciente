@@ -1,30 +1,253 @@
-import { IonIcon } from "@ionic/react";
+import { IonButton, IonIcon } from "@ionic/react";
 import {
-  arrowForward, calendarOutline, checkmarkCircle, ellipseOutline, restaurantOutline, returnUpBackOutline,
-  scaleOutline, speedometerOutline,
+  alertCircle, arrowForward, arrowUpCircle, calendarOutline, checkmarkCircle, ellipseOutline, flagOutline, flameOutline,
+  heartOutline, informationCircle, leafOutline, lockClosed, playCircleOutline, restaurantOutline,
+  returnUpBackOutline, scaleOutline, shieldCheckmarkOutline, speedometerOutline, timeOutline, walkOutline,
 } from "ionicons/icons";
+import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { useI18n } from "../../../i18n/I18nContext";
-import { addPlanDays, formatPlanDate, goalShare, PACE_LABEL, PACE_STEPS, paceRules, type PaceWeight } from "./home-pace";
+import {
+  addPlanDays, formatPlanDate, goalShare, PACE_LABEL, PACE_STEPS, paceBlockerAction, paceBlockerText, paceRules,
+  paceSlowerBlockerText, type PaceLevelInfo, type PaceStatusTone, type PaceWeight,
+} from "./home-pace";
 import { usePaceNumber } from "./usePaceNumber";
 import type { MotorPaceCode, MotorPaceOption, MotorPaceReview } from "./motor-pace-api";
 
-/** Los tres niveles: dónde estás hoy y, si vas a cambiar, a cuál pasas. */
-export function PaceLadder({ current, next }: { current: MotorPaceCode; next?: MotorPaceCode }) {
-  const { t } = useI18n();
+/** Un ícono por nivel: de la hoja tranquila a la llama. */
+const PACE_ICON: Record<MotorPaceCode, string> = { s: leafOutline, m: walkOutline, max: flameOutline };
+
+/** Ícono de cada condición para acelerar (ids de `paceRules`). */
+const RULE_ICON: Record<string, string> = {
+  goal: flagOutline, wait: calendarOutline, weight: scaleOutline, symptoms: heartOutline,
+  screening: shieldCheckmarkOutline, active: playCircleOutline, floor: restaurantOutline, limit: speedometerOutline,
+};
+
+const STATUS_ICON: Record<PaceStatusTone, string> = {
+  ready: arrowUpCircle, wait: timeOutline, care: heartOutline, info: informationCircle, done: checkmarkCircle,
+};
+
+/** Titular del estado de hoy: ícono, una frase y un dato. */
+export function PaceStatus({ tone, title, line }: { tone: PaceStatusTone; title: string; line: string }) {
   return (
-    <ol className="hm2-pc-ladder" tabIndex={-1} data-vita-plan-read="pace" aria-label={t("Niveles de ritmo")}>
+    <section className="hm2-pc-status" data-tone={tone}>
+      <span className="hm2-pc-status-icon" aria-hidden="true"><IonIcon icon={STATUS_ICON[tone]} /></span>
+      <span className="hm2-pc-status-copy">
+        <strong>{title}</strong>
+        <span>{line}</span>
+      </span>
+    </section>
+  );
+}
+
+/**
+ * Los tres niveles como fichas: dónde estás hoy y, si vas a cambiar, a cuál pasas.
+ * Con `onSelect` cada ficha abre una hoja con lo que implica; tocarla nunca cambia el ritmo.
+ */
+export function PaceLadder({ current, next, notes, selected, onSelect }: {
+  current: MotorPaceCode;
+  next?: MotorPaceCode;
+  /** Estado bajo un nivel (p. ej. «Falta 1 condición»), ya traducido. */
+  notes?: Partial<Record<MotorPaceCode, string>>;
+  selected?: MotorPaceCode | null;
+  onSelect?: (code: MotorPaceCode) => void;
+}) {
+  const { t } = useI18n();
+  // Sin kcal en las fichas: son botones y Vita lee su nombre; el dato de salud vive en la hoja.
+  return (
+    <ol className="hm2-pc-ladder" tabIndex={-1} data-vita-plan-read="pace" aria-label={t("Niveles de ritmo")}
+      data-interactive={onSelect ? "" : undefined}>
       {PACE_STEPS.map((step) => {
-        const mark = step.code === next ? "Desde mañana" : step.code === current ? "Ahora" : null;
-        return (
-          <li key={step.code} data-now={step.code === current || undefined} data-next={step.code === next || undefined}
-            aria-current={step.code === current ? "step" : undefined}>
-            <span className="hm2-pc-ladder-bar" aria-hidden="true" />
+        const now = step.code === current;
+        const upcoming = step.code === next;
+        const note = notes?.[step.code];
+        const status = upcoming ? t("Desde mañana") : now ? t("Ahora") : note ?? t(step.hint);
+        const content = (
+          <>
+            <span className="hm2-pc-ladder-icon" aria-hidden="true"><IonIcon icon={PACE_ICON[step.code]} /></span>
             <strong>{t(step.name)}</strong>
-            <span>{mark ? t(mark) : t(step.hint)}</span>
+            <span className="hm2-pc-ladder-sub">
+              {note && !upcoming && <IonIcon icon={lockClosed} aria-hidden="true" />}
+              {status}
+            </span>
+          </>
+        );
+        return (
+          <li key={step.code} data-now={now || undefined} data-next={upcoming || undefined}
+            data-locked={(note && !upcoming) || undefined} data-selected={step.code === selected || undefined}
+            aria-current={now ? "step" : undefined}>
+            {onSelect ? (
+              <button type="button" className="hm2-pc-ladder-btn" aria-haspopup="dialog" onClick={() => onSelect(step.code)}>
+                {content}
+              </button>
+            ) : <span className="hm2-pc-ladder-btn">{content}</span>}
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/**
+ * Hoja con lo que implica el nivel tocado: si es el de hoy, si se puede pasar mañana y, si no,
+ * qué falta y qué puede hacer la persona. Sus acciones solo llevan al paso que confirma:
+ * el ritmo se cambia únicamente con la confirmación sostenida o la alerta de bajar.
+ */
+export function PaceLevelSheet({ review, info, open, busy, onClose, onDidDismiss, onConfirm, onSlower, onLogWeight, onChangeGoal }: {
+  review: MotorPaceReview;
+  info: PaceLevelInfo | null;
+  open: boolean;
+  busy: boolean;
+  onClose: () => void;
+  onDidDismiss: () => void;
+  /** Lleva a la tarjeta «Confirmar el cambio». */
+  onConfirm: () => void;
+  /** Abre la alerta para bajar un nivel. */
+  onSlower: () => void;
+  onLogWeight: () => void;
+  onChangeGoal: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const number = usePaceNumber();
+  const lower = (code: MotorPaceCode) => t(PACE_LABEL[code]).toLowerCase();
+  const code = info?.code ?? review.current.pace;
+  const heading = (
+    <>
+      <span className="hm2-pc-sheet-icon" data-pace={code} aria-hidden="true"><IonIcon icon={PACE_ICON[code]} /></span>
+      {t(PACE_LABEL[code])}
+    </>
+  );
+
+  let tone: "ok" | "ready" | "wait" = "wait";
+  let status = "";
+  let statusIcon = lockClosed;
+  let kcal: number | null = null;
+  let delta = 0;
+  const lines: string[] = [];
+  let action: { label: string; run: () => void } = { label: t("Entendido"), run: onClose };
+  let pending = info && info.kind !== "now" ? info.pending : [];
+  let pendingFor: MotorPaceCode | null = null;
+  let symptoms = false;
+  let waitDate: string | null = null;
+
+  if (info?.kind === "now") {
+    tone = "ok";
+    statusIcon = checkmarkCircle;
+    status = t("Tu ritmo de hoy");
+    kcal = review.current.kcal;
+  } else if (info) {
+    const up = info.kind === "up";
+    const option = up ? review.faster : review.slower;
+    const ready = Boolean(info.step && option) && info.blockers.length === 0;
+    if (info.skipped) {
+      statusIcon = informationCircle;
+      status = t(up ? "Se sube un nivel a la vez" : "Se baja un nivel a la vez");
+      if (info.step) {
+        lines.push(t(up ? "Primero pasas a {step}." : "Primero vuelves a {step}.", { step: lower(info.step) }));
+        if (!ready) pendingFor = info.step;
+      }
+    } else if (ready && option) {
+      kcal = option.kcal;
+      delta = option.kcal - review.current.kcal;
+    }
+    if (ready) {
+      tone = "ready";
+      if (!info.skipped) {
+        statusIcon = up ? arrowUpCircle : returnUpBackOutline;
+        status = t(up ? "Disponible desde mañana, {date}" : "Puedes volver desde mañana, {date}",
+          { date: formatPlanDate(review.fromDate, lang).replace(/\.$/, "") });
+      }
+      action = up
+        ? { label: t("Revisar y confirmar"), run: onConfirm }
+        : { label: t("Volver a {pace}", { pace: lower(info.step!) }), run: onSlower };
+    } else {
+      if (!info.skipped) status = t("Aún no disponible");
+      if (info.final) {
+        lines.push(t(up ? paceBlockerText(info.final) : paceSlowerBlockerText(info.final),
+          { limit: number.format(review.accelerationsLimit) }));
+      }
+      // Con un bloqueo final la única salida posible es revisar el objetivo (paceBlockerAction devuelve null si no).
+      const next = up ? paceBlockerAction(info.blockers) : null;
+      if (next === "weigh_in") action = { label: t("Registrar mi peso"), run: onLogWeight };
+      if (next === "goal") action = { label: t("Revisar mi objetivo"), run: onChangeGoal };
+      if (up && !info.final) {
+        symptoms = info.blockers.includes("symptoms");
+        if (review.fasterAvailableDate && info.blockers.some((blocker) => blocker === "too_early" || blocker === "cooldown" || blocker === "break")) {
+          waitDate = formatPlanDate(review.fasterAvailableDate, lang).replace(/\.$/, "");
+        }
+      } else {
+        pending = [];
+      }
+    }
+  }
+
+  return (
+    <PatientSheet className="hm2-pc-sheet" heading={heading} headingId="hm2-pc-sheet-title"
+      isOpen={open} onRequestClose={onClose} onDidDismiss={onDidDismiss}>
+      <div className="hm2-pc-sheet-body">
+        {status && (
+          <p className="hm2-pc-sheet-status" data-tone={tone}>
+            <IonIcon icon={statusIcon} aria-hidden="true" />
+            <span>{status}</span>
+          </p>
+        )}
+        {kcal !== null && (
+          <div className="hm2-pc-sheet-kcal">
+            <strong className="hm2-pc-number">{number.format(kcal)}</strong>
+            <span className="hm2-pc-unit">{t("kcal al día")}</span>
+            {delta !== 0 && (
+              <span className="hm2-pc-chip">{delta < 0
+                ? t("{delta} kcal menos", { delta: number.format(-delta) })
+                : t("{delta} kcal más", { delta: number.format(delta) })}</span>
+            )}
+          </div>
+        )}
+        {lines.map((line) => <p key={line} className="hm2-pc-sheet-line">{line}</p>)}
+        {pending.length > 0 && (
+          <div className="hm2-pc-sheet-pending">
+            <p className="hm2-pc-eyebrow">
+              {pendingFor ? t("Para pasar a {step} te falta", { step: lower(pendingFor) }) : t("Te falta")}
+            </p>
+            <PaceChecks rules={pending} />
+          </div>
+        )}
+        {waitDate && (
+          <p className="hm2-pc-sheet-line" data-icon="">
+            <IonIcon icon={calendarOutline} aria-hidden="true" />
+            <span>{t("Podrás subir desde el {date}.", { date: waitDate })}</span>
+          </p>
+        )}
+        {symptoms && (
+          <p className="hm2-pc-note">
+            {t("Se libera tras dos semanas sin hambre ni mareo. Si te sientes así, habla con tu equipo de salud.")}
+          </p>
+        )}
+        <IonButton expand="block" className="hm2-pc-primary" disabled={busy && action.run !== onClose} onClick={action.run}>
+          {action.label}
+        </IonButton>
+      </div>
+    </PatientSheet>
+  );
+}
+
+/** Fichas de condiciones: ícono, texto corto y si ya se cumple. */
+function PaceChecks({ rules }: { rules: ReturnType<typeof paceRules> }) {
+  const { t } = useI18n();
+  const number = usePaceNumber();
+  return (
+    <ul className="hm2-pc-checks">
+      {rules.map((rule) => (
+        <li key={rule.id} data-ok={rule.ok || undefined}>
+          <span className="hm2-pc-check-icon" aria-hidden="true">
+            <IonIcon icon={RULE_ICON[rule.id] ?? ellipseOutline} />
+            <IonIcon className="hm2-pc-check-state" icon={rule.ok ? checkmarkCircle : alertCircle} />
+          </span>
+          <span className="hm2-pc-check-text">
+            <span className="hm2-pc-sr">{t(rule.ok ? "Cumplida:" : "Pendiente:")} </span>
+            {t(rule.text, Object.fromEntries(Object.entries(rule.params ?? {}).map(([key, value]) => [key, number.format(value)])))}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -55,8 +278,11 @@ export function PaceFigures({ current, next, changed }: {
             <strong className="hm2-pc-number">{number.format(option.kcal)}</strong>
             <span className="hm2-pc-unit">{t("kcal al día")}</span>
             <span className="hm2-pc-outcome">
-              <span>{t(byWeight ? "Peso estimado al terminar" : "Meta estimada")}</span>
-              <strong>{outcome(option)}</strong>
+              <IonIcon icon={byWeight ? scaleOutline : flagOutline} aria-hidden="true" />
+              <span>
+                <span>{t(byWeight ? "Peso estimado al terminar" : "Meta estimada")}</span>
+                <strong>{outcome(option)}</strong>
+              </span>
             </span>
           </div>
         ))}
@@ -75,8 +301,10 @@ export function PaceRoad({ weight, options }: { weight: PaceWeight; options: Mot
   const { current, target } = weight;
   return (
     <section className="hm2-pc-card" aria-labelledby="hm2-pc-road">
-      <h2 id="hm2-pc-road" className="hm2-pc-title">{t("Tu camino a {value} kg", { value: number.format(target) })}</h2>
-      <p className="hm2-pc-fine">{t("Hoy pesas {value} kg. Al terminar el programa estarías así:", { value: number.format(current) })}</p>
+      <div className="hm2-pc-card-head">
+        <h2 id="hm2-pc-road" className="hm2-pc-title">{t("Tu camino a {value} kg", { value: number.format(target) })}</h2>
+        <span className="hm2-pc-fine">{t("Hoy {value} kg", { value: number.format(current) })}</span>
+      </div>
       <ul className="hm2-pc-road">
         {options.map((option, index) => {
           const end = option.endWeightKg!;
@@ -85,7 +313,7 @@ export function PaceRoad({ weight, options }: { weight: PaceWeight; options: Mot
           return (
             <li key={option.pace} data-next={index === options.length - 1 || undefined}>
               <span className="hm2-pc-road-head">
-                <span>{t(PACE_LABEL[option.pace])}</span>
+                <span><IonIcon icon={PACE_ICON[option.pace]} aria-hidden="true" />{t(PACE_LABEL[option.pace])}</span>
                 <strong>{t("{value} kg", { value: number.format(end) })}</strong>
               </span>
               <span className="hm2-pc-track" aria-hidden="true"><span style={{ transform: `scaleX(${share})` }} /></span>
@@ -98,7 +326,7 @@ export function PaceRoad({ weight, options }: { weight: PaceWeight; options: Mot
           );
         })}
       </ul>
-      <p className="hm2-pc-fine">{t("Es una estimación. Se ajusta con cada peso que registres.")}</p>
+      <p className="hm2-pc-fine">{t("Estimación al terminar el programa. Se ajusta con cada peso.")}</p>
     </section>
   );
 }
@@ -118,12 +346,11 @@ export function PaceTimeline({ fromDate, option, again, previous }: {
   const number = usePaceNumber();
   const items = [
     { icon: restaurantOutline, title: formatPlanDate(fromDate, lang),
-      text: t("Tu meta diaria pasa a {kcal} kcal y tus comidas se ajustan.", { kcal: number.format(option.kcal) }) },
-    { icon: scaleOutline, title: t("Cada semana"),
-      text: t("Registra tu peso: la estimación se recalcula con tus datos reales.") },
+      text: t("Tu meta pasa a {kcal} kcal y tus comidas se ajustan.", { kcal: number.format(option.kcal) }) },
+    { icon: scaleOutline, title: t("Cada semana"), text: t("Registra tu peso para afinar la estimación.") },
     ...(again ? [{ icon: calendarOutline,
       title: t("Desde el {date}", { date: formatPlanDate(addPlanDays(fromDate, 14), lang).replace(/\.$/, "") }),
-      text: t("Podrás revisar si quieres subir un nivel más.") }] : []),
+      text: t("Podrás subir otro nivel.") }] : []),
     ...(previous ? [{ icon: returnUpBackOutline, title: t("Cuando quieras"),
       text: t("Puedes volver a {pace}, sin límite de veces.", { pace: t(PACE_LABEL[previous]).toLowerCase() }) }] : []),
   ];
@@ -138,34 +365,25 @@ export function PaceTimeline({ fromDate, option, again, previous }: {
           </li>
         ))}
       </ul>
-      <p className="hm2-pc-note">{t("Si sientes hambre o mareo, regístralo en tu cierre del día y habla con tu equipo de salud.")}</p>
+      <p className="hm2-pc-note">{t("¿Hambre o mareo? Regístralo en tu cierre del día y habla con tu equipo de salud.")}</p>
     </section>
   );
 }
 
-/** Condiciones para acelerar, cumplidas y pendientes. */
+/** Condiciones para acelerar, cumplidas y pendientes, como fichas con ícono. */
 export function PaceRules({ review }: { review: MotorPaceReview }) {
   const { t } = useI18n();
-  const number = usePaceNumber();
   const rules = paceRules(review);
   const met = rules.filter((rule) => rule.ok).length;
   return (
     <section className="hm2-pc-card" aria-labelledby="hm2-pc-rules">
       <div className="hm2-pc-card-head">
         <h2 id="hm2-pc-rules" className="hm2-pc-title">{t("Cómo te cuidamos")}</h2>
-        <span className="hm2-pc-fine">{t("{met} de {total} cumplidas", { met: String(met), total: String(rules.length) })}</span>
+        <span className="hm2-pc-count" data-done={met === rules.length || undefined}>
+          {t("{met} de {total} cumplidas", { met: String(met), total: String(rules.length) })}
+        </span>
       </div>
-      <ul className="hm2-pc-rules">
-        {rules.map((rule) => (
-          <li key={rule.id} data-ok={rule.ok || undefined}>
-            <IonIcon icon={rule.ok ? checkmarkCircle : ellipseOutline} aria-hidden="true" />
-            <span>
-              <span className="hm2-pc-sr">{t(rule.ok ? "Cumplida:" : "Pendiente:")} </span>
-              {t(rule.text, Object.fromEntries(Object.entries(rule.params ?? {}).map(([key, value]) => [key, number.format(value)])))}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <PaceChecks rules={rules} />
     </section>
   );
 }

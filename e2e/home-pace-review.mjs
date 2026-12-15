@@ -105,6 +105,25 @@ for (const [name, review] of Object.entries(scenarios)) {
     };
     await capture(`pace-${name}`);
     console.log(name, scheme, "reads:", reads);
+    // Cada nivel se toca: abre una hoja que lo explica y lleva al paso correcto, nunca cambia el ritmo.
+    if (review && ["ready", "symptoms", "waiting", "cooldown"].includes(name)) {
+      await view.locator(".hm2-pc-ladder-btn", { hasText: name === "ready" ? "Moderado" : "Intenso" }).click();
+      const sheet = page.locator("ion-modal.hm2-pc-sheet");
+      await expect(sheet).toBeVisible();
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `${out}/pace-level-${name}-${scheme}.png` });
+      if (name === "ready") {
+        await sheet.getByRole("button", { name: "Revisar y confirmar" }).click();
+        await expect(sheet).toBeHidden();
+        await expect(view.locator("#hm2-pc-confirm")).toBeFocused();
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: `${out}/pace-level-confirm-${scheme}.png` });
+      } else {
+        await sheet.getByRole("button", { name: "Entendido" }).click();
+        await expect(sheet).toBeHidden();
+      }
+      if (posted) throw new Error("Tapping a level must not change the pace");
+    }
     const action = { goal: "Revisar mi objetivo", noplan: "Ver mi plan" }[name];
     if (action) {
       await view.getByRole("button", { name: action }).click();
@@ -116,7 +135,7 @@ for (const [name, review] of Object.entries(scenarios)) {
       await page.getByRole("button", { name: "Volver a Inicio", exact: true }).last().click();
       await expect(tile).toBeVisible();
       await page.locator("[data-app-dock] .hm2-dock-item", { hasText: "Perfil" }).click();
-      const row = page.locator("ion-button.pf-pace");
+      const row = page.locator("ion-button.pf-pace:not(.pf-vita)");
       await expect(row).toBeVisible({ timeout: 15000 });
       await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
       await page.waitForTimeout(700);

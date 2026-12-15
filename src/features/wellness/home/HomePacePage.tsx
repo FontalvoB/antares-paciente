@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IonAlert, IonButton, IonCheckbox, IonIcon, IonSkeletonText, IonSpinner } from "@ionic/react";
-import { checkmarkCircle, informationCircleOutline } from "ionicons/icons";
-import paceArt from "../../../assets/quick-access/quick-pace.webp";
+import { informationCircleOutline } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { ApiError } from "../../../utils/apiClient";
 import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { useMotorDay } from "../calendar/useMotorDay";
 import { HomeActionPage } from "./HomeActionPage";
-import { formatPlanDate, PACE_LABEL, paceBlockerText, paceWeight, type PaceWeight } from "./home-pace";
-import { PaceAbout, PaceFigures, PaceLadder, PaceRoad, PaceRules, PaceTimeline } from "./HomePaceSections";
+import {
+  formatPlanDate, PACE_LABEL, paceBlockerAction, paceLadderNote, paceLevelInfo, paceStatus, paceWeight, type PaceWeight,
+} from "./home-pace";
+import {
+  PaceAbout, PaceFigures, PaceLadder, PaceLevelSheet, PaceRoad, PaceRules, PaceStatus, PaceTimeline,
+} from "./HomePaceSections";
 import { changeMotorPace, type MotorPaceCode, type MotorPaceReview } from "./motor-pace-api";
 import { useMotorPace, type MotorPaceState } from "./useMotorPace";
 import { usePaceNumber } from "./usePaceNumber";
 import "./home-pace.css";
 
 const HOLD_MS = 1600;
+const ATTENTION_MS = 1600;
+
+/** Lleva una tarjeta a la vista y le pasa el foco, respetando Reducir movimiento. */
+function reveal(card: HTMLElement | null, focus: HTMLElement | null) {
+  if (!card) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  card.scrollIntoView?.({ behavior: reduce ? "instant" : "smooth", block: "center" });
+  focus?.focus({ preventScroll: true });
+}
 
 /** Acelerar el plan (Inicio ▸ Para ahora, o Perfil ▸ Mi plan) como vista completa. */
 export function HomePacePage() {
@@ -54,6 +66,13 @@ export function HomePaceView({
   const [phase, setPhase] = useState<Phase>({ kind: "review" });
   const [understood, setUnderstood] = useState(false);
   const [confirmSlower, setConfirmSlower] = useState(false);
+  const [selected, setSelected] = useState<MotorPaceCode | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  /** Lo que se hace al terminar de cerrar la hoja (llevar a confirmar, abrir la alerta, navegar). */
+  const afterSheet = useRef<(() => void) | null>(null);
+  const [attention, setAttention] = useState(false);
+  const confirmCard = useRef<HTMLElement>(null);
+  const confirmTitle = useRef<HTMLHeadingElement>(null);
   const review = "review" in state ? state.review : undefined;
   const faster = review?.faster;
   const blocker = review?.fasterBlockers[0];
@@ -61,6 +80,35 @@ export function HomePaceView({
   const canSlowDown = Boolean(review?.slower && review.slowerBlockers.length === 0);
   const saving = phase.kind === "saving";
   const unavailable = state.status === "unavailable" || !owner;
+  const action = review ? paceBlockerAction(review.fasterBlockers) : null;
+
+  useEffect(() => {
+    if (!attention) return;
+    const timer = window.setTimeout(() => setAttention(false), ATTENTION_MS);
+    return () => window.clearTimeout(timer);
+  }, [attention]);
+
+  const goToConfirm = () => {
+    setAttention(true);
+    reveal(confirmCard.current, confirmTitle.current);
+  };
+  const openLevel = (code: MotorPaceCode) => {
+    afterSheet.current = null;
+    setSelected(code);
+    setSheetOpen(true);
+  };
+  /** Cierra la hoja y, cuando ya no está, sigue con la acción elegida. */
+  const closeSheet = (then?: () => void) => {
+    afterSheet.current = then ?? null;
+    setSheetOpen(false);
+  };
+  const sheetClosed = () => {
+    const then = afterSheet.current;
+    afterSheet.current = null;
+    setSelected(null);
+    // Ionic devuelve el foco a la ficha que abrió la hoja; la acción va después para que su foco gane.
+    if (then) window.setTimeout(then, 0);
+  };
 
   const change = async (before: MotorPaceReview, to: MotorPaceCode, isFaster: boolean) => {
     if (!owner) return;
@@ -94,12 +142,10 @@ export function HomePaceView({
       <HomeActionPage kind="pace" title={t(phase.faster ? "Plan acelerado" : "Ritmo actualizado")}
         footer={primary("Ver mi plan de comidas", onViewMeals)}>
         <div className="hm2-pc" role="status">
-          <section className="hm2-pc-hero" data-tone="done">
-            <IonIcon icon={checkmarkCircle} aria-hidden="true" />
-            <p>{t("Desde mañana, {date}, vas a {pace}.", {
+          <PaceStatus tone="done" title={t(phase.faster ? "¡Listo! Subiste de nivel" : "¡Listo! Ritmo actualizado")}
+            line={t("Desde mañana, {date}, vas a {pace}.", {
               date: formatPlanDate(done.fromDate, lang), pace: t(PACE_LABEL[done.current.pace]).toLowerCase(),
-            })}</p>
-          </section>
+            })} />
           <PaceLadder current={phase.before.current.pace} next={done.current.pace} />
           <PaceFigures current={done.current} changed />
           <PaceRoad weight={weight} options={[done.current]} />
@@ -112,26 +158,23 @@ export function HomePaceView({
 
   const footer = unavailable ? primary("Ver mi plan", onViewPlan)
     : !review ? (state.status === "error" ? primary("Reintentar", onRetry) : undefined)
-    : blocker === "weigh_in" ? primary("Registrar mi peso", onLogWeight)
-    : blocker === "goal" || blocker === "no_target" ? primary("Revisar mi objetivo", onChangeGoal)
+    : action === "weigh_in" ? primary("Registrar mi peso", onLogWeight)
+    : action === "goal" ? primary("Revisar mi objetivo", onChangeGoal)
     : undefined;
 
-  const date = review?.fasterAvailableDate ? formatPlanDate(review.fasterAvailableDate, lang) : "";
   const daysLeft = review?.fasterAvailableDay ? review.fasterAvailableDay - review.today : 0;
+  const note = review ? paceLadderNote(review, lang) : null;
+  const notes = note && faster ? { [faster.pace]: t(note.text, note.params) } : undefined;
+  const status = review ? paceStatus(review, canSpeedUp, daysLeft) : null;
 
   return (
-    <HomeActionPage kind="pace" title={t("Ritmo de tu plan")} footer={footer}
-      subtitle={review && !unavailable ? t(canSpeedUp
-        ? "Revisa el cambio completo antes de confirmarlo."
-        : "Así va tu plan y lo que necesitas para acelerar.") : undefined}>
+    <HomeActionPage kind="pace" title={t("Ritmo de tu plan")} footer={footer}>
       <div className="hm2-pc">
         {phase.kind === "failed" && <p className="hm2-pc-error" role="alert">{phase.message}</p>}
         {unavailable ? (
           <>
-            <section className="hm2-pc-hero">
-              <img src={paceArt} alt="" width={72} height={72} />
-              <p>{t("Acelerar se activa cuando tu plan de bienestar esté en marcha.")}</p>
-            </section>
+            <PaceStatus tone="info" title={t("Primero, tu plan")}
+              line={t("Acelerar se activa cuando tu plan de bienestar esté en marcha.")} />
             <PaceAbout />
           </>
         ) : !review ? (
@@ -149,30 +192,14 @@ export function HomePaceView({
           )
         ) : (
           <>
-            {canSpeedUp && faster ? (
-              <section className="hm2-pc-hero">
-                <img src={paceArt} alt="" width={72} height={72} />
-                <p>
-                  {/* "Antes" solo se promete si la fecha estimada de verdad se adelanta. */}
-                  {t(faster.goalDay !== null && (review.current.goalDay === null || faster.goalDay < review.current.goalDay)
-                    ? "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: llegarías antes a tu meta."
-                    : "Desde mañana, {date}, tu plan sube un nivel de exigencia. Tu programa sigue durando 365 días: avanzarías más hacia tu meta.",
-                    { date: formatPlanDate(review.fromDate, lang) })}
-                </p>
-              </section>
-            ) : blocker && (
-              <section className="hm2-pc-hero" data-tone="wait">
-                <img src={paceArt} alt="" width={72} height={72} />
-                <div>
-                  {daysLeft > 0 && (
-                    <strong>{daysLeft === 1 ? t("Falta 1 día") : t("Faltan {count} días", { count: number.format(daysLeft) })}</strong>
-                  )}
-                  {/* "28 de dic." cierra la frase: sin quitar su punto quedarían dos seguidos. */}
-                  <p>{t(paceBlockerText(blocker), { date: date.replace(/\.$/, ""), limit: number.format(review.accelerationsLimit) })}</p>
-                </div>
-              </section>
+            {status && (
+              <PaceStatus tone={status.tone} title={t(status.title, status.params)} line={t(status.line, status.params)} />
             )}
-            <PaceLadder current={review.current.pace} next={canSpeedUp ? faster?.pace : undefined} />
+            <div className="hm2-pc-levels">
+              <PaceLadder current={review.current.pace} next={canSpeedUp ? faster?.pace : undefined}
+                selected={sheetOpen ? selected : null} onSelect={openLevel} notes={notes} />
+              <p className="hm2-pc-hint">{t("Toca un nivel para ver detalles.")}</p>
+            </div>
             <PaceFigures current={review.current} next={canSpeedUp ? faster ?? undefined : undefined} />
             <PaceRoad weight={weight} options={canSpeedUp && faster ? [review.current, faster] : [review.current]} />
             {canSpeedUp && faster && (
@@ -184,7 +211,7 @@ export function HomePaceView({
             {canSlowDown && review.slower && (
               <section className="hm2-pc-card" aria-labelledby="hm2-pc-slower">
                 <h2 id="hm2-pc-slower" className="hm2-pc-title">{t("¿Prefieres ir con más calma?")}</h2>
-                <p className="hm2-pc-fine">{t("Desde mañana tu meta diaria sería de {kcal} kcal.", { kcal: number.format(review.slower.kcal) })}</p>
+                <p className="hm2-pc-fine">{t("{kcal} kcal al día desde mañana.", { kcal: number.format(review.slower.kcal) })}</p>
                 <IonButton fill="outline" expand="block" className="hm2-pc-slower" disabled={saving}
                   onClick={() => setConfirmSlower(true)}>
                   {saving && phase.to === review.slower.pace ? <IonSpinner name="crescent" />
@@ -194,8 +221,9 @@ export function HomePaceView({
             )}
             {/* Sin pie fijo: se confirma al final, después de haber pasado por todo el cambio. */}
             {canSpeedUp && faster && (
-              <section className="hm2-pc-card" aria-labelledby="hm2-pc-confirm">
-                <h2 id="hm2-pc-confirm" className="hm2-pc-title">{t("Confirmar el cambio")}</h2>
+              <section ref={confirmCard} className="hm2-pc-card" aria-labelledby="hm2-pc-confirm"
+                data-attention={attention || undefined}>
+                <h2 id="hm2-pc-confirm" ref={confirmTitle} tabIndex={-1} className="hm2-pc-title">{t("Confirmar el cambio")}</h2>
                 <IonCheckbox className="hm2-pc-check" labelPlacement="end" justify="start" checked={understood}
                   disabled={saving} onIonChange={(event) => setUnderstood(event.detail.checked)}>
                   {t("Entiendo que comeré menos y que puedo volver a mi ritmo anterior cuando quiera.")}
@@ -209,6 +237,12 @@ export function HomePaceView({
           </>
         )}
       </div>
+      {review && (
+        <PaceLevelSheet review={review} info={selected ? paceLevelInfo(review, selected) : null} open={sheetOpen}
+          busy={saving} onClose={() => closeSheet()} onDidDismiss={sheetClosed}
+          onConfirm={() => closeSheet(goToConfirm)} onSlower={() => closeSheet(() => setConfirmSlower(true))}
+          onLogWeight={() => closeSheet(onLogWeight)} onChangeGoal={() => closeSheet(onChangeGoal)} />
+      )}
       {review?.slower && (
         <IonAlert isOpen={confirmSlower} onDidDismiss={() => setConfirmSlower(false)}
           header={t("¿Volver a {pace}?", { pace: t(PACE_LABEL[review.slower.pace]).toLowerCase() })}
