@@ -66,6 +66,24 @@ it("conserva el ancla flotante en una pantalla con barra y contenido en ambos bo
   expect(button.dataset.parked).toBeUndefined();
 });
 
+it("conserva una posición interior al volver y limita el centro fuera del dock", () => {
+  const button = mount();
+  const rail = button.parentElement!;
+  rail.className = "vita-landing";
+  const dock = document.createElement("nav");
+  dock.className = "app-dock";
+  dock.getBoundingClientRect = () => new DOMRect(0,780,440,100);
+  rail.before(dock);
+  snapOrb(button,220,400);
+  button.style.removeProperty("--orb-x");
+  placeOrb(button);
+  expect(parseFloat(button.style.getPropertyValue("--orb-x"))).toBeCloseTo(176);
+  expect(parseFloat(rail.style.getPropertyValue("--orb-lift"))).toBeCloseTo(-418);
+  snapOrb(button,900,999);
+  expect(parseFloat(button.style.getPropertyValue("--orb-x"))).toBe(352);
+  expect(790+parseFloat(rail.style.getPropertyValue("--orb-lift"))+56).toBeLessThan(780);
+});
+
 it.each(["button", "p"])("reserva el pie con 13 filas de %s en ambos bordes, incluso al volver", tag => {
   for (let visit = 0; visit < 2; visit++) {
     const button = mount();

@@ -1,7 +1,7 @@
 import { IonToast } from "@ionic/react";
 import { light } from "../../services/haptics";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { placeOrb, snapOrb } from "./orb-position";
+import { orbBounds, placeOrb, snapOrb } from "./orb-position";
 import { useI18n } from "../../i18n/I18nContext";
 import { CompanionOrb, type VitaOrbState } from "./CompanionOrb";
 import type { VitaPearlHandle } from "./vita-pearl/VitaPearl";
@@ -34,6 +34,9 @@ export const DockVitaOrb = memo(function DockVitaOrb({
   const button = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ bottom: number; min: number; max: number; top: number } | null>(null);
   const consumed = useRef(false);
+  const sample = useRef({ x:0, y:0, time:0, vx:0, vy:0 });
+  const glide = useRef<Animation | null>(null);
+  const grid = useRef(0);
   const [hint, setHint] = useState(false);
   const [working, setWorking] = useState(false);
   useLayoutEffect(() => {
@@ -140,16 +143,18 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       aria-expanded={!activeCall && expanded}
       onPointerDown={(event) => {
         if (event.button !== 0 || event.isPrimary === false) return;
+        glide.current?.cancel();
+        sample.current = { x:event.clientX, y:event.clientY, time:event.timeStamp, vx:0, vy:0 };
         finish(true);
         consumed.current = false;
         origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, time: Date.now() };
         event.currentTarget.setPointerCapture?.(event.pointerId);
         const node = event.currentTarget;
         const box = node.getBoundingClientRect();
-        const area = node.closest(".patient-layout")?.getBoundingClientRect() ?? box;
-        const bottom = node.parentElement!.getBoundingClientRect().bottom;
-        drag.current = { min: area.left - box.left, max: area.right - box.right,
-          top: area.top - box.top, bottom: bottom - box.bottom };
+        const area = orbBounds(node);
+        drag.current = area ? { min: area.left - box.left, max: area.left + area.width - box.left,
+          top: area.top - box.top, bottom: area.top + area.height - box.top }
+          : {min:0,max:0,top:0,bottom:0};
         node.dataset.pressed = "true";
         light();
         if (hint) setHint(false);
@@ -171,6 +176,10 @@ export const DockVitaOrb = memo(function DockVitaOrb({
         }
         const x = Math.max(limits.min, Math.min(dx, limits.max));
         const y = Math.max(limits.top, Math.min(dy, limits.bottom));
+        const prev = sample.current;
+        const elapsed = Math.max(8,event.timeStamp-prev.time);
+        sample.current = {x:event.clientX,y:event.clientY,time:event.timeStamp,
+          vx:(event.clientX-prev.x)/elapsed,vy:(event.clientY-prev.y)/elapsed};
         node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }}
       onPointerUp={event => {
@@ -180,8 +189,24 @@ export const DockVitaOrb = memo(function DockVitaOrb({
         if (!start) return;
         const moved = consumed.current || Math.hypot(event.clientX - start.x, event.clientY - start.y) > SLOP;
         const held = !moved && onLongPress && Date.now() - start.time >= HOLD_MS;
-        if (moved) snapOrb(event.currentTarget, event.clientX, event.clientY);
+        const node = event.currentTarget;
+        const before = node.getBoundingClientRect();
+        const animate = moved && !!node.animate && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (moved) {
+          const v = sample.current;
+          const drift = (speed:number) => animate && event.timeStamp-v.time < 70
+            ? Math.max(-42,Math.min(42,speed*55)) : 0;
+          snapOrb(node, (before.width ? before.left + before.width/2 : event.clientX) + drift(v.vx),
+            (before.height ? before.top + before.height/2 : event.clientY) + drift(v.vy));
+        }
         finish(Boolean(moved || held));
+        if (animate) {
+          const after = node.getBoundingClientRect();
+          glide.current = node.animate([
+            {transform:`translate(${before.left-after.left}px,${before.top-after.top}px)`},
+            {transform:"scale(.96)",offset:.74},{transform:"none"},
+          ],{duration:240,easing:"cubic-bezier(.2,.7,.25,1)"});
+        }
         if (held) onLongPress?.();
       }}
       onPointerCancel={() => finish(true)}
@@ -198,8 +223,17 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       </span>
       <span className="vita-orb-ai-label" aria-hidden="true">{t("IA")}</span>
     </button>
+    {!working && <button type="button" className="vita-move-access" data-vita-block onClick={() => {
+      const node = button.current;
+      const area = node && orbBounds(node);
+      if (!node || !area || node.hasAttribute("data-piloting")) return;
+      const i = grid.current++ % 9;
+      snapOrb(node,area.left + node.offsetHeight/2 + i%3 * area.width/2,
+        area.top + node.offsetHeight/2 + Math.floor(i/3) * area.height/2);
+      light();
+    }}>{t("Mover Vita")}</button>}
     {hint && <IonToast isOpen position="top" duration={6000}
-      message={t("Toca a Vita para hablar o arrástrala a otro borde.")}
+      message={t("Toca a Vita para hablar o arrástrala donde prefieras.")}
       buttons={[{ text: t("Entendido"), role: "cancel" }]}
       onDidDismiss={() => setHint(false)} />}
     </>
