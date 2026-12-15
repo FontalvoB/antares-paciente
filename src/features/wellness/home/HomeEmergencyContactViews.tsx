@@ -122,7 +122,8 @@ export function EmergencyContactSummary({ primary, secondary, onEdit, onCall }: 
   const t = useT();
   const hasSecondary = isContactComplete(secondary);
   return (
-    <div className="hm2-emg-view hm2-emg-summary">
+    <div className="hm2-emg-view hm2-emg-summary" tabIndex={-1}
+      role="region" aria-label={t("Contacto de emergencia")} data-vita-section="contact">
       <p className="hm2-emg-status">
         <span className="hm2-emg-status-dot" aria-hidden="true"><IonIcon icon={shieldCheckmarkOutline} /></span>
         {hasSecondary

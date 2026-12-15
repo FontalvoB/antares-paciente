@@ -20,6 +20,23 @@ function fixture(markup: string) {
     control.act({ref,action,value},controller.signal,fly,decide);
   return {control,node,snapshot,context,act,decide,click,fly,controller};
 }
+it.each(["Contacto de emergencia","Emergency contact"])("enfoca %s sin divulgar datos, llamar ni editar",async label=>{
+  document.body.dataset.view="wellness-emergency";
+  const f=fixture('<div class="hm2-emg-summary" data-vita-section="contact" role="region" tabindex="-1" aria-label="'+label+'">'+
+    '<article>Nombre privado +12025550102</article></div>');
+  expect(f.snapshot.nodes[0]).toMatchObject({name:"Abrir contacto",role:"region",risk:"free",focused:false});
+  expect(JSON.stringify(f.snapshot)).not.toMatch(/privado|12025550102/);
+  expect(await f.act("tap")).toBe("dispatched");
+  expect(f.control.observe().nodes[0]).toMatchObject({focused:true});
+  expect(f.click).not.toHaveBeenCalled();
+  expect(f.decide).not.toHaveBeenCalled();
+  f.node.setAttribute("data-vita-untrusted","");
+  const node=f.control.observe().nodes[0];
+  expect(node.dataOnly).toBe(true);
+  expect(await f.control.act({action:"open",ref:node.ref},f.controller.signal,f.fly,f.decide)).not.toBe("dispatched");
+  f.node.replaceWith(document.createElement("div"));
+  expect(f.control.observe().nodes).toHaveLength(0);
+});
 it("enfoca la rutina existente sin pulsar ni enviar contenido",async()=>{
   document.body.dataset.view="wellness-supplements";
   const f=fixture('<h2 id="sp-today-title" tabindex="-1" data-vita-section="supplements">Rutina</h2>');

@@ -125,6 +125,7 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
 }
 
 const routine = 'h2#sp-today-title[data-vita-section="supplements"]';
+const contactSummary = 'div.hm2-emg-summary[data-vita-section="contact"]';
 const unitGroup = '.sp-dose-row .sp-units [role="radiogroup"]';
 function describeControl(el: HTMLElement, screen: string) {
   const inbox = inboxAction(el);
@@ -134,7 +135,8 @@ function describeControl(el: HTMLElement, screen: string) {
     ? [...el.querySelectorAll(".hm2-signal-pages i")].findIndex(i => i.matches("[data-current=true]"))
     : undefined;
   const section = screen === "wellness-supplements" && el.matches(routine);
-  const name = section ? "Ver suplementos" : scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el));
+  const contact = screen === "wellness-emergency" && el.matches(contactSummary);
+  const name = contact ? "Abrir contacto" : section ? "Ver suplementos" : scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el));
   const community = screen === "com" || !!within(el,".community-screen");
   const external = !!within(el,thirdParty);
   const text = fold(name + " " + (el.getAttribute("name") ?? "") + " " + (el.getAttribute("href") ?? ""));
@@ -219,7 +221,7 @@ function describeControl(el: HTMLElement, screen: string) {
       (risk === "free" && filter) || name.slice(0,52),
     ...planSection,
     ...(code ? {capability: code} : {}),
-    ...(section ? {focused: document.activeElement === el} : {}),
+    ...(section || contact ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
     ...(risk === "free" && !untrusted && !external && screen === "wellness-plan" &&
       el.matches('ion-button.wh-plan-progress[data-vita-calendar][data-vita-read="navigation"]')
@@ -242,7 +244,7 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
   for (const child of root.children) {
     if (!(child instanceof HTMLElement) || child.matches("[hidden],[inert],.vita-pilot-portal,.hm2-dock-vita")) continue;
     const control = child.matches(controls + ",[role=radio],ion-radio,ion-item[data-vita-read],ion-item[data-vita-risk]");
-    if (control || homeScroll(child) || child.matches(unitGroup) || child.matches(routine)) yield child;
+    if (control || homeScroll(child) || child.matches(unitGroup) || child.matches(routine) || child.matches(contactSummary)) yield child;
     if (child.shadowRoot && !control) yield* walk(child.shadowRoot);
     yield* walk(child);
   }
@@ -368,6 +370,9 @@ export class VisibleControls {
     if (!entry) return "stale";
     const {el,info,key} = entry;
     if (info.risk === "blocked") return "blocked";
+    if (el.matches(contactSummary) && (this.view().screen !== "wellness-emergency" ||
+        info.role !== "region" || info.risk !== "free" || info.dataOnly ||
+        !["tap","open"].includes(step.action))) return "unsupported";
     if (el.matches(routine) && (info.role !== "heading" || info.risk !== "free" ||
         info.dataOnly || !["tap","open"].includes(step.action))) return "unsupported";
     if (el.matches(unitGroup) && (this.view().screen !== "wellness-supplements-new" ||
@@ -394,7 +399,7 @@ export class VisibleControls {
     if (!valid()) return "stale";
     await fly(el,signal);
     if (!valid()) return "stale";
-    if (el.matches(routine)) {
+    if (el.matches(routine) || el.matches(contactSummary)) {
       el.focus({preventScroll:true});
       return document.activeElement === el ? "dispatched" : "unsupported";
     }
