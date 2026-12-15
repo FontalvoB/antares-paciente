@@ -4,12 +4,13 @@ import { normalizeVitaActions } from "../../../utils/vitaActions";
 import { ApiError } from "../../../utils/apiClient";
 import { VitaActions } from "../VitaActions";
 
-const mock = vi.hoisted(() => ({ api: vi.fn(), owner: "a", edit: vi.fn(), refresh: vi.fn() }));
+const mock = vi.hoisted(() => ({ api: vi.fn(), owner: "a", edit: vi.fn(), refresh: vi.fn(), event: vi.fn() }));
+vi.mock("../../../services/chat/vita-voice-events", () => ({ voiceEvent: mock.event }));
 vi.mock("../../../services/chat/vita-refresh", () => ({ refreshVitaCapture: mock.refresh }));
 vi.mock("../../../context/AppContext", () => ({ useApp: () => ({ navigate: vi.fn() }) }));
 vi.mock("../../../utils/apiClient", async original => ({ ...await original<object>(), apiFetch: mock.api }));
 vi.mock("../../../utils/sessionIdentity", () => ({ sessionUserId: () => mock.owner }));
-vi.mock("../../../utils/legalConsents", () => ({ requireLegalConsent: vi.fn(), assertLegalConsentOwner: vi.fn() }));
+vi.mock("../../../utils/legalConsents", () => ({ requireLegalConsent: vi.fn(), assertLegalConsentOwner: vi.fn(), isLegalConsentError: () => false }));
 vi.mock("../../../i18n/I18nContext", () => ({ useI18n: () => ({ lang: "es", t: (s: string) => s }) }));
 vi.mock("@ionic/react", async () => {
   const { createElement } = await import("react");
@@ -30,6 +31,7 @@ beforeEach(() => {
   mock.owner = "a";
   mock.api.mockReset().mockResolvedValue(receipt);
   mock.edit.mockClear();
+  mock.event.mockClear();
   mock.refresh.mockClear();
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -125,4 +127,43 @@ it.each(["2026-02-29", "2026-02-31", "2026-04-31", "2024-02-29"])("valida el cal
     expect(await confirmCapture(p, false, { owner: "a", signal: new AbortController().signal, language: "es" }, "chat")).toBe("blocked");
     expect(mock.api).not.toHaveBeenCalled();
   }
+});
+
+const events = () => mock.event.mock.calls.map(([stage, code, details]) => [stage, code, details.tool]);
+
+it("por voz registra tarjeta, confirmación y recibo sin datos del registro", async () => {
+  render(<VitaActions actions={[proposal()]} channel="voice" />);
+  tap("Confirmar");
+  await screen.findByText("Registro guardado");
+  expect(events()).toEqual([
+    ["card_shown", "shown", "record_water"], ["confirm", "confirmed", "record_water"], ["receipt", "received", "record_water"],
+  ]);
+  expect(JSON.stringify(mock.event.mock.calls)).not.toMatch(/Agua|250|test-only|entity/);
+});
+
+it("por voz distingue el tiempo agotado", async () => {
+  mock.api.mockRejectedValue(new ApiError({ message: "tarde", errorType: "TIMEOUT" }));
+  render(<VitaActions actions={[proposal()]} channel="voice" />);
+  tap("Confirmar");
+  await screen.findByText("No se pudo completar la acción.");
+  expect(events().at(-1)).toEqual(["receipt", "timeout", "record_water"]);
+});
+
+it("por voz registra el rechazo y el fallo del recibo", async () => {
+  mock.api.mockRejectedValue(new ApiError({ message: "caída", status: 503 }));
+  const { unmount } = render(<VitaActions actions={[proposal()]} channel="voice" />);
+  tap("Confirmar");
+  await screen.findByText("No se pudo completar la acción.");
+  expect(events().at(-1)).toEqual(["receipt", "error", "record_water"]);
+  unmount();
+  render(<VitaActions actions={[proposal()]} channel="voice" />);
+  await act(async () => { tap("Cancelar"); });
+  expect(events().at(-1)).toEqual(["confirm", "declined", "record_water"]);
+});
+
+it("por chat no registra etapas de voz", async () => {
+  render(<VitaActions actions={[proposal()]} />);
+  tap("Confirmar");
+  await screen.findByText("Registro guardado");
+  expect(mock.event).not.toHaveBeenCalled();
 });
