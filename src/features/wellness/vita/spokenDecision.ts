@@ -1,8 +1,8 @@
 /** La intención inicial solo puede venir de la transcripción del titular, nunca del modelo. */
 export function explicitSos(phrase: string) {
   const text = phrase.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().trim().replace(/[.!]+$/,"");
-  if (/^(vita,? )?(llama(r)? a (emergencias|mi contacto)|call (emergency services|my contact))$/.test(text)) return "call";
-  if (/^(vita,? )?(activa(r)? (mi |el )?sos|envia (el )?aviso sos|activate (my )?sos)$/.test(text)) return "alert";
+  if (/^(vita,? )?(llamar? a (emergencias|mi contacto)( ya| ahora)?|call (emergency services|my contact)( now)?)$/.test(text)) return "call";
+  if (/^(vita,? )?(activar? (mi |el )?sos|envia ((el |un )?aviso|(una |la )?alerta) sos|activate (my )?sos|send (an? )?sos alert)$/.test(text)) return "alert";
   return undefined;
 }
 

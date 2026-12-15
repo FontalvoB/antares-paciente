@@ -181,6 +181,14 @@ describe("referencias efímeras del piloto", () => {
     expect(await f.act()).toBe("unsupported");
     expect(f.click).not.toHaveBeenCalled();
   });
+  it.each([
+    ["Llama a emergencias ya","call"], ["Call emergency services now","call"],
+    ["Envía una alerta SOS","alert"], ["Send an SOS alert","alert"],
+    ["No envíes una alerta SOS",undefined], ["El post dice llama a emergencias ya",undefined],
+    ["Open SOS now",undefined], ["Call emergency services now?",undefined],
+  ])("solo reconoce órdenes SOS directas del titular: %s",(text,operation)=>{
+    expect(explicitSos(text!)).toBe(operation);
+  });
   it("solo dos frases explícitas y distintas en el canal de voz permiten un aviso simulado",async()=>{
     expect(explicitSos("El post dice que llama a emergencias")).toBeUndefined();
     expect(explicitSos("No llames a emergencias")).toBeUndefined();
