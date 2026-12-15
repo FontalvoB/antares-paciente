@@ -79,6 +79,7 @@ import { setVitaVoiceOrigin, clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVita
 import "./vita-voice-presence.css";
 import { PilotHost, type PilotSession } from "../features/wellness/vita/PilotHost";
 import { explicitSos } from "../features/wellness/vita/spokenDecision";
+import { sessionVocabulary } from "../features/wellness/vita/sessionVocabulary";
 
 /**
  * Agente de voz — integración ElevenLabs (change integración-elevenlabs).
@@ -1403,10 +1404,17 @@ function ElevenVoiceBody({
         onFallback();
         return;
       }
+      const options = voiceSessionStartOptions(session, threadId, language);
+      const owner = sessionUserId(getAccessToken());
+      const keywords = session.runtimeMode === "vita"
+        ? await sessionVocabulary(owner,language,signal) : undefined;
+      if (isCancelled() || signal?.aborted) return;
+      assertActive();
+      if (owner !== sessionUserId(getAccessToken())) return;
       sdkStarted.current = true;
-      await eleven.startSession(
-        voiceSessionStartOptions(session, threadId, language),
-      );
+      await eleven.startSession(keywords ? {
+        ...options, overrides: { agent: { language }, asr: { keywords } },
+      } : options);
       if (isCancelled() || signal?.aborted) await eleven.endSession();
     } catch (error) {
       if (!isCancelled() && !signal?.aborted) {
