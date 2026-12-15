@@ -20,6 +20,38 @@ function fixture(markup: string) {
     control.act({ref,action,value},controller.signal,fly,decide);
   return {control,node,snapshot,context,act,decide,click,fly,controller};
 }
+it.each(["Volver a Registrar síntomas","Back to Record symptoms"])("vuelve sin escribir: %s",async label=>{
+  const {act,decide,click}=fixture(`<ion-button class="ui-back" data-vita-read="navigation">${label}</ion-button>`);
+  expect(await act("back")).toBe("dispatched");
+  expect(decide).not.toHaveBeenCalled();
+  expect(click).toHaveBeenCalledOnce();
+});
+it("aísla el menú de Comunidad y descarta sus referencias al cerrarlo",async()=>{
+  document.body.dataset.view="com";
+  const {node,control,fly,decide}=fixture('<button>Perfil</button>');
+  const menu=document.createElement("ion-popover");
+  menu.className="patient-menu";
+  menu.innerHTML='<ion-button data-vita-read="navigation">Nutrición</ion-button>';
+  document.body.append(menu);
+  vi.spyOn(menu,"getClientRects").mockReturnValue([new DOMRect(0,0,80,40)] as unknown as DOMRectList);
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>menu.firstElementChild});
+  const {nodes}=control.observe();
+  expect(nodes).toMatchObject([{name:"Nutrición",risk:"free"}]);
+  menu.classList.add("overlay-hidden");
+  Object.defineProperty(document,"elementFromPoint",{configurable:true,value:()=>node});
+  expect(await control.act({ref:nodes[0].ref,action:"tap"},new AbortController().signal,fly,decide)).toBe("stale");
+  expect(decide).not.toHaveBeenCalled();
+  expect(fly).not.toHaveBeenCalled();
+});
+it("no acepta etiquetas de navegación de un artículo externo",()=>{
+  document.body.dataset.view="com";
+  const {node,control}=fixture('<ion-button data-vita-read="navigation">Nutrición</ion-button>');
+  const article=document.createElement("article");
+  article.className="patient-toolbar";
+  document.body.append(article);
+  article.append(node);
+  expect(control.observe().nodes[0]).toMatchObject({dataOnly:true,name:"[contenido externo]"});
+});
 it("solo expone la tarjeta parcialmente tapada si queda una zona alcanzable",()=>{
   const {node,control}=fixture('<button data-vita-read>Año 365</button>');
   vi.mocked(node.getBoundingClientRect).mockReturnValue(new DOMRect(0,600,120,140));

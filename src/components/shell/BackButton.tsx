@@ -23,6 +23,7 @@ export function BackButton({
     <IonButton
       fill="clear"
       className="ui-back"
+      data-vita-read="navigation"
       data-compact={compact || undefined}
       aria-label={t("Volver a {destino}", { destino: destination })}
       onClick={onBack}

@@ -23,7 +23,7 @@ function within(node: Element, selector: string) {
 }
 function topView() {
   return Array.from(document.querySelectorAll<HTMLElement>(
-    ".sos-screen,ion-modal.show-modal,ion-alert:not(.overlay-hidden),ion-action-sheet:not(.overlay-hidden),[role=dialog][aria-modal=true],dialog[open]"
+    ".sos-screen,ion-modal.show-modal,ion-popover.patient-menu:not(.overlay-hidden),ion-alert:not(.overlay-hidden),ion-action-sheet:not(.overlay-hidden),[role=dialog][aria-modal=true],dialog[open]"
   )).filter(el => el.getClientRects().length).at(-1) ?? document.body;
 }
 function visible(el: HTMLElement) {
@@ -111,9 +111,12 @@ function describeControl(el: HTMLElement, screen: string) {
   const trustedLabel = el.getAttribute("aria-label") || el.getAttribute("title");
   const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
     el.matches("[type=submit],[type=reset]");
+  // El destino del historial puede empezar por «Registrar» sin que volver guarde nada.
+  const back = !external && el.matches('ion-button.ui-back[data-vita-read="navigation"]') &&
+    /^(volver a|back to)\s/.test(fold(name));
   if (disabled || within(el,denied) || manual || el.matches("[data-vita-untrusted]") ||
       el.matches("a[href]:not([href^='/']),a[href^='//'],input[type=hidden]")) risk = "blocked";
-  else if (readOnly && !effect.test(text) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
+  else if (readOnly && (back || !effect.test(text)) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
   else if (sensitive.test(text) || form?.querySelector(denied) ||
       within(el,".wellness-privacy-gate") || (danger && sensitive.test(fold(danger.textContent ?? "")))) risk = "blocked";
   else if (el.matches("[data-sos-access]")) risk = "free";
@@ -133,9 +136,12 @@ function describeControl(el: HTMLElement, screen: string) {
   const zone = within(el,"nav,header,footer,form,dialog,[role=dialog]")?.localName ?? "main";
   const value = role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
     ? (risk === "free" && within(el,"[data-vita-share-value]") ? el.value.slice(0,48) : el.value ? "[…]" : "") : undefined;
+  // El menú pertenece a la aplicación incluso cuando la pantalla activa es Comunidad.
+  const navigation = !external && risk === "free" && el.matches('ion-button[data-vita-read="navigation"]') &&
+    !!within(el, ".patient-toolbar,ion-popover.patient-menu");
   const untrusted = !!within(el,"[data-vita-untrusted],.chat-message,.document-viewer") ||
     (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
-    (community && !communityActions.has(fold(name)) && role !== "scroll");
+    (community && !navigation && !communityActions.has(fold(name)) && role !== "scroll");
   const code = risk === "blocked" && !external ? capability(name) : undefined;
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" : name.slice(0,52),
     ...(code ? {capability: code} : {}),

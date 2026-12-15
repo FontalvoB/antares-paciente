@@ -36,6 +36,8 @@ describe("volver común de la barra (aw-ux-base)", () => {
   it("nombra el destino del historial y vuelve con goBack", () => {
     render(<PatientMenu />);
     const back = screen.getByLabelText("Volver a Perfil");
+    expect(back.getAttribute("data-vita-read")).toBe("navigation");
+    expect(screen.getByLabelText("Más opciones").getAttribute("data-vita-read")).toBe("navigation");
     expect(back.textContent).toContain("Perfil");
     fireEvent.click(back);
     expect(app.goBack).toHaveBeenCalledTimes(1);
