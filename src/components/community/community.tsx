@@ -56,6 +56,15 @@ export function Avatar({
   style?: CSSProperties
   onClick?: MouseEventHandler<HTMLElement>
 }) {
+  const { t } = useI18n()
+  const interactive = onClick ? {
+    role: 'button', tabIndex: 0, 'aria-label': t('Ver perfil'),
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      if (!event.repeat) event.currentTarget.click()
+    },
+  } : {}
   const grad = AVATAR_GRADS[seedId.charCodeAt(0) % AVATAR_GRADS.length]
   const wrapStyle: CSSProperties = onClick ? { display: 'inline-flex', cursor: 'pointer' } : {}
   const merged = { ...wrapStyle, ...style }
@@ -63,6 +72,7 @@ export function Avatar({
     return (
       <img
         className="avatar"
+        {...interactive}
         src={src}
         alt={name}
         onClick={onClick}
@@ -79,6 +89,7 @@ export function Avatar({
   return (
     <div
       className="avatar"
+      {...interactive}
       onClick={onClick}
       style={{
         width: size,

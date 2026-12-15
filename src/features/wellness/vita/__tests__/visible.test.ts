@@ -27,6 +27,19 @@ afterEach(() => {
   delete document.body.dataset.view;
 });
 describe("referencias efímeras del piloto", () => {
+  it.each([
+    ["medications","Ver pauta actual","free"],["medications","View current prescription","free"],
+    ["medications","Registrar efecto","confirm"],["medications","Registrar toma","capture"],
+    ["wellness-supplements-new","Unidad","free"],["wellness-supplements-new","Unit","free"],
+  ])("clasifica %s %s como %s",(screen,name,risk)=>{
+    document.body.dataset.view=screen;
+    expect(fixture(`<button>${name}</button>`).snapshot.nodes[0].risk).toBe(risk);
+  });
+  it.each(["ion-chip","ion-radio"])("expone %s fuera del orden del tabulador",tag=>{
+    document.body.dataset.view="wellness-checkin";
+    expect(fixture(`<${tag} role="radio" aria-label="Casi" tabindex="-1" aria-checked="false"></${tag}>`).snapshot.nodes[0])
+      .toMatchObject({name:"Casi",role:"radio",risk:"free",checked:"false"});
+  });
   it.each(["com","medications","wellness-privacy","wellness-emergency"])("deja leer y navegar en %s",async view=>{
     document.body.dataset.view = view;
     const f=fixture("<button role=tab>Detalle</button>");
