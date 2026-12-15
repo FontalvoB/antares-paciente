@@ -171,6 +171,8 @@ try {
         await expect(batch.getByRole("button",{name:"Confirmar"})).toBeEnabled();
         await expect(batch.locator("section")).toHaveCount(3);
         await expect(page.getByRole("dialog",{name:/3 registros/})).toBeVisible();
+        await expect(page.locator(".vita-pilot-sheet header small")).toHaveText("3 registros");
+        await expect(batch.locator("summary small")).toHaveText("Avena · 1 taza, Manzana");
         await expect(batch.getByRole("button",{name:/Editar/})).toHaveCount(3);
         await expect(batch.locator("dt").filter({hasText:/^Peso$/})).toHaveCount(1);
         for (const value of ["65 kg","320 kcal","500 ml"])

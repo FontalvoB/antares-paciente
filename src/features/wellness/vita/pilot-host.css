@@ -63,6 +63,17 @@
 .vita-pilot-sheet ion-button { min-height: 44px; min-width: 44px; }
 .vita-pilot-sheet .vita-capture { width: 100%; margin: 0; }
 .vita-pilot-batch { font: var(--ui-text-body-l); color: var(--aw-ink); }
+.vita-pilot-sheet:has(.vita-pilot-batch) header strong { font: var(--ui-text-body-l); font-weight: 600; }
+.vita-pilot-sheet header small, .vita-batch-item summary small {
+  display: block; font: var(--ui-text-body); color: var(--aw-muted);
+}
+.vita-batch-item summary:has(small) {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 4px; padding-block: 4px;
+}
+.vita-batch-item summary small { grid-column: 1 / -1; }
+@media (max-width: 360px) {
+  .vita-pilot-sheet:has(.vita-pilot-batch) header strong { font: var(--ui-text-body); font-weight: 600; }
+}
 .vita-pilot-batch section { border-bottom: 1px solid var(--aw-line); }
 .vita-batch-item { display: flex; gap: 8px; align-items: flex-start; }
 .vita-batch-item > img, .vita-batch-item > ion-icon {
