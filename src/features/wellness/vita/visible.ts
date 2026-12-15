@@ -153,6 +153,12 @@ function describeControl(el: HTMLElement, screen: string) {
   else if (external && !trustedLabel && role !== "textbox") risk = "blocked";
   else if (communityEffect || within(el,"[data-vita-risk=confirm]") || effect.test(text) ||
     isSubmit) risk = "confirm";
+  // Estos editores solo modifican estado local. El envío conserva su decisión propia.
+  else if (!external && !community && (
+    (screen === "wellness-checkin" && el.matches("ion-button.wc-step,.wc-symptoms ion-checkbox.wc-chip")) ||
+    (screen === "wellness-symptoms" && el.matches('.hs-form button.hs-chip[type="button"][aria-pressed]')) ||
+    (screen === "wellness-supplements-new" && el.matches(".sp-dose-row ion-button.ia-stepper-button"))
+  )) risk = "free";
   else if ((screen === "wellness-supplements-new" && /^(unidad|unit)$/.test(fold(name))) ||
     (["wellness-supplements-new","wellness-checkin"].includes(screen) && role === "radio") ||
     role === "scroll" || role === "tab" || role === "textbox" || el.matches("summary,ion-back-button,[aria-controls][aria-expanded],input[type=search]") ||
