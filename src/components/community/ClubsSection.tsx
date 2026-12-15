@@ -503,6 +503,8 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                 size="small"
                 fill={innerTab === id ? "solid" : "outline"}
                 shape="round"
+                data-vita-read="community-tab"
+                aria-pressed={innerTab === id}
                 onClick={() => setInnerTab(id)}
               >
                 <IonIcon icon={icon} slot="start" />
