@@ -150,16 +150,34 @@ legend.hs-step + * { clear: both; }
   outline-offset: var(--ui-focus-offset);
 }
 
-/* ---- Campos ---- */
+/* ---- Campos ----
+   Mismo lenguaje que los chips y las intensidades: relleno suave, sin borde duro; al enfocar
+   suben a superficie con el anillo primario. Los de contexto llevan su ilustración 3D. */
 .hs-field {
-  border: 1.5px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
-  background: var(--hs-field-fill);
-  padding: 2px 14px;
-  transition: border-color var(--motion-base) var(--motion-ease-standard);
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  border: 1.5px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: var(--hs-tile-fill);
+  padding: 4px 14px;
+  transition:
+    border-color var(--motion-base) var(--motion-ease-standard),
+    background-color var(--motion-base) var(--motion-ease-standard);
 }
+.hs-field > ion-input,
+.hs-field > ion-select,
+.hs-field > ion-textarea { flex: 1 1 auto; min-width: 0; }
+.hs-field-rich { padding-inline-start: 10px; }
+.hs-field-rich .ins-art { flex: none; }
+.hs-field-rich[data-multiline] { align-items: flex-start; }
+.hs-field-rich[data-multiline] .ins-art { margin-top: 14px; }
 .hs-field + .hs-field { margin-top: var(--ui-space-3); }
-.hs-field:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-pressed-overlay); }
+.hs-field:focus-within {
+  border-color: var(--ui-primary);
+  background: var(--hs-field-fill);
+  box-shadow: 0 0 0 3px var(--ui-pressed-overlay);
+}
 .hs-field[data-invalid] { border-color: var(--ui-danger); }
 /* El error propio de ion-input queda solo para lectores de pantalla (aria-describedby);
    el texto visible es .hs-field-error, fuera de la caja. */

@@ -694,6 +694,17 @@ La vista suma, **debajo del héroe**, el progreso que calcula el backend. Sin é
 - **Honestidad**: la fecha es «una estimación»; sin datos suficientes la tarjeta dice qué falta, no inventa cifras. La meta solo entra en la escala del gráfico si está cerca de los datos.
 - **Verificación**: `node e2e/weight-progress-review.mjs` (escenarios full, sparse, unavailable, error).
 
+## Síntomas y Suplementos · historial y avance (15/12/2026) · Modo C
+
+Mismo criterio que Peso e IMC: el servidor calcula, la app solo dibuja. Dos lecturas nuevas, solo de lectura y sin tablas nuevas, que se piden **al abrir la vista** (nunca antes) y se refrescan al guardar un reporte o una toma.
+
+- **Síntomas** (`wellness-symptoms`): el formulario sigue siendo lo principal. Arriba, un resumen (reportes en 30 días, si van a más o a menos que las 2 semanas anteriores, último reporte, enviados / en seguimiento / resueltos). Debajo, el historial: Lo que más reportas (90 días) · Semana a semana (8 semanas, el color es la intensidad máxima) · Cerca de tus tratamientos · Tus últimos reportes con la nota del equipo. Sin reportes: invita a registrar el primero y no muestra el historial. Si la lectura falla, el resumen se oculta y el historial ofrece Reintentar; el formulario nunca se bloquea.
+- **Suplementos** (`wellness-supplements`): bajo la rutina de hoy, Tu constancia (racha, tomas hechas, a tiempo) · Tu calendario (28 días, con glifo además del color) · Por suplemento (avance, última toma, existencias y vencimiento). Un día sin registro se dice «Sin dato» y **nunca cuenta como omitido**; el porcentaje es tomadas / (tomadas + omitidas). Sin suplementos activos no aparece.
+- **Endpoints** `[backend]` `GET /api/v1/me/medications/effects/summary?timeZone=` y `GET /api/v1/me/medications/supplements/summary?timeZone=` (`MedicationInsights.cs`, `MedicationMonitoringController`). Solo del propio paciente.
+- **Honestidad**: «Esto es lo que tú has registrado. No es un diagnóstico»; la relación con un tratamiento es solo la medicina que la persona eligió al reportar. Con 100 reportes el servidor avisa `truncated`.
+- **Ilustración**: mismo arte 3D de la app (`InsightArt.tsx`), sin Ionicons decorativos.
+- **Verificación**: `node e2e/symptoms-supplements-insights-review.mjs` (escenarios full, empty, error; `SIZE=375x667` para pantalla chica).
+
 ### 5. Propuesta pendiente (estructural)
 - La captura del número (cifra grande con regla o ± y háptica de selección) vive hoy en la hoja de medidas del cierre del día (`WellnessCloseDay`) y en `WeightRecordModal`, fuera de esta vista. Para llevar ese momento a la hoja hay que tocar `checkin/` y `components/avatar/`, sin cambiar `saveCheckin` ni `recordWeight`. Queda pendiente de aprobación.
 
