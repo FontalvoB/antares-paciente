@@ -42,6 +42,8 @@ import {
   type WeekDayState,
 } from "./supplements-model";
 import { HomeActionPage } from "../home/HomeActionPage";
+import { useSupplementInsights, useInvalidateMedicationInsights } from "../../../hooks/useMedicationInsights";
+import { SupplementInsights } from "./SupplementInsights";
 import "./supplements.css";
 
 const DAY_STATE_LABEL: Record<WeekDayState, string> = {
@@ -73,6 +75,8 @@ export function SupplementsPage() {
   const capabilities = useMedicationCapabilities();
   const owner = capabilities.owner;
   const canManage = capabilities.canManage;
+  const insights = useSupplementInsights(capabilities.enabled ? owner : null);
+  const refreshInsights = useInvalidateMedicationInsights();
   const [busy, setBusy] = useState<string | null>(null);
   // Tomas marcadas en esta sesión: solo ellas reciben la animación de check.
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
@@ -111,9 +115,10 @@ export function SupplementsPage() {
       .replace(/\s/g, "\u00a0");
 
   const refresh = () =>
-    queryClient.invalidateQueries({
-      queryKey: ["medications", "workspace", owner],
-    });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["medications", "workspace", owner] }),
+      refreshInsights(owner),
+    ]);
 
   const take = async (dose: MedicationDose) => {
     if (!owner || busy || !canManage) return;
@@ -473,6 +478,8 @@ export function SupplementsPage() {
           )}
         </section>
       )}
+
+      {data && !empty && <SupplementInsights state={insights} />}
 
       <p className="sp-safety" role="note">
         <IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />

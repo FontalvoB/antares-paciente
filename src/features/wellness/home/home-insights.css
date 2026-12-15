@@ -1,0 +1,141 @@
+/* Resúmenes de Síntomas y Suplementos. Mismos tokens y tarjetas que Peso e IMC: superficie sólida, una sombra, sin borde. */
+.ins-stack { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.ins-card {
+  display: grid;
+  gap: var(--ui-space-3);
+  min-width: 0;
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  color: var(--ui-text);
+}
+.ins-card h2, .ins-card p, .ins-card ul, .ins-card ol { margin: 0; }
+.ins-card ul, .ins-card ol { padding: 0; list-style: none; }
+.ins-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ins-title { font: var(--ui-text-title-s); font-size: 0.9375rem; color: var(--ui-text); }
+.ins-aside { margin-left: auto; font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ins-fine { font-size: 0.8125rem; line-height: 1.45; color: var(--ui-text-secondary); }
+.ins-disclaimer { padding: 0 var(--ui-space-2); }
+.ins-heading { display: flex; align-items: center; gap: var(--ui-space-2); min-width: 0; }
+
+/* Ilustraciones 3D de la app */
+.ins-art { flex: none; display: block; object-fit: contain; }
+.ins-art[data-size="sm"] { width: 22px; height: 22px; }
+.ins-art[data-size="md"] { width: 36px; height: 36px; }
+.ins-art[data-size="lg"] { width: 56px; height: 56px; }
+.ins-art[data-size="xl"] { width: 80px; height: 80px; }
+.ins-art[data-dim] { filter: grayscale(1); opacity: 0.45; }
+
+/* Estados de carga y error */
+.ins-skel { --border-radius: var(--ui-radius-sm); margin: 0; }
+.ins-skel-line { width: 45%; height: 16px; }
+.ins-skel-big { width: 70%; height: 40px; }
+.ins-skel-chart { width: 100%; height: 110px; }
+.ins-notice { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.ins-notice ion-icon { font-size: 1.25rem; color: var(--ui-text-secondary); }
+.ins-notice p { font-size: 0.875rem; color: var(--ui-text-secondary); }
+
+/* Resumen de síntomas */
+.ins-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-3); }
+.ins-hero-copy { display: grid; gap: var(--ui-space-1); min-width: 0; }
+.ins-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
+.ins-big strong { font-size: 2.5rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-text); }
+.ins-big span { font-size: 0.9375rem; color: var(--ui-text-secondary); }
+.ins-trend { display: flex; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--ui-text); }
+.ins-trend ion-icon { flex: none; font-size: 1rem; color: var(--ui-text-secondary); }
+.ins-states { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ins-states li, .ins-status {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px;
+  border-radius: var(--ui-radius-pill, 999px); font-size: 0.8125rem; font-weight: 600;
+  background: var(--ui-surface-sunken); color: var(--ui-text);
+}
+.ins-states li[data-state="follow_up"], .ins-status[data-state="follow_up"] { background: var(--ui-warning-soft); color: var(--ui-text); }
+.ins-states li[data-state="resolved"], .ins-status[data-state="resolved"] { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+
+/* Intensidad: tres barras, cuántas se llenan */
+.ins-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.ins-bars i { width: 4px; border-radius: 2px; background: var(--ui-surface-sunken); box-shadow: inset 0 0 0 1px var(--ui-text-secondary); opacity: 0.55; }
+.ins-bars i:nth-child(1) { height: 6px; } .ins-bars i:nth-child(2) { height: 10px; } .ins-bars i:nth-child(3) { height: 14px; }
+.ins-bars[data-level="1"] i:nth-child(-n+1), .ins-bars[data-level="2"] i:nth-child(-n+2), .ins-bars[data-level="3"] i {
+  background: var(--ui-text); box-shadow: none; opacity: 1;
+}
+
+/* Filas: nombre + medidor a la izquierda, cifra a la derecha */
+.ins-rows li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-3);
+  min-height: 52px; padding: var(--ui-space-2) 0; border-top: 1px solid var(--ui-border, var(--ui-surface-sunken));
+}
+.ins-rows li:first-child { border-top: 0; }
+.ins-row-main { display: grid; gap: 4px; min-width: 0; }
+.ins-row-main strong { font-size: 0.9375rem; font-weight: 600; color: var(--ui-text); overflow-wrap: anywhere; }
+.ins-row-side { display: grid; justify-items: end; gap: 4px; font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ins-row-side strong { font-size: 1rem; color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.ins-meter { display: block; height: 6px; border-radius: 3px; background: var(--ui-surface-sunken); overflow: hidden; }
+.ins-meter i { display: block; height: 100%; border-radius: 3px; background: var(--ui-primary); }
+
+/* Semana a semana */
+.ins-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 132px; }
+.ins-weeks li { display: grid; grid-template-rows: 16px minmax(0, 1fr) 16px; justify-items: center; height: 100%; min-width: 0; }
+.ins-week-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ui-text); }
+.ins-week-bar { align-self: end; width: 100%; max-width: 28px; border-radius: 6px 6px 3px 3px; background: var(--ui-surface-sunken); }
+.ins-week-bar[data-level="1"] { background: var(--ui-primary-soft); box-shadow: inset 0 0 0 1px var(--ui-primary); }
+.ins-week-bar[data-level="2"] { background: var(--ui-warning-soft); box-shadow: inset 0 0 0 1px var(--ui-warning); }
+.ins-week-bar[data-level="3"] { background: var(--ui-danger-soft); box-shadow: inset 0 0 0 1px var(--ui-danger); }
+.ins-week-date { font-size: 0.6875rem; color: var(--ui-text-secondary); white-space: nowrap; }
+.ins-legend { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); font-size: 0.75rem; color: var(--ui-text-secondary); }
+.ins-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ins-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ui-surface-sunken); box-shadow: inset 0 0 0 1px var(--ui-text-secondary); }
+.ins-legend [data-level="1"] i { background: var(--ui-primary-soft); box-shadow: inset 0 0 0 1px var(--ui-primary); }
+.ins-legend [data-level="2"] i { background: var(--ui-warning-soft); box-shadow: inset 0 0 0 1px var(--ui-warning); }
+.ins-legend [data-level="3"] i { background: var(--ui-danger-soft); box-shadow: inset 0 0 0 1px var(--ui-danger); }
+
+/* Últimos reportes */
+.ins-recent li { display: grid; gap: 6px; padding: var(--ui-space-3) 0; border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }
+.ins-recent li:first-child { border-top: 0; padding-top: 0; }
+.ins-recent-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3); }
+.ins-recent-head strong { font-size: 0.9375rem; color: var(--ui-text); overflow-wrap: anywhere; }
+.ins-recent-when { flex: none; font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ins-recent-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ins-recent-severity { display: inline-flex; align-items: center; gap: 6px; }
+.ins-team-note {
+  display: flex; align-items: flex-start; gap: var(--ui-space-2); padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm); background: var(--ui-surface-sunken); font-size: 0.875rem; line-height: 1.4; color: var(--ui-text);
+}
+.ins-team-note .ins-art { margin-top: 1px; }
+
+/* Suplementos: constancia */
+.ins-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-2); }
+.ins-stats li { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
+.ins-stat-value { font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-text); }
+.ins-stat-value small { font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-secondary); }
+.ins-stat-label { font-size: 0.8125rem; font-weight: 600; color: var(--ui-text); }
+.ins-stat-note { font-size: 0.6875rem; line-height: 1.3; color: var(--ui-text-secondary); }
+
+/* Suplementos: calendario de 28 días */
+.ins-heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ins-heat-head { text-align: center; font-size: 0.6875rem; font-weight: 600; color: var(--ui-text-secondary); }
+.ins-heat-cell {
+  display: grid; place-items: center; aspect-ratio: 1; min-height: 28px; border-radius: 8px;
+  background: var(--ui-surface-sunken); color: var(--ui-text);
+}
+.ins-heat-cell[data-state="pad"] { background: transparent; }
+.ins-heat-cell ion-icon { font-size: 1rem; }
+.ins-heat-cell[data-state="taken"] { background: var(--ui-success-soft); color: var(--ui-success-ink); box-shadow: inset 0 0 0 1px var(--ui-success); }
+.ins-heat-cell[data-state="partial"] { background: var(--ui-warning-soft); box-shadow: inset 0 0 0 1px var(--ui-warning); }
+.ins-heat-cell[data-state="missed"] { background: var(--ui-danger-soft); color: var(--ui-danger); box-shadow: inset 0 0 0 1px var(--ui-danger); }
+.ins-heat-cell[data-current] { outline: 2px solid var(--ui-primary); outline-offset: 1px; }
+.ins-heat-half { position: relative; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ui-warning); }
+.ins-heat-half::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ui-warning); clip-path: inset(0 50% 0 0); }
+.ins-legend [data-state="taken"] i { background: var(--ui-success-soft); box-shadow: inset 0 0 0 1px var(--ui-success); }
+.ins-legend [data-state="partial"] i { background: var(--ui-warning-soft); box-shadow: inset 0 0 0 1px var(--ui-warning); }
+.ins-legend [data-state="missed"] i { background: var(--ui-danger-soft); box-shadow: inset 0 0 0 1px var(--ui-danger); }
+
+/* Suplementos: por suplemento */
+.ins-stock { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: var(--ui-text-secondary); }
+.ins-stock[data-low] { color: var(--ui-text); font-weight: 600; }
+.ins-stock[data-low] ion-icon { color: var(--ui-warning); font-size: 1rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ins-meter i, .ins-week-bar { transition: width var(--motion-base, 200ms) ease, height var(--motion-base, 200ms) ease; }
+}

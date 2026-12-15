@@ -28,6 +28,10 @@ vi.mock("../../../../hooks/useMedicationCapabilities", () => ({ useMedicationCap
 vi.mock("../../../../utils/authApi", () => ({ getAccessToken: () => "token" }));
 vi.mock("../../../../utils/sessionIdentity", () => ({ sessionUserId: () => state.session }));
 vi.mock("../../../../utils/medicationMonitoringApi", () => ({ reportMyEffect: state.report }));
+vi.mock("../../../../utils/medicationInsightsApi", () => ({
+  fetchMyEffectInsights: () => new Promise(() => {}),
+  fetchMySupplementInsights: () => new Promise(() => {}),
+}));
 vi.mock("../../../../utils/medicationsApi", () => ({ createMedicationRequestId: () => `req-${++state.ids}` }));
 vi.mock("../../../../hooks/useDailyMedications", () => ({
   useDailyMedications: () => ({ data: { treatments: state.treatments } }),
@@ -40,6 +44,7 @@ vi.mock("@ionic/react", () => {
   return {
     IonIcon: () => null,
     IonSpinner: () => <span data-testid="spinner" />,
+    IonSkeletonText: () => <span data-testid="skeleton" />,
     IonInput: ({ label, value, disabled, onIonInput, className, onKeyDown }: Field) =>
       <input aria-label={label} value={value ?? ""} disabled={disabled} className={className}
         onKeyDown={onKeyDown} onChange={change(onIonInput)} />,

@@ -4,8 +4,10 @@ import { useApp } from "../../../context/AppContext";
 import { useDailyMedications } from "../../../hooks/useDailyMedications";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { useI18n } from "../../../i18n/I18nContext";
+import { useEffectInsights, useInvalidateMedicationInsights } from "../../../hooks/useMedicationInsights";
 import { HomeActionPage } from "./HomeActionPage";
 import { HomeSymptomsReport, SymptomsSosRow } from "./HomeSymptomsReport";
+import { SymptomHistory, SymptomOverview } from "./SymptomInsights";
 
 function HomeSymptomsBody({ owner, onDone }: {
   owner: string; onDone: () => void;
@@ -13,9 +15,19 @@ function HomeSymptomsBody({ owner, onDone }: {
   const cache = useQueryClient();
   const medications = useDailyMedications();
   const treatments = medications.data?.treatments.filter(({ status }) => status === "active") ?? [];
+  const insights = useEffectInsights(owner);
+  const refreshInsights = useInvalidateMedicationInsights();
   return (
-    <HomeSymptomsReport owner={owner} treatments={treatments} onClose={onDone}
-      onSaved={() => cache.invalidateQueries({ queryKey: ["medications", "effects", owner] })} />
+    <div className="ins-stack">
+      <SymptomOverview state={insights} />
+      <HomeSymptomsReport owner={owner} treatments={treatments} onClose={onDone}
+        onSaved={() => {
+          // El resumen se refresca en segundo plano: la confirmación del reporte no espera a la red.
+          void refreshInsights(owner);
+          return cache.invalidateQueries({ queryKey: ["medications", "effects", owner] });
+        }} />
+      <SymptomHistory state={insights} />
+    </div>
   );
 }
 

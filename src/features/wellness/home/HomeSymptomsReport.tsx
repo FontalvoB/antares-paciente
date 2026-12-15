@@ -25,6 +25,7 @@ import {
   type SymptomSaveFailure,
   type SymptomSeverity,
 } from "./home-symptoms";
+import { InsightArt } from "./InsightArt";
 import "./home-symptoms-page.css";
 
 function subscribeOnline(onChange: () => void) {
@@ -230,9 +231,11 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
         {severity === "severe" && <SymptomsSosRow raised />}
       </fieldset>
 
-      <div className="hs-card hs-extra">
+      <section className="hs-card hs-extra" aria-labelledby={`${ids}-more`}>
+        <h3 className="hs-step" id={`${ids}-more`}>{t("Un poco más de contexto")}</h3>
         {treatments.length > 0 && (
-          <div className="hs-field">
+          <div className="hs-field hs-field-rich">
+            <InsightArt name="capsule" size="md" />
             <IonSelect label={t("Medicamento asociado (opcional)")} labelPlacement="stacked" value={treatmentId}
               interface="popover" disabled={saving} onIonChange={(event) => setTreatmentId(String(event.detail.value ?? ""))}>
               <IonSelectOption value="">{t("Sin medicamento asociado")}</IonSelectOption>
@@ -242,14 +245,15 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
             </IonSelect>
           </div>
         )}
-        <div className="hs-field">
+        <div className="hs-field hs-field-rich" data-multiline>
+          <InsightArt name="team" size="md" />
           <IonTextarea label={t("Detalles (opcional)")} labelPlacement="stacked"
             placeholder={t("Por ejemplo: desde cuándo o qué estabas haciendo")} value={notes} maxlength={1000}
             counter rows={3} autoGrow autocapitalize="sentences" disabled={saving}
             onIonFocus={(event) => revealField(event.target)}
             onIonInput={(event) => setNotes(event.detail.value ?? "")} />
         </div>
-      </div>
+      </section>
 
       {failure && (
         <p className="hs-notice" data-tone={failure === "offline" ? "offline" : "error"} role="alert">

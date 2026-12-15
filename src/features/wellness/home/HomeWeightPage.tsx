@@ -22,7 +22,8 @@ import { formatWeightTarget, goalEdge, weightGoalProgress } from "./weight-goal"
 import { WeightArt } from "./WeightArt";
 import { useMotorWeight, type MotorWeightState } from "./useMotorWeight";
 import {
-  WeightHistory, WeightJourney, WeightMilestones, WeightNudge, WeightProjection, WeightRoad, WeightStats, WeightWeeks, useWeightFormats,
+  WeightHistory, WeightJourney, WeightMilestones, WeightNudge, WeightPlanExpects, WeightProjection, WeightRoad, WeightStartRoute, WeightStats,
+  WeightUnlocks, WeightWeeks, useWeightFormats,
 } from "./HomeWeightSections";
 import "./home-weight-page.css";
 
@@ -209,6 +210,8 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   const { t, lang } = useI18n();
   const fmt = useWeightFormats();
   const data = progress && "progress" in progress && progress.progress && progress.progress.entries.length > 0 ? progress.progress : null;
+  // Solo el peso inicial del plan, sin ningún pesaje: se muestra la ruta y lo que se desbloquea en vez de una vista vacía.
+  const startProgress = progress && "progress" in progress && progress.progress ? progress.progress : null;
   const online = useOnline();
   const locale = lang === "en" ? "en-US" : "es-CO";
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
@@ -231,8 +234,9 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   const canRecord = admin || canRecordToday;
   const loading = status === "loading";
   const edge = latest ? goalEdge(latest.kg, target) : null;
-  const roadStart = data?.startWeightKg ?? weight.start?.kg ?? null;
-  const roadTarget = data?.targetWeightKg ?? edge;
+  const startOnly = !data && latest?.source === "plan";
+  const roadStart = data?.startWeightKg ?? startProgress?.startWeightKg ?? weight.start?.kg ?? null;
+  const roadTarget = data?.targetWeightKg ?? startProgress?.targetWeightKg ?? edge;
   const retry = () => { haptics.light(); void weight.reload?.(); };
 
   // La acción vive dentro de la tarjeta (o del estado vacío), no en un pie fijo: así no reserva espacio en blanco.
@@ -331,18 +335,21 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                   </p>
                 )}
               </div>
-              {latest.source !== "plan" && roadStart !== null && roadTarget !== null && (
+              {roadStart !== null && roadTarget !== null && (
                 <WeightRoad start={roadStart} current={latest.kg} target={roadTarget} fmt={fmt} />
               )}
               {action}
             </section>
 
+            {startOnly && roadStart !== null && roadTarget !== null && <WeightStartRoute start={roadStart} target={roadTarget} fmt={fmt} />}
+            {startOnly && startProgress && <WeightPlanExpects plan={startProgress.plan} start={startProgress.startWeightKg} target={startProgress.targetWeightKg} today={startProgress.today} fmt={fmt} />}
+            {startOnly && <WeightUnlocks />}
             {data && <WeightNudge days={data.daysSinceWeighIn} fmt={fmt} />}
             {data && <WeightStats progress={data} fmt={fmt} />}
             {data ? <WeightJourney progress={data} fmt={fmt} />
               : <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />}
 
-            {target && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
+            {target && !(startOnly && roadTarget !== null) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
             {data && <WeightProjection progress={data} fmt={fmt} />}
             {data && <WeightMilestones progress={data} fmt={fmt} />}
             {data && <WeightWeeks progress={data} fmt={fmt} />}
