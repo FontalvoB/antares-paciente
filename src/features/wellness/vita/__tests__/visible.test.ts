@@ -189,6 +189,21 @@ afterEach(() => {
   delete document.body.dataset.view;
 });
 describe("referencias efímeras del piloto", () => {
+  it.each(["Privacidad y datos","Privacy and data"])("solo enfoca el aviso de %s",async label=>{
+    document.body.dataset.view="wellness-privacy";
+    const markup='<section class="wellness-privacy-card" tabindex="-1" data-vita-read="privacy-notice" aria-label="'+label+'">'+
+      '<div class="wellness-privacy-notice">Aviso de prueba</div></section>';
+    const f=fixture(markup);
+    expect(f.snapshot.nodes[0]).toMatchObject({name:"Ver políticas",risk:"free",role:"region",focused:false});
+    expect(await f.act("tap")).toBe("dispatched");
+    expect(f.control.observe().nodes[0]).toMatchObject({focused:true});
+    expect(f.click).not.toHaveBeenCalled();
+    expect(f.decide).not.toHaveBeenCalled();
+    f.node.insertAdjacentHTML("beforeend","<ion-button>Aceptar</ion-button>");
+    expect(f.control.observe().nodes[0].risk).toBe("blocked");
+    document.body.dataset.view="home";
+    expect(fixture(markup).snapshot.nodes[0].risk).toBe("blocked");
+  });
   it.each([
     ["div","wellness-privacy-consent","Acepto conectar Apple Health"],
     ["div","wellness-privacy-consent","I agree to analytics"],
