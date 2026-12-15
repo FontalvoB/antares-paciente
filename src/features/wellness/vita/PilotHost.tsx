@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { dockPearl } from "../../../components/brand/DockVitaOrb";
 import { VitaCapture } from "../../../components/chat/VitaCapture";
 import { useApp } from "../../../context/AppContext";
+import { useVitaSos } from "../../../components/chat/useVitaSos";
 import { useI18n } from "../../../i18n/I18nContext";
 import { confirmCapture, type CaptureAction } from "../../../services/chat/vita-capture";
 import { captureRows } from "../../../components/chat/captureFields";
@@ -68,6 +69,9 @@ function eventFrame(body: unknown): unknown {
 /** El piloto solo escucha la sesión autenticada actual. La tarjeta conserva la escritura. */
 export function PilotHost({ session }: { session: PilotSession }) {
   const app = useApp();
+  const reviewSos = useVitaSos();
+  const reviewAlert = useRef(reviewSos);
+  reviewAlert.current = reviewSos;
   const { t, lang } = useI18n();
   const latest = useRef(app);
   latest.current = app;
@@ -120,7 +124,8 @@ export function PilotHost({ session }: { session: PilotSession }) {
       window.removeEventListener("resize", measure);
     };
   }, [app.screen, running, draft]);
-  useEffect(() => {
+  // Restaurar inert en el mismo commit antes de revalidar la ref tras la voz.
+  useLayoutEffect(() => {
     if ((!draft && !question) || !sheet.current) return;
     const root = document.getElementById("root");
     const previous = document.activeElement;
@@ -481,7 +486,11 @@ export function PilotHost({ session }: { session: PilotSession }) {
           });
           await mounted(() => sheet.current ? undefined : true, signal);
           return result;
-        }, () => latest.current.openPanicReview());
+        }, () => {
+          // La revisión del aviso no inicia una cuenta atrás ni efectúa una llamada.
+          if (session.requestedSos === "alert") reviewAlert.current();
+          else latest.current.openPanicReview();
+        });
       } finally {
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
         land();
