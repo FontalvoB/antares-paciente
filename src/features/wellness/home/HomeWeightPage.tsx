@@ -214,7 +214,8 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
 
   const footer = canRecord ? (
     <>
-      <IonButton expand="block" className="hm2-page-primary hm2-wt-cta" onClick={onRecord}>
+      <IonButton expand="block" className="hm2-page-primary hm2-wt-cta"
+        data-vita-read={!admin && weight.canRecordToday ? "weight-draft" : undefined} onClick={onRecord}>
         <IonIcon slot="start" icon={scaleOutline} aria-hidden="true" />
         {t(admin ? "Registrar peso" : "Registrar peso de hoy")}
       </IonButton>

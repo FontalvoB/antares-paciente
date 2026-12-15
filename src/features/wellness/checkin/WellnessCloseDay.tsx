@@ -654,6 +654,7 @@ export function WellnessCloseDay() {
                 measureInputs.current[field.name] = element;
               }}
               name={field.name}
+              data-vita-draft={field.name === "weightKg" ? "weight" : undefined}
               type="text"
               inputmode="decimal"
               enterkeyhint={index === 0 ? "next" : "done"}
