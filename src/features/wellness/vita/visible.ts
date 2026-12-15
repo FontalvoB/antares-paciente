@@ -151,7 +151,13 @@ function describeControl(el: HTMLElement, screen: string) {
     : undefined;
   const section = screen === "wellness-supplements" && el.matches(routine);
   const contact = screen === "wellness-emergency" && el.matches(contactSummary);
-  const name = contact ? "Abrir contacto" : section ? "Ver suplementos" : scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el));
+  // La sugerencia cambia con la visita. Solo se ofrece el gesto del botón propio.
+  const bubble = screen === "home" && !within(el,thirdParty + ",form,dialog,ion-modal,[role=dialog]") &&
+    el.matches(".vita-landing > aside.vita-speech > ion-button:not([type=submit],[type=reset])");
+  const bubbleAction = bubble && el.matches('.vita-speech-text[data-vita-bubble="chat"][aria-haspopup="dialog"]')
+    ? "Abrir chat" : bubble && el.matches('[data-vita-bubble="dismiss"]:not(.vita-speech-text)')
+      ? "Ver menos" : undefined;
+  const name = bubbleAction ?? (contact ? "Abrir contacto" : section ? "Ver suplementos" : scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el)));
   const community = screen === "com" || !!within(el,".community-screen");
   const external = !!within(el,thirdParty);
   const text = fold(name + " " + (el.getAttribute("name") ?? "") + " " + (el.getAttribute("href") ?? ""));
@@ -167,7 +173,7 @@ function describeControl(el: HTMLElement, screen: string) {
   const danger = within(el,"[role=dialog],ion-alert,ion-action-sheet,ion-modal,dialog");
   const filter = !external && !community ? weeklyFilter(el,screen,name) : undefined;
   const dose = screen === "wellness-supplements-new" && el.matches(doseField);
-  const readOnly = section || !!filter || role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
+  const readOnly = !!bubbleAction || section || !!filter || role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
     (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
@@ -510,6 +516,20 @@ export class VisibleControls {
     if (info.risk === "confirm" && (!label || label.length >= 52 ||
       !await decide(label,signal))) return "cancelled";
     if (!valid()) return "stale";
+    if (el.matches(".vita-speech > ion-button[data-vita-bubble]")) {
+      const chat = el.dataset.vitaBubble === "chat";
+      if (info.risk !== "free" || info.dataOnly || this.view().screen !== "home" ||
+          (chat ? !["tap","open"].includes(step.action) : step.action !== "close")) return "unsupported";
+      // Al despegar la Perla normalmente oculta la sugerencia. Mantener solo el objetivo.
+      el.dataset.vitaVisiting = "true";
+      try {
+        await fly(el,signal);
+        if (!valid()) return "stale";
+        return perform(el,step) ? "dispatched" : "unsupported";
+      } finally {
+        delete el.dataset.vitaVisiting;
+      }
+    }
     await fly(el,signal);
     if (!valid()) return "stale";
     if (el.matches(routine) || el.matches(contactSummary)) {
