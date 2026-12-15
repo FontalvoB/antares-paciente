@@ -163,7 +163,15 @@ async function openHistory(page, lang, withReadings) {
     .getByRole("button", { name: copy.profile, exact: true });
   await expect(profileItem).toBeVisible({ timeout: 15000 });
   await profileItem.click();
-  // Al montar Perfil, WebKit puede restaurar el scroll después del primer centrado.
+  // La entrada de Perfil transforma tanto la página como la pantalla. En WebKit
+  // el scroll puede volver atrás si se centra la tarjeta durante esa transición.
+  const profile = page.locator(".pf-screen");
+  await expect(page.locator(".router-page").filter({ has: profile })).toHaveCSS(
+    "transform",
+    "none",
+  );
+  await expect(profile).toHaveCSS("transform", "none");
+
   // Verificamos el botón real lejos del dock y del orbe antes del clic.
   const vitalsRow = page.getByRole("button", { name: copy.vitals, exact: true });
   await expect.poll(() => vitalsRow.evaluate(async (el) => {
