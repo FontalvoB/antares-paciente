@@ -295,6 +295,34 @@ describe("referencias efímeras del piloto", () => {
     sos.hidden=true;
     expect(f.control.observe().nodes[0].name).toBe("Ver detalle 0");
   });
+  it.each([
+    ["com","app-dock","dock-sos","Abrir SOS de emergencia"],
+    ["com","bnav","ni-center","Open emergency SOS"],
+    ["wellness-exercise","guided-actions","dock-sos","Abrir SOS de emergencia"],
+  ])("prioriza la revisión de la aplicación en %s / %s",async(screen,bar,button,label)=>{
+    document.body.dataset.view=screen;
+    const f=fixture("<button>Inicio</button>");
+    f.node.insertAdjacentHTML("afterend",'<footer class="patient-footer"><nav class="'+bar+'">'+
+      '<ion-button class="'+button+'" data-sos-access aria-label="'+label+'"></ion-button></nav></footer>');
+    const sos=document.querySelector("ion-button")!;
+    Object.defineProperty(sos,"getBoundingClientRect",{value:()=>new DOMRect(0,100,40,40)});
+    Object.defineProperty(document,"elementFromPoint",{configurable:true,value:(_x:number,y:number)=>y>90?sos:f.node});
+    const {nodes}=f.control.observe();
+    expect(nodes[0]).toMatchObject({name:label,risk:"free"});
+    expect(nodes[0].dataOnly).toBeFalsy();
+    expect(nodes.filter(n=>n.name===label)).toHaveLength(1);
+    const review=vi.fn();
+    const click=vi.fn();
+    sos.addEventListener("click",click);
+    expect(await f.control.act({action:"tap",ref:nodes[0].ref},f.controller.signal,f.fly,f.decide,review)).toBe("dispatched");
+    expect(review).toHaveBeenCalledOnce();
+    expect(click).not.toHaveBeenCalled();
+    sos.closest("footer")!.setAttribute("data-vita-untrusted","");
+    const external=f.control.observe().nodes.find(n=>n.dataOnly)!;
+    expect(external.name).toBe("[contenido externo]");
+    expect(await f.control.act({action:"tap",ref:external.ref},f.controller.signal,f.fly,f.decide,review)).toBe("unsupported");
+    expect(review).toHaveBeenCalledOnce();
+  });
   it("no inicia la cuenta atrás del botón SOS",async()=>{
     const f=fixture("<button data-sos-access>Abrir SOS de emergencia</button>");
     expect(await f.act()).toBe("unsupported");

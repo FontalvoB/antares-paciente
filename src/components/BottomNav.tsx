@@ -51,6 +51,7 @@ export function BottomNav({ dark = false }: { dark?: boolean }) {
           return (
             <IonButton
               key="sos"
+              data-sos-access
               type="button"
               className="ni ni-center"
               fill="clear"
