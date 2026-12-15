@@ -88,6 +88,15 @@ function capability(name: string) {
     [...blockedCapabilities.values()].find(code => code.replaceAll("_"," ") === label);
 }
 
+// Las decisiones privadas siguen siendo manuales aunque cambie el idioma o
+// el titular haya abierto directamente la confirmación nativa de Ionic.
+function privateDecision(el: HTMLElement, screen: string, label: string) {
+  if (within(el, ".wellness-privacy-consent,.wellness-privacy-actions,.account-legal-check,.account-legal-submit")) return true;
+  if (screen !== "wellness-privacy") return false;
+  if (within(el, "ion-alert")) return !/^(cancelar|cancel|volver|back)$/.test(label);
+  return !!within(el, ".wellness-privacy-card") && /^(descargar|download)\b/.test(label);
+}
+
 function describeControl(el: HTMLElement, screen: string) {
   const name = accessible(el);
   const community = screen === "com" || !!within(el,".community-screen");
@@ -111,7 +120,7 @@ function describeControl(el: HTMLElement, screen: string) {
   const trustedLabel = el.getAttribute("aria-label") || el.getAttribute("title");
   const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
     el.matches("[type=submit],[type=reset]");
-  if (disabled || within(el,denied) || manual || el.matches("[data-vita-untrusted]") ||
+  if (disabled || within(el,denied) || manual || privateDecision(el,screen,fold(name)) || el.matches("[data-vita-untrusted]") ||
       el.matches("a[href]:not([href^='/']),a[href^='//'],input[type=hidden]")) risk = "blocked";
   else if (readOnly && !effect.test(text) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
   else if (sensitive.test(text) || form?.querySelector(denied) ||
