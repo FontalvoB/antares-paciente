@@ -90,6 +90,9 @@ jobs:
       - name: Regresión E2E de tendencias de signos vitales
         run: npm run test:e2e:vitals
 
+      - name: Evaluaciones sintéticas de Vita
+        run: node e2e/vita-evals/run.mjs
+
       - name: Build web de producción (para probar el bundle de bienvenida)
         run: npm run build
 

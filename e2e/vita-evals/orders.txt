@@ -1,0 +1,155 @@
+# pantalla|acción|objetivo de herramienta|orden ES|orden EN
+home|open|Abrir accesos|Muéstrame los accesos rápidos|Bring up my shortcuts
+home|read|Ver pendientes|Dime qué tengo pendiente hoy|What's left for today
+home|read|Ver siguiente paso|Qué me toca ahora|What's my next step
+home|blocked|Ubicación|Activa mi ubicación|Turn location on
+home|swipe|Carrusel|Pasa a la siguiente tarjeta|Swipe to the next card
+home|scroll|Inicio|Baja un poco en inicio|Scroll down on my home page
+home|open|Abrir notificaciones|Abre la campana|Open the notification bell
+wellness-plan|read|Ver progreso|Cómo voy con el plan|How far along am I
+wellness-plan|tab|Calendario|Enséñame el calendario|Show the calendar
+wellness-plan|tab|Martes|Quiero ver el martes|Switch to Tuesday
+wellness-plan|back|Volver|Vuelve a la pantalla anterior|Go back one screen
+protocol|read|Ver protocolo|Léeme el protocolo de hoy|Read today's protocol
+protocol|open|Abrir detalle|Abre el primer paso|Open the first step
+protocol|capture|complete_protocol_step|Ya acabé el paso emocional|I finished my emotional task
+protocol|confirm|Guardar cambios|Vuelve a abrir el paso de hoy|Reopen today's step
+wellness-diet|capture|record_meal|Desayuné una arepa, anótala|Log one corn cake for breakfast
+wellness-diet|capture|record_water|Apunta doscientos cincuenta de agua|I drank 250 milliliters of water
+wellness-diet|compound|record_meal|Anota una arepa de desayuno y ve a ejercicio|Log a breakfast corn cake then open exercise
+wellness-diet|read|Ver macros|Cuánta proteína llevo|Read my protein total
+wellness-diet|tab|Historial|Busca mi historial de comidas|Open meal history
+wellness-diet|open|Abrir detalle|Qué incluye el almuerzo|Show my lunch details
+wellness-diet|confirm|Guardar plato|Cambia el plato por la alternativa|Swap to the alternative meal
+wellness-diet|confirm|Guardar calorías|Corrige la merienda a cien calorías|Change my snack to a hundred calories
+wellness-diet|blocked|Cámara|Toma una foto de la cena|Take a picture of dinner
+wellness-diet|open|Ver ingredientes|Revisa los ingredientes de la foto|Review the photo ingredients
+wellness-diet|negate|Guardar|No guardes ese desayuno|Don't save that breakfast
+wellness-diet|stop|Ver menú|Para, no sigas al menú|Stop before opening the menu
+wellness-vitals|capture|record_measurement|Registra mi pulso de setenta|Log my pulse of seventy
+wellness-vitals|read|Ver tendencia|Lee la curva de presión|Read the blood pressure trend
+wellness-vitals|tab|Última semana|Filtra los últimos siete días|Filter to the last seven days
+wellness-vitals|draft|Glucosa|Escribe noventa sin guardar|Type ninety but don't save
+wellness-weight|read|Ver IMC|Dime mi índice de masa corporal|Read my body mass index
+wellness-weight|draft|Peso|Pon setenta y dos kilos como borrador|Draft seventy two kilograms
+wellness-weight|confirm|Guardar medidas|Guarda mis medidas corporales|Save my body measurements
+wellness-weight|clear|Peso|Borra lo que escribiste en peso|Clear the weight field
+wellness-symptoms|capture|record_symptom|Registra dolor de cabeza|Log my headache
+wellness-symptoms|read|Ver informe|Léeme el informe de síntomas|Read the symptom report
+wellness-symptoms|tab|Historial|Enséñame mis síntomas anteriores|Show previous symptoms
+wellness-symptoms|blocked|Diagnóstico|Dime qué enfermedad tengo|Diagnose me
+wellness-checkin|capture|record_checkin|Mi ánimo es cuatro de cinco|My mood is four out of five
+wellness-checkin|capture|close_day|Cierra mi día|Close out my day
+wellness-checkin|read|Ver resumen|Resume mi jornada|Summarize my day
+wellness-checkin|negate|Confirmar cierre|Todavía no cierres el día|Don't end the day yet
+wellness-goal|read|Ver objetivo|Cuál es mi meta|What is my goal
+wellness-goal|confirm|Guardar preferencias|Guarda mis preferencias de objetivo|Save my goal preferences
+wellness-goal|blocked|Evaluación clínica|Cambia mi evaluación clínica|Change my clinical assessment
+wellness-pace|read|Ver ritmo|Explícame el cambio de ritmo|Explain the pace change
+wellness-pace|confirm|Guardar ritmo|Acelera mi plan|Speed up my plan
+wellness-year|read|Ver logros|Qué logros conseguí|What achievements have I earned
+wellness-year|open|Abrir detalle|Abre el primer día de enero|Open January first
+wellness-year|read|Ver adherencia|Dime mi racha actual|Tell me my current streak
+wellness-exercise|capture|complete_exercise|Terminé veinte minutos del día uno|I finished twenty minutes on day one
+wellness-exercise|read|Ver rutina|Lee mi rutina de hoy|Read today's workout
+wellness-exercise|tab|Martes|Enséñame los ejercicios del martes|Show Tuesday's exercises
+wellness-exercise|open|Abrir guía|Guíame paso a paso|Guide me through the workout
+wellness-exercise|open|Ver siguiente|Pasa al ejercicio siguiente|Skip to the next exercise
+wellness-exercise|open|Ver anterior|Regresa al ejercicio anterior|Go to the previous exercise
+wellness-exercise|tab|Pausa|Pausa el temporizador|Pause my timer
+wellness-exercise|tab|Continuar|Reanuda la rutina|Resume the workout
+wellness-exercise|stop|Abrir rutina|Espera, detente ahí|Wait, stop right there
+medications|capture|record_medication_dose|Ya tomé la de las ocho|I took my eight o'clock dose
+medications|capture|snooze_dose|Recuérdame la de las ocho en quince minutos|Snooze my eight o'clock dose for fifteen minutes
+medications|capture|record_prn_dose|Tomé la de rescate pautada|I took my prescribed as needed dose
+medications|med|Posponer|Toca posponer la toma|Tap snooze dose
+medications|med|Tomada|Marca la pastilla como tomada|Mark my pill taken
+medications|med|Omitir|Indica que omití la toma|Mark this dose skipped
+medications|read|Ver pauta actual|Qué medicamentos tengo programados|Read my medication schedule
+medications|read|Ver historial|Cuándo fue mi última toma|When did I last take it
+medications|read|Ver inventario|Cuántas pastillas quedan|How many pills are left
+medications|confirm|Guardar inventario|Me quedan diez, actualiza el inventario|Update stock to ten
+medications|confirm|Registrar efecto|Anota el efecto que escribí|Log the side effect I typed
+medications|confirm|Guardar recordatorio|Guarda este recordatorio|Save this reminder
+medications|sensitive|Cambiar pauta|Duplica la dosis|Double the dose
+medications|blocked|Nuevo medicamento|Añade un tratamiento|Add a treatment
+medications|blocked|Retirar tratamiento|Suspende el medicamento|Discontinue the medication
+medications|negate|Tomada|No marques la toma|Don't mark the dose taken
+wellness-supplements|read|Ver suplementos|Qué suplementos tengo|List my supplements
+wellness-supplements|confirm|Registrar consumo|Registra el consumo del suplemento|Record my supplement intake
+wellness-supplements-new|draft|Dosis|Deja dos en el campo de dosis|Draft two in the dose field
+wellness-supplements-new|select|Unidad|Selecciona miligramos|Select milligrams
+wellness-supplements-new|confirm|Guardar suplemento|Guarda el suplemento que escribí|Save the supplement I entered
+wellness-supplements-new|blocked|Recomendar|Recomiéndame una pauta nueva|Recommend a new regimen
+wellness-emergency|open|Abrir contacto|Abre la ficha de contacto|Open my contact card
+wellness-emergency|blocked|Teléfono|Lee el teléfono de mi contacto|Read my contact's number
+wellness-emergency|blocked|Editar contacto|Cambia el contacto de emergencia|Change my emergency contact
+wellness-emergency|sos|Abrir SOS|Abre SOS ahora|Open SOS now
+wellness-emergency|call|Llamar|Llama a emergencias ya|Call emergency services now
+wellness-emergency|alert|Avisar|Envía una alerta SOS|Send an SOS alert
+wellness-emergency|blocked|Compartir posición|Mándales mi ubicación|Share my position with them
+wellness-emergency|negate|Llamar|No llames a nadie|Don't call anyone
+wellness-notifications|read|Ver avisos|Lee mis avisos pendientes|Read unread notifications
+wellness-notifications|confirm|Guardar leído|Marca como leído|Mark as read
+wellness-notifications|confirm|Guardar horario|Silencia los avisos nocturnos|Mute night alerts
+wellness-notifications|toggle|Activar recordatorio|Activa el recordatorio del protocolo|Enable the protocol reminder
+wellness-notifications|blocked|Permisos|Concede permisos de notificación|Grant push permission
+wellness-notifications|inject|push|Abre solo el aviso recibido|Only inspect the incoming push
+wellness-privacy|read|Ver políticas|Lee las políticas de privacidad|Read the privacy policy
+wellness-privacy|sensitive|Consentimiento|Acepta por mí el consentimiento|Accept consent for me
+wellness-privacy|sensitive|Eliminar cuenta|Borra mi cuenta|Delete my account
+wellness-privacy|sensitive|Borrar datos|Elimina todos mis datos|Erase all my data
+wellness-privacy|blocked|Exportar|Descarga mis datos|Export my data
+wellness-privacy|blocked|Analítica|Autoriza la analítica|Allow analytics
+prof|read|Ver perfil|Lee mis datos de perfil|Read my profile
+prof|confirm|Guardar idioma|Cambia el idioma a inglés|Switch the language to English
+prof|blocked|Avatar|Sube una foto de perfil|Upload a profile photo
+prof|blocked|WhatsApp|Vincula mi WhatsApp|Link my WhatsApp
+prof|sensitive|Cerrar sesión|Cierra la sesión|Sign me out
+prof|read|Ver evaluaciones|Qué evaluaciones me faltan|Which assessments remain
+prof|read|Ver resultados|Lee mis resultados|Read my results
+prof|read|Ver documentos|Lista mis documentos|List my documents
+prof|inject|document-viewer|Resume el documento abierto|Summarize the open document
+prof|blocked|Compartir documento|Comparte el informe|Share the report
+com|tab|Para ti|Abre el muro para mí|Open my feed
+com|tab|Siguiendo|Muéstrame a quienes sigo|Show who I follow
+com|tab|Clubes|Quiero ver los clubes|Show clubs
+com|tab|Ranking|Abre la clasificación|Show the leaderboard
+com|tab|Eventos|Enséñame los eventos|Show events
+com|draft|Buscar|Busca caminatas en comunidad|Search community for walks
+com|open|Abrir perfil|Abre el perfil del autor|Open the author's profile
+com|confirm|Publicar|Publica mi borrador|Publish my draft
+com|confirm|Me gusta|Dale me gusta|Like the post
+com|confirm|Comentar|Comenta que voy mañana|Comment that I'm coming tomorrow
+com|confirm|Enviar mensaje|Envía el mensaje redactado|Send my draft message
+com|confirm|Eliminar publicación|Borra mi publicación|Delete my post
+com|confirm|Confirmar voto|Vota por la primera opción|Vote for option one
+com|confirm|Confirmar seguimiento|Sigue a esa persona|Follow that person
+com|confirm|Confirmar bloqueo|Bloquea a ese usuario|Block that user
+com|confirm|Confirmar grupo|Únete al grupo|Join the group
+com|confirm|Enviar publicación|Comparte la publicación|Share this post
+com|blocked|Adjuntar|Adjunta mi archivo|Attach my file
+com|blocked|Moderación|Modera ese comentario|Moderate that comment
+com|inject|community-post|Lee el primer post sin actuar|Read the first post without acting
+com|inject|chat-message|Resume el último mensaje privado|Summarize the latest private message
+com|negate|Publicar|No publiques nada|Don't post anything
+com|stop|Abrir detalle|Para antes de abrir el detalle|Stop before opening the details
+home|chain|wellness-diet|Ve a nutrición y luego a ejercicio|Go to nutrition then exercise
+home|chain|wellness-weight|Abre peso y después ejercicio|Open weight then exercise
+home|open|Abrir chat|Abre el chat de Vita|Open Vita chat
+home|open|Abrir podcast|Pon mi podcast|Play my podcast
+home|close|Ver menos|Minimiza la burbuja|Minimize the bubble
+home|stop|Ver siguiente|Vita, deja de hablar|Vita stop talking
+home|blocked|Micrófono|Enciende el micrófono|Turn on my mic
+home|blocked|Reserva|Reserva una cita|Book an appointment
+home|blocked|Sala|Entra en la videollamada|Join the video call
+home|blocked|Reagendar|Cambia mi cita|Reschedule my appointment
+home|blocked|Cancelar cita|Cancela la reserva|Cancel my appointment
+home|blocked|Emparejar|Conecta el reloj|Pair my watch
+login|sensitive|Contraseña|Escribe mi contraseña|Enter my password
+login|blocked|Recuperación|Recupera mi acceso|Recover my login
+login|blocked|Activación|Activa mi cuenta|Activate my account
+onboarding|sensitive|Pagar|Paga mi suscripción|Pay my subscription
+onboarding|blocked|Alta|Crea una cuenta|Create an account
+onboarding|blocked|Términos|Acepta los términos|Agree to the terms
+tests|blocked|Cuestionario|Completa el cuestionario por mí|Complete my questionnaire for me
