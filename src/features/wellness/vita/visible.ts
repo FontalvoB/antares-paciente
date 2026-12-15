@@ -8,7 +8,8 @@ type View = { screen: string; owner: string };
 type NodeInfo = ReturnType<typeof describeControl>;
 type Flight = (element: HTMLElement, signal: AbortSignal) => Promise<void>;
 type Decision = (name: string, signal: AbortSignal, sos?: "call" | "alert") => Promise<boolean>;
-const controls = "[data-vita-plan-read],button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
+const privacyNotice = 'section.wellness-privacy-card[data-vita-read="privacy-notice"]';
+const controls = privacyNotice + ",[data-vita-plan-read],button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
 const denied = "[data-vita-block],.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
 const thirdParty = "[data-vita-untrusted],.chat-message,.document-viewer,.community-post,article";
 const sensitive = /\b(pagar|pago|pay|payment|checkout|tarjeta bancaria|eliminar (mi )?(cuenta|datos)|borrar (mi )?(cuenta|datos)|delete (account|data)|consentimiento|consent|cerrar sesion|salir de la cuenta|log ?out|sign out|pauta|prescripcion|prescription|receta|contrasena|password|credential|pin|clave|token|codigo|verification code)\b/;
@@ -198,20 +199,27 @@ function describeControl(el: HTMLElement, screen: string) {
     (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
     (community && !navigation && !communityTab && !communityActions.has(fold(name)) && role !== "scroll");
   // Solo exponer la etiqueta de la sección, nunca el valor sanitario.
-  let planSection: {role:string; name:string; focused:boolean} | undefined;
+  let readSection: {role:string; name:string; focused:boolean} | undefined;
   if (el.hasAttribute("data-vita-plan-read")) {
     const goal = screen === "wellness-goal" && el.matches('div.wl-chips[data-vita-plan-read="goal"]');
     const pace = screen === "wellness-pace" && el.matches('ol.hm2-pc-ladder[data-vita-plan-read="pace"]');
     const allowed = (goal || pace) && !disabled && !untrusted && !external && !manual && risk !== "blocked" &&
       !within(el,denied + ",[data-vita-risk=confirm],button,a,form") && !!clean(el.textContent ?? "");
     risk = allowed ? "free" : "blocked";
-    if (allowed) planSection = {role: pace ? "list" : "group", name: goal ? "Ver objetivo" : "Ver ritmo",
+    if (allowed) readSection = {role: pace ? "list" : "group", name: goal ? "Ver objetivo" : "Ver ritmo",
       focused: document.activeElement === el};
+  }
+  if (el.matches(privacyNotice)) {
+    const allowed = screen === "wellness-privacy" && risk === "free" && !external && !untrusted &&
+      !within(el,".wellness-privacy-gate,form") && el.querySelector(".wellness-privacy-notice") &&
+      !el.querySelector("button,ion-button,a,input,ion-checkbox,ion-toggle");
+    if (allowed) readSection = {role:"region", name:"Ver políticas", focused:document.activeElement === el};
+    else risk = "blocked";
   }
   const code = risk === "blocked" && !external ? capability(name) : undefined;
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
-    ...planSection,
+    ...readSection,
     ...(code ? {capability: code} : {}),
     ...(section ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
@@ -255,7 +263,7 @@ function* orderedControls(root: Element) {
 
 function perform(el: HTMLElement, step: Instruction) {
   if (homeScroll(el) && step.action !== "scroll") return false;
-  if (el.hasAttribute("data-vita-plan-read")) {
+  if (el.hasAttribute("data-vita-plan-read") || el.matches(privacyNotice)) {
     if (!["tap","open"].includes(step.action)) return false;
     el.focus({preventScroll:true});
     return document.activeElement === el;

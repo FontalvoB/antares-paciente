@@ -229,7 +229,8 @@ export function WellnessPrivacy() {
           </header>
 
           <AccountLegalSummary />
-          <section className="wellness-privacy-card">
+          <section className="wellness-privacy-card" data-vita-read="privacy-notice"
+            tabIndex={-1} aria-label={t("Privacidad y datos")}>
             <DataNotice level={2} />
           </section>
 
