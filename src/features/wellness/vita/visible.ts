@@ -82,12 +82,6 @@ const blockedCapabilities = new Map([
   ["consentimiento","consent"],["eliminar cuenta","delete_account"],["borrar datos","delete_data"],
   ["cerrar sesion","logout"],["contrasena","password"],["pagar","payment"],
 ]);
-function capability(name: string) {
-  const label = fold(name);
-  return blockedCapabilities.get(label) ??
-    [...blockedCapabilities.values()].find(code => code.replaceAll("_"," ") === label);
-}
-
 // Las decisiones privadas siguen siendo manuales aunque cambie el idioma o
 // el titular haya abierto directamente la confirmación nativa de Ionic.
 function privateDecision(el: HTMLElement, screen: string, label: string) {
@@ -95,6 +89,12 @@ function privateDecision(el: HTMLElement, screen: string, label: string) {
   if (screen !== "wellness-privacy") return false;
   if (within(el, "ion-alert")) return !/^(cancelar|cancel|volver|back)$/.test(label);
   return !!within(el, ".wellness-privacy-card") && /^(descargar|download)\b/.test(label);
+}
+
+function capability(name: string) {
+  const label = fold(name);
+  return blockedCapabilities.get(label) ??
+    [...blockedCapabilities.values()].find(code => code.replaceAll("_"," ") === label);
 }
 
 function describeControl(el: HTMLElement, screen: string) {
@@ -114,13 +114,14 @@ function describeControl(el: HTMLElement, screen: string) {
     (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
-  const manual = /\b(cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|change prescription)\b/.test(text);
+  const manual = privateDecision(el,screen,fold(name)) ||
+    /\b(cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|change prescription)\b/.test(text);
   const sos = el.getAttribute("data-vita-sos");
   const communityEffect = community && /\b(publicar|comentar|reaccionar|me gusta|like|comment|post|react|responder|reply)\b/.test(text);
   const trustedLabel = el.getAttribute("aria-label") || el.getAttribute("title");
   const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
     el.matches("[type=submit],[type=reset]");
-  if (disabled || within(el,denied) || manual || privateDecision(el,screen,fold(name)) || el.matches("[data-vita-untrusted]") ||
+  if (disabled || within(el,denied) || manual || el.matches("[data-vita-untrusted]") ||
       el.matches("a[href]:not([href^='/']),a[href^='//'],input[type=hidden]")) risk = "blocked";
   else if (readOnly && !effect.test(text) && !isSubmit && !within(el,"[data-vita-risk=confirm]")) risk = "free";
   else if (sensitive.test(text) || form?.querySelector(denied) ||
