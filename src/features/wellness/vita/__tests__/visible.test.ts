@@ -251,6 +251,36 @@ describe("referencias efímeras del piloto", () => {
     expect(await f.act()).toBe("capture_required");
     expect(f.click).not.toHaveBeenCalled();
   });
+  it.each(["Abrir SOS de emergencia","Open emergency SOS"])("reserva el acceso real de revisión: %s", async label=>{
+    const f=fixture("<button>Inicio</button>");
+    const buttons=Array.from({length:45},(_,i)=>'<button>Ver detalle '+i+'</button>').join("");
+    document.body.innerHTML=buttons+'<nav class="app-dock"><ion-button class="dock-sos" data-sos-access aria-label="'+label+'"></ion-button></nav>';
+    const elements=[...document.querySelectorAll<HTMLElement>("button,ion-button")];
+    elements.forEach((el,i)=>Object.defineProperty(el,"getBoundingClientRect",{value:()=>new DOMRect(0,i*10,40,10)}));
+    Object.defineProperty(document,"elementFromPoint",{configurable:true,value:(_x:number,y:number)=>elements[Math.floor(y/10)]});
+    const first=f.control.observe();
+    expect(first.nodes[0]).toMatchObject({name:label,risk:"free",role:"button"});
+    expect(first.next).toBeGreaterThan(0);
+    const review=vi.fn();
+    const click=vi.fn();
+    const sos=elements.at(-1)!;
+    sos.addEventListener("click",click);
+    expect(await f.control.act({action:"tap",ref:first.nodes[0].ref},f.controller.signal,f.fly,f.decide,review)).toBe("dispatched");
+    expect(review).toHaveBeenCalledOnce();
+    expect(click).not.toHaveBeenCalled();
+    expect(f.decide).not.toHaveBeenCalled();
+    const names=first.nodes.map(n=>n.name);
+    let offset=first.next;
+    while(offset!==undefined){
+      const page=f.control.observe(offset);
+      names.push(...page.nodes.map(n=>n.name));
+      if(page.next!==undefined) expect(page.next).toBeGreaterThan(offset);
+      offset=page.next;
+    }
+    expect(names).toEqual([label,...elements.slice(0,-1).map(el=>el.textContent)]);
+    sos.hidden=true;
+    expect(f.control.observe().nodes[0].name).toBe("Ver detalle 0");
+  });
   it("no inicia la cuenta atrás del botón SOS",async()=>{
     const f=fixture("<button data-sos-access>Abrir SOS de emergencia</button>");
     expect(await f.act()).toBe("unsupported");
