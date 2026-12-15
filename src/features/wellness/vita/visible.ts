@@ -247,11 +247,16 @@ function describeControl(el: HTMLElement, screen: string) {
     if (allowed) readSection = {role:"region", name:"Ver políticas", focused:document.activeElement === el};
     else risk = "blocked";
   }
+  const reports = screen === "medications" && !external && !untrusted && risk === "free" &&
+    el.matches('.medications-tabs > ion-segment-button[data-vita-read="symptom-reports"]');
+  const count = reports && el.closest(".ion-page")?.querySelector<HTMLElement>(
+    ".medications-effects[data-vita-reports]")?.dataset.vitaReports;
   const code = risk === "blocked" && !external ? capability(name) : undefined;
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
     value,
     ...readSection,
+    ...(reports ? {role:"tab", name:"Reportes", value:count && /^\d{1,5}$/.test(count) ? count : undefined} : {}),
     ...(screen === "prof" && !external && !untrusted && risk === "confirm" &&
       el.matches(languageRow) && (el.dataset.vitaLanguage === "es" || el.dataset.vitaLanguage === "en")
       ? {value:el.dataset.vitaLanguage} : {}),
