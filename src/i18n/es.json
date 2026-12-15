@@ -6255,7 +6255,6 @@
   "Registrar peso de hoy": "Registrar peso de hoy",
   "Ya cerraste el día de hoy. Podrás registrar tu peso en tu próximo cierre.": "Ya cerraste el día de hoy. Podrás registrar tu peso en tu próximo cierre.",
   "Aún no hay registros de peso.": "Aún no hay registros de peso.",
-  "El IMC es una referencia general y no distingue músculo de grasa. Consulta a tu equipo de salud.": "El IMC es una referencia general y no distingue músculo de grasa. Consulta a tu equipo de salud.",
   "Tu equipo de salud verá este reporte.": "Tu equipo de salud verá este reporte.",
   "Si es una urgencia, usa SOS.": "Si es una urgencia, usa SOS.",
   "Abrir SOS": "Abrir SOS",
@@ -6844,5 +6843,11 @@
   "No significa que sea la causa.": "No significa que sea la causa.",
   "No es un diagnóstico: tu equipo de salud lo interpreta contigo.": "No es un diagnóstico: tu equipo de salud lo interpreta contigo.",
   "Agregar medicamento o nota": "Agregar medicamento o nota",
-  "Agregar una nota": "Agregar una nota"
+  "Agregar una nota": "Agregar una nota",
+  "Tu meta": "Tu meta",
+  "Fecha estimada": "Fecha estimada",
+  "Semana {n}: {avg} kg": "Semana {n}: {avg} kg",
+  "Semana {n}: {avg} kg, {delta} kg": "Semana {n}: {avg} kg, {delta} kg",
+  "S{n}": "S{n}",
+  "El IMC es una referencia general: no distingue músculo de grasa.": "El IMC es una referencia general: no distingue músculo de grasa."
 }

@@ -6255,7 +6255,6 @@
   "Registrar peso de hoy": "Record today's weight",
   "Ya cerraste el día de hoy. Podrás registrar tu peso en tu próximo cierre.": "You've already closed today. You can record your weight at your next check-in.",
   "Aún no hay registros de peso.": "No weight records yet.",
-  "El IMC es una referencia general y no distingue músculo de grasa. Consulta a tu equipo de salud.": "BMI is a general reference and doesn't tell muscle from fat. Check with your care team.",
   "Tu equipo de salud verá este reporte.": "Your care team will see this report.",
   "Si es una urgencia, usa SOS.": "If it's an emergency, use SOS.",
   "Abrir SOS": "Open SOS",
@@ -6844,5 +6843,11 @@
   "No significa que sea la causa.": "It doesn't mean it's the cause.",
   "No es un diagnóstico: tu equipo de salud lo interpreta contigo.": "This is not a diagnosis: your health team reviews it with you.",
   "Agregar medicamento o nota": "Add a medication or note",
-  "Agregar una nota": "Add a note"
+  "Agregar una nota": "Add a note",
+  "Tu meta": "Your goal",
+  "Fecha estimada": "Estimated date",
+  "Semana {n}: {avg} kg": "Week {n}: {avg} kg",
+  "Semana {n}: {avg} kg, {delta} kg": "Week {n}: {avg} kg, {delta} kg",
+  "S{n}": "W{n}",
+  "El IMC es una referencia general: no distingue músculo de grasa.": "BMI is a general reference: it doesn't tell muscle from fat."
 }

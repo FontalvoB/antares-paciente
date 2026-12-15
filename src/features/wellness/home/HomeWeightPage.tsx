@@ -22,7 +22,7 @@ import { formatWeightTarget, goalEdge, weightGoalProgress } from "./weight-goal"
 import { WeightArt } from "./WeightArt";
 import { useMotorWeight, type MotorWeightState } from "./useMotorWeight";
 import {
-  WeightHistory, WeightJourney, WeightMilestones, WeightNudge, WeightPlanExpects, WeightProjection, WeightRoad, WeightStartRoute, WeightStats,
+  WeightGoalCard, WeightHistory, WeightJourney, WeightNote, WeightNudge, WeightPlanExpects, WeightRoad, WeightStartRoute, WeightStats,
   WeightUnlocks, WeightWeeks, useWeightFormats,
 } from "./HomeWeightSections";
 import "./home-weight-page.css";
@@ -349,9 +349,9 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
             {data ? <WeightJourney progress={data} fmt={fmt} />
               : <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />}
 
-            {target && !(startOnly && roadTarget !== null) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
-            {data && <WeightProjection progress={data} fmt={fmt} />}
-            {data && <WeightMilestones progress={data} fmt={fmt} />}
+            {/* Con el motor, la tarjeta «Tu meta» ya dice cuánto falta: «Peso meta» solo queda sin él. */}
+            {target && !(startOnly && roadTarget !== null) && !(data && data.targetWeightKg !== null) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
+            {data && <WeightGoalCard progress={data} fmt={fmt} />}
             {data && <WeightWeeks progress={data} fmt={fmt} />}
 
             {bmi !== null && category ? (
@@ -368,16 +368,16 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                 {startBmi && startBmi.value !== bmi && (
                   <p className="hm2-wt-fine">{t("Al comenzar tu plan era {value}.", { value: bmiNumber.format(startBmi.value) })}</p>
                 )}
-                <p className="hm2-wt-fine">
-                  {heightM !== null && (
+                {heightM !== null && (
+                  <p className="hm2-wt-fine">
                     <span className="hm2-wt-height-fixed">
                       <IonIcon icon={lockClosedOutline} aria-hidden="true" />
                       {t("Talla {value} m", { value: height.format(heightM) })}
                       <span className="hm2-wt-sr">{t("No se puede cambiar.")}</span>
                     </span>
-                  )}{" "}
-                  {t("El IMC es una referencia general y no distingue músculo de grasa. Consulta a tu equipo de salud.")}
-                </p>
+                  </p>
+                )}
+                <WeightNote>{t("El IMC es una referencia general: no distingue músculo de grasa.")}</WeightNote>
               </section>
             ) : null}
             {data && <WeightHistory entries={data.entries} fmt={fmt} />}
