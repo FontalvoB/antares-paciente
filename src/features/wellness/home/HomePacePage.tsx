@@ -146,7 +146,7 @@ export function HomePaceView({
             line={t("Desde mañana, {date}, vas a {pace}.", {
               date: formatPlanDate(done.fromDate, lang), pace: t(PACE_LABEL[done.current.pace]).toLowerCase(),
             })} />
-          <PaceLadder review={done} current={phase.before.current.pace} next={done.current.pace} />
+          <PaceLadder current={phase.before.current.pace} next={done.current.pace} />
           <PaceFigures current={done.current} changed />
           <PaceRoad weight={weight} options={[done.current]} />
           <PaceTimeline fromDate={done.fromDate} option={done.current} previous={previous}
@@ -196,7 +196,7 @@ export function HomePaceView({
               <PaceStatus tone={status.tone} title={t(status.title, status.params)} line={t(status.line, status.params)} />
             )}
             <div className="hm2-pc-levels">
-              <PaceLadder review={review} current={review.current.pace} next={canSpeedUp ? faster?.pace : undefined}
+              <PaceLadder current={review.current.pace} next={canSpeedUp ? faster?.pace : undefined}
                 selected={sheetOpen ? selected : null} onSelect={openLevel} notes={notes} />
               <p className="hm2-pc-hint">{t("Toca un nivel para ver detalles.")}</p>
             </div>

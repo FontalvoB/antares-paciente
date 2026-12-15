@@ -43,9 +43,7 @@ export function PaceStatus({ tone, title, line }: { tone: PaceStatusTone; title:
  * Los tres niveles como fichas: dónde estás hoy y, si vas a cambiar, a cuál pasas.
  * Con `onSelect` cada ficha abre una hoja con lo que implica; tocarla nunca cambia el ritmo.
  */
-export function PaceLadder({ review, current, next, notes, selected, onSelect }: {
-  /** Con la revisión, cada ficha muestra sus kcal cuando el motor las conoce. */
-  review?: MotorPaceReview;
+export function PaceLadder({ current, next, notes, selected, onSelect }: {
   current: MotorPaceCode;
   next?: MotorPaceCode;
   /** Estado bajo un nivel (p. ej. «Falta 1 condición»), ya traducido. */
@@ -54,9 +52,7 @@ export function PaceLadder({ review, current, next, notes, selected, onSelect }:
   onSelect?: (code: MotorPaceCode) => void;
 }) {
   const { t } = useI18n();
-  const number = usePaceNumber();
-  const kcal = (code: MotorPaceCode) => [review?.current, review?.faster, review?.slower]
-    .find((option) => option?.pace === code)?.kcal;
+  // Sin kcal en las fichas: son botones y Vita lee su nombre; el dato de salud vive en la hoja.
   return (
     <ol className="hm2-pc-ladder" tabIndex={-1} data-vita-plan-read="pace" aria-label={t("Niveles de ritmo")}
       data-interactive={onSelect ? "" : undefined}>
@@ -64,9 +60,7 @@ export function PaceLadder({ review, current, next, notes, selected, onSelect }:
         const now = step.code === current;
         const upcoming = step.code === next;
         const note = notes?.[step.code];
-        const energy = kcal(step.code);
-        const status = upcoming ? t("Desde mañana") : now ? t("Ahora") : note
-          ?? (energy ? t("{kcal} kcal", { kcal: number.format(energy) }) : t(step.hint));
+        const status = upcoming ? t("Desde mañana") : now ? t("Ahora") : note ?? t(step.hint);
         const content = (
           <>
             <span className="hm2-pc-ladder-icon" aria-hidden="true"><IonIcon icon={PACE_ICON[step.code]} /></span>
@@ -171,14 +165,15 @@ export function PaceLevelSheet({ review, info, open, busy, onClose, onDidDismiss
         lines.push(t(up ? paceBlockerText(info.final) : paceSlowerBlockerText(info.final),
           { limit: number.format(review.accelerationsLimit) }));
       }
+      // Con un bloqueo final la única salida posible es revisar el objetivo (paceBlockerAction devuelve null si no).
+      const next = up ? paceBlockerAction(info.blockers) : null;
+      if (next === "weigh_in") action = { label: t("Registrar mi peso"), run: onLogWeight };
+      if (next === "goal") action = { label: t("Revisar mi objetivo"), run: onChangeGoal };
       if (up && !info.final) {
         symptoms = info.blockers.includes("symptoms");
         if (review.fasterAvailableDate && info.blockers.some((blocker) => blocker === "too_early" || blocker === "cooldown" || blocker === "break")) {
           waitDate = formatPlanDate(review.fasterAvailableDate, lang).replace(/\.$/, "");
         }
-        const next = paceBlockerAction(info.blockers);
-        if (next === "weigh_in") action = { label: t("Registrar mi peso"), run: onLogWeight };
-        if (next === "goal") action = { label: t("Revisar mi objetivo"), run: onChangeGoal };
       } else {
         pending = [];
       }

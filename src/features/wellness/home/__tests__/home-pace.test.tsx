@@ -211,7 +211,7 @@ describe("Vista de Acelerar", () => {
 
   it("la fecha de espera no deja dos puntos seguidos", () => {
     renderPage(review({ fasterBlockers: ["too_early"], fasterAvailableDate: "2026-12-28" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Moderado/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Nivel moderado/ }));
     expect(screen.getByText(/Podrás subir desde el/).textContent).toMatch(/28 de dic\.$/);
   });
 
@@ -244,7 +244,8 @@ describe("Vista de Acelerar", () => {
 });
 
 describe("Escalera de niveles", () => {
-  const level = (name: string) => screen.getByRole("button", { name: new RegExp(`^${name}`) });
+  // El mock de t() devuelve la clave: «Nivel intenso» es lo que en pantalla se lee «Intenso».
+  const level = (name: string) => screen.getByRole("button", { name: new RegExp(`^Nivel ${name.toLowerCase()}`) });
   const sheet = () => screen.getByRole("dialog");
 
   it("cada nivel abre una hoja que explica, sin cambiar el ritmo, por qué aún no se puede subir", async () => {
@@ -254,7 +255,8 @@ describe("Escalera de niveles", () => {
     }));
     expect(screen.getByText("Mantén tu ritmo por ahora")).toBeTruthy();
     expect(screen.getByText("Falta 1 condición")).toBeTruthy();
-    expect(screen.getByText("1.870 kcal")).toBeTruthy();
+    // Las fichas son botones que Vita puede leer: su nombre no lleva kcal.
+    for (const tile of screen.getAllByRole("button", { name: /^Nivel / })) expect(tile.textContent).not.toMatch(/kcal/);
     fireEvent.click(level("Intenso"));
     expect(sheet().textContent).toMatch(/Ritmo intenso/);
     expect(sheet().textContent).toMatch(/Aún no disponible/);
@@ -330,6 +332,17 @@ describe("Escalera de niveles", () => {
   it("si solo falta esperar, la escalera muestra la fecha", () => {
     renderPage(review({ fasterBlockers: ["too_early"], fasterAvailableDate: "2026-12-28" }));
     expect(screen.getByText(`Desde el ${formatPlanDate("2026-12-28", "es").replace(/\.$/, "")}`)).toBeTruthy();
+  });
+
+  it("con un objetivo que no admite acelerar, la hoja lleva a revisarlo", async () => {
+    const onChangeGoal = vi.fn();
+    renderPage(review({ goal: "masa", fasterBlockers: ["goal"] }), { onChangeGoal });
+    fireEvent.click(level("Moderado"));
+    expect(sheet().textContent).toMatch(/Acelerar es para quienes quieren bajar de peso o definir/);
+    const [inSheet] = screen.getAllByText("Revisar mi objetivo").filter((node) => sheet().contains(node));
+    fireEvent.click(inSheet);
+    await act(async () => { await new Promise((done) => setTimeout(done, 0)); });
+    expect(onChangeGoal).toHaveBeenCalledOnce();
   });
 
   it("ofrece registrar el peso aunque el primer bloqueo sea otro", () => {

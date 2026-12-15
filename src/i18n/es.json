@@ -6851,7 +6851,6 @@
   "Ya estás cuidando lo que lograste. En mantenimiento tu plan no cambia de ritmo.": "Ya estás cuidando lo que lograste. En mantenimiento tu plan no cambia de ritmo.",
   "Tu programa termina hoy, así que no quedan días por cambiar.": "Tu programa termina hoy, así que no quedan días por cambiar.",
   "Bajar el ritmo no está disponible para tu plan en este momento.": "Bajar el ritmo no está disponible para tu plan en este momento.",
-  "{kcal} kcal": "{kcal} kcal",
   "Tu ritmo de hoy": "Tu ritmo de hoy",
   "Primero pasas a {step}.": "Primero pasas a {step}.",
   "Primero vuelves a {step}.": "Primero vuelves a {step}.",
@@ -6915,5 +6914,8 @@
   "¡Listo! Ritmo actualizado": "¡Listo! Ritmo actualizado",
   "Primero, tu plan": "Primero, tu plan",
   "Toca un nivel para ver detalles.": "Toca un nivel para ver detalles.",
-  "{kcal} kcal al día desde mañana.": "{kcal} kcal al día desde mañana."
+  "{kcal} kcal al día desde mañana.": "{kcal} kcal al día desde mañana.",
+  "Nivel suave": "Suave",
+  "Nivel moderado": "Moderado",
+  "Nivel intenso": "Intenso"
 }

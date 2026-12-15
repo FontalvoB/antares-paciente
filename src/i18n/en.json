@@ -6851,7 +6851,6 @@
   "Ya estás cuidando lo que lograste. En mantenimiento tu plan no cambia de ritmo.": "You're keeping what you've achieved. In maintenance your plan doesn't change pace.",
   "Tu programa termina hoy, así que no quedan días por cambiar.": "Your program ends today, so there are no days left to change.",
   "Bajar el ritmo no está disponible para tu plan en este momento.": "Slowing down isn't available for your plan right now.",
-  "{kcal} kcal": "{kcal} kcal",
   "Tu ritmo de hoy": "Your pace today",
   "Primero pasas a {step}.": "First you move to a {step}.",
   "Primero vuelves a {step}.": "First you go back to a {step}.",
@@ -6915,5 +6914,8 @@
   "¡Listo! Ritmo actualizado": "Done! Pace updated",
   "Primero, tu plan": "Your plan comes first",
   "Toca un nivel para ver detalles.": "Tap a level for details.",
-  "{kcal} kcal al día desde mañana.": "{kcal} kcal a day from tomorrow."
+  "{kcal} kcal al día desde mañana.": "{kcal} kcal a day from tomorrow.",
+  "Nivel suave": "Gentle",
+  "Nivel moderado": "Moderate",
+  "Nivel intenso": "Intense"
 }
