@@ -127,9 +127,11 @@ export function HomeCommunitySection({ post, events, onOpenPost, onOpenEvent, on
           {post.excerpt && <span id={excerptId} className="hm2-community-excerpt">{post.excerpt}</span>}
           <span className="hm2-community-media" data-loaded={loadedImage === imageUrl ? "true" : undefined}>
             <img
+              ref={(img) => { if (img?.complete && img.naturalWidth > 0) setLoadedImage(imageUrl); }}
               src={imageUrl}
               alt=""
-              loading="lazy"
+              // Sin `loading="lazy"`: la foto ya se descargó al elegir la publicación
+              // y diferirla aquí la hacía aparecer tarde al llegar con el scroll.
               decoding="async"
               onLoad={() => setLoadedImage(imageUrl)}
               onError={() => setFailedImage(imageUrl)}

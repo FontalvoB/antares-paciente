@@ -18,7 +18,7 @@ const positive = (value: unknown): value is number => typeof value === "number" 
 export function buildHomeBodyWeight(
   motor: MotorDayView, history: MetricsHistoryDto | undefined,
   local: Record<string, DailyCheckin>, canRecordToday: boolean, loading = false, loadFailed = false,
-  initial?: WeightPoint,
+  initial?: WeightPoint, planHeightCm?: number | null,
 ) {
   const byDate = new Map<string, WeightPoint>();
   const add = (date: string, kg: number | null | undefined, source: WeightPoint["source"]) => {
@@ -43,7 +43,8 @@ export function buildHomeBodyWeight(
   const start = initial ?? seriesByDate.find(point => !from || point.date >= from) ?? null;
   const latest = trend.at(-1) ?? null;
   const previous = trend.at(-2) ?? null;
-  const heightCm = history?.heightCm;
+  // La talla clínica manda; si aún no hay, la del cuestionario inicial (la que la persona escribió al crear su plan).
+  const heightCm = positive(history?.heightCm) ? history.heightCm : planHeightCm;
   const heightM = typeof heightCm === "number" && Number.isFinite(heightCm) && heightCm > 0 ? heightCm / 100 : null;
   const bmi = computeBmi(latest?.kg, heightM);
   const category: "under" | "reference" | "over" | "obesity" | null = bmi === null ? null : bmi < 18.5 ? "under" : bmi < 25 ? "reference" : bmi < 30 ? "over" : "obesity";
@@ -69,13 +70,15 @@ export function useHomeBodyWeight(motor: MotorDayView, account: string | null) {
   const canRecordToday = Boolean(scope) && !closed && remote?.status.state !== "paused";
   const loadFailed = Boolean(account && error && error.status !== 404);
   const objective = patientObjective(motor, account);
-  const plan = objective ? null : loadPlanSnapshot();
-  const saved = plan && verifiedPlanGoal({ plan, isDemo: false }, motor, account) ? plan : null;
+  const snapshot = loadPlanSnapshot();
+  const ownSnapshot = snapshot && verifiedPlanGoal({ plan: snapshot, isDemo: false }, motor, account) ? snapshot : null;
+  const saved = objective ? null : ownSnapshot;
+  const planHeightCm = ownSnapshot?.version === 1 ? ownSnapshot.heightCm : null;
   const kg = objective?.initialWeightKg ?? (saved?.version === 1 ? saved.weightKg : null);
   const date = remote?.startDate ?? saved?.startDate;
   const initial: WeightPoint | undefined = date && positive(kg) ? { date, kg, source: "plan" } : undefined;
   const weight = buildHomeBodyWeight(motor, account ? history : undefined,
-    scope ? checkinHistory(scope, true) : {}, canRecordToday, isLoading, loadFailed, initial);
+    scope ? checkinHistory(scope, true) : {}, canRecordToday, isLoading, loadFailed, initial, planHeightCm);
   const goal = objective?.targetWeightKg;
   const fallback = saved?.targetWeightKg;
   const target = positive(goal) ? { lo: goal, hi: goal }

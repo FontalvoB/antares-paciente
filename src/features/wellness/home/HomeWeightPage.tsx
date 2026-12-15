@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { IonButton, IonIcon, IonSkeletonText } from "@ionic/react";
 import {
-  alertCircleOutline, arrowDownOutline, arrowUpOutline, checkmarkCircle, cloudOfflineOutline, informationCircleOutline,
+  alertCircleOutline, arrowDownOutline, lockClosedOutline, arrowUpOutline, checkmarkCircle, cloudOfflineOutline, informationCircleOutline,
   refreshOutline, removeOutline, scaleOutline,
 } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,6 +19,11 @@ import { HomeActionPage } from "./HomeActionPage";
 import { haptics } from "../../../services/haptics";
 import { buildHomeBodyWeight, useHomeBodyWeight, type WeightPoint, type WeightTarget } from "./useHomeBodyWeight";
 import { formatWeightTarget, goalEdge, weightGoalProgress } from "./weight-goal";
+import { WeightArt } from "./WeightArt";
+import { useMotorWeight, type MotorWeightState } from "./useMotorWeight";
+import {
+  WeightHistory, WeightJourney, WeightMilestones, WeightNudge, WeightProjection, WeightRoad, WeightStats, WeightWeeks, useWeightFormats,
+} from "./HomeWeightSections";
 import "./home-weight-page.css";
 
 const CATEGORY = { under: "Bajo peso", reference: "Rango de referencia", over: "Sobrepeso", obesity: "Obesidad" } as const;
@@ -118,7 +123,10 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
   return (
     <section className="hm2-wt-card hm2-wt-goal" aria-labelledby="hm2-wt-goal-title">
       <div className="hm2-wt-card-head">
-        <h2 id="hm2-wt-goal-title" className="hm2-wt-label">{exact ? t("Peso meta") : t("Rango objetivo")}</h2>
+        <div className="hm2-wt-heading">
+          <WeightArt name="goal" size="md" />
+          <h2 id="hm2-wt-goal-title" className="hm2-wt-label">{exact ? t("Peso meta") : t("Rango objetivo")}</h2>
+        </div>
         <strong className="hm2-wt-goal-range">{range}</strong>
       </div>
       {inside ? (
@@ -160,6 +168,8 @@ export function HomeWeightPage() {
   const motor = useMotorDay({ historyDays: 365 });
   const planOwner = motorPlanUserId();
   const weight = useHomeBodyWeight(motor, planOwner);
+  // El progreso (promedios, ritmo, fecha estimada) lo calcula el motor; la vista básica sigue funcionando sin él.
+  const progress = useMotorWeight(planOwner, motor.kind === "ready");
   const admin = useCanRecordWeight(true, planOwner);
   const [adminOpen, setAdminOpen] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -174,25 +184,31 @@ export function HomeWeightPage() {
   };
   return (
     <>
-      <HomeWeightView weight={weight} admin={admin} onRecord={record} saved={saved} />
+      <HomeWeightView weight={weight} admin={admin} onRecord={record} saved={saved} progress={progress.state} />
       {adminOpen && <WeightRecordModal onClose={() => setAdminOpen(false)}
         onSaved={() => {
           haptics.success();
           setSaved(true);
           void queryClient.invalidateQueries({ queryKey: measurementsKeys.myMetricsHistory });
+          progress.reload();
         }} />}
     </>
   );
 }
 
-export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
+export function HomeWeightView({ weight, admin, onRecord, saved = false, progress }: {
   weight: ReturnType<typeof buildHomeBodyWeight> & { reload?: () => unknown };
   admin: boolean;
   onRecord: () => void;
   /** Un registro clínico recién guardado desde esta vista (confirmación breve). */
   saved?: boolean;
+  /** Progreso calculado por el motor. Sin él (o sin pesajes) la vista muestra solo lo básico. */
+  progress?: MotorWeightState;
+  /** Permite escribir la talla (una sola vez) cuando falta. Sin esto solo se avisa que falta. */
 }) {
   const { t, lang } = useI18n();
+  const fmt = useWeightFormats();
+  const data = progress && "progress" in progress && progress.progress && progress.progress.entries.length > 0 ? progress.progress : null;
   const online = useOnline();
   const locale = lang === "en" ? "en-US" : "es-CO";
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
@@ -201,7 +217,12 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
   const signed = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const formatDay = (day: string) => date.format(new Date(`${day}T00:00:00Z`));
-  const { status, latest, previous, trend, heightM, bmi, category, canRecordToday, target, loadFailed } = weight;
+  const { status, latest, previous, trend, canRecordToday, target, loadFailed } = weight;
+  // El IMC y la talla los calcula el motor con el último peso; sin él se usa el cálculo local.
+  const bmi = data?.bmi?.value ?? weight.bmi;
+  const category = data?.bmi?.category ?? weight.category;
+  const heightM = data?.heightCm ? data.heightCm / 100 : weight.heightM;
+  const startBmi = data?.startBmi ?? null;
   const today = localISODate(new Date());
   const age = latest ? Math.round(dayNumber(today) - dayNumber(latest.date)) : null;
   const when = latest === null ? "" : age === 0 ? t("Hoy") : age === 1 ? t("Ayer") : formatDay(latest.date);
@@ -210,17 +231,17 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
   const canRecord = admin || canRecordToday;
   const loading = status === "loading";
   const edge = latest ? goalEdge(latest.kg, target) : null;
+  const roadStart = data?.startWeightKg ?? weight.start?.kg ?? null;
+  const roadTarget = data?.targetWeightKg ?? edge;
   const retry = () => { haptics.light(); void weight.reload?.(); };
 
-  const footer = canRecord ? (
-    <>
-      <IonButton expand="block" className="hm2-page-primary hm2-wt-cta"
-        data-vita-read={!admin && weight.canRecordToday ? "weight-draft" : undefined} onClick={onRecord}>
-        <IonIcon slot="start" icon={scaleOutline} aria-hidden="true" />
-        {t(admin ? "Registrar peso" : "Registrar peso de hoy")}
-      </IonButton>
-      {!admin && <p className="hm2-wt-fine hm2-wt-cta-note">{t("Se guarda en tu cierre del día.")}</p>}
-    </>
+  // La acción vive dentro de la tarjeta (o del estado vacío), no en un pie fijo: así no reserva espacio en blanco.
+  const action = canRecord ? (
+    <IonButton expand="block" className="hm2-page-primary hm2-wt-cta"
+      data-vita-read={!admin && weight.canRecordToday ? "weight-draft" : undefined} onClick={onRecord}>
+      <IonIcon slot="start" icon={scaleOutline} aria-hidden="true" />
+      {t(admin ? "Registrar peso" : "Registrar peso de hoy")}
+    </IonButton>
   ) : (
     <p className="hm2-wt-closed" role="note" data-done={recordedToday || undefined}>
       <IonIcon icon={recordedToday ? checkmarkCircle : informationCircleOutline} aria-hidden="true" />
@@ -238,7 +259,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
   );
 
   return (
-    <HomeActionPage kind="weight" title={t("Peso e IMC")} footer={footer}>
+    <HomeActionPage kind="weight" title={t("Peso e IMC")}>
       <div className="hm2-wt">
         {saved && (
           <p className="hm2-wt-saved" role="status">
@@ -266,6 +287,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
               <IonSkeletonText animated className="hm2-wt-skel hm2-wt-skel-eyebrow" />
               <IonSkeletonText animated className="hm2-wt-skel hm2-wt-skel-value" />
               <IonSkeletonText animated className="hm2-wt-skel hm2-wt-skel-line" />
+              {action}
             </div>
             <div className="hm2-wt-card">
               <IonSkeletonText animated className="hm2-wt-skel hm2-wt-skel-eyebrow" />
@@ -276,53 +298,82 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
           <>
             <section className="hm2-wt-hero" aria-labelledby="hm2-wt-hero-label" data-fresh={saved || recordedToday || undefined}>
               <div className="hm2-wt-hero-top">
-                <h2 id="hm2-wt-hero-label" className="hm2-wt-label">{latest.source === "plan" ? t("Peso inicial") : t("Último registro")}</h2>
-                {recordedToday && (
-                  <span className="hm2-wt-today">
-                    <IonIcon icon={checkmarkCircle} aria-hidden="true" />
-                    {t("Registrado hoy")}
-                  </span>
-                )}
+                <div className="hm2-wt-hero-heading">
+                  <h2 id="hm2-wt-hero-label" className="hm2-wt-label">{latest.source === "plan" ? t("Peso inicial") : t("Último registro")}</h2>
+                  {recordedToday && (
+                    <span className="hm2-wt-today">
+                      <IonIcon icon={checkmarkCircle} aria-hidden="true" />
+                      {t("Registrado hoy")}
+                    </span>
+                  )}
+                </div>
+                <WeightArt name="scale" size="xl" />
               </div>
               <WeightFigure kg={latest.kg} locale={locale} unit={t("kg")} />
               <p className="hm2-wt-when">
                 {when} · {latest.source === "plan" ? t("Inicio del plan") : latest.source === "clinical" ? t("Registrado por tu equipo de salud") : t("Cierre del día")}
               </p>
-              {previous && latest.source !== "plan" && (
-                <p className="hm2-wt-delta">
-                  <IonIcon icon={delta < 0 ? arrowDownOutline : delta > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
-                  {delta === 0 ? <span>{t("Sin cambios desde el {date}", { date: formatDay(previous.date) })}</span>
-                    : <>
-                        <span aria-hidden="true">{t("{delta} kg desde el {date}", { delta: number.format(Math.abs(delta)), date: formatDay(previous.date) })}</span>
-                        <span className="hm2-wt-sr">{t("{delta} kg desde el {date}", { delta: signed.format(delta), date: formatDay(previous.date) })}</span>
-                      </>}
-                </p>
+              <div className="hm2-wt-pills">
+                {previous && latest.source !== "plan" && (
+                  <p className="hm2-wt-delta">
+                    <IonIcon icon={delta < 0 ? arrowDownOutline : delta > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
+                    {delta === 0 ? <span>{t("Sin cambios desde el {date}", { date: formatDay(previous.date) })}</span>
+                      : <>
+                          <span aria-hidden="true">{t("{delta} kg desde el {date}", { delta: number.format(Math.abs(delta)), date: formatDay(previous.date) })}</span>
+                          <span className="hm2-wt-sr">{t("{delta} kg desde el {date}", { delta: signed.format(delta), date: formatDay(previous.date) })}</span>
+                        </>}
+                  </p>
+                )}
+                {bmi !== null && category && (
+                  <p className="hm2-wt-pill" data-category={category}>
+                    <WeightArt name="vitals" size="sm" />
+                    <span>{t("IMC {value} · {category}", { value: bmiNumber.format(bmi), category: t(CATEGORY[category]) })}</span>
+                  </p>
+                )}
+              </div>
+              {latest.source !== "plan" && roadStart !== null && roadTarget !== null && (
+                <WeightRoad start={roadStart} current={latest.kg} target={roadTarget} fmt={fmt} />
               )}
+              {action}
             </section>
 
-            {target && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
+            {data && <WeightNudge days={data.daysSinceWeighIn} fmt={fmt} />}
+            {data && <WeightStats progress={data} fmt={fmt} />}
+            {data ? <WeightJourney progress={data} fmt={fmt} />
+              : <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />}
 
-            <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />
+            {target && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
+            {data && <WeightProjection progress={data} fmt={fmt} />}
+            {data && <WeightMilestones progress={data} fmt={fmt} />}
+            {data && <WeightWeeks progress={data} fmt={fmt} />}
 
             {bmi !== null && category ? (
               <section className="hm2-wt-card hm2-wt-bmi" aria-labelledby="hm2-wt-bmi-label">
                 <div className="hm2-wt-card-head">
-                  <h2 id="hm2-wt-bmi-label" className="hm2-wt-label">{t("IMC")}</h2>
+                  <div className="hm2-wt-heading">
+                    <WeightArt name="vitals" size="md" />
+                    <h2 id="hm2-wt-bmi-label" className="hm2-wt-label">{t("IMC")}</h2>
+                  </div>
                   <span className="hm2-wt-bmi-cat">{t("{category} · OMS", { category: t(CATEGORY[category]) })}</span>
                 </div>
                 <strong className="hm2-wt-bmi-value">{bmiNumber.format(bmi)}</strong>
                 <BmiScale bmi={bmi} locale={locale} />
+                {startBmi && startBmi.value !== bmi && (
+                  <p className="hm2-wt-fine">{t("Al comenzar tu plan era {value}.", { value: bmiNumber.format(startBmi.value) })}</p>
+                )}
                 <p className="hm2-wt-fine">
-                  {heightM !== null && <>{t("Talla {value} m", { value: height.format(heightM) })}. </>}
+                  {heightM !== null && (
+                    <span className="hm2-wt-height-fixed">
+                      <IonIcon icon={lockClosedOutline} aria-hidden="true" />
+                      {t("Talla {value} m", { value: height.format(heightM) })}
+                      <span className="hm2-wt-sr">{t("No se puede cambiar.")}</span>
+                    </span>
+                  )}{" "}
                   {t("El IMC es una referencia general y no distingue músculo de grasa. Consulta a tu equipo de salud.")}
                 </p>
               </section>
-            ) : (
-              <p className="hm2-wt-card hm2-wt-hint">
-                <IonIcon icon={informationCircleOutline} aria-hidden="true" />
-                <span>{t("Falta tu talla para calcular el IMC. Tu equipo de salud puede registrarla.")}</span>
-              </p>
-            )}
+            ) : null}
+            {data && <WeightHistory entries={data.entries} fmt={fmt} />}
           </>
         ) : online && loadFailed ? (
           <section className="hm2-wt-empty" aria-labelledby="hm2-wt-empty-title" role="alert">
@@ -330,6 +381,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
             <h2 id="hm2-wt-empty-title">{t("No pudimos cargar tus registros de peso")}</h2>
             <p>{t("Revisa tu conexión e inténtalo de nuevo. Puedes registrar el peso de hoy igual.")}</p>
             {retryButton}
+            {action}
           </section>
         ) : (
           <section className="hm2-wt-empty" aria-labelledby="hm2-wt-empty-title" role={online ? undefined : "status"}>
@@ -338,6 +390,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false }: {
             <p>{online
               ? t("Cuando registres tu peso, aquí verás tu último dato y cómo cambia con el tiempo.")
               : t("Cuando vuelvas a estar en línea verás tus registros.")}</p>
+            {action}
           </section>
         )}
       </div>

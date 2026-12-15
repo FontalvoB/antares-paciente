@@ -68,16 +68,20 @@
 .hm2-wt-hero {
   display: grid;
   gap: var(--ui-space-1);
-  padding: var(--ui-space-2) 2px var(--ui-space-2);
+  padding: var(--ui-space-4);
+  border-radius: var(--wt-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
 }
 .hm2-wt-hero-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 6px 10px;
+  gap: var(--ui-space-3);
   min-height: 28px;
 }
+.hm2-wt-hero-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding-top: var(--ui-space-1); }
+.hm2-wt-hero-top .hm2-wt-art { margin: calc(var(--ui-space-2) * -1) calc(var(--ui-space-1) * -1) calc(var(--ui-space-3) * -1) 0; }
 .hm2-wt-hero .hm2-wt-label { color: var(--ui-text-secondary); font-weight: 600; }
 .hm2-wt-today {
   display: inline-flex;
@@ -347,7 +351,13 @@
 .hm2-weight-page ion-button.hm2-wt-cta::part(native) { min-height: 52px; padding-block: 10px; }
 .hm2-weight-page ion-button.hm2-wt-retry::part(native) { min-height: var(--ui-target); padding-block: 6px; }
 .hm2-wt-cta ion-icon { flex: none; font-size: 20px; }
-.hm2-wt-cta-note { text-align: center; }
+/* Dentro de la tarjeta o del estado vacío: separada del contenido, sin pie fijo. */
+.hm2-weight-page .hm2-wt-hero > ion-button.hm2-wt-cta,
+.hm2-weight-page .hm2-wt-empty > ion-button.hm2-wt-cta,
+.hm2-wt-hero > .hm2-wt-closed,
+.hm2-wt-empty > .hm2-wt-closed { margin-top: var(--ui-space-5, 1.25rem); }
+.hm2-wt-hero > .hm2-wt-closed:not([data-done]),
+.hm2-wt-empty > .hm2-wt-closed:not([data-done]) { background: var(--ui-surface-sunken); box-shadow: none; }
 .hm2-wt-closed {
   padding: 14px 16px;
   border-radius: var(--ui-radius-md);

@@ -254,6 +254,16 @@ describe("ProfilePage v5.1", () => {
     expect(screen.queryByLabelText("Hablar con Vita")).toBeNull();
   });
 
+  it("ofrece el chat completo de Vita arriba de Mi plan", () => {
+    renderPage();
+    const row = screen.getByLabelText("Abrir chat con Vita");
+    expect(row.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(row.getAttribute("aria-description")).toBe("Escribe, habla o envía una foto");
+    expect(screen.getByText("Chatea con Vita")).toBeTruthy();
+    const plan = screen.getByRole("region", { name: "Mi plan" });
+    expect(row.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("traduce las acciones del plan al inglés", () => {
     mockState.lang = "en";
     renderPage();

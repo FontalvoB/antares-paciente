@@ -57,7 +57,8 @@ import { clearDeletedAccountData, requestAccountDeletion } from "../utils/accoun
 import { sessionUserId } from "../utils/sessionIdentity";
 import { updateMyPatientProfile } from "../utils/patientProfileApi";
 import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
-import { VitaEntry } from "../features/wellness/vita";
+import { VitaEntry, openVita, useVitaPanel } from "../features/wellness/vita";
+import { PerlaOrb } from "../components/brand/PerlaOrb";
 import { WhatsAppLinkSheet } from "../components/WhatsAppLinkSheet";
 import { HapticsSetting } from "../components/HapticsSetting";
 
@@ -164,6 +165,7 @@ function ContactSection() {
 export function ProfilePage() {
   const { user, navigate, showToast, logout, openTests } = useApp();
   const { lang, toggleLang, t } = useI18n();
+  const vita = useVitaPanel();
   const { openPrivacyChoices } = useLegalConsents();
   const { openAiDisclosure } = useAiDisclosure();
   const aiDisclosureAccepted = aiDisclosureAcceptedForAccount();
@@ -340,6 +342,28 @@ export function ProfilePage() {
             </div>
 
             <div className="pf-content">
+              <IonButton
+                fill="clear"
+                expand="block"
+                className="pf-pace pf-vita"
+                onClick={() => {
+                  // Chat completo de Vita (texto, voz y fotos), el mismo panel de Inicio.
+                  if (!vita.open()) openVita({ mode: "voice", autoStart: true, context: { source: "profile", screen: "prof" } });
+                }}
+                aria-label={t("Abrir chat con Vita")}
+                aria-description={t("Escribe, habla o envía una foto")}
+                aria-haspopup="dialog"
+              >
+                <span className="pf-pace-content">
+                  <PerlaOrb size="sm" expressive className="pf-vita-orb" />
+                  <span className="pf-pace-copy">
+                    <strong>{t("Chatea con Vita")}</strong>
+                    <span>{t("Escribe, habla o envía una foto")}</span>
+                  </span>
+                  <IonIcon icon={chevronForward} aria-hidden="true" />
+                </span>
+              </IonButton>
+
               <section className="pf-care" aria-labelledby="pf-care-title">
                 <div className="pf-section-title">
                   <IonIcon icon={clipboardOutline} aria-hidden="true" />
