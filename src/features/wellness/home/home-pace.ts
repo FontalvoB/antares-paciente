@@ -15,31 +15,147 @@ export const PACE_STEPS: readonly { code: MotorPaceCode; name: string; hint: str
   { code: "max", name: "Intenso", hint: "El máximo" },
 ];
 
+/** Posición del ritmo en la escalera: 0 suave, 1 moderado, 2 intenso. */
+export function paceStep(code: MotorPaceCode) {
+  return PACE_STEPS.findIndex((step) => step.code === code);
+}
+
+/** Bloqueos que la persona no puede resolver hoy desde la app: no tiene sentido pedirle otra acción. */
+const FINAL_BLOCKERS: readonly MotorPaceBlocker[] = ["limit", "max_pace", "maintain", "plan_ending", "floor", "no_effect"];
+/** Bloqueos que solo se resuelven esperando a la fecha que da el motor. */
+const WAIT_BLOCKERS: readonly MotorPaceBlocker[] = ["too_early", "cooldown", "break"];
+
+/**
+ * La acción que acerca a la persona a poder acelerar, si existe. Se busca en todos
+ * los bloqueos, no solo en el primero: con síntomas y sin pesaje, registrar el peso
+ * sigue siendo un paso pendiente.
+ */
+export function paceBlockerAction(blockers: readonly MotorPaceBlocker[]): "goal" | "weigh_in" | null {
+  if (blockers.includes("goal") || blockers.includes("no_target")) return "goal";
+  if (blockers.some((code) => FINAL_BLOCKERS.includes(code))) return null;
+  return blockers.includes("weigh_in") ? "weigh_in" : null;
+}
+
+/** Qué pasa al tocar un nivel de la escalera. Nunca cambia el ritmo: solo explica y lleva al paso correcto. */
+export type PaceLevelInfo =
+  | { kind: "now"; code: MotorPaceCode }
+  | {
+    kind: "up" | "down";
+    code: MotorPaceCode;
+    /** El nivel al que de verdad se puede pasar mañana (siempre uno solo). */
+    step: MotorPaceCode | null;
+    /** Se tocó un nivel a dos pasos: se sube o se baja de uno en uno. */
+    skipped: boolean;
+    blockers: MotorPaceBlocker[];
+    /** Bloqueo que no se resuelve con una acción (meta, límite, mantenimiento…). */
+    final: MotorPaceBlocker | null;
+    /** Condiciones pendientes para subir (vacío al bajar o con un bloqueo final). */
+    pending: PaceRule[];
+  };
+
+export function paceLevelInfo(review: MotorPaceReview, code: MotorPaceCode): PaceLevelInfo {
+  const from = paceStep(review.current.pace);
+  const to = paceStep(code);
+  if (to === from) return { kind: "now", code };
+  const up = to > from;
+  const option = up ? review.faster : review.slower;
+  const blockers = up ? review.fasterBlockers : review.slowerBlockers;
+  const final = blockers.find((blocker) => blocker === "goal" || blocker === "no_target")
+    ?? blockers.find((blocker) => FINAL_BLOCKERS.includes(blocker) || (!up && blocker === "min_pace"))
+    ?? (option ? null : up ? "max_pace" : "min_pace");
+  return {
+    kind: up ? "up" : "down",
+    code,
+    step: option?.pace ?? null,
+    skipped: Math.abs(to - from) > 1,
+    blockers,
+    final,
+    pending: up && !final ? paceRules(review).filter((rule) => !rule.ok) : [],
+  };
+}
+
+/**
+ * Lo que se lee bajo el siguiente nivel cuando todavía no se puede subir:
+ * la fecha si solo falta esperar, o cuántas condiciones faltan.
+ */
+export function paceLadderNote(review: MotorPaceReview, lang: string): { text: string; params?: Record<string, string> } | null {
+  const blockers = review.fasterBlockers;
+  if (!review.faster || blockers.length === 0) return null;
+  if (blockers.some((code) => code === "goal" || code === "no_target" || FINAL_BLOCKERS.includes(code))) {
+    return { text: "No disponible" };
+  }
+  if (review.fasterAvailableDate && blockers.every((code) => WAIT_BLOCKERS.includes(code))) {
+    return { text: "Desde el {date}", params: { date: formatPlanDate(review.fasterAvailableDate, lang).replace(/\.$/, "") } };
+  }
+  const pending = paceRules(review).filter((rule) => !rule.ok).length;
+  return pending === 1 ? { text: "Falta 1 condición" } : { text: "Faltan {count} condiciones", params: { count: String(pending) } };
+}
+
 export type PaceRule = { id: string; ok: boolean; text: string; params?: Record<string, number> };
 
 /**
  * Las condiciones para acelerar, cada una con su estado. El motor devuelve todos
- * los bloqueos a la vez, así que lo que no aparece está cumplido.
+ * los bloqueos a la vez, así que lo que no aparece está cumplido. Textos cortos:
+ * se leen como fichas con ícono.
  */
 export function paceRules(review: MotorPaceReview): PaceRule[] {
   const blocked = (...codes: MotorPaceBlocker[]) => codes.some((code) => review.fasterBlockers.includes(code));
   const rules: PaceRule[] = [
-    { id: "goal", ok: !blocked("goal", "no_target"), text: "Objetivo de bajar de peso o definir, con peso meta" },
+    { id: "goal", ok: !blocked("goal", "no_target"), text: "Objetivo con peso meta" },
     { id: "wait", ok: !blocked("too_early", "cooldown"), text: review.accelerationsUsed > 0
-      ? "Dos semanas desde tu última aceleración" : "Al menos dos semanas en tu plan" },
-    { id: "weight", ok: !blocked("weigh_in"), text: "Peso registrado en los últimos 7 días" },
-    { id: "symptoms", ok: !blocked("symptoms"), text: "Sin hambre ni mareo en las últimas dos semanas" },
-    { id: "screening", ok: !blocked("screening"), text: "Respuestas de salud sin alertas" },
-    { id: "active", ok: !blocked("paused", "break", "maintain", "plan_ending"), text: "Plan activo, sin pausa ni semana de descanso" },
+      ? "2 semanas desde tu último cambio" : "2 semanas en tu plan" },
+    { id: "weight", ok: !blocked("weigh_in"), text: "Peso de los últimos 7 días" },
+    { id: "symptoms", ok: !blocked("symptoms"), text: "Sin hambre ni mareo en 2 semanas" },
+    { id: "screening", ok: !blocked("screening"), text: "Salud sin alertas" },
+    { id: "active", ok: !blocked("paused", "break", "maintain", "plan_ending"), text: "Plan activo, sin pausa" },
   ];
   if (review.faster) {
-    rules.push({ id: "floor", ok: !blocked("floor"), text: "Por encima del mínimo de {floor} kcal al día",
+    rules.push({ id: "floor", ok: !blocked("floor"), text: "Sobre el mínimo de {floor} kcal",
       params: { floor: review.floorKcal } });
   }
   const left = Math.max(0, review.accelerationsLimit - review.accelerationsUsed);
   rules.push({ id: "limit", ok: !blocked("limit", "max_pace"), text: "Te quedan {left} de {limit} aceleraciones",
     params: { left, limit: review.accelerationsLimit } });
   return rules;
+}
+
+export type PaceStatusTone = "ready" | "wait" | "care" | "info" | "done";
+
+/**
+ * Titular corto del estado de hoy: qué pasa, en una frase y un dato.
+ * El detalle completo vive en la hoja de cada nivel.
+ */
+export function paceStatus(review: MotorPaceReview, canSpeedUp: boolean, daysLeft: number):
+  { tone: PaceStatusTone; title: string; line: string; params?: Record<string, string> } {
+  if (canSpeedUp && review.faster) {
+    const sooner = review.faster.goalDay !== null && (review.current.goalDay === null || review.faster.goalDay < review.current.goalDay);
+    return { tone: "ready", title: "Puedes subir de nivel",
+      line: sooner ? "Desde mañana llegarías antes a tu meta." : "Desde mañana avanzarías más hacia tu meta." };
+  }
+  const blocker = review.fasterBlockers[0];
+  const days = daysLeft === 1 ? "Falta 1 día" : "Faltan {count} días";
+  switch (blocker) {
+    case "too_early": return daysLeft > 0
+      ? { tone: "wait", title: days, line: "Las dos primeras semanas son para que tu cuerpo se adapte.", params: { count: String(daysLeft) } }
+      : { tone: "wait", title: "Aún es pronto", line: "Las dos primeras semanas son para que tu cuerpo se adapte." };
+    case "cooldown": return daysLeft > 0
+      ? { tone: "wait", title: days, line: "Cada cambio necesita dos semanas para notarse.", params: { count: String(daysLeft) } }
+      : { tone: "wait", title: "Aún es pronto", line: "Cada cambio necesita dos semanas para notarse." };
+    case "break": return { tone: "wait", title: "Semana de descanso", line: "Tu plan descansa a propósito esta semana." };
+    case "symptoms": return { tone: "care", title: "Mantén tu ritmo por ahora", line: "Registraste hambre o mareo hace poco." };
+    case "weigh_in": return { tone: "info", title: "Falta tu peso de la semana", line: "Con él calculamos el cambio con datos reales." };
+    case "goal": return { tone: "info", title: "Acelerar no aplica a tu objetivo", line: "Es para quienes quieren bajar de peso o definir." };
+    case "no_target": return { tone: "info", title: "Falta tu peso meta", line: "Agrégalo para saber cuánto antes llegarías." };
+    case "max_pace": return { tone: "info", title: "Ya vas al máximo", line: "Estás en el ritmo más intenso del programa." };
+    case "limit": return { tone: "info", title: "Usaste tus aceleraciones", line: "Puedes seguir a este ritmo o bajarlo cuando quieras." };
+    case "screening": return { tone: "care", title: "Primero, tu equipo de salud", line: "Tus respuestas de salud piden acompañamiento." };
+    case "paused": return { tone: "care", title: "Tu plan está en pausa", line: "Podrás subir cuando se reanude." };
+    case "maintain": return { tone: "info", title: "Estás en mantenimiento", line: "Ahora tu plan cuida lo que lograste." };
+    case "plan_ending": return { tone: "info", title: "Tu programa termina hoy", line: "Ya no quedan días por acelerar." };
+    case "floor": return { tone: "care", title: "Tu ritmo es el adecuado", line: "Más rápido comerías menos de lo seguro para ti." };
+    case "no_effect": return { tone: "info", title: "Sin cambios por ahora", line: "Acelerar no cambiaría tu plan hoy." };
+    default: return { tone: "info", title: "Tu ritmo de hoy", line: "Acelerar no está disponible en este momento." };
+  }
 }
 
 /** Cuánto del camino entre el peso de hoy y la meta se habría recorrido al terminar (0–1). */
@@ -75,6 +191,16 @@ export function paceBlockerText(code: MotorPaceBlocker): string {
     case "floor": return "Con un ritmo más rápido comerías menos de lo seguro para ti. Tu ritmo actual es el adecuado.";
     case "no_effect": return "Acelerar no cambiaría tu plan en este momento.";
     default: return "Acelerar no está disponible para tu plan en este momento.";
+  }
+}
+
+/** Por qué no se puede bajar el ritmo (el motor casi nunca lo impide). */
+export function paceSlowerBlockerText(code: MotorPaceBlocker): string {
+  switch (code) {
+    case "min_pace": return "Ya vas al ritmo más suave del programa.";
+    case "maintain": return "Ya estás cuidando lo que lograste. En mantenimiento tu plan no cambia de ritmo.";
+    case "plan_ending": return "Tu programa termina hoy, así que no quedan días por cambiar.";
+    default: return "Bajar el ritmo no está disponible para tu plan en este momento.";
   }
 }
 
