@@ -8,7 +8,7 @@ type View = { screen: string; owner: string };
 type NodeInfo = ReturnType<typeof describeControl>;
 type Flight = (element: HTMLElement, signal: AbortSignal) => Promise<void>;
 type Decision = (name: string, signal: AbortSignal, sos?: "call" | "alert") => Promise<boolean>;
-const controls = "button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
+const controls = "[data-vita-plan-read],button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=link],[role=checkbox],[role=switch],[role=option],[tabindex='0'],ion-button,ion-segment-button,ion-toggle,ion-checkbox,ion-select,ion-item[button],ion-back-button,.screen-scroll,[aria-roledescription=carousel]";
 const denied = "[data-vita-block],.vita-pilot-portal,.hm2-dock-vita,.vita-capture,[data-vita-risk=blocked],input[type=password],input[type=file],[autocomplete*=password],[autocomplete=one-time-code],[autocomplete^=cc-]";
 const thirdParty = "[data-vita-untrusted],.chat-message,.document-viewer,.community-post,article";
 const sensitive = /\b(pagar|pago|pay|payment|checkout|tarjeta bancaria|eliminar (mi )?(cuenta|datos)|borrar (mi )?(cuenta|datos)|delete (account|data)|consentimiento|consent|cerrar sesion|salir de la cuenta|log ?out|sign out|pauta|prescripcion|prescription|receta|contrasena|password|credential|pin|clave|token|codigo|verification code)\b/;
@@ -192,9 +192,21 @@ function describeControl(el: HTMLElement, screen: string) {
   const untrusted = !!within(el,"[data-vita-untrusted],.chat-message,.document-viewer") ||
     (external && (!trustedLabel || !communityActions.has(fold(name)))) ||
     (community && !navigation && !communityTab && !communityActions.has(fold(name)) && role !== "scroll");
+  // Solo exponer la etiqueta de la sección, nunca el valor sanitario.
+  let planSection: {role:string; name:string; focused:boolean} | undefined;
+  if (el.hasAttribute("data-vita-plan-read")) {
+    const goal = screen === "wellness-goal" && el.matches('div.wl-chips[data-vita-plan-read="goal"]');
+    const pace = screen === "wellness-pace" && el.matches('ol.hm2-pc-ladder[data-vita-plan-read="pace"]');
+    const allowed = (goal || pace) && !disabled && !untrusted && !external && !manual && risk !== "blocked" &&
+      !within(el,denied + ",[data-vita-risk=confirm],button,a,form") && !!clean(el.textContent ?? "");
+    risk = allowed ? "free" : "blocked";
+    if (allowed) planSection = {role: pace ? "list" : "group", name: goal ? "Ver objetivo" : "Ver ritmo",
+      focused: document.activeElement === el};
+  }
   const code = risk === "blocked" && !external ? capability(name) : undefined;
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
+    ...planSection,
     ...(code ? {capability: code} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
     position: role === "scroll" ? Math.round((scroll ?? el).scrollTop) : slide,
@@ -222,6 +234,11 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
 }
 function perform(el: HTMLElement, step: Instruction) {
   if (homeScroll(el) && step.action !== "scroll") return false;
+  if (el.hasAttribute("data-vita-plan-read")) {
+    if (!["tap","open"].includes(step.action)) return false;
+    el.focus({preventScroll:true});
+    return document.activeElement === el;
+  }
   switch (step.action) {
     case "clear":
     case "type":
