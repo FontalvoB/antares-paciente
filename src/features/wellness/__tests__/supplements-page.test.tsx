@@ -39,6 +39,12 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useQueryClient: () => ({ invalidateQueries: invalidate }),
 }));
+// El avance se prueba aparte (medication-insights.test.tsx); aquí no hay servidor ni QueryClient.
+const refreshInsights = vi.fn(() => Promise.resolve([]));
+vi.mock("../../../hooks/useMedicationInsights", () => ({
+  useSupplementInsights: () => ({ data: undefined, isLoading: false, isError: false, refetch: vi.fn() }),
+  useInvalidateMedicationInsights: () => refreshInsights,
+}));
 vi.mock("../../../context/AppContext", () => ({ useApp: () => ({ showToast: toast, navigate, goBack }) }));
 vi.mock("../../../utils/medicationsApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../utils/medicationsApi")>()),
