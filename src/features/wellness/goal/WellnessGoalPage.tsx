@@ -156,7 +156,7 @@ export function WellnessGoalPage() {
             >
               <header className="wl-step-head">
                 {current && (
-                  <div className="wl-chips">
+                  <div className="wl-chips" tabIndex={-1} data-vita-plan-read="goal">
                     <IonBadge color="primary">
                       {t("Objetivo actual: {goal}", {
                         goal: t(GOAL_LABEL[current.goal]),

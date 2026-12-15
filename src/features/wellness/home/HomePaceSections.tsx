@@ -12,7 +12,7 @@ import type { MotorPaceCode, MotorPaceOption, MotorPaceReview } from "./motor-pa
 export function PaceLadder({ current, next }: { current: MotorPaceCode; next?: MotorPaceCode }) {
   const { t } = useI18n();
   return (
-    <ol className="hm2-pc-ladder" aria-label={t("Niveles de ritmo")}>
+    <ol className="hm2-pc-ladder" tabIndex={-1} data-vita-plan-read="pace" aria-label={t("Niveles de ritmo")}>
       {PACE_STEPS.map((step) => {
         const mark = step.code === next ? "Desde mañana" : step.code === current ? "Ahora" : null;
         return (

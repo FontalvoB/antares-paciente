@@ -118,6 +118,16 @@ try {
       const request = route.request();
       const path = new URL(request.url()).pathname;
       const reply = json => route.fulfill({json});
+      if (request.method() === "GET" && path === "/api/v1/people/me/plan/pace") {
+        const option = (pace,kcal) => ({pace,kcal,goalDay:null,goalDate:null,endWeightKg:null});
+        return reply({
+          goal:"bajar", ver:1, today:1, fromDay:2,
+          fromDate:new Date(Date.now()+86400000).toISOString().slice(0,10), floorKcal:1200,
+          current:option("s",1800), faster:option("m",1700), fasterBlockers:[],
+          fasterAvailableDay:null, fasterAvailableDate:null, slower:null, slowerBlockers:["min_pace"],
+          accelerationsUsed:0, accelerationsLimit:2,
+        });
+      }
       if (path.endsWith("/demo/app/status")) return reply({hasPaidJourney: true});
       if (path.endsWith("/account-legal-consents"))
         return reply({locale:"es",enforcementEnabled:true,acceptanceRequired:false,

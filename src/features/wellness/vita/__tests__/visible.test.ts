@@ -423,3 +423,21 @@ it("el selector semanal no reutiliza un día cuyo contenido cambió",async()=>{
   expect(await act()).toBe("stale");
   expect(click).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["wellness-goal",'<div class="wl-chips" tabindex="-1" data-vita-plan-read="goal">Dato propio</div>',"Ver objetivo"],
+  ["wellness-pace",'<ol class="hm2-pc-ladder" tabindex="-1" data-vita-plan-read="pace"><li>Dato propio</li></ol>',"Ver ritmo"],
+])("enfoca la sección real de %s sin enviar valores ni activar cambios",async(screen,markup,label)=>{
+  document.body.dataset.view=screen;
+  const f=fixture(markup);
+  expect(f.snapshot.nodes[0]).toMatchObject({risk:"free",name:label,focused:false});
+  expect(JSON.stringify(f.snapshot)).not.toContain("Dato propio");
+  expect(await f.act("open")).toBe("dispatched");
+  expect(f.control.observe().nodes[0]).toMatchObject({focused:true});
+  expect(f.click).not.toHaveBeenCalled();
+  expect(f.decide).not.toHaveBeenCalled();
+  f.node.dataset.vitaUntrusted="true";
+  expect(f.control.observe().nodes[0].risk).toBe("blocked");
+  document.body.dataset.view="home";
+  expect(fixture(markup).snapshot.nodes[0].risk).toBe("blocked");
+});
