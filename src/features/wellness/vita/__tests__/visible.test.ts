@@ -20,35 +20,6 @@ function fixture(markup: string) {
     control.act({ref,action,value},controller.signal,fly,decide);
   return {control,node,snapshot,context,act,decide,click,fly,controller};
 }
-it.each(["Martes, Fuerza, hoy","Tuesday, Strength, today"])("resuelve el día de ejercicio: %s",async label=>{
-  document.body.dataset.view="wellness-exercise";
-  const {snapshot,node,act,click,decide}=fixture(`<button type="button" class="ex-week-day"
-    aria-controls="ex-week-detail" aria-pressed="false" aria-label="${label}"></button>`);
-  expect(snapshot.nodes[0]).toMatchObject({name:"Martes",risk:"free",selected:"false"});
-  expect(node.getAttribute("aria-label")).toBe(label);
-  expect(await act()).toBe("dispatched");
-  expect(click).toHaveBeenCalledOnce();
-  expect(decide).not.toHaveBeenCalled();
-});
-it.each(["7 días","7 days"])("solo el historial de vitales expone Última semana: %s",label=>{
-  document.body.dataset.view="wellness-vitals";
-  const {node,control,context}=fixture(`<ion-segment-button>${label}</ion-segment-button>`);
-  const history=document.createElement("section");
-  history.className="wv-history";
-  document.body.append(history);
-  history.append(node);
-  expect(control.observe().nodes[0]).toMatchObject({name:"Última semana",risk:"free"});
-  context.screen="wellness-year";
-  expect(control.observe().nodes[0].name).toBe(label);
-});
-it("el selector semanal no reutiliza un día cuyo contenido cambió",async()=>{
-  document.body.dataset.view="wellness-exercise";
-  const {node,act,click}=fixture(`<button type="button" class="ex-week-day"
-    aria-controls="ex-week-detail" aria-pressed="false" aria-label="Martes, hoy"></button>`);
-  node.setAttribute("aria-label","Martes, hecha");
-  expect(await act()).toBe("stale");
-  expect(click).not.toHaveBeenCalled();
-});
 it("solo expone la tarjeta parcialmente tapada si queda una zona alcanzable",()=>{
   const {node,control}=fixture('<button data-vita-read>Año 365</button>');
   vi.mocked(node.getBoundingClientRect).mockReturnValue(new DOMRect(0,600,120,140));
@@ -243,4 +214,34 @@ describe("referencias efímeras del piloto", () => {
     expect(f.decide).not.toHaveBeenCalled();
     expect(JSON.stringify(f.control.observe())).not.toContain("123");
   });
+});
+
+it.each(["Martes, Fuerza, hoy","Tuesday, Strength, today"])("resuelve el día de ejercicio: %s",async label=>{
+  document.body.dataset.view="wellness-exercise";
+  const {snapshot,node,act,click,decide}=fixture(`<button type="button" class="ex-week-day"
+    aria-controls="ex-week-detail" aria-pressed="false" aria-label="${label}"></button>`);
+  expect(snapshot.nodes[0]).toMatchObject({name:"Martes",risk:"free",selected:"false"});
+  expect(node.getAttribute("aria-label")).toBe(label);
+  expect(await act()).toBe("dispatched");
+  expect(click).toHaveBeenCalledOnce();
+  expect(decide).not.toHaveBeenCalled();
+});
+it.each(["7 días","7 days"])("solo el historial de vitales expone Última semana: %s",label=>{
+  document.body.dataset.view="wellness-vitals";
+  const {node,control,context}=fixture(`<ion-segment-button>${label}</ion-segment-button>`);
+  const history=document.createElement("section");
+  history.className="wv-history";
+  document.body.append(history);
+  history.append(node);
+  expect(control.observe().nodes[0]).toMatchObject({name:"Última semana",risk:"free"});
+  context.screen="wellness-year";
+  expect(control.observe().nodes[0].name).toBe(label);
+});
+it("el selector semanal no reutiliza un día cuyo contenido cambió",async()=>{
+  document.body.dataset.view="wellness-exercise";
+  const {node,act,click}=fixture(`<button type="button" class="ex-week-day"
+    aria-controls="ex-week-detail" aria-pressed="false" aria-label="Martes, hoy"></button>`);
+  node.setAttribute("aria-label","Martes, hecha");
+  expect(await act()).toBe("stale");
+  expect(click).not.toHaveBeenCalled();
 });
