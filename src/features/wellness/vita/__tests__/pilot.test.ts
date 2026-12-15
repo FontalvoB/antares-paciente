@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseFrame, pilotControl, safeToMove, sessionLost, visit } from "../pilot";
+import { consentGate, parseFrame, pilotControl, safeToMove, sessionLost, visit } from "../pilot";
 import { ApiError } from "../../../../utils/apiClient";
 import contract from "../pilot-catalog.json";
 import { vitaScreens } from "../../../../utils/vitaActions";
@@ -94,6 +94,17 @@ describe("piloto", () => {
     await visit("nutrition.summary", undefined, orb, new AbortController().signal);
     expect(node.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
     expect(orb.animate).toHaveBeenCalledOnce();
+  });
+  it("el muro de permiso detiene la visita sin aceptar por la persona", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const accept = vi.fn();
+    document.body.innerHTML = '<section class="wellness-privacy-gate"><button>Aceptar</button></section>';
+    document.querySelector("button")!.onclick = accept;
+    const signal = new AbortController().signal;
+    expect(consentGate()).not.toBeNull();
+    await expect(visit("screen.heading", "wellness-weight", document.createElement("div"), signal))
+      .rejects.toThrow("PILOT_CONSENT");
+    expect(accept).not.toHaveBeenCalled();
   });
   it("movimiento reducido, adaptador local y cancelación sin clic sintético", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));

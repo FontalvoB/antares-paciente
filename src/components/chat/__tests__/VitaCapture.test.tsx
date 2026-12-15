@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeVitaActions } from "../../../utils/vitaActions";
 import { ApiError } from "../../../utils/apiClient";
 import { VitaActions } from "../VitaActions";
+import { displayValue } from "../captureFields";
 
 const mock = vi.hoisted(() => ({ api: vi.fn(), owner: "a", edit: vi.fn(), refresh: vi.fn() }));
 vi.mock("../../../services/chat/vita-refresh", () => ({ refreshVitaCapture: mock.refresh }));
@@ -126,3 +127,14 @@ it.each(["2026-02-29", "2026-02-31", "2026-04-31", "2024-02-29"])("valida el cal
     expect(mock.api).not.toHaveBeenCalled();
   }
 });
+
+it.each([["mild", "Leve", "Mild"], ["moderate", "Moderado", "Moderate"], ["severe", "Intenso", "Severe"]])(
+  "muestra la intensidad %s del síntoma", (severity, es, en) => {
+    const symptom = { ...proposal(), kind: "record_symptom" as const, resumen: "Síntoma",
+      campos: { symptom: "headache", severity } };
+    expect(normalizeVitaActions([symptom])).toEqual([symptom]);
+    render(<VitaActions actions={[symptom]} />);
+    expect(screen.getByText("Intensidad")).toBeTruthy();
+    expect(screen.getByText(es)).toBeTruthy();
+    expect(displayValue("severity", severity, "en")).toBe(en);
+  });

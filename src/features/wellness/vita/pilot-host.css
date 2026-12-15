@@ -58,6 +58,9 @@
   gap: 8px;
 }
 
+.vita-pilot-consent { flex-wrap: wrap; justify-content: flex-end; }
+.vita-pilot-consent > span { flex: 1 0 100%; }
+.vita-pilot-consent ion-button { min-height: 44px; }
 .vita-pilot-sheet header strong { font-size: 1.1rem; }
 .vita-pilot-sheet ion-input { margin-bottom: 10px; }
 .vita-pilot-sheet ion-button { min-height: 44px; min-width: 44px; }

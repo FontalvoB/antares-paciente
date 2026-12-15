@@ -12,7 +12,7 @@ const fieldsByKind = {
   record_checkin: ["moodScore", "localDate"],
   close_day: ["localDate", "moodScore"],
   complete_protocol_step: ["step", "localDate"],
-  record_symptom: ["symptom", "observedAt"],
+  record_symptom: ["symptom", "severity", "observedAt"],
   complete_exercise: ["localDate", "day", "minutes"],
 } as const;
 

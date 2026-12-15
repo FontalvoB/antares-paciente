@@ -19,7 +19,7 @@ import type { Screen } from "../../../types";
 import { ApiError, apiPost } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
-import { mounted, parseFrame, safeToMove, sessionLifetime, sessionLost, visit, visitElement } from "./pilot";
+import { consentGate, mounted, parseFrame, safeToMove, sessionLifetime, sessionLost, visit, visitElement } from "./pilot";
 import { VisibleControls, type Instruction } from "./visible";
 import { vitaScreens } from "../../../utils/vitaActions";
 import { spokenDecision } from "./spokenDecision";
@@ -86,6 +86,8 @@ export function PilotHost({ session }: { session: PilotSession }) {
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
+  // Destino cuyo permiso falta en este dispositivo. El aviso lo abre, nunca lo acepta.
+  const [consent, setConsent] = useState<Screen>();
   const [question, setQuestion] = useState("");
   const [repeat, setRepeat] = useState(false);
   const [special, setSpecial] = useState<"call" | "alert">();
@@ -94,6 +96,21 @@ export function PilotHost({ session }: { session: PilotSession }) {
   const [editing, setEditing] = useState(false);
   const move = useRef<() => void>(() => {});
   useEffect(() => { move.current(); }, [app.screen]);
+  useEffect(() => {
+    if (!consent) return;
+    const settle = () => requestAnimationFrame(() => { if (!consentGate()) setConsent(undefined); });
+    document.addEventListener("click", settle);
+    return () => document.removeEventListener("click", settle);
+  }, [consent]);
+  const reviewConsent = async () => {
+    if (!consent) return;
+    if (app.screen !== consent) app.navigate(consent);
+    setConsent(undefined);
+    const gate = await mounted(() => consentGate() ?? undefined, session.signal).catch(() => undefined);
+    if (!gate) return;
+    gate.tabIndex = -1;
+    gate.focus();
+  };
   useLayoutEffect(() => {
     const header = sheet.current?.querySelector("header");
     const button = document.querySelector<HTMLElement>("[data-piloting]");
@@ -291,9 +308,18 @@ export function PilotHost({ session }: { session: PilotSession }) {
       }
     };
 
+    const clear = () => {
+      if (consentGate()) throw Error("PILOT_CONSENT");
+      if (!safeToMove()) throw Error("PILOT_DIRTY");
+    };
+    const missingConsent = (error: unknown) => {
+      const missing = error instanceof Error && error.message === "PILOT_CONSENT" && !signal.aborted;
+      if (missing) setConsent(latest.current.screen);
+      return missing;
+    };
     const goto = async (destination: Screen) => {
       guard();
-      if (!safeToMove()) throw Error("PILOT_DIRTY");
+      clear();
       planned = destination;
       if (latest.current.screen !== destination) latest.current.navigate(destination);
       await mounted(() => latest.current.screen === destination ? true : undefined, signal);
@@ -447,12 +473,14 @@ export function PilotHost({ session }: { session: PilotSession }) {
         if (!frame.steps.length) continue;
         setDraft(undefined);
         setEditing(false);
+        setConsent(undefined);
         active = true;
         setRunning(true);
         latest.current.minimizeVoice();
         await mounted(() => document.querySelector(".voice-modal.show-modal") ? undefined : true, signal);
         await takeOff();
         const group = frame.steps.filter((s): s is CaptureAction => s.type === "capture_proposal");
+        try {
         if (group.length > 1 && !await confirmBatch(group)) {
           active = false;
           setRunning(false);
@@ -461,7 +489,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
         }
         for (const step of frame.steps.slice(group.length > 1 ? group.length : 0)) {
           guard();
-          if (!safeToMove()) throw Error("PILOT_DIRTY");
+          clear();
           planned = latest.current.screen;
           if (step.type === "navigate") await goto(step.destination);
           else if (step.type === "capture_proposal") {
@@ -470,6 +498,11 @@ export function PilotHost({ session }: { session: PilotSession }) {
           else await visit(step.target, planned, orb, signal,
             !["scroll_to", "highlight"].includes(step.type));
           await send("mounted");
+        }
+        } catch (error) {
+          // Sin permiso no hay tarjeta: se descarta el plan y la llamada sigue atendiendo.
+          if (!missingConsent(error)) throw error;
+          await send("cancel");
         }
         active = false;
         setRunning(false);
@@ -553,6 +586,9 @@ export function PilotHost({ session }: { session: PilotSession }) {
         await takeOff();
         await goto(destination as Screen);
         await send("screen");
+      } catch (error) {
+        missingConsent(error);
+        throw error;
       } finally {
         land();
         local = active = false;
@@ -635,6 +671,11 @@ export function PilotHost({ session }: { session: PilotSession }) {
         {ready && !editing && <p role="status">{t("Di «sí» o toca Confirmar.")}</p>}
       </div>}</>}
     </section>}
+    {consent && <div className="vita-pilot-note vita-pilot-consent" role="status">
+      <span>{t("Falta tu permiso de datos sensibles en este dispositivo. No se guardó nada.")}</span>
+      <IonButton fill="clear" onClick={() => setConsent(undefined)}>{t("Cerrar")}</IonButton>
+      <IonButton onClick={() => void reviewConsent()}>{t("Revisar permiso")}</IonButton>
+    </div>}
     {notice && <div className="vita-pilot-note" role="status">{t(notice)}
       <IonButton fill="clear" onClick={() => setNotice("")}>{t("Cerrar")}</IonButton>
     </div>}

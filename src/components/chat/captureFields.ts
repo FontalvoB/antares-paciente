@@ -4,7 +4,7 @@ export const captureLabels: Record<string, string> = {
   mealCode: "Comida", calories: "Energía (kcal)", proteinG: "Proteína (g)",
   carbsG: "Carbohidratos (g)", fatG: "Grasa (g)", fiberG: "Fibra (g)",
   amountMl: "Agua (ml)", moodScore: "Ánimo", localDate: "Fecha",
-  step: "Paso", symptom: "Síntoma", day: "Día del plan", minutes: "Duración (min)",
+  step: "Paso", symptom: "Síntoma", severity: "Intensidad", day: "Día del plan", minutes: "Duración (min)",
 };
 
 const metrics: Record<string, string> = {
@@ -31,6 +31,12 @@ export function displayValue(field: string, value: string | number, language: st
       mer: ["Merienda", "Snack"], cen: ["Cena", "Dinner"],
     };
     return meals[value]?.[language === "en" ? 1 : 0] ?? value;
+  }
+  if (field === "severity") {
+    const levels: Record<string, [string, string]> = {
+      mild: ["Leve", "Mild"], moderate: ["Moderado", "Moderate"], severe: ["Intenso", "Severe"],
+    };
+    return levels[value]?.[language === "en" ? 1 : 0] ?? String(value);
   }
   if (typeof value === "number") return new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(value);
   if (field === "observedAt" || field === "scheduledAt") {
