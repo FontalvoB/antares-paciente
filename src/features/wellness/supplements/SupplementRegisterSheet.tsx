@@ -1,3 +1,4 @@
+import { supplementStep } from "./supplement-step";
 import { useRef, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonInput, IonNote } from "@ionic/react";
 import { shieldCheckmarkOutline } from "ionicons/icons";
@@ -234,14 +235,14 @@ export function SupplementRegisterForm({
 
       <fieldset className="sp-block">
         <legend className="sp-block-label">{t("Dosis")}</legend>
-        <div className="sp-dose-row">
+        <div className="sp-dose-row" data-vita-draft="supplement-dose">
           <Stepper
             label={t("Dosis")}
             value={dosage}
             onChange={setDosage}
             min={0.5}
             max={1000}
-            step={dosage < 5 ? 0.5 : 1}
+            step={supplementStep(dosage)}
             size="md"
             format={number}
             disabled={saving}
