@@ -121,6 +121,7 @@ function ContactSection() {
         <label htmlFor="pf-email">{t("Correo")}</label>
         <IonInput
           id="pf-email"
+          aria-label={t("Correo")}
           className="fld"
           type="email"
           value={email}
@@ -133,6 +134,7 @@ function ContactSection() {
         <label htmlFor="pf-cel">{t("Celular")}</label>
         <IonInput
           id="pf-cel"
+          aria-label={t("Celular")}
           className="fld"
           type="tel"
           value={cel}
@@ -456,6 +458,8 @@ export function ProfilePage() {
                     button
                     detail={false}
                     className="pf-menu-row"
+                    aria-label={t("Preferencias de notificaciones")}
+                    data-vita-read="true"
                     onClick={() => navigate("wellness-notifications")}
                   >
                     <span slot="start" className="pf-menu-icon neutral">
@@ -472,6 +476,8 @@ export function ProfilePage() {
                     button
                     detail={false}
                     className="pf-menu-row"
+                    aria-label={t("WhatsApp")}
+                    data-vita-read="true"
                     onClick={() => setWhatsAppOpen(true)}
                   >
                     <span slot="start" className="pf-menu-icon mint">
@@ -487,6 +493,8 @@ export function ProfilePage() {
                     button
                     detail={false}
                     className="pf-menu-row"
+                    aria-label={t("Idioma")}
+                    data-vita-risk="confirm"
                     onClick={toggleLang}
                   >
                     <span slot="start" className="pf-menu-icon neutral">
@@ -506,6 +514,8 @@ export function ProfilePage() {
                     button
                     detail={false}
                     className="pf-menu-row"
+                    aria-label={t("Privacidad y datos")}
+                    data-vita-read="true"
                     onClick={() => navigate("wellness-privacy")}
                   >
                     <span slot="start" className="pf-menu-icon neutral">

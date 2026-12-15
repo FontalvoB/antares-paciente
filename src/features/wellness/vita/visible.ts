@@ -44,7 +44,7 @@ function accessible(el: HTMLElement) {
   const ids = el.getAttribute("aria-labelledby")?.split(/\s+/).map(id => document.getElementById(id)?.textContent).join(" ");
   const label = el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement
     ? el.labels?.[0]?.textContent : undefined;
-  return clean(el.getAttribute("aria-label") || ids || label || host?.getAttribute("label") ||
+  return clean(el.getAttribute("aria-label") || ids || label || host?.getAttribute("aria-label") || host?.getAttribute("label") ||
     el.getAttribute("placeholder") || el.title || (el.matches("select,textarea,.screen-scroll") ? "" : el.innerText || el.textContent || ""));
 }
 function describeControl(el: HTMLElement, screen: string) {
@@ -61,6 +61,7 @@ function describeControl(el: HTMLElement, screen: string) {
   const form = within(el,"form");
   const danger = within(el,"[role=dialog],ion-alert,ion-action-sheet,ion-modal,dialog");
   const readOnly = role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
+    (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
   const manual = /\b(cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|change prescription)\b/.test(text);
@@ -77,11 +78,14 @@ function describeControl(el: HTMLElement, screen: string) {
   else if (el.matches("[data-sos-access]")) risk = "free";
   else if (sos === "call" || sos === "alert") risk = "sos";
   else if (/\b(sos|llamar|avisar|emergency call|call emergency)\b/.test(text)) risk = "blocked";
+  else if (screen === "medications" && /^(registrar efecto|log side effect|record side effect)$/.test(fold(name))) risk = "confirm";
   else if (screen === "medications" && /\b(toma|tomar|tomado|tomada|tome|registrar|omitir|posponer|take|taken|skip|snooze)\b/.test(text)) risk = "capture";
   else if (external && !trustedLabel && role !== "textbox") risk = "blocked";
   else if (communityEffect || within(el,"[data-vita-risk=confirm]") || effect.test(text) ||
     isSubmit) risk = "confirm";
-  else if (role === "scroll" || role === "tab" || role === "textbox" || el.matches("summary,ion-back-button,[aria-controls][aria-expanded],input[type=search]") ||
+  else if ((screen === "wellness-supplements-new" && /^(unidad|unit)$/.test(fold(name))) ||
+    (["wellness-supplements-new","wellness-checkin"].includes(screen) && role === "radio") ||
+    role === "scroll" || role === "tab" || role === "textbox" || el.matches("summary,ion-back-button,[aria-controls][aria-expanded],input[type=search]") ||
     /^(abrir|ver|leer|mostrar|filtrar|buscar|open|view|read|show|filter|search)\b/.test(text) ||
     (role === "textbox" && within(el,"[data-vita-draft]")) || (within(el,".app-dock") && name) ||
     /^(volver( a inicio)?|inicio|atras|back|go back|hoy|plan|historial|today|history|ver mas|mostrar mas|filtrar|buscar)$/.test(fold(name))) risk = "free";
@@ -104,8 +108,9 @@ function localKey(el: HTMLElement, view: View, info: NodeInfo) {
 function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
   for (const child of root.children) {
     if (!(child instanceof HTMLElement) || child.matches("[hidden],[inert],.vita-pilot-portal,.hm2-dock-vita")) continue;
-    if (child.matches(controls)) yield child;
-    if (child.shadowRoot && !child.matches(controls)) yield* walk(child.shadowRoot);
+    const control = child.matches(controls + ",[role=radio],ion-radio,ion-item[data-vita-read],ion-item[data-vita-risk]");
+    if (control) yield child;
+    if (child.shadowRoot && !control) yield* walk(child.shadowRoot);
     yield* walk(child);
   }
 }

@@ -79,6 +79,7 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>) {
             <IonChip
               key={option.value}
               role={props.multiple ? "checkbox" : "radio"}
+              aria-label={option.label}
               aria-checked={checked ? "true" : "false"}
               aria-disabled={disabled ? "true" : undefined}
               tabIndex={disabled ? -1 : focusable ? 0 : -1}

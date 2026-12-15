@@ -227,6 +227,7 @@ export function ChoiceGroup<T extends string>({
             key={option.value}
             value={option.value}
             className="wc-choice"
+            aria-label={option.label}
             aria-describedby={option.hint ? `wc-${field}-${option.value}-hint` : undefined}
             labelPlacement="end"
             justify="start"
