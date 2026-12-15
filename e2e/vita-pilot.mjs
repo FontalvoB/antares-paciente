@@ -384,6 +384,8 @@ try {
         [...dock.querySelectorAll("ion-button:not([data-sos-access])")].every(el => el.closest("[inert]"))), true);
       await page.waitForTimeout(500);
       await shot("proposal");
+      // Mientras la tarjeta espera, hablar encima de Vita no la cancela.
+      assert.equal(await page.evaluate(() => window.qaPilot.reviewing), true);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       if (mode === "drag") {
         const box = await page.locator(".hm2-dock-vita").boundingBox();

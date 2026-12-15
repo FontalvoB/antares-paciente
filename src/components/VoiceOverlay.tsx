@@ -878,7 +878,8 @@ export function VoiceOverlay() {
     } catch {
       return;
     }
-    if (!pilot?.heard) pilot?.stop();
+    // Responder «sí» mientras Vita pregunta también interrumpe: la tarjeta sigue esperando.
+    if (!pilot?.heard && !pilot?.reviewing) pilot?.stop();
     sdkSession!.transcript.end();
     setThinking(false);
     setBotLine("");
