@@ -50,6 +50,14 @@ function visible(el: HTMLElement) {
       (el.getRootNode() instanceof ShadowRoot && (el.getRootNode() as ShadowRoot).host === hit));
   };
   if (reachable(y)) return true;
+  // Si solo la Perla tapa el centro, comprobar el lateral de la misma toma pendiente.
+  if (el.matches('ion-button.sp-take[data-vita-risk="confirm"]') &&
+      document.elementFromPoint(x,y)?.closest(".hm2-dock-vita") &&
+      el.closest(".sp-today")?.querySelectorAll("ion-button.sp-take").length === 1) {
+    const left = Math.max(0,r.left), right = Math.min(innerWidth,r.right);
+    return right-left >= 48 && Math.min(innerHeight,r.bottom)-Math.max(0,r.top) >= 24 &&
+      [left+16,right-16].some(mid => [mid-12,mid,mid+12].every(px => reachable(y,px)));
+  }
   // La Perla en reposo puede cubrir el centro. Exigir una zona alcanzable de la
   // misma tarjeta antes de centrarla con scroll y volver a validar su referencia.
   if (!el.matches("[data-vita-read]") || r.height <= 44 || r.top < 0 ||
