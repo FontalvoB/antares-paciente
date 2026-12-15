@@ -61,6 +61,8 @@ import { sessionUserId } from "../utils/sessionIdentity";
 import {
   requestVoiceSession,
   revokeVoiceSession,
+  voiceCloseCause,
+  type VoiceCloseCause,
   voiceSessionStartOptions,
   linkedVoiceSessionId,
   VoiceSessionContractError,
@@ -110,6 +112,7 @@ interface ActiveVoiceSession {
   serverSession?: VoiceSession;
   boundSessionId?: string;
   revoked?: boolean;
+  closeCause?: VoiceCloseCause;
   controller: AbortController;
   messages: Map<string, ChatMessage>;
   greeted?: "es" | "en";
@@ -570,6 +573,7 @@ export function VoiceOverlay() {
       voiceClosing.current = revokeVoiceSession(
         session.serverSession.sessionId,
         session.accessToken,
+        session.closeCause,
       ).then(async (closed) => {
         await previousClose;
         failedRevocation.current = closed ? null : session;
@@ -888,12 +892,14 @@ export function VoiceOverlay() {
     }
   };
 
-  const onDisconnect = useCallback(() => {
+  const onDisconnect = useCallback((details?: Parameters<typeof voiceCloseCause>[0]) => {
     try {
       assertSession(sdkSession, true);
     } catch {
       return;
     }
+    // El cierre del servidor viaja con el motivo para poder explicar un corte.
+    if (sdkSession) sdkSession.closeCause ??= voiceCloseCause(details);
     if (!wasConnectedRef.current) return;
     wasConnectedRef.current = false;
     // Corte inesperado del agente: cierre amigable (el paciente puede reabrir).
@@ -1059,6 +1065,7 @@ export function VoiceOverlay() {
       closed = await revokeVoiceSession(
         failed.serverSession.sessionId,
         failed.accessToken,
+        failed.closeCause,
       );
       voiceClosing.current = Promise.resolve(closed);
       if (closed) failedRevocation.current = null;

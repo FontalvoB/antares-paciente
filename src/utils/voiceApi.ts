@@ -71,11 +71,22 @@ export function voiceSessionStartOptions(session: VoiceSession, threadId: string
   };
 }
 
+/** Por qué cortó el proveedor: solo códigos, nunca su texto libre. */
+export interface VoiceCloseCause { reason: "user" | "agent" | "error"; code?: number }
+
+export function voiceCloseCause(details?: { reason?: string; closeCode?: number; context?: { type?: string; code?: number } }): VoiceCloseCause | undefined {
+  const reason = details?.reason;
+  if (reason !== "user" && reason !== "agent" && reason !== "error") return undefined;
+  const code = details?.closeCode ?? details?.context?.code;
+  return Number.isInteger(code) ? { reason, code } : { reason };
+}
+
 /** Revoca con la credencial capturada al abrir, sin refresh ni credenciales nuevas. */
-export async function revokeVoiceSession(sessionId: string, ownerToken: string | null): Promise<boolean> {
+export async function revokeVoiceSession(sessionId: string, ownerToken: string | null, cause?: VoiceCloseCause): Promise<boolean> {
   if (!ownerToken || !sessionId) return false;
+  const query = cause ? `?reason=${cause.reason}${cause.code === undefined ? "" : `&code=${cause.code}`}` : "";
   try {
-    const response = await fetch(`${getApiBaseUrl()}/api/v1/chat/voice/session/${encodeURIComponent(sessionId)}`, {
+    const response = await fetch(`${getApiBaseUrl()}/api/v1/chat/voice/session/${encodeURIComponent(sessionId)}${query}`, {
       method: "DELETE", headers: { Authorization: `Bearer ${ownerToken}` },
       signal: AbortSignal.timeout(5000), keepalive: true,
     });
