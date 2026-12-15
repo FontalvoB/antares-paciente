@@ -6769,5 +6769,20 @@
   "Camino: empezaste en {start} kg, hoy estás en {current} kg y tu meta es {target} kg.": "Path: you started at {start} kg, you are at {current} kg today and your goal is {target} kg.",
   "No se puede cambiar.": "It can't be changed.",
   "Guardando…": "Saving…",
-  "Revisar": "Review"
+  "Revisar": "Review",
+  "Tu ruta, paso a paso": "Your route, step by step",
+  "{kg} kg": "{kg} kg",
+  "Cada cofre se abre cuando tu peso llega a ese punto.": "Each chest opens when your weight reaches that point.",
+  "En 1 mes": "In 1 month",
+  "En 3 meses": "In 3 months",
+  "En 6 meses": "In 6 months",
+  "Lo que tu plan espera": "What your plan expects",
+  "{delta} kg": "{delta} kg",
+  "Es la referencia de tu plan, no una promesa: tu ritmo real puede variar.": "This is your plan's reference, not a promise: your real pace may vary.",
+  "Qué verás aquí": "What you'll see here",
+  "Tu cambio total": "Your total change",
+  "Aparece con tu primer pesaje en el cierre del día.": "Shows up with your first weigh-in at day close.",
+  "Tu ritmo por semana": "Your weekly pace",
+  "Se calcula con pesajes de al menos una semana.": "Calculated from at least a week of weigh-ins.",
+  "Llega cuando ya hay un ritmo real.": "Arrives once there is a real pace."
 }

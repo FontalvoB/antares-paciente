@@ -1,5 +1,5 @@
 // node e2e/weight-progress-review.mjs [outDir] — Peso e IMC con el progreso del motor: resumen, camino, hitos, semanas e historial.
-// SIZE=375x667 cambia el tamaño. Escenarios: full, sparse, noheight (sin talla: sin IMC ni aviso), unavailable, error.
+// SIZE=375x667 cambia el tamaño. Escenarios: full, sparse, start (solo peso inicial), noheight (sin talla: sin IMC ni aviso), unavailable, error.
 import { mkdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { webkit, expect } from "playwright/test";
@@ -44,6 +44,9 @@ const scenarios = {
   sparse: { status: 200, body: { ...full, entries: [{ ...entriesAsc[0] }], weeks: [weeks[0]], currentKg: entriesAsc[0].kg, weeklyRateKg: null, milestones: [],
     changeKg: -0.2, changePct: -0.2, goalProgressPct: 2, weighInsLast30Days: 1, weighInWeeksInARow: 1, projectedGoalDay: null, projectedGoalDate: null,
     bestWeek: null, bestWeekDeltaKg: null, daysSinceWeighIn: 12 } },
+  start: { status: 200, body: { ...full, entries: [], weeks: [], milestones: [], currentKg: null, lastWeighInDate: null, daysSinceWeighIn: null,
+    changeKg: null, changePct: null, weeklyRateKg: null, goalProgressPct: null, remainingKg: null, weighInsLast30Days: 0, weighInWeeksInARow: 0,
+    projectedGoalDay: null, projectedGoalDate: null, bestWeek: null, bestWeekDeltaKg: null, bmi: null, startBmi: null } },
   noheight: { status: 200, body: { ...full, heightCm: null, bmi: null, startBmi: null } },
   unavailable: { status: 404, body: { error: "person_not_found" } },
   error: { status: 500, body: { error: "boom" } },
@@ -56,7 +59,7 @@ for (const [name, scenario] of Object.entries(scenarios)) {
     patientPlan: {
       objective: { goal: "def", initialWeightKg: 82, targetWeightKg: 72 },
       sync: { personId: "22222222-2222-4222-8222-222222222222", events: [],
-        logs: entriesAsc.map((e) => ({ day: e.day, date: e.date, adherence: 80, weightKg: e.kg, waistCm: null, completedExercise: true })) },
+        logs: (name === "start" ? [] : entriesAsc).map((e) => ({ day: e.day, date: e.date, adherence: 80, weightKg: e.kg, waistCm: null, completedExercise: true })) },
     },
   });
   await context.route(`${origin}/**`, async (route) => {
@@ -103,7 +106,13 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   } else if (name === "full") {
     await expect(page.locator(".hm2-wt-height-fixed")).toContainText("Talla 1,74 m");
   }
-  if (name === "full" || name === "sparse" || name === "noheight") {
+  if (name === "start") {
+    await expect(page.getByRole("heading", { name: "Tu ruta, paso a paso" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Lo que tu plan espera" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Qué verás aquí" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tu progreso" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Peso meta" })).toHaveCount(0);
+  } else if (name === "full" || name === "sparse" || name === "noheight") {
     await expect(page.getByRole("heading", { name: "Tu progreso" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tu camino" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Historial de pesajes" })).toBeVisible();

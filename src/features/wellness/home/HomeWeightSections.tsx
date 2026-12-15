@@ -4,7 +4,7 @@ import {
   alarmOutline, arrowDownOutline, arrowUpOutline, chevronDownOutline, chevronUpOutline, removeOutline,
 } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
-import type { MotorWeightEntry, MotorWeightProgress } from "./motor-weight-api";
+import type { MotorWeightEntry, MotorWeightPlanPoint, MotorWeightProgress } from "./motor-weight-api";
 import { WeightArt, type WeightArtName } from "./WeightArt";
 import "./home-weight-progress.css";
 
@@ -368,5 +368,91 @@ export function WeightNudge({ days, fmt }: { days: number | null; fmt: Formats }
       <IonIcon icon={alarmOutline} aria-hidden="true" />
       <span>{t("Hace {days} días sin pesarte", { days: fmt.whole(days) })}</span>
     </p>
+  );
+}
+
+/* ------------------------------------------------------- Solo peso inicial */
+
+/** Los cuatro puntos del camino con el peso de cada uno: sirve desde el primer día, sin pesajes. */
+export function WeightStartRoute({ start, target, fmt }: { start: number; target: number; fmt: Formats }) {
+  const { t } = useI18n();
+  if (start === target) return null;
+  return (
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-route-title">
+      <SectionHeading id="hm2-wt-route-title" art="chest">{t("Tu ruta, paso a paso")}</SectionHeading>
+      <ol className="hm2-wt-milestones">
+        {[25, 50, 75, 100].map((pct) => {
+          const final = pct === 100;
+          return (
+            <li key={pct}>
+              <WeightArt name={final ? "goal" : "chest"} size="md" dim={!final} />
+              <span className="hm2-wt-milestone-pct">{final ? t("Meta") : `${fmt.whole(pct)} %`}</span>
+              <span className="hm2-wt-milestone-note">{t("{kg} kg", { kg: fmt.one(start + (target - start) * pct / 100) })}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="hm2-wt-fine">{t("Cada cofre se abre cuando tu peso llega a ese punto.")}</p>
+    </section>
+  );
+}
+
+const EXPECTED_DAYS = [28, 91, 182] as const;
+
+/** Qué peso espera el plan en 1, 3 y 6 meses: una referencia del modelo, no una promesa. */
+export function WeightPlanExpects({ plan, start, target, today, fmt }: {
+  plan: MotorWeightPlanPoint[]; start: number; target: number | null; today: number; fmt: Formats;
+}) {
+  const { t } = useI18n();
+  // Ninguna fila pasa de la meta: después de alcanzarla el plan ya no tiene nada que "esperar".
+  const beforeGoal = (kg: number) => target === null || (start > target ? kg >= target : start < target ? kg <= target : true);
+  const rows = EXPECTED_DAYS.map((day) => plan.find((point) => point.day === day))
+    .filter((point): point is MotorWeightPlanPoint => Boolean(point && point.day > today && beforeGoal(point.kg)));
+  if (rows.length === 0) return null;
+  const label = (day: number) => day === 28 ? t("En 1 mes") : day === 91 ? t("En 3 meses") : t("En 6 meses");
+  return (
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-expects-title">
+      <SectionHeading id="hm2-wt-expects-title" art="calendar">{t("Lo que tu plan espera")}</SectionHeading>
+      <ul className="hm2-wt-expects">
+        {rows.map((point) => {
+          const change = point.kg - start;
+          return (
+            <li key={point.day}>
+              <span className="hm2-wt-expects-when"><strong>{label(point.day)}</strong><small>{fmt.day(point.date)}</small></span>
+              <span className="hm2-wt-expects-kg">{t("{kg} kg", { kg: fmt.one(point.kg) })}</span>
+              <span className="hm2-wt-week-delta">
+                <IonIcon icon={change < 0 ? arrowDownOutline : change > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
+                <span aria-hidden="true">{fmt.one(Math.abs(change))}</span>
+                <span className="hm2-wt-sr">{t("{delta} kg", { delta: fmt.signed(change) })}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="hm2-wt-fine">{t("Es la referencia de tu plan, no una promesa: tu ritmo real puede variar.")}</p>
+    </section>
+  );
+}
+
+/** Qué se desbloquea con cada pesaje; explica por qué todavía no hay cifras. */
+export function WeightUnlocks() {
+  const { t } = useI18n();
+  const steps: Array<{ art: WeightArtName; title: string; note: string }> = [
+    { art: "scale", title: t("Tu cambio total"), note: t("Aparece con tu primer pesaje en el cierre del día.") },
+    { art: "pace", title: t("Tu ritmo por semana"), note: t("Se calcula con pesajes de al menos una semana.") },
+    { art: "calendar", title: t("Tu fecha estimada"), note: t("Llega cuando ya hay un ritmo real.") },
+  ];
+  return (
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-unlocks-title">
+      <SectionHeading id="hm2-wt-unlocks-title" art="team">{t("Qué verás aquí")}</SectionHeading>
+      <ul className="hm2-wt-unlocks">
+        {steps.map((step) => (
+          <li key={step.title}>
+            <WeightArt name={step.art} size="lg" />
+            <span className="hm2-wt-unlock-text"><strong>{step.title}</strong><small>{step.note}</small></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

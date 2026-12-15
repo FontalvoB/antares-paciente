@@ -57,6 +57,18 @@ const withoutHeight = () => buildHomeBodyWeight({ kind: "unlinked" },
   { heightCm: null, metrics: [{ code: "weight", target: null, points: [{ date: day(27), value: 79.3 }, { date: day(24), value: 79.6 }] }] } as unknown as MetricsHistoryDto,
   {}, true);
 
+// Solo el peso inicial del plan (82 kg, meta 74), sin ningún pesaje.
+const startOnly = () => ({
+  ...buildHomeBodyWeight({ kind: "unlinked" }, undefined, {}, true, false, false, { date: day(1), kg: 82, source: "plan" }),
+  target: { lo: 74, hi: 74 },
+});
+const noWeighIns = (over: Partial<MotorWeightProgress> = {}) => progress({
+  entries: [], weeks: [], milestones: [], currentKg: null, lastWeighInDate: null, daysSinceWeighIn: null, changeKg: null, changePct: null,
+  weeklyRateKg: null, goalProgressPct: null, remainingKg: null, weighInsLast30Days: 0, weighInWeeksInARow: 0, projectedGoalDay: null,
+  projectedGoalDate: null, bestWeekDeltaKg: null, bestWeek: null, bmi: null, startBmi: null, today: 12,
+  plan: [{ day: 1, date: day(1), kg: 82 }, { day: 28, date: day(28), kg: 80.9 }, { day: 91, date: day(91), kg: 76.8 }, { day: 182, date: day(182), kg: 73 }], ...over,
+});
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 10, 25, 10, 0));
@@ -146,6 +158,41 @@ describe("Peso e IMC con el progreso del motor", () => {
       expect(view.getByRole("heading", { name: "Tu progreso" })).toBeTruthy();
       cleanup();
     }
+  });
+});
+
+describe("Solo el peso inicial, sin pesajes", () => {
+  it("sin el endpoint igual muestra la ruta con el peso de cada punto y qué se desbloquea", () => {
+    const view = mount(undefined, {}, startOnly());
+    const route = view.getByRole("heading", { name: "Tu ruta, paso a paso" }).closest("section")!;
+    expect(within(route).getByText("80,0 kg")).toBeTruthy();
+    expect(within(route).getByText("78,0 kg")).toBeTruthy();
+    expect(within(route).getByText("76,0 kg")).toBeTruthy();
+    expect(within(route).getByText("74,0 kg")).toBeTruthy();
+    expect(view.getByRole("heading", { name: "Qué verás aquí" })).toBeTruthy();
+    expect(view.getByText("Aparece con tu primer pesaje en el cierre del día.")).toBeTruthy();
+    // La ruta ya dice la meta: no se repite en una tarjeta aparte.
+    expect(view.queryByText("Peso meta")).toBeNull();
+    expect(view.queryByText("En 1 mes")).toBeNull();
+    expect(view.queryByRole("heading", { name: "Tu progreso" })).toBeNull();
+  });
+
+  it("con el endpoint suma lo que el plan espera, sin pasarse de la meta", () => {
+    const view = mount({ status: "ready", progress: noWeighIns() }, {}, startOnly());
+    const expects = view.getByRole("heading", { name: "Lo que tu plan espera" }).closest("section")!;
+    expect(within(expects).getByText("En 1 mes")).toBeTruthy();
+    expect(within(expects).getByText("80,9 kg")).toBeTruthy();
+    expect(within(expects).getByText("En 3 meses")).toBeTruthy();
+    // 73 kg ya sería pasar la meta de 74: esa fila no se muestra.
+    expect(within(expects).queryByText("En 6 meses")).toBeNull();
+    expect(within(expects).getByText("Es la referencia de tu plan, no una promesa: tu ritmo real puede variar.")).toBeTruthy();
+  });
+
+  it("con pesajes ya no aparece: pasa a las secciones de progreso", () => {
+    const view = mount({ status: "ready", progress: progress() });
+    expect(view.queryByRole("heading", { name: "Tu ruta, paso a paso" })).toBeNull();
+    expect(view.queryByRole("heading", { name: "Qué verás aquí" })).toBeNull();
+    expect(view.getByRole("heading", { name: "Tu progreso" })).toBeTruthy();
   });
 });
 

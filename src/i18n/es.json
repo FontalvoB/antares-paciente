@@ -6769,5 +6769,20 @@
   "Camino: empezaste en {start} kg, hoy estás en {current} kg y tu meta es {target} kg.": "Camino: empezaste en {start} kg, hoy estás en {current} kg y tu meta es {target} kg.",
   "No se puede cambiar.": "No se puede cambiar.",
   "Guardando…": "Guardando…",
-  "Revisar": "Revisar"
+  "Revisar": "Revisar",
+  "Tu ruta, paso a paso": "Tu ruta, paso a paso",
+  "{kg} kg": "{kg} kg",
+  "Cada cofre se abre cuando tu peso llega a ese punto.": "Cada cofre se abre cuando tu peso llega a ese punto.",
+  "En 1 mes": "En 1 mes",
+  "En 3 meses": "En 3 meses",
+  "En 6 meses": "En 6 meses",
+  "Lo que tu plan espera": "Lo que tu plan espera",
+  "{delta} kg": "{delta} kg",
+  "Es la referencia de tu plan, no una promesa: tu ritmo real puede variar.": "Es la referencia de tu plan, no una promesa: tu ritmo real puede variar.",
+  "Qué verás aquí": "Qué verás aquí",
+  "Tu cambio total": "Tu cambio total",
+  "Aparece con tu primer pesaje en el cierre del día.": "Aparece con tu primer pesaje en el cierre del día.",
+  "Tu ritmo por semana": "Tu ritmo por semana",
+  "Se calcula con pesajes de al menos una semana.": "Se calcula con pesajes de al menos una semana.",
+  "Llega cuando ya hay un ritmo real.": "Llega cuando ya hay un ritmo real."
 }

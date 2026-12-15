@@ -225,6 +225,23 @@
 .hm2-wt-road-ends small { font-size: 0.75rem; color: var(--ui-text-secondary); }
 .hm2-wt-road-ends strong { font-size: 0.9375rem; color: var(--ui-text); }
 
+/* ---- Solo peso inicial: ruta, lo que espera el plan y lo que se desbloquea ---- */
+.hm2-wt-expects, .hm2-wt-unlocks { display: grid; gap: var(--ui-space-1); margin: 0; padding: 0; list-style: none; }
+.hm2-wt-expects li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 4rem; align-items: center; gap: var(--ui-space-3);
+  min-height: 52px; padding: var(--ui-space-2) 0; border-top: 1px solid var(--ui-border, var(--ui-surface-sunken));
+}
+.hm2-wt-expects li:first-child { border-top: 0; }
+.hm2-wt-expects-when { display: grid; min-width: 0; }
+.hm2-wt-expects-when strong { font-size: 0.9375rem; font-weight: 600; color: var(--ui-text); }
+.hm2-wt-expects-when small { font-size: 0.75rem; color: var(--ui-text-secondary); }
+.hm2-wt-expects-kg { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-text); }
+.hm2-wt-unlocks li { display: flex; align-items: center; gap: var(--ui-space-3); min-height: 64px; padding: var(--ui-space-2) 0; border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }
+.hm2-wt-unlocks li:first-child { border-top: 0; }
+.hm2-wt-unlock-text { display: grid; gap: 2px; min-width: 0; }
+.hm2-wt-unlock-text strong { font-size: 0.9375rem; font-weight: 600; color: var(--ui-text); }
+.hm2-wt-unlock-text small { font-size: 0.8125rem; line-height: 1.35; color: var(--ui-text-secondary); }
+
 /* ---- Talla: viene del cuestionario inicial y aquí solo se muestra (no se edita) ---- */
 .hm2-wt-height-fixed { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ui-text); }
 .hm2-wt-height-fixed ion-icon { font-size: 0.875rem; color: var(--ui-text-secondary); }
