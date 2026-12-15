@@ -141,7 +141,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
 
   it.each([
     ["vita", "en"], ["vita", "es"], ["legacy", "en"], ["legacy", "es"],
-  ] as const)("inicia %s con idioma app %s y solo permite override de language en Vita", async (runtimeMode, language) => {
+  ] as const)("inicia %s con idioma app %s y vocabulario solo en Vita", async (runtimeMode, language) => {
     mocks.lang = language;
     mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", runtimeMode, conversationId: "conversation", sessionId: "server-session", threadId: "thread-a", sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() });
     render(<VoiceOverlay />);
@@ -149,7 +149,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
       signedUrl: "wss://example.invalid",
       ...(runtimeMode === "vita" ? {
         dynamicVariables: { secret__vita_session_token: "synthetic-context" },
-        overrides: { agent: { language } },
+        overrides: { agent: { language }, asr: { keywords: expect.arrayContaining(["Vita",language==="en"?"nutrition":"nutrición"]) } },
       } : {}),
     }));
     expect(mocks.session).toHaveBeenCalledWith(language, "thread-a", expect.any(AbortSignal));
@@ -196,7 +196,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     expect(mocks.eleven.startSession).toHaveBeenCalledExactlyOnceWith({
       signedUrl: "wss://example.invalid",
       dynamicVariables: { secret__vita_session_token: "synthetic-context" },
-      overrides: { agent: { language: "en" } },
+      overrides: { agent: { language: "en" }, asr: { keywords: expect.arrayContaining(["nutrition"]) } },
     });
   });
 
@@ -603,7 +603,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     mocks.session.mockResolvedValue({ signedUrl: "wss://example.invalid", runtimeMode, conversationId: "conversation", sessionId: "server-session", threadId: "thread-a", ...(runtimeMode === "vita" ? { sessionToken: "synthetic-context", expiresAt: new Date(Date.now() + 60_000).toISOString() } : {}) });
     const originalToken = localStorage.getItem("copp_access_token");
     const { unmount } = render(<VoiceOverlay />);
-    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalledWith({ signedUrl: "wss://example.invalid", ...(runtimeMode === "vita" ? { dynamicVariables: { secret__vita_session_token: "synthetic-context" }, overrides: { agent: { language: "es" } } } : {}) }));
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalledWith({ signedUrl: "wss://example.invalid", ...(runtimeMode === "vita" ? { dynamicVariables: { secret__vita_session_token: "synthetic-context" }, overrides: { agent: { language: "es" }, asr: { keywords: expect.arrayContaining(["nutrición"]) } } } : {}) }));
     expect(mocks.app.registerVoiceSession).toHaveBeenCalledWith("server-session", "thread-a");
     act(() => mocks.callbacks.onMessage({ message: "Mensaje sintético", role: "user", source: "user", event_id: 2 }));
     expect(mocks.app.upsertVoiceMessage.mock.calls.at(-1)![0]).toMatchObject({ voiceSessionId: "server-session", voiceRuntime: runtimeMode });
