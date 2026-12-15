@@ -525,7 +525,9 @@ export function PilotHost({ session }: { session: PilotSession }) {
       <IonButton fill="clear" onClick={() => session.answer?.(false)}>{t("Cancelar")}</IonButton>
     </section>}
     {draft && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet" aria-label={title}>
-      <header data-vita-target={batch.length > 1 ? "draft.summary" : undefined}><strong>{title}</strong>
+      <header data-vita-target={batch.length > 1 ? "draft.summary" : undefined}>
+        <strong>{t("Borrador de Vita")}{batch.length > 1 &&
+          <small>{t("{count} registros", {count:String(batch.length)})}</small>}</strong>
         <IonButton fill="clear" aria-label={t("Cerrar")} onClick={session.stop}>
           <IonIcon icon={closeOutline} slot="icon-only" />
         </IonButton>
@@ -545,8 +547,10 @@ export function PilotHost({ session }: { session: PilotSession }) {
             <div className="vita-batch-item">
               <ItemIcon item={item}/>
               <details>
-                <summary><span>{name || item.resumen}</span><span>{value}</span></summary>
-                <div>{item.resumen}</div>
+                <summary><span>{name || item.resumen}</span><span>{value}</span>
+                  {meal && item.resumen !== name && <small>{item.resumen}</small>}
+                </summary>
+                {!meal && item.resumen !== name && <div>{item.resumen}</div>}
                 <dl>{rows.map(({label,value}) => <div key={label}>
                   <dt>{label}</dt><dd>{value}</dd>
                 </div>)}</dl>
