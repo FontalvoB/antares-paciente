@@ -98,6 +98,39 @@ afterEach(() => {
 });
 describe("referencias efímeras del piloto", () => {
   it.each([
+    ["div","wellness-privacy-consent","Acepto conectar Apple Health"],
+    ["div","wellness-privacy-consent","I agree to analytics"],
+    ["div","wellness-privacy-actions","Borrar mis datos"],
+    ["div","wellness-privacy-actions","Solicitar copia de mis datos"],
+    ["div","wellness-privacy-actions","Request deletion of my data"],
+    ["section","wellness-privacy-card","Descargar mi copia completa"],
+    ["section","wellness-privacy-card","Download profile and vital signs"],
+    ["div","account-legal-check","I agree"],
+    ["div","account-legal-submit","Aceptar"],
+    ["ion-alert","","Enviar solicitud"],
+    ["ion-alert","","Delete"],
+  ])("exige intervención manual para %s.%s %s",async (tag,css,label)=>{
+    document.body.dataset.view="wellness-privacy";
+    const {control,node,decide,fly,click}=fixture(`<button data-vita-read>${label}</button>`);
+    const wrapper=document.createElement(tag);
+    wrapper.className=css;
+    document.body.append(wrapper);
+    wrapper.append(node);
+    const [target]=control.observe().nodes;
+    expect(target).toMatchObject({name:"[restringido]",risk:"blocked"});
+    decide.mockResolvedValue(true);
+    expect(await control.act({ref:target.ref,action:"tap"},new AbortController().signal,fly,decide)).toBe("blocked");
+    expect(decide).not.toHaveBeenCalled();
+    expect(fly).not.toHaveBeenCalled();
+    expect(click).not.toHaveBeenCalled();
+  });
+  it("conserva la lectura libre de políticas",async()=>{
+    document.body.dataset.view="wellness-privacy";
+    const {act,decide}=fixture('<button class="wellness-privacy-card">Ver políticas</button>');
+    expect(await act()).toBe("dispatched");
+    expect(decide).not.toHaveBeenCalled();
+  });
+  it.each([
     ["medications","Ver pauta actual","free"],["medications","View current prescription","free"],
     ["medications","Registrar efecto","confirm"],["medications","Registrar toma","capture"],
     ["wellness-supplements-new","Unidad","free"],["wellness-supplements-new","Unit","free"],

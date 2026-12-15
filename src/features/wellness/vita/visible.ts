@@ -82,6 +82,15 @@ const blockedCapabilities = new Map([
   ["consentimiento","consent"],["eliminar cuenta","delete_account"],["borrar datos","delete_data"],
   ["cerrar sesion","logout"],["contrasena","password"],["pagar","payment"],
 ]);
+// Las decisiones privadas siguen siendo manuales aunque cambie el idioma o
+// el titular haya abierto directamente la confirmación nativa de Ionic.
+function privateDecision(el: HTMLElement, screen: string, label: string) {
+  if (within(el, ".wellness-privacy-consent,.wellness-privacy-actions,.account-legal-check,.account-legal-submit")) return true;
+  if (screen !== "wellness-privacy") return false;
+  if (within(el, "ion-alert")) return !/^(cancelar|cancel|volver|back)$/.test(label);
+  return !!within(el, ".wellness-privacy-card") && /^(descargar|download)\b/.test(label);
+}
+
 function capability(name: string) {
   const label = fold(name);
   return blockedCapabilities.get(label) ??
@@ -105,7 +114,8 @@ function describeControl(el: HTMLElement, screen: string) {
     (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
-  const manual = /\b(cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|change prescription)\b/.test(text);
+  const manual = privateDecision(el,screen,fold(name)) ||
+    /\b(cambiar pauta|editar pauta|pagar|cerrar sesion|eliminar cuenta|borrar datos|change prescription)\b/.test(text);
   const sos = el.getAttribute("data-vita-sos");
   const communityEffect = community && /\b(publicar|comentar|reaccionar|me gusta|like|comment|post|react|responder|reply)\b/.test(text);
   const trustedLabel = el.getAttribute("aria-label") || el.getAttribute("title");
