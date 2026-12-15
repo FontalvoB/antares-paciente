@@ -17,6 +17,8 @@ mkdirSync(evidence, { recursive: true });
 const id = "11111111-1111-4111-8111-111111111111";
 const token = "x." + Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now()/1000)+3600 })).toString("base64url") + ".x";
 process.env.VITE_WELLNESS_JOURNEY_DEMO = "true";
+// Las lecturas del plan y del protocolo deben pasar por las rutas de la fixture local.
+process.env.VITE_WEB_SAME_ORIGIN = "true";
 await build({ logLevel: "error", build: { outDir }, plugins: [{
   name: "vita-session-fixture", enforce: "pre",
   transform(code, file) {
