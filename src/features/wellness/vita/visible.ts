@@ -119,6 +119,8 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
   return undefined;
 }
 
+const routine = 'h2#sp-today-title[data-vita-section="supplements"]';
+const unitGroup = '.sp-dose-row .sp-units [role="radiogroup"]';
 function describeControl(el: HTMLElement, screen: string) {
   const inbox = inboxAction(el);
   const scroll = homeScroll(el);
@@ -126,14 +128,15 @@ function describeControl(el: HTMLElement, screen: string) {
   const slide = el.matches("ion-button.hm2-day-signal")
     ? [...el.querySelectorAll(".hm2-signal-pages i")].findIndex(i => i.matches("[data-current=true]"))
     : undefined;
-  const name = scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el));
+  const section = screen === "wellness-supplements" && el.matches(routine);
+  const name = section ? "Ver suplementos" : scroll ? "" : slide !== undefined ? "Carrusel" : (inbox?.label ?? accessible(el));
   const community = screen === "com" || !!within(el,".community-screen");
   const external = !!within(el,thirdParty);
   const text = fold(name + " " + (el.getAttribute("name") ?? "") + " " + (el.getAttribute("href") ?? ""));
   const disabled = !!within(el,":disabled,[disabled],[aria-disabled=true]") ||
     (screen === "wellness-notifications" &&
       /^(permitir avisos del dispositivo|allow device notifications)$/.test(fold(name)));
-  const role = scroll ? "scroll" : el.getAttribute("role") || (el.matches(".screen-scroll") ? "scroll" :
+  const role = section ? "heading" : scroll ? "scroll" : el.getAttribute("role") || (el.matches(".screen-scroll") ? "scroll" :
     el.matches("input[type=checkbox],ion-checkbox,ion-toggle") ? "checkbox" :
     el.matches("input,textarea") ? "textbox" : el.matches("a") ? "link" :
     el.matches("select,ion-select") ? "combobox" : el.matches("ion-segment-button") ? "tab" : "button");
@@ -141,7 +144,7 @@ function describeControl(el: HTMLElement, screen: string) {
   const form = within(el,"form");
   const danger = within(el,"[role=dialog],ion-alert,ion-action-sheet,ion-modal,dialog");
   const filter = !external && !community ? weeklyFilter(el,screen,name) : undefined;
-  const readOnly = !!filter || role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
+  const readOnly = section || !!filter || role === "scroll" || role === "tab" || el.matches("summary,ion-back-button") ||
     (screen === "medications" && /^(ver pauta actual|view current (regimen|prescription|medication schedule))$/.test(fold(name))) ||
     !!within(el,".app-dock") || /^(volver( a inicio)?|atras|back|inicio|ver mas|leer mas|abrir detalle|ver detalle[s]?|view details|read more)$/.test(fold(name)) ||
     el.matches("[data-vita-read]");
@@ -182,7 +185,9 @@ function describeControl(el: HTMLElement, screen: string) {
     (role === "textbox" && within(el,"[data-vita-draft]")) || (within(el,".app-dock") && name) ||
     /^(volver( a inicio)?|inicio|atras|back|go back|hoy|plan|historial|today|history|ver mas|mostrar mas|filtrar|buscar)$/.test(fold(name))) risk = "free";
   const zone = within(el,"nav,header,footer,form,dialog,[role=dialog]")?.localName ?? "main";
-  const value = role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
+  const value = screen === "wellness-supplements-new" && el.matches(unitGroup)
+    ? el.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.trim().slice(0,8)
+    : role === "textbox" && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
     ? (risk === "free" && within(el,"[data-vita-share-value]") ? el.value.slice(0,48) : el.value ? "[…]" : "") : undefined;
   // El menú pertenece a la aplicación incluso cuando la pantalla activa es Comunidad.
   const communityTab = community && !external && risk === "free" &&
@@ -196,6 +201,7 @@ function describeControl(el: HTMLElement, screen: string) {
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
     ...(code ? {capability: code} : {}),
+    ...(section ? {focused: document.activeElement === el} : {}),
     zone, risk, disabled: disabled || undefined, value, dataOnly: untrusted || undefined,
     position: role === "scroll" ? Math.round((scroll ?? el).scrollTop) : slide,
     expanded: el.getAttribute("aria-expanded") ?? undefined,
@@ -215,7 +221,7 @@ function* walk(root: Element | ShadowRoot): Generator<HTMLElement> {
   for (const child of root.children) {
     if (!(child instanceof HTMLElement) || child.matches("[hidden],[inert],.vita-pilot-portal,.hm2-dock-vita")) continue;
     const control = child.matches(controls + ",[role=radio],ion-radio,ion-item[data-vita-read],ion-item[data-vita-risk]");
-    if (control || homeScroll(child)) yield child;
+    if (control || homeScroll(child) || child.matches(unitGroup) || child.matches(routine)) yield child;
     if (child.shadowRoot && !control) yield* walk(child.shadowRoot);
     yield* walk(child);
   }
@@ -226,6 +232,16 @@ function perform(el: HTMLElement, step: Instruction) {
     case "clear":
     case "type":
     case "select": {
+      if (step.action === "select" && el.matches(unitGroup)) {
+        const unit = step.value === "cápsula" ? "cáps." : step.value;
+        if (!unit || !["g","mg","cáps."].includes(unit)) return false;
+        const options = [...el.querySelectorAll<HTMLElement>('ion-chip[role="radio"]')]
+          .filter(option => clean(option.textContent ?? "") === unit && visible(option) &&
+            !within(option, denied + ",:disabled,[disabled],[aria-disabled=true],[data-vita-untrusted]"));
+        if (options.length !== 1) return false;
+        options[0].click();
+        return true;
+      }
       const select = el instanceof HTMLSelectElement;
       if (select !== (step.action === "select")) return false;
       const value = step.action === "clear" ? "" : step.value;
@@ -294,7 +310,9 @@ export class VisibleControls {
       const ref = this.generation.toString(36)+"."+suffix;
       if (this.refs.has(ref)) throw Error("PILOT_DUPLICATE_REF");
       // El nombre de confirmación queda localizado. Solo hay alias si el objetivo es único.
-      const alias = info.risk === "confirm" && !info.dataOnly && inboxAction(el)?.goalLabel;
+      const alias = info.risk === "confirm" && !info.dataOnly &&
+        (screen === "wellness-supplements" && el.matches("ion-button.sp-take")
+          ? "Registrar consumo" : inboxAction(el)?.goalLabel);
       result.nodes.push({ref,...info,...(alias ? {name:alias} : {})});
       if (encoder.encode(JSON.stringify(result)).length > 2020) {
         result.nodes.pop(); result.next = i-1; break;
@@ -311,6 +329,10 @@ export class VisibleControls {
     if (!entry) return "stale";
     const {el,info,key} = entry;
     if (info.risk === "blocked") return "blocked";
+    if (el.matches(routine) && (info.role !== "heading" || info.risk !== "free" ||
+        info.dataOnly || !["tap","open"].includes(step.action))) return "unsupported";
+    if (el.matches(unitGroup) && (this.view().screen !== "wellness-supplements-new" ||
+        info.dataOnly || step.action !== "select")) return "unsupported";
     const valid = () => {
       const {owner,screen} = this.view();
       return !signal.aborted && !document.hidden && current === this.generation && this.root === topView() &&
@@ -333,6 +355,10 @@ export class VisibleControls {
     if (!valid()) return "stale";
     await fly(el,signal);
     if (!valid()) return "stale";
+    if (el.matches(routine)) {
+      el.focus({preventScroll:true});
+      return document.activeElement === el ? "dispatched" : "unsupported";
+    }
     return perform(el,step) ? "dispatched" : "unsupported";
   }
 }
