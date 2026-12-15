@@ -653,6 +653,8 @@ it("el selector semanal no reutiliza un día cuyo contenido cambió",async()=>{
 it.each([
   ["wellness-goal",'<div class="wl-chips" tabindex="-1" data-vita-plan-read="goal">Dato propio</div>',"Ver objetivo"],
   ["wellness-pace",'<ol class="hm2-pc-ladder" tabindex="-1" data-vita-plan-read="pace"><li>Dato propio</li></ol>',"Ver ritmo"],
+  // Fichas tocables reales: cada nivel es un botón que solo abre su hoja.
+  ["wellness-pace",'<ol class="hm2-pc-ladder" tabindex="-1" data-vita-plan-read="pace"><li aria-current="step"><button type="button" class="hm2-pc-ladder-btn" aria-haspopup="dialog"><strong>Moderado</strong><span>Dato propio</span></button></li></ol>',"Ver ritmo"],
 ])("enfoca la sección real de %s sin enviar valores ni activar cambios",async(screen,markup,label)=>{
   document.body.dataset.view=screen;
   const f=fixture(markup);
