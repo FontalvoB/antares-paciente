@@ -57,7 +57,7 @@ it("el mismo turno no restablece el máximo de 15 acciones verificadas",async()=
   expect(session.interact).toHaveBeenCalledTimes(15);
 });
 
-it.each(["wellness-vitals","protocol"])("espera el fin del scroll en %s antes de entregar referencias",async screen=>{
+it.each(["wellness-vitals","protocol","prof"])("espera el fin del scroll en %s antes de entregar referencias",async screen=>{
   vi.useFakeTimers();
   const {session,loop}=testTurn(false);
   const observe=session.observe!;

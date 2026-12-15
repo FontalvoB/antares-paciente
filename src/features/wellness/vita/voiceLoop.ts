@@ -54,7 +54,7 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
         const target = observed.nodes.find(n => n.ref === ref);
         if (!target) return {status:"stale"};
         remaining--;
-        const awaitScroll = (observed.screen === "wellness-vitals" || observed.screen === "protocol") && action === "scroll" &&
+        const awaitScroll = ["wellness-vitals", "protocol", "prof"].includes(observed.screen) && action === "scroll" &&
           target.role === "scroll" && target.position !== undefined;
         const before = signature(observed);
         observed = undefined;
