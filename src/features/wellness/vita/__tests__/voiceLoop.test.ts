@@ -57,14 +57,14 @@ it("el mismo turno no restablece el máximo de 15 acciones verificadas",async()=
   expect(session.interact).toHaveBeenCalledTimes(15);
 });
 
-it("espera el fin del scroll antes de entregar la referencia del historial",async()=>{
+it.each(["wellness-vitals","protocol"])("espera el fin del scroll en %s antes de entregar referencias",async screen=>{
   vi.useFakeTimers();
   const {session,loop}=testTurn(false);
   const observe=session.observe!;
   const positions=[0,156,340,452,452];
   session.observe=()=>{
     const node=observe().nodes[0];
-    return {screen:"wellness-vitals",nodes:[{...node,role:"scroll",position:positions.shift()}]};
+    return {screen,nodes:[{...node,role:"scroll",position:positions.shift()}]};
   };
   loop.begin("week");
   await loop.invoke({action:"observe"});

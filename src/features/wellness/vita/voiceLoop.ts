@@ -54,7 +54,7 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
         const target = observed.nodes.find(n => n.ref === ref);
         if (!target) return {status:"stale"};
         remaining--;
-        const historyScroll = observed.screen === "wellness-vitals" && action === "scroll" &&
+        const awaitScroll = (observed.screen === "wellness-vitals" || observed.screen === "protocol") && action === "scroll" &&
           target.role === "scroll" && target.position !== undefined;
         const before = signature(observed);
         observed = undefined;
@@ -70,7 +70,7 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
           await new Promise(resolve=>setTimeout(resolve,100));
           if (!session.observe || session.signal.aborted || document.hidden) return {status:"interrupted"};
           const next = session.observe(offset);
-          if (historyScroll) {
+          if (awaitScroll) {
             const panels = next.nodes.filter(node => node.role === "scroll" && node.zone === target.zone);
             const position = panels.length === 1 ? panels[0].position : undefined;
             const settled = position !== undefined && position !== target.position && position === previous;

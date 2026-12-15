@@ -244,6 +244,9 @@ function describeControl(el: HTMLElement, screen: string) {
   return { role, name: untrusted ? "[contenido externo]" : risk === "blocked" ? "[restringido]" :
       (risk === "free" && filter) || name.slice(0,52),
     ...readSection,
+    ...(screen === "protocol" && !untrusted && !external && risk === "free" &&
+      el.matches('.pr-steps > li:first-child > button.pr-step-row[type="button"][aria-expanded="false"][aria-controls^="pr-step-"][data-vita-read="protocol-first"]')
+      ? {name:"Abrir detalle"} : {}),
     ...(screen === "wellness-checkin" && !untrusted && !external && risk === "free" &&
       el.matches(weightField)
       ? {name:"Peso"} : {}),

@@ -532,7 +532,7 @@ export function WellnessProtocol() {
               </span>
             </div>
             <ol className="pr-steps">
-              {data.protocol.map((step) => {
+              {data.protocol.map((step, index) => {
                 const meta = STEP_META[step.id];
                 const isChest = step.id === "chest";
                 const locked = isChest && !chestUnlocked && !step.done;
@@ -614,6 +614,7 @@ export function WellnessProtocol() {
                     <button
                       type="button"
                       className="pr-step-row"
+                      data-vita-read={index === 0 ? "protocol-first" : undefined}
                       aria-expanded={expanded}
                       aria-controls={detailsId}
                       onClick={() => {
