@@ -37,10 +37,11 @@ let browser;
 try {
   assert.equal((await fetch(origin)).status, 200);
   browser = await chromium.launch();
-  for (const [width, height, mode] of process.env.COP_VISIBLE ? [[390,844,"visible"]] :
+  for (const [width, height, mode] of process.env.COP_BATCH ? [[390,844,"batch"],[320,720,"partial"],[430,932,"reject"],[390,844,"editItem"]] :
+    process.env.COP_VISIBLE ? [[390,844,"visible"]] :
     [[390,844,"touch"], [320,720,"stop"], [430,932,"voice"], [768,1024,"reduce"],[390,844,"denied"],[1440,900,"edit"],[390,844,"drag"]]) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
-      ...(["touch","visible"].includes(mode) ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
+      ...(["touch","visible","batch"].includes(mode) ? {recordVideo: { dir: evidence, size: {width,height} }} : {}) });
     await installFixture(context, origin, "es", { timeZoneId:"America/Bogota", localDate:new Date().toISOString().slice(0,10) });
     const page = await context.newPage();
     page.setDefaultTimeout(12500);
@@ -134,6 +135,14 @@ try {
             campos:{mealCode:"des",calories:320,proteinG:12,carbsG:50,fatG:8,items:[{name:"Avena",portion:"1 taza"},{name:"Manzana"}]},
             expiresAt:new Date(Date.now()+60000).toISOString(), requiresAdditionalConfirmation:false },
           { type:"navigate",destination:"wellness-exercise" }] };
+        if (process.env.COP_BATCH) {
+          frame.supportsBatch = true;
+          const base = frame.steps[0];
+          frame.steps.splice(1,0,
+            {...base,kind:"record_water",proposalId:"water",resumen:"Agua",campos:{amountMl:500}},
+            {...base,kind:"record_measurement",proposalId:"weight",resumen:"Peso",
+              campos:{metricCode:"weight",value:65,unitCode:"kg"}});
+        }
         return route.fulfill({contentType:"text/event-stream", body:"data: "+JSON.stringify(frame)+"\n\n"});
       }
       if (path.endsWith("/pilot")) {
@@ -143,7 +152,12 @@ try {
         if (operation === "cancel") cancelled = true;
         return reply({planVersion:1, revision: ++revision,index:0,steps:[],screen});
       }
-      if (path.endsWith("/capture/confirm")) confirmed++;
+      if (path.endsWith("/capture/confirm")) {
+        confirmed++;
+        if (process.env.COP_BATCH) await new Promise(resolve=>setTimeout(resolve,380));
+        if (mode === "partial" && confirmed === 2) return reply({});
+        return reply({receiptId:"qa-"+confirmed,entityId:"item-"+confirmed,entityType:"meal"});
+      }
       if (path.endsWith("/capture/receipt") || path.endsWith("/capture/confirm"))
         return reply({receiptId:"qa",entityId:"item",entityType:"meal"});
       if (path.includes("/threads/")) return reply({messages:[],messageCount:0});
@@ -152,6 +166,58 @@ try {
     });
     try {
       await openVitaHome(page, origin);
+      if (process.env.COP_BATCH) {
+        const batch = page.locator(".vita-pilot-batch");
+        await expect(batch.getByRole("button",{name:"Confirmar"})).toBeEnabled();
+        await expect(batch.locator("section")).toHaveCount(3);
+        await expect(page.getByRole("dialog",{name:/3 registros/})).toBeVisible();
+        await expect(batch.getByRole("button",{name:/Editar/})).toHaveCount(3);
+        await expect(batch.locator("dt").filter({hasText:/^Peso$/})).toHaveCount(1);
+        for (const value of ["65 kg","320 kcal","500 ml"])
+          await expect(batch.locator("summary").getByText(value,{exact:true})).toBeVisible();
+        await expect(batch).not.toContainText("weight");
+        await page.waitForTimeout(750);
+        await shot("proposal");
+        assert.equal(confirmed,0);
+        if (mode === "editItem") {
+          await batch.getByRole("button",{name:"Editar Peso"}).click();
+          await expect(page.locator(".vita-pilot-card")).toContainText("65 kg");
+          await expect(batch).toHaveCount(0);
+          await expect.poll(()=>cancelled).toBe(true);
+          assert.equal(confirmed,0);
+          assert.deepEqual(acks,[]);
+          assert.deepEqual(errors,[]);
+          await shot("individual");
+          console.log(JSON.stringify({mode,confirmed,acks,errors}));
+          continue;
+        }
+        await batch.evaluate(node => {
+          window.receivedCounts = [];
+          new MutationObserver(() => {
+            const count = node.querySelectorAll(".vita-received").length;
+            if (count && window.receivedCounts.at(-1)!==count) window.receivedCounts.push(count);
+          }).observe(node,{subtree:true,childList:true});
+        });
+        await page.evaluate(answer => window.qaPilot.heard("qa-answer",answer),mode==="reject" ? "no" : "sí");
+        if (mode === "batch") {
+          await batch.locator(".vita-received").first().waitFor({state:"visible"});
+          await shot("received");
+          await expect.poll(()=>acks.length).toBe(4);
+          assert.deepEqual(await page.evaluate(()=>window.receivedCounts),[1,2,3]);
+          assert.deepEqual(acks.map(a=>a[1]),[1,2,3,3]);
+          assert.equal(acks.at(-1)[0],"wellness-exercise");
+          await page.waitForTimeout(850);
+          await shot("exercise");
+        } else {
+          await expect.poll(()=>cancelled).toBe(true);
+          assert.equal(confirmed,mode==="partial"?2:0);
+          assert.equal(acks.length,mode==="partial"?1:0);
+          assert.deepEqual(await page.evaluate(()=>window.receivedCounts),mode==="partial"?[1]:[]);
+        }
+        assert.deepEqual(errors,[]);
+        console.log(JSON.stringify({mode,confirmed,acks,errors}));
+        continue;
+      }
       if (mode === "visible") {
         await page.waitForTimeout(1200);
         const act = async (name,action="tap",value) => page.evaluate(async ({name,action,value}) => {

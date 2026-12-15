@@ -1,12 +1,19 @@
 import { IonButton, IonIcon, IonInput } from "@ionic/react";
-import { closeOutline } from "ionicons/icons";
+import { checkmarkCircle, checkmarkOutline, closeOutline, happyOutline, heartOutline, scaleOutline, waterOutline } from "ionicons/icons";
+import { light } from "../../../services/haptics";
+import breakfast from "../../../assets/modules/meal-breakfast.webp";
+import lunch from "../../../assets/modules/meal-lunch.webp";
+import dinner from "../../../assets/modules/meal-dinner.webp";
+import snack from "../../../assets/modules/meal-snack.webp";
+import medicine from "../../../assets/modules/medicamentos.webp";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { dockPearl } from "../../../components/brand/DockVitaOrb";
 import { VitaCapture } from "../../../components/chat/VitaCapture";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
-import type { CaptureAction } from "../../../services/chat/vita-capture";
+import { confirmCapture, type CaptureAction } from "../../../services/chat/vita-capture";
+import { captureRows } from "../../../components/chat/captureFields";
 import type { Screen } from "../../../types";
 import { ApiError, apiPost } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
@@ -41,6 +48,16 @@ const destinations: Record<CaptureAction["kind"], Screen> = {
   snooze_dose: "medications", record_symptom: "wellness-symptoms",
 };
 
+const meals: Record<string, string> = { des: breakfast, alm: lunch, cen: dinner, mer: snack };
+
+function ItemIcon({item}: {item: CaptureAction}) {
+  const image = item.kind === "record_meal" ? meals[item.campos.mealCode]
+    : item.kind.endsWith("_dose") ? medicine : undefined;
+  const icon = item.kind === "record_water" ? waterOutline : item.kind === "record_checkin"
+    ? happyOutline : item.campos.metricCode === "weight" ? scaleOutline : heartOutline;
+  return image ? <img src={image} alt="" /> : <IonIcon icon={icon} aria-hidden="true" />;
+}
+
 function eventFrame(body: unknown): unknown {
   if (typeof body !== "string") throw Error("PILOT_TRANSPORT");
   if (body.trim() === ": keepalive") return undefined;
@@ -51,12 +68,16 @@ function eventFrame(body: unknown): unknown {
 /** El piloto solo escucha la sesión autenticada actual. La tarjeta conserva la escritura. */
 export function PilotHost({ session }: { session: PilotSession }) {
   const app = useApp();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const latest = useRef(app);
   latest.current = app;
   const portal = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState<CaptureAction>();
+  const [batch, setBatch] = useState<CaptureAction[]>([]);
+  const [received, setReceived] = useState(0);
+  const editItem = useRef<((item: CaptureAction) => void) | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
   const [filled, setFilled] = useState(false);
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
@@ -172,6 +193,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
     }
     const body = (operation: string) => ({
       operation, sessionId: session.id, screen: latest.current.screen, revision,
+      ...(operation === "start" ? {supportsBatch:true} : {}),
     });
     const send = async (operation: string) => {
       guard();
@@ -193,6 +215,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       reading?.abort();
       land();
       setDraft(undefined);
+      setBatch([]);
       setRunning(false);
       if (owner() && revision) {
         void apiPost(path, body("cancel"), { expectedUserId: session.owner }).catch(() =>
@@ -280,6 +303,75 @@ export function PilotHost({ session }: { session: PilotSession }) {
       return true;
     };
     saved.current = () => decision?.();
+    async function confirmBatch(group: CaptureAction[]) {
+      await goto(destinations[group[0].kind]);
+      setReady(false);
+      setSaving(false);
+      setBatch(group);
+      setReceived(0);
+      setDraft(group[0]);
+      await visit("draft.summary", undefined, orb, signal);
+      guard();
+      await send("ready");
+      const until = Math.min(...group.map(item => Date.parse(item.expiresAt)));
+      setReady(true);
+      const approved = await new Promise<boolean | CaptureAction>(resolve => {
+        const close = () => complete(false);
+        function complete(result:boolean | CaptureAction) {
+          editItem.current = undefined;
+          clearTimeout(timer);
+          signal.removeEventListener("abort",close);
+          delete session.answer;
+          delete session.heard;
+          resolve(result);
+        }
+        const timer = setTimeout(close, Math.max(0,until-Date.now()));
+        const assess = spokenDecision(undefined,session.lastUtterance);
+        signal.addEventListener("abort",close,{once:true});
+        session.answer = complete;
+        editItem.current = complete;
+        session.heard = (id,phrase) => {
+          const verdict = assess(id,phrase);
+          if (verdict !== "ignored") complete(verdict === "confirmed");
+        };
+      });
+      guard();
+      if (!approved || until <= Date.now()) { stop(); return; }
+      if (typeof approved !== "boolean") {
+        setReady(false);
+        await send("cancel");
+        setBatch([]);
+        setDraft(approved);
+        setFilled(true);
+        setEditing(true);
+        correct.current = () => setEditing(true);
+        saved.current = stop;
+        setReady(true);
+        return;
+      }
+      setSaving(true);
+      // El mismo camino de captura verifica el recibo tanto por voz como por toque.
+      for (const action of group) {
+        guard();
+        const status = await confirmCapture(action,false,{
+          owner:session.owner,signal,language:lang,
+        },"voice");
+        if (status !== "saved") throw Error("PILOT_RECEIPT_MISSING");
+        guard();
+        setReceived(n => n + 1);
+        light();
+        await send("mounted");
+      }
+      dockPearl(orb)?.celebrate();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        await new Promise(resolve => setTimeout(resolve, 420));
+        guard();
+      }
+      setBatch([]);
+      setDraft(undefined);
+      setSaving(false);
+      return true;
+    }
     session.checkReceipt = () => {
       const capture = pending;
       if (!capture || signal.aborted) return;
@@ -320,7 +412,14 @@ export function PilotHost({ session }: { session: PilotSession }) {
         latest.current.minimizeVoice();
         await mounted(() => document.querySelector(".voice-modal.show-modal") ? undefined : true, signal);
         await takeOff();
-        for (const step of frame.steps) {
+        const group = frame.steps.filter((s): s is CaptureAction => s.type === "capture_proposal");
+        if (group.length > 1 && !await confirmBatch(group)) {
+          active = false;
+          setRunning(false);
+          land();
+          continue;
+        }
+        for (const step of frame.steps.slice(group.length > 1 ? group.length : 0)) {
           guard();
           if (!safeToMove()) throw Error("PILOT_DIRTY");
           planned = latest.current.screen;
@@ -405,9 +504,12 @@ export function PilotHost({ session }: { session: PilotSession }) {
       session.signal.removeEventListener("abort", stop);
       stop();
     };
-  }, [session]);
+  }, [session,lang]);
 
   const footer = running && !draft && !question && document.querySelector(".patient-footer");
+  const title = batch.length > 1
+    ? `${t("Borrador de Vita")} · ${t("{count} registros", { count: String(batch.length) })}`
+    : t("Borrador de Vita");
   return createPortal(<div ref={portal} className="vita-pilot-portal">
     {footer && createPortal(<IonButton className="vita-pilot-stop" onClick={session.stop}>
       {t("Detener")}
@@ -422,19 +524,51 @@ export function PilotHost({ session }: { session: PilotSession }) {
       </p> : <IonButton onClick={() => session.answer?.(true)}>{t("Confirmar")}</IonButton>}
       <IonButton fill="clear" onClick={() => session.answer?.(false)}>{t("Cancelar")}</IonButton>
     </section>}
-    {draft && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet" aria-label={t("Borrador de Vita")}>
-      <header><strong>{t("Borrador de Vita")}</strong>
+    {draft && <section ref={sheet} role="dialog" tabIndex={-1} className="vita-pilot-sheet" aria-label={title}>
+      <header data-vita-target={batch.length > 1 ? "draft.summary" : undefined}><strong>{title}</strong>
         <IonButton fill="clear" aria-label={t("Cerrar")} onClick={session.stop}>
           <IonIcon icon={closeOutline} slot="icon-only" />
         </IonButton>
       </header>
-      <IonInput data-vita-target="draft.field" readonly label={t("Registro")} labelPlacement="stacked"
+      {batch.length > 1 ? <div className="vita-pilot-batch">
+        {batch.map((item,index) => {
+          const rows = captureRows(item.campos,lang,t);
+          const meal = item.kind === "record_meal";
+          const water = item.kind === "record_water";
+          const name = meal ? rows.find(row => row.label === t("Comida"))?.value
+            : water ? t("Agua") : rows[0]?.label;
+          const value = meal && typeof item.campos.calories === "number"
+            ? new Intl.NumberFormat(lang).format(item.campos.calories) + " kcal"
+            : water ? new Intl.NumberFormat(lang).format(Number(item.campos.amountMl)) + " ml"
+            : meal ? "" : rows[0]?.value;
+          return <section key={item.kind} data-kind={item.kind} style={{animationDelay: index * 30 + "ms"}}>
+            <div className="vita-batch-item">
+              <ItemIcon item={item}/>
+              <details>
+                <summary><span>{name || item.resumen}</span><span>{value}</span></summary>
+                <div>{item.resumen}</div>
+                <dl>{rows.map(({label,value}) => <div key={label}>
+                  <dt>{label}</dt><dd>{value}</dd>
+                </div>)}</dl>
+              </details>
+              {index < received ? <IonIcon className="vita-received" icon={checkmarkCircle} role="img" aria-label={t("Guardado")}/> :
+              <IonButton fill="clear" disabled={!ready || saving} aria-label={t("Editar") + " " + item.resumen}
+                onClick={() => editItem.current?.(item)}>{t("Editar")}</IonButton>}
+            </div>
+          </section>;
+        })}
+        <p role="status" aria-atomic="true">{received ? `${t("Guardado")} · ${batch[received-1].resumen} · ${received}/${batch.length}` :
+          t(saving ? "Guardando…" : "Di «sí» o toca Confirmar.")}</p>
+        <IonButton expand="block" disabled={!ready || saving} onClick={() => session.answer?.(true)}>
+          <IonIcon icon={checkmarkOutline} slot="start" aria-hidden="true"/>{t("Confirmar")}</IonButton>
+        <IonButton expand="block" fill="clear" onClick={session.stop}>{t("Cancelar")}</IonButton>
+      </div> : <><IonInput data-vita-target="draft.field" readonly label={t("Registro")} labelPlacement="stacked"
         value={filled ? draft.resumen : ""} />
       {filled && <div data-vita-target="draft.summary" className="vita-pilot-card" inert={!ready}>
         <VitaCapture action={draft} channel="voice" onEdit={() => correct.current()}
           onDecision={status => status === "saved" ? saved.current() : session.stop()} />
         {ready && !editing && <p role="status">{t("Di «sí» o toca Confirmar.")}</p>}
-      </div>}
+      </div>}</>}
     </section>}
     {notice && <div className="vita-pilot-note" role="status">{t(notice)}
       <IonButton fill="clear" onClick={() => setNotice("")}>{t("Cerrar")}</IonButton>
