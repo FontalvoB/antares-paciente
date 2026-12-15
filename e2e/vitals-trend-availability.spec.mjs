@@ -163,9 +163,15 @@ async function openHistory(page, lang, withReadings) {
     .getByRole("button", { name: copy.profile, exact: true });
   await expect(profileItem).toBeVisible({ timeout: 15000 });
   await profileItem.click();
-  // El orbe de Vita flota sobre el borde inferior: centramos la fila antes de tocarla.
-  const vitalsRow = page.getByText(copy.vitals, { exact: true });
-  await vitalsRow.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  // Al montar Perfil, WebKit puede restaurar el scroll después del primer centrado.
+  // Verificamos el botón real lejos del dock y del orbe antes del clic.
+  const vitalsRow = page.getByRole("button", { name: copy.vitals, exact: true });
+  await expect.poll(() => vitalsRow.evaluate(async (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = el.getBoundingClientRect();
+    return Math.abs((rect.top + rect.bottom) / 2 - innerHeight / 2) / innerHeight;
+  })).toBeLessThan(0.2);
   await vitalsRow.click();
   await expect(
     page.getByRole("heading", { name: copy.vitals, exact: true }),
