@@ -295,7 +295,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
       <div className="medications-dose-product">
         <span className={`medications-product-icon medications-product-${kind}`}><IonIcon icon={kind === "vitamin" ? sunnyOutline : kind === "supplement" ? leafOutline : medicalOutline} aria-hidden="true" /></span>
         <div><h3 title={dose.name}>{dose.name}</h3>
-          <span className="medications-dose-quantity">{new Intl.NumberFormat(locale).format(dose.dosage)} {dose.unit}</span>
+          <span className="medications-dose-quantity">{new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(dose.dosage)} {dose.unit}</span>
         </div>
       </div>
       {instructions && <p>{instructions}</p>}
@@ -498,7 +498,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
         {tab === "treatments" && <section className="medications-treatment-list" aria-label={t("Mis medicamentos")}>
           {workspace.treatments.length ? workspace.treatments.map(treatment => <article className="medications-treatment" key={treatment.id}>
             <div className="medications-treatment-heading"><span className={`medications-product-icon medications-product-${treatment.productType}`}><IonIcon icon={treatment.productType === "medication" ? medicalOutline : treatment.productType === "vitamin" ? flaskOutline : leafOutline} aria-hidden="true" /></span><div><h3 title={treatment.name}>{treatment.name}</h3><span>{t(isRequiredMedication(treatment) ? "Plan asignado" : treatment.productType === "supplement" ? "Adicional" : "Fuera del plan")}</span></div><IonBadge className={`medications-badge medications-badge-${treatment.status}`}>{t(treatmentLabels[treatment.status])}</IonBadge></div>
-            <p className="medications-treatment-dose">{new Intl.NumberFormat(locale).format(treatment.dosage)} {treatment.unit}{treatment.route ? ` · ${treatment.route}` : ""}</p>
+            <p className="medications-treatment-dose">{new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(treatment.dosage)} {treatment.unit}{treatment.route ? ` · ${treatment.route}` : ""}</p>
             <div className="medications-times">
               <IonIcon icon={timeOutline} aria-hidden="true" />
               <span>
@@ -574,7 +574,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           <h2>{t("Registrar toma")}</h2>
           <div className="medications-capture-dose">
             <strong>{selectedDose.name}</strong>
-            <span>{new Intl.NumberFormat(locale).format(selectedDose.dosage)} {selectedDose.unit} · {time(selectedDose.scheduledAt)}</span>
+            <span>{new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(selectedDose.dosage)} {selectedDose.unit} · {time(selectedDose.scheduledAt)}</span>
           </div>
           {captureState === "matched" || captureState === "manual" ? <>
             {photoPreview && captureState === "matched" && <FoodPhotoStage src={photoPreview} variant="medication" />}

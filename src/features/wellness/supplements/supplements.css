@@ -380,7 +380,8 @@ ion-button.sp-save {
 /* ---- Vista de registro ---- */
 .sp-form { display: grid; gap: 18px; padding: 4px 0 12px; }
 .sp-block { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.sp-block-label { margin: 0; padding: 0; font-size: 14px; line-height: 20px; font-weight: 650; color: var(--aw-ink); }
+/* La <legend> queda fuera de la grilla del fieldset (no recibe el gap): lleva su propio espacio. */
+.sp-block-label { margin: 0 0 10px; padding: 0; font-size: 14px; line-height: 20px; font-weight: 650; color: var(--aw-ink); }
 .sp-field {
   --background: var(--ui-surface-sunken, #f1effa);
   --border-radius: 16px;
@@ -391,6 +392,8 @@ ion-button.sp-save {
   border-radius: 16px;
   font-size: 16px;
 }
+/* AWA-245: atajos frecuentes. Estilo provisional (pendiente de diseño). */
+.sp-preset { margin: 0; min-height: 44px; --border-radius: 999px; }
 .sp-dose-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--ui-surface-sunken, #f1effa); }
 .sp-dose-row .sp-units { flex: 1 1 150px; }
 .sp-dose-row .sp-units ion-chip.ia-chip[aria-checked="false"] { --background: #fff; }

@@ -1,4 +1,11 @@
 import { supplementStep } from "./supplement-step";
+import {
+  COPY,
+  DOSE_RANGE,
+  PRODUCT_TYPES,
+  SUPPLEMENT_PRESETS,
+  type Unit,
+} from "./supplement-form";
 import { useRef, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonInput, IonNote } from "@ionic/react";
 import { shieldCheckmarkOutline } from "ionicons/icons";
@@ -12,17 +19,24 @@ import {
   createMedicationRequestId,
   createMyMedication,
   type CreateMedicationRequest,
+  type MedicationProductType,
 } from "../../../utils/medicationsApi";
 import { success } from "../../../services/haptics";
 import pearlSrc from "../../../assets/vita/vita-insight-pearl@3x.png";
 import "./supplements.css";
 
-type Unit = "g" | "mg" | "cápsula";
-
+/**
+ * Unidades. g, mg y cáps. no se traducen: Vita (visible.ts) las elige por ese
+ * texto exacto. Las nuevas (AWA-245) pasan por t() al mostrarse.
+ */
 const UNIT_OPTIONS: readonly { value: Unit; label: string }[] = [
   { value: "g", label: "g" },
   { value: "mg", label: "mg" },
+  { value: "mcg", label: "mcg" },
+  { value: "UI", label: "UI" },
   { value: "cápsula", label: "cáps." },
+  { value: "tableta", label: "tab." },
+  { value: "ml", label: "ml" },
 ];
 
 /** Atajos de hora: el campo de hora sigue aceptando cualquier otra. */
@@ -36,12 +50,14 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 interface SupplementRegisterFormProps {
   owner: string;
-  onSaved: () => void | Promise<void>;
+  onSaved: (productType: MedicationProductType) => void | Promise<void>;
   /** Contenedor del formulario (hoja o vista) con el botón de guardar al pie. */
   frame: (parts: {
     body: ReactNode;
     footer: ReactNode;
     reset: () => void;
+    /** Título según el tipo elegido (clave i18n ya traducida). */
+    title: string;
   }) => ReactNode;
 }
 
@@ -49,7 +65,7 @@ interface SupplementRegisterSheetProps {
   isOpen: boolean;
   owner: string;
   onDismiss: () => void;
-  onSaved: () => void | Promise<void>;
+  onSaved: (productType: MedicationProductType) => void | Promise<void>;
 }
 
 /** Validación del formulario: devuelve la clave i18n del error o `null`. */
@@ -57,10 +73,14 @@ export function validateSupplement(
   name: string,
   dosage: number,
   time: string,
+  productType: MedicationProductType = "supplement",
 ): string | null {
-  if (!name.trim()) return "Escribe el nombre del suplemento.";
+  if (!name.trim()) return COPY[productType].missing;
   if (!Number.isFinite(dosage) || dosage <= 0)
     return "La dosis debe ser mayor que 0.";
+  // El servidor guarda hasta 4 decimales.
+  if (Math.round(dosage * 10_000) / 10_000 !== dosage)
+    return "Usa como máximo 4 decimales en la dosis.";
   if (!TIME_PATTERN.test(time)) return "Elige la hora de la toma.";
   return null;
 }
@@ -75,19 +95,18 @@ export function SupplementRegisterSheet({
   onDismiss,
   onSaved,
 }: SupplementRegisterSheetProps) {
-  const { t } = useI18n();
   return (
     <SupplementRegisterForm
       owner={owner}
       onSaved={onSaved}
-      frame={({ body, footer, reset }) => (
+      frame={({ body, footer, reset, title }) => (
         <BottomSheet
           isOpen={isOpen}
           onDismiss={() => {
             reset();
             onDismiss();
           }}
-          title={t("Registrar suplemento")}
+          title={title}
           className="sp-register"
           footer={footer}
         >
@@ -99,10 +118,14 @@ export function SupplementRegisterSheet({
 }
 
 /**
- * Formulario: nombre, dosis con stepper y unidad, hora diaria de la toma y
- * nota de seguridad. Guarda un tratamiento `supplement` con la API existente
- * de medicamentos (toma diaria: el contrato no admite días alternos ni
- * objetivo relacionado).
+ * Formulario: tipo (suplemento, vitamina o medicamento), atajos frecuentes,
+ * nombre, dosis (selector o escrita) y unidad, hora diaria de la toma y nota de
+ * seguridad. Guarda un tratamiento con la API existente de medicamentos (toma
+ * diaria: el contrato no admite días alternos ni objetivo relacionado).
+ *
+ * Vita (visible.ts) solo opera el nombre, la dosis y la unidad de un
+ * suplemento: el tipo y los atajos llevan `data-vita-block`, y en modo
+ * medicamento también la fila de dosis.
  */
 export function SupplementRegisterForm({
   owner,
@@ -110,10 +133,16 @@ export function SupplementRegisterForm({
   frame,
 }: SupplementRegisterFormProps) {
   const { t, lang } = useI18n();
+  const [productType, setProductType] =
+    useState<MedicationProductType>("supplement");
   const [name, setName] = useState("");
   const [dosage, setDosage] = useState(1);
+  const [doseValid, setDoseValid] = useState(true);
+  // Reinicia el texto escrito en el selector al limpiar el formulario.
+  const [doseKey, setDoseKey] = useState(0);
   const [unit, setUnit] = useState<Unit>("g");
   const [time, setTime] = useState("08:00");
+  const nameInput = useRef<HTMLIonInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // Un reintento con los mismos datos reutiliza el id: el backend no duplica.
@@ -123,8 +152,11 @@ export function SupplementRegisterForm({
   } | null>(null);
 
   const reset = () => {
+    setProductType("supplement");
     setName("");
     setDosage(1);
+    setDoseValid(true);
+    setDoseKey((key) => key + 1);
     setUnit("g");
     setTime("08:00");
     setError(null);
@@ -133,7 +165,15 @@ export function SupplementRegisterForm({
 
   const save = async () => {
     if (saving) return;
-    const invalid = validateSupplement(name, dosage, time);
+    if (!doseValid) {
+      setError(
+        t("Escribe una dosis mayor que 0 y de hasta {max}.", {
+          max: number(DOSE_RANGE.max),
+        }),
+      );
+      return;
+    }
+    const invalid = validateSupplement(name, dosage, time, productType);
     if (invalid) {
       setError(t(invalid));
       return;
@@ -142,7 +182,7 @@ export function SupplementRegisterForm({
     const body = {
       medicationId: null,
       name: name.trim(),
-      productType: "supplement" as const,
+      productType,
       dosage,
       unit,
       route: "oral",
@@ -164,8 +204,9 @@ export function SupplementRegisterForm({
     try {
       await createMyMedication(owner, operation.current.body);
       success();
+      const savedType = productType;
       reset();
-      await onSaved();
+      await onSaved(savedType);
     } catch (failure) {
       setError(
         t(
@@ -182,10 +223,12 @@ export function SupplementRegisterForm({
     }
   };
 
+  // Sin separador de miles: el valor se puede volver a escribir tal cual.
   const number = (value: number) =>
-    new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
-      value,
-    );
+    new Intl.NumberFormat(undefined, {
+      maximumFractionDigits: 4,
+      useGrouping: false,
+    }).format(value);
 
   const preset = TIME_PRESETS.find((item) => item.value === time)?.value;
   // Misma forma que las tomas de la lista («08:00 p. m.»), sin partirse.
@@ -202,30 +245,94 @@ export function SupplementRegisterForm({
       .replace(/\s/g, "\u00a0");
   };
   const cleanName = name.trim();
+  const copy = COPY[productType];
+  const medication = productType === "medication";
+  // Los atajos se ven mientras no hay nombre; al elegir o escribir uno se apartan.
+  const showPresets = !medication && !cleanName;
+
+  const choosePreset = (preset: (typeof SUPPLEMENT_PRESETS)[number]) => {
+    if (saving) return;
+    setName(t(preset.label));
+    setUnit(preset.unit);
+    setProductType(preset.productType);
+    setError(null);
+  };
 
   const footer = (
     <IonButton
       expand="block"
       className="sp-save"
+      // Cadena: el envoltorio de Ionic pasa un booleano como propiedad, no como atributo.
+      data-vita-block={medication ? "" : undefined}
       disabled={saving}
       onClick={() => void save()}
     >
-      {saving ? t("Guardando…") : t("Guardar suplemento")}
+      {saving ? t("Guardando…") : t(copy.save)}
     </IonButton>
   );
 
   const body = (
-    <div className="sp-form">
+    // Registrar un medicamento queda fuera del alcance de Vita (visible.ts).
+    <div className="sp-form" data-vita-block={medication || undefined}>
+      <div data-vita-block>
+        <ChipGroup
+          label={t("Tipo")}
+          hideLabel
+          options={PRODUCT_TYPES.map((item) => ({
+            value: item.value,
+            label: t(item.label),
+          }))}
+          value={productType}
+          onChange={(value) => {
+            setProductType(value);
+            setError(null);
+          }}
+          disabled={saving}
+          className="sp-types"
+        />
+      </div>
+
+      {showPresets && (
+        <fieldset className="sp-block sp-presets" data-vita-block>
+          <legend className="sp-block-label">{t("Frecuentes")}</legend>
+          <div className="ia-chips-list">
+            {SUPPLEMENT_PRESETS.map((preset) => (
+              <IonButton
+                key={preset.label}
+                size="small"
+                fill="outline"
+                className="sp-preset"
+                disabled={saving}
+                onClick={() => choosePreset(preset)}
+              >
+                {t(preset.label)}
+              </IonButton>
+            ))}
+            <IonButton
+              size="small"
+              fill="clear"
+              className="sp-preset sp-preset-other"
+              disabled={saving}
+              onClick={() => void nameInput.current?.setFocus()}
+            >
+              {t("Otro")}
+            </IonButton>
+          </div>
+        </fieldset>
+      )}
+
       <IonInput
+        ref={nameInput}
         className="sp-field"
-        label={t("Suplemento")}
+        label={t(copy.field)}
         labelPlacement="stacked"
-        placeholder={t("Ej.: creatina, omega 3")}
+        placeholder={t(copy.placeholder)}
         value={name}
         maxlength={120}
         autocapitalize="sentences"
         autocomplete="off"
         enterkeyhint="done"
+        clearInput
         disabled={saving}
         onIonInput={(event) => setName(event.detail.value ?? "")}
         onKeyDown={(event) => {
@@ -235,22 +342,37 @@ export function SupplementRegisterForm({
 
       <fieldset className="sp-block">
         <legend className="sp-block-label">{t("Dosis")}</legend>
-        <div className="sp-dose-row" data-vita-draft="supplement-dose">
+        <div
+          className="sp-dose-row"
+          data-vita-draft="supplement-dose"
+          data-vita-block={medication || undefined}
+        >
           <Stepper
+            key={doseKey}
             label={t("Dosis")}
             value={dosage}
-            onChange={setDosage}
-            min={0.5}
-            max={1000}
+            onChange={(value) => {
+              setDosage(value);
+              if (error) setError(null);
+            }}
+            min={DOSE_RANGE.min}
+            max={DOSE_RANGE.max}
             step={supplementStep(dosage)}
             size="md"
             format={number}
             disabled={saving}
+            editable
+            strictStepDown
+            onValidityChange={setDoseValid}
           />
           <ChipGroup
             label={t("Unidad")}
             hideLabel
-            options={UNIT_OPTIONS}
+            options={UNIT_OPTIONS.map((item) =>
+              ["g", "mg", "cápsula"].includes(item.value)
+                ? item
+                : { ...item, label: t(item.label) },
+            )}
             value={unit}
             onChange={setUnit}
             disabled={saving}
@@ -312,12 +434,14 @@ export function SupplementRegisterForm({
         <IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />
         <span>
           {t(
-            "Consulta a tu profesional antes de combinar suplementos o péptidos.",
+            medication
+              ? "Registra la dosis que te indicó tu profesional de salud."
+              : "Consulta a tu profesional antes de combinar suplementos o péptidos.",
           )}
         </span>
       </p>
     </div>
   );
 
-  return frame({ body, footer, reset });
+  return frame({ body, footer, reset, title: t(copy.title) });
 }

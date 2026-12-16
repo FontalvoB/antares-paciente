@@ -178,7 +178,7 @@ export function SupplementsPage() {
   const row = (item: TodayDose) => {
     const { dose, treatment, state } = item;
     const meta = [
-      `${new Intl.NumberFormat(lang).format(dose.dosage)} ${dose.unit}`,
+      `${new Intl.NumberFormat(lang, { maximumFractionDigits: 4 }).format(dose.dosage)} ${dose.unit}`,
       treatment?.instructions?.trim() || null,
     ]
       .filter(Boolean)

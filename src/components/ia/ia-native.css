@@ -237,6 +237,24 @@ ion-chip.ia-chip.chip-disabled {
   grid-area: 1 / 1;
 }
 
+/* AWA-245: valor escribible. Mismo aspecto que el valor fijo. */
+input.ia-stepper-value {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+  appearance: none;
+}
+
+input.ia-stepper-value[aria-invalid="true"] {
+  color: var(--ion-color-danger);
+}
+
 .ia-stepper-value:focus-visible {
   outline: 2px solid var(--aw-iris);
   outline-offset: -2px;

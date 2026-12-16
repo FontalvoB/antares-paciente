@@ -12,7 +12,8 @@ export function useSupplementsToday(): { status: "loading" | "off" } | { status:
   if (!medications.enabled) return { status: "off" };
   if (!medications.data) return { status: "loading" };
   const active = new Set(medications.data.treatments
-    .filter((treatment) => treatment.productType === "supplement" && treatment.status === "active")
+    // AWA-245: las vitaminas registradas en el mismo formulario cuentan como suplementos.
+    .filter((treatment) => treatment.productType !== "medication" && treatment.status === "active")
     .map((treatment) => treatment.id));
   const dosesToday = medications.data.doses
     .filter((dose) => active.has(dose.treatmentId) && dose.status !== "cancelled").length;

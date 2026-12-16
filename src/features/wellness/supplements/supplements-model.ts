@@ -26,9 +26,9 @@ export interface TodayDose {
   state: DoseState;
 }
 
-/** Suplementos activos del paciente. */
+/** Suplementos activos del paciente. Desde AWA-245 incluye las vitaminas que registra. */
 export function activeSupplements(treatments: readonly MedicationTreatment[]): MedicationTreatment[] {
-  return treatments.filter((item) => item.productType === "supplement" && item.status === "active");
+  return treatments.filter((item) => item.productType !== "medication" && item.status === "active");
 }
 
 /** Lunes de la semana de `today` (semana de lunes a domingo, como el mockup). */

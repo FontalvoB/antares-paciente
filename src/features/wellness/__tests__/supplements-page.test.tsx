@@ -7,6 +7,7 @@ import type { MedicationWorkspace } from "../../../utils/medicationsApi";
 import { SupplementsPage } from "../supplements/SupplementsPage";
 import { SupplementRegisterPage } from "../supplements/SupplementRegisterPage";
 import { validateSupplement } from "../supplements/SupplementRegisterSheet";
+import { VisibleControls } from "../vita/visible";
 
 const record = vi.fn().mockResolvedValue({});
 const create = vi.fn().mockResolvedValue({});
@@ -155,7 +156,7 @@ describe("SupplementRegisterPage (AWA-209)", () => {
   it("al guardar refresca las tomas, confirma y vuelve a Suplementos", async () => {
     withShell(<SupplementRegisterPage />);
     fireEvent.change(screen.getByLabelText("Otra hora"), { target: { value: "09:30" } });
-    fireEvent.change(screen.getByLabelText("Suplemento"), { target: { value: "Creatina" } });
+    fireEvent.change(screen.getByLabelText("Nombre del suplemento"), { target: { value: "Creatina" } });
     fireEvent.click(screen.getByText("Guardar suplemento"));
     await waitFor(() => expect(goBack).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith("u1", expect.objectContaining({ name: "Creatina", productType: "supplement", times: ["09:30"] }));
@@ -177,5 +178,38 @@ describe("validateSupplement (AWA-209)", () => {
     expect(validateSupplement("Creatina", 0, "08:00")).toBe("La dosis debe ser mayor que 0.");
     expect(validateSupplement("Creatina", 5, "25:00")).toBe("Elige la hora de la toma.");
     expect(validateSupplement("Creatina", 5, "17:00")).toBeNull();
+  });
+});
+
+describe("Vita en la vista de registro (AWA-245)", () => {
+  it("con el formulario recién abierto la dosis sigue en la primera página", () => {
+    withShell(<SupplementRegisterPage />);
+    const rows: Element[] = [];
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      let row = rows.indexOf(this);
+      if (row < 0) row = rows.push(this) - 1;
+      return new DOMRect(0, row * 4, 80, 4);
+    });
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true, value: (_x: number, y: number) => rows[Math.floor(y / 4)] ?? null,
+    });
+    try {
+      const first = new VisibleControls(() => ({ screen: "wellness-supplements-new", owner: "qa" })).observe();
+      expect(first.nodes.find((node) => node.role === "spinbutton")).toMatchObject({ name: "Dosis", risk: "free" });
+    } finally {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(document, "elementFromPoint");
+    }
+  });
+});
+
+describe("vitaminas en Suplementos (AWA-245)", () => {
+  it("una vitamina registrada aparece con los suplementos; un medicamento no", () => {
+    current = { ...workspace, treatments: [...workspace.treatments!, treatment("Vitamina D", "vitamin" as never)],
+      doses: [...workspace.doses!, { id: "d4", treatmentId: "Vitamina D", name: "Vitamina D", dosage: 1000, unit: "UI",
+        scheduledAt: at(0), timeZone: "UTC", status: "pending", occurredAt: null, revision: 1 }] };
+    renderPage();
+    expect(screen.getAllByText("Vitamina D").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Losartán")).toBeNull();
   });
 });
