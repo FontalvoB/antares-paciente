@@ -105,7 +105,8 @@ public class VitaWakePlugin: CAPPlugin, CAPBridgedPlugin {
                             return
                         }
                         let words = result?.bestTranscription.formattedString.lowercased() ?? ""
-                        if words.range(of: #"\b(?:hey|ey)[\s,]+vita\b"#, options: .regularExpression) != nil {
+                        // AWA-250: el reconocedor en español puede oír «vida» o «bita» en vez de «vita».
+                        if words.range(of: #"\b(?:hey|ey|hei|ei)[\s,.!¡]+[vb][ií](?:tt?|d)a\b"#, options: .regularExpression) != nil {
                             self.finish("detected")
                         } else if result?.isFinal == true || (error as NSError?)?.code == 1110 {
                             self.finish("renew")
