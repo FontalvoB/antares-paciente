@@ -29,14 +29,35 @@ const FINAL_BLOCKERS: readonly MotorPaceBlocker[] = ["limit", "max_pace", "maint
 /** Bloqueos que solo se resuelven esperando a la fecha que da el motor. */
 const WAIT_BLOCKERS: readonly MotorPaceBlocker[] = ["too_early", "cooldown", "break"];
 
+/** AWA-251: el límite cuenta las aceleraciones de una ventana móvil (backend nuevo). */
+export function paceLimitWindowed(review: Pick<MotorPaceReview, "accelerationsWindowDays">) {
+  return review.accelerationsWindowDays !== undefined;
+}
+
+/**
+ * AWA-251: con ventana móvil y fecha, «limit» se resuelve esperando a que se libere un cupo.
+ * Sin fecha (se liberaría después del plan) o con un backend anterior sigue siendo final.
+ */
+export function paceLimitWaits(review: Pick<MotorPaceReview, "accelerationsWindowDays" | "fasterAvailableDate" | "fasterBlockers">) {
+  return paceLimitWindowed(review) && Boolean(review.fasterAvailableDate) && review.fasterBlockers.includes("limit");
+}
+
+function isFinalBlocker(code: MotorPaceBlocker, limitWaits: boolean) {
+  return FINAL_BLOCKERS.includes(code) && !(code === "limit" && limitWaits);
+}
+
+function isWaitBlocker(code: MotorPaceBlocker, limitWaits: boolean) {
+  return WAIT_BLOCKERS.includes(code) || (code === "limit" && limitWaits);
+}
+
 /**
  * La acción que acerca a la persona a poder acelerar, si existe. Se busca en todos
  * los bloqueos, no solo en el primero: con síntomas y sin pesaje, registrar el peso
  * sigue siendo un paso pendiente.
  */
-export function paceBlockerAction(blockers: readonly MotorPaceBlocker[]): "goal" | "weigh_in" | null {
+export function paceBlockerAction(blockers: readonly MotorPaceBlocker[], limitWaits = false): "goal" | "weigh_in" | null {
   if (blockers.includes("goal") || blockers.includes("no_target")) return "goal";
-  if (blockers.some((code) => FINAL_BLOCKERS.includes(code))) return null;
+  if (blockers.some((code) => isFinalBlocker(code, limitWaits))) return null;
   return blockers.includes("weigh_in") ? "weigh_in" : null;
 }
 
@@ -64,8 +85,9 @@ export function paceLevelInfo(review: MotorPaceReview, code: MotorPaceCode): Pac
   const up = to > from;
   const option = up ? review.faster : review.slower;
   const blockers = up ? review.fasterBlockers : review.slowerBlockers;
+  const limitWaits = up && paceLimitWaits(review);
   const final = blockers.find((blocker) => blocker === "goal" || blocker === "no_target")
-    ?? blockers.find((blocker) => FINAL_BLOCKERS.includes(blocker) || (!up && blocker === "min_pace"))
+    ?? blockers.find((blocker) => isFinalBlocker(blocker, limitWaits) || (!up && blocker === "min_pace"))
     ?? (option ? null : up ? "max_pace" : "min_pace");
   return {
     kind: up ? "up" : "down",
@@ -85,10 +107,11 @@ export function paceLevelInfo(review: MotorPaceReview, code: MotorPaceCode): Pac
 export function paceLadderNote(review: MotorPaceReview, lang: string): { text: string; params?: Record<string, string> } | null {
   const blockers = review.fasterBlockers;
   if (!review.faster || blockers.length === 0) return null;
-  if (blockers.some((code) => code === "goal" || code === "no_target" || FINAL_BLOCKERS.includes(code))) {
+  const limitWaits = paceLimitWaits(review);
+  if (blockers.some((code) => code === "goal" || code === "no_target" || isFinalBlocker(code, limitWaits))) {
     return { text: "No disponible" };
   }
-  if (review.fasterAvailableDate && blockers.every((code) => WAIT_BLOCKERS.includes(code))) {
+  if (review.fasterAvailableDate && blockers.every((code) => isWaitBlocker(code, limitWaits))) {
     return { text: "Desde el {date}", params: { date: formatPlanDate(review.fasterAvailableDate, lang).replace(/\.$/, "") } };
   }
   const pending = paceRules(review).filter((rule) => !rule.ok).length;
@@ -118,7 +141,8 @@ export function paceRules(review: MotorPaceReview): PaceRule[] {
       params: { floor: review.floorKcal } });
   }
   const left = Math.max(0, review.accelerationsLimit - review.accelerationsUsed);
-  rules.push({ id: "limit", ok: !blocked("limit", "max_pace"), text: "Te quedan {left} de {limit} aceleraciones",
+  rules.push({ id: "limit", ok: !blocked("limit", "max_pace"), text: paceLimitWindowed(review)
+    ? "Te quedan {left} de {limit} aceleraciones en 6 meses" : "Te quedan {left} de {limit} aceleraciones",
     params: { left, limit: review.accelerationsLimit } });
   return rules;
 }
@@ -129,7 +153,7 @@ export type PaceStatusTone = "ready" | "wait" | "care" | "info" | "done";
  * Titular corto del estado de hoy: qué pasa, en una frase y un dato.
  * El detalle completo vive en la hoja de cada nivel.
  */
-export function paceStatus(review: MotorPaceReview, canSpeedUp: boolean, daysLeft: number):
+export function paceStatus(review: MotorPaceReview, canSpeedUp: boolean, daysLeft: number, lang = "es"):
   { tone: PaceStatusTone; title: string; line: string; params?: Record<string, string> } {
   if (canSpeedUp && review.faster) {
     const sooner = review.faster.goalDay !== null && (review.current.goalDay === null || review.faster.goalDay < review.current.goalDay);
@@ -151,7 +175,16 @@ export function paceStatus(review: MotorPaceReview, canSpeedUp: boolean, daysLef
     case "goal": return { tone: "info", title: "Acelerar no aplica a tu objetivo", line: "Es para quienes quieren bajar de peso o definir." };
     case "no_target": return { tone: "info", title: "Falta tu peso meta", line: "Agrégalo para saber cuánto antes llegarías." };
     case "max_pace": return { tone: "info", title: "Ya vas al máximo", line: "Estás en el ritmo más intenso del programa." };
-    case "limit": return { tone: "info", title: "Usaste tus aceleraciones", line: "Puedes seguir a este ritmo o bajarlo cuando quieras." };
+    case "limit": return !paceLimitWindowed(review)
+      ? { tone: "info", title: "Usaste tus aceleraciones", line: "Puedes seguir a este ritmo o bajarlo cuando quieras." }
+      : paceLimitWaits(review)
+        ? { tone: "wait", title: "Usaste tus {limit} aceleraciones de los últimos 6 meses",
+          line: "Podrás volver a acelerar desde el {date}. Bajar el ritmo sigue disponible cuando quieras.",
+          params: { limit: String(review.accelerationsLimit),
+            date: formatPlanDate(review.fasterAvailableDate!, lang).replace(/\.$/, "") } }
+        : { tone: "info", title: "Usaste tus {limit} aceleraciones de los últimos 6 meses",
+          line: "No se libera otra antes de que termine tu plan. Puedes seguir a este ritmo o bajarlo cuando quieras.",
+          params: { limit: String(review.accelerationsLimit) } };
     case "screening": return { tone: "care", title: "Primero, tu equipo de salud", line: "Tus respuestas de salud piden acompañamiento." };
     case "paused": return { tone: "care", title: "Tu plan está en pausa", line: "Podrás subir cuando se reanude." };
     case "maintain": return { tone: "info", title: "Estás en mantenimiento", line: "Ahora tu plan cuida lo que lograste." };
@@ -177,7 +210,11 @@ export function addPlanDays(value: string, days: number) {
  * Texto humano para cada bloqueo: qué pasa y qué puede hacer la persona.
  * Las fechas llegan ya formateadas.
  */
-export function paceBlockerText(code: MotorPaceBlocker): string {
+export function paceBlockerText(code: MotorPaceBlocker, windowed = false): string {
+  // AWA-251: con ventana móvil el límite cuenta los últimos 6 meses (sin fecha: no se libera antes del fin).
+  if (code === "limit" && windowed) {
+    return "Ya usaste las {limit} aceleraciones de los últimos 6 meses y no se libera otra antes de que termine tu plan.";
+  }
   switch (code) {
     case "goal": return "Acelerar es para quienes quieren bajar de peso o definir. Si tu meta cambió, actualízala en tu objetivo.";
     case "no_target": return "Tu objetivo no tiene un peso meta. Agrégalo para saber cuánto antes llegarías.";

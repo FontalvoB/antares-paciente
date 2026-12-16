@@ -1,5 +1,5 @@
 import { foodArt } from "../food-art";
-import { foodKcal, foodPortion } from "../food-portion";
+import { foodKcal, foodPortionText } from "../food-portion";
 import { FOODS } from "../meal-catalog";
 import type { FoodId } from "../meal-catalog";
 import type { NutritionFormat } from "../nutrition-format";
@@ -46,7 +46,6 @@ export function FoodItems({
   return (
     <ul className={`wl-diet-foods${className ? ` ${className}` : ""}`}>
       {items.map((item) => {
-        const portion = foodPortion(item.id, item.grams);
         const kcal = showKcal ? foodKcal(item.id, item.grams) : undefined;
         return (
           <li key={item.id} className="wl-diet-food">
@@ -60,12 +59,7 @@ export function FoodItems({
             />
             <span className="wl-diet-food-name">{foodLabel(item, fmt)}</span>
             <span className="wl-diet-food-portion wl-num">
-              {portion.kind === "units"
-                ? t("{count} {unit}", {
-                    count: format(portion.count),
-                    unit: t(portion.noun),
-                  })
-                : t("{value} g", { value: format(portion.grams) })}
+              {foodPortionText(item.id, item.grams, fmt)}
               {kcal !== undefined && (
                 <small>{t("{value} kcal", { value: format(kcal) })}</small>
               )}

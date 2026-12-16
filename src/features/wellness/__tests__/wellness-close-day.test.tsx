@@ -17,7 +17,7 @@ import { EFFECT_COPY } from "../checkin/close-day";
 import { addWaterServing, logDietMeal } from "../nutrition/diet-store";
 import * as motorPlanApi from "../calendar/motor-plan-api";
 import * as protocolRewardsApi from "../protocol/protocol-rewards-api";
-import { localISODate } from "../state/wellness-home-store";
+import { localISODate, saveProtocolHistory } from "../state/wellness-home-store";
 
 const navigate = vi.hoisted(() => vi.fn());
 const haptics = vi.hoisted(() => ({
@@ -280,6 +280,9 @@ describe("WellnessCloseDay", () => {
       "Revisa los valores",
     );
     expect(screen.getByText("Indica cuántas horas dormiste.")).toBeTruthy();
+    expect(screen.getByText("Elige tu nivel de energía.")).toBeTruthy();
+    // AWA-247: sin pasos hechos hoy, plan y ejercicio quedan en blanco y se piden.
+    expect(screen.getByText("Indica cuánto seguiste tu plan.")).toBeTruthy();
     expect(screen.getByText("Indica si hiciste ejercicio.")).toBeTruthy();
     const sleepField = document.querySelector('[data-field="sleepHours"]');
     expect(sleepField?.getAttribute("data-invalid")).toBe("true");
@@ -292,13 +295,13 @@ describe("WellnessCloseDay", () => {
   it("mide el avance solo con las cinco preguntas requeridas", () => {
     render(<WellnessCloseDay />);
     const progress = screen.getByRole("progressbar", { name: "Progreso del cierre" });
-    expect(progress.getAttribute("aria-valuenow")).toBe("0");
+    // AWA-247: un día sin pasos hechos no llena nada.
+    expect(progress.getAttribute("aria-valuetext")).toBe("0 de 5 preguntas respondidas");
     expect(progress.getAttribute("aria-valuemax")).toBe("5");
     fireEvent.click(screen.getByRole("checkbox", { name: "Mareo" }));
     expect(progress.getAttribute("aria-valuenow")).toBe("0");
-    choose("¿Hiciste ejercicio hoy?", "No");
     fireEvent.click(screen.getByRole("button", { name: "Bajar dolor" }));
-    expect(progress.getAttribute("aria-valuetext")).toBe("2 de 5 preguntas respondidas");
+    expect(progress.getAttribute("aria-valuetext")).toBe("1 de 5 preguntas respondidas");
     completeRequired();
     expect(progress.getAttribute("aria-valuetext")).toBe("5 de 5 preguntas respondidas");
   });
@@ -570,5 +573,127 @@ describe("WellnessCloseDay", () => {
         vi.unstubAllGlobals();
       }
     });
+  });
+});
+
+describe("AWA-247: plan y ejercicio llenos desde los pasos de hoy", () => {
+  const picked = (group: string) =>
+    screen.getByRole("radiogroup", { name: group }).getAttribute("data-value");
+  const hint = () => screen.queryByText("Llenamos tu plan y tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.");
+  const planHint = () => screen.queryByText("Llenamos tu plan con lo que hiciste hoy. Puedes cambiarlo.");
+  const exerciseHint = () => screen.queryByText("Llenamos tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.");
+  const anyHint = () => document.querySelector(".wc-prefill-hint");
+
+  it("sin pasos hechos deja las dos preguntas en blanco y no muestra aviso", () => {
+    render(<WellnessCloseDay />);
+    expect(picked("¿Cuánto seguiste tu plan?")).toBeNull();
+    expect(picked("¿Hiciste ejercicio hoy?")).toBeNull();
+    expect(anyHint()).toBeNull();
+    expect(
+      screen.getByRole("progressbar", { name: "Progreso del cierre" }).getAttribute("aria-valuetext"),
+    ).toBe("0 de 5 preguntas respondidas");
+  });
+
+  it("con el ejercicio hecho marca «Sí»", () => {
+    saveProtocolHistory({ [localISODate(new Date())]: ["exercise"] });
+    render(<WellnessCloseDay />);
+    expect(picked("¿Hiciste ejercicio hoy?")).toBe("yes");
+    expect(picked("¿Cuánto seguiste tu plan?")).toBe("little");
+    expect(hint()).toBeTruthy();
+  });
+
+  it("1 de 4 sin ejercicio marca «Poco», deja el ejercicio en blanco y solo avisa del plan", () => {
+    const today = localISODate(new Date());
+    saveProtocolHistory({ [today]: ["diet"] });
+    render(<WellnessCloseDay />);
+    expect(picked("¿Cuánto seguiste tu plan?")).toBe("little");
+    expect(picked("¿Hiciste ejercicio hoy?")).toBeNull();
+    expect(planHint()).toBeTruthy();
+    expect(hint()).toBeNull();
+    expect(exerciseHint()).toBeNull();
+    // El ejercicio hecho con la vista abierta llena la pregunta que nadie tocó.
+    act(() => saveProtocolHistory({ [today]: ["diet", "exercise"] }));
+    expect(picked("¿Hiciste ejercicio hoy?")).toBe("yes");
+    expect(picked("¿Cuánto seguiste tu plan?")).toBe("most");
+    expect(hint()).toBeTruthy();
+  });
+
+  it("sin cuenta usa los pasos del dispositivo, refina lo no tocado y guarda lo que está en pantalla", async () => {
+    const today = localISODate(new Date());
+    saveProtocolHistory({ [today]: ["exercise", "diet", "vitals"] });
+    render(<WellnessCloseDay />);
+    expect(picked("¿Cuánto seguiste tu plan?")).toBe("most");
+    expect(picked("¿Hiciste ejercicio hoy?")).toBe("yes");
+    expect(hint()).toBeTruthy();
+    // Un paso hecho con la vista abierta mejora el valor que nadie tocó.
+    act(() => saveProtocolHistory({ [today]: ["exercise", "diet", "vitals", "emotional"] }));
+    expect(picked("¿Cuánto seguiste tu plan?")).toBe("all");
+    choose("¿Cuánto seguiste tu plan?", "Poco");
+    act(() => saveProtocolHistory({ [today]: ["exercise", "diet", "vitals", "emotional", "chest"] }));
+    // La elección de la persona no se pisa.
+    expect(picked("¿Cuánto seguiste tu plan?")).toBe("little");
+    // El aviso solo nombra lo que sigue lleno por nosotros.
+    expect(exerciseHint()).toBeTruthy();
+    expect(hint()).toBeNull();
+    choose("¿Hiciste ejercicio hoy?", "No");
+    expect(anyHint()).toBeNull();
+    fireEvent.change(screen.getByRole("slider", { name: "Sueño" }), { target: { value: "7" } });
+    choose("Energía", "Energía 3 de 5");
+    fireEvent.click(screen.getByRole("button", { name: "Subir dolor" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar y cerrar el día" }));
+    await screen.findByRole("heading", { name: "Día cerrado" });
+    expect(Object.values(loadCheckins("patient"))[0].input).toMatchObject({ adherence: 30, exercised: false });
+  });
+
+  it("con cuenta espera el resumen del día y no cuenta el ejercicio en un día de descanso", async () => {
+    const today = new Date();
+    const date = localISODate(today);
+    vi.spyOn(motorPlanApi, "readMotorDay").mockResolvedValue({
+      today: 1, todayLocalDate: date, status: { state: "active" }, logStatus: "open", streak: 0,
+      personId: "person", syncedAt: today.toISOString(), exercise: null,
+    } as never);
+    let deliver!: (value: unknown) => void;
+    vi.spyOn(protocolRewardsApi, "getProtocolRewards").mockReturnValue(
+      new Promise((resolve) => { deliver = resolve; }) as never);
+    const claims = btoa(JSON.stringify({ sub: "account" })).replace(/=+$/, "");
+    window.sessionStorage.setItem("copp_access_token", `e30.${claims}.fixture`);
+    // Los pasos del dispositivo no cuentan cuando hay cuenta de premios.
+    saveProtocolHistory({ [date]: ["exercise"] });
+    render(<WellnessCloseDay />);
+    await screen.findByRole("radiogroup", { name: "¿Cuánto seguiste tu plan?" });
+    expect(picked("¿Cuánto seguiste tu plan?")).toBeNull();
+    expect(picked("¿Hiciste ejercicio hoy?")).toBeNull();
+    expect(hint()).toBeNull();
+    await act(async () => {
+      deliver({
+        today: { localDate: date, steps: { diet: 10, vitals: 10, emotional: 10 }, bonus: 0, closed: false },
+        balance: 30, legacyBalance: 0, level: 1, levelName: "", streak: 0, longestStreak: 0, history: [],
+      });
+    });
+    await waitFor(() => expect(picked("¿Cuánto seguiste tu plan?")).toBe("all"));
+    // En descanso no se presupone «No»: la persona lo responde.
+    expect(picked("¿Hiciste ejercicio hoy?")).toBeNull();
+    expect(planHint()).toBeTruthy();
+    expect(hint()).toBeNull();
+  });
+
+  it("con cuenta no llena con el resumen de otro día", async () => {
+    const today = new Date();
+    const date = localISODate(today);
+    vi.spyOn(motorPlanApi, "readMotorDay").mockResolvedValue({
+      today: 2, todayLocalDate: date, status: { state: "active" }, logStatus: "open", streak: 0,
+      personId: "person", syncedAt: today.toISOString(),
+    } as never);
+    vi.spyOn(protocolRewardsApi, "getProtocolRewards").mockResolvedValue({
+      today: { localDate: "2020-01-01", steps: { diet: 10 }, bonus: 0, closed: false },
+      balance: 10, legacyBalance: 0, level: 1, levelName: "", streak: 0, longestStreak: 0, history: [],
+    } as never);
+    const claims = btoa(JSON.stringify({ sub: "account" })).replace(/=+$/, "");
+    window.sessionStorage.setItem("copp_access_token", `e30.${claims}.fixture`);
+    render(<WellnessCloseDay />);
+    await screen.findByRole("radiogroup", { name: "¿Cuánto seguiste tu plan?" });
+    await act(async () => { await Promise.resolve(); });
+    expect(picked("¿Cuánto seguiste tu plan?")).toBeNull();
+    expect(anyHint()).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { FOODS } from "./meal-catalog";
 import type { FoodId } from "./meal-catalog";
+import type { NutritionFormat } from "./nutrition-format";
 
 /** Alimentos que se cuentan por unidad (singular, plural); el resto va en gramos. */
 const UNIT_NOUNS: Partial<Record<FoodId, readonly [string, string]>> = {
@@ -31,6 +32,22 @@ export function foodPortion(id: string, grams: number): FoodPortion {
     }
   }
   return { kind: "grams", grams: Math.max(1, Math.round(grams / 5) * 5) };
+}
+
+/**
+ * Texto de la porción tal como se ve en pantalla («2 huevos», «35 g»). Lo usan
+ * la lista de alimentos y el texto compartido del plan, para que digan lo mismo.
+ */
+export function foodPortionText(
+  id: string,
+  grams: number,
+  fmt: Pick<NutritionFormat, "t" | "format">,
+): string {
+  const { t, format } = fmt;
+  const portion = foodPortion(id, grams);
+  return portion.kind === "units"
+    ? t("{count} {unit}", { count: format(portion.count), unit: t(portion.noun) })
+    : t("{value} g", { value: format(portion.grams) });
 }
 
 /** kcal de una porción si el alimento está en el catálogo local (por 100 g). */

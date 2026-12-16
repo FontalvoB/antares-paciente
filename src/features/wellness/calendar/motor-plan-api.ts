@@ -213,3 +213,59 @@ export async function confirmStoredMotorClosure(expectedUserId: string, personId
   return isMotorDay(result) && result.real === true && result.sync?.personId === personId &&
     result.sync.logs.some(log => log.day === day);
 }
+
+/** Días del programa del motor (mismo tope que valida `isMotorDay`). */
+export const MOTOR_PLAN_LENGTH = 365;
+
+/** Un día siguiente a hoy, proyectado por el motor (AWA-249). Puede cambiar con nuevos cierres. */
+export interface MotorUpcomingDay {
+  day: number;
+  date: string;
+  state: "active" | "paused" | "maint";
+  nutrition: MotorNutritionTargets;
+  mealPlan?: MotorMealPlan | null;
+  exercise?: MotorExerciseSession | null;
+}
+
+export interface MotorUpcomingPlan {
+  today: number;
+  todayLocalDate: string;
+  days: MotorUpcomingDay[];
+}
+
+function nextCivilDate(value: string, offset: number) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
+}
+
+/**
+ * El periodo debe estar completo: mismo «hoy» que la pantalla, días consecutivos desde
+ * mañana y tantos como se pidieron (menos solo si el plan termina antes). Nunca se acepta
+ * un periodo parcial como si fuera el pedido.
+ */
+export function isMotorUpcomingPlan(
+  value: MotorUpcomingPlan | null | undefined, count: number, current: Pick<MotorDay, "today" | "todayLocalDate">,
+): value is MotorUpcomingPlan {
+  if (!value || value.today !== current.today || value.todayLocalDate !== current.todayLocalDate ||
+      !Array.isArray(value.days)) return false;
+  const expected = Math.max(0, Math.min(count, MOTOR_PLAN_LENGTH - current.today));
+  return value.days.length === expected && value.days.every((day, index) =>
+    day && day.day === current.today + index + 1 && day.date === nextCivilDate(current.todayLocalDate, index + 1) &&
+    ["active", "paused", "maint"].includes(day.state) && Boolean(day.nutrition) && Number.isFinite(day.nutrition.kcal));
+}
+
+/**
+ * Días siguientes a hoy para compartir la semana o el mes (AWA-249). Solo lectura:
+ * no se guarda en caché y se descarta si la sesión cambió durante la petición.
+ */
+export async function readUpcomingMotorPlan(
+  expectedUserId: string, count: number, current: Pick<MotorDay, "today" | "todayLocalDate">, signal: AbortSignal,
+) {
+  const days = Math.max(1, Math.min(30, Math.round(count)));
+  const plan = await apiFetch<MotorUpcomingPlan>(`${PLAN}/plan/upcoming?days=${days}`, {
+    expectedUserId, signal, cache: "no-store",
+  });
+  if (signal.aborted || motorPlanUserId() !== expectedUserId) throw new DOMException("Session changed", "AbortError");
+  if (!isMotorUpcomingPlan(plan, days, current)) throw new Error("Invalid Motor 365 upcoming plan");
+  return plan;
+}

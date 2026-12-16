@@ -27,6 +27,54 @@ export const ADHERENCE_LABELS: Record<AdherenceLevel, string> = {
   little: "Poco",
 };
 
+/**
+ * AWA-247: proporción de pasos del día con la que se sugiere «Todo» o «Casi»
+ * (aprobado: 0,9 y 0,5; con al menos un paso y menos de la mitad, «Poco»).
+ */
+export const ADHERENCE_ALL_FROM = 0.9;
+export const ADHERENCE_MOST_FROM = 0.5;
+
+/** Pasos del protocolo que cuentan para el cumplimiento; el cofre es el premio. */
+const PLAN_STEPS = ["exercise", "diet", "vitals", "emotional"] as const;
+
+/** Solo trae los campos que de verdad se llenan; el resto queda en blanco. */
+export interface StepsPrefill {
+  adherence?: AdherenceLevel;
+  exercised?: true;
+}
+
+/**
+ * Lo que el cierre trae lleno a partir de los pasos hechos hoy. La persona puede
+ * cambiarlo; se guarda lo que confirme. Decisión aprobada (AWA-247):
+ * - Sin ningún paso del plan hecho, el plan queda en blanco.
+ * - El ejercicio solo se marca «Sí» si el paso de ejercicio se hizo; nunca se
+ *   presupone «No», tampoco en pausa o descanso.
+ * Con el ejercicio en pausa o en descanso (`exerciseAvailable: false`) ese paso
+ * no resta del cumplimiento.
+ */
+export function prefillFromSteps(
+  done: readonly string[],
+  exerciseAvailable = true,
+): StepsPrefill {
+  const exercised = done.includes("exercise");
+  const steps = PLAN_STEPS.filter(
+    (step) => step !== "exercise" || exerciseAvailable || exercised,
+  );
+  const doneCount = steps.filter((step) => done.includes(step)).length;
+  const prefill: StepsPrefill = {};
+  if (doneCount > 0) {
+    const ratio = doneCount / steps.length;
+    prefill.adherence =
+      ratio >= ADHERENCE_ALL_FROM
+        ? "all"
+        : ratio >= ADHERENCE_MOST_FROM
+          ? "most"
+          : "little";
+  }
+  if (exercised) prefill.exercised = true;
+  return prefill;
+}
+
 /** Orden visual de los campos: guía el desplazamiento al primer pendiente. */
 export const FIELD_ORDER = [
   "sleepHours",

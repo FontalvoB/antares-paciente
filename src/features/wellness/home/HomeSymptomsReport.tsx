@@ -26,11 +26,23 @@ import { sessionUserId } from "../../../utils/sessionIdentity";
 import { createMedicationRequestId, type MedicationTreatment } from "../../../utils/medicationsApi";
 import { reportMyEffect, type EffectRequest } from "../../../utils/medicationMonitoringApi";
 import {
+  PRESET_NAMES,
   SAVE_FAILURE_COPY,
+  SYMPTOM_LIST_COPY,
+  SYMPTOM_MAX_LENGTH,
   SYMPTOM_PRESETS,
   SYMPTOM_SEVERITIES,
+  addSymptom,
   classifySaveFailure,
+  cleanSymptom,
+  customSymptoms,
+  joinSymptoms,
+  presetFor,
+  sameSymptom,
   severityLabel,
+  symptomListProblem,
+  toggleSymptomIn,
+  type SymptomListProblem,
   type SymptomSaveFailure,
   type SymptomSeverity,
 } from "./home-symptoms";
@@ -46,8 +58,6 @@ function subscribeOnline(onChange: () => void) {
   };
 }
 const useOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
-
-const sameSymptom = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 
 /** Lleva el campo enfocado al centro cuando el teclado ya redujo la vista. */
 function revealField(target: EventTarget | null) {
@@ -68,11 +78,23 @@ export function SymptomsSosRow({ raised = false }: { raised?: boolean }) {
 }
 
 type Saved = { symptom: string; severity: SymptomSeverity };
-type FormError = { kind: "missing" } | { kind: "save"; failure: SymptomSaveFailure };
+type FormError = { kind: "list"; problem: SymptomListProblem } | { kind: "save"; failure: SymptomSaveFailure };
 
-export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
+/**
+ * AWA-246: varios síntomas por reporte. Los atajos y los síntomas propios son
+ * chips de selección múltiple; el campo de texto agrega uno nuevo (y lo que
+ * quede escrito al enviar también cuenta). Se envía `symptoms` y, para un
+ * servidor anterior, `symptom` con la lista unida (≤200 caracteres).
+ *
+ * Vita (visible.ts) solo pulsa los atajos (`button.hs-chip[aria-pressed]`).
+ * Los chips con texto propio de la persona y «Agregar» llevan
+ * `data-vita-untrusted`: Vita no los ve ni los pulsa.
+ */
+export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose }: {
   owner: string;
   treatments: MedicationTreatment[];
+  /** Síntomas que la persona ya reportó (`knownSymptoms` del resumen), si llegaron. */
+  known?: readonly string[];
   /** Se llama tras un envío correcto y con la misma sesión (p. ej. invalidar cachés). */
   onSaved: () => Promise<void>;
   onClose: () => void;
@@ -81,6 +103,9 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
   const { showToast } = useApp();
   const ids = useId();
   const online = useOnline();
+  const [selected, setSelected] = useState<string[]>([]);
+  // Síntomas propios agregados en esta visita (se suman a los ya conocidos).
+  const [added, setAdded] = useState<string[]>([]);
   const [symptom, setSymptom] = useState("");
   const [severity, setSeverity] = useState<SymptomSeverity>("mild");
   const [treatmentId, setTreatmentId] = useState("");
@@ -104,10 +129,41 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
   }, []);
   useEffect(() => { if (saved) doneHeading.current?.focus(); }, [saved]);
 
+  const presetLabels = SYMPTOM_PRESETS.map((preset) => t(preset.label));
+  // Un texto igual a un atajo (en cualquiera de los dos idiomas) se guarda como el atajo.
+  const canonical = (text: string) => {
+    const value = cleanSymptom(text);
+    const preset = presetFor(value) ?? SYMPTOM_PRESETS.find((item) => sameSymptom(t(item.label), value));
+    return preset ? t(preset.label) : value;
+  };
+  const own = customSymptoms([...added, ...(known ?? [])], [...PRESET_NAMES, ...presetLabels]);
+  const isSelected = (label: string) => selected.some((item) => sameSymptom(item, label));
+
+  /** Cambia la selección si cabe en el contrato; si no, explica por qué. */
+  function select(next: string[]) {
+    const problem = symptomListProblem(next);
+    if (problem && problem !== "missing" && next.length > selected.length) {
+      setError({ kind: "list", problem });
+      return false;
+    }
+    setSelected(next);
+    if (error?.kind === "list") setError(null);
+    return true;
+  }
   function pick(label: string) {
     if (saving) return;
-    setSymptom((current) => (sameSymptom(current, label) ? "" : label));
-    if (error?.kind === "missing") setError(null);
+    select(toggleSymptomIn(selected, label));
+  }
+  function addTyped() {
+    if (saving || !cleanSymptom(symptom)) return;
+    const value = canonical(symptom);
+    if (isSelected(value)) {
+      setSymptom("");
+      return;
+    }
+    if (!select(addSymptom(selected, value))) return;
+    if (!presetLabels.some((label) => sameSymptom(label, value))) setAdded((list) => addSymptom(list, value));
+    setSymptom("");
   }
   function pickByKey(event: KeyboardEvent, label: string) {
     if (event.key !== " " && event.key !== "Enter") return;
@@ -117,12 +173,17 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
 
   async function save() {
     if (saving || !valid()) return;
-    if (!symptom.trim()) {
-      setError({ kind: "missing" });
-      void symptomInput.current?.setFocus();
+    // Lo que quedó escrito sin «Agregar» también se envía.
+    const symptoms = cleanSymptom(symptom) ? addSymptom(selected, canonical(symptom)) : selected;
+    const problem = symptomListProblem(symptoms);
+    if (problem) {
+      setError({ kind: "list", problem });
+      if (problem === "missing") void symptomInput.current?.setFocus();
       return;
     }
-    const body = { treatmentId: treatmentId || null, symptom: symptom.trim(), severity, notes: notes.trim() || null };
+    const body = {
+      treatmentId: treatmentId || null, symptom: joinSymptoms(symptoms), symptoms, severity, notes: notes.trim() || null,
+    };
     const signature = JSON.stringify(body);
     // Un reintento con los mismos datos reutiliza el id: el servidor no duplica el reporte.
     if (operation.current?.signature !== signature)
@@ -146,6 +207,7 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
 
   function again() {
     operation.current = null;
+    setSelected([]);
     setSymptom("");
     setSeverity("mild");
     setTreatmentId("");
@@ -162,9 +224,11 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
         <h3 id={`${ids}-done`} ref={doneHeading} tabIndex={-1}>{t("Reporte enviado")}</h3>
         <p className="hs-done-text" role="status">{t("Tu equipo de salud ya puede verlo.")}</p>
         <p className="hs-done-summary">
-          <span>{saved.symptom}</span>
-          <span aria-hidden="true">·</span>
-          <span>{t(severityLabel(saved.severity))}</span>
+          {/* Espacio duro y bloque sin cortes: «· Moderado» nunca queda solo al inicio de una línea. */}
+          <span>{saved.symptom}</span>{" "}
+          <span className="hs-done-severity">
+            <span aria-hidden="true">·</span> <span>{t(severityLabel(saved.severity))}</span>
+          </span>
         </p>
         {saved.severity === "severe" && <SymptomsSosRow raised />}
         <div className="hs-done-actions">
@@ -175,7 +239,8 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
     );
   }
 
-  const missing = error?.kind === "missing";
+  const listProblem = error?.kind === "list" ? error.problem : null;
+  const missing = listProblem === "missing";
   const hasExtra = Boolean(treatmentId || notes.trim());
   const selectedHint = SYMPTOM_SEVERITIES.find((option) => option.value === severity)?.hint ?? "";
   const failure = error?.kind === "save" ? error.failure : null;
@@ -195,21 +260,40 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
         <div className="hs-presets" role="group" aria-labelledby={`${ids}-what`}>
           {SYMPTOM_PRESETS.map((preset) => {
             const label = t(preset.label);
-            const selected = sameSymptom(symptom, label);
+            const pressed = isSelected(label);
             return (
               // Botón nativo: IonChip no refleja aria-pressed como atributo al actualizarse.
-              <button key={preset.label} type="button" className="hs-chip" aria-pressed={selected} disabled={saving}
+              <button key={preset.label} type="button" className="hs-chip" aria-pressed={pressed} disabled={saving}
                 onClick={() => pick(label)} onKeyDown={(event) => pickByKey(event, label)}>
-                <IonIcon icon={selected ? checkmark : preset.icon} aria-hidden="true" />
+                <IonIcon icon={pressed ? checkmark : preset.icon} aria-hidden="true" />
                 <span>{label}</span>
               </button>
             );
           })}
         </div>
+        {own.length > 0 && (
+          <>
+            <p className="hs-own-label" id={`${ids}-own`}>{t("Tus síntomas")}</p>
+            <div className="hs-presets hs-own" role="group" aria-labelledby={`${ids}-own`}>
+              {own.map((label) => {
+                const pressed = isSelected(label);
+                return (
+                  // Texto propio de la persona: fuera del alcance de Vita.
+                  <button key={label.toLocaleLowerCase()} type="button" className="hs-chip" data-vita-untrusted
+                    aria-pressed={pressed} disabled={saving}
+                    onClick={() => pick(label)} onKeyDown={(event) => pickByKey(event, label)}>
+                    {pressed && <IonIcon icon={checkmark} aria-hidden="true" />}
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
         <div className="hs-field" data-invalid={missing || undefined}>
           {/* ion-input pone aria-invalid y aria-describedby en el <input> nativo con estas clases. */}
           <IonInput ref={symptomInput} label={t("Síntoma")} labelPlacement="stacked"
-            placeholder={t("O escríbelo con tus palabras")} value={symptom} maxlength={200}
+            placeholder={t("O escríbelo con tus palabras")} value={symptom} maxlength={SYMPTOM_MAX_LENGTH}
             autocapitalize="sentences" enterkeyhint="next" clearInput required disabled={saving}
             className={missing ? "ion-invalid ion-touched" : undefined} errorText={t("Elige o escribe qué sientes.")}
             onKeyDown={(event) => {
@@ -224,7 +308,12 @@ export function HomeSymptomsReport({ owner, treatments, onSaved, onClose }: {
               if (missing) setError(null);
             }} />
         </div>
-        {missing && <p className="hs-field-error" role="alert">{t("Elige o escribe qué sientes.")}</p>}
+        <IonButton fill="clear" size="small" className="hs-add" data-vita-untrusted=""
+          disabled={saving || !cleanSymptom(symptom)} onClick={addTyped}>
+          <IonIcon icon={addCircleOutline} slot="start" aria-hidden="true" />
+          {t("Agregar otro síntoma")}
+        </IonButton>
+        {listProblem && <p className="hs-field-error" role="alert">{t(SYMPTOM_LIST_COPY[listProblem])}</p>}
       </section>
 
       <fieldset className="hs-card hs-severity" disabled={saving}>

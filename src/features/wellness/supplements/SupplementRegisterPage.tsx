@@ -5,6 +5,7 @@ import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilit
 import { useI18n } from "../../../i18n/I18nContext";
 import { HomeActionPage } from "../home/HomeActionPage";
 import { SupplementRegisterForm } from "./SupplementRegisterSheet";
+import { supplementCopy } from "./supplement-form";
 import "./supplements.css";
 
 /**
@@ -38,17 +39,17 @@ export function SupplementRegisterPage() {
     <SupplementRegisterForm
       key={owner}
       owner={owner}
-      onSaved={async () => {
+      onSaved={async (productType) => {
         await queryClient.invalidateQueries({
           queryKey: ["medications", "workspace", owner],
         });
-        showToast(t("Suplemento guardado"), "ok");
+        showToast(t(supplementCopy(productType).saved), "ok");
         goBack();
       }}
-      frame={({ body, footer }) => (
+      frame={({ body, footer, title }) => (
         <HomeActionPage
           kind="supplement-register"
-          title={t("Registrar suplemento")}
+          title={title}
           footer={footer}
         >
           {body}

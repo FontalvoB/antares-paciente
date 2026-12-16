@@ -22,7 +22,7 @@ function HomeSymptomsBody({ owner, onDone }: {
   return (
     <div className="ins-stack">
       <SymptomOverview state={insights} />
-      <HomeSymptomsReport owner={owner} treatments={treatments} onClose={onDone}
+      <HomeSymptomsReport owner={owner} treatments={treatments} known={insights.data?.knownSymptoms} onClose={onDone}
         onSaved={() => {
           // El resumen se refresca en segundo plano: la confirmación del reporte no espera a la red.
           void refreshInsights(owner);

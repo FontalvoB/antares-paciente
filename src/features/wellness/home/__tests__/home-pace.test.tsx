@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  addPlanDays, formatPlanDate, goalShare, paceBlockerAction, paceLevelInfo, paceRules, paceWeight, type PaceWeight,
+  addPlanDays, formatPlanDate, goalShare, paceBlockerAction, paceLevelInfo, paceLimitWaits, paceRules, paceWeight,
+  type PaceWeight,
 } from "../home-pace";
-import type { MotorPaceReview } from "../motor-pace-api";
+import { isMotorPaceReview, type MotorPaceReview } from "../motor-pace-api";
 import type { MotorPaceState } from "../useMotorPace";
 
 const change = vi.hoisted(() => vi.fn());
@@ -204,6 +205,9 @@ describe("Vista de Acelerar", () => {
     renderPage(review(), { onViewPlan }, { status: "unavailable" });
     expect(screen.getByText("Acelerar se activa cuando tu plan de bienestar esté en marcha.")).toBeTruthy();
     expect(screen.getByText("Cómo funciona")).toBeTruthy();
+    // AWA-251: la regla nueva (2 cada 6 meses) y bajar sin límite.
+    expect(screen.getByText("Hay tres ritmos. Puedes subir hasta dos veces cada 6 meses y bajar cuando quieras.")).toBeTruthy();
+    expect(screen.queryByText(/hasta dos veces en tu plan/)).toBeNull();
     expect(screen.queryByText("Reintentar")).toBeNull();
     fireEvent.click(screen.getByText("Ver mi plan"));
     expect(onViewPlan).toHaveBeenCalledOnce();
@@ -350,6 +354,63 @@ describe("Escalera de niveles", () => {
     renderPage(review({ fasterBlockers: ["symptoms", "weigh_in"] }), { onLogWeight });
     fireEvent.click(screen.getByText("Registrar mi peso"));
     expect(onLogWeight).toHaveBeenCalledOnce();
+  });
+});
+
+describe("AWA-251: aceleraciones por 6 meses", () => {
+  const level = (name: string) => screen.getByRole("button", { name: new RegExp(`^Ritmo ${name.toLowerCase()}`) });
+  const sheet = () => screen.getByRole("dialog");
+  const windowed = (patch: Partial<MotorPaceReview> = {}) => review({
+    current: option("m", 1760, null), faster: option("max", 1650, null), fasterBlockers: ["limit"],
+    slower: option("s", 1870, null), slowerBlockers: [], accelerationsUsed: 2, accelerationsWindowDays: 182, ...patch,
+  });
+  const date = formatPlanDate("2027-03-10", "es").replace(/\.$/, "");
+
+  it("valida el campo opcional de la ventana", () => {
+    expect(isMotorPaceReview(review())).toBe(true);
+    expect(isMotorPaceReview(review({ accelerationsWindowDays: 182 }))).toBe(true);
+    expect(isMotorPaceReview(review({ accelerationsWindowDays: 0 }))).toBe(false);
+    expect(isMotorPaceReview(review({ accelerationsWindowDays: 1.5 }))).toBe(false);
+  });
+
+  it("con fecha, el límite se resuelve esperando: escalera, estado y hoja dicen desde cuándo", async () => {
+    renderPage(windowed({ fasterAvailableDay: 120, fasterAvailableDate: "2027-03-10" }));
+    expect(screen.getByText(`Desde el ${date}`)).toBeTruthy();
+    expect(screen.queryByText("No disponible")).toBeNull();
+    expect(screen.getByText("Usaste tus 2 aceleraciones de los últimos 6 meses")).toBeTruthy();
+    expect(screen.getByText(`Podrás volver a acelerar desde el ${date}. Bajar el ritmo sigue disponible cuando quieras.`)).toBeTruthy();
+    expect(screen.getByText("Te quedan 0 de 2 aceleraciones en 6 meses")).toBeTruthy();
+    fireEvent.click(level("Intenso"));
+    expect(sheet().textContent).toMatch(/Ya usaste las 2 aceleraciones de los últimos 6 meses\./);
+    expect(sheet().textContent).toContain(`Podrás subir desde el ${date}.`);
+    expect(sheet().textContent).not.toMatch(/de este plan/);
+  });
+
+  it("con fecha y sin pesaje, sigue ofreciendo registrar el peso", () => {
+    const value = windowed({ fasterBlockers: ["limit", "weigh_in"], fasterAvailableDate: "2027-03-10" });
+    expect(paceBlockerAction(value.fasterBlockers, paceLimitWaits(value))).toBe("weigh_in");
+    expect(paceLevelInfo(value, "max")).toMatchObject({ final: null });
+  });
+
+  it("sin fecha (se liberaría después del plan) sigue siendo final y habla de 6 meses", () => {
+    renderPage(windowed());
+    expect(screen.getByText("No disponible")).toBeTruthy();
+    expect(screen.getByText("Usaste tus 2 aceleraciones de los últimos 6 meses")).toBeTruthy();
+    expect(screen.getByText(/No se libera otra antes de que termine tu plan/)).toBeTruthy();
+    fireEvent.click(level("Intenso"));
+    expect(sheet().textContent).toMatch(
+      /Ya usaste las 2 aceleraciones de los últimos 6 meses y no se libera otra antes de que termine tu plan\./);
+    expect(sheet().textContent).not.toMatch(/Podrás subir desde el/);
+  });
+
+  it("un backend anterior (sin ventana) conserva el límite del plan aunque traiga fecha por otra espera", () => {
+    const old = review({ fasterBlockers: ["limit", "cooldown"], fasterAvailableDate: "2027-03-10", accelerationsUsed: 2 });
+    expect(paceLimitWaits(old)).toBe(false);
+    expect(paceLevelInfo(old, "m")).toMatchObject({ final: "limit" });
+    renderPage(old);
+    expect(screen.getByText("No disponible")).toBeTruthy();
+    expect(screen.getByText("Te quedan 0 de 2 aceleraciones")).toBeTruthy();
+    expect(screen.queryByText(/6 meses/)).toBeNull();
   });
 });
 

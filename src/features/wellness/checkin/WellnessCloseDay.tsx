@@ -56,6 +56,7 @@ import {
   ADHERENCE_LABELS,
   ADHERENCE_LEVELS,
   ENERGY_LEVELS,
+  prefillFromSteps,
   toggleSymptom,
   validateCloseDay,
 } from "./close-day-form";
@@ -176,6 +177,60 @@ export function WellnessCloseDay() {
     setDraft((current) => current.pain === undefined && current.symptoms.length === 0 && !current.none
       ? { ...current, pain: prefill.pain, symptoms: prefill.symptoms } : current);
   }, [motor.kind, date, record, serverRecorded, account, remote?.today]);
+
+  // AWA-247: «¿Cuánto seguiste tu plan?» y «¿Hiciste ejercicio?» llegan llenos
+  // con los pasos del protocolo hechos hoy. Con cuenta de premios, los del
+  // resumen del servidor (solo si es del mismo día; mientras carga, nada); sin
+  // ella, los del dispositivo y solo para el día de hoy. Un campo que la
+  // persona tocó no se vuelve a llenar; uno sin tocar se actualiza si cambian
+  // los pasos con la vista abierta. Se guarda lo que está en pantalla.
+  const rewards = overview.rewards;
+  const stepsDone = rewards.account
+    ? rewards.snapshot && rewards.snapshot.today.localDate === date
+      ? Object.keys(rewards.snapshot.today.steps)
+      : null
+    : date && date === localISODate(new Date())
+      ? overview.protocol.filter((step) => step.done).map((step) => step.id)
+      : null;
+  const stepsKey = stepsDone ? [...stepsDone].sort().join(",") : null;
+  // Sin sesión de ejercicio hoy (pausa, descanso o catálogo en revisión) ese paso no resta.
+  const exerciseAvailable = !(
+    motor.kind === "ready" &&
+    (motor.day.status.state === "paused" ||
+      !motor.day.exercise ||
+      Boolean(motor.day.unavailableContent?.includes("exercise-catalog")))
+  );
+  const touched = useRef<{ adherence?: boolean; exercised?: boolean }>({});
+  const [prefilledSteps, setPrefilledSteps] = useState<{ adherence?: boolean; exercised?: boolean }>({});
+  useEffect(() => {
+    if (stepsKey === null || record || serverRecorded) return;
+    const prefill = prefillFromSteps(stepsKey ? stepsKey.split(",") : [], exerciseAvailable);
+    const fill = { adherence: !touched.current.adherence, exercised: !touched.current.exercised };
+    if (!fill.adherence && !fill.exercised) return;
+    // Un campo sin tocar refleja los pasos actuales: lleno o en blanco.
+    setDraft((current) => ({
+      ...current,
+      ...(fill.adherence ? { adherence: prefill.adherence } : {}),
+      ...(fill.exercised ? { exercised: prefill.exercised } : {}),
+    }));
+    setPrefilledSteps((current) => ({
+      adherence: fill.adherence ? prefill.adherence !== undefined : current.adherence,
+      exercised: fill.exercised ? prefill.exercised !== undefined : current.exercised,
+    }));
+  }, [stepsKey, exerciseAvailable, record, serverRecorded]);
+  const choose = (field: "adherence" | "exercised") => {
+    touched.current[field] = true;
+    setPrefilledSteps((current) => ({ ...current, [field]: false }));
+  };
+  // El aviso solo nombra lo que de verdad llegó lleno y sigue sin tocar.
+  const prefillHint =
+    prefilledSteps.adherence && prefilledSteps.exercised
+      ? t("Llenamos tu plan y tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.")
+      : prefilledSteps.adherence
+        ? t("Llenamos tu plan con lo que hiciste hoy. Puedes cambiarlo.")
+        : prefilledSteps.exercised
+          ? t("Llenamos tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.")
+          : null;
 
   useEffect(() => {
     const hint = takeCloseDayFocus();
@@ -545,6 +600,11 @@ export function WellnessCloseDay() {
                 }))
               }
             />
+            {prefillHint && (
+              <p className="wc-notice wc-prefill-hint" role="note">
+                {prefillHint}
+              </p>
+            )}
             <ChoiceGroup
               field="adherence"
               label={t("¿Cuánto seguiste tu plan?")}
@@ -553,7 +613,10 @@ export function WellnessCloseDay() {
               options={adherenceOptions}
               value={draft.adherence}
               error={fieldError("adherence")}
-              onChange={(adherence) => update({ adherence })}
+              onChange={(adherence) => {
+                choose("adherence");
+                update({ adherence });
+              }}
             />
             <ChoiceGroup
               field="exercised"
@@ -572,7 +635,10 @@ export function WellnessCloseDay() {
                     : "no"
               }
               error={fieldError("exercised")}
-              onChange={(value) => update({ exercised: value === "yes" })}
+              onChange={(value) => {
+                choose("exercised");
+                update({ exercised: value === "yes" });
+              }}
             />
             <IonButton fill="clear" className="wc-measures" onClick={() => setSheetOpen(true)}>
               <IonIcon icon={resizeOutline} aria-hidden="true" />

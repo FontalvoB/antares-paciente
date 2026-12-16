@@ -2,6 +2,7 @@ import { useId } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cameraOutline, checkmarkCircle, chevronDown } from "ionicons/icons";
+import { refreshOutline } from "ionicons/icons";
 import type { DietMacros, DietMeal } from "../diet-plan";
 import { measuredTotals } from "../diet-store";
 import type { MealLog } from "../diet-store";
@@ -31,6 +32,10 @@ interface TodayMealCardProps {
   onEat: () => void;
   onPhoto: () => void;
   fmt: NutritionFormat;
+  /** AWA-248: hay alternativas equivalentes (SwapSheet) para esta comida. */
+  canSwap?: boolean;
+  /** Abre la hoja «Cambiar plato»; solo se ofrece si la comida no está registrada. */
+  onSwap?: () => void;
 }
 
 /** Hora local HH:mm del registro (los registros antiguos no la guardan). */
@@ -67,6 +72,8 @@ export function TodayMealCard({
   onEat,
   onPhoto,
   fmt,
+  canSwap = false,
+  onSwap,
 }: TodayMealCardProps) {
   const { t, locale, energy, grams, format } = fmt;
   const reduced = useReducedMotion();
@@ -229,6 +236,13 @@ export function TodayMealCard({
               <IonIcon icon={cameraOutline} slot="start" aria-hidden="true" />
               {hasDraft ? t("Revisar registro") : t("Foto de comida")}
             </IonButton>
+            {/* AWA-248: mismo botón que la tarjeta «Ahora» (sin atributos Vita). */}
+            {!entry && canSwap && onSwap && (
+              <IonButton fill="clear" onClick={onSwap}>
+                <IonIcon icon={refreshOutline} slot="start" aria-hidden="true" />
+                {t("Cambiar plato")}
+              </IonButton>
+            )}
           </div>
         </div>
       </div>
