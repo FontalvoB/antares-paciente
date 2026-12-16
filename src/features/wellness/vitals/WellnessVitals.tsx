@@ -37,7 +37,7 @@ export function WellnessVitals() {
   const server = Boolean(realMode && user?.id && vitalsApiEnabled);
   return (
     <Screen>
-      <div className="wv-notice">
+      <div className="shell-note wv-notice">
         {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
         <WellnessGuidance kind="vitals" />
       </div>
@@ -185,7 +185,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
           return {
             unit: format.unit(id), name: t(VITAL_METRICS[id].label),
             ...entry && {
-              value: format.value(id, entry.value),
+              value: format.value(id, entry.value), today: entry.date === today,
               when: format.agoShort(entry.date, today), whenLabel: format.ago(entry.date, today),
             },
           };

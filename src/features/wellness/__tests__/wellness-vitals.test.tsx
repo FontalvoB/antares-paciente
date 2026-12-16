@@ -93,7 +93,8 @@ describe("WellnessVitals", () => {
     await saveVital("patient", "steps", 0, "manual");
     await saveVital("patient", "heartRate", 71, "manual", dayAgo(1));
     render(<WellnessVitals />);
-    const summary = within(screen.getByRole("group", { name: "Mediciones de hoy" }));
+    expect(screen.queryByText("Mediciones de hoy")).toBeNull();
+    const summary = within(screen.getByRole("group", { name: "Últimas mediciones" }));
     expect(summary.getByRole("button", { name: "Pasos: 0 pasos, Hoy" })).toBeTruthy();
     // Una lectura de ayer se ve, pero nunca sin decir que es de ayer.
     const heart = summary.getByRole("button", { name: "Frecuencia cardíaca: 71 lpm, Ayer" });
@@ -102,6 +103,14 @@ describe("WellnessVitals", () => {
     expect(summary.getAllByText("Hoy")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Ver mediciones" }));
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Mediciones" }));
+  });
+  it("el resumen dice «Mediciones de hoy» si todo lo que muestra es de hoy", async () => {
+    await saveVital("patient", "heartRate", 71, "manual");
+    // La temperatura de ayer no sale en el resumen: no cambia su título.
+    await saveVital("patient", "temperature", 36.5, "manual", dayAgo(1));
+    render(<WellnessVitals />);
+    expect(screen.getByRole("heading", { name: "Mediciones de hoy" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Mediciones de hoy" })).toBeTruthy();
   });
   it("cada acceso abre la pestaña de su medición", () => {
     render(<WellnessVitals />);

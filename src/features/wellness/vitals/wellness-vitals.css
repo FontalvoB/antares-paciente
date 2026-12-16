@@ -1,21 +1,12 @@
 /* ── Marco ─────────────────────────────────────────────────────────── */
 
-/* La barra común se solapa con la página (--shell-head). El aviso legal va
-   antes del scroll, así que descuenta él mismo ese solape y se lee entero. */
-.patient-layout .patient-page .wv-notice {
-  flex: none;
-  padding: calc(var(--shell-head, 0px) + var(--ui-space-2)) max(16px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--wm-line);
-  background: var(--wh-home-tint);
-  font: 450 .74rem/1.4 var(--ui-font-sans);
-}
+/* El aviso legal forma parte de la cabecera del marco (`.shell-note`). */
+.wv-notice { font: 450 .74rem/1.4 var(--ui-font-sans); }
 .wv-notice ion-note { font: inherit; --color: var(--wm-muted); }
-/* El aviso ya descontó la barra; abajo, la hoja blanca reserva el sitio de Vita. */
+/* La hoja blanca empieza en el borde del scroll y abajo reserva el sitio de Vita. */
 .patient-page .screen-scroll.wv-scroll:is(.screen-scroll)::before,
 .patient-page .screen-scroll.wv-scroll:is(.screen-scroll)::after { display: none; }
 .patient-layout .patient-page .screen-scroll.wv-scroll { scroll-padding-block: 0; padding-bottom: 0; }
-/* La hoja blanca se funde con el fondo antes del dock, sin borde recto. */
-html:not(.kb-open) .wv-scroll { mask-image: linear-gradient(to top, transparent, black 28px); }
 
 .wv-content {
   /* Franja donde flota Vita. Fija: el teclado no debe mover la página. */
@@ -30,7 +21,7 @@ html:not(.kb-open) .wv-scroll { mask-image: linear-gradient(to top, transparent,
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
-  padding: 0 14px var(--wv-orb);
+  padding: var(--shell-head) 14px var(--wv-orb);
   min-height: var(--wv-view, 0);
 }
 
@@ -48,11 +39,20 @@ html:not(.kb-open) .wv-scroll { mask-image: linear-gradient(to top, transparent,
 }
 .wv-tabs {
   position: sticky;
-  /* Un poco por encima del borde: nada asoma entre el aviso y la barra. */
-  top: -3px;
+  /* Fija en el borde del scroll: la hoja se funde con la cabecera encima de ella. */
+  top: 0;
   z-index: 2;
   border-radius: inherit;
   background: var(--wm-surface-solid);
+}
+/* Lo que sube se disuelve bajo los tabs en vez de cortarse. */
+.wv-tabs::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--ui-space-3);
+  background: linear-gradient(var(--wm-surface-solid), transparent);
+  pointer-events: none;
 }
 .wv-tabs-bar {
   overflow: auto hidden;
@@ -67,7 +67,8 @@ html:not(.kb-open) .wv-scroll { mask-image: linear-gradient(to top, transparent,
   display: flex;
   width: max-content;
   min-width: 100%;
-  padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-2);
+  /* Arriba, el tramo difuminado del marco: la píldora queda entera. */
+  padding: var(--ui-space-6) var(--ui-space-4) var(--ui-space-2);
 }
 .wv-tab {
   position: relative;
@@ -92,7 +93,7 @@ button.wv-tab:active { color: var(--wm-violet); }
 button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: -3px; }
 .wv-tabs-ink {
   position: absolute;
-  inset: var(--ui-space-4) 0 var(--ui-space-2);
+  inset: var(--ui-space-6) 0 var(--ui-space-2);
   display: flex;
   padding-inline: var(--ui-space-4);
   pointer-events: none;

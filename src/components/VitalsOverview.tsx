@@ -25,8 +25,8 @@ interface VitalsOverviewProps {
     battery?: number;
     onOpen: () => void;
   };
-  /** `when` es la fecha corta que se ve; `whenLabel`, la completa que se lee. */
-  reading: (metric: SummaryMetric) => { value?: string; unit: string; name?: string; when?: string; whenLabel?: string };
+  /** `when` es la fecha corta que se ve; `whenLabel`, la completa que se lee. `today: false` si la lectura es anterior. */
+  reading: (metric: SummaryMetric) => { value?: string; unit: string; name?: string; when?: string; whenLabel?: string; today?: boolean };
   onOpenRecords: () => void;
   /** Con destino, cada acceso es un botón que abre esa medición. */
   onOpenMetric?: (metric: SummaryMetric) => void;
@@ -47,6 +47,8 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
     ? "Abre el centro de medición para revisar tu wearable."
     : "Mantén el wearable desbloqueado y cerca del teléfono.";
   const actionIcon = connected ? pulseOutline : bluetooth;
+  // «De hoy» solo es cierto si ningún valor visible es de otro día.
+  const summaryTitle = summaryMetrics.some(({ id }) => reading(id).today === false) ? "Últimas mediciones" : "Mediciones de hoy";
   return (
     <div className="vitals-overview">
       <header className="vo-head">
@@ -70,10 +72,10 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
             {connecting ? <IonSpinner name="crescent" /> : <IonIcon icon={canOpenWearable ? bluetooth : createOutline} />}
           </span>
         </div>
-        <h2>{t(canOpenWearable ? heroTitle : "Mediciones de hoy")}</h2>
+        <h2>{t(canOpenWearable ? heroTitle : summaryTitle)}</h2>
         <p>{t(canOpenWearable ? heroHint : "Revisa tus registros o añade una medición.")}</p>
       </section>
-      <div className="wearable-summary" role="group" aria-label={t("Mediciones de hoy")}>
+      <div className="wearable-summary" role="group" aria-label={t(summaryTitle)}>
         {summaryMetrics.map(({ id, label, icon }) => {
           const { value, unit, name, when, whenLabel } = reading(id);
           const content = <>
