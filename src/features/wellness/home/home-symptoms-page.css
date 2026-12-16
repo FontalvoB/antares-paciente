@@ -126,6 +126,11 @@ legend.hs-step { float: left; width: 100%; }
 legend.hs-step + * { clear: both; }
 
 /* ---- Síntomas frecuentes ---- */
+/* AWA-246: síntomas propios y «Agregar» (provisional, pendiente de diseño). */
+/* Encima ya está el margen inferior de los atajos; debajo, el mismo espacio que separa los chips. */
+.hs-own-label { margin: 0 0 var(--ui-space-2); font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-muted, inherit); }
+/* Separado del campo con el mismo ritmo que dos campos seguidos. */
+.hs-add { margin: var(--ui-space-3) 0 0; }
 .hs-presets {
   display: flex;
   flex-wrap: wrap;
@@ -418,20 +423,21 @@ legend.hs-step + * { clear: both; }
 .hs-done h3:focus { outline: none; }
 .hs-done h3:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: 4px; border-radius: 6px; }
 .hs-done-text { margin: 0; font: var(--ui-text-body-l); color: var(--ui-text-secondary); }
+/* Texto corrido (no flex): con varios síntomas parte entre palabras y la intensidad
+   viaja pegada a la última. Con una línea el radio la deja en píldora; con varias, tarjeta. */
 .hs-done-summary {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
+  display: block;
   max-width: 100%;
   margin: var(--ui-space-2) 0 0;
   padding: 8px 16px;
-  border-radius: var(--ui-radius-pill);
+  border-radius: var(--ui-radius-md);
+  text-wrap: balance;
   background: var(--hs-tile-fill);
   font: 600 14px/1.35 var(--ui-font-sans);
   color: var(--ui-text);
   overflow-wrap: anywhere;
 }
+.hs-done-severity { white-space: nowrap; }
 .hs-done .hs-sos { width: 100%; text-align: start; }
 .hs-done-actions {
   display: grid;

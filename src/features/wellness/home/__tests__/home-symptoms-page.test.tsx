@@ -110,7 +110,7 @@ describe("Registrar síntomas", () => {
     expect(screen.queryByText("Abrir SOS")).toBeNull();
   });
 
-  it("muestra el aviso, el SOS y los síntomas frecuentes; un atajo llena el campo y se puede quitar", () => {
+  it("muestra el aviso, el SOS y los síntomas frecuentes; un atajo se marca y se puede quitar", () => {
     mount();
     expect(sheet().getByText("Tu equipo de salud verá este reporte.")).toBeTruthy();
     expect(sheet().getByText("Si es una urgencia, usa SOS.")).toBeTruthy();
@@ -119,10 +119,10 @@ describe("Registrar síntomas", () => {
       .toEqual(["Dolor de cabeza", "Fatiga", "Mareo", "Náuseas", "Hambre", "Insomnio"]);
     const fatigue = sheet().getByRole("button", { name: "Fatiga" });
     fireEvent.keyDown(fatigue, { key: " " });
-    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("Fatiga");
+    // AWA-246: los atajos son de selección múltiple; el campo queda para uno propio.
     expect(fatigue.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(fatigue);
     expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("");
+    fireEvent.click(fatigue);
     expect(fatigue.getAttribute("aria-pressed")).toBe("false");
   });
 
@@ -167,7 +167,8 @@ describe("Registrar síntomas", () => {
     expect(sheet().getByRole("button", { name: "Enviando…" })).toHaveProperty("disabled", true);
     expect(sheet().getByRole("button", { name: "Mareo" })).toHaveProperty("disabled", true);
     expect(state.report).toHaveBeenCalledWith("owner-1", {
-      treatmentId: null, symptom: "Dolor de espalda", severity: "moderate", notes: "Desde la mañana", clientRequestId: "req-1",
+      treatmentId: null, symptom: "Dolor de espalda", symptoms: ["Dolor de espalda"], severity: "moderate",
+      notes: "Desde la mañana", clientRequestId: "req-1",
     });
     await act(async () => { resolve(); });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["medications", "effects", "owner-1"] });
@@ -204,7 +205,7 @@ describe("Registrar síntomas", () => {
     await flush();
     expect(sheet().getByRole("alert").textContent)
       .toBe("Sin conexión. Tu reporte sigue aquí; envíalo cuando vuelva la señal.");
-    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("Insomnio");
+    expect(sheet().getByRole("button", { name: "Insomnio" }).getAttribute("aria-pressed")).toBe("true");
     submit();
     await flush();
     expect(sheet().getByRole("alert").textContent)

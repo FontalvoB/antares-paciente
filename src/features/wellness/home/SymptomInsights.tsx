@@ -12,7 +12,8 @@ import {
   timeOutline,
 } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
-import type { EffectInsights, EffectSeverity, EffectStatus } from "../../../utils/medicationInsightsApi";
+import type { EffectInsights, EffectMonth, EffectSeverity, EffectStatus } from "../../../utils/medicationInsightsApi";
+import { reportSymptoms } from "./home-symptoms";
 import { InsightArt, InsightHeading } from "./InsightArt";
 import { useInsightFormats } from "./useInsightFormats";
 
@@ -30,6 +31,35 @@ function Bars({ severity }: { severity: EffectSeverity }) {
 }
 
 /* ----------------------------------------------------------------- Resumen */
+
+/**
+ * AWA-246: resumen corto del mes en curso. Solo describe lo registrado; no se
+ * muestra si el servidor aún no lo envía o si no hay reportes este mes.
+ */
+export function SymptomMonth({ month }: { month?: EffectMonth }) {
+  const { t } = useI18n();
+  const fmt = useInsightFormats();
+  if (!month || month.reports <= 0) return null;
+  const top = month.topSymptoms.slice(0, 3);
+  const compare = month.reports > month.previousReports ? "Más que el mes pasado a esta altura"
+    : month.reports < month.previousReports ? "Menos que el mes pasado a esta altura"
+    : "Igual que el mes pasado a esta altura";
+  return (
+    <div className="ins-month" role="group" aria-labelledby="ins-sym-month">
+      <h3 id="ins-sym-month" className="ins-subtitle">{t("Este mes")}</h3>
+      <p className="ins-fine">
+        {t(month.reports === 1 ? "1 reporte" : "{count} reportes", { count: fmt.whole(month.reports) })}
+        {" · "}
+        {t(month.days === 1 ? "1 día con síntomas" : "{count} días con síntomas", { count: fmt.whole(month.days) })}
+        {month.severe > 0 && <>{" · "}{t(month.severe === 1 ? "1 intenso" : "{count} intensos", { count: fmt.whole(month.severe) })}</>}
+      </p>
+      {top.length > 0 && (
+        <p className="ins-fine">{t("Lo más frecuente: {list}", { list: top.join(", ") })}</p>
+      )}
+      <p className="ins-fine">{t(compare)}</p>
+    </div>
+  );
+}
 
 /** Arriba del formulario: cuántos reportes hay, si van a más o a menos y cómo van los seguimientos. */
 export function SymptomOverview({ state }: { state: InsightsState<EffectInsights> }) {
@@ -88,6 +118,7 @@ export function SymptomOverview({ state }: { state: InsightsState<EffectInsights
           )}
         </p>
       )}
+      <SymptomMonth month={data.month} />
       {data.total > 0 && states.length > 0 && (
         <ul className="ins-states" aria-label={t("Estado de tus reportes")}>
           {states.map(({ state, count }) => (
@@ -160,7 +191,7 @@ function Recent({ data, fmt }: { data: EffectInsights; fmt: ReturnType<typeof us
         {data.recent.map((item) => (
           <li key={item.id}>
             <div className="ins-recent-head">
-              <strong>{item.symptom}</strong>
+              <strong>{reportSymptoms(item)}</strong>
               <span className="ins-recent-when">{fmt.day(item.occurredAt)}</span>
             </div>
             <div className="ins-recent-meta">

@@ -46,6 +46,8 @@ export interface MedicationEffect {
   treatmentId: string | null;
   treatmentName: string | null;
   symptom: string;
+  /** AWA-246: varios síntomas en un reporte. Los reportes anteriores solo traen `symptom`. */
+  symptoms?: string[];
   severity: "mild" | "moderate" | "severe";
   status: "open" | "follow_up" | "resolved";
   notes: string | null;
@@ -63,7 +65,10 @@ export interface MedicationEffect {
 export interface EffectRequest {
   clientRequestId: string;
   treatmentId: string | null;
+  /** Texto único: con varios síntomas, unidos por ", " (≤200) para un servidor anterior. */
   symptom: string;
+  /** AWA-246: 1–10 síntomas distintos (sin distinguir mayúsculas), cada uno de 1–100 caracteres. */
+  symptoms?: string[];
   severity: "mild" | "moderate" | "severe";
   notes: string | null;
 }
