@@ -90,7 +90,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
         <SosQuickAccess />
         {ITEMS.slice(2).map(item)}
       </nav>
-      <div className="vita-landing">
+      <div className="vita-landing" data-vita-dock={current === "wellness-vitals" ? "header" : undefined}>
         <DockVitaOrb
           state={vitaOrb?.state ?? (activeCall ? undefined : vita.state)}
           onPress={press}

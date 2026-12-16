@@ -25,13 +25,18 @@ interface VitalsOverviewProps {
     battery?: number;
     onOpen: () => void;
   };
-  reading: (metric: SummaryMetric) => { value?: string; unit: string };
+  /** `when` es la fecha corta que se ve; `whenLabel`, la completa que se lee. */
+  reading: (metric: SummaryMetric) => { value?: string; unit: string; name?: string; when?: string; whenLabel?: string };
   onOpenRecords: () => void;
+  /** Con destino, cada acceso es un botón que abre esa medición. */
+  onOpenMetric?: (metric: SummaryMetric) => void;
+  /** Ícono de la pantalla junto al título. */
+  icon?: boolean;
   onSync?: () => void;
   syncing?: boolean;
 }
 
-export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecords, onSync, syncing }: VitalsOverviewProps) {
+export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecords, onOpenMetric, icon, onSync, syncing }: VitalsOverviewProps) {
   const { t } = useI18n();
   const canOpenWearable = WEARABLE_ENABLED && !!wearable;
   const connected = canOpenWearable && wearable.connected;
@@ -42,18 +47,20 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
     ? "Abre el centro de medición para revisar tu wearable."
     : "Mantén el wearable desbloqueado y cerca del teléfono.";
   const actionIcon = connected ? pulseOutline : bluetooth;
+  const summaryTitle = onOpenMetric ? "Últimas mediciones" : "Mediciones de hoy";
   return (
     <div className="vitals-overview">
       <header className="vo-head">
         <span className="vo-kicker">{t("Registro de mediciones")}</span>
         <div className="vo-title-row">
+          {icon && <VitalsMark />}
           <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
           <IonBadge className="vo-status" data-state={connected ? "on" : connecting ? "busy" : "off"}>
             {t(canOpenWearable ? status : "Registro manual")}
             {connected && wearable.battery !== undefined && <span><IonIcon icon={batteryHalfOutline} /> {wearable.battery}%</span>}
           </IonBadge>
         </div>
-        <p>{t(canOpenWearable ? "Conecta, revisa y registra tus mediciones de hoy." : "Registra tus mediciones de bienestar de hoy.")}</p>
+        {!onOpenMetric && <p>{t(canOpenWearable ? "Conecta, revisa y registra tus mediciones de hoy." : "Registra tus mediciones de bienestar de hoy.")}</p>}
       </header>
       <section className={`wearable-showcase ${connected ? "is-connected" : connecting ? "is-busy" : ""}`}>
         <div className="wearable-art" aria-hidden="true">
@@ -64,20 +71,25 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
             {connecting ? <IonSpinner name="crescent" /> : <IonIcon icon={canOpenWearable ? bluetooth : createOutline} />}
           </span>
         </div>
-        <h2>{t(canOpenWearable ? heroTitle : "Mediciones de hoy")}</h2>
+        <h2>{t(canOpenWearable ? heroTitle : summaryTitle)}</h2>
         <p>{t(canOpenWearable ? heroHint : "Revisa tus registros o añade una medición.")}</p>
       </section>
-      <div className="wearable-summary" role="group" aria-label={t("Mediciones de hoy")}>
+      <div className="wearable-summary" role="group" aria-label={t(summaryTitle)}>
         {summaryMetrics.map(({ id, label, icon }) => {
-          const { value, unit } = reading(id);
-          return (
-            <div className="wearable-summary-item" key={id}>
-              <span className="wearable-summary-icon" aria-hidden="true"><IonIcon icon={icon} /></span>
-              <span>{t(label)}</span>
-              <strong>{value || "—"}</strong>
-              <small>{unit}</small>
-            </div>
-          );
+          const { value, unit, name, when, whenLabel } = reading(id);
+          const content = <>
+            <span className="wearable-summary-icon" aria-hidden="true"><IonIcon icon={icon} /></span>
+            <span>{t(label)}</span>
+            <strong>{value || "—"}</strong>
+            <small>{unit}</small>
+          </>;
+          return onOpenMetric ? (
+            <button type="button" className="wearable-summary-item is-link" key={id} onClick={() => onOpenMetric(id)}
+              aria-label={value ? `${name}: ${value} ${unit}, ${whenLabel}` : `${name}: ${t("Sin registros")}`}>
+              {content}
+              <span className="vo-when">{when ?? t("Anotar")}</span>
+            </button>
+          ) : <div className="wearable-summary-item" key={id}>{content}</div>;
         })}
       </div>
       <div className="wearable-sync">
@@ -93,5 +105,17 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
         )}
       </div>
     </div>
+  );
+}
+
+/** Corazón con pulso dentro del mismo aro claro del reloj. */
+function VitalsMark() {
+  return (
+    <span className="vo-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+        <path className="vo-mark-heart" d="M16 27.2C9.4 22.6 4 18 4 12.1 4 8 7.1 5 10.8 5c2.2 0 4.1 1.1 5.2 2.9C17.1 6.1 19 5 21.2 5 24.9 5 28 8 28 12.1c0 5.9-5.4 10.5-12 15.1Z" />
+        <path className="vo-mark-pulse" d="M7.5 15.5h4.2l2-4.4 3.6 8.2 2-3.8h5.2" />
+      </svg>
+    </span>
   );
 }

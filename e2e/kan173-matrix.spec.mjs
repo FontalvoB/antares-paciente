@@ -564,9 +564,9 @@ for (const scenario of scenarios) {
         ["Temperatura", "37", "°C", "°F", /98[,.]6 °F/],
       ]) {
         await by("region", "Mediciones")
-          .getByRole("button", { name: new RegExp("^" + t(metric)) })
+          .getByRole("tab", { name: new RegExp("^" + t(metric)) })
           .click();
-        await expect(heading(metric)).toBeFocused();
+        await expect(heading(metric)).toBeVisible();
         if (lang === "en") await chooseUnit(canonical);
         const input = page.locator('ion-input[name="vital-value"] input');
         await input.pressSequentially(value);
@@ -717,11 +717,11 @@ for (const scenario of scenarios) {
       const plan = by("region", "Mi plan");
       await plan.getByText(t("Signos vitales"), { exact: true }).click();
       await by("region", "Mediciones")
-        .getByRole("button", { name: new RegExp("^" + t("Peso")) })
+        .getByRole("tab", { name: new RegExp("^" + t("Peso")) })
         .click();
       await expect(history.getByText(/158[,.]73 lb/)).toBeVisible();
       await by("region", "Mediciones")
-        .getByRole("button", { name: new RegExp("^" + t("Temperatura")) })
+        .getByRole("tab", { name: new RegExp("^" + t("Temperatura")) })
         .click();
       await expect(history.getByText(/98[,.]6 °F/)).toBeVisible();
       await ui.back("Volver al perfil");

@@ -1,4 +1,4 @@
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DockVitaOrb } from "../DockVitaOrb";
 
@@ -41,4 +41,26 @@ it.each(["left", "right"])("vuelve a medir el borde %s al navegar y recibir dato
   page.dispatchEvent(new Event("scroll"));
   await act(async () => { await vi.advanceTimersByTimeAsync(500); });
   expect(measure).not.toHaveBeenCalled();
+});
+
+it("en la barra superior Vita se toca, pero no se arrastra ni cambia su sitio en otras pantallas", () => {
+  localStorage.setItem("vita.orb.position.v1", JSON.stringify({ edge: "left", height: 0.5 }));
+  const saved = localStorage.getItem("vita.orb.position.v1");
+  const press = vi.fn();
+  const { container } = render(
+    <div className="vita-landing" data-vita-dock="header">
+      <DockVitaOrb paused={false} activeCall={false} expanded={false} onPress={press} />
+    </div>,
+  );
+  const orb = container.querySelector<HTMLElement>(".hm2-dock-vita")!;
+  const at = (clientX: number, clientY: number) => ({ clientX, clientY, pointerId: 1, isPrimary: true, button: 0 });
+  fireEvent.pointerDown(orb, at(270, 88));
+  fireEvent.pointerMove(orb, at(120, 500));
+  expect(orb.dataset.dragging).toBeUndefined();
+  fireEvent.pointerUp(orb, at(120, 500));
+  expect(localStorage.getItem("vita.orb.position.v1")).toBe(saved);
+  fireEvent.pointerDown(orb, at(270, 88));
+  fireEvent.pointerUp(orb, at(270, 88));
+  fireEvent.click(orb);
+  expect(press).toHaveBeenCalled();
 });

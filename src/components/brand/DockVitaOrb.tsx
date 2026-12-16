@@ -15,6 +15,8 @@ export interface DockVitaOrbProps {
 
 const HOLD_MS = 500;
 const SLOP = 10;
+/** En la barra superior Vita no se arrastra ni cambia su sitio en las demás pantallas. */
+const HEADER_DOCK = '[data-vita-dock="header"]';
 
 // Cada botón conserva su propio canvas. El piloto nunca escribe en orb-position.
 const pearls = new WeakMap<HTMLElement, {
@@ -167,7 +169,7 @@ export const DockVitaOrb = memo(function DockVitaOrb({
         const dy = event.clientY - start.y;
         const node = event.currentTarget;
         const limits = drag.current;
-        if (!limits) return;
+        if (!limits || node.closest(HEADER_DOCK)) return;
         if (!node.dataset.dragging) {
           if (Math.hypot(dx, dy) <= SLOP) return;
           consumed.current = true;
@@ -191,8 +193,9 @@ export const DockVitaOrb = memo(function DockVitaOrb({
         const held = !moved && onLongPress && Date.now() - start.time >= HOLD_MS;
         const node = event.currentTarget;
         const before = node.getBoundingClientRect();
-        const animate = moved && !!node.animate && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        if (moved) {
+        const parked = !!node.closest(HEADER_DOCK);
+        const animate = moved && !parked && !!node.animate && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (moved && !parked) {
           const v = sample.current;
           const drift = (speed:number) => animate && event.timeStamp-v.time < 70
             ? Math.max(-42,Math.min(42,speed*55)) : 0;

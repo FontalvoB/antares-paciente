@@ -6993,5 +6993,17 @@
   "Compartir solo hoy": "Share today only",
   "Comparte el menú del día de la pestaña Hoy, no el plan de tu equipo.": "Shares the daily menu from the Today tab, not your team's plan.",
   "Plan copiado. Pégalo en la app donde quieras compartirlo.": "Plan copied. Paste it into the app where you want to share it.",
-  "No se pudo compartir el plan. Inténtalo de nuevo.": "Couldn't share the plan. Please try again."
+  "No se pudo compartir el plan. Inténtalo de nuevo.": "Couldn't share the plan. Please try again.",
+  "Frecuencia": "Heart rate",
+  "Oxígeno": "Oxygen",
+  "Origen": "Source",
+  "Nota": "Note",
+  "Anotar": "Add",
+  "Últimas mediciones": "Latest readings",
+  "Hace {days} d": "{days}d ago",
+  "{measurement}, registrada hoy": "{measurement}, logged today",
+  "Recorre la gráfica con las flechas": "Move through the chart with the arrow keys",
+  "Aún no hay registros": "No records yet",
+  "Anota la primera y aquí verás cómo cambia.": "Add the first one and you'll see how it changes here.",
+  "Guardada": "Saved"
 }
