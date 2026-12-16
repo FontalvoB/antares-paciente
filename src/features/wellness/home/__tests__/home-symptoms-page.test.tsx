@@ -153,7 +153,16 @@ describe("Registrar síntomas", () => {
     mount();
     fireEvent.change(sheet().getByLabelText("Síntoma"), { target: { value: "  Dolor de espalda " } });
     fireEvent.click(sheet().getByRole("radio", { name: /Moderado/ }));
+    // Medicamento y nota quedan plegados hasta que se piden.
+    expect(sheet().queryByLabelText("Detalles (opcional)")).toBeNull();
+    const more = sheet().getByRole("button", { name: "Agregar una nota" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(more.getAttribute("aria-expanded")).toBe("true");
     fireEvent.change(sheet().getByLabelText("Detalles (opcional)"), { target: { value: " Desde la mañana " } });
+    // Plegado, el botón dice que hay algo agregado y la nota igual se envía.
+    fireEvent.click(more);
+    expect(sheet().getByRole("button", { name: "Medicamento o nota agregados" }).getAttribute("aria-expanded")).toBe("false");
     submit();
     expect(sheet().getByRole("button", { name: "Enviando…" })).toHaveProperty("disabled", true);
     expect(sheet().getByRole("button", { name: "Mareo" })).toHaveProperty("disabled", true);
@@ -269,10 +278,12 @@ describe("Registrar síntomas", () => {
 
   it("solo ofrece asociar un medicamento cuando hay tratamientos activos", () => {
     mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Agregar una nota" }));
     expect(sheet().queryByRole("listbox", { name: "Medicamento asociado (opcional)" })).toBeNull();
     cleanup();
     state.treatments = [{ id: "t1", name: "Metformina", status: "active" }, { id: "t2", name: "Antiguo", status: "ended" }];
     mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Agregar medicamento o nota" }));
     const select = sheet().getByRole("listbox", { name: "Medicamento asociado (opcional)" });
     expect(within(select).getAllByRole("option").map((option) => option.textContent))
       .toEqual(["Sin medicamento asociado", "Metformina"]);

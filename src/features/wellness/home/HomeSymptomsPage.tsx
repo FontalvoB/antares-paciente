@@ -1,4 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { IonIcon } from "@ionic/react";
+import { peopleOutline } from "ionicons/icons";
 import { ScreenState } from "../../../components/shell/ScreenState";
 import { useApp } from "../../../context/AppContext";
 import { useDailyMedications } from "../../../hooks/useDailyMedications";
@@ -49,7 +51,10 @@ export function HomeSymptomsPage() {
         <HomeSymptomsBody key={reportOwner} owner={reportOwner} onDone={goBack} />
       ) : (
         <div className="hs-form">
-          <p className="hs-intro">{t("Tu equipo de salud verá este reporte.")}</p>
+          <p className="hs-team">
+            <IonIcon icon={peopleOutline} aria-hidden="true" />
+            <span>{t("Tu equipo de salud verá este reporte.")}</span>
+          </p>
           <SymptomsSosRow />
         </div>
       )}

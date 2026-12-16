@@ -15,6 +15,15 @@ vi.mock("@ionic/react", () => ({
   IonSkeletonText: () => <span data-testid="skeleton" />,
   IonButton: ({ children, onClick }: ComponentProps<"button"> & { children?: ReactNode }) =>
     <button type="button" onClick={onClick}>{children}</button>,
+  // El segmento real cambia con ionChange; aquí un clic en la pestaña lo emite.
+  IonSegment: ({ children, value, onIonChange }: { children: ReactNode; value: string; onIonChange: (event: { detail: { value: string } }) => void }) => (
+    <div role="tablist" data-value={value} onClick={(event) => {
+      const tab = (event.target as HTMLElement).closest("[data-segment]")?.getAttribute("data-segment");
+      if (tab) onIonChange({ detail: { value: tab } });
+    }}>{children}</div>
+  ),
+  IonSegmentButton: ({ children, value }: { children: ReactNode; value: string }) =>
+    <button type="button" role="tab" data-segment={value}>{children}</button>,
 }));
 
 afterEach(() => cleanup());
@@ -70,6 +79,7 @@ describe("Resumen de síntomas", () => {
     render(<SymptomOverview state={state(effects())} />);
     expect(screen.getByRole("heading", { name: "Tus reportes" })).toBeTruthy();
     expect(screen.getByText("reportes en 30 días")).toBeTruthy();
+    expect(screen.getByText("Más que antes")).toBeTruthy();
     expect(screen.getByText("Más reportes que en las 2 semanas anteriores")).toBeTruthy();
     const states = within(screen.getByRole("list", { name: "Estado de tus reportes" }));
     expect(states.getByText("1 enviados")).toBeTruthy();
@@ -92,17 +102,32 @@ describe("Resumen de síntomas", () => {
 });
 
 describe("Historial de síntomas", () => {
-  it("dibuja patrones, semanas, tratamientos y últimos reportes con la nota del equipo", () => {
+  it("agrupa recientes, frecuentes y semanas en pestañas; abre en los recientes con la nota del equipo", () => {
     render(<SymptomHistory state={state(effects())} />);
-    expect(screen.getByRole("heading", { name: "Lo que más reportas" })).toBeTruthy();
-    expect(screen.getByText("3 veces")).toBeTruthy();
-    expect(screen.getByText("1 vez")).toBeTruthy();
-    expect(screen.getByLabelText(/Semana del .*: 3 reportes, intensidad máxima moderado/)).toBeTruthy();
-    expect(screen.getByLabelText(/Semana del .*: sin reportes/)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Cerca de tus tratamientos" })).toBeTruthy();
-    expect(screen.getByText("Es solo la medicina que elegiste al reportar; no significa que sea la causa.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Tu historial" })).toBeTruthy();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Recientes", "Frecuentes", "Por semana"]);
+    expect(screen.getByRole("region", { name: "Recientes" })).toBeTruthy();
     expect(screen.getByText("En seguimiento")).toBeTruthy();
     expect(screen.getByText("Toma agua en pequeños sorbos")).toBeTruthy();
+    expect(screen.queryByText("3 veces")).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Frecuentes" }));
+    expect(screen.getByRole("list", { name: "Lo que más reportas" })).toBeTruthy();
+    expect(screen.getByText("3 veces")).toBeTruthy();
+    expect(screen.getByText("1 vez")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Cerca de tus tratamientos" })).toBeTruthy();
+    // Junto a los tratamientos siempre va el aviso de que no indica la causa.
+    expect(screen.getByText("Elegirlo al reportar no significa que sea la causa.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Por semana" }));
+    expect(screen.getByLabelText(/Semana del .*: 3 reportes, intensidad máxima moderado/)).toBeTruthy();
+    expect(screen.getByLabelText(/Semana del .*: sin reportes/)).toBeTruthy();
+  });
+
+  it("oculta las pestañas sin datos", () => {
+    render(<SymptomHistory state={state(effects({ topSymptoms: [], treatments: [], weeks: [{ from: "2026-12-14", count: 0, avgLevel: null, peak: null }] }))} />);
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.getByRole("region", { name: "Recientes" })).toBeTruthy();
   });
 
   it("sin reportes no muestra nada y con error ofrece reintentar", () => {

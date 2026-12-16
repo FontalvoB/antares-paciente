@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { IonButton, IonIcon, IonSegment, IonSegmentButton } from "@ionic/react";
 import {
-  alarmOutline, arrowDownOutline, arrowUpOutline, chevronDownOutline, chevronUpOutline, removeOutline,
+  alarmOutline, arrowDownOutline, arrowUpOutline, calendarOutline, checkmarkCircle, chevronDownOutline, chevronUpOutline,
+  informationCircleOutline, removeOutline,
 } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { MotorWeightEntry, MotorWeightPlanPoint, MotorWeightProgress } from "./motor-weight-api";
@@ -112,7 +113,7 @@ export function WeightStats({ progress, fmt }: { progress: MotorWeightProgress; 
       <ul className="hm2-wt-stats">
         {tiles.map((tile) => (
           <li key={tile.id} className="hm2-wt-stat" data-empty={tile.value === null || undefined}>
-            <WeightArt name={tile.art} size="lg" />
+            <WeightArt name={tile.art} size="md" />
             <span className="hm2-wt-stat-label">{tile.label}</span>
             <span className="hm2-wt-stat-value">
               {tile.value ?? "–"}
@@ -218,49 +219,100 @@ export function WeightJourney({ progress, fmt }: { progress: MotorWeightProgress
   );
 }
 
-/* ---------------------------------------------------------------- Proyección */
+/* --------------------------------------------------------------------- Meta */
 
-/** Cuándo llegaría a la meta con el plan actual. Es una estimación y se dice como tal. */
-export function WeightProjection({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+/**
+ * Una sola tarjeta para la meta: peso meta, hitos (cofres) y fecha estimada.
+ * Antes eran tres tarjetas y una cuarta que repetía «kg por recorrer» y el cambio total.
+ */
+export function WeightGoalCard({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
   const { t } = useI18n();
-  const { targetWeightKg, projectedGoalDate, goalProgressPct } = progress;
-  if (targetWeightKg === null || goalProgressPct === 100) return null;
+  const { targetWeightKg, projectedGoalDate, goalProgressPct, milestones } = progress;
+  if (targetWeightKg === null) return null;
+  const reached = goalProgressPct === 100;
   return (
-    <section className="hm2-wt-card hm2-wt-projection" aria-labelledby="hm2-wt-projection-title" data-pending={projectedGoalDate ? undefined : ""}>
-      <WeightArt name="calendar" size="lg" />
-      <div className="hm2-wt-projection-body">
-        <h2 id="hm2-wt-projection-title" className="hm2-wt-label">{t("Tu fecha estimada")}</h2>
-        {projectedGoalDate ? (
-          <>
-            <p className="hm2-wt-projection-date">{fmt.full(projectedGoalDate)}</p>
-            <p className="hm2-wt-fine">{t("Es una estimación: cambia con tus registros.")}</p>
-          </>
-        ) : (
-          <p className="hm2-wt-fine">{t("Se calcula con más pesajes.")}</p>
-        )}
+    <section className="hm2-wt-card hm2-wt-goalcard" aria-labelledby="hm2-wt-goalcard-title">
+      <div className="hm2-wt-card-head">
+        <SectionHeading id="hm2-wt-goalcard-title" art="goal">{t("Tu meta")}</SectionHeading>
+        <strong className="hm2-wt-goal-range">{t("{value} kg", { value: fmt.one(targetWeightKg) })}</strong>
       </div>
+      {milestones.length > 0 && (
+        <ol className="hm2-wt-milestones" aria-label={t("Hitos del camino")}>
+          {milestones.map((milestone) => {
+            const done = Boolean(milestone.reachedOn);
+            const final = milestone.pct === 100;
+            return (
+              <li key={milestone.pct} data-reached={done ? "" : undefined}>
+                <WeightArt name={final ? "goal" : done ? "chestOpen" : "chest"} size="md" dim={!done} />
+                <span className="hm2-wt-milestone-pct">{final ? t("Meta") : `${fmt.whole(milestone.pct)} %`}</span>
+                <span className="hm2-wt-milestone-note">{milestone.reachedOn ? fmt.day(milestone.reachedOn) : t("Por alcanzar")}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {reached && (
+        <p className="hm2-wt-goal-line" data-inside="">
+          <IonIcon icon={checkmarkCircle} aria-hidden="true" />
+          <span>{t("Meta alcanzada")}</span>
+        </p>
+      )}
+      {!reached && (projectedGoalDate ? (
+        <div className="hm2-wt-eta">
+          <IonIcon icon={calendarOutline} aria-hidden="true" />
+          <p>
+            <small>{t("Fecha estimada")}</small>
+            <strong>{fmt.full(projectedGoalDate)}</strong>
+          </p>
+          <p className="hm2-wt-fine">{t("Es una estimación: cambia con tus registros.")}</p>
+        </div>
+      ) : (
+        <p className="hm2-wt-fine hm2-wt-eta-pending">
+          <IonIcon icon={calendarOutline} aria-hidden="true" />
+          <span>{t("Fecha estimada")}: {t("Se calcula con más pesajes.")}</span>
+        </p>
+      ))}
     </section>
   );
 }
 
-/* -------------------------------------------------------------------- Hitos */
+/* ------------------------------------------------------------------ Semanas */
 
-/** Cuartos del camino hacia la meta, con el día en que se alcanzó cada uno. */
-export function WeightMilestones({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
+/**
+ * Cambio por semana como columnas: cuánto cambió cada semana, de la más antigua a la
+ * más reciente. Cada columna lleva su lectura completa para lectores de pantalla.
+ */
+export function WeightWeeks({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
   const { t } = useI18n();
-  if (progress.milestones.length === 0) return null;
+  const weeks = progress.weeks.slice(-8);
+  if (weeks.length < 2) return null;
+  const maxAbs = Math.max(0.1, ...weeks.map((week) => Math.abs(week.deltaKg ?? 0)));
   return (
-    <section className="hm2-wt-card" aria-labelledby="hm2-wt-milestones-title">
-      <SectionHeading id="hm2-wt-milestones-title" art="chestOpen">{t("Hitos del camino")}</SectionHeading>
-      <ol className="hm2-wt-milestones">
-        {progress.milestones.map((milestone) => {
-          const reached = Boolean(milestone.reachedOn);
-          const final = milestone.pct === 100;
+    <section className="hm2-wt-card" aria-labelledby="hm2-wt-weeks-title">
+      <SectionHeading id="hm2-wt-weeks-title" art="calendar">{t("Cambio por semana")}</SectionHeading>
+      <ol className="hm2-wt-weeks" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
+        {weeks.map((week) => {
+          const best = week.week === progress.bestWeek;
+          const delta = week.deltaKg;
+          const label = [
+            delta === null
+              ? t("Semana {n}: {avg} kg", { n: fmt.whole(week.week), avg: fmt.one(week.avgKg) })
+              : t("Semana {n}: {avg} kg, {delta} kg", { n: fmt.whole(week.week), avg: fmt.one(week.avgKg), delta: fmt.signed(delta) }),
+            best ? t("Tu semana con más avance") : "",
+          ].filter(Boolean).join(". ");
           return (
-            <li key={milestone.pct} data-reached={reached ? "" : undefined}>
-              <WeightArt name={final ? "goal" : reached ? "chestOpen" : "chest"} size="md" dim={!reached} />
-              <span className="hm2-wt-milestone-pct">{final ? t("Meta") : `${fmt.whole(milestone.pct)} %`}</span>
-              <span className="hm2-wt-milestone-note">{milestone.reachedOn ? fmt.day(milestone.reachedOn) : t("Por alcanzar")}</span>
+            <li key={week.week} data-best={best || undefined} aria-label={label}>
+              <span className="hm2-wt-week-delta" aria-hidden="true">
+                {best && <WeightArt name="chestOpen" size="sm" />}
+                {delta === null ? "–" : fmt.signed(delta)}
+              </span>
+              <span className="hm2-wt-week-col" aria-hidden="true">
+                {delta !== null && (
+                  <span data-dir={delta < 0 ? "down" : delta > 0 ? "up" : "flat"}
+                    style={{ height: `${delta === 0 ? 4 : Math.max(10, Math.abs(delta) / maxAbs * 100)}%` }} />
+                )}
+              </span>
+              <span className="hm2-wt-week-name" aria-hidden="true">{t("S{n}", { n: fmt.whole(week.week) })}</span>
             </li>
           );
         })}
@@ -269,45 +321,13 @@ export function WeightMilestones({ progress, fmt }: { progress: MotorWeightProgr
   );
 }
 
-/* ------------------------------------------------------------------ Semanas */
-
-/** Promedio por semana del plan: suaviza el sube y baja del día a día. */
-export function WeightWeeks({ progress, fmt }: { progress: MotorWeightProgress; fmt: Formats }) {
-  const { t } = useI18n();
-  const weeks = progress.weeks.slice(-8);
-  if (weeks.length < 2) return null;
-  const maxAbs = Math.max(0.1, ...weeks.map((week) => Math.abs(week.deltaKg ?? 0)));
+/** Nota corta con ícono para avisos que deben quedar a la vista. */
+export function WeightNote({ children }: { children: string }) {
   return (
-    <section className="hm2-wt-card" aria-labelledby="hm2-wt-weeks-title">
-      <SectionHeading id="hm2-wt-weeks-title" art="calendar">{t("Promedio por semana")}</SectionHeading>
-      <ul className="hm2-wt-weeks">
-        {[...weeks].reverse().map((week) => {
-          const best = week.week === progress.bestWeek;
-          return (
-            <li key={week.week} data-best={best || undefined}>
-              <span className="hm2-wt-week-name">
-                {t("Semana {n}", { n: fmt.whole(week.week) })}
-                {best && <span className="hm2-wt-best"><WeightArt name="chestOpen" size="sm" /><span className="hm2-wt-sr">{t("Tu semana con más avance")}</span></span>}
-              </span>
-              <span className="hm2-wt-week-bar" aria-hidden="true">
-                {week.deltaKg !== null && week.deltaKg !== 0 && (
-                  <span data-dir={week.deltaKg < 0 ? "down" : "up"} style={{ width: `${Math.max(8, Math.abs(week.deltaKg) / maxAbs * 100)}%` }} />
-                )}
-              </span>
-              <span className="hm2-wt-week-avg">{t("{value} kg", { value: fmt.one(week.avgKg) })}</span>
-              <span className="hm2-wt-week-delta">
-                {week.deltaKg === null ? null : (
-                  <>
-                    <IonIcon icon={week.deltaKg < 0 ? arrowDownOutline : week.deltaKg > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
-                    {fmt.signed(week.deltaKg)}
-                  </>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <p className="hm2-wt-fine hm2-wt-note">
+      <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+      <span>{children}</span>
+    </p>
   );
 }
 

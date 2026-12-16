@@ -90,15 +90,37 @@ describe("Peso e IMC con el progreso del motor", () => {
     expect(within(tiles[3]).getByText("4")).toBeTruthy();
   });
 
-  it("dibuja el camino, la fecha estimada, los hitos, las semanas y el historial", () => {
+  it("dibuja el camino, la meta con hitos y fecha estimada, las semanas y el historial", () => {
     const view = mount({ status: "ready", progress: progress() });
-    for (const name of ["Tu camino", "Tu fecha estimada", "Hitos del camino", "Promedio por semana", "Historial de pesajes"])
+    for (const name of ["Tu camino", "Tu meta", "Cambio por semana", "Historial de pesajes"])
       expect(view.getByRole("heading", { name })).toBeTruthy();
     expect(view.getByRole("img", { name: /Gráfico de tu peso/ })).toBeTruthy();
-    expect(view.getByText("Es una estimación: cambia con tus registros.")).toBeTruthy();
+    // Hitos y fecha estimada van dentro de «Tu meta»; la tarjeta «Peso meta» ya no repite lo que dicen las cifras.
+    const goal = view.getByRole("heading", { name: "Tu meta" }).closest("section")!;
+    expect(within(goal).getByRole("list", { name: "Hitos del camino" })).toBeTruthy();
+    expect(within(goal).getByText("Fecha estimada")).toBeTruthy();
+    expect(within(goal).getByText("Es una estimación: cambia con tus registros.")).toBeTruthy();
     expect(view.getByText("Por alcanzar", { selector: ".hm2-wt-milestones li:nth-child(2) span" })).toBeTruthy();
-    // La mejor semana se marca con el cofre abierto, sin párrafo aparte.
-    expect(view.getByText("Tu semana con más avance")).toBeTruthy();
+    expect(view.queryByRole("heading", { name: "Peso meta" })).toBeNull();
+    // Cada semana es una columna con su lectura completa; la mejor lo dice en su nombre.
+    expect(view.getByRole("listitem", { name: /Tu semana con más avance/ })).toBeTruthy();
+  });
+
+  it("con meta exacta no repite «Peso meta»; un rango del equipo de salud conserva su tarjeta", () => {
+    const exact = mount({ status: "ready", progress: progress() }, {}, { ...baseline(), target: { lo: 74, hi: 74 } });
+    expect(exact.getByRole("heading", { name: "Tu meta" })).toBeTruthy();
+    expect(exact.queryByRole("heading", { name: "Peso meta" })).toBeNull();
+    cleanup();
+    const range = mount({ status: "ready", progress: progress() }, {}, { ...baseline(), target: { lo: 70, hi: 75 } });
+    expect(range.getByRole("heading", { name: "Rango objetivo" })).toBeTruthy();
+    expect(range.getByText("70–75 kg")).toBeTruthy();
+  });
+
+  it("con la meta alcanzada lo dice y no muestra fecha estimada", () => {
+    const view = mount({ status: "ready", progress: progress({ goalProgressPct: 100, remainingKg: 0 }) });
+    const goal = view.getByRole("heading", { name: "Tu meta" }).closest("section")!;
+    expect(within(goal).getByText("Meta alcanzada")).toBeTruthy();
+    expect(within(goal).queryByText("Fecha estimada")).toBeNull();
   });
 
   it("usa el IMC del motor y recuerda el de inicio", () => {
@@ -131,16 +153,17 @@ describe("Peso e IMC con el progreso del motor", () => {
       weeks: [], entries: [entry(27, 79.3, null)],
     }) });
     expect(view.getByText("Con 1 semana de pesajes")).toBeTruthy();
-    expect(view.getByText("Se calcula con más pesajes.")).toBeTruthy();
+    expect(view.getByText(/Se calcula con más pesajes\./)).toBeTruthy();
     expect(view.getByText("Con un registro más verás la línea de tu camino.")).toBeTruthy();
-    expect(view.queryByRole("heading", { name: "Hitos del camino" })).toBeNull();
-    expect(view.queryByRole("heading", { name: "Promedio por semana" })).toBeNull();
+    expect(view.queryByRole("list", { name: "Hitos del camino" })).toBeNull();
+    expect(view.queryByRole("heading", { name: "Cambio por semana" })).toBeNull();
   });
 
   it("sin meta cambia «Avance a tu meta» por el peso inicial y oculta la fecha estimada", () => {
     const view = mount({ status: "ready", progress: progress({ targetWeightKg: null, goalProgressPct: null, remainingKg: null, milestones: [] }) });
     expect(view.getByText("Peso inicial", { selector: ".hm2-wt-stat-label" })).toBeTruthy();
-    expect(view.queryByRole("heading", { name: "Tu fecha estimada" })).toBeNull();
+    expect(view.queryByRole("heading", { name: "Tu meta" })).toBeNull();
+    expect(view.queryByText("Fecha estimada")).toBeNull();
   });
 
   it("si el motor no está disponible, deja la vista básica de siempre", () => {
