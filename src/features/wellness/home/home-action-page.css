@@ -3,15 +3,6 @@
    La barra común (volver + SOS) la pinta PatientLayout encima; el lienzo va en
    el marco para que barra y contenido formen una sola superficie. */
 
-.patient-layout:is(
-  [data-patient-screen="wellness-supplements"],
-  [data-patient-screen="wellness-supplements-new"],
-  [data-patient-screen="wellness-symptoms"],
-  [data-patient-screen="wellness-emergency"],
-  [data-patient-screen="wellness-weight"],
-  [data-patient-screen="wellness-pace"]
-) .patient-toolbar { background: transparent; }
-
 /* Lienzo de la vista bajo la barra de estado, la barra común y el contenido
    (también en el panel que se mueve con el gesto de volver). `fixed` alinea
    el degradado del marco con el del panel (sin costura). */

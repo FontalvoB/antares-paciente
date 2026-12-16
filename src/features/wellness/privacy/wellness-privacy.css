@@ -24,16 +24,6 @@
     calc(28px + env(safe-area-inset-bottom))
     max(var(--privacy-gutter), env(safe-area-inset-left));
   scroll-padding-block: 24px 40px;
-  /* Bordes difuminados: el texto no se corta en seco bajo la barra superior y
-     el desvanecido inferior avisa de que hay más contenido. En reposo solo
-     cubren el relleno del contenedor, así que nunca ocultan texto. */
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 14px,
-    #000 calc(100% - 28px),
-    transparent
-  );
 }
 
 /* El aviso flotante de Vita compite con la decisión y tapaba "Volver" a 320px. */

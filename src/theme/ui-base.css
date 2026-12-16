@@ -77,6 +77,8 @@ ion-button.ui-back.ion-activated ion-icon {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* El recorte lateral no debe comerse la «g» ni la «y». */
+  padding-block: .2em;
 }
 
 /* Cabecera común. */
