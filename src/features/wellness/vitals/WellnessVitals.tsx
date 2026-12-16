@@ -119,6 +119,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   const position = useMotionValue(0);
   const ink = useRef<{ stop: () => void } | null>(null);
   const sheet = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const scroller = () => sheet.current?.closest<HTMLElement>(".screen-scroll") ?? null;
   const stickTop = () => {
     const node = scroller();
@@ -126,11 +127,16 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     return node.scrollTop + sheet.current.getBoundingClientRect().top - node.getBoundingClientRect().top;
   };
 
-  // La hoja llena al menos una pantalla: los tabs siempre pueden quedar arriba.
+  // La portada y la hoja llenan una pantalla cada una: los tabs no asoman tras el
+  // dock y siempre pueden quedar arriba.
   useLayoutEffect(() => {
     const node = scroller();
     if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => sheet.current?.style.setProperty("--wv-view", `${node.clientHeight}px`));
+    const observer = new ResizeObserver(() => {
+      // El teclado encoge el scroll un momento: la página no debe moverse con él.
+      if (document.documentElement.classList.contains("kb-open")) return;
+      content.current?.style.setProperty("--wv-view", `${node.clientHeight}px`);
+    });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -170,7 +176,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   };
 
   return (
-    <div className="wv-content">
+    <div className="wv-content" ref={content}>
       <VitalsOverview title={t("Signos vitales")} titleRef={title} icon
         onOpenRecords={() => openTab(index)}
         onOpenMetric={id => openTab(VITAL_METRIC_IDS.indexOf(id))}
@@ -186,8 +192,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
         }} />
       <section className="wv-sheet-surface" ref={sheet} aria-labelledby="wv-metrics">
         <h2 className="wl-sr-only" id="wv-metrics" ref={recordsTitle} tabIndex={-1}>{t("Mediciones")}</h2>
-        <VitalsTabs active={index} position={position} onSelect={select}
-          done={id => Boolean(ledger.vitals[id]?.[today])} />
+        <VitalsTabs active={index} position={position} onSelect={select} />
         {migrationError && !ledger.error && (
           <div className="wv-alert" role="alert">
             <p>{t("Quedan mediciones de este dispositivo por sincronizar.")}</p>

@@ -7,7 +7,6 @@ import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import { VITAL_TABS } from "./vital-metrics-ui";
 import { VITAL_METRIC_IDS, VITAL_METRICS } from "./vitals-store";
-import type { VitalMetric } from "./vitals-store";
 
 interface Slot { left: number; right: number }
 
@@ -16,10 +15,9 @@ interface Slot { left: number; right: number }
  * por `position`: se mueve con el dedo y el texto cambia de color justo donde pasa.
  * No usa IonSegment porque su indicador no admite una posición continua.
  */
-export function VitalsTabs({ active, position, done, onSelect }: {
+export function VitalsTabs({ active, position, onSelect }: {
   active: number;
   position: MotionValue<number>;
-  done: (metric: VitalMetric) => boolean;
   onSelect: (index: number) => void;
 }) {
   const { t, lang } = useI18n();
@@ -80,11 +78,10 @@ export function VitalsTabs({ active, position, done, onSelect }: {
             <button key={id} type="button" role="tab" id={`wv-tab-${id}`} data-metric={id} className="wv-tab"
               ref={node => { tabs.current[index] = node; }}
               aria-selected={index === active} aria-controls="wv-panel" tabIndex={index === active ? 0 : -1}
-              aria-label={done(id) ? t("{measurement}, registrada hoy", { measurement: t(VITAL_METRICS[id].label) }) : t(VITAL_METRICS[id].label)}
+              aria-label={t(VITAL_METRICS[id].label)}
               onClick={() => onSelect(index)}>
               <IonIcon icon={VITAL_TABS[id].icon} aria-hidden="true" />
               <span>{t(VITAL_TABS[id].short)}</span>
-              {done(id) && <i className="wv-tab-done" aria-hidden="true" />}
             </button>
           ))}
           <motion.div className="wv-tabs-ink" aria-hidden="true" style={{ clipPath }}>
@@ -92,7 +89,6 @@ export function VitalsTabs({ active, position, done, onSelect }: {
               <span key={id} className="wv-tab">
                 <IonIcon icon={VITAL_TABS[id].icon} />
                 <span>{t(VITAL_TABS[id].short)}</span>
-                {done(id) && <i className="wv-tab-done" />}
               </span>
             ))}
           </motion.div>

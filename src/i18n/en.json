@@ -6999,11 +6999,12 @@
   "Origen": "Source",
   "Nota": "Note",
   "Anotar": "Add",
-  "Últimas mediciones": "Latest readings",
   "Hace {days} d": "{days}d ago",
-  "{measurement}, registrada hoy": "{measurement}, logged today",
   "Recorre la gráfica con las flechas": "Move through the chart with the arrow keys",
   "Aún no hay registros": "No records yet",
   "Anota la primera y aquí verás cómo cambia.": "Add the first one and you'll see how it changes here.",
-  "Guardada": "Saved"
+  "Guardada": "Saved",
+  "Faltan datos para mostrar una tendencia.": "Not enough data to show a trend.",
+  "Qué muestra la gráfica": "What the chart shows",
+  "Mínimo y máximo por semana": "Weekly low and high"
 }

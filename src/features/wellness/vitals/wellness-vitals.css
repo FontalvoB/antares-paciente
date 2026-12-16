@@ -2,25 +2,24 @@
 
 /* La barra común se solapa con la página (--shell-head). El aviso legal va
    antes del scroll, así que descuenta él mismo ese solape y se lee entero. */
-.wv-notice {
+.patient-layout .patient-page .wv-notice {
   flex: none;
-  padding: calc(var(--shell-head, 0px) + var(--ui-space-2)) var(--ui-space-3) var(--ui-space-2) var(--ui-space-4);
-  background: var(--ui-canvas);
-  font: 450 .75rem/1.4 var(--ui-font-sans);
+  padding: calc(var(--shell-head, 0px) + var(--ui-space-2)) max(16px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--wm-line);
+  background: var(--wh-home-tint);
+  font: 450 .74rem/1.4 var(--ui-font-sans);
 }
 .wv-notice ion-note { font: inherit; --color: var(--wm-muted); }
-.patient-page .screen-scroll.wv-scroll::before { display: none; }
+/* El aviso ya descontó la barra; abajo, la hoja blanca reserva el sitio de Vita. */
+.patient-page .screen-scroll.wv-scroll:is(.screen-scroll)::before,
+.patient-page .screen-scroll.wv-scroll:is(.screen-scroll)::after { display: none; }
 .patient-layout .patient-page .screen-scroll.wv-scroll { scroll-padding-block: 0; padding-bottom: 0; }
-.patient-page .screen-scroll.wv-scroll::after { display: none; }
-
-/* Vita espera en la barra superior: ahí no tapa botones ni datos. El
-   contenido aprovecha su sitio y pasa por debajo del dock. */
-html:not(.kb-open) .patient-layout[data-patient-screen="wellness-vitals"]:has(> .patient-footer > .app-dock) {
-  --shell-orb-clearance: 0px;
-  --shell-foot: calc(var(--ui-dock-h) + var(--ui-space-3));
-}
+/* La hoja blanca se funde con el fondo antes del dock, sin borde recto. */
+html:not(.kb-open) .wv-scroll { mask-image: linear-gradient(to top, transparent, black 28px); }
 
 .wv-content {
+  /* Franja donde flota Vita. Fija: el teclado no debe mover la página. */
+  --wv-orb: calc(var(--ui-orb-target) + var(--ui-space-1));
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -31,7 +30,8 @@ html:not(.kb-open) .patient-layout[data-patient-screen="wellness-vitals"]:has(> 
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
-  padding: 0 var(--ui-space-4) var(--ui-space-6);
+  padding: 0 14px var(--wv-orb);
+  min-height: var(--wv-view, 0);
 }
 
 /* ── Superficie de mediciones ──────────────────────────────────────── */
@@ -41,7 +41,7 @@ html:not(.kb-open) .patient-layout[data-patient-screen="wellness-vitals"]:has(> 
   --wv-gutter: max(var(--ui-space-5), calc((100% - 640px) / 2));
   flex: 1;
   min-height: var(--wv-view, 100%);
-  padding-bottom: calc(var(--shell-foot, 0px) + var(--ui-space-6));
+  padding-bottom: calc(var(--wv-orb) + var(--ui-space-4));
   border-radius: 30px 30px 0 0;
   background: var(--wm-surface-solid);
   box-shadow: 0 -10px 30px -12px color-mix(in srgb, var(--wm-ring-track) 70%, transparent);
@@ -59,7 +59,7 @@ html:not(.kb-open) .patient-layout[data-patient-screen="wellness-vitals"]:has(> 
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(to right, transparent, black 20px calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 14px calc(100% - 44px), transparent);
 }
 .wv-tabs-bar::-webkit-scrollbar { display: none; }
 .wv-tabs-list {
@@ -90,15 +90,6 @@ html:not(.kb-open) .patient-layout[data-patient-screen="wellness-vitals"]:has(> 
 .wv-tab ion-icon { flex: none; font-size: 1.1875rem; }
 button.wv-tab:active { color: var(--wm-violet); }
 button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: -3px; }
-.wv-tab-done {
-  position: absolute;
-  top: 9px;
-  right: 8px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ui-success);
-}
 .wv-tabs-ink {
   position: absolute;
   inset: var(--ui-space-4) 0 var(--ui-space-2);
@@ -108,7 +99,6 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
   background: var(--wm-cta);
 }
 .wv-tabs-ink .wv-tab { color: var(--wm-cta-ink); }
-.wv-tabs-ink .wv-tab-done { background: var(--wm-cta-ink); }
 
 .wv-alert {
   display: flex;
@@ -131,21 +121,13 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
 
 /* ── Frecuencia ────────────────────────────────────────────────────── */
 
-/* Ciruela: el índigo de la app acercado al tono de vitales. */
+/* Iris: entre el índigo de los botones y el lila de los anillos. */
 .wv-panel[data-metric="heartRate"], .wv-capture[data-metric="heartRate"], .wv-sheet {
-  --wv-hue: color-mix(in oklab, var(--wm-violet) 52%, var(--ui-step-vitals));
+  --wv-hue: var(--ui-primary);
+  --wv-hue-light: color-mix(in oklab, var(--wm-ring) 70%, var(--ui-primary));
 }
 .wv-now { position: relative; }
-.wv-now h2 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--wm-ink);
-  font: 650 1rem/1.3 var(--ui-font-sans);
-  letter-spacing: -.01em;
-}
-.wv-now-icon { flex: none; color: var(--wv-hue); font-size: 1.25rem; }
+.wv-now-icon { flex: none; color: var(--wv-hue); font-size: 1.125rem; }
 .wv-now-value {
   display: flex;
   align-items: flex-end;
@@ -160,7 +142,7 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
   letter-spacing: -.055em;
 }
 .wv-now-side { display: grid; gap: 2px; padding-bottom: 5px; }
-.wv-now-side b { font: 650 1.0625rem/1.2 var(--ui-font-sans); }
+.wv-now-side b { display: flex; align-items: center; gap: 6px; font: 650 1.0625rem/1.2 var(--ui-font-sans); }
 .wv-now-side span { color: var(--wm-muted); font: 450 .9375rem/1.3 var(--ui-font-sans); }
 .wv-now-loading { display: flex; align-items: flex-end; gap: 12px; min-height: 4.25rem; padding-bottom: 6px; }
 .wv-now-loading ion-skeleton-text { width: 96px; height: 56px; border-radius: var(--ui-radius-sm); }
@@ -168,6 +150,8 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
 
 .wv-panel > .wv-trend-block { display: block; margin: 0; padding: 0; border: 0; }
 .wv-trend-chart {
+  /* Cede lo justo para que Registrar quede entero por encima de Vita. */
+  height: clamp(150px, calc(var(--wv-view, 100vh) - 386px), 300px);
   margin-top: var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
   touch-action: pan-y;
@@ -181,16 +165,31 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
 .wv-trend-chart svg { display: block; overflow: visible; }
 .wv-trend-chart text { fill: var(--wm-muted); font: 500 min(.75rem, 14px) var(--ui-font-sans); font-variant-numeric: tabular-nums; }
 .wv-tc-days .is-today { fill: var(--wm-ink); font-weight: 650; }
-.wv-tc-grid line { stroke: var(--wm-line); }
-.wv-tc-line, .wv-tc-bridge { fill: none; stroke: var(--wv-hue); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.wv-tc-bridge { stroke-width: 2; stroke-dasharray: .1 6; opacity: .55; }
-.wv-tc-range { stroke: var(--wv-hue); stroke-width: 9; stroke-linecap: round; opacity: .2; }
-.wv-tc-dot { fill: var(--wv-hue); stroke: var(--wm-surface-solid); stroke-width: 2; }
-.wv-tc-dot.is-dense { stroke: none; }
-.wv-tc-last { fill: var(--wm-surface-solid); stroke: var(--wv-hue); stroke-width: 4; }
+.wv-trend-chart .wv-tc-key { font-weight: 600; }
+.wv-tc-grid line { stroke: var(--wm-line); opacity: .75; }
+.wv-tc-ink-from { stop-color: var(--wv-hue-light); }
+.wv-tc-ink-to { stop-color: var(--wv-hue); }
+.wv-tc-glow-from { stop-color: var(--wm-ring); stop-opacity: .72; }
+.wv-tc-glow-to { stop-color: var(--wm-ring); stop-opacity: 0; }
+.wv-tc-line, .wv-tc-bridge { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.wv-tc-bridge { stroke: var(--wv-hue-light); stroke-width: 2.5; stroke-dasharray: .1 7; }
+.wv-tc-range { stroke: var(--wm-ring); stroke-width: 10; stroke-linecap: round; opacity: .4; }
+.wv-tc-fade-from { stop-color: #fff; }
+.wv-tc-fade-to { stop-color: #fff; stop-opacity: 0; }
+.wv-tc-dot { stroke: var(--wm-surface-solid); stroke-width: 2.5; }
+.wv-tc-daily, .wv-tc-weeks, .wv-tc-detail { transition: opacity 220ms ease-out; }
+.wv-tc-weeks, .wv-tc-detail, [data-weekly] .wv-tc-daily { opacity: 0; }
+[data-weekly] .wv-tc-weeks { opacity: 1; }
+[data-weekly][data-scrubbing] .wv-tc-weeks { opacity: .25; }
+[data-scrubbing] .wv-tc-detail { opacity: 1; }
+.wv-tc-detail circle { fill: var(--wv-hue); }
+.wv-tc-lane { fill: var(--wh-home-tint); opacity: .6; }
+/* La última lectura es la protagonista. */
+.wv-tc-last circle { fill: var(--wv-hue); stroke: var(--wm-surface-solid); stroke-width: 3; }
+.wv-tc-last .wv-tc-halo { fill: var(--wm-ring); stroke: none; opacity: .35; transform-box: fill-box; transform-origin: center; }
 .wv-tc-cursor line { stroke: var(--wv-hue); stroke-width: 1.5; }
 .wv-tc-cursor circle { fill: var(--wv-hue); stroke: var(--wm-surface-solid); stroke-width: 3; }
-.wv-chart-loading { height: 196px; margin: var(--ui-space-3) 0 0; border-radius: var(--ui-radius-md); }
+.wv-chart-loading { height: 224px; margin: var(--ui-space-3) 0 0; border-radius: var(--ui-radius-md); }
 .wv-chart-empty {
   display: grid;
   place-items: center;
@@ -215,7 +214,22 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
   font: 600 .875rem var(--ui-font-sans);
 }
 .wv-scroll .wv-range ion-segment-button::before { display: none; }
-.wv-panel .wv-trend-block > .wv-trend { margin: 10px 0 0; color: var(--wm-muted); font: 400 .8125rem/1.4 var(--ui-font-sans); text-wrap: pretty; }
+.wv-panel .wv-trend-block > .wv-trend {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  margin: 4px 0 0;
+  padding-inline-end: var(--wv-orb);
+  color: var(--wm-muted);
+  font: 450 .8125rem/1.4 var(--ui-font-sans);
+}
+.wv-panel .wv-trend p { margin: 0; color: inherit; }
+.wv-trend button { display: grid; place-items: center; width: var(--ui-target); height: var(--ui-target); padding: 0; border: 0; background: none; color: var(--wm-violet); font-size: 1.25rem; -webkit-tap-highlight-color: transparent; }
+/* Toda la línea abre la explicación, no solo el ícono. */
+.wv-trend button::after { content: ""; position: absolute; inset: 0 var(--wv-orb) auto 0; height: var(--ui-target); }
+.wv-trend button:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); border-radius: var(--ui-radius-sm); }
+.wv-panel .wv-trend .wv-about { grid-column: 1 / -1; padding-bottom: 6px; text-wrap: pretty; }
 
 ion-button.wv-cta, .wv-scroll ion-button.wv-cta:not([fill]) {
   min-height: 50px;
@@ -232,30 +246,27 @@ ion-button.wv-cta, .wv-scroll ion-button.wv-cta:not([fill]) {
 }
 ion-button.wv-cta ion-icon { margin-inline-end: 5px; font-size: 1.375rem; }
 
-.wv-recent { margin-top: var(--ui-space-5); }
+/* Arranca bajo la franja de Vita: «Ver todos» nunca nace tapado. */
+.wv-recent { margin-top: calc(var(--wv-orb) - var(--ui-target)); }
 .wv-recent-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-target); }
 .wv-content .wv-recent-head h3 { margin: 0; font: 700 1.125rem/1.25 var(--ui-font-sans); letter-spacing: -.02em; }
 .wv-recent-head ion-button { margin: 0 calc(-1 * var(--ui-space-2)) 0 0; --padding-start: var(--ui-space-2); --padding-end: var(--ui-space-2); font: 600 .9375rem var(--ui-font-sans); letter-spacing: 0; }
-.wv-rows { color: var(--wm-ink); }
-.wv-rows > .wv-day { padding: 0; border-top: 1px solid var(--wm-line); }
-.wv-rows > .wv-day:first-child { border-top: 0; }
-.wv-rows .wv-reading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px var(--ui-space-4);
-  min-height: 58px;
-  padding: var(--ui-space-2) 0;
-}
-.wv-rows strong { font: 650 1.0625rem/1.3 var(--ui-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wv-row-meta { display: grid; justify-items: end; gap: 1px; margin-inline-start: auto; text-align: end; font: 450 .875rem/1.35 var(--ui-font-sans); }
-.wv-row-source, .wv-row-note { color: var(--wm-muted); font-size: .8125rem; }
-.wv-row-source { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; }
-.wv-rows .wv-previous { margin: 0 0 var(--ui-space-2); padding: 0 0 0 var(--ui-space-4); border-radius: 0; background: none; border-inline-start: 2px solid var(--wm-line); }
+/* Las lecturas comparten una bandeja, como los campos de la hoja. */
+ol.wv-days.wv-rows { color: var(--wm-ink); padding: 0 var(--ui-space-4); border-radius: var(--ui-radius-md); background: var(--ui-surface-sunken); }
+.wv-rows > .wv-day { padding: 0; border: 0; }
+.wv-rows .wv-reading { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--ui-space-3); min-height: 62px; padding: 9px 0; }
+.wv-rows > .wv-day + .wv-day > .wv-reading::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--ui-space-4)) auto 0; height: 1px; background: var(--wm-line); }
+.wv-row-meta { display: grid; grid-template-columns: auto 1fr; column-gap: 7px; min-width: 0; color: var(--wm-muted); font: 450 .8125rem/1.4 var(--ui-font-sans); }
+.wv-row-meta time { display: contents; }
+.wv-row-meta b { grid-column: 1 / -1; color: var(--wm-ink); font: 600 1rem/1.35 var(--ui-font-sans); letter-spacing: -.01em; }
+.wv-row-source { display: flex; flex-wrap: wrap; column-gap: 7px; }
+.wv-row-note { grid-column: 1 / -1; }
+.wv-rows strong { font: 650 1.5rem/1.1 var(--ui-font-numeric); font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; }
+.wv-rows small { color: var(--wm-muted); font: 500 .8125rem var(--ui-font-sans); letter-spacing: 0; }
+.wv-rows .wv-previous { margin: 0 0 var(--ui-space-2); padding: 0 0 0 var(--ui-space-3); border-radius: 0; border-inline-start: 2px solid var(--wm-ring-track); background: none; }
 .wv-rows .wv-previous h4 { margin: 0; color: var(--wm-muted); font: 600 .8125rem/1.6 var(--ui-font-sans); }
-.wv-rows .wv-previous li { margin: 0; min-height: 48px; }
-.wv-rows .wv-previous strong { font-weight: 550; font-size: 1rem; }
+.wv-rows .wv-previous li { margin: 0; min-height: 48px; padding: 4px 0; }
+.wv-rows .wv-previous strong { font-weight: 550; font-size: 1.125rem; }
 
 .wv-first { display: grid; justify-items: center; padding: var(--ui-space-6) 0 0; text-align: center; }
 .wv-first > ion-icon { padding: 18px; border-radius: 50%; background: color-mix(in srgb, var(--wv-hue) 10%, transparent); color: var(--wv-hue); font-size: 40px; }
@@ -324,7 +335,8 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
 .wv-capture-more > * + * { border-top: 1px solid var(--wm-line); }
 .wv-capture-more ion-input { text-align: end; }
 .wv-records-all { padding: 0 var(--ui-space-5) calc(var(--app-safe-bottom) + var(--ui-space-6)); }
-.wv-records-all ol { margin: 0; padding: 0; list-style: none; }
+.wv-records-all ol { margin: 0; list-style: none; }
+.wv-records-all ol.wv-days.wv-rows { background: var(--wm-surface-solid); }
 
 /* ── Movimiento ────────────────────────────────────────────────────── */
 
@@ -334,6 +346,7 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
   .wv-tab ion-icon, .wv-tab > span { transition: transform 160ms var(--motion-ease-out); }
   button.wv-tab:active > :is(ion-icon, span) { transform: scale(.93); transition-duration: 60ms; }
   /* Late a la frecuencia medida y se detiene solo. */
+  .wv-tc-halo { animation: wv-halo 1.1s 420ms var(--motion-ease-out) backwards; }
   .wv-now-icon.is-beating { animation: wv-beat var(--wv-beat) cubic-bezier(.3, 0, .3, 1) 8; }
   ion-button.wv-cta { transition: transform 180ms var(--motion-ease-out); }
   ion-button.wv-cta:active { transform: scale(.975); transition-duration: 80ms; }
@@ -342,6 +355,7 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
   .wv-page-in[data-enter] { animation: wv-fade 150ms ease-out; }
   .wv-sheet .wv-capture { transition: none; }
 }
+@keyframes wv-halo { from { opacity: 0; transform: scale(.4); } 45% { opacity: .6; transform: scale(1.35); } }
 @keyframes wv-enter { from { opacity: 0; transform: translateX(var(--wv-from, 22px)); } }
 @keyframes wv-fade { from { opacity: 0; } }
 @keyframes wv-beat { 0%, 45%, 100% { transform: none; } 12% { transform: scale(1.2); } 24% { transform: scale(.97); } 32% { transform: scale(1.08); } }

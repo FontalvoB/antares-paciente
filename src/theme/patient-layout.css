@@ -155,6 +155,7 @@ ion-popover.patient-menu {
 /* El marco ya consumió el inset superior. Conservar el espaciado propio de
    cada módulo sin repetir la altura de la isla dinámica en sus cabeceras. */
 .patient-page .wh-screen .screen-scroll.wh-scroll { padding-top: 8px; }
+.patient-page .wv-notice { padding-top: 6px; }
 /* AWA-199: Nutrición repetía el inset superior (franja muerta de ~47 px en iPhone). */
 .patient-page .wl-diet-header { padding-top: 12px; }
 .patient-page .wy-header { margin-block-start: 12px; padding-block-start: 16px; }

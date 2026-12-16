@@ -221,24 +221,3 @@
   translate: 0 calc(var(--orb-lift, 0px) + var(--speech-shift, 0px));
 }
 .app-dock + .vita-landing[data-orb-interior] > .vita-speech::after { display: none; }
-
-/* Pantallas con datos hasta el borde: Vita espera en la barra superior, junto a
-   los avisos, a tamaño táctil y sin arrastre. Su mensaje se abre debajo. */
-.patient-footer > .app-dock + .vita-landing[data-vita-dock="header"] {
-  --ui-orb-target: var(--ui-target);
-  inset: calc(var(--app-safe-top) + var(--ui-space-1)) calc(max(var(--ui-space-4), (100% - 680px) / 2) + 2 * var(--ui-target) + 3 * var(--ui-space-1)) auto auto;
-  width: var(--ui-target);
-}
-.vita-landing[data-vita-dock="header"] .hm2-dock-vita:not([data-piloting]) { top: 0; left: 0; cursor: pointer; }
-.vita-landing[data-vita-dock="header"] .vita-orb-ai-label { inset-inline-start: 50%; translate: -50% 0; bottom: -7px; padding-inline: 5px; font-size: min(.75rem, 14px); line-height: 1.15; }
-.vita-landing[data-vita-dock="header"] .vita-move-access { display: none; }
-.app-dock + .vita-landing[data-vita-dock="header"] > .vita-speech {
-  position: absolute;
-  top: calc(100% + var(--ui-space-3));
-  right: calc(-2 * var(--ui-target) - 2 * var(--ui-space-1));
-  width: max-content;
-  max-width: min(19rem, 76vw);
-  margin: 0;
-  translate: none;
-}
-.vita-landing[data-vita-dock="header"] > .vita-speech::after { display: none; }

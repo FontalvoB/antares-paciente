@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { domainTicks, firstUsefulWindow, honestDomain, monotoneSegments } from "../vitals/vital-chart-scale";
+import { domainTicks, firstUsefulWindow, honestDomain, monotoneSegments, weeklyRanges } from "../vitals/vital-chart-scale";
 
 describe("escala de la gráfica de vitales", () => {
   it("no convierte un latido de diferencia en una caída", () => {
@@ -41,5 +41,17 @@ describe("escala de la gráfica de vitales", () => {
     expect(firstUsefulWindow(["2026-12-16"], today)).toBe(7);
     expect(firstUsefulWindow(["2026-10-01"], today)).toBe(90);
     expect(firstUsefulWindow([], today)).toBe(7);
+  });
+
+  it("resume por semana con el mínimo y el máximo reales, sin inventar semanas", () => {
+    const at = (date: string, low: number, high = low) => ({ date, low, high });
+    expect(weeklyRanges([
+      at("2026-11-08", 68), at("2026-12-09", 70, 81), at("2026-12-10", 67), at("2026-12-16", 68),
+    ], "2026-12-16")).toEqual([
+      { week: 5, low: 68, high: 68 },
+      { week: 1, low: 70, high: 81 },
+      { week: 0, low: 67, high: 68 },
+    ]);
+    expect(weeklyRanges([], "2026-12-16")).toEqual([]);
   });
 });

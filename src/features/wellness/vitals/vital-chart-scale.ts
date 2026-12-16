@@ -48,3 +48,21 @@ export function firstUsefulWindow(dates: readonly string[], today: string): Vita
   }).length;
   return VITAL_WINDOWS.find(days => within(days) >= 3) ?? VITAL_WINDOWS.find(days => within(days) > 0) ?? 7;
 }
+
+export interface WeekRange { week: number; low: number; high: number }
+
+/**
+ * Resume lecturas apretadas en semanas contadas hacia atrás desde hoy. Solo usa el
+ * mínimo y el máximo registrados: no promedia ni rellena semanas sin lecturas.
+ */
+export function weeklyRanges(points: readonly { date: string; low: number; high: number }[], today: string): WeekRange[] {
+  const weeks = new Map<number, WeekRange>();
+  for (const { date, low, high } of points) {
+    const week = Math.floor(calendarDays(date, today) / 7);
+    const range = weeks.get(week);
+    weeks.set(week, range
+      ? { week, low: Math.min(range.low, low), high: Math.max(range.high, high) }
+      : { week, low, high });
+  }
+  return [...weeks.values()].sort((a, b) => b.week - a.week);
+}

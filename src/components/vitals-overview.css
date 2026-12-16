@@ -122,45 +122,54 @@
 .lesson-vitals .vitals-record-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .lesson-vitals .vitals-records-heading { color: var(--wm-ink); }
 
-/* Vista principal de Signos vitales: la misma pantalla, mejor terminada. */
-.wv-content .vo-head { padding: var(--ui-space-2) var(--ui-space-1) 0; }
-.wv-content .wearable-showcase { padding: var(--ui-space-1) 0 var(--ui-space-3); }
-/* Si no caben en una línea, la insignia baja; el título no se parte. */
-.wv-content .vo-title-row { flex-wrap: wrap; justify-content: flex-start; gap: 6px clamp(8px, 2.6vw, 12px); margin-top: 6px; }
-.wv-content .vo-title-row h1 { flex: 1 0 auto; max-width: calc(100% - 58px); margin: 0; font-size: clamp(1.5rem, 6.4vw, 2rem); }
+/* Vista principal de Signos vitales: la pantalla de siempre. Vita flota sobre
+   los últimos --wv-orb del scroll; el aire y la ilustración ceden lo justo para
+   que los accesos y el botón queden enteros por encima de ella. */
+.wv-content > .vitals-overview {
+  --wv-air: clamp(0px, calc((var(--wv-view, 100vh) - 640px) / 6), 7px);
+  --wv-art: clamp(104px, calc(var(--wv-view, 100vh) - 26.4rem - 5 * var(--wv-air)), clamp(156px, 47vw, 192px));
+}
+.wv-content .vo-head { padding-top: calc(var(--ui-space-2) + var(--wv-air)); }
+.wv-content .wearable-showcase { padding-block: calc(var(--ui-space-1) + var(--wv-air)) calc(var(--ui-space-2) + var(--wv-air)); }
+.wv-content .wearable-showcase h2 { margin-top: calc(6px + var(--wv-air)); }
+.wv-content .wearable-showcase p { margin-top: calc(2px + var(--wv-air) / 2); }
+.wv-content .wearable-summary { margin-bottom: calc(var(--ui-space-2) + var(--wv-air)); }
+.wv-content .wearable-art { width: calc(1.54 * var(--wv-art)); height: var(--wv-art); }
+.wv-content .wearable-orbit { width: calc(.936 * var(--wv-art)); }
+.wv-content .wearable-orbit svg { width: calc(.7 * var(--wv-art)); height: auto; }
+.wv-content .wearable-leaf { width: calc(.39 * var(--wv-art)); height: calc(.575 * var(--wv-art)); bottom: calc(.08 * var(--wv-art)); }
+.wv-content .wearable-bluetooth { right: calc(50% - .51 * var(--wv-art)); bottom: calc(.08 * var(--wv-art)); }
+
+.wv-content .vo-title-row { flex-wrap: wrap; gap: 6px 9px; }
+.wv-content .vo-title-row h1 { flex: 1 0 auto; max-width: calc(100% - 46px); }
 .vo-mark {
   flex: none;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 3px solid var(--wm-surface-solid);
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--wm-surface-solid);
   border-radius: 50%;
   background: radial-gradient(circle at 40% 32%, var(--wm-surface-solid), var(--wm-pill-bg) 85%);
-  box-shadow: 0 0 0 3px var(--wm-ring-track), 0 6px 14px -4px var(--wm-ring-track);
+  box-shadow: 0 0 0 2px var(--wm-ring-track), 0 5px 12px -4px var(--wm-ring-track);
 }
 .vo-mark-heart { fill: var(--wm-violet); }
 .vo-mark-pulse { stroke: var(--wm-surface-solid); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; }
-.wv-content .wearable-showcase h2 { margin-top: var(--ui-space-2); font-size: 1.0625rem; letter-spacing: -.015em; }
-.wv-content .wearable-showcase p { margin-top: 2px; font-size: .875rem; }
 /* Cinco en fila; con texto grande pasan a menos columnas en vez de encimarse. */
-.wv-content .wearable-summary { grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); margin: 0 0 var(--ui-space-3); }
-.wv-content .wearable-sync { margin: 0; }
+.wv-content .wearable-summary { grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
 .wv-content .wearable-summary-item.is-link {
+  gap: 2px;
   margin: 0;
-  gap: 3px;
-  padding: 9px 1px 10px;
-  font: 550 .75rem/1.25 var(--ui-font-sans);
-  letter-spacing: -.01em;
+  font-family: inherit;
+  line-height: 1.25;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.wv-content .is-link .wearable-summary-icon { margin-bottom: 3px; }
-.wv-content .is-link strong { font: 700 1.0625rem/1.15 var(--ui-font-sans); letter-spacing: -.035em; overflow-wrap: normal; white-space: nowrap; }
-.wv-content .is-link small { min-height: 0; font-size: .75rem; line-height: 1.2; }
-.vo-when { margin-top: 3px; color: var(--wm-violet); font-size: .75rem; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.wv-content .is-link .wearable-summary-icon { margin-bottom: 2px; }
+.wv-content .is-link strong { overflow-wrap: normal; white-space: nowrap; }
+.wv-content .is-link small { min-height: 0; }
+.vo-when { color: var(--wm-violet); font-size: .65rem; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
 .wv-content .is-link:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: 2px; }
-@media (max-width: 380px) { .wv-content .is-link strong { font-size: .9375rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .wv-content .is-link { transition: transform 200ms var(--motion-ease-out); }
   .wv-content .is-link:active { transform: scale(.94); transition-duration: 70ms; }

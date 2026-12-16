@@ -1,5 +1,5 @@
 import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonSkeletonText } from "@ionic/react";
-import { add, checkmarkCircle } from "ionicons/icons";
+import { add, checkmarkCircle, informationCircleOutline } from "ionicons/icons";
 import { animate } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -78,6 +78,7 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
   const recent = (history.length ? history : all).slice(-RECENT).reverse();
   const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [about, setAbout] = useState(false);
   const [records, setRecords] = useState(false);
   const latest = all.at(-1);
   const shown = all.find(day => day.date === selected) ?? latest;
@@ -102,12 +103,8 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
   return (
     <div className="wv-panel" data-metric={metric}>
       <header className="wv-now">
-        <h2>
-          <IonIcon key={`${figure}:${shown?.date}`} className={figure ? "wv-now-icon is-beating" : "wv-now-icon"}
-            style={figure ? { "--wv-beat": `${60 / figure}s` } as CSSProperties : undefined}
-            icon={VITAL_TABS[metric].icon} aria-hidden="true" />
-          {label}
-        </h2>
+        {/* El tab ya dice qué medición es; el nombre completo queda para el lector. */}
+        <h2 className="wl-sr-only">{label}</h2>
         <div className="wv-receipt" role="status">
           {capture.saved && <>
             <span className="wl-sr-only">{t(scope.server ? "Medición guardada en tu cuenta." : "Medición guardada en este dispositivo.")}</span>
@@ -124,7 +121,9 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
           <p className="wv-now-value">
             <Figure value={figure} instant={selected !== null} print={format.number.format} />
             <span className="wv-now-side" aria-hidden="true">
-              <b>{unit}</b>
+              <b>{unit}<IonIcon key={`${figure}:${shown.date}`} className={figure ? "wv-now-icon is-beating" : "wv-now-icon"}
+                style={figure ? { "--wv-beat": `${60 / figure}s` } as CSSProperties : undefined}
+                icon={VITAL_TABS[metric].icon} /></b>
               <span>{selected ? `${format.day(shown.date, today)}, ${format.time(shown)}` : format.ago(shown.date, today)}</span>
             </span>
             <span className="wl-sr-only" aria-live={selected ? "polite" : undefined}>
@@ -167,16 +166,22 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
                 </IonSegmentButton>
               ))}
             </IonSegment>
+            {register}
             {/* KAN-161: no inferir categorías mientras no existan criterios profesionales en el servidor. */}
             {history.length > 0 && (
-              <p className="wv-trend" role="status">
-                {history.length < 3 ? t("No hay datos suficientes para mostrar una tendencia.") : <>
-                  <span>{t("Tendencia no disponible.")}</span>{" "}
-                  <span>{t("La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.")}</span>
-                </>}
-              </p>
+              <div className="wv-trend">
+                <p role="status">
+                  {t(history.length < 3 ? "Faltan datos para mostrar una tendencia." : "Tendencia no disponible.")}
+                </p>
+                <button type="button" aria-label={t("Qué muestra la gráfica")} aria-expanded={about} aria-controls={`wv-about-${metric}`}
+                  onClick={() => { haptics.light(); setAbout(open => !open); }}>
+                  <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+                </button>
+                <p id={`wv-about-${metric}`} className="wv-about" hidden={!about}>
+                  {t("La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.")}
+                </p>
+              </div>
             )}
-            {register}
             <div className="wv-recent">
               <div className="wv-recent-head">
                 <h3>{t("Registros")}</h3>

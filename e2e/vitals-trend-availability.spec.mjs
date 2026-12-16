@@ -19,7 +19,8 @@ const labels = {
     profile: "Perfil",
     vitals: "Signos vitales",
     history: "Historial",
-    few: "No hay datos suficientes para mostrar una tendencia.",
+    few: "Faltan datos para mostrar una tendencia.",
+    about: "Qué muestra la gráfica",
     unavailable: "Tendencia no disponible.",
     empty: "Aún no hay registros",
     all: "Ver todos",
@@ -38,6 +39,7 @@ const labels = {
     vitals: "Vital signs",
     history: "History",
     few: "Not enough data to show a trend.",
+    about: "What the chart shows",
     unavailable: "Trend unavailable.",
     empty: "No records yet",
     all: "View all",
@@ -208,7 +210,10 @@ for (const [lang, copy] of Object.entries(labels)) {
       await expect(rows).toHaveCount(3);
       await expect(history.getByText(copy.classification)).toHaveCount(0);
       await expect(history.getByRole("status")).toContainText(copy.unavailable);
-      await expect(history.getByRole("status")).toContainText(copy.disclaimer);
+      const disclaimer = history.getByText(copy.disclaimer, { exact: true });
+      await expect(disclaimer).toBeHidden();
+      await history.getByRole("button", { name: copy.about, exact: true }).click();
+      await expect(disclaimer).toBeVisible();
       await expect(history.getByRole("img")).toBeVisible();
       await expect(rows.first()).toContainText(copy.watch);
       await expect(
@@ -313,5 +318,40 @@ for (const [width, height, keys] of [[375, 812, 336], [375, 667, 260]]) {
     await save.click();
     await expect(sheet).toBeHidden();
     await expect(history.getByText("68 lpm", { exact: true })).toBeVisible();
+  });
+}
+
+for (const [width, height] of [[375, 812], [393, 852], [440, 956]]) {
+  test(`AWA-230 Vita flota sin tapar y la principal es la entrada en ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const history = await openHistory(page, "es", true);
+    const scroll = page.locator(".wv-scroll");
+    const vita = page.locator(".hm2-dock-vita");
+    const top = () => scroll.evaluate((el) => el.scrollTop);
+    const above = async (target) => {
+      const [box, orb] = [await target.boundingBox(), await vita.boundingBox()];
+      expect(box.y + box.height).toBeLessThanOrEqual(orb.y + 1);
+    };
+
+    // Se entra por la principal, desde arriba, y los tabs no asoman.
+    const records = page.getByRole("button", { name: "Ver mediciones", exact: true });
+    await expect(page.getByText("Registra tus mediciones de bienestar de hoy.", { exact: true })).toBeInViewport();
+    expect(await top()).toBe(0);
+    await expect(page.getByRole("tablist", { name: "Mediciones", exact: true })).not.toBeInViewport();
+    await above(records);
+
+    await records.click();
+    const view = await scroll.evaluate((el) => el.clientHeight);
+    await expect.poll(top).toBeGreaterThanOrEqual(view - 1);
+    await above(history.getByRole("button", { name: "Registrar", exact: true }));
+
+    // Al final del scroll, la última lectura también sube por encima de Vita.
+    await scroll.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }));
+    await above(history.locator(".wv-days > li").last());
+
+    await scroll.evaluate((el) => el.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(records).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: /^Frecuencia cardíaca: / }).click();
+    await expect.poll(top).toBeGreaterThanOrEqual(view - 1);
   });
 }

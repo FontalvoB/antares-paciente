@@ -6,7 +6,7 @@ import type { VitalsFormat } from "./vitals-format";
 import { VITAL_METRICS } from "./vitals-store";
 import type { VitalDay, VitalMetric, VitalReading } from "./vitals-store";
 
-/** Filas de lecturas: valor a la izquierda; cuándo y de dónde, a la derecha. */
+/** Filas de lecturas: cuándo y de dónde, a la izquierda; el valor, en su columna. */
 export function VitalRecords({ days, metric, today, format }: {
   days: readonly VitalDay[];
   metric: VitalMetric;
@@ -16,12 +16,12 @@ export function VitalRecords({ days, metric, today, format }: {
   const { t } = useI18n();
   const reading = (entry: VitalReading, date: string) => (
     <>
-      <strong>{format.value(metric, entry.value)} {format.unit(metric)}</strong>
       <span className="wv-row-meta">
-        <time dateTime={entry.measuredAt}>{format.day(date, today)}, {format.time(entry)}</time>
+        <time dateTime={entry.measuredAt}><b>{format.day(date, today)}</b><span className="wl-sr-only">, </span><span>{format.time(entry)}</span></time>
         <span className="wv-row-source"><span>{t(sourceLabel(entry.source))}</span>{entry.device && <span>{entry.device}</span>}</span>
         {entry.note && <span className="wv-row-note">{entry.note}</span>}
       </span>
+      <strong><span>{format.value(metric, entry.value)}</span> <small>{format.unit(metric)}</small></strong>
     </>
   );
   return (

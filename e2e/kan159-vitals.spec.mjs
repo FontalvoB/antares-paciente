@@ -429,7 +429,7 @@ const trendCopy = {
     metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
     watch: "Reloj", revisions: "Cambios del día",
     empty: "Aún no hay registros",
-    few: "No hay datos suficientes para mostrar una tendencia.",
+    few: "No hay datos suficientes para mostrar una tendencia.", fewShort: "Faltan datos para mostrar una tendencia.", about: "Qué muestra la gráfica",
     unavailable: "Tendencia no disponible.",
     disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
     category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
@@ -439,7 +439,7 @@ const trendCopy = {
     metrics: "Measurements", history: "History", days: n => `${n} days`,
     watch: "Watch", revisions: "Changes that day",
     empty: "No records yet",
-    few: "Not enough data to show a trend.",
+    few: "Not enough data to show a trend.", fewShort: "Not enough data to show a trend.", about: "What the chart shows",
     unavailable: "Trend unavailable.",
     disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
     category: /Trend:|Improving|Worsening|Steady/i,
@@ -530,10 +530,11 @@ test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" 
             await expect(chart.getByRole("img")).toBeVisible();
             await expect(chart.getByText(copy.category)).toHaveCount(0);
             if (index < 2) {
-              await expect(status).toHaveText(copy.few);
+              await expect(status).toHaveText(entry.metric === "heartRate" ? copy.fewShort : copy.few);
             } else {
               await expect(status).toContainText(copy.unavailable);
-              await expect(status).toContainText(copy.disclaimer);
+              if (entry.metric === "heartRate") await chart.getByRole("button", { name: copy.about, exact: true }).click();
+              await expect(chart.getByText(copy.disclaimer)).toBeVisible();
             }
           }
         });
