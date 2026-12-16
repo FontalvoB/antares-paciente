@@ -7,8 +7,8 @@ import {
 import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { useI18n } from "../../../i18n/I18nContext";
 import {
-  addPlanDays, formatPlanDate, goalShare, PACE_LABEL, PACE_STEPS, paceBlockerAction, paceBlockerText, paceRules,
-  paceSlowerBlockerText, type PaceLevelInfo, type PaceStatusTone, type PaceWeight,
+  addPlanDays, formatPlanDate, goalShare, PACE_LABEL, PACE_STEPS, paceBlockerAction, paceBlockerText, paceLimitWaits,
+  paceLimitWindowed, paceRules, paceSlowerBlockerText, type PaceLevelInfo, type PaceStatusTone, type PaceWeight,
 } from "./home-pace";
 import { usePaceNumber } from "./usePaceNumber";
 import type { MotorPaceCode, MotorPaceOption, MotorPaceReview } from "./motor-pace-api";
@@ -162,16 +162,23 @@ export function PaceLevelSheet({ review, info, open, busy, onClose, onDidDismiss
     } else {
       if (!info.skipped) status = t("Aún no disponible");
       if (info.final) {
-        lines.push(t(up ? paceBlockerText(info.final) : paceSlowerBlockerText(info.final),
+        lines.push(t(up ? paceBlockerText(info.final, paceLimitWindowed(review)) : paceSlowerBlockerText(info.final),
           { limit: number.format(review.accelerationsLimit) }));
       }
       // Con un bloqueo final la única salida posible es revisar el objetivo (paceBlockerAction devuelve null si no).
-      const next = up ? paceBlockerAction(info.blockers) : null;
+      const limitWaits = up && paceLimitWaits(review);
+      const next = up ? paceBlockerAction(info.blockers, limitWaits) : null;
       if (next === "weigh_in") action = { label: t("Registrar mi peso"), run: onLogWeight };
       if (next === "goal") action = { label: t("Revisar mi objetivo"), run: onChangeGoal };
       if (up && !info.final) {
         symptoms = info.blockers.includes("symptoms");
-        if (review.fasterAvailableDate && info.blockers.some((blocker) => blocker === "too_early" || blocker === "cooldown" || blocker === "break")) {
+        // AWA-251: el cupo de aceleraciones de los últimos 6 meses se libera en una fecha.
+        if (limitWaits) {
+          lines.push(t("Ya usaste las {limit} aceleraciones de los últimos 6 meses.",
+            { limit: number.format(review.accelerationsLimit) }));
+        }
+        if (review.fasterAvailableDate && (limitWaits ||
+          info.blockers.some((blocker) => blocker === "too_early" || blocker === "cooldown" || blocker === "break"))) {
           waitDate = formatPlanDate(review.fasterAvailableDate, lang).replace(/\.$/, "");
         }
       } else {
@@ -392,7 +399,7 @@ export function PaceRules({ review }: { review: MotorPaceReview }) {
 export function PaceAbout() {
   const { t } = useI18n();
   const items = [
-    { icon: speedometerOutline, title: "Un nivel a la vez", text: "Hay tres ritmos. Puedes subir hasta dos veces en tu plan." },
+    { icon: speedometerOutline, title: "Un nivel a la vez", text: "Hay tres ritmos. Puedes subir hasta dos veces cada 6 meses y bajar cuando quieras." },
     { icon: calendarOutline, title: "Tu programa sigue en 365 días", text: "El cambio empieza al día siguiente y no toca tus días anteriores." },
     { icon: returnUpBackOutline, title: "Siempre puedes volver", text: "Bajar el ritmo está disponible sin límite." },
   ];

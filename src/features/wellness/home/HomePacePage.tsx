@@ -8,7 +8,8 @@ import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { useMotorDay } from "../calendar/useMotorDay";
 import { HomeActionPage } from "./HomeActionPage";
 import {
-  formatPlanDate, PACE_LABEL, paceBlockerAction, paceLadderNote, paceLevelInfo, paceStatus, paceWeight, type PaceWeight,
+  formatPlanDate, PACE_LABEL, paceBlockerAction, paceLadderNote, paceLevelInfo, paceLimitWaits, paceStatus, paceWeight,
+  type PaceWeight,
 } from "./home-pace";
 import {
   PaceAbout, PaceFigures, PaceLadder, PaceLevelSheet, PaceRoad, PaceRules, PaceStatus, PaceTimeline,
@@ -80,7 +81,7 @@ export function HomePaceView({
   const canSlowDown = Boolean(review?.slower && review.slowerBlockers.length === 0);
   const saving = phase.kind === "saving";
   const unavailable = state.status === "unavailable" || !owner;
-  const action = review ? paceBlockerAction(review.fasterBlockers) : null;
+  const action = review ? paceBlockerAction(review.fasterBlockers, paceLimitWaits(review)) : null;
 
   useEffect(() => {
     if (!attention) return;
@@ -165,7 +166,7 @@ export function HomePaceView({
   const daysLeft = review?.fasterAvailableDay ? review.fasterAvailableDay - review.today : 0;
   const note = review ? paceLadderNote(review, lang) : null;
   const notes = note && faster ? { [faster.pace]: t(note.text, note.params) } : undefined;
-  const status = review ? paceStatus(review, canSpeedUp, daysLeft) : null;
+  const status = review ? paceStatus(review, canSpeedUp, daysLeft, lang) : null;
 
   return (
     <HomeActionPage kind="pace" title={t("Ritmo de tu plan")} footer={footer}>

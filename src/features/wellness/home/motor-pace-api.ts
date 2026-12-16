@@ -35,6 +35,11 @@ export interface MotorPaceReview {
   slowerBlockers: MotorPaceBlocker[];
   accelerationsUsed: number;
   accelerationsLimit: number;
+  /**
+   * AWA-251: días de la ventana móvil en que se cuentan las aceleraciones (182 ≈ 6 meses).
+   * Un backend anterior no lo envía: entonces el límite es de todo el plan.
+   */
+  accelerationsWindowDays?: number;
 }
 
 const PACES = new Set<unknown>(["s", "m", "max"]);
@@ -49,7 +54,9 @@ export function isMotorPaceReview(value: MotorPaceReview | null | undefined): va
   return Boolean(value && isOption(value.current) && Number.isInteger(value.ver) && DATE.test(value.fromDate) &&
     (value.faster === null || isOption(value.faster)) && (value.slower === null || isOption(value.slower)) &&
     Array.isArray(value.fasterBlockers) && Array.isArray(value.slowerBlockers) &&
-    Number.isInteger(value.accelerationsUsed) && Number.isInteger(value.accelerationsLimit));
+    Number.isInteger(value.accelerationsUsed) && Number.isInteger(value.accelerationsLimit) &&
+    (value.accelerationsWindowDays === undefined ||
+      (Number.isInteger(value.accelerationsWindowDays) && value.accelerationsWindowDays > 0)));
 }
 
 export async function readMotorPace(expectedUserId: string, signal: AbortSignal) {
