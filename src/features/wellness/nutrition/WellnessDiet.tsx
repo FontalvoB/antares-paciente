@@ -22,7 +22,7 @@ import {
   MOTOR_DAY_REFRESH,
   useMotorDay,
 } from "../calendar/useMotorDay";
-import { motorPlanUserId } from "../calendar/motor-plan-api";
+import { motorPlanUserId, readUpcomingMotorPlan } from "../calendar/motor-plan-api";
 import { readProgramSnapshot } from "../../../services/program/program-service";
 
 import { syncMeal } from "./meal-sync";
@@ -81,6 +81,9 @@ import type { DayPlan } from "./components/PlanTab";
 import { catalogDraft } from "./manual-entry";
 import { parsePhoto } from "./photo-draft";
 import { HistoryTab } from "./components/HistoryTab";
+import { PlanShareCard } from "./components/PlanShareCard";
+import type { FollowingDays } from "./components/PlanShareCard";
+import { motorShareExercise } from "./plan-share";
 import "../wellness.css";
 import "../protocol/wellness-protocol.css";
 import "../wellness-plan-surface.css";
@@ -94,6 +97,7 @@ import { VitaEntry, useVitaPanel, vitaBubble } from "../vita";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilities";
 import { SupplementRegisterSheet } from "../supplements/SupplementRegisterSheet";
+import { supplementCopy } from "../supplements/supplement-form";
 
 export function WellnessDiet() {
   const [today, setToday] = useState(() => new Date());
@@ -504,6 +508,53 @@ function WellnessDietDay({
     return kept?.option === option;
   }
 
+  // AWA-249: hoy sale de lo que ya muestra la pantalla; los días siguientes, del motor
+  // (proyección) o del plan local. Las elecciones de plato guardadas se aplican igual.
+  const shareToday = plan
+    ? {
+        date: todayIso,
+        meals: plan.meals,
+        exercise: motorDay
+          ? motorShareExercise(motorDay.status.state, motorDay.exercise)
+          : undefined,
+      }
+    : null;
+  async function loadFollowingDays(
+    count: number,
+    signal: AbortSignal,
+  ): Promise<FollowingDays> {
+    const account = motorPlanUserId();
+    if (motorDay && serverMenu && targets) {
+      if (!account) throw new Error("Session changed");
+      const upcoming = await readUpcomingMotorPlan(account, count, motorDay, signal);
+      return {
+        endsEarly: upcoming.days.length < count,
+        days: upcoming.days.map((day) => {
+          const [y, m, d] = day.date.split("-").map(Number);
+          const choices = readDietDay(new Date(y, m - 1, d), home.plan.startDate).choices;
+          const dayPlan = day.mealPlan
+            ? buildMotorDietDay(day.mealPlan, day.nutrition.kcal, choices)
+            : null;
+          return {
+            date: day.date,
+            meals: dayPlan?.meals ?? null,
+            exercise: motorShareExercise(day.state, day.exercise),
+          };
+        }),
+      };
+    }
+    if (!legacy) throw new Error("Plan unavailable");
+    return {
+      days: Array.from({ length: count }, (_, index) => {
+        const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index + 1);
+        return {
+          date: localISODate(date),
+          meals: buildPlan(date, readDietDay(date, home.plan.startDate).choices)?.meals ?? null,
+        };
+      }),
+    };
+  }
+
   const transition = reduced ? REDUCED : SPRING.default;
   const dateLabel = today.toLocaleDateString(
     lang === "en" ? "en-US" : "es-CO",
@@ -718,6 +769,11 @@ function WellnessDietDay({
                           })
                         }
                         onPhoto={() => openCapture(meal.id)}
+                        canSwap={
+                          !log.eaten[meal.id] &&
+                          swapAlternatives(plan, meal.id).length > 0
+                        }
+                        onSwap={() => setSwapNow(meal.id)}
                       />
                     ))}
                   </section>
@@ -804,6 +860,22 @@ function WellnessDietDay({
                   )}
                 </PlanTab>
               ))}
+            {tab === "plan" && shareToday && (
+              <PlanShareCard
+                today={shareToday}
+                loadFollowing={loadFollowingDays}
+                menuFromToday={showAssignedPlan && Boolean(assigned)}
+                onShared={(outcome) =>
+                  showToast(
+                    outcome === "copied"
+                      ? t("Plan copiado. Pégalo en la app donde quieras compartirlo.")
+                      : t("No se pudo compartir el plan. Inténtalo de nuevo."),
+                    outcome === "copied" ? "ok" : "warn",
+                  )
+                }
+                fmt={fmt}
+              />
+            )}
 
             {tab === "historial" &&
               (motor.kind === "loading" ? (
@@ -905,9 +977,9 @@ function WellnessDietDay({
           isOpen={supplementOpen}
           owner={medicationAccess.owner}
           onDismiss={() => setSupplementOpen(false)}
-          onSaved={() => {
+          onSaved={(productType) => {
             setSupplementOpen(false);
-            showToast(t("Suplemento guardado"), "ok");
+            showToast(t(supplementCopy(productType).saved), "ok");
             void queryClient.invalidateQueries({
               queryKey: ["medications", "workspace", medicationAccess.owner],
             });

@@ -1,5 +1,5 @@
 import english from "../../../i18n/en.json";
-import { cleanup, fireEvent, render as renderWithTestingLibrary, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as renderWithTestingLibrary, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -111,6 +111,48 @@ describe("WellnessDiet", () => {
     const changed = breakfast().getAllByRole("list", { hidden: true })[0].textContent;
     expect(changed).not.toBe(original);
     expect(ringGoal()).toBe(goal);
+  });
+
+  it("AWA-248: cambia el plato desde cualquier comida de Hoy sin registrar", () => {
+    render(<WellnessDiet />);
+    const original = breakfast().getAllByRole("list", { hidden: true })[0].textContent;
+    // Cada comida pendiente ofrece la acción (además de la tarjeta «Ahora»).
+    expect(within(screen.getByRole("region", { name: "Cena" })).getByText("Cambiar plato")).toBeTruthy();
+    fireEvent.click(breakfast().getByText("Cambiar plato"));
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).getByText("Alternativas con energía similar (±10 %) y macros parecidos.")).toBeTruthy();
+    fireEvent.click(sheet.querySelector(".wl-diet-alternative")!);
+    fireEvent.click(within(sheet).getByText("Cambiar a este plato"));
+    expect(readDietDay(today, date).choices.breakfast).toBeDefined();
+    expect(breakfast().getAllByRole("list", { hidden: true })[0].textContent).not.toBe(original);
+  });
+
+  it("AWA-248: una comida ya registrada no ofrece cambiar el plato", () => {
+    render(<WellnessDiet />);
+    fireEvent.click(breakfast().getByText("Lo comí"));
+    expect(breakfast().queryByText("Cambiar plato")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Cena" })).getByText("Cambiar plato")).toBeTruthy();
+  });
+
+  it("AWA-249: Plan ofrece compartir el plan de hoy con el plato elegido, fuera del alcance de Vita", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    try {
+      window.history.replaceState(null, "", "/?tab=plan");
+      render(<WellnessDiet />);
+      const card = screen.getByRole("region", { name: "Compartir plan" });
+      expect(card.getAttribute("data-vita-block")).toBe("true");
+      const button = within(card).getAllByText("Compartir plan").find((node) => node.closest("ion-button"))!;
+      expect(button.closest("ion-button")!.getAttribute("data-vita-block")).toBe("true");
+      await act(async () => { fireEvent.click(button.closest("ion-button")!); });
+      expect(share).toHaveBeenCalledOnce();
+      const text = share.mock.calls[0][0].text as string;
+      expect(text).toContain("Mi plan de hoy");
+      expect(text).toMatch(/Desayuno · [\d.,]+ kcal: /);
+      expect(text).toMatch(/Cena · [\d.,]+ kcal: /);
+    } finally {
+      Reflect.deleteProperty(navigator, "share");
+    }
   });
 
   it("guarda la foto como borrador y solo aplica el registro al confirmar la edición", async () => {
