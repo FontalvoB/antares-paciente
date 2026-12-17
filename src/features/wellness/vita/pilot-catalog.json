@@ -22,8 +22,7 @@
       "wellness-symptoms",
       "wellness-emergency",
       "wellness-weight",
-      "wellness-pace",
-      "wellness-points"
+      "wellness-pace"
     ],
     "capture": [
       "record_measurement",

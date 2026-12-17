@@ -18,7 +18,16 @@ export type PilotFrame = { revision: number; screen: Screen; steps: PilotAction[
  * ambos lados. La app lo traduce al entrar y al salir.
  */
 const WIRE_TO_SCREEN: Readonly<Record<string, Screen>> = { "wellness-weight": "wellness-health" };
-const SCREEN_TO_WIRE: Readonly<Partial<Record<Screen, string>>> = { "wellness-health": "wellness-weight" };
+/**
+ * Pantallas que aún no están en el catálogo compartido (AWA-218 «Tus puntos»).
+ * Vita no navega a ellas; mientras el paciente está ahí, el servidor la ve como
+ * la pantalla desde la que se entra (Inicio), hasta versionar el catálogo en ambos lados.
+ */
+export const OFF_CONTRACT: readonly Screen[] = ["wellness-points"];
+const SCREEN_TO_WIRE: Readonly<Partial<Record<Screen, string>>> = {
+  "wellness-health": "wellness-weight",
+  "wellness-points": "home",
+};
 
 /** Pantalla de la app tal como la conoce el catálogo del servidor. */
 export const toWire = (value: Screen): string => SCREEN_TO_WIRE[value] ?? value;
