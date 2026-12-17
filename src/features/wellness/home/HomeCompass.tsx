@@ -1,8 +1,6 @@
 import { IonButton, IonIcon } from "@ionic/react";
-import {
-  calendarOutline, checkmark, chevronForward, compassOutline, fitnessOutline, gridOutline,
-  heartOutline, listOutline, moonOutline, restaurantOutline, walkOutline,
-} from "ionicons/icons";
+import { checkmark, chevronForward, compassOutline, gridOutline, moonOutline } from "ionicons/icons";
+import { MODULE_MARKS, type ModuleMarkId } from "../../../components/shell/ModuleHeading";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import { HomeActionSheet, type HomeActionSheetState } from "./HomeActionSheet";
@@ -81,19 +79,20 @@ export function HomeCompass({ action, contentRef, planRef, hasPlan, moreOpen, on
   );
 }
 
-const SHORTCUT_GROUPS = [
+/** Accesos del menú «Más». El icono es la marca del módulo (`MODULE_MARKS`). */
+export const SHORTCUT_GROUPS = [
   { title: "Tu día", links: [
-    { label: "Programa", screen: "wellness-plan", icon: calendarOutline },
-    { label: "Protocolo", screen: "protocol", icon: listOutline },
-    { label: "Cierre del día", screen: "wellness-checkin", icon: moonOutline },
+    { label: "Programa", screen: "wellness-plan", module: "plan" },
+    { label: "Protocolo", screen: "protocol", module: "protocol" },
+    { label: "Cierre del día", screen: "wellness-checkin", module: "close-day" },
   ] },
   { title: "Registros", links: [
-    { label: "Nutrición", screen: "wellness-diet", icon: restaurantOutline },
-    { label: "Ejercicio", screen: "wellness-exercise", icon: walkOutline },
-    { label: "Signos vitales", screen: "wellness-vitals", icon: heartOutline },
-    { label: "Control de medicamentos", screen: "medications", icon: fitnessOutline },
+    { label: "Nutrición", screen: "wellness-diet", module: "nutrition" },
+    { label: "Ejercicio", screen: "wellness-exercise", module: "exercise" },
+    { label: "Signos vitales", screen: "wellness-vitals", module: "vitals" },
+    { label: "Control de medicamentos", screen: "medications", module: "medications" },
   ] },
-] as const satisfies readonly { title: string; links: readonly { label: string; screen: Screen; icon: string }[] }[];
+] as const satisfies readonly { title: string; links: readonly { label: string; screen: Screen; module: ModuleMarkId }[] }[];
 
 export function HomeCompassShortcuts({ onNavigate, ...sheet }: HomeActionSheetState & { onNavigate: (screen: Screen) => void }) {
   const { t } = useI18n();
@@ -102,10 +101,10 @@ export function HomeCompassShortcuts({ onNavigate, ...sheet }: HomeActionSheetSt
       {SHORTCUT_GROUPS.map(({ title, links }) => (
         <section className="hm2-compass-group" key={title} aria-label={t(title)}>
           <h3>{t(title)}</h3>
-          <ul>{links.map(({ label, screen, icon }) => (
+          <ul>{links.map(({ label, screen, module }) => (
             <li key={screen}>
               <IonButton fill="clear" expand="block" onClick={() => onNavigate(screen)}>
-                <span className="hm2-compass-link"><IonIcon icon={icon} aria-hidden="true" />{t(label)}</span>
+                <span className="hm2-compass-link"><IonIcon icon={MODULE_MARKS[module].icon} aria-hidden="true" />{t(label)}</span>
               </IonButton>
             </li>
           ))}</ul>
