@@ -4,10 +4,6 @@
 
 .hm2-points-page .hm2-page-title { font-size: 1.75rem; }
 .hm2-points-page .hm2-page-inner { gap: var(--ui-space-3); }
-/* La marca toma el primario en el propio elemento: el modo oscuro vive en los
-   contenedores, y --ui-module-iris (declarado en :root) se quedaba con el
-   índigo claro sobre el disco claro (< 3:1 en oscuro). */
-.hm2-points-page .ui-module-mark { --module-accent: var(--ui-primary); --module-soft: var(--ui-primary-soft); }
 /* Vacío y error con la misma superficie que el resto de tarjetas. */
 .hm2-points-page .ui-state {
   border: 0;
