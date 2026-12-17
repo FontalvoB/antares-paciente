@@ -113,7 +113,7 @@ export function WaterCard({
               <button
                 type="button"
                 className={`wl-diet-glass${filled ? " is-filled" : ""}${next ? " is-next" : ""}${pouring ? " is-pour" : ""}`}
-                style={pouring ? ({ "--pour-delay": `${(index - poured.from) * 70}ms` } as CSSProperties) : undefined}
+                style={pouring ? ({ "--pour-delay": `${Math.min(index - poured.from, 3) * 40}ms` } as CSSProperties) : undefined}
                 aria-pressed={filled}
                 aria-label={
                   filled
