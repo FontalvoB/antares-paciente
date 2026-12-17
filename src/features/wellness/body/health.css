@@ -1,0 +1,249 @@
+/* Salud (AWA-217): IMC con la escala de la OMS, medidas y enlaces.
+   Lee solo --ui-* y --motion-*. Las tarjetas reutilizan .hm2-wt-card de Peso. */
+
+.hl-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+.hl-card-head > .hm2-wt-label { flex: 1 1 auto; min-width: 0; margin: 0; }
+
+/* Glifo de sección: círculo tonal del morado (o del acento del destino). */
+.hl-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary);
+  font-size: 17px;
+}
+.hl-glyph[data-tone="vitals"] { background: var(--ui-step-vitals-soft, var(--ui-danger-soft)); color: var(--ui-step-vitals); }
+.hl-glyph[data-tone="year"] { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+ion-item .hl-glyph[slot="start"] { margin-inline-end: var(--ui-space-3); }
+
+/* Chip de categoría: verde solo en «Peso normal»; el resto, ámbar suave (sin alarma roja). */
+.hl-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-warning-soft);
+  color: var(--ui-text);
+  font: 600 0.8125rem/1.3 var(--ui-font-sans);
+}
+.hl-chip[data-category="normal"] { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+
+.hl-figure { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--ui-text-secondary); }
+.hl-figure strong {
+  font: 700 2.5rem/1 var(--ui-font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+}
+.hl-figure span { font-size: 0.9375rem; font-weight: 600; }
+
+.hl-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
+.hl-note ion-icon { flex: none; margin-top: 2px; font-size: 16px; color: var(--ui-text-secondary); }
+.hl-note-inset { padding-inline: var(--ui-space-5); }
+
+.hl-empty { display: grid; gap: var(--ui-space-1); }
+.hl-empty-title { margin: 0; font: var(--ui-text-title-s); color: var(--ui-text); }
+
+/* Fila «Cómo se calcula»: ítem de Ionic a todo el ancho de la tarjeta, ≥ 44 pt. */
+.hl-row-link {
+  --background: var(--ui-surface-sunken);
+  --border-radius: var(--ui-radius-sm);
+  --padding-start: var(--ui-space-4);
+  --inner-padding-end: var(--ui-space-3);
+  --min-height: var(--ui-target);
+  --color: var(--ui-primary);
+  font-weight: 600;
+  border-radius: var(--ui-radius-sm);
+}
+.hl-row-link ion-icon { font-size: 18px; color: var(--ui-primary); }
+
+/* ---- Escala de la OMS ---- */
+.hl-bands { display: grid; gap: 6px; padding-top: 6px; }
+.hl-bands-track { position: relative; height: 12px; }
+.hl-band {
+  position: absolute;
+  inset-block: 0;
+  background: var(--band);
+}
+.hl-band + .hl-band { border-inline-start: 2px solid var(--ui-surface); }
+.hl-band:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.hl-band:nth-child(6) { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.hl-band[data-band="under"] { --band: var(--ui-bmi-under); }
+.hl-band[data-band="normal"] { --band: var(--ui-bmi-normal); }
+.hl-band[data-band="over"] { --band: var(--ui-bmi-over); }
+.hl-band[data-band="obesity1"] { --band: var(--ui-bmi-obesity1); }
+.hl-band[data-band="obesity2"] { --band: var(--ui-bmi-obesity2); }
+.hl-band[data-band="obesity3"] { --band: var(--ui-bmi-obesity3); }
+
+/* Marca del IMC: entra con un muelle corto (ligero rebote), como un pin que se asienta. */
+.hl-bands-pin {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  border: 3px solid var(--ui-text);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-text) 28%, transparent);
+  animation: hl-pin-in 360ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes hl-pin-in {
+  from { transform: scale(0.2) translateY(-6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.hl-bands-pin[data-still] { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hl-bands-pin { animation: none; }
+}
+
+.hl-bands-legend {
+  position: relative;
+  height: 1.2em;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.hl-bands-legend span { position: absolute; transform: translateX(-50%); }
+
+/* ---- Secciones con lista inset (Medidas, También es tu salud) ---- */
+.hl-section { display: grid; gap: var(--ui-space-2); }
+.hl-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin: var(--ui-space-2) 0 0;
+  padding-inline: var(--ui-space-1);
+  font: var(--ui-text-title-m);
+  color: var(--ui-text);
+}
+.hl-section-title ion-icon { font-size: 20px; color: var(--ui-primary); }
+
+.hl-list {
+  margin: 0;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+  --ion-item-background: var(--ui-surface);
+}
+.hl-list[aria-busy="true"] { opacity: 0.6; transition: opacity var(--motion-base) var(--motion-ease-standard); }
+.hl-measure,
+.hl-link {
+  --background: var(--ui-surface);
+  --border-color: var(--ui-border);
+  --min-height: 64px;
+  --padding-start: var(--ui-space-4);
+  --inner-padding-end: var(--ui-space-4);
+}
+.hl-measure h3,
+.hl-link h3 { margin: 0 0 2px; font: var(--ui-text-title-s); color: var(--ui-text); white-space: normal; }
+.hl-measure p,
+.hl-link p { margin: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--ui-text-secondary); white-space: normal; }
+
+.hl-measure-value {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin-inline-start: var(--ui-space-2);
+  text-align: end;
+}
+.hl-measure-value strong {
+  font: 700 1.0625rem/1.2 var(--ui-font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+  white-space: nowrap;
+}
+.hl-dash { font-size: 0.875rem; color: var(--ui-text-secondary); }
+.hl-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.hl-measure[data-measure="ratio"] .hl-delta[data-down] { color: var(--ui-success-ink); }
+
+/* El nombre y su origen no ceden ancho al valor: con texto grande (Dynamic
+   Type) o pantalla chica, el valor baja debajo del nombre. */
+.hl-measure-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--ui-space-2);
+  row-gap: 4px;
+  width: 100%;
+  padding-block: var(--ui-space-2);
+}
+/* La etiqueta pide 7em y el valor hasta 7em (el cambio se parte dentro);
+   si juntos no caben, el valor baja a su propia línea. */
+.hl-measure-body ion-label { flex: 1 1 7em; min-width: 0; margin: 0; }
+.hl-measure-body .hl-measure-value { flex: 0 1 auto; min-width: 0; max-width: 7em; margin-inline-start: auto; }
+.hl-measure-value .hl-delta { white-space: normal; text-align: end; }
+@media (max-width: 359px) {
+  .hl-measure-value strong { white-space: normal; }
+}
+
+/* ---- Hoja del IMC ---- */
+.hl-sheet { --border-radius: var(--ui-radius-lg); }
+.hl-sheet-content { --background: var(--ui-surface-sunken); }
+.hl-sheet-body {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-2) var(--ui-space-5) calc(var(--ui-space-6) + env(safe-area-inset-bottom));
+}
+.hl-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.hl-sheet-head h2 { margin: 0; font: var(--ui-text-title-l); color: var(--ui-text); }
+.hl-sheet-close { --color: var(--ui-text-secondary); min-width: var(--ui-target); min-height: var(--ui-target); margin: 0; }
+.hl-sheet-card {
+  display: grid;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
+.hl-sheet-card p { margin: 0; }
+.hl-formula {
+  display: grid;
+  gap: 2px;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text);
+  font-weight: 600;
+}
+.hl-formula-numbers { font-variant-numeric: tabular-nums; color: var(--ui-primary); overflow-wrap: anywhere; }
+.hl-goal { display: flex; align-items: flex-start; gap: 6px; color: var(--ui-text); font-size: 0.875rem; line-height: 1.4; }
+.hl-goal ion-icon { flex: none; margin-top: 2px; color: var(--ui-primary); }
+.hl-goal-change { justify-self: start; min-height: var(--ui-target); margin: 0; --padding-start: 0; --color: var(--ui-primary); font-weight: 600; }
+.hl-sheet-section { margin: 0 0 var(--ui-space-2); padding-inline: var(--ui-space-1); font: var(--ui-text-title-s); color: var(--ui-text); }
+.hl-who { margin: 0; border-radius: var(--ui-radius-lg); }
+.hl-who-row { --background: var(--ui-surface); --border-color: var(--ui-border); --min-height: var(--ui-target); }
+.hl-who-row[data-current] { --background: var(--ui-primary-soft); font-weight: 700; }
+.hl-who-range { color: var(--ui-text-secondary); font-variant-numeric: tabular-nums; }
+.hl-you {
+  margin-inline-end: var(--ui-space-2);
+  padding: 2px 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-primary);
+  color: var(--ui-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hm2-wt-height-fixed { display: inline-flex; align-items: center; gap: 4px; }
+.hm2-wt-height-fixed ion-icon { font-size: 13px; }

@@ -136,11 +136,12 @@ describe("WellnessVitals", () => {
       expect(screen.getByRole("note").textContent).toBe(expected);
     },
   );
-  it("ofrece ocho mediciones y el aviso permanente; el volver es el común", () => {
+  it("ofrece siete mediciones y el aviso permanente; el volver es el común", () => {
     render(<WellnessVitals />);
     const metrics = within(screen.getByRole("tablist", { name: "Mediciones" }));
-    expect(metrics.getAllByRole("tab")).toHaveLength(8);
-    for (const metric of Object.values(VITAL_METRICS)) expect(metrics.getByRole("tab", { name: metric.label })).toBeTruthy();
+    expect(metrics.getAllByRole("tab")).toHaveLength(7);
+    for (const metric of Object.values(VITAL_METRICS).filter(({ label }) => label !== "Peso"))
+      expect(metrics.getByRole("tab", { name: metric.label })).toBeTruthy();
     expect(screen.getByRole("note").textContent).toContain("orientación de un profesional de la salud");
     expect(history().getByText("Aún no hay registros")).toBeTruthy();
     expect(history().getByRole("button", { name: "Registrar" })).toBeTruthy();
@@ -149,17 +150,26 @@ describe("WellnessVitals", () => {
     expect(screen.queryByRole("button", { name: "Volver al protocolo" })).toBeNull();
   });
 
+  it("el peso ya no es un tab: es un enlace a Salud (AWA-217)", () => {
+    render(<WellnessVitals />);
+    expect(screen.queryByRole("tab", { name: "Peso" })).toBeNull();
+    const link = screen.getByRole("button", { name: "Peso: está en Salud" });
+    expect(link.closest("[role=tablist]")).toBeNull();
+    fireEvent.click(link);
+    expect(navigate).toHaveBeenCalledWith("wellness-health");
+  });
+
   it("permite reintentar el paso tras cambiar de unidad sin duplicar la medición", async () => {
     const credit = vi.spyOn(protocol, "creditVitals").mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(10);
     try {
       render(<WellnessVitals />);
-      fireEvent.click(tab("Peso"));
+      fireEvent.click(tab("Temperatura"));
       fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
-      fireEvent.change(screen.getByLabelText("Peso (kg)"), { target: { value: "72" } });
+      fireEvent.change(screen.getByLabelText("Temperatura (°C)"), { target: { value: "36,6" } });
       fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
       const retry = await screen.findByRole("button", { name: "Reintentar el paso de Vitales" });
       const saved = loadVitals("patient");
-      fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "lb" } });
+      fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "°F" } });
       fireEvent.click(retry);
       expect(await screen.findByText("+10 puntos")).toBeTruthy();
       expect(credit).toHaveBeenCalledTimes(2);
@@ -214,17 +224,17 @@ describe("WellnessVitals", () => {
     expect(history().getByText("Tendencia no disponible.")).toBeTruthy();
   });
 
-  it("cambia la presentación de peso sin reescribir valores", async () => {
-    await saveVital("patient", "weight", 72, "manual");
+  it("cambia la presentación de la temperatura sin reescribir valores", async () => {
+    await saveVital("patient", "temperature", 37, "manual");
     const baseline = loadVitals("patient");
     render(<WellnessVitals />);
-    fireEvent.click(tab("Peso"));
-    fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "lb" } });
-    expect(history().getByText(reading("158,73 lb"))).toBeTruthy();
-    // Se guarda en kg aunque se muestre en lb, y la hoja lo dice.
+    fireEvent.click(tab("Temperatura"));
+    fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "°F" } });
+    expect(history().getByText(reading("98,6 °F"))).toBeTruthy();
+    // Se guarda en °C aunque se muestre en °F, y la hoja lo dice.
     fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
-    expect(screen.getByLabelText("Peso (kg)")).toBeTruthy();
-    expect(screen.getByText("Anótala en kg.")).toBeTruthy();
+    expect(screen.getByLabelText("Temperatura (°C)")).toBeTruthy();
+    expect(screen.getByText("Anótala en °C.")).toBeTruthy();
     expect(loadVitals("patient")).toEqual(baseline);
   });
 

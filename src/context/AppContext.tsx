@@ -1489,9 +1489,12 @@ export function AppProvider({
           case "wellness-supplements-new":
           case "wellness-symptoms":
           case "wellness-emergency":
-          case "wellness-weight":
+          case "wellness-health":
           case "wellness-pace":
             go(target);
+            return;
+          case "wellness-weight":
+            go("wellness-health");
             return;
           default:
             go("home");

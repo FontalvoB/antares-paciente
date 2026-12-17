@@ -189,7 +189,7 @@ function describeControl(el: HTMLElement, screen: string) {
   const isSubmit = (el instanceof HTMLButtonElement && el.form && el.type === "submit") ||
     el.matches("[type=submit],[type=reset]");
   // El destino del historial puede empezar por «Registrar» sin que volver guarde nada.
-  const openWeight = screen === "wellness-weight" && !external && !community && !form && !danger &&
+  const openWeight = screen === "wellness-health" && !external && !community && !form && !danger &&
     el.matches('ion-button.hm2-wt-cta[data-vita-read="weight-draft"]');
   const back = !external && el.matches('ion-button.ui-back[data-vita-read="navigation"]') &&
     /^(volver a|back to)\s/.test(fold(name));

@@ -109,6 +109,8 @@ try {
           legacyBalance: 0, level: 1, levelName: "QA", streak: 0, longestStreak: 0, history: [] });
       }
       if (pathname === "/api/v1/program/notifications") return reply({ items: [], unreadCount: 0, totalCount: 0 });
+      // Sin medidas clínicas: Progreso usa los cierres del día (misma regla que Salud, AWA-217).
+      if (pathname === "/api/v1/me/measurements") return reply({ items: [], nextCursor: null, hasNextPage: false });
       return reply({});
     });
 

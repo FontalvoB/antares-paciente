@@ -1,12 +1,13 @@
 import { IonIcon } from "@ionic/react";
+import { chevronForward } from "ionicons/icons";
 import { motion, useTransform } from "framer-motion";
 import type { MotionValue } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
-import { VITAL_TABS } from "./vital-metrics-ui";
-import { VITAL_METRIC_IDS, VITAL_METRICS } from "./vitals-store";
+import { VITAL_TAB_IDS, VITAL_TABS } from "./vital-metrics-ui";
+import { VITAL_METRICS } from "./vitals-store";
 
 interface Slot { left: number; right: number }
 
@@ -14,11 +15,13 @@ interface Slot { left: number; right: number }
  * Barra de mediciones. El indicador es una copia de la barra en índigo recortada
  * por `position`: se mueve con el dedo y el texto cambia de color justo donde pasa.
  * No usa IonSegment porque su indicador no admite una posición continua.
+ * Al final, fuera del tablist, el peso es un enlace a Salud: donde estaba su tab.
  */
-export function VitalsTabs({ active, position, onSelect }: {
+export function VitalsTabs({ active, position, onSelect, onOpenWeight }: {
   active: number;
   position: MotionValue<number>;
   onSelect: (index: number) => void;
+  onOpenWeight?: () => void;
 }) {
   const { t, lang } = useI18n();
   const { reducedMotion } = useMotionPrefs();
@@ -60,7 +63,7 @@ export function VitalsTabs({ active, position, onSelect }: {
   }, [active, slots, reducedMotion]);
 
   function onKeyDown(event: KeyboardEvent) {
-    const last = VITAL_METRIC_IDS.length - 1;
+    const last = VITAL_TAB_IDS.length - 1;
     const next = event.key === "ArrowRight" ? Math.min(last, active + 1)
       : event.key === "ArrowLeft" ? Math.max(0, active - 1)
         : event.key === "Home" ? 0 : event.key === "End" ? last : null;
@@ -73,8 +76,9 @@ export function VitalsTabs({ active, position, onSelect }: {
   return (
     <div className="wv-tabs">
       <div className="wv-tabs-bar" ref={bar} data-no-pager>
-        <div className="wv-tabs-list" ref={list} role="tablist" aria-label={t("Mediciones")} onKeyDown={onKeyDown}>
-          {VITAL_METRIC_IDS.map((id, index) => (
+        <div className="wv-tabs-list" ref={list}>
+          <div className="wv-tabs-group" role="tablist" aria-label={t("Mediciones")} onKeyDown={onKeyDown}>
+          {VITAL_TAB_IDS.map((id, index) => (
             <button key={id} type="button" role="tab" id={`wv-tab-${id}`} data-metric={id} className="wv-tab"
               ref={node => { tabs.current[index] = node; }}
               aria-selected={index === active} aria-controls="wv-panel" tabIndex={index === active ? 0 : -1}
@@ -84,8 +88,17 @@ export function VitalsTabs({ active, position, onSelect }: {
               <span>{t(VITAL_TABS[id].short)}</span>
             </button>
           ))}
+          </div>
+          {onOpenWeight && (
+            <button type="button" className="wv-tab wv-tab-out" data-metric="weight"
+              aria-label={t("Peso: está en Salud")} onClick={onOpenWeight}>
+              <IonIcon icon={VITAL_TABS.weight.icon} aria-hidden="true" />
+              <span>{t(VITAL_TABS.weight.short)}</span>
+              <IonIcon className="wv-tab-out-go" icon={chevronForward} aria-hidden="true" />
+            </button>
+          )}
           <motion.div className="wv-tabs-ink" aria-hidden="true" style={{ clipPath }}>
-            {VITAL_METRIC_IDS.map(id => (
+            {VITAL_TAB_IDS.map(id => (
               <span key={id} className="wv-tab">
                 <IonIcon icon={VITAL_TABS[id].icon} />
                 <span>{t(VITAL_TABS[id].short)}</span>

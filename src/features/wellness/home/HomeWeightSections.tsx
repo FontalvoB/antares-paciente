@@ -7,10 +7,11 @@ import {
 import { useI18n } from "../../../i18n/I18nContext";
 import type { MotorWeightEntry, MotorWeightPlanPoint, MotorWeightProgress } from "./motor-weight-api";
 import { WeightArt, type WeightArtName } from "./WeightArt";
+import { inWeightUnit, toWeightUnit, type WeightUnit } from "./weight-unit";
 import "./home-weight-progress.css";
 
 /** Cifras y fechas en el idioma activo, compartidas por todas las secciones. */
-export function useWeightFormats() {
+export function useWeightFormats(unit: WeightUnit = "kg") {
   const { lang } = useI18n();
   const locale = lang === "en" ? "en-US" : "es-CO";
   return useMemo(() => {
@@ -22,12 +23,15 @@ export function useWeightFormats() {
     const long = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
     const full = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     const at = (iso: string) => new Date(`${iso}T00:00:00Z`);
+    // «one» y «signed» reciben kilogramos y escriben en la unidad elegida; «pct» y «whole» no convierten.
     return {
-      one: one.format, two: two.format, whole: whole.format, signed: signed.format,
+      one: (kg: number) => one.format(toWeightUnit(kg, unit)), two: two.format, whole: whole.format,
+      signed: (kg: number) => signed.format(toWeightUnit(kg, unit)), pct: signed.format,
+      unit, u: (text: string) => inWeightUnit(text, unit),
       day: (iso: string) => short.format(at(iso)), weekday: (iso: string) => long.format(at(iso)),
       full: (iso: string) => full.format(at(iso)),
     };
-  }, [locale]);
+  }, [locale, unit]);
 }
 type Formats = ReturnType<typeof useWeightFormats>;
 
@@ -54,9 +58,9 @@ export function WeightRoad({ start, current, target, fmt }: { start: number; cur
   const pct = Math.round(share * 100);
   return (
     <div className="hm2-wt-road" role="img"
-      aria-label={t("Camino: empezaste en {start} kg, hoy estás en {current} kg y tu meta es {target} kg.", {
+      aria-label={fmt.u(t("Camino: empezaste en {start} kg, hoy estás en {current} kg y tu meta es {target} kg.", {
         start: fmt.one(start), current: fmt.one(current), target: fmt.one(target),
-      })}>
+      }))}>
       <div className="hm2-wt-road-row" aria-hidden="true">
         <div className="hm2-wt-road-track">
           <span className="hm2-wt-road-fill" style={{ width: `${pct}%` }} />
@@ -83,23 +87,23 @@ export function WeightStats({ progress, fmt }: { progress: MotorWeightProgress; 
   const tiles = [
     {
       id: "change", label: t("Cambio total"), art: "scale" as WeightArtName,
-      value: changeKg === null ? null : fmt.signed(changeKg), unit: t("kg"),
-      note: changePct === null ? "" : `${fmt.signed(changePct)} %`,
+      value: changeKg === null ? null : fmt.signed(changeKg), unit: fmt.unit,
+      note: changePct === null ? "" : `${fmt.pct(changePct)} %`,
     },
     {
       id: "rate", label: t("Por semana"), art: "pace" as WeightArtName,
-      value: weeklyRateKg === null ? null : fmt.signed(weeklyRateKg), unit: t("kg"),
+      value: weeklyRateKg === null ? null : fmt.signed(weeklyRateKg), unit: fmt.unit,
       note: weeklyRateKg === null ? t("Con 1 semana de pesajes") : "",
     },
     goalProgressPct !== null
       ? {
         id: "goal", label: t("Avance a tu meta"), art: "goal" as WeightArtName,
         value: fmt.whole(goalProgressPct), unit: "%",
-        note: remainingKg === null ? "" : t("{value} kg por recorrer", { value: fmt.one(remainingKg) }),
+        note: remainingKg === null ? "" : fmt.u(t("{value} kg por recorrer", { value: fmt.one(remainingKg) })),
       }
       : {
         id: "goal", label: t("Peso inicial"), art: "scale" as WeightArtName,
-        value: fmt.one(progress.startWeightKg), unit: t("kg"), note: "",
+        value: fmt.one(progress.startWeightKg), unit: fmt.unit, note: "",
       },
     {
       id: "streak", label: t("Constancia"), art: "chest" as WeightArtName,
@@ -185,9 +189,9 @@ export function WeightJourney({ progress, fmt }: { progress: MotorWeightProgress
       ) : (
         <>
           <div className="hm2-wt-chart" role="img"
-            aria-label={t("Gráfico de tu peso: de {first} a {last} kg entre el {from} y el {to}.", {
+            aria-label={fmt.u(t("Gráfico de tu peso: de {first} a {last} kg entre el {from} y el {to}.", {
               first: fmt.one(first.kg), last: fmt.one(last!.kg), from: fmt.day(first.date), to: fmt.day(last!.date),
-            })}>
+            }))}>
             <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
               {target !== null && <line className="hm2-wt-chart-goal" x1={PAD.left} x2={WIDTH - PAD.right} y1={y(target)} y2={y(target)} vectorEffect="non-scaling-stroke" />}
               {plan.length > 1 && <path className="hm2-wt-chart-plan" d={path(plan)} vectorEffect="non-scaling-stroke" />}
@@ -211,7 +215,7 @@ export function WeightJourney({ progress, fmt }: { progress: MotorWeightProgress
           <ul className="hm2-wt-legend" aria-hidden="true">
             <li data-key="real">{t("Tu peso")}</li>
             {plan.length > 1 && <li data-key="plan">{t("Lo que espera tu plan")}</li>}
-            {target !== null && <li data-key="goal">{t("Tu meta · {value} kg", { value: fmt.one(target) })}</li>}
+            {target !== null && <li data-key="goal">{fmt.u(t("Tu meta · {value} kg", { value: fmt.one(target) }))}</li>}
           </ul>
         </>
       )}
@@ -234,7 +238,7 @@ export function WeightGoalCard({ progress, fmt }: { progress: MotorWeightProgres
     <section className="hm2-wt-card hm2-wt-goalcard" aria-labelledby="hm2-wt-goalcard-title">
       <div className="hm2-wt-card-head">
         <SectionHeading id="hm2-wt-goalcard-title" art="goal">{t("Tu meta")}</SectionHeading>
-        <strong className="hm2-wt-goal-range">{t("{value} kg", { value: fmt.one(targetWeightKg) })}</strong>
+        <strong className="hm2-wt-goal-range">{fmt.u(t("{value} kg", { value: fmt.one(targetWeightKg) }))}</strong>
       </div>
       {milestones.length > 0 && (
         <ol className="hm2-wt-milestones" aria-label={t("Hitos del camino")}>
@@ -296,8 +300,8 @@ export function WeightWeeks({ progress, fmt }: { progress: MotorWeightProgress; 
           const delta = week.deltaKg;
           const label = [
             delta === null
-              ? t("Semana {n}: {avg} kg", { n: fmt.whole(week.week), avg: fmt.one(week.avgKg) })
-              : t("Semana {n}: {avg} kg, {delta} kg", { n: fmt.whole(week.week), avg: fmt.one(week.avgKg), delta: fmt.signed(delta) }),
+              ? fmt.u(t("Semana {n}: {avg} kg", { n: fmt.whole(week.week), avg: fmt.one(week.avgKg) }))
+              : fmt.u(t("Semana {n}: {avg} kg, {delta} kg", { n: fmt.whole(week.week), avg: fmt.one(week.avgKg), delta: fmt.signed(delta) })),
             best ? t("Tu semana con más avance") : "",
           ].filter(Boolean).join(". ");
           return (
@@ -355,7 +359,7 @@ export function WeightHistory({ entries, fmt }: { entries: MotorWeightEntry[]; f
               <strong>{fmt.weekday(entry.date)}</strong>
               <span className="hm2-wt-sr">{entry.source === "clinical" ? t("Registrado por tu equipo de salud") : t("Cierre del día")}</span>
             </span>
-            <span className="hm2-wt-history-kg">{t("{value} kg", { value: fmt.one(entry.kg) })}</span>
+            <span className="hm2-wt-history-kg">{fmt.u(t("{value} kg", { value: fmt.one(entry.kg) }))}</span>
             <span className="hm2-wt-history-delta">
               {entry.deltaKg === null ? null : (
                 <>
@@ -407,7 +411,7 @@ export function WeightStartRoute({ start, target, fmt }: { start: number; target
             <li key={pct}>
               <WeightArt name={final ? "goal" : "chest"} size="md" dim={!final} />
               <span className="hm2-wt-milestone-pct">{final ? t("Meta") : `${fmt.whole(pct)} %`}</span>
-              <span className="hm2-wt-milestone-note">{t("{kg} kg", { kg: fmt.one(start + (target - start) * pct / 100) })}</span>
+              <span className="hm2-wt-milestone-note">{fmt.u(t("{kg} kg", { kg: fmt.one(start + (target - start) * pct / 100) }))}</span>
             </li>
           );
         })}
@@ -439,11 +443,11 @@ export function WeightPlanExpects({ plan, start, target, today, fmt }: {
           return (
             <li key={point.day}>
               <span className="hm2-wt-expects-when"><strong>{label(point.day)}</strong><small>{fmt.day(point.date)}</small></span>
-              <span className="hm2-wt-expects-kg">{t("{kg} kg", { kg: fmt.one(point.kg) })}</span>
+              <span className="hm2-wt-expects-kg">{fmt.u(t("{kg} kg", { kg: fmt.one(point.kg) }))}</span>
               <span className="hm2-wt-week-delta">
                 <IonIcon icon={change < 0 ? arrowDownOutline : change > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
                 <span aria-hidden="true">{fmt.one(Math.abs(change))}</span>
-                <span className="hm2-wt-sr">{t("{delta} kg", { delta: fmt.signed(change) })}</span>
+                <span className="hm2-wt-sr">{fmt.u(t("{delta} kg", { delta: fmt.signed(change) }))}</span>
               </span>
             </li>
           );

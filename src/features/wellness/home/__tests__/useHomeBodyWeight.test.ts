@@ -80,15 +80,24 @@ describe("useHomeBodyWeight", () => {
     expect(buildHomeBodyWeight(day(), undefined, {}, true, true, true).loadFailed).toBe(false);
   });
 
-  it("une tres fuentes por fecha, prefiere el cierre y compara con la fecha anterior", () => {
+  it("une tres fuentes por fecha, prefiere el dato del equipo y compara con la fecha anterior", () => {
+    // Regla común con Progreso (AWA-217): en la misma fecha, equipo > dispositivo > cierre del día.
     const weight = buildHomeBodyWeight(day(), clinical(174, [
       { date: "2026-12-06", value: 81 }, { date: "2026-12-08", value: 82 }, { date: "2026-12-07", value: 84 },
     ]), { "2026-12-07": log(82.4), "2026-12-08": log(85) }, true);
-    expect(weight.latest).toEqual({ date: "2026-12-08", kg: 83, source: "close-day" });
-    expect(weight.previous).toEqual({ date: "2026-12-07", kg: 82.4, source: "close-day" });
-    expect(weight.latest!.kg - weight.previous!.kg).toBeCloseTo(0.6);
-    expect(weight.trend.map(({ kg }) => kg)).toEqual([81, 82.4, 83]);
-    expect(weight.bmi).toBeCloseTo(27.4, 1);
+    expect(weight.latest).toEqual({ date: "2026-12-08", kg: 82, source: "clinical" });
+    expect(weight.previous).toEqual({ date: "2026-12-07", kg: 84, source: "clinical" });
+    expect(weight.latest!.kg - weight.previous!.kg).toBeCloseTo(-2);
+    expect(weight.trend.map(({ kg }) => kg)).toEqual([81, 84, 82]);
+    expect(weight.bmi).toBeCloseTo(27.1, 1);
+  });
+
+  it("sin dato del equipo en esa fecha, el cierre del día sí cuenta", () => {
+    const weight = buildHomeBodyWeight(day(), clinical(174, [{ date: "2026-12-06", value: 81 }]),
+      { "2026-12-07": log(82.4) }, true);
+    expect(weight.trend.map(({ date, source }) => [date, source])).toEqual([
+      ["2026-12-06", "clinical"], ["2026-12-07", "close-day"], ["2026-12-08", "close-day"],
+    ]);
   });
 
   it.each([[18.49, "under"], [18.5, "reference"], [24.99, "reference"], [25, "over"], [29.99, "over"], [30, "obesity"]])(

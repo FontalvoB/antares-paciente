@@ -93,6 +93,19 @@
 .wv-tab ion-icon { flex: none; font-size: 1.1875rem; }
 button.wv-tab:active { color: var(--wm-violet); }
 button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: -3px; }
+/* Sin posicionar: los tabs miden su offset contra .wv-tabs-list, igual que la tinta. */
+.wv-tabs-group { display: flex; }
+/* El peso se fue a Salud (AWA-217): un enlace donde estaba su tab, separado por un hilo. */
+.wv-tab-out { margin-inline-start: var(--ui-space-2); }
+.wv-tab-out::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--ui-space-2) * -1);
+  top: 30%;
+  bottom: 30%;
+  border-inline-start: 1px solid var(--ui-border);
+}
+.wv-tab-out .wv-tab-out-go { margin-inline-start: -3px; font-size: .875rem; }
 .wv-tabs-ink {
   position: absolute;
   inset: var(--ui-space-6) 0 var(--ui-space-2);

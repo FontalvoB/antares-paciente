@@ -4,6 +4,7 @@ import {
 } from "ionicons/icons";
 import type { UnitPrefs } from "./unit-prefs";
 import { displayUnit } from "./unit-prefs";
+import { VITAL_METRIC_IDS } from "./vitals-store";
 import type { VitalMetric } from "./vitals-store";
 
 /** Ícono y nombre corto de cada tab. El nombre completo vive en `VITAL_METRICS`. */
@@ -17,6 +18,12 @@ export const VITAL_TABS: Readonly<Record<VitalMetric, { icon: string; short: str
   temperature: { icon: thermometerOutline, short: "Temperatura" },
   glucose: { icon: eyedropOutline, short: "Glucosa" },
 };
+
+/**
+ * Mediciones con tab propio. El peso vive en Salud (AWA-217): sus datos se
+ * siguen guardando y sincronizando aquí, pero se consultan allí.
+ */
+export const VITAL_TAB_IDS: readonly VitalMetric[] = VITAL_METRIC_IDS.filter(id => id !== "weight");
 
 export interface ChartScale {
   /** Amplitud mínima del eje: un cambio pequeño se ve pequeño. */

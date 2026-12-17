@@ -44,14 +44,19 @@ async function scan(screen) {
   return rows;
 }
 
+const WIRE_TO_SCREEN={"wellness-weight":"wellness-health"};
+
 export async function inventory(page,screen,real) {
   if(["login","onboarding","tests"].includes(screen)){
     await page.evaluate(s=>window.changeFlow(s),screen);
     await page.waitForFunction(s=>window.qaFlow===s && !document.querySelector("[data-vita-screen]"),screen,{timeout:5000});
   } else {
+    // El corpus habla el idioma del contrato (pilot-catalog.json); la app traduce
+    // «wellness-weight» a Salud (AWA-217, fromWire en pilot.ts).
+    const local=WIRE_TO_SCREEN[screen] ?? screen;
     await page.evaluate(s=>window.qa.navigate(s),screen);
     await page.waitForFunction(s=>window.qa.screen===s && document.querySelector('[data-vita-screen="'+s+'"]') &&
-      !document.querySelector("[data-vita-loading]"),screen,{timeout:5000});
+      !document.querySelector("[data-vita-loading]"),local,{timeout:5000});
   }
   await page.waitForTimeout(screen==="home"?2000:650);
   const cdp=await page.context().newCDPSession(page);

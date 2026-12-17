@@ -179,7 +179,7 @@ describe("Para ahora", () => {
     const action = within(quick()).getByLabelText("Registrar peso. IMC 27,4");
     expect(action.hasAttribute("aria-haspopup")).toBe(false);
     fireEvent.click(action);
-    expect(state.navigate).toHaveBeenCalledWith("wellness-weight");
+    expect(state.navigate).toHaveBeenCalledWith("wellness-health");
     expect(takeCloseDayFocus()).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

@@ -7,10 +7,16 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
+import { useMeasurementsCovering } from "../../../hooks/useMyMeasurements";
+import { useMyMetricsHistory } from "../../../hooks/useMyMetricsHistory";
 import { useI18n } from "../../../i18n/I18nContext";
+import { HEALTH_MEASUREMENT_CODES } from "../body/body-measures";
+import { bodyDays } from "../body/body-precedence";
+import { motorPlanUserId } from "../calendar/motor-plan-api";
 import { useMotorDay } from "../calendar/useMotorDay";
 import { setCloseDayFocus } from "../checkin/close-day-focus";
 import { checkinHistory, checkinOwner, subscribeCheckins } from "../checkin/checkin-store";
+import { BODY_HISTORY_CODES } from "../home/useHomeBodyWeight";
 import { loadPlanSnapshot, loadPlanVersions, localISODate, parseLocalDate, planDay } from "../state/wellness-home-store";
 import { bodyMeasurementFormatter, loadUnitPrefs } from "../vitals/unit-prefs";
 import { MeasurementCurve } from "./MeasurementCurve";
@@ -44,9 +50,23 @@ export function WellnessYearPage() {
   const snapshot = remote?.sync;
   const start = legacy ? plan?.startDate ?? "" : snapshot ? remote?.startDate ?? "" : "";
   const today = remote?.todayLocalDate ?? localISODate(new Date());
-  const realHistory: CalendarHistory = useMemo(() => snapshot
-    ? Object.fromEntries(snapshot.logs.map(log => [log.date, { ...log, adherence: log.adherence * 100 }]))
-    : EMPTY_HISTORY, [snapshot]);
+  // Peso y cintura pasan por la misma regla que Salud (AWA-217): mismas consultas
+  // y caché, para que ambas pantallas muestren el mismo número de cada día.
+  const account = remote ? motorPlanUserId() : null;
+  const measurements = useMeasurementsCovering({ codes: [...HEALTH_MEASUREMENT_CODES], pageSize: 100 });
+  const { history: clinical } = useMyMetricsHistory(BODY_HISTORY_CODES, 365, Boolean(account));
+  const measured = account ? measurements.items : undefined;
+  const realHistory: CalendarHistory = useMemo(() => {
+    if (!snapshot) return EMPTY_HISTORY;
+    const body = bodyDays({ logs: snapshot.logs, history: account ? clinical : undefined, measurements: measured });
+    const weight = new Map(body.weightKg.map(reading => [reading.date, reading.value]));
+    const waist = new Map(body.waistCm.map(reading => [reading.date, reading.value]));
+    // Solo los días que ya existen: una medida suelta no añade días al calendario.
+    return Object.fromEntries(snapshot.logs.map(log => [log.date, {
+      ...log, adherence: log.adherence * 100,
+      weightKg: weight.get(log.date) ?? log.weightKg, waistCm: waist.get(log.date) ?? log.waistCm,
+    }]));
+  }, [snapshot, account, clinical, measured]);
   const history = legacy && checkins.owner === owner ? checkins.history : realHistory;
 
   useEffect(() => {

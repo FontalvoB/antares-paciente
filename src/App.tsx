@@ -324,7 +324,7 @@ function Router() {
         return <HomeSymptomsPage />;
       case "wellness-emergency":
         return <HomeEmergencyContactPage />;
-      case "wellness-weight":
+      case "wellness-health":
         return <HomeWeightPage />;
       case "wellness-pace":
         return <HomePacePage />;

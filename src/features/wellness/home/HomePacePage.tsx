@@ -38,7 +38,7 @@ export function HomePacePage() {
   const { state, reload } = useMotorPace(owner, Boolean(owner));
   return (
     <HomePaceView owner={owner} state={state} weight={paceWeight(motor, owner)} onRetry={reload}
-      onLogWeight={() => navigate("wellness-weight")} onChangeGoal={() => navigate("wellness-goal")}
+      onLogWeight={() => navigate("wellness-health")} onChangeGoal={() => navigate("wellness-goal")}
       onViewPlan={() => motor.kind === "unlinked" ? openTests() : navigate("wellness-plan")}
       onViewMeals={() => navigate("wellness-diet")} />
   );

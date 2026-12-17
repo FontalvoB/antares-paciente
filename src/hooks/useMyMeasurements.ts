@@ -51,6 +51,34 @@ export interface UseMyMeasurementsResult {
   loadMore: () => Promise<unknown>;
   /** Relee desde la primera página (reintento de error). */
   reload: () => Promise<unknown>;
+  /** Páginas ya cargadas. */
+  pageCount: number;
+  /** `observedAt` más antiguo de la última página (null sin datos). */
+  oldestObservedAt: string | null;
+}
+
+export interface MeasurementsCoverage {
+  /** Tope de páginas (protege de un historial enorme o sin orden). */
+  maxPages: number;
+  /** Días hacia atrás que hay que cubrir. */
+  days: number;
+  now: Date;
+}
+
+/**
+ * ¿Hace falta otra página? Sí mientras queden páginas, no se pase el tope y
+ * la última página no llegue aún a `days` atrás (el backend pagina de lo más
+ * reciente a lo más antiguo: si la última ya es más vieja, no se pide de más).
+ */
+export function needsMoreMeasurementPages(
+  state: { hasNextPage: boolean; pageCount: number; oldestObservedAt: string | null },
+  { maxPages, days, now }: MeasurementsCoverage,
+): boolean {
+  if (!state.hasNextPage || state.pageCount >= maxPages) return false;
+  if (!state.oldestObservedAt) return true;
+  const oldest = Date.parse(state.oldestObservedAt);
+  if (Number.isNaN(oldest)) return true;
+  return oldest >= now.getTime() - days * 86_400_000;
 }
 
 export function useMyMeasurements(
@@ -100,7 +128,8 @@ export function useMyMeasurements(
     const seen = new Set<string>();
     const out: MeasurementItemDto[] = [];
     for (const page of query.data?.pages ?? []) {
-      for (const item of page.items) {
+      // Una página sin `items` no tumba a quien la lee (Salud, Progreso).
+      for (const item of page?.items ?? []) {
         if (!seen.has(item.id)) {
           seen.add(item.id);
           out.push(item);
@@ -110,8 +139,19 @@ export function useMyMeasurements(
     return out;
   }, [query.data]);
 
+  const lastPage = query.data?.pages.at(-1);
+  const oldestObservedAt = useMemo(() => {
+    let oldest: string | null = null;
+    for (const item of lastPage?.items ?? []) {
+      if (oldest === null || Date.parse(item.observedAt) < Date.parse(oldest)) oldest = item.observedAt;
+    }
+    return oldest;
+  }, [lastPage]);
+
   return {
     items,
+    pageCount: query.data?.pages.length ?? 0,
+    oldestObservedAt,
     isLoading: query.isLoading,
     isFetchingMore: query.isFetchingNextPage,
     error: query.isError ? (query.error ?? null) : null,
@@ -119,4 +159,25 @@ export function useMyMeasurements(
     loadMore: () => query.fetchNextPage(),
     reload: () => query.refetch(),
   };
+}
+
+/**
+ * Medidas que cubren `days` hacia atrás: sigue `nextCursor` sola hasta cubrir
+ * el periodo o llegar a `maxPages` (Salud y Progreso; misma caché).
+ */
+export function useMeasurementsCovering(
+  options: GetMyMeasurementsOptions,
+  { maxPages = 10, days = 365 }: Partial<Omit<MeasurementsCoverage, "now">> = {},
+): UseMyMeasurementsResult {
+  const result = useMyMeasurements(options);
+  const { hasNextPage, pageCount, oldestObservedAt, isFetchingMore, error, loadMore } = result;
+  useEffect(() => {
+    if (isFetchingMore || error) return;
+    if (needsMoreMeasurementPages({ hasNextPage, pageCount, oldestObservedAt }, { maxPages, days, now: new Date() })) {
+      void loadMore();
+    }
+    // loadMore cambia en cada render; el estado de arriba decide.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasNextPage, pageCount, oldestObservedAt, isFetchingMore, error, maxPages, days]);
+  return result;
 }

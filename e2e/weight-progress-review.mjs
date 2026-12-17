@@ -96,7 +96,7 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   await page.waitForTimeout(500);
   if (reads) throw new Error("The weight progress must not be read before the view opens");
   await tile.click();
-  await expect(page.getByRole("heading", { name: "Peso e IMC" }).first()).toBeVisible({ timeout: 8000 });
+  await expect(page.getByRole("heading", { name: "Salud" }).first()).toBeVisible({ timeout: 8000 });
   await page.waitForTimeout(1200);
   if (!reads) throw new Error("The weight progress was never requested");
 
@@ -121,7 +121,7 @@ for (const [name, scenario] of Object.entries(scenarios)) {
     await expect(page.getByRole("heading", { name: "Tus últimos registros" })).toBeVisible();
   }
   // El contenedor con scroll es el ancestro del título que de verdad desborda (cambia entre Ionic y vistas propias).
-  const heading = page.getByRole("heading", { name: "Peso e IMC" }).first();
+  const heading = page.getByRole("heading", { name: "Salud" }).first();
   const handle = await heading.evaluateHandle((el) => {
     for (let node = el.parentElement; node; node = node.parentElement) {
       const root = node.shadowRoot?.querySelector(".inner-scroll");

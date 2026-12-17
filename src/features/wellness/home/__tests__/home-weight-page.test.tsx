@@ -78,7 +78,7 @@ afterEach(() => {
 describe("HomeWeightPage", () => {
   it("es una vista completa: título h1 con foco, sin diálogo ni botón Cerrar", () => {
     const view = mount(weightOf({}));
-    const title = view.getByRole("heading", { level: 1, name: "Peso e IMC" });
+    const title = view.getByRole("heading", { level: 1, name: "Salud" });
     expect(document.activeElement).toBe(title);
     expect(view.queryByRole("dialog")).toBeNull();
     expect(view.queryByRole("button", { name: "Cerrar" })).toBeNull();
@@ -134,7 +134,7 @@ describe("HomeWeightPage", () => {
     expect(sheet.getByText("Tendencia de 3 registros: de 83,4 a 82,4 kg.")).toBeTruthy();
     expect(sheet.getByText("27,2")).toBeTruthy();
     expect(sheet.getByText("Sobrepeso · OMS")).toBeTruthy();
-    expect(sheet.getByText(/El IMC es una referencia general/)).toBeTruthy();
+    expect(sheet.getByText("Referencia de la OMS, no un diagnóstico.")).toBeTruthy();
     expect(sheet.getByText("Talla 1,74 m")).toBeTruthy();
   });
 
@@ -150,7 +150,7 @@ describe("HomeWeightPage", () => {
   it("día cerrado: confirma el registro de hoy en lugar de un botón deshabilitado", () => {
     const sheet = mount(weightOf({ local: closeDay([["2026-12-11", 64]]), canRecordToday: false }));
     expect(sheet.queryByRole("button", { name: "Registrar peso de hoy" })).toBeNull();
-    expect(sheet.getByRole("note").textContent).toBe("Tu peso de hoy ya quedó en el cierre del día.");
+    expect(sheet.getByText("Tu peso de hoy ya quedó en el cierre del día.").closest("[role=note]")).toBeTruthy();
   });
 
   it("día cerrado sin peso de hoy: nota neutra para el próximo cierre", () => {
@@ -207,6 +207,38 @@ describe("HomeWeightPage", () => {
     expect(goal.textContent).toContain("5,6 kg");
     expect(within(goal).getByRole("img", { name: "3 kg más cerca desde el 1 de nov" })).toBeTruthy();
     expect(sheet.getByText("Rango objetivo · 66 kg")).toBeTruthy();
+  });
+
+  it("en libras: peso, delta, tendencia y meta en lb; el IMC sigue en kg/m²", () => {
+    const { container } = render(
+      <MotionConfig skipAnimations>
+        <HomeWeightView weight={weightOf({
+          history: clinical([["2026-11-20", 83.4], ["2026-12-03", 83]], 174, { lo: 62, hi: 66 }),
+          local: closeDay([["2026-12-11", 82.4]]),
+        })} admin={false} onRecord={onRecord} units={{ value: "lb", onChange: vi.fn() }} />
+      </MotionConfig>,
+    );
+    const sheet = within(container);
+    expect(sheet.getByText("181,7 lb").className).toBe("hm2-wt-sr");
+    expect(sheet.getByText("1,3 lb desde el 3 de dic")).toBeTruthy();
+    expect(sheet.getByText("Tendencia de 3 registros: de 183,9 a 181,7 lb.")).toBeTruthy();
+    expect(sheet.getByRole("region", { name: "Rango objetivo" }).textContent).toContain("136,7–145,5 lb");
+    expect(sheet.getByText("27,2")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\d kg(?!\/)/);
+  });
+
+  it("el selector de unidades de Salud guarda kg/lb para la cuenta", async () => {
+    vi.mocked(useHomeBodyWeight).mockReturnValue(weightOf({ local: closeDay([["2026-12-11", 82.4]]) }));
+    window.localStorage.clear();
+    renderPage();
+    const select = document.querySelector("ion-select")!;
+    expect(select.getAttribute("label")).toBe("Peso y medidas");
+    await act(async () => {
+      select.dispatchEvent(new CustomEvent("ionChange", { detail: { value: "lb" }, bubbles: true }));
+    });
+    const saved = Object.keys(window.localStorage).find((key) => key.startsWith("wellness.vitals.units.v1."));
+    expect(JSON.parse(window.localStorage.getItem(saved!)!).weight).toBe("lb");
+    expect(screen.getByText("181,7 lb").className).toBe("hm2-wt-sr");
   });
 
   it("dentro del rango objetivo lo dice sin barra de avance", () => {

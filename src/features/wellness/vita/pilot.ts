@@ -12,8 +12,23 @@ type Control = Exclude<keyof typeof contract.catalog, "navigate" | "capture">;
 export type PilotAction = { type: "navigate"; destination: Screen } | CaptureAction |
   { type: Control; target: string };
 export type PilotFrame = { revision: number; screen: Screen; steps: PilotAction[]; index: number };
-const screen = (v: unknown): v is Screen => typeof v === "string" &&
-  contract.catalog.navigate.includes(v) && Object.hasOwn(vitaScreens, v);
+/**
+ * Contrato con ai-service: Salud (AWA-217) viaja con su nombre anterior,
+ * «wellness-weight», porque el catálogo compartido no cambia sin versionar
+ * ambos lados. La app lo traduce al entrar y al salir.
+ */
+const WIRE_TO_SCREEN: Readonly<Record<string, Screen>> = { "wellness-weight": "wellness-health" };
+const SCREEN_TO_WIRE: Readonly<Partial<Record<Screen, string>>> = { "wellness-health": "wellness-weight" };
+
+/** Pantalla de la app tal como la conoce el catálogo del servidor. */
+export const toWire = (value: Screen): string => SCREEN_TO_WIRE[value] ?? value;
+
+/** Pantalla del catálogo del servidor traducida a la app, o null si no está en el contrato. */
+export function fromWire(value: unknown): Screen | null {
+  if (typeof value !== "string" || !contract.catalog.navigate.includes(value)) return null;
+  const local = WIRE_TO_SCREEN[value] ?? value;
+  return Object.hasOwn(vitaScreens, local) ? local as Screen : null;
+}
 
 /** Vida de la sesión en el servidor sin actividad. No se prolonga: al cumplirse se abre otra. */
 export const sessionLifetime = 5 * 60_000;
@@ -25,7 +40,8 @@ export const sessionLost = (error: unknown): boolean =>
 export function parseFrame(raw: unknown): PilotFrame {
   if (!raw || typeof raw !== "object") throw Error("PILOT_INVALID");
   const { revision, screen: current, steps, index, planVersion } = raw as Record<string, unknown>;
-  if (planVersion !== 1 || !screen(current) || typeof revision !== "number" ||
+  const currentScreen = fromWire(current);
+  if (planVersion !== 1 || !currentScreen || typeof revision !== "number" ||
       !Number.isSafeInteger(revision) || revision < 1 || !Array.isArray(steps) ||
       steps.length > contract.maxSteps || typeof index !== "number" || !Number.isInteger(index) ||
       index < 0 || index >= Math.max(1, steps.length)) throw Error("PILOT_INVALID");
@@ -52,7 +68,8 @@ export function parseFrame(raw: unknown): PilotFrame {
         return capture;
       }
     }
-    if (type === "navigate" && screen(destination)) return { type, destination };
+    const navigateTo = type === "navigate" ? fromWire(destination) : null;
+    if (type === "navigate" && navigateTo) return { type, destination: navigateTo };
     if (typeof type === "string" && type !== "navigate" && type !== "capture" &&
         Object.hasOwn(contract.catalog, type) && typeof target === "string" &&
         contract.catalog[type as Control].includes(target)) return { type: type as Control, target };
@@ -65,7 +82,7 @@ export function parseFrame(raw: unknown): PilotFrame {
     new Set(captures.map(c => c.kind)).size !== captures.length ||
     new Set(captures.map(c => c.proposalId)).size !== captures.length
   )) throw Error("PILOT_BATCH_INVALID");
-  return { revision, screen: current, steps: actions, index };
+  return { revision, screen: currentScreen, steps: actions, index };
 }
 
 // El identificador solo localiza. El adaptador registrado decide qué puede hacer el control.

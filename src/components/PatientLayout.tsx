@@ -148,7 +148,7 @@ function LayoutFrame({
           allowVita && <VitaEntry module={guidedModule} />
         ) : (
           <>
-            {!peek && allowVita && screen === "wellness-weight" && <VitaEntry module="weight" composer={false} />}
+            {!peek && allowVita && screen === "wellness-health" && <VitaEntry module="weight" composer={false} />}
             {!peek && allowVita && screen === "wellness-symptoms" && <VitaEntry module="symptoms" composer={false} />}
             {screen === "com" && <VitaEntry module="community" />}
             {screen === "medications" && <VitaEntry module="medications" />}

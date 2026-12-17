@@ -302,7 +302,7 @@ export function WellnessHome({
         statusText: weight.latest?.source === "plan" ? t("Peso inicial")
           : weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),
-        onOpen: () => navigate("wellness-weight") },
+        onOpen: () => navigate("wellness-health") },
     ];
   }, [canManage, locale, medicationOwner, navigate, openCloseDay, openNutritionToday,
     supplementDoses, supplements.status, t, weight.bmi, weight.latest?.source, weightKg, weightProduct]);
@@ -474,7 +474,7 @@ export function WellnessHome({
               goalProgress={<HomeGoalProgress
                 goal={verifiedGoal}
                 weight={weight}
-                onOpen={() => navigate("wellness-weight")}
+                onOpen={() => navigate("wellness-health")}
               />}
             />
           </header>

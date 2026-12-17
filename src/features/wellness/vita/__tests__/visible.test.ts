@@ -148,7 +148,7 @@ it("nombra la toma sin transmitir el nombre y exige decisión local", async()=>{
   expect(f.click).not.toHaveBeenCalled();
 });
 it("abrir el borrador no confirma ni afecta al registro normal",async()=>{
-  document.body.dataset.view="wellness-weight";
+  document.body.dataset.view="wellness-health";
   const f=fixture('<ion-button class="hm2-wt-cta" data-vita-read="weight-draft">Registrar peso de hoy</ion-button>');
   expect(await f.act("open")).toBe("dispatched");
   expect(f.decide).not.toHaveBeenCalled();

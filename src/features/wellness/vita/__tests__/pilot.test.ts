@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { consentGate, parseFrame, pilotControl, safeToMove, sessionLost, visit } from "../pilot";
+import { consentGate, fromWire, parseFrame, pilotControl, safeToMove, sessionLost, toWire, visit } from "../pilot";
 import { ApiError } from "../../../../utils/apiClient";
 import contract from "../pilot-catalog.json";
 import { vitaScreens } from "../../../../utils/vitaActions";
@@ -14,12 +14,21 @@ afterEach(() => {
 
 describe("piloto", () => {
   it("mantiene la paridad con las pantallas del catálogo", () => {
-    expect([...contract.catalog.navigate].sort()).toEqual(Object.keys(vitaScreens).sort());
+    expect(contract.catalog.navigate.map(fromWire).sort()).toEqual(Object.keys(vitaScreens).sort());
   });
-  it.each(Object.keys(vitaScreens))("admite %s sin rutas arbitrarias", destination => {
-    const steps = [{ ...move, destination }];
-    expect(parseFrame({ ...frame, steps }).steps).toEqual(steps);
+  it.each(contract.catalog.navigate)("admite %s sin rutas arbitrarias", wire => {
+    const steps = [{ ...move, destination: wire }];
+    expect(parseFrame({ ...frame, steps }).steps).toEqual([{ ...move, destination: fromWire(wire) }]);
     expect(() => parseFrame({ ...frame, steps: [...steps, { type: "tap", target: "save" }] })).toThrow();
+  });
+  it("traduce Salud al nombre del contrato compartido en ambos sentidos (AWA-217)", () => {
+    expect(contract.catalog.navigate).toContain("wellness-weight");
+    expect(contract.catalog.navigate).not.toContain("wellness-health");
+    expect(fromWire("wellness-weight")).toBe("wellness-health");
+    expect(toWire("wellness-health")).toBe("wellness-weight");
+    expect(toWire("wellness-exercise")).toBe("wellness-exercise");
+    expect(fromWire("wellness-health")).toBeNull();
+    expect(parseFrame({ ...frame, screen: "wellness-weight", steps: [move] }).screen).toBe("wellness-health");
   });
   it("rechaza versión desconocida, exceso y repeticiones de una propuesta", () => {
     const capture = { type: "capture_proposal", kind: "record_water", campos: { amountMl: 100 },
@@ -102,7 +111,7 @@ describe("piloto", () => {
     document.querySelector("button")!.onclick = accept;
     const signal = new AbortController().signal;
     expect(consentGate()).not.toBeNull();
-    await expect(visit("screen.heading", "wellness-weight", document.createElement("div"), signal))
+    await expect(visit("screen.heading", "wellness-health", document.createElement("div"), signal))
       .rejects.toThrow("PILOT_CONSENT");
     expect(accept).not.toHaveBeenCalled();
   });
