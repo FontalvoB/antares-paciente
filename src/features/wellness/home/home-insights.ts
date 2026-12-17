@@ -38,11 +38,11 @@ export function homeInsights(
   if (change) {
     const n = format(Math.abs(change));
     insights.push(change > 0 ? {
-      headline: change === 1 ? t("1 actividad") : t("{n} actividades", { n }),
-      detail: t("más en 7 días"),
+      headline: change === 1 ? t("1 actividad más") : t("{n} actividades más", { n }),
+      detail: t("en 7 días"),
     } : {
-      headline: change === -1 ? t("1 actividad") : t("{n} actividades", { n }),
-      detail: t("menos en 7 días"),
+      headline: change === -1 ? t("1 actividad menos") : t("{n} actividades menos", { n }),
+      detail: t("en 7 días"),
     });
   }
 

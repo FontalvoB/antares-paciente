@@ -187,6 +187,24 @@
   .hm2-signal-content { inline-size: min(7rem, 80vw); }
   .hm2-signal-reading strong { font-size: .8125rem; }
 }
+/* Con texto grande la fila no cabe en rem: la onda baja a su propia fila y deja
+   libre el ancho del orbe de Vita, que flota sobre ese borde. */
+.hm2-head-row { container: hm2-head / inline-size; }
+@container hm2-head (width < 17.5rem) {
+  .hm2-head-row > :is(.hm2-day-signal, .hm2-signal-content) { flex: 1 0 100%; }
+  .hm2-head-row > .hm2-signal-content,
+  .hm2-day-signal .hm2-signal-content { inline-size: auto; }
+  .hm2-head-row > .hm2-signal-content { padding-inline-end: var(--ui-orb-target); }
+  .hm2-screen ion-button.hm2-day-signal { --padding-end: var(--ui-orb-target); }
+  /* Vita llevado al borde izquierdo. */
+  .patient-layout:has(.hm2-dock-vita[data-edge="left"]) .hm2-head-row > .hm2-signal-content {
+    padding-inline: var(--ui-orb-target) 0;
+  }
+  .patient-layout:has(.hm2-dock-vita[data-edge="left"]) .hm2-screen ion-button.hm2-day-signal {
+    --padding-start: var(--ui-orb-target);
+    --padding-end: 0;
+  }
+}
 .hm2-signal-pulse { stroke-dashoffset: -27; }
 @media (prefers-reduced-motion: no-preference) {
   .hm2-signal-content svg[data-active="true"] > * {

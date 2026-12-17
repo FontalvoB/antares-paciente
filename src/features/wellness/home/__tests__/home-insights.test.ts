@@ -28,13 +28,13 @@ describe("Cambios junto al saludo", () => {
   it("compara dos semanas cerradas sin contar hoy, el cofre ni fechas fuera del intervalo", () => {
     expect(activityChange(snapshot, date, startDate)).toBe(2);
     expect(homeInsights(today, snapshot, motor, weight, String, translate))
-      .toEqual([{ headline: "2 actividades", detail: "más en 7 días" }, { headline: "3 kg más cerca", detail: "de tu meta" }]);
+      .toEqual([{ headline: "2 actividades más", detail: "en 7 días" }, { headline: "3 kg más cerca", detail: "de tu meta" }]);
   });
 
   it("muestra un descenso con su cifra y su periodo, sin frases de más", () => {
     const less = { ...snapshot, history: [record("2026-12-07", { diet: 0, exercise: 0 }), record("2026-12-14", { diet: 0 })] };
     expect(homeInsights(today, less, motor, weight, String, translate)[0])
-      .toEqual({ headline: "1 actividad", detail: "menos en 7 días" });
+      .toEqual({ headline: "1 actividad menos", detail: "en 7 días" });
   });
 
   it("sin dos periodos comparables no sustituye el avance con una tarea o un total", () => {

@@ -185,7 +185,7 @@ async function review(width, height, lang, variant = "weight") {
       assert.equal((await geometry(page)).planBottom, initial.planBottom);
     }
     if (variant === "activity" || variant === "decline") {
-      await expect(signal).toContainText(variant === "decline" ? /2 actividades\s*menos en 7 días/ : /2 actividades\s*más en 7 días/);
+      await expect(signal).toContainText(variant === "decline" ? /2 actividades menos\s*en 7 días/ : /2 actividades más\s*en 7 días/);
       await signal.click();
       await expect(signal).toContainText("3 kg más cerca");
     }
