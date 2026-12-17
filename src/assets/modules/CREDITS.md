@@ -6,7 +6,7 @@ Original editable: archivo de Figma «Agentic Wellness · Ilustraciones de módu
 
 | Archivo | Uso previsto |
 |---|---|
-| `exercise-cardio.webp` | Sesión de cardio suave / caminata (patrón C, K, H) |
+| `exercise-cardio.webp` | Cardio: bicicleta estática (patrón C, K, H). Generada el 2026-12-16 con el mismo modelo; reemplaza al zapato (AWA-235) |
 | `exercise-strength.webp` | Fuerza: cuerpo completo, empuje, piernas, tirón (F, P, L, J) |
 | `exercise-mobility.webp` | Movilidad y recuperación (M, R) |
 | `meal-breakfast.webp` | Desayuno (`des`) |
