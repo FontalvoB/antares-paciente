@@ -59,6 +59,13 @@ texto muy grande solo se ve en WebKit/iOS. En Chromium la palabra se parte sin g
 - iosui (`protocol-states`, `nutrition-states`, `ios-ui-shots`): 132 pasan y 16 fallan. Los 16 son las mismas 4 pruebas × 4 proyectos de `ICONOS/NOTAS.md`, que fallan igual en dev: `ios-ui-shots:154` y `:175`, y `nutrition-states:328` y `:66`. Ningún fallo toca «Ver todo en Explorar» ni `[data-quick]`.
 - Simulador: no se capturó. Este entorno no tiene `AGENT_TEST_EMAIL`/`AGENT_TEST_PASSWORD`.
 
+## Rebases sobre AWA-217 (#208) y MODULE_MARKS (#209)
+
+- **Salud (#208):** la casilla 6 pasó de «Peso» a «Salud» y abre `wellness-health`. El alias de `wellness-weight` sigue en dev (`d7c47e9f`).
+- **Tamaño y alineación:** a pedido del orquestador, los objetos perlados miden 54 pt y cada etiqueta reserva dos líneas (`min-block-size: 2lh`). Así las filas quedan alineadas aunque una etiqueta ocupe una sola línea (`42ce697f`).
+- **Objeto 3D (#209):** la prueba `explore-capabilities-art` exige un objeto por módulo, igual que en Explorar. `home-modules.ts` usa ahora `capability.art.src` y ya no importa `profile-plan/*`. Por eso Conectar dispositivo muestra el reloj y Cambiar objetivo la bolsa, los mismos de Explorar. Lo revisé en la captura WebKit a 390 px (`d77ca2cb`).
+- **Verificación después del último rebase:** pasan `tsc -b`, lint, build, vitest de shell, home, explore y explore-capabilities-art, y `home-explora-review` en WebKit a 390 y 375 px, en claro y oscuro, con texto normal y grande.
+
 ## Siguiente tarea sugerida
 
 - Captura final en simulador (`agent-large`) cuando haya credenciales.
