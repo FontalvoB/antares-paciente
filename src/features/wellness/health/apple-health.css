@@ -22,11 +22,13 @@
 
 .ah-status {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--ui-space-2);
 }
+/* Con texto grande el estado ocupa dos líneas: el punto queda junto a la primera. */
 .ah-dot {
   flex: none;
+  margin-top: calc((1lh - 8px) / 2);
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -72,7 +74,13 @@
   border-radius: var(--ui-radius-sm);
   font: var(--ui-text-title-s);
 }
-.ah-state ion-icon, .ah-state ion-spinner { flex: none; width: 20px; height: 20px; font-size: 20px; }
+.ah-state ion-icon, .ah-state ion-spinner {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: calc((1lh - 20px) / 2);
+  font-size: 20px;
+}
 .ah-state-on { background: var(--ui-success-soft); color: var(--ui-success-ink); }
 .ah-state-check { background: var(--ui-warning-soft); color: var(--ui-text); }
 .ah-state-check ion-icon { color: var(--ui-warning); }
@@ -80,7 +88,8 @@
 /* Los 8 tipos que se leen: el mismo ícono que su pestaña en Vitales. */
 .ah-types {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* 4 columnas; con texto grande (rem crece con el tamaño de iOS) bajan a 3, 2 o 1 sin partir palabras. */
+  grid-template-columns: repeat(auto-fill, minmax(max(calc(25% - var(--ui-space-2)), 4.75rem), 1fr));
   gap: var(--ui-space-3) var(--ui-space-2);
   margin: 0 0 var(--ui-space-6);
   padding: var(--ui-space-4) var(--ui-space-2);
@@ -97,7 +106,8 @@
   font: var(--ui-text-label);
   color: var(--ui-text);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
   animation: ah-rise var(--motion-enter) var(--motion-ease-out) both;
   animation-delay: calc(var(--ah-i, 0) * 35ms);
 }
@@ -117,6 +127,10 @@
 }
 
 .ah-body ion-button {
+  /* Alto según el texto: con texto grande el rótulo ocupa dos líneas y no se sale del botón. */
+  height: auto;
+  --padding-top: var(--ui-space-3);
+  --padding-bottom: var(--ui-space-3);
   min-height: 50px;
   margin: 0 0 var(--ui-space-2);
   font: var(--ui-text-title-s);
