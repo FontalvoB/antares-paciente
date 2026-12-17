@@ -90,7 +90,7 @@ const button = (scope, label) =>
  * conserva su menú «Más opciones» (WellnessFrame).
  */
 async function openProgram(page) {
-  await page.locator("[data-quick-all]").click();
+  await page.locator("[data-explore-all]").click();
   await page
     .locator("ion-modal.hm2-explore-sheet")
     .getByRole("button", { name: new RegExp("^" + t("Programa")) })

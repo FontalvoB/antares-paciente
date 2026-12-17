@@ -36,7 +36,7 @@ if(r.method()!=='GET'){writes.push({p,body:r.postDataJSON()});if(p.includes('/do
 if(p.includes('/appointments')||p.includes('/requests'))return reply({items:[]});
 return route.fulfill({status:404,json:{}});});
 // Inicio › Explora › Control de medicamentos (la rueda de la Inicio anterior ya no existe).
-const openMedications=()=>page.locator('.hm2-explore-pinned').getByRole('button',{name:/^Control de medicamentos\./}).click();
+const openMedications=()=>page.locator('.hm2-modules').getByRole('button',{name:/^Control de medicamentos\./}).click();
 try{
 await page.goto(origin);
 await openMedications();

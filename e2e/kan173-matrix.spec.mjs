@@ -26,7 +26,7 @@ async function homeProfile(page, t) {
 }
 
 async function homeExplore(page, t, label) {
-  await page.locator("[data-quick-all]").click();
+  await page.locator("[data-explore-all]").click();
   const sheet = page.locator("ion-modal.hm2-explore-sheet");
   await sheet
     .getByRole("button", { name: new RegExp("^" + t(label)) })
@@ -88,23 +88,26 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await page.setViewportSize({ width: 320, height: 650 });
   // R8 (053952f2): el orbe conserva su área táctil de 88 pt también en pantalla compacta.
   await expect.poll(async () => (await dockOrb.boundingBox()).width).toBeCloseTo(88);
-  const actions = page.getByRole("region", { name: "Para ahora" }).getByRole("list");
+  // HOME-EXPLORA: Para ahora queda con el plan; los accesos son casillas de la rejilla de Explora.
+  await expect(page.getByRole("region", { name: "Para ahora" }).locator("[data-quick]")).toHaveCount(0);
+  const actions = page.getByRole("region", { name: "Explora" }).getByRole("list", { name: "Módulos para explorar" });
   const tiles = actions.getByRole("listitem");
-  await expect(tiles).toHaveCount(4);
-  await expect(tiles.nth(0)).toContainText(/Suplementos|Producto|Comida/);
-  await expect(tiles.nth(1)).toContainText("Síntomas");
-  await expect(tiles.nth(2)).toContainText("Acelerar");
-  await expect(tiles.nth(3)).toContainText("Peso");
-  // Etiquetas de una palabra: ninguna se parte ni se sale de su columna.
-  for (const label of await actions.locator(".hm2-quick-label").all()) {
-    expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getClientRects().length === 1)).toBe(true);
+  await expect(tiles).toHaveCount(12);
+  await expect(tiles.nth(0)).toContainText("Conectar dispositivo");
+  await expect(tiles.nth(5)).toContainText("Salud");
+  await expect(tiles.nth(6)).toContainText("Síntomas");
+  await expect(tiles.nth(7)).toContainText(/Suplementos|Producto|Comida/);
+  await expect(tiles.nth(8)).toContainText("Acelerar");
+  // Nombres completos: ninguno se sale de su columna (pueden ocupar dos líneas, nunca con «…»).
+  for (const label of await actions.locator(".hm2-module-label").all()) {
+    expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   }
   for (const item of await tiles.all()) {
     const target = await item.getByRole("button").boundingBox();
     expect(target.width).toBeGreaterThanOrEqual(44);
     expect(target.height).toBeGreaterThanOrEqual(44);
   }
-  // Los cuatro accesos caben en una fila sin desplazamiento horizontal.
+  // Tres columnas sin desplazamiento horizontal.
   const compact = await actions.evaluate((list) => ({
     width: list.clientWidth,
     content: list.scrollWidth,
@@ -113,7 +116,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   }));
   expect(compact.width).toBeLessThanOrEqual(320);
   expect(compact.content).toBeLessThanOrEqual(compact.width + 1);
-  expect(compact.columns).toBe(4);
+  expect(compact.columns).toBe(3);
   expect(compact.page).toBeLessThanOrEqual(320);
   await actions.scrollIntoViewIfNeeded();
   for (const item of await tiles.all()) {

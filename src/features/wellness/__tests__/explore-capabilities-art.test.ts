@@ -35,8 +35,9 @@ describe("arte de Explorar", () => {
   });
 
   // Un objeto 3D = un solo significado en toda la app (decisión de dirección, 17-12-2026):
-  // corazón perlado = Programa, reloj perlado = Vitales, calendario = Año 365 / Progreso.
-  it("cada objeto 3D tiene un solo dueño en Explorar: corazón, reloj y calendario", () => {
+  // corazón perlado = Programa, reloj perlado = Vitales, calendario = Año 365 / Progreso,
+  // diana perlada = Tu objetivo (la bolsa no se leía como objetivo).
+  it("cada objeto 3D tiene un solo dueño en Explorar: corazón, reloj, calendario y diana", () => {
     const fileFor = (id: string) => {
       const art = CAPABILITIES.find((capability) => capability.id === id)?.art;
       expect(art?.kind, id).toBe("object");
@@ -45,6 +46,7 @@ describe("arte de Explorar", () => {
     expect(fileFor("plan")).toMatch(/explore\/heart\.webp/);
     expect(fileFor("vitals")).toMatch(/explore\/vitals\.webp/);
     expect(fileFor("year")).toMatch(/profile-plan\/year\.webp/);
+    expect(fileFor("goal")).toMatch(/profile-plan\/goal\.webp/);
   });
 
   it("Inicio y Perfil usan para cada módulo el mismo objeto que Explorar", () => {
@@ -69,16 +71,18 @@ describe("arte de Explorar", () => {
       "explore/moon.webp": [CAPS, REMAINING], // Cierre del día
       "explore/medications.webp": [CAPS],
       "explore/cuestionarios.webp": [CAPS], // Evaluaciones
-      ...Object.fromEntries(["academy", "bag", "community", "podcast", "podcast-feature", "siren", "sleep", "supplements", "water"]
+      ...Object.fromEntries(["academy", "community", "podcast", "podcast-feature", "siren", "sleep", "supplements", "water"]
         .map((name) => [`explore/${name}.webp`, [CAPS]])),
       "profile-plan/vitals.webp": [PROFILE], // Vitales
       "profile-plan/year.webp": [CAPS, PROFILE], // Año 365 / Progreso
-      ...Object.fromEntries(["assessments", "community", "exercise", "goal", "medications", "nutrition"]
+      "profile-plan/goal.webp": [CAPS, PROFILE], // Tu objetivo: la misma diana en Explorar, Inicio y Perfil
+      ...Object.fromEntries(["assessments", "community", "exercise", "medications", "nutrition"]
         .map((name) => [`profile-plan/${name}.webp`, [PROFILE]])),
       "quick-access/quick-pace.webp": [HOME, PROFILE], // Acelerar
       ...Object.fromEntries(["quick-meal", "quick-supplements", "quick-symptoms", "quick-weight"]
         .map((name) => [`quick-access/${name}.webp`, [HOME]])),
       "quick-access/shortcut-sos.webp": [],
+      "explore/bag.webp": [], // Sin uso: Tu objetivo lleva la diana de profile-plan.
     };
     // Deuda conocida, anotada en ICONOS/NOTAS.md como siguiente tarea (no ampliar):
     const KNOWN_DEBT: Record<string, string[]> = {

@@ -18,7 +18,7 @@ try {
     }));
     page.setDefaultTimeout(45000);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: lang === "es" ? "Ver todo" : "See all" }).first().click();
+    await page.getByRole("button", { name: lang === "es" ? "Ver todo en Explorar" : "See all in Explore" }).first().click();
     await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Medica/ }).first().click();
     const segment = page.locator(".medications-tabs");
     const buttons = segment.locator("ion-segment-button");

@@ -128,7 +128,7 @@ await runWidths("wellness-onboarding", async ({ page, context, shot }) => {
   await shot("14-inicio");
 
   // 5) Protocolo diario desde «Ver todo».
-  await button("Ver todo").click();
+  await button("Ver todo en Explorar").click();
   await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ }).first().click();
   await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
   await dismissVita(page);

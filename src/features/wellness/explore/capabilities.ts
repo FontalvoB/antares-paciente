@@ -2,7 +2,7 @@
  * Registro de capacidades de Explorar (AWA-210 y AWA-206).
  *
  * Única fuente de qué módulos existen, si están disponibles en este build, a
- * dónde llevan y con qué objeto o foto se muestran. Inicio (rail Explora y
+ * dónde llevan y con qué objeto o foto se muestran. Inicio (Explora y
  * "Ver todo") y la vista Explorar lo leen; ningún módulo sin implementación
  * real se marca como disponible. Los textos son claves i18n.
  */
@@ -17,7 +17,7 @@ import exerciseArt from "../../../assets/explore/exercise.webp";
 import medicationsArt from "../../../assets/explore/medications.webp";
 import heartArt from "../../../assets/explore/heart.webp";
 import calendarArt from "../../../assets/profile-plan/year.webp";
-import bagArt from "../../../assets/explore/bag.webp";
+import goalArt from "../../../assets/profile-plan/goal.webp";
 import sirenArt from "../../../assets/explore/siren.webp";
 import moonArt from "../../../assets/explore/moon.webp";
 import waterArt from "../../../assets/explore/water.webp";
@@ -71,17 +71,13 @@ interface CapabilityBase {
   /** Otros nombres con que se busca el módulo; no se muestran. */
   aliases?: readonly string[];
   art: CapabilityArt;
-  /** Foto del rail Explora de Inicio (export original de Figma). */
+  /** Foto de la tarjeta Próximamente de Inicio (export original de Figma). */
   photo?: string;
-  /** Aparece en el rail Explora de Inicio. */
-  rail?: boolean;
-  /** Fijo en el Explora de Inicio, encima del rail: se ve sin deslizar de lado (AWA-234). */
-  pinned?: boolean;
   /** Destacado editorial de Explorar (foto ancha). */
   feature?: { photo: string };
   /** Fecha (yyyy-mm-dd) en que el módulo se publicó: ordena por novedad. */
   since?: string;
-  /** Dato real del paciente para el rail (p. ej. "2 tomas hoy"); clave i18n. */
+  /** Dato real del paciente (p. ej. "2 tomas hoy"); clave i18n. */
   detail?: { text: string; params?: Record<string, string> };
 }
 
@@ -117,7 +113,7 @@ export const CAPABILITIES: readonly Capability[] = [
     id: "medications", title: "Control de medicamentos", label: "Medicamentos", description: "Recordatorios, control y adherencia.",
     aliases: ["Medicación"],
     art: { src: medicationsArt, kind: "object", tint: tint.sky },
-    status: "available", pinned: true, target: { screen: "medications" },
+    status: "available", target: { screen: "medications" },
   },
   {
     id: "plan", title: "Tu Plan de Bienestar", label: "Programa", description: "Objetivo, etapas y progreso.",
@@ -126,7 +122,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "goal", title: "Tu objetivo", label: "Metas", description: "Tu meta y cómo ajustarla.",
-    art: { src: bagArt, kind: "object", tint: tint.cream },
+    art: { src: goalArt, kind: "object", tint: tint.cream },
     status: "available", target: { screen: "wellness-goal" },
   },
   {
@@ -142,13 +138,13 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     id: "vitals", title: "Signos vitales", label: "Vitales", description: "Mediciones y tendencias.",
     art: { src: vitalsArt, kind: "object", tint: tint.sky },
-    status: "available", pinned: true, target: { screen: "wellness-vitals" },
+    status: "available", target: { screen: "wellness-vitals" },
   },
   {
     id: "assessments", title: "Evaluaciones de bienestar", label: "Evaluaciones", description: "Personalizan mejor tu plan.",
     // Arte propio publicado en la biblioteca del ERP ("Arte · Cuestionarios").
     art: { src: assessmentsArt, kind: "object", tint: tint.iris },
-    status: "available", pinned: true, target: { flow: "tests" },
+    status: "available", target: { flow: "tests" },
   },
   {
     id: "year", title: "Tu Progreso", label: "Progreso", description: "Tu año de 365 días.",
@@ -165,18 +161,18 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     id: "podcast", title: "Podcast", label: "Podcast", description: "Episodios de bienestar con resumen de Vita.",
     art: { src: podcastArt, kind: "object", tint: tint.iris },
-    status: "upcoming", photo: podcastPhoto, rail: true, feature: { photo: podcastFeature },
+    status: "upcoming", photo: podcastPhoto, feature: { photo: podcastFeature },
   },
   {
     // AWA-233: el acceso nombra la acción; la rejilla conserva el nombre corto.
     id: "supplements", title: "Registrar suplemento o medicamento", label: "Suplementos", description: "Registro de suplementos, dosis y recordatorios.",
     art: { src: supplementsArt, kind: "object", tint: tint.lilac },
-    status: "upcoming", photo: supplementsPhoto, rail: true,
+    status: "upcoming", photo: supplementsPhoto,
   },
   {
     id: "academy", title: "Academia", label: "Academia", description: "Cursos cortos para tu plan de bienestar.",
     art: { src: academyArt, kind: "object", tint: tint.cream },
-    status: "upcoming", photo: academyPhoto, rail: true,
+    status: "upcoming", photo: academyPhoto,
   },
   // Comunidad: Próximamente en Explorar e Inicio por decisión del owner (Pase 2,
   // Figma P2 · 11/15); la pantalla `com` sigue existiendo para los accesos previos.
@@ -184,7 +180,7 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     id: "community", title: "Comunidad", label: "Comunidad", description: "Clubs y retos con otros pacientes.",
     art: { src: communityArt, kind: "object", tint: tint.lilac },
-    status: "upcoming", photo: communityPhoto, rail: true,
+    status: "upcoming", photo: communityPhoto,
   },
   // "Dormir mejor" (Para hoy) aún no tiene módulo propio.
   {
@@ -195,26 +191,36 @@ export const CAPABILITIES: readonly Capability[] = [
 ];
 
 /**
- * Orden del rail: disponibles por uso y novedad; Próximamente siempre al final
- * (en el orden del registro).
+ * Rejilla de módulos del Explora de Inicio (HOME-EXPLORA): 12 en 4 filas de 3,
+ * en el orden que pidió el owner. `weight` (Salud, AWA-217), `symptoms` y `pace` son los
+ * accesos que venían de Para ahora; `supplements` muestra Suplementos,
+ * Producto o Comida con la misma lógica de entonces.
  */
-export function sortForRail(items: readonly Capability[], usage: Readonly<Record<string, number>>): Capability[] {
-  const available = items.filter((item) => item.status === "available");
-  const upcoming = items.filter((item) => item.status === "upcoming");
-  available.sort((a, b) =>
-    (usage[b.id] ?? 0) - (usage[a.id] ?? 0) || (b.since ?? "").localeCompare(a.since ?? ""));
-  return [...available, ...upcoming];
-}
+export const HOME_MODULES = [
+  "vitals", "medications", "exercise", "assessments",
+  "nutrition", "weight", "symptoms", "supplements",
+  "pace", "goal", "year", "community",
+] as const;
 
-export const railCapabilities = (usage: Readonly<Record<string, number>>, items: readonly Capability[] = CAPABILITIES) =>
-  sortForRail(items.filter((item) => item.rail), usage);
+export type HomeModuleId = (typeof HOME_MODULES)[number];
 
-/** Orden de los fijos de Explora en Inicio: el del pedido de Luis (AWA-234). */
-const PINNED_ORDER: readonly CapabilityId[] = ["vitals", "assessments", "medications"];
+/** Nombre del módulo en la rejilla de Inicio cuando difiere de su título. */
+export const HOME_MODULE_LABEL: Partial<Record<CapabilityId, string>> = {
+  // Lleva a Signos vitales, donde vive «Medir ahora»; dentro el módulo conserva su nombre.
+  vitals: "Conectar dispositivo",
+  exercise: "Plan de ejercicios",
+  assessments: "Evaluación de bienestar",
+  nutrition: "Plan nutricional",
+  goal: "Cambiar objetivo",
+  year: "Progreso",
+};
 
-/** Fijos del Explora de Inicio: disponibles, en orden estable (el uso no los mueve). */
-export const pinnedCapabilities = (items: readonly Capability[] = CAPABILITIES) =>
-  PINNED_ORDER.flatMap((id) => items.filter((item) => item.id === id && item.pinned && item.status === "available"));
+/**
+ * Próximamente de Inicio: los módulos aún sin implementación, en el orden del
+ * registro, salvo los que la rejilla ya ofrece.
+ */
+export const upcomingForHome = (items: readonly Capability[], shown: readonly string[]) =>
+  items.filter((item) => item.status === "upcoming" && !shown.includes(item.id));
 
 /**
  * Rejilla "Disponible" de Explorar (spec AWA-206): lo más usado primero; a

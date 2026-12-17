@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HomeToday } from "../home/home-today";
 import { CLOSE_DAY_HOUR, pickVitaSuggestion, rankVitaSuggestions } from "../vita/vita-suggestions";
-import { CAPABILITIES, pinnedCapabilities, railCapabilities, sortForRail, withSupplements, type Capability } from "../explore/capabilities";
+import { CAPABILITIES, HOME_MODULES, HOME_MODULE_LABEL, upcomingForHome, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
 import { recordCapabilityUse, setNotifyInterest, takeReleasedInterests } from "../explore/explore-preferences";
 
 // Día sintético: ningún valor representa a un paciente real.
@@ -59,20 +59,25 @@ describe("avisos de Vita en Inicio", () => {
 describe("capacidades de Explora", () => {
   const upcoming = (item: Capability) => item.status === "upcoming";
 
-  it("Próximamente siempre al final, disponibles por uso y novedad", () => {
-    const rail = railCapabilities({});
-    const firstUpcoming = rail.findIndex(upcoming);
-    expect(firstUpcoming).toBeGreaterThan(-1);
-    expect(rail.slice(firstUpcoming).every(upcoming)).toBe(true);
-    const sorted = sortForRail(CAPABILITIES.filter((item) => ["nutrition", "exercise", "vitals"].includes(item.id)), { vitals: 3, exercise: 1 });
-    expect(ids(sorted)).toEqual(["vitals", "exercise", "nutrition"]);
+  it("la rejilla de Inicio sigue el orden pedido: 12 módulos en 4 filas de 3 (HOME-EXPLORA)", () => {
+    expect(HOME_MODULES).toEqual([
+      "vitals", "medications", "exercise", "assessments",
+      "nutrition", "weight", "symptoms", "supplements",
+      "pace", "goal", "year", "community",
+    ]);
+    expect(new Set(HOME_MODULES).size).toBe(12);
+    // Solo cambia el nombre en Inicio: dentro, el módulo sigue siendo Signos vitales.
+    expect(HOME_MODULE_LABEL.vitals).toBe("Conectar dispositivo");
+    expect(CAPABILITIES.find((item) => item.id === "vitals")).toMatchObject({ title: "Signos vitales", target: { screen: "wellness-vitals" } });
   });
 
-  it("fija Vitales, Evaluaciones y Control de medicamentos en ese orden, sin importar el uso (AWA-234)", () => {
-    expect(ids(pinnedCapabilities())).toEqual(["vitals", "assessments", "medications"]);
-    expect(pinnedCapabilities().map((item) => item.title))
-      .toEqual(["Signos vitales", "Evaluaciones de bienestar", "Control de medicamentos"]);
-    expect(railCapabilities({ medications: 9 }).some((item) => item.pinned)).toBe(false);
+  it("Próximamente de Inicio solo trae lo no implementado que la rejilla no muestra", () => {
+    const items = withCommunity(CAPABILITIES);
+    expect(ids(upcomingForHome(items, ["supplements", "community"]))).toEqual(["podcast", "academy", "sleep"]);
+    // Con la casilla en Comida, Registrar suplemento sigue anunciándose como Próximamente.
+    expect(ids(upcomingForHome(items, ["meal"]))).toEqual(["podcast", "supplements", "academy", "sleep"]);
+    expect(upcomingForHome(withSupplements(items, { dosesToday: 0 }), []).some((item) => item.id === "supplements")).toBe(false);
+    expect(upcomingForHome(items, []).every(upcoming)).toBe(true);
   });
 
   it("el acceso de suplementos dice Registrar suplemento o medicamento con el frasco recortado (AWA-233)", () => {

@@ -48,7 +48,7 @@ async function consent(page) {
 }
 
 async function openProtocol(page) {
-  await page.getByRole("button", { name: "Ver todo", exact: true }).click();
+  await page.getByRole("button", { name: "Ver todo en Explorar", exact: true }).click();
   await page
     .locator("ion-modal.hm2-explore-sheet")
     .getByRole("button", { name: /^Protocolo/ })
