@@ -624,35 +624,37 @@
   font-weight: 500;
 }
 
-/* ---- Explora fijo (AWA-234): tres módulos a la vista, sin deslizar ---- */
-.hm2-explore-pinned {
-  /* Encima del rail: su relleno para sombras (16 pt) no debe robar toques a esta fila. */
-  position: relative;
-  z-index: 1;
+/* ---- Explora (HOME-EXPLORA): rejilla de módulos en 3 columnas, al estilo de un catálogo ---- */
+.hm2-see-all ion-icon { font-size: 1.1em; margin-inline-start: 2px; }
+.hm2-modules {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Todas las filas miden lo que la más alta: un nombre en dos líneas no desalinea la rejilla. */
+  grid-auto-rows: 1fr;
   gap: var(--ui-space-1);
-  margin: 0 0 var(--ui-space-3);
+  margin: 0;
   padding: var(--ui-space-1);
   list-style: none;
   background: var(--ui-surface);
   border-radius: var(--ui-radius-lg);
 }
-.hm2-explore-pinned > li { min-width: 0; display: flex; }
-.hm2-screen ion-button.hm2-explore-pinned-action {
+.hm2-modules > li { min-width: 0; display: flex; }
+.hm2-screen ion-button.hm2-module {
   flex: 1;
   width: 100%;
   height: auto;
   min-height: var(--ui-target);
   margin: 0;
-  --padding-start: var(--ui-space-1);
-  --padding-end: var(--ui-space-1);
+  /* Sin relleno lateral: el nombre usa todo el ancho de la columna (320 pt). */
+  --padding-start: 0;
+  --padding-end: 0;
   --padding-top: var(--ui-space-2);
-  --padding-bottom: var(--ui-space-2);
-  --border-radius: var(--ui-radius-sm);
+  --padding-bottom: var(--ui-space-1);
+  --border-radius: var(--ui-radius-md);
   --background: transparent;
   --background-hover: transparent;
-  --background-activated: transparent;
+  --background-activated: var(--ui-primary);
+  --background-activated-opacity: 0.06;
   --background-focused: transparent;
   --color: var(--ui-text);
   font: var(--ui-text-label);
@@ -660,28 +662,43 @@
   white-space: normal;
   text-transform: none;
 }
-.hm2-explore-pinned-inner {
+.hm2-module::part(native) {
+  align-items: flex-start;
+  /* La tinta de «m» y «s» sobresale unas décimas de su avance: que no la recorte el botón. */
+  overflow: visible;
+}
+.hm2-module-inner {
+  /* Contenedor de tamaño: el nombre nunca ensancha la columna y la consulta de abajo puede medirlo. */
+  container-type: inline-size;
   display: grid;
-  align-self: start;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   width: 100%;
   min-width: 0;
   gap: var(--ui-space-1);
   text-align: center;
 }
-/* Nombre completo: parte entre palabras, nunca con puntos suspensivos. */
-.hm2-explore-pinned-label { max-width: 100%; overflow-wrap: break-word; hyphens: manual; text-wrap: balance; }
-.hm2-explore-pinned-action::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
-.hm2-explore-pinned-action.ion-activated .hm2-explore-pinned-inner { opacity: 0.85; }
+.hm2-module-art { display: block; inline-size: 2.75rem; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; }
+/* Nombre completo, nunca con «…»: parte entre palabras. Solo si la columna es más angosta que la
+   palabra más larga («medicamentos», ~7,1 em; pasa con texto grande) se permite el guion: con
+   guiones siempre activos, `balance` partía «Conec-tar» aunque la palabra cupiera. */
+.hm2-module-label { max-width: 100%; overflow-wrap: break-word; text-wrap: balance; }
+/* 5.625rem = 7,5 em del nombre (0,75rem): en rem sigue al tamaño de texto del sistema. */
+@container (max-width: 5.625rem) {
+  .hm2-module-label { -webkit-hyphens: auto; hyphens: auto; }
+}
+.hm2-module::part(native):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
+.hm2-module.ion-activated .hm2-module-inner { opacity: 0.85; }
 @media (prefers-reduced-motion: no-preference) {
-  .hm2-explore-pinned-inner { transition: transform 0.16s ease, opacity 0.16s ease; }
-  .hm2-explore-pinned-action.ion-activated .hm2-explore-pinned-inner { transform: scale(0.96); }
+  .hm2-module-inner { transition: transform var(--motion-micro) ease, opacity var(--motion-micro) ease; }
+  .hm2-module.ion-activated .hm2-module-inner { transform: scale(0.94); }
 }
-/* Texto grande: tres columnas ya no caben; lista con el arte a la izquierda. */
-@container (width < 21rem) {
-  .hm2-explore-pinned { grid-template-columns: minmax(0, 1fr); }
-  .hm2-explore-pinned-inner { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--ui-space-3); text-align: start; }
-}
+
+/* Próximamente: debajo de la rejilla, en las tarjetas grandes del rail con Avisar. */
+.hm2-soon { margin-block-start: var(--ui-space-5); }
+.hm2-soon-title { margin: 0 0 var(--ui-space-1); font: var(--ui-text-title-s); color: var(--ui-text-secondary); }
+.hm2-rail-photo.is-object { display: grid; place-items: center; }
+.hm2-rail-photo.is-object img { width: 76%; height: 92%; object-fit: contain; }
 
 /* ---- Rail Explora (sangrado hasta el borde, scroll-snap) ---- */
 .hm2-rail {
@@ -724,7 +741,7 @@
   font-size: 34px;
 }
 .hm2-rail-copy { padding: 10px calc(12 * var(--hm2-unit)) 12px; min-width: 0; }
-.hm2-rail-copy h3 {
+.hm2-rail-copy h4 {
   margin: 0;
   font-size: calc(14 * var(--hm2-unit));
   line-height: calc(20 * var(--hm2-unit));
@@ -742,7 +759,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.hm2-rail-copy .hm2-rail-soon { color: var(--aw-iris); font-weight: 600; }
 .hm2-card-hit {
   position: absolute;
   inset: 0;
@@ -796,79 +812,6 @@
 .hm2-rail-notify:focus-visible { outline: 3px solid var(--aw-iris); outline-offset: 2px; }
 /* El toque mide 44 pt aunque la pastilla se vea de 28. */
 .hm2-rail-notify::after { content: ""; position: absolute; inset: -8px -4px; }
-
-/* ---- Para ahora: cuatro accesos ilustrados en una sola fila ---- */
-.hm2-quick {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .8fr);
-  gap: var(--ui-space-1);
-  margin: 0;
-  padding: var(--ui-space-1);
-  list-style: none;
-  background: var(--ui-surface);
-  border-radius: var(--ui-radius-lg);
-}
-.hm2-quick > li { min-width: 0; display: flex; }
-.hm2-screen ion-button.hm2-quick-action {
-  flex: 1;
-  width: 100%;
-  height: auto;
-  min-height: var(--ui-target);
-  margin: 0;
-  --padding-start: 0;
-  --padding-end: 0;
-  --padding-top: var(--ui-space-1);
-  --padding-bottom: var(--ui-space-1);
-  --border-radius: var(--ui-radius-sm);
-  --background: transparent;
-  --background-hover: transparent;
-  --background-activated: transparent;
-  --background-focused: transparent;
-  --color: var(--ui-text);
-  font: var(--ui-text-label);
-  letter-spacing: normal;
-  white-space: normal;
-  text-transform: none;
-}
-.hm2-quick-inner {
-  display: grid;
-  align-self: start;
-  justify-items: center;
-  width: 100%;
-  min-width: 0;
-  gap: var(--ui-space-1);
-  text-align: center;
-}
-.hm2-quick-icon {
-  position: relative;
-  inline-size: var(--ui-target);
-  max-inline-size: 100%;
-}
-.hm2-quick-art { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
-.hm2-quick-icon[data-attention]::after {
-  content: "";
-  position: absolute;
-  inset-block-start: var(--ui-space-1);
-  inset-inline-end: 0;
-  inline-size: var(--ui-space-2);
-  block-size: var(--ui-space-2);
-  border-radius: 50%;
-  background: var(--ui-warning);
-  box-shadow: 0 0 0 2px var(--ui-surface);
-}
-.hm2-quick-label { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
-
-@container (width < 18rem) {
-  .hm2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-.hm2-quick-action::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
-.hm2-quick-action.ion-activated .hm2-quick-inner { opacity: 0.85; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hm2-quick-inner { transition: transform 0.16s ease, opacity 0.16s ease; }
-  .hm2-quick-action.ion-activated .hm2-quick-inner { transform: scale(0.96); }
-}
 
 /* ---- Onboarding corto, generación y progreso ---- */
 .hm2-onboarding {
@@ -1321,15 +1264,14 @@ ion-modal.hm2-sheet {
 .hm2-sheet-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--aw-muted); }
 
 .hm2-inner > .hm2-section { margin-block-start: var(--ui-space-6); }
-.hm2-inner > :is(.hm2-quick-section, .hm2-plan-area) { margin-block-start: var(--ui-space-4); }
+.hm2-inner > .hm2-plan-area { margin-block-start: var(--ui-space-4); }
 /* El encabezado de 44 px ya trae aire propio bajo la tarjeta de peso. */
-.hm2-inner > .hm2-quick-section { margin-block-start: var(--ui-space-2); }
+.hm2-inner > .hm2-now-section { margin-block-start: var(--ui-space-2); }
 .hm2-inner .hm2-section-head {
   height: auto;
   min-height: var(--ui-target);
   margin-block-end: var(--ui-space-2);
 }
-.hm2-quick-section .hm2-section-head { flex-wrap: wrap; }
 .hm2-inner .hm2-section-head .hm2-link-button {
   margin-block: 0;
   height: auto;

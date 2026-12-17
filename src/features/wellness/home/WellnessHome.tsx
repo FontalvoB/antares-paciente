@@ -12,7 +12,7 @@ import {
   type RefresherEventDetail,
 } from "@ionic/react";
 import { motion } from "framer-motion";
-import { clipboardOutline, grid } from "ionicons/icons";
+import { clipboardOutline, flashOutline, grid } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
 import mealArt from "../../../assets/quick-access/quick-meal.webp";
@@ -34,7 +34,7 @@ import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
 import { CONTENT_REVIEW_NOTICE, MOTOR_DAY_REFRESH, useMotorDay } from "../calendar/useMotorDay";
 import { MOTOR_PLAN_STATE, motorPlanUserId } from "../calendar/motor-plan-api";
 import { CompletionCheck } from "../components/CompletionCheck";
-import { CAPABILITIES, pinnedCapabilities, railCapabilities, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
+import { CAPABILITIES, upcomingForHome, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
 import { takeReleasedInterests, useExplorePrefs } from "../explore/explore-preferences";
 import type { PaidGeneration } from "../generation/wellness-journey-api";
 import { useGeneration } from "../generation/useGeneration";
@@ -48,9 +48,9 @@ import { buildHomeToday } from "./home-today";
 import { useHomeNutritionIntake } from "./useHomeNutritionIntake";
 import { useHomeVitaIntro } from "./useHomeVitaIntro";
 import { useHomeEntrance } from "./home-motion";
-import { HomeExploreRail } from "./HomeExplore";
+import { HomeExplore } from "./HomeExplore";
+import { homeModules, type QuickAction } from "./home-modules";
 import { ExploreSheet } from "../explore/ExploreSheet";
-import { HomeQuickActions, type QuickAction } from "./HomeQuickActions";
 import { HomeCompass, HomeCompassShortcuts } from "./HomeCompass";
 import { homeCompassAction } from "./home-compass";
 import { useHomeBodyWeight } from "./useHomeBodyWeight";
@@ -310,8 +310,6 @@ export function WellnessHome({
     () => withCommunity(withSupplements(CAPABILITIES.filter(item => item.id !== "sos"), supplementDoses === null ? null : { dosesToday: supplementDoses })),
     [supplementDoses],
   );
-  const rail = useMemo(() => railCapabilities(explore.usage, capabilities), [explore.usage, capabilities]);
-  const pinned = useMemo(() => pinnedCapabilities(capabilities), [capabilities]);
   const openCapability = (capability: Capability) => {
     if (capability.status !== "available") return;
     explore.recordUse(capability.id);
@@ -321,6 +319,8 @@ export function WellnessHome({
     else if (capability.target.flow === "supplements") navigate("wellness-supplements");
     else openTests();
   };
+  const modules = homeModules(capabilities, quickActions, openCapability, t);
+  const upcoming = upcomingForHome(capabilities, modules.map((item) => item.quick === "meal" ? "meal" : item.id));
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
   useEffect(() => {
     for (const id of takeReleasedInterests(actor, capabilities)) {
@@ -348,7 +348,7 @@ export function WellnessHome({
     : hour < 19
       ? name ? t("Buenas tardes, {name}", { name }) : t("Buenas tardes")
       : name ? t("Buenas noches, {name}", { name }) : t("Buenas noches");
-  // La entrada sigue el orden de lectura: acciones, plan, generación y Explora.
+  // La entrada sigue el orden de lectura: plan, generación y Explora.
   const card = (order: number) => entrance.card(order);
 
   // HomeTodayCard ya ofrece reintentar si falla la lectura del día.
@@ -498,58 +498,63 @@ export function WellnessHome({
             summary={vitaSummary}
           />
 
-          <HomeQuickActions actions={quickActions} onSeeAll={() => setExploreOpen(true)} motionProps={card(1)} />
-
           <div className="wh-generation-status" aria-live="polite" aria-atomic="true">
             {isReady && !syncingPaidPlan && t("Tu plan está listo")}
           </div>
 
-          <div className="hm2-plan-area">
-            {showOnboarding ? (
-              <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
-                <header className="hm2-onboarding-head">
-                  <HomeSectionTitle id="hm2-onboarding-title" icon={clipboardOutline}>{t("Tu plan de bienestar")}</HomeSectionTitle>
-                </header>
-                <p>
-                  {motor.kind === "unlinked"
-                    ? t("Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.")
-                    : t("Define tu objetivo y preparamos tu plan de 365 días. Después verás aquí tu día: pasos, agua y comidas.")}
-                </p>
-                {motor.kind === "unlinked" ? (
-                  <IonButton shape="round" className="hm2-primary" onClick={openTests}>
-                    <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
-                    {t("Continuar evaluaciones")}
-                  </IonButton>
-                ) : (
-                  <IonButton shape="round" className="hm2-primary" onClick={() => navigate("wellness-goal")}>
-                    {t("Definir mi objetivo")}
-                  </IonButton>
-                )}
-              </motion.section>
-            ) : !paidPlanAssembling ? (
-              <motion.div ref={planRef} className="hm2-plan-summary" {...card(2)}>
-                <HomeTodayCard
-                  today={today}
-                  totalDays={data.totalDays}
-                  stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
-                  statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
-                  next={heroAction}
-                  onOpenStep={openProtocolStep}
-                  trailing={remainingTrigger}
-                  onOpenMetrics={openNutritionToday}
-                  onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
-                />
-              </motion.div>
-            ) : null}
-          </div>
+          {(showOnboarding || !paidPlanAssembling) && (
+            <section className="hm2-section hm2-now-section" aria-labelledby="hm2-now-title">
+              <div className="hm2-section-head">
+                <HomeSectionTitle id="hm2-now-title" icon={flashOutline}>{t("Para ahora")}</HomeSectionTitle>
+              </div>
+              <div className="hm2-plan-area">
+                {showOnboarding ? (
+                  <motion.section className="hm2-onboarding" aria-labelledby="hm2-onboarding-title" {...card(2)}>
+                    <header className="hm2-onboarding-head">
+                      <HomeSectionTitle id="hm2-onboarding-title" icon={clipboardOutline}>{t("Tu plan de bienestar")}</HomeSectionTitle>
+                    </header>
+                    <p>
+                      {motor.kind === "unlinked"
+                        ? t("Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.")
+                        : t("Define tu objetivo y preparamos tu plan de 365 días. Después verás aquí tu día: pasos, agua y comidas.")}
+                    </p>
+                    {motor.kind === "unlinked" ? (
+                      <IonButton shape="round" className="hm2-primary" onClick={openTests}>
+                        <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
+                        {t("Continuar evaluaciones")}
+                      </IonButton>
+                    ) : (
+                      <IonButton shape="round" className="hm2-primary" onClick={() => navigate("wellness-goal")}>
+                        {t("Definir mi objetivo")}
+                      </IonButton>
+                    )}
+                  </motion.section>
+                ) : !paidPlanAssembling ? (
+                  <motion.div ref={planRef} className="hm2-plan-summary" {...card(2)}>
+                    <HomeTodayCard
+                      today={today}
+                      totalDays={data.totalDays}
+                      stepsUnavailable={today.status === "ready" && !today.steps && data.rewards.unavailable}
+                      statusMessage={today.status === "unavailable" ? t(motorStatus) : undefined}
+                      next={heroAction}
+                      onOpenStep={openProtocolStep}
+                      trailing={remainingTrigger}
+                      onOpenMetrics={openNutritionToday}
+                      onRetry={() => window.dispatchEvent(new Event(MOTOR_DAY_REFRESH))}
+                    />
+                  </motion.div>
+                ) : null}
+              </div>
+            </section>
+          )}
 
           {generationCard}
 
-          <HomeExploreRail
-            pinned={pinned}
-            items={planOwner ? rail.filter((item) => item.id !== "community") : rail}
+          <HomeExplore
+            modules={modules}
+            upcoming={upcoming}
             notify={explore.notify}
-            onOpen={openCapability}
+            onSeeAll={() => setExploreOpen(true)}
             onToggleNotify={toggleNotify}
             cardMotion={(index) => card(4 + index)}
           />
