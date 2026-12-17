@@ -100,7 +100,8 @@ export function useMyMeasurements(
     const seen = new Set<string>();
     const out: MeasurementItemDto[] = [];
     for (const page of query.data?.pages ?? []) {
-      for (const item of page.items) {
+      // Una página sin `items` no tumba a quien la lee (Salud, Progreso).
+      for (const item of page?.items ?? []) {
         if (!seen.has(item.id)) {
           seen.add(item.id);
           out.push(item);
