@@ -560,7 +560,9 @@ ion-button.sp-save { margin: 0; }
 .sp-form .sp-units ion-chip.ia-chip { font-size: .9375rem; }
 .sp-form .sp-times ion-chip.ia-chip { min-height: 3.75rem; font-size: .8125rem; line-height: 1.4; }
 .sp-register .ia-sheet-title { font-size: 1.125rem; line-height: 1.33; }
-ion-button.sp-save { font-size: 1.0625rem; min-height: 3.25rem; height: auto; }
+/* El botón vive en el pie fijo de la página: crece con el texto hasta 24 px y
+   ahí se detiene, en una línea, para que el formulario conserve sitio. */
+ion-button.sp-save { font-size: min(1.0625rem, 24px); min-height: min(3.25rem, 60px); height: auto; }
 
 ion-button.sp-save.button-disabled::part(native) { background: var(--aw-action-gradient, #5052d4); color: #fff; opacity: 0.7; }
 
