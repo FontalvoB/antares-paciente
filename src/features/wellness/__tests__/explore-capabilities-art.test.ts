@@ -110,6 +110,14 @@ describe("arte de Explorar", () => {
     for (const file of ["src/features/wellness/home/WeightArt.tsx", "src/features/wellness/home/HomeWeightSections.tsx",
       "src/features/wellness/home/HomeWeightPage.tsx", "src/features/wellness/body/HealthSections.tsx"])
       expect(src(file), file).not.toMatch(/\.(webp|png|jpe?g)"/);
+    // Dentro de Salud el calendario de Año 365 solo aparece como su marca (MODULE_MARKS.year),
+    // nunca suelto: «Fecha estimada» y «Cambio por semana» usan calendarClearOutline.
+    for (const file of ["src/features/wellness/home/WeightArt.tsx", "src/features/wellness/home/HomeWeightSections.tsx",
+      "src/features/wellness/home/HomeWeightPage.tsx", "src/features/wellness/body/HealthSections.tsx"])
+      expect(src(file), file).not.toMatch(/\bcalendarOutline\b/);
+    // Los enlaces de Salud a otro módulo toman el tono de su marca.
+    expect(src("src/features/wellness/body/HealthSections.tsx")).toMatch(/data-tone=\{MODULE_MARKS\.vitals\.accent\}/);
+    expect(src("src/features/wellness/body/HealthSections.tsx")).toMatch(/data-tone=\{MODULE_MARKS\.year\.accent\}/);
 
     // Perfil: «Año 365» lleva el calendario y «Signos vitales» el reloj perlado.
     const profile = src("src/pages/ProfilePage.tsx");

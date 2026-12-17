@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { IonButton, IonIcon, IonSegment, IonSegmentButton } from "@ionic/react";
 import {
-  alarmOutline, arrowDownOutline, arrowUpOutline, calendarOutline, checkmarkCircle, chevronDownOutline, chevronUpOutline,
+  alarmOutline, arrowDownOutline, arrowUpOutline, calendarClearOutline, checkmarkCircle, chevronDownOutline, chevronUpOutline,
   informationCircleOutline, removeOutline,
 } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -263,7 +263,7 @@ export function WeightGoalCard({ progress, fmt }: { progress: MotorWeightProgres
       )}
       {!reached && (projectedGoalDate ? (
         <div className="hm2-wt-eta">
-          <IonIcon icon={calendarOutline} aria-hidden="true" />
+          <IonIcon icon={calendarClearOutline} aria-hidden="true" />
           <p>
             <small>{t("Fecha estimada")}</small>
             <strong>{fmt.full(projectedGoalDate)}</strong>
@@ -272,7 +272,7 @@ export function WeightGoalCard({ progress, fmt }: { progress: MotorWeightProgres
         </div>
       ) : (
         <p className="hm2-wt-fine hm2-wt-eta-pending">
-          <IonIcon icon={calendarOutline} aria-hidden="true" />
+          <IonIcon icon={calendarClearOutline} aria-hidden="true" />
           <span>{t("Fecha estimada")}: {t("Se calcula con más pesajes.")}</span>
         </p>
       ))}

@@ -310,14 +310,14 @@ export function HealthLinks({ vitals, progress, onVitals, onProgress }: {
       </h2>
       <IonList inset className="hl-list">
         <IonItem button detail className="hl-link" lines="full" onClick={onVitals}>
-          <span className="hl-glyph" data-tone="vitals" slot="start" aria-hidden="true"><IonIcon icon={MODULE_MARKS.vitals.icon} /></span>
+          <span className="hl-glyph" data-tone={MODULE_MARKS.vitals.accent} slot="start" aria-hidden="true"><IonIcon icon={MODULE_MARKS.vitals.icon} /></span>
           <IonLabel>
             <h3>{t("Signos vitales")}</h3>
             <p>{vitals ?? t("Pulso, presión, oxígeno, sueño y más")}</p>
           </IonLabel>
         </IonItem>
         <IonItem button detail className="hl-link" lines="none" onClick={onProgress}>
-          <span className="hl-glyph" data-tone="year" slot="start" aria-hidden="true"><IonIcon icon={MODULE_MARKS.year.icon} /></span>
+          <span className="hl-glyph" data-tone={MODULE_MARKS.year.accent} slot="start" aria-hidden="true"><IonIcon icon={MODULE_MARKS.year.icon} /></span>
           <IonLabel>
             <h3>{t("Progreso del año")}</h3>
             <p>{progress ?? t("Tu adherencia y tus curvas del plan")}</p>
