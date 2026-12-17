@@ -479,7 +479,14 @@ ion-app {
   --ui-dock-item-radius: 24px;
   --ui-dock-indicator-w: 48px; /* pastilla del destino activo */
   --ui-dock-indicator-h: 28px;
-  --ui-dock-label: 500 max(12px, .75rem)/1.15 var(--ui-font-sans);
+  /* La etiqueta sigue a Dynamic Type hasta XXXL (~17 px) y ahí se detiene,
+     como la barra de pestañas de iOS: con tamaños de accesibilidad el
+     nombre completo cabe en la barra de dos filas sin elipsis. */
+  --ui-dock-label-size: clamp(12px, .75rem, 18px);
+  --ui-dock-label: 500 var(--ui-dock-label-size)/1.15 var(--ui-font-sans);
+  /* SOS central en la barra de dos filas: crece con el texto y se detiene
+     antes de ocupar más que una fila y media. */
+  --ui-dock-sos-size: clamp(var(--ui-target), 2.5rem, 60px);
 }
 
 @media (prefers-reduced-motion: reduce) {
