@@ -17,3 +17,4 @@ Original editable: archivo de Figma «Agentic Wellness · Ilustraciones de módu
 | `step-chest.webp` | Cofre del día, cerrado o bloqueado |
 | `step-chest-open.webp` | Cofre abierto (recompensa) |
 | `step-vitals.webp` | Paso Vitales del protocolo |
+| `progress-waist.webp` | Cintura en la vista de progreso (Año 365): cinta métrica perlada. Generada el 2026-12-17 con el mismo modelo en el archivo de ilustraciones de módulos; recortada con Vision, máscara erosionada y bordes sin blanco (AWA-239) |
