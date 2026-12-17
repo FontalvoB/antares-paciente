@@ -576,8 +576,11 @@ ion-button.pr-link-btn ion-icon {
 .pr-section-head {
   flex-wrap: wrap;
 }
+/* Con el enlace, el título y el botón de 44 pt comparten centro (en línea base el enlace bajaba ~9 pt). */
+.pr-section-head:has(> .pr-section-link) {
+  align-items: center;
+}
 .pr-section-head ion-button.pr-section-link {
-  align-self: center;
   min-height: 44px;
   height: 44px;
   margin: 0 calc(var(--ui-space-2) * -1) 0 auto;
