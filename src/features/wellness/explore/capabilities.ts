@@ -15,7 +15,7 @@ import academyPhoto from "../../../assets/home-v2/academy.webp";
 import nutritionArt from "../../../assets/explore/nutrition.webp";
 import exerciseArt from "../../../assets/explore/exercise.webp";
 import medicationsArt from "../../../assets/explore/medications.webp";
-import heartArt from "../../../assets/explore/heart.webp";
+import calendarArt from "../../../assets/profile-plan/year.webp";
 import bagArt from "../../../assets/explore/bag.webp";
 import sirenArt from "../../../assets/explore/siren.webp";
 import moonArt from "../../../assets/explore/moon.webp";
@@ -28,7 +28,7 @@ import podcastFeature from "../../../assets/explore/podcast-feature.webp";
 import supplementsArt from "../../../assets/explore/supplements.webp";
 import sleepArt from "../../../assets/explore/sleep.webp";
 import assessmentsArt from "../../../assets/explore/cuestionarios.webp";
-import { statsChart } from "ionicons/icons";
+import { statsChartOutline } from "ionicons/icons";
 
 export type CapabilityId =
   | "community"
@@ -121,7 +121,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "plan", title: "Tu Plan de Bienestar", label: "Programa", description: "Objetivo, etapas y progreso.",
-    art: { src: heartArt, kind: "object", tint: tint.rose },
+    art: { src: calendarArt, kind: "object", tint: tint.rose },
     status: "available", target: { screen: "wellness-plan" },
   },
   {
@@ -152,7 +152,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "year", title: "Tu Progreso", label: "Progreso", description: "Tu año de 365 días.",
-    art: { icon: statsChart, kind: "icon", tint: tint.iris },
+    art: { icon: statsChartOutline, kind: "icon", tint: tint.iris },
     status: "available", target: { screen: "wellness-year" },
   },
   // SOS: siempre disponible y siempre al final de la rejilla.

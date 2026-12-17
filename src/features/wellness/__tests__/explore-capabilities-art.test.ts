@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CAPABILITIES, matchCapabilities, sortForGrid } from "../explore/capabilities";
 import en from "../../../i18n/en.json";
+import { calendarOutline } from "ionicons/icons";
+import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
 
 /** Fichero del asset sin hash ni ruta, para comparar entre capacidades. */
 const fileOf = (src: string) => src.split("?")[0].split("/").pop() ?? src;
@@ -21,6 +23,23 @@ describe("arte de Explorar", () => {
     const art = CAPABILITIES.find((capability) => capability.id === "assessments")?.art;
     expect(art?.kind).toBe("object");
     expect(art && art.kind !== "icon" ? fileOf(art.src) : null).toMatch(/^cuestionarios(\.|-)/);
+  });
+
+  it("el corazón es de Vitales: Programa lleva el calendario de su marca", () => {
+    // En Inicio el corazón 3D abre Vitales y es su marca; ninguna otra capacidad lo usa.
+    for (const capability of CAPABILITIES) {
+      if (capability.art.kind === "icon" || capability.id === "vitals") continue;
+      expect(fileOf(capability.art.src), capability.id).not.toMatch(/^heart(\.|-)/);
+    }
+    const plan = CAPABILITIES.find((capability) => capability.id === "plan")?.art;
+    expect(plan && plan.kind !== "icon" ? fileOf(plan.src) : null).toMatch(/^year(\.|-)/);
+    expect(MODULE_MARKS.plan.icon).toBe(calendarOutline);
+  });
+
+  it("los iconos de Explorar son los de la marca del módulo (set outline)", () => {
+    const year = CAPABILITIES.find((capability) => capability.id === "year")?.art;
+    expect(year?.kind).toBe("icon");
+    expect(year && year.kind === "icon" ? year.icon : null).toBe(MODULE_MARKS.year.icon);
   });
 
   it("Telemedicina y Laboratorios ya no están en Explorar", () => {
