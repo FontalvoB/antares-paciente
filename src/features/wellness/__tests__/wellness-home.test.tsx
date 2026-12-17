@@ -646,7 +646,7 @@ describe("Resumen del plan", () => {
   it("abre Medicamentos y Comunidad como módulos habilitados (KAN-135)", () => {
     seedPlan(0);
     render(<WellnessPlan />);
-    fireEvent.click(screen.getByText("Medicamentos"));
+    fireEvent.click(screen.getByText("Control de medicamentos"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
     fireEvent.click(screen.getByText("Comunidad"));
     expect(state.navigate).toHaveBeenLastCalledWith("com");
