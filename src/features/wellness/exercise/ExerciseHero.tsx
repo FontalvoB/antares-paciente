@@ -2,15 +2,16 @@ import type { ReactNode } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { checkmark, informationCircleOutline, leafOutline, play, playForward } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
-import { TOTAL_WEEKS } from "./exercise-plan";
+import { haptics } from "../../../services/haptics";
+import { SessionTrack } from "./SessionTrack";
 import { sessionArt, type SessionKind } from "./exercise-media";
 
 export type HeroState = "pending" | "resume" | "done" | "rest";
 
 /**
- * Héroe de la sesión de hoy: imagen del tipo de sesión, nombre humano,
- * duración y ejercicios, fase y semana, insignia de descarga y una sola
- * acción según el estado. Es el único `h1` de la pantalla.
+ * Lo que toca hoy: ilustración del tipo de sesión, nombre, duración, la barra
+ * de la sesión y una sola acción según el estado. Va directo sobre el lienzo.
+ * Es el único `h1` de la pantalla; la fase y la semana están en «Tu camino».
  */
 export function ExerciseHero(props: {
   state: HeroState;
@@ -18,8 +19,11 @@ export function ExerciseHero(props: {
   name: string;
   minutes: number;
   count: number;
-  phase: string;
-  week: number;
+  /** Duración de cada ejercicio en el orden de la sesión. */
+  weights: number[];
+  completed?: boolean[];
+  /** Avance del ejercicio en el que quedó la sesión a medias (0–1). */
+  progress?: number;
   deload: boolean;
   /** Posición de la sesión a medias («ejercicio 2 de 4»). */
   resumeIndex?: number;
@@ -56,6 +60,7 @@ export function ExerciseHero(props: {
           <h1 id="ex-hero-title" className="ex-hero-title">
             {state === "rest" ? t("Hoy descansas") : props.name}
           </h1>
+          {state !== "rest" && <p className="ex-hero-summary">{summary}</p>}
         </div>
         <img
           className="ex-hero-art"
@@ -64,14 +69,14 @@ export function ExerciseHero(props: {
           aria-hidden="true"
         />
       </div>
-      {state !== "rest" && <p className="ex-hero-summary">{summary}</p>}
-      <p className="ex-hero-phase">
-        {t("{phase} · semana {week} de {total}", {
-          phase: props.phase,
-          week: number.format(props.week),
-          total: number.format(TOTAL_WEEKS),
-        })}
-      </p>
+      {(state === "pending" || state === "resume") && (
+        <SessionTrack
+          weights={props.weights}
+          completed={state === "resume" ? props.completed : undefined}
+          index={state === "resume" ? props.resumeIndex : undefined}
+          progress={props.progress}
+        />
+      )}
       {props.deload && state !== "rest" && (
         <p className="ex-badge">
           <IonIcon icon={leafOutline} aria-hidden="true" />
@@ -88,7 +93,7 @@ export function ExerciseHero(props: {
         <p className="ex-hero-note" role="status">{props.restNote}</p>
       )}
       {(state === "pending" || state === "resume") && (
-        <IonButton expand="block" className="ex-primary" onClick={props.onStart}>
+        <IonButton expand="block" className="ex-primary" onClick={() => { haptics.light(); props.onStart(); }}>
           <IonIcon slot="start" icon={state === "resume" ? playForward : play} aria-hidden="true" />
           {state === "resume" && props.resumeIndex !== undefined
             ? t("Retomar · ejercicio {n} de {total}", {

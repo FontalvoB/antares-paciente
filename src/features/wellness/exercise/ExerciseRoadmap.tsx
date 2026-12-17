@@ -37,7 +37,7 @@ export function ExerciseRoadmap({ week, phaseLevel, unlocks }: {
         <h2 id="ex-roadmap-title">{t("Tu camino")}</h2>
         <span>{t("Semana {week} de {total}", { week: number.format(week), total: number.format(TOTAL_WEEKS) })}</span>
       </div>
-      <div className="ex-roadmap-card">
+      <div className="ex-roadmap-body">
         <ol className="ex-phases" role="img" aria-label={summary}>
           {PHASES.map((phase) => {
             const span = phase.to - phase.from + 1;
@@ -45,12 +45,14 @@ export function ExerciseRoadmap({ week, phaseLevel, unlocks }: {
             const state = phase === current ? "is-current" : week > phase.to ? "is-past" : "";
             return (
               <li key={phase.level} className={`ex-phase ${state}`.trim()}>
-                <span className="ex-phase-track">
+                <span className="ex-phase-track" style={{ "--span": span } as CSSProperties}>
                   <span className="ex-phase-fill" style={{ "--fill": fill } as CSSProperties} />
                 </span>
-                <span className="ex-phase-name" lang={lang}>{phase.name[en ? 1 : 0]}</span>
-                <span className="ex-phase-weeks">
-                  {t("sem. {from}–{to}", { from: number.format(phase.from), to: number.format(phase.to) })}
+                <span className="ex-phase-copy">
+                  <span className="ex-phase-name">{phase.name[en ? 1 : 0]}</span>
+                  <span className="ex-phase-weeks">
+                    {t("sem. {from}–{to}", { from: number.format(phase.from), to: number.format(phase.to) })}
+                  </span>
                 </span>
               </li>
             );
@@ -76,7 +78,6 @@ export function ExerciseRoadmap({ week, phaseLevel, unlocks }: {
                           : t("Se desbloquea en {weeks} semanas", { weeks: number.format(left) })}
                       </span>
                     </span>
-                    <span className="ex-unlock-week">{t("Semana {week}", { week: number.format(unlock.week) })}</span>
                   </li>
                 );
               })}

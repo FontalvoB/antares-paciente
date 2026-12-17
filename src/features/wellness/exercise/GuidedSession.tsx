@@ -14,13 +14,15 @@ import {
   playSkipForwardOutline,
   refreshOutline,
 } from "ionicons/icons";
+import { haptics } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { PlannedExercise } from "./exercise-plan";
 import { doseText, restText } from "./exercise-dose";
 import { RingProgress } from "../../../components/RingProgress";
 import { seconds } from "../../../design/motion";
 import { ExerciseDemo, ExerciseDisclosure, TechniqueSummary } from "./ExerciseList";
-import type { SessionKind } from "./exercise-media";
+import { sessionArt, type SessionKind } from "./exercise-media";
+import { SessionTrack } from "./SessionTrack";
 
 const ringTransition = { duration: seconds("base") };
 
@@ -42,6 +44,8 @@ export function GuidedSession(props: {
   duration: number;
   paused: boolean;
   completed?: boolean[];
+  /** Duración de cada ejercicio, en el orden de la sesión. */
+  weights: number[];
   fallback: SessionKind;
   onTogglePause: () => void;
   onNext: () => void;
@@ -69,20 +73,21 @@ export function GuidedSession(props: {
           <p className="ex-session-count">
             {t("Ejercicio {n} de {total}", { n: number.format(index + 1), total: number.format(exercises.length) })}
           </p>
-          <ol className="ex-session-steps" aria-hidden="true">
-            {exercises.map((item, position) => (
-              <li key={`${item.id}-${position}`} className={position === index ? "is-current" : props.completed?.[position] ? "is-done" : undefined} />
-            ))}
-          </ol>
+          <SessionTrack
+            weights={props.weights}
+            completed={props.completed}
+            index={index}
+            progress={1 - props.remaining / Math.max(1, props.duration)}
+          />
         </div>
       </div>
 
       <div className="ex-session-stage">
         <RingProgress
           size={240}
-          stroke={6}
+          stroke={8}
           value={ended ? 1 : props.remaining / Math.max(1, props.duration)}
-          trackColor="var(--ui-border)"
+          trackColor="var(--ui-primary-soft)"
           color={ended ? "var(--ui-success)" : props.paused ? "var(--ui-text-secondary)" : "var(--ui-primary)"}
           transition={ringTransition}
         >
@@ -97,6 +102,26 @@ export function GuidedSession(props: {
         <span aria-live="polite">{status}</span>
       </div>
 
+      <div className="ex-session-actions">
+        {ended ? (
+          <IonButton expand="block" className="ex-primary" onClick={() => { haptics.light(); props.onNext(); }}>
+            {last ? t("Terminar sesión") : t("Siguiente ejercicio")}
+            <IonIcon slot="end" icon={last ? checkmark : arrowForward} aria-hidden="true" />
+          </IonButton>
+        ) : (
+          <>
+            <IonButton expand="block" className="ex-primary" onClick={() => { haptics.light(); props.onTogglePause(); }}>
+              <IonIcon slot="start" icon={props.paused ? play : pause} aria-hidden="true" />
+              {props.paused ? t("Continuar") : t("Pausar")}
+            </IonButton>
+            <IonButton expand="block" fill="outline" className="ex-secondary" onClick={() => { haptics.light(); props.onNext(); }}>
+              <IonIcon slot="start" icon={playSkipForwardOutline} aria-hidden="true" />
+              {last ? t("Terminar sesión") : t("Saltar")}
+            </IonButton>
+          </>
+        )}
+      </div>
+
       <p className="ex-session-next">
         {next ? (
           <>
@@ -105,26 +130,6 @@ export function GuidedSession(props: {
           </>
         ) : t("Último ejercicio de hoy")}
       </p>
-
-      <div className="ex-session-actions">
-        {ended ? (
-          <IonButton expand="block" className="ex-primary" onClick={props.onNext}>
-            {last ? t("Terminar sesión") : t("Siguiente ejercicio")}
-            <IonIcon slot="end" icon={last ? checkmark : arrowForward} aria-hidden="true" />
-          </IonButton>
-        ) : (
-          <>
-            <IonButton expand="block" className="ex-primary" onClick={props.onTogglePause}>
-              <IonIcon slot="start" icon={props.paused ? play : pause} aria-hidden="true" />
-              {props.paused ? t("Continuar") : t("Pausar")}
-            </IonButton>
-            <IonButton expand="block" fill="outline" className="ex-secondary" onClick={props.onNext}>
-              <IonIcon slot="start" icon={playSkipForwardOutline} aria-hidden="true" />
-              {last ? t("Terminar sesión") : t("Saltar")}
-            </IonButton>
-          </>
-        )}
-      </div>
 
       <div className="ex-session-tech">
         <button
@@ -149,6 +154,7 @@ export type SaveState = "saving" | "saved" | "failed" | "local";
 
 /** Celebración breve al terminar: lo logrado y el estado del paso del protocolo. */
 export function SessionDone(props: {
+  kind: SessionKind;
   seconds: number;
   total: number;
   onRestart: () => void;
@@ -179,8 +185,9 @@ export function SessionDone(props: {
   }[props.save];
   return (
     <section className={empty ? "ex-done is-empty" : "ex-done"} aria-labelledby="ex-done-title">
-      <span className="ex-done-badge" aria-hidden="true">
-        <IonIcon icon={empty ? refreshOutline : checkmark} />
+      <span className="ex-done-mark" aria-hidden="true">
+        <img src={sessionArt(props.kind)} alt="" />
+        <span className="ex-done-badge"><IonIcon icon={empty ? refreshOutline : checkmark} /></span>
       </span>
       <h1 id="ex-done-title" className="ex-done-title">
         {empty ? t("Pendiente") : props.count === props.total ? t("¡Sesión hecha!") : t("Tu progreso de hoy")}
@@ -198,7 +205,7 @@ export function SessionDone(props: {
       {!empty && (
         <p className={`ex-done-save is-${props.save}`} role="status">
           <IonIcon icon={saveIcon} aria-hidden="true" />
-          {saveText}
+          <span>{saveText}</span>
         </p>
       )}
       {!empty && props.save === "failed" && (

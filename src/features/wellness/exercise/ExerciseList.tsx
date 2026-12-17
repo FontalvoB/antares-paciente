@@ -1,8 +1,9 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { easeEnter, seconds } from "../../../design/motion";
-import { IonButton, IonBadge, IonIcon } from "@ionic/react";
-import { arrowDownCircleOutline, arrowUpCircleOutline, bodyOutline, chevronDown, fitnessOutline, flagOutline, moveOutline, pauseOutline, play, timeOutline } from "ionicons/icons";
+import { IonButton, IonIcon } from "@ionic/react";
+import { arrowDownCircleOutline, arrowUpCircleOutline, bodyOutline, chevronDown, flagOutline, moveOutline, play } from "ionicons/icons";
+import { haptics } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { PlannedExercise } from "./exercise-plan";
 import { doseText, restText } from "./exercise-dose";
@@ -105,35 +106,34 @@ function ExerciseCard({ exercise, fallback, open, onToggle, onStart, startLabel 
   const rest = restText(exercise, t, number);
   const minutes = exercise.allottedMinutes;
   return (
-    <li className="ex-item">
+    <li className={open ? "ex-item is-open" : "ex-item"}>
       <div className="ex-item-main">
         {!open && <ExerciseDemo id={exercise.id} fallback={fallback} className="ex-item-demo" />}
         <div className="ex-item-copy">
           <h3 className="ex-item-name" id={techId + "-name"}>{exercise.name[lang]}</h3>
-          <div className="ex-item-dose">
-            {dose && <IonBadge><IonIcon icon={exercise.dose.sets ? fitnessOutline : timeOutline} aria-hidden="true" />{dose}</IonBadge>}
-            {open && exercise.dose.sets && minutes && (
-              <IonBadge><IonIcon icon={timeOutline} aria-hidden="true" />{t("{minutes} min", { minutes: number.format(minutes) })}</IonBadge>
-            )}
-            {rest && <IonBadge><IonIcon icon={pauseOutline} aria-hidden="true" />{rest}</IonBadge>}
-          </div>
-          <button
-            type="button"
-            className="ex-tech-toggle"
-            aria-expanded={open}
-            aria-controls={techId}
-            aria-describedby={techId + "-name"}
-            onClick={onToggle}
-          >
-            {t("Cómo se hace")}
-            <IonIcon icon={chevronDown} className={open ? "is-open" : undefined} aria-hidden="true" />
-          </button>
+          <p className="ex-item-dose">
+            {dose && <b>{dose}</b>}
+            {open && exercise.dose.sets && minutes && <span>{t("{minutes} min", { minutes: number.format(minutes) })}</span>}
+            {rest && <span>{rest}</span>}
+          </p>
         </div>
+        {/* Toda la fila abre la técnica; el botón lleva el nombre y el foco. */}
+        <button
+          type="button"
+          className="ex-item-toggle"
+          aria-label={t("Cómo se hace")}
+          aria-expanded={open}
+          aria-controls={techId}
+          aria-describedby={techId + "-name"}
+          onClick={onToggle}
+        >
+          <IonIcon icon={chevronDown} aria-hidden="true" />
+        </button>
       </div>
       <ExerciseDisclosure id={techId} open={open}>
         <ExerciseDemo id={exercise.id} fallback={fallback} className="ex-detail-demo" />
         {onStart && (
-          <IonButton expand="block" className="ex-primary" onClick={onStart}>
+          <IonButton expand="block" className="ex-primary ex-soft" onClick={() => { haptics.light(); onStart(); }}>
             <IonIcon icon={play} slot="start" aria-hidden="true" />
             {startLabel}
           </IonButton>
@@ -144,10 +144,9 @@ function ExerciseCard({ exercise, fallback, open, onToggle, onStart, startLabel 
   );
 }
 
-/** Los 4 ejercicios del día con su demo, dosis, descanso y técnica desplegable. */
-export function ExerciseList({ exercises, minutes, fallback, onStart, resumeIndex }: {
+/** Los ejercicios del día en una sola lista: demo, dosis, descanso y técnica al tocar la fila. */
+export function ExerciseList({ exercises, fallback, onStart, resumeIndex }: {
   exercises: PlannedExercise[];
-  minutes: number;
   onStart?: (index: number) => void;
   resumeIndex?: number;
   fallback: SessionKind;
@@ -162,7 +161,6 @@ export function ExerciseList({ exercises, minutes, fallback, onStart, resumeInde
           {exercises.length === 1 ? t("Tu ejercicio de hoy")
             : t("Tus {count} ejercicios", { count: number.format(exercises.length) })}
         </h2>
-        <span>{t("{minutes} min", { minutes: number.format(minutes) })}</span>
       </div>
       <ol className="ex-items">
         {exercises.map((exercise, index) => (

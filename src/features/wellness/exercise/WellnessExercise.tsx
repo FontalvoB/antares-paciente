@@ -432,6 +432,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
       <Screen>
         <Scroll className="ex-screen">
           <SessionDone
+            kind={sessionKind(letter)}
             seconds={finished.seconds}
             count={finished.count}
             total={plan.exercises.length}
@@ -459,6 +460,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
             remaining={remaining}
             duration={session.duration ?? durationFor(currentExercise)}
             completed={session.completed}
+            weights={sequence.map(durationFor)}
             paused={session.paused}
             fallback={sessionKind(letter)}
             onTogglePause={togglePause}
@@ -506,7 +508,7 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
 
   return (
     <Screen>
-      <Scroll className="ex-screen">
+      <Scroll className="ex-screen ex-day">
         {server?.stale && <OfflineNotice />}
         <ExerciseHero
           state={heroState}
@@ -514,8 +516,10 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           name={plan.typeName[lang]}
           minutes={totalMinutes || plan.minutes}
           count={plan.exercises.length || (server?.exercise.items.length ?? 0)}
-          phase={plan.phaseName[lang]}
-          week={plan.week}
+          weights={sequence.map(durationFor)}
+          completed={session?.completed}
+          progress={session && currentExercise
+            ? 1 - remaining / Math.max(1, session.duration ?? durationFor(currentExercise)) : undefined}
           deload={plan.deload}
           resumeIndex={session?.index}
           restNote={restNote}
@@ -532,21 +536,22 @@ function ExerciseScreen({ server }: { server?: ServerExercise }) {
           )}
         </ExerciseHero>
 
-        <ExerciseWeek days={week} resting={heroState === "rest"} />
+        <div className="ex-sheet">
+          <ExerciseWeek days={week} resting={heroState === "rest"} />
 
-        {plan.exercises.length > 0 && (
-          <ExerciseList
-            onStart={heroState === "pending" ? startSession : heroState === "resume" ? resumeSession : undefined}
-            resumeIndex={heroState === "resume" ? session?.index : undefined}
-            exercises={plan.exercises}
-            minutes={totalMinutes || plan.minutes}
-            fallback={sessionKind(letter)}
-          />
-        )}
+          {plan.exercises.length > 0 && (
+            <ExerciseList
+              onStart={heroState === "pending" ? startSession : heroState === "resume" ? resumeSession : undefined}
+              resumeIndex={heroState === "resume" ? session?.index : undefined}
+              exercises={plan.exercises}
+              fallback={sessionKind(letter)}
+            />
+          )}
 
-        <ExerciseRoadmap week={plan.week} phaseLevel={plan.phaseIndex} unlocks={plan.nextUnlocks} />
+          <ExerciseRoadmap week={plan.week} phaseLevel={plan.phaseIndex} unlocks={plan.nextUnlocks} />
 
-        <WellnessGuidance kind="exercise" className="ex-guidance" />
+          <WellnessGuidance kind="exercise" className="ex-guidance" />
+        </div>
       </Scroll>
       {!server?.stale && (
         <ExerciseHint
