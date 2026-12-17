@@ -690,7 +690,7 @@ for (const scenario of scenarios) {
       await expect(button("Abrir SOS de emergencia")).toBeVisible();
       await page.reload();
       await expect(page.getByRole("img", { name: t("Racha {count}", { count: 1 }), exact: true })).toHaveCount(0);
-      await expect(page.getByRole("img", { name: t("Puntos {count}", { count: 70 }), exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: t("Puntos {count}. Ver detalle", { count: 70 }), exact: true })).toBeVisible();
       await homeExplore(page, t, "Protocolo");
       await expect(page.locator(".pr-count")).toHaveText(t("{done} de {total} pasos", { done: 5, total: 5 }));
       await expect(page.locator(".pr-reward")).toHaveText(t("+{points} puntos del cofre", { points: 30 }));

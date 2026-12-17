@@ -20,7 +20,8 @@ export type Screen =
   | "wellness-symptoms"
   | "wellness-emergency"
   | "wellness-health"
-  | "wellness-pace";
+  | "wellness-pace"
+  | "wellness-points";
 
 // TODO KAN-146: los m?dulos legados todav?a emiten estos identificadores.
 // Son entradas compatibles para navigate() y se resuelven en Inicio.
@@ -62,6 +63,7 @@ export type TabId =
       | "wellness-emergency"
       | "wellness-health"
       | "wellness-pace"
+      | "wellness-points"
     >
   | "sos";
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { consentGate, fromWire, parseFrame, pilotControl, safeToMove, sessionLost, toWire, visit } from "../pilot";
+import { consentGate, fromWire, OFF_CONTRACT, parseFrame, pilotControl, safeToMove, sessionLost, toWire, visit } from "../pilot";
 import { ApiError } from "../../../../utils/apiClient";
 import contract from "../pilot-catalog.json";
 import { vitaScreens } from "../../../../utils/vitaActions";
@@ -14,12 +14,18 @@ afterEach(() => {
 
 describe("piloto", () => {
   it("mantiene la paridad con las pantallas del catálogo", () => {
-    expect(contract.catalog.navigate.map(fromWire).sort()).toEqual(Object.keys(vitaScreens).sort());
+    const screens = Object.keys(vitaScreens).filter(s => !(OFF_CONTRACT as readonly string[]).includes(s));
+    expect(contract.catalog.navigate.map(fromWire).sort()).toEqual(screens.sort());
   });
   it.each(contract.catalog.navigate)("admite %s sin rutas arbitrarias", wire => {
     const steps = [{ ...move, destination: wire }];
     expect(parseFrame({ ...frame, steps }).steps).toEqual([{ ...move, destination: fromWire(wire) }]);
     expect(() => parseFrame({ ...frame, steps: [...steps, { type: "tap", target: "save" }] })).toThrow();
+  });
+  it("«Tus puntos» queda fuera del contrato: Vita no navega ahí y el servidor ve Inicio (AWA-218)", () => {
+    expect(contract.catalog.navigate).not.toContain("wellness-points");
+    expect(fromWire("wellness-points")).toBeNull();
+    expect(toWire("wellness-points")).toBe("home");
   });
   it("traduce Salud al nombre del contrato compartido en ambos sentidos (AWA-217)", () => {
     expect(contract.catalog.navigate).toContain("wellness-weight");

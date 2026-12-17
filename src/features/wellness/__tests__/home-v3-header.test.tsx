@@ -223,7 +223,7 @@ describe("Franja superior: puntos confirmados", () => {
     signIn();
     state.motor = motorDay(30);
     render(<WellnessHome />);
-    const points = within(screen.getByRole("img", { name: "Puntos 120" }));
+    const points = within(screen.getByRole("button", { name: "Puntos 120. Ver detalle" }));
     expect(points.queryByText("Puntos")).toBeNull();
     expect(points.getByText("120")).toBeTruthy();
     expect(screen.queryByRole("img", { name: /^Racha/ })).toBeNull();
@@ -235,7 +235,7 @@ describe("Franja superior: puntos confirmados", () => {
     state.rewards = { account: state.account, unavailable: true, refresh: () => undefined };
     render(<WellnessHome />);
     expect(screen.queryByRole("img", { name: /^Racha \d+$/ })).toBeNull();
-    expect(screen.queryByRole("img", { name: /^Puntos \d+$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Puntos \d+\. / })).toBeNull();
   });
 
   it("los puntos salen del saldo confirmado y se ocultan si no hay confirmación", () => {
@@ -243,15 +243,15 @@ describe("Franja superior: puntos confirmados", () => {
     state.motor = motorDay(4);
     state.rewards = { ...rewards({ balance: 1250 }), account: state.account };
     const view = render(<WellnessHome />);
-    expect(screen.getByRole("img", { name: "Puntos 1.250" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Puntos 1.250. Ver detalle" })).toBeTruthy();
 
     state.rewards = { account: state.account, unavailable: true, refresh: () => undefined };
     view.rerender(<WellnessHome />);
-    expect(screen.queryByRole("img", { name: /^Puntos/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Puntos/ })).toBeNull();
 
     state.rewards = { ...rewards(), account: "otra-cuenta" };
     view.rerender(<WellnessHome />);
-    expect(screen.queryByRole("img", { name: /^Puntos/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Puntos/ })).toBeNull();
   });
 
   it("se traduce al inglés", () => {
@@ -259,7 +259,7 @@ describe("Franja superior: puntos confirmados", () => {
     signIn();
     state.motor = motorDay(9);
     render(<WellnessHome />);
-    expect(within(screen.getByRole("img", { name: "Points 120" })).getByText("120")).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: "Points 120. See details" })).getByText("120")).toBeTruthy();
   });
 
   it("abrevia los valores grandes sin perder el saldo exacto para lectores de pantalla", () => {
@@ -267,7 +267,7 @@ describe("Franja superior: puntos confirmados", () => {
     state.motor = motorDay(9);
     state.rewards = { ...rewards({ balance: 12500 }), account: state.account };
     render(<WellnessHome />);
-    expect(within(screen.getByRole("img", { name: "Puntos 12.500" })).getByText("12,5K")).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: "Puntos 12.500. Ver detalle" })).getByText("12,5K")).toBeTruthy();
   });
 });
 

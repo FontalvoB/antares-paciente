@@ -102,21 +102,27 @@
   margin: 0;
   --background: var(--ui-border);
 }
-.hm2-screen ion-chip.hm2-stat {
+/* La estrella abre «Tus puntos»: botón de 44 pt, igual de alto que los redondos. */
+.hm2-screen ion-button.hm2-stat {
   flex: none;
-  gap: var(--ui-space-1);
   margin: 0;
-  height: auto;
-  padding: var(--ui-space-1) var(--ui-space-2);
+  min-height: 44px;
+  height: 44px;
+  --padding-start: var(--ui-space-3);
+  --padding-end: var(--ui-space-3);
   --background: var(--ui-primary-soft);
+  --background-activated: var(--ui-primary-soft);
   --color: var(--ui-primary-pressed);
-  border-radius: var(--ui-radius-pill);
+  --border-radius: var(--ui-radius-pill);
+  --box-shadow: none;
   font: var(--ui-text-label);
   font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-transform: none;
   white-space: nowrap;
-  cursor: default;
 }
-.hm2-screen ion-chip.hm2-stat ion-icon { margin: 0; color: inherit; font-size: 1em; }
+.hm2-screen ion-button.hm2-stat::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 2px; }
+.hm2-screen ion-button.hm2-stat ion-icon { margin-inline-end: var(--ui-space-1); font-size: 1em; color: inherit; }
 /* ---- Saludo de Inicio ---- */
 .hm2-header {
   position: relative;

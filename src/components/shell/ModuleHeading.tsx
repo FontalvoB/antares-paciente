@@ -20,6 +20,7 @@ import {
   restaurantOutline,
   scaleOutline,
   speedometerOutline,
+  starOutline,
   watchOutline,
 } from "ionicons/icons";
 import "./module-heading.css";
@@ -53,6 +54,7 @@ export const MODULE_MARKS = {
   notifications: { icon: notificationsOutline, accent: "iris" },
   privacy: { icon: lockClosedOutline, accent: "iris" },
   assessments: { icon: clipboardOutline, accent: "iris" },
+  points: { icon: starOutline, accent: "iris" },
 } as const satisfies Record<string, { icon: string; accent: Accent }>;
 
 export type ModuleMarkId = keyof typeof MODULE_MARKS;

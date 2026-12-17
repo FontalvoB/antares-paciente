@@ -66,3 +66,21 @@ export async function closeProtocolDay(account: string, localDate: string) {
   observePilotRewards(account, result);
   return result;
 }
+
+/** Asiento del libro anterior (comidas, hidratación y el programa previo). */
+export interface LegacyRewardEntry {
+  id: string | number;
+  amount: number;
+  balanceAfter: number;
+  /** Instante UTC del asiento. */
+  awardedAt: string;
+  /** Texto del enum `XpReason` del servidor (p. ej. `NUTRITION_MEAL_COMPLETE`). */
+  reason: string;
+}
+
+/** AWA-218: una página (50 asientos, del más reciente al más antiguo) del libro anterior. */
+export function getLegacyRewardHistory(account: string, page: number, signal?: AbortSignal) {
+  return apiFetch<LegacyRewardEntry[]>(`${BASE}/legacy-history?page=${page}`, {
+    expectedUserId: account, signal, cache: "no-store",
+  });
+}

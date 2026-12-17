@@ -3,7 +3,7 @@ import { Screen, Scroll } from "../../../components/Screen";
 import { ModuleHeading, type ModuleMarkId } from "../../../components/shell/ModuleHeading";
 import "./home-action-page.css";
 
-export type HomeActionPageKind = "supplements" | "supplement-register" | "symptoms" | "emergency" | "weight" | "pace";
+export type HomeActionPageKind = "supplements" | "supplement-register" | "symptoms" | "emergency" | "weight" | "pace" | "points";
 
 /** Marca de módulo que acompaña al título de cada vista. */
 const MODULE_BY_KIND: Record<HomeActionPageKind, ModuleMarkId> = {
@@ -13,6 +13,7 @@ const MODULE_BY_KIND: Record<HomeActionPageKind, ModuleMarkId> = {
   emergency: "emergency",
   weight: "weight",
   pace: "pace",
+  points: "points",
 };
 
 /**

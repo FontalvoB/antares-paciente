@@ -714,6 +714,14 @@ export function WellnessProtocol() {
           <section className="pr-streak" aria-labelledby="pr-streak-title">
             <div className="pr-section-head">
               <h2 id="pr-streak-title">{t("Tu constancia")}</h2>
+              <IonButton
+                fill="clear"
+                size="small"
+                className="pr-section-link"
+                onClick={() => navigate("wellness-points")}
+              >
+                {t("Ver puntos y niveles")}
+              </IonButton>
             </div>
             <div className="pr-streak-card">
               {ready && typeof data.adherencePct === "number" && (

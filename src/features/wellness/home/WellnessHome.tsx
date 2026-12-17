@@ -456,7 +456,7 @@ export function WellnessHome({
                 <IonIcon slot="icon-only" icon={grid} aria-hidden="true" />
               </IonButton>
               <HomeLocation key={lang} />
-              <HomePoints points={points} />
+              <HomePoints points={points} onOpen={() => navigate("wellness-points")} />
               {planOwner && <NotificationsBell open={notificationsOpen} onOpen={() => setNotificationsOpen(true)} />}
             </div>
             <HomeVitaCloud

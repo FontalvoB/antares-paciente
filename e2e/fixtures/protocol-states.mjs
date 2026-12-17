@@ -58,7 +58,7 @@ const SCENARIOS = {
   // S7: estados del plan.
   bloqueado: { today: 40, steps: ["exercise"], closed: false, locked: true, streak: 2, balance: 1045, history: [] },
   pausa: { today: 40, steps: [], closed: false, planState: "paused", streak: 0, balance: 1045, history: [] },
-  mantenimiento: { today: 365, steps: ["exercise", "diet"], closed: false, planState: "maint", streak: 30, balance: 9800, history: [] },
+  mantenimiento: { today: 365, steps: ["exercise", "diet"], closed: false, planState: "maint", streak: 30, balance: 12400, history: [] },
   descarga: { today: 28, steps: [], closed: false, deload: true, streak: 4, balance: 2100, history: [] },
   "sin-conexion": { today: 40, steps: ["exercise"], closed: false, streak: 2, balance: 1045, history: [] },
   // P0 del revisor: recompensas activas pero sin plan del Motor (404).
@@ -67,6 +67,17 @@ const SCENARIOS = {
 };
 
 export const PROTOCOL_SCENARIOS = Object.keys(SCENARIOS);
+
+/** Escala de XpLevels (ProgramProgressDtos.cs), la misma que LEVELS en la app. */
+const XP_LEVELS = [
+  [1, "Principiante", 0], [2, "Iniciado", 500], [3, "Constante", 1500], [4, "Disciplinado", 3000],
+  [5, "Transformación", 5000], [6, "Bienestar", 8000], [7, "Líder", 12000],
+];
+function xpLevel(balance) {
+  const index = XP_LEVELS.findLastIndex(([, , from]) => balance >= from);
+  const [level, levelName] = XP_LEVELS[index];
+  return { level, levelName, nextLevelAt: XP_LEVELS[index + 1]?.[2] ?? null };
+}
 
 export async function installProtocolScenario(page, scenario) {
   const base = SCENARIOS[scenario];
@@ -78,10 +89,8 @@ export async function installProtocolScenario(page, scenario) {
     today: { localDate, steps: state.steps, bonus: state.closed ? 20 : 0, closed: state.closed },
     balance: state.balance,
     legacyBalance: 0,
-    // Niveles como la API real (2026-12-12: 4.025 puntos → nivel 4 «Disciplinado», nextLevelAt 5000).
-    level: state.balance >= 9000 ? 5 : state.balance >= 4000 ? 4 : 2,
-    levelName: state.balance >= 9000 ? "Constante" : state.balance >= 4000 ? "Disciplinado" : "Brote",
-    nextLevelAt: state.balance >= 9000 ? null : state.balance >= 4000 ? 5000 : 2000,
+    // Niveles con la escala del servidor (XpLevels; 4.025 puntos → nivel 4 «Disciplinado», nextLevelAt 5000).
+    ...xpLevel(state.balance),
     streak: state.streak,
     longestStreak: Math.max(state.streak, 9),
     history: state.history,

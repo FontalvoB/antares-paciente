@@ -1491,6 +1491,7 @@ export function AppProvider({
           case "wellness-emergency":
           case "wellness-health":
           case "wellness-pace":
+          case "wellness-points":
             go(target);
             return;
           case "wellness-weight":
