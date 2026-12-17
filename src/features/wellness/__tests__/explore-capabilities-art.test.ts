@@ -53,24 +53,57 @@ describe("arte de Explorar", () => {
     const importOf = (code: string, name: string) =>
       code.match(new RegExp(`import ${name} from "([^"]+)"`))?.[1]?.replace(/^(\.\.\/)+/, "") ?? null;
 
-    // Cada objeto solo lo importan las entradas a SU módulo (Explorar, Perfil, Inicio).
-    // Dentro de un módulo van ionicons, nunca estos objetos.
+    // Cada objeto 3D solo lo importan las ENTRADAS a su módulo (Explorar, Perfil,
+    // Inicio y sus accesos). Dentro de un módulo van ionicons. Un objeto nuevo
+    // obliga a decidir aquí su dueño.
     const CAPS = "src/features/wellness/explore/capabilities.ts";
+    const PROFILE = "src/pages/ProfilePage.tsx";
+    const HOME = "src/features/wellness/home/WellnessHome.tsx"; // «Para ahora»
+    const SHORTCUTS = "src/features/wellness/home/HomeShortcuts.tsx"; // hoja Accesos
+    const REMAINING = "src/features/wellness/home/home-remaining-actions.ts"; // «Hoy te queda»
     const OWNERS: Record<string, string[]> = {
       "explore/heart.webp": [CAPS], // Programa
-      "explore/vitals.webp": [CAPS, "src/features/wellness/home/HomeShortcuts.tsx", "src/features/wellness/home/home-remaining-actions.ts"], // Vitales
-      "profile-plan/vitals.webp": ["src/pages/ProfilePage.tsx"], // Vitales
-      "profile-plan/year.webp": [CAPS, "src/pages/ProfilePage.tsx"], // Año 365 / Progreso
+      "explore/vitals.webp": [CAPS, SHORTCUTS, REMAINING], // Vitales
+      "explore/nutrition.webp": [CAPS, REMAINING],
+      "explore/exercise.webp": [CAPS, REMAINING],
+      "explore/moon.webp": [CAPS, REMAINING], // Cierre del día
+      "explore/medications.webp": [CAPS],
+      "explore/cuestionarios.webp": [CAPS], // Evaluaciones
+      ...Object.fromEntries(["academy", "bag", "community", "podcast", "podcast-feature", "siren", "sleep", "supplements", "water"]
+        .map((name) => [`explore/${name}.webp`, [CAPS]])),
+      "profile-plan/vitals.webp": [PROFILE], // Vitales
+      "profile-plan/year.webp": [CAPS, PROFILE], // Año 365 / Progreso
+      ...Object.fromEntries(["assessments", "community", "exercise", "goal", "medications", "nutrition"]
+        .map((name) => [`profile-plan/${name}.webp`, [PROFILE]])),
+      "quick-access/quick-pace.webp": [HOME, PROFILE], // Acelerar
+      ...Object.fromEntries(["quick-meal", "quick-supplements", "quick-symptoms", "quick-weight"]
+        .map((name) => [`quick-access/${name}.webp`, [HOME]])),
+      "quick-access/shortcut-sos.webp": [],
     };
-    // Excepción temporal: la página de Peso la reescribe AWA-217 (PR #208) y ahí se aplicará la regla.
-    const PENDING_AWA_217 = ["src/features/wellness/home/WeightArt.tsx"];
+    // Deuda conocida, anotada en ICONOS/NOTAS.md como siguiente tarea (no ampliar):
+    const KNOWN_DEBT: Record<string, string[]> = {
+      // Peso/Salud: la reescribe AWA-217 (PR #208); ahí se aplicará la regla.
+      "src/features/wellness/home/WeightArt.tsx": ["*"],
+      // «Hoy te queda» lleva el portapapeles de Evaluaciones: falta decidir su objeto.
+      [SHORTCUTS]: ["explore/cuestionarios.webp"],
+      // Progreso decora sus datos con objetos de otros módulos (viene de dev).
+      "src/features/wellness/year/ProgressArt.tsx": ["profile-plan/assessments.webp", "quick-access/quick-weight.webp"],
+      // Dosis a demanda dentro de Medicamentos (viene de dev).
+      "src/components/medications/PrnSection.tsx": ["explore/medications.webp"],
+    };
+    const isDebt = (file: string, asset: string) =>
+      (KNOWN_DEBT[file] ?? []).some((entry) => entry === "*" || entry === asset);
     const sources = walk(resolve(ROOT, "src"))
       .filter((file) => !/__tests__/.test(file))
-      .map((file) => ({ file: file.slice(ROOT.length + 1), code: readFileSync(file, "utf8") }))
-      .filter(({ file }) => !PENDING_AWA_217.includes(file));
-    for (const [asset, owners] of Object.entries(OWNERS)) {
-      const importers = sources.filter(({ code }) => code.includes(`assets/${asset}"`)).map(({ file }) => file).sort();
-      expect(importers, asset).toEqual([...owners].sort());
+      .map((file) => ({ file: file.slice(ROOT.length + 1), code: readFileSync(file, "utf8") }));
+    const assets = ["explore", "profile-plan", "quick-access"].flatMap((dir) =>
+      readdirSync(resolve(ROOT, "src/assets", dir)).filter((name) => name.endsWith(".webp")).map((name) => `${dir}/${name}`));
+    expect(assets.filter((asset) => !(asset in OWNERS)), "objetos sin dueño decidido").toEqual([]);
+    for (const asset of assets) {
+      const importers = sources
+        .filter(({ file, code }) => code.includes(`assets/${asset}"`) && !isDebt(file, asset))
+        .map(({ file }) => file).sort();
+      expect(importers, asset).toEqual([...OWNERS[asset]].sort());
     }
 
     // La decoración de secciones dentro de Síntomas y Suplementos no importa imágenes.
