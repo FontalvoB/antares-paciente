@@ -3,12 +3,11 @@ import {
   IonButton,
   IonIcon,
   IonInput,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonTextarea,
 } from "@ionic/react";
 import {
+  add,
   addCircleOutline,
   alertCircleOutline,
   checkmark,
@@ -17,6 +16,7 @@ import {
   cloudOfflineOutline,
   medkitOutline,
   peopleOutline,
+  removeCircleOutline,
 } from "ionicons/icons";
 import heartArt from "../../../assets/explore/heart.webp";
 import { useApp } from "../../../context/AppContext";
@@ -90,7 +90,7 @@ type FormError = { kind: "list"; problem: SymptomListProblem } | { kind: "save";
  * Los chips con texto propio de la persona y «Agregar» llevan
  * `data-vita-untrusted`: Vita no los ve ni los pulsa.
  */
-export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose }: {
+export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose, onSeeReports }: {
   owner: string;
   treatments: MedicationTreatment[];
   /** Síntomas que la persona ya reportó (`knownSymptoms` del resumen), si llegaron. */
@@ -98,6 +98,8 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose 
   /** Se llama tras un envío correcto y con la misma sesión (p. ej. invalidar cachés). */
   onSaved: () => Promise<void>;
   onClose: () => void;
+  /** Tras enviar, lleva a la pestaña Reportes. */
+  onSeeReports?: () => void;
 }) {
   const { t } = useI18n();
   const { showToast } = useApp();
@@ -234,6 +236,9 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose 
         <div className="hs-done-actions">
           <IonButton expand="block" className="hs-primary" onClick={onClose}>{t("Listo")}</IonButton>
           <IonButton fill="clear" className="hs-secondary" onClick={again}>{t("Registrar otro")}</IonButton>
+          {onSeeReports && (
+            <IonButton fill="clear" className="hs-secondary" onClick={() => { again(); onSeeReports(); }}>{t("Ver mis reportes")}</IonButton>
+          )}
         </div>
       </section>
     );
@@ -255,9 +260,16 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose 
         </p>
       )}
 
-      <section className="hs-card" aria-labelledby={`${ids}-what`}>
-        <h3 className="hs-step" id={`${ids}-what`}>{t("¿Qué sientes?")}</h3>
-        <div className="hs-presets" role="group" aria-labelledby={`${ids}-what`}>
+      <section className="hs-card hs-what" aria-labelledby={`${ids}-what`}>
+        <div className="hs-step-row">
+          <h3 className="hs-step" id={`${ids}-what`}>{t("¿Qué sientes?")}</h3>
+          {/* Cuántos van: se anuncia al marcar o quitar sin mover el foco. */}
+          <p className="hs-count" aria-live="polite">
+            {selected.length > 0 && t(selected.length === 1 ? "1 elegido" : "{count} elegidos", { count: String(selected.length) })}
+          </p>
+        </div>
+        <p className="hs-step-hint" id={`${ids}-what-hint`}>{t("Elige todos los que sientas.")}</p>
+        <div className="hs-presets" role="group" aria-labelledby={`${ids}-what`} aria-describedby={`${ids}-what-hint`}>
           {SYMPTOM_PRESETS.map((preset) => {
             const label = t(preset.label);
             const pressed = isSelected(label);
@@ -290,17 +302,20 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose 
             </div>
           </>
         )}
+        <div className="hs-add-row">
         <div className="hs-field" data-invalid={missing || undefined}>
           {/* ion-input pone aria-invalid y aria-describedby en el <input> nativo con estas clases. */}
           <IonInput ref={symptomInput} label={t("Síntoma")} labelPlacement="stacked"
-            placeholder={t("O escríbelo con tus palabras")} value={symptom} maxlength={SYMPTOM_MAX_LENGTH}
+            placeholder={t("Escribe otro")} value={symptom} maxlength={SYMPTOM_MAX_LENGTH}
             autocapitalize="sentences" enterkeyhint="next" clearInput required disabled={saving}
             className={missing ? "ion-invalid ion-touched" : undefined} errorText={t("Elige o escribe qué sientes.")}
             onKeyDown={(event) => {
-              // Enter no envía el formulario: pasa a la intensidad.
+              // Enter nunca envía el formulario: con texto lo agrega como ficha y deja
+              // el campo listo para otro; vacío, pasa a la intensidad.
               if (event.key !== "Enter") return;
               event.preventDefault();
-              form.current?.querySelector<HTMLInputElement>("input[type=radio]:checked")?.focus();
+              if (cleanSymptom(symptom)) addTyped();
+              else form.current?.querySelector<HTMLInputElement>(".hs-severity input[type=radio]:checked")?.focus();
             }}
             onIonFocus={(event) => revealField(event.target)}
             onIonInput={(event) => {
@@ -308,16 +323,17 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose 
               if (missing) setError(null);
             }} />
         </div>
-        <IonButton fill="clear" size="small" className="hs-add" data-vita-untrusted=""
+        <IonButton className="hs-add" data-vita-untrusted=""
           disabled={saving || !cleanSymptom(symptom)} onClick={addTyped}>
-          <IonIcon icon={addCircleOutline} slot="start" aria-hidden="true" />
-          {t("Agregar otro síntoma")}
+          <IonIcon icon={add} slot="start" aria-hidden="true" />
+          {t("Agregar")}
         </IonButton>
+        </div>
         {listProblem && <p className="hs-field-error" role="alert">{t(SYMPTOM_LIST_COPY[listProblem])}</p>}
       </section>
 
       <fieldset className="hs-card hs-severity" disabled={saving}>
-        <legend className="hs-step">{t("¿Qué tan fuerte es?")}</legend>
+        <legend className="hs-step">{t(selected.length > 1 ? "¿Qué tan fuerte es, en general?" : "¿Qué tan fuerte es?")}</legend>
         <div className="hs-severity-options">
           {SYMPTOM_SEVERITIES.map((option) => (
             <label key={option.value} className="hs-severity-option" data-level={option.level}>
@@ -347,16 +363,29 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose 
         </button>
         <div id={`${ids}-extra`} className="hs-extra-body" hidden={!extraOpen}>
           {extraOpen && treatments.length > 0 && (
-            <div className="hs-field hs-field-rich">
-              <InsightArt name="capsule" size="md" />
-              <IonSelect label={t("Medicamento asociado (opcional)")} labelPlacement="stacked" value={treatmentId}
-                interface="popover" disabled={saving} onIonChange={(event) => setTreatmentId(String(event.detail.value ?? ""))}>
-                <IonSelectOption value="">{t("Sin medicamento asociado")}</IonSelectOption>
-                {treatments.map((treatment) => (
-                  <IonSelectOption key={treatment.id} value={treatment.id}>{treatment.name}</IonSelectOption>
-                ))}
-              </IonSelect>
-            </div>
+            // AWA-237: fichas de opción única en lugar del desplegable; los nombres
+            // completos (con su dosis) caben en varias líneas, nunca se recortan.
+            <fieldset className="hs-meds" disabled={saving}>
+              <legend className="hs-meds-label">
+                <InsightArt name="capsule" size="sm" />
+                <span>{t("Medicamento asociado (opcional)")}</span>
+              </legend>
+              <div className="hs-meds-options">
+                {[{ id: "", name: t("Ninguno") }, ...treatments].map((treatment) => {
+                  const checked = treatmentId === treatment.id;
+                  return (
+                    <label key={treatment.id || "none"} className="hs-chip hs-med" data-checked={checked || undefined}
+                      data-none={treatment.id === "" || undefined}>
+                      <input type="radio" name={`${ids}-treatment`} value={treatment.id} checked={checked}
+                        onChange={() => setTreatmentId(treatment.id)} />
+                      <IonIcon icon={checked ? checkmark : treatment.id === "" ? removeCircleOutline : medkitOutline} aria-hidden="true" />
+                      <span>{treatment.name}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="hs-meds-note">{t("Elegirlo al reportar no significa que sea la causa.")}</p>
+            </fieldset>
           )}
           {extraOpen && (
             <div className="hs-field hs-field-rich" data-multiline>

@@ -20,19 +20,44 @@
 .ins-fine-icon { display: flex; align-items: flex-start; gap: 6px; }
 .ins-fine-icon ion-icon { flex: none; margin-top: 1px; font-size: 1rem; }
 
-/* Historial con pestañas: un bloque en vez de varias tarjetas seguidas. */
-.ins-tabs { --background: var(--ui-surface-sunken); border-radius: var(--ui-radius-pill, 999px); }
-.ins-tabs ion-segment-button {
-  --indicator-color: var(--ui-surface);
-  --color: var(--ui-text-secondary);
-  --color-checked: var(--ui-text);
-  --border-radius: var(--ui-radius-pill, 999px);
-  min-height: 36px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+/* ---- Reportes de síntomas (AWA-237) ---- */
+/* Encabezado del mes: chico y variado, sin tarjeta, sobre el lienzo. Cuatro cifras
+   en una fila; con texto grande la fila pasa a 2×2 en lugar de apretarse. */
+.ins-month { display: grid; gap: var(--ui-space-3); min-width: 0; padding: 0 var(--ui-space-1); container: ins-month / inline-size; }
+.ins-month ul { margin: 0; padding: 0; list-style: none; }
+.ins-month-title { margin: 0; font: var(--ui-text-title-s); font-size: 1.0625rem; color: var(--ui-text); }
+.ins-month-title::first-letter { text-transform: uppercase; }
+.ins-month-cells { display: grid; grid-template-columns: repeat(var(--cells, 4), minmax(0, 1fr)); gap: var(--ui-space-2); }
+.ins-month-cells[data-count="2"] { --cells: 2; }
+.ins-month-cells[data-count="3"] { --cells: 3; }
+.ins-month-cells li {
+  display: grid; align-content: start; gap: 2px; min-width: 0;
+  padding: 8px 10px; border-radius: var(--ui-radius-md); background: var(--ui-surface); box-shadow: var(--ui-shadow-card);
 }
-.ins-panel { display: grid; gap: var(--ui-space-3); min-width: 0; }
-/* AWA-246: resumen del mes (provisional, pendiente de diseño). */
-.ins-month { display: grid; gap: var(--ui-space-1); padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }
-.ins-month p { margin: 0; }
+.ins-month-cells strong {
+  font: 700 1.25rem/1.15 var(--ui-font-sans); letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums; color: var(--ui-text); overflow-wrap: anywhere;
+}
+/* «Último» lleva palabras («Ayer», «Hace 12 días»): más chico que las cifras, con la etiqueta a la misma altura. */
+.ins-month-cells li { align-content: space-between; }
+.ins-month-cells li[data-kind="words"] strong { font-size: 0.9375rem; line-height: 1.33; letter-spacing: 0; }
+.ins-month-cells span { font-size: 0.75rem; line-height: 1.25; color: var(--ui-text-secondary); overflow-wrap: anywhere; }
+@container ins-month (max-width: 18rem) {
+  .ins-month-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ins-month-lines { display: grid; gap: 6px; }
+.ins-month-lines li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.875rem; line-height: 1.4; color: var(--ui-text); }
+.ins-month-lines ion-icon { flex: none; margin-top: 2px; font-size: 1rem; color: var(--ui-primary); }
+.ins-month-lines li[data-trend="more"] ion-icon { color: var(--ui-warning); }
+.ins-month-lines li[data-trend="fewer"] ion-icon { color: var(--ui-success-ink); }
+
+/* Vacío: ilustración, una frase y la acción que lleva a Registrar. */
+.ins-empty { display: grid; justify-items: center; gap: var(--ui-space-2); padding: var(--ui-space-6) var(--ui-space-4); text-align: center; }
+.ins-empty .ins-title { margin: var(--ui-space-2) 0 0; font-size: 1.0625rem; }
+.ins-empty .ins-fine { max-width: 30ch; margin: 0; font-size: 0.875rem; }
+ion-button.ins-empty-cta { margin-top: var(--ui-space-3); min-height: var(--ui-target); --border-radius: var(--ui-radius-pill); text-transform: none; font-weight: 600; }
+ion-button.ins-more { justify-self: start; margin: 0; min-height: var(--ui-target); text-transform: none; font-weight: 600; --padding-start: 0; }
+
 .ins-sub { display: grid; gap: var(--ui-space-2); padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }
 .ins-sub:first-child { padding-top: 0; border-top: 0; }
 .ins-subtitle { display: flex; align-items: center; gap: var(--ui-space-2); margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-text); }
@@ -55,22 +80,6 @@
 .ins-notice ion-icon { font-size: 1.25rem; color: var(--ui-text-secondary); }
 .ins-notice p { font-size: 0.875rem; color: var(--ui-text-secondary); }
 
-/* Resumen de síntomas */
-.ins-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-3); }
-.ins-hero-copy { display: grid; gap: var(--ui-space-1); min-width: 0; }
-.ins-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
-.ins-big strong { font-size: 2.5rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-text); }
-.ins-big span { font-size: 0.9375rem; color: var(--ui-text-secondary); }
-/* Tendencia y último reporte: fichas cortas con ícono. */
-.ins-chips { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
-.ins-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px;
-  border-radius: var(--ui-radius-pill, 999px); background: var(--ui-surface-sunken);
-  font-size: 0.8125rem; font-weight: 600; color: var(--ui-text);
-}
-.ins-chip ion-icon { flex: none; font-size: 0.9375rem; color: var(--ui-text-secondary); }
-.ins-chip[data-trend="fewer"] ion-icon { color: var(--ui-success-ink); }
-.ins-chip[data-trend="more"] ion-icon { color: var(--ui-warning); }
 .ins-states { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .ins-states li ion-icon, .ins-status ion-icon { flex: none; font-size: 0.9375rem; }
 .ins-states li, .ins-status {
@@ -102,21 +111,27 @@
 .ins-meter { display: block; height: 6px; border-radius: 3px; background: var(--ui-surface-sunken); overflow: hidden; }
 .ins-meter i { display: block; height: 100%; border-radius: 3px; background: var(--ui-primary); }
 
-/* Por semana */
-.ins-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 132px; }
-.ins-weeks li { display: grid; grid-template-rows: 16px minmax(0, 1fr) 16px; justify-items: center; height: 100%; min-width: 0; }
-.ins-week-count { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ui-text); }
-.ins-week-bar { align-self: end; width: 100%; max-width: 28px; border-radius: 6px 6px 3px 3px; background: var(--ui-surface-sunken); }
-.ins-week-bar[data-level="1"] { background: var(--ui-primary-soft); box-shadow: inset 0 0 0 1px var(--ui-primary); }
-.ins-week-bar[data-level="2"] { background: var(--ui-warning-soft); box-shadow: inset 0 0 0 1px var(--ui-warning); }
-.ins-week-bar[data-level="3"] { background: var(--ui-danger-soft); box-shadow: inset 0 0 0 1px var(--ui-danger); }
-.ins-week-date { font-size: 0.6875rem; color: var(--ui-text-secondary); white-space: nowrap; }
+/* Por semana: barras macizas sobre una línea base; el color es la intensidad
+   más fuerte de la semana (leyenda debajo). La semana actual lleva su marca. */
+.ins-chart { display: grid; gap: 6px; }
+.ins-weeks { display: grid; gap: 6px; align-items: end; height: 128px; border-bottom: 1px solid var(--ui-border-strong); }
+.ins-weeks li { display: grid; grid-template-rows: 18px minmax(0, 1fr); justify-items: center; height: 100%; min-width: 0; }
+.ins-week-count { align-self: end; font: 600 0.75rem/1 var(--ui-font-sans); font-variant-numeric: tabular-nums; color: var(--ui-text); }
+.ins-week-bar { align-self: end; width: 100%; max-width: 26px; border-radius: 6px 6px 0 0; background: var(--ui-surface-sunken); }
+.ins-week-bar[data-empty] { height: 3px; border-radius: 2px 2px 0 0; }
+.ins-week-bar[data-level="1"] { background: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-surface)); }
+.ins-week-bar[data-level="2"] { background: var(--ui-warning); }
+.ins-week-bar[data-level="3"] { background: var(--ui-danger); }
+.ins-weeks li[data-current] .ins-week-bar[data-empty] { background: var(--ui-border-strong); }
+.ins-axis { display: flex; justify-content: space-between; gap: var(--ui-space-2); margin: 0; font-size: 0.75rem; color: var(--ui-text-secondary); }
+.ins-axis span:last-child { font-weight: 600; color: var(--ui-text); }
 .ins-legend { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); font-size: 0.75rem; color: var(--ui-text-secondary); }
 .ins-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .ins-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ui-surface-sunken); box-shadow: inset 0 0 0 1px var(--ui-text-secondary); }
-.ins-legend [data-level="1"] i { background: var(--ui-primary-soft); box-shadow: inset 0 0 0 1px var(--ui-primary); }
-.ins-legend [data-level="2"] i { background: var(--ui-warning-soft); box-shadow: inset 0 0 0 1px var(--ui-warning); }
-.ins-legend [data-level="3"] i { background: var(--ui-danger-soft); box-shadow: inset 0 0 0 1px var(--ui-danger); }
+.ins-legend [data-level="1"] i { background: color-mix(in srgb, var(--ui-primary) 55%, var(--ui-surface)); box-shadow: none; }
+.ins-legend [data-level="2"] i { background: var(--ui-warning); box-shadow: none; }
+.ins-legend [data-level="3"] i { background: var(--ui-danger); box-shadow: none; }
+.ins-row-peak { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Últimos reportes */
 .ins-recent li { display: grid; gap: 6px; padding: var(--ui-space-3) 0; border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }

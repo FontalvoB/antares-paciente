@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isEffectInsights, isSupplementInsights, type EffectInsights, type SupplementInsights } from "../../../../utils/medicationInsightsApi";
 import { SupplementInsights as SupplementInsightsView } from "../../supplements/SupplementInsights";
-import { SymptomHistory, SymptomOverview } from "../SymptomInsights";
+import { SymptomMonth, SymptomReports } from "../SymptomInsights";
 
 vi.mock("../../../../i18n/I18nContext", () => {
   const t = (key: string, params?: Record<string, string>) =>
@@ -74,75 +74,95 @@ const supplements = (patch: Partial<SupplementInsights> = {}): SupplementInsight
 const state = <T,>(data?: T, patch: Partial<{ isLoading: boolean; isError: boolean; refetch: () => unknown }> = {}) =>
   ({ data, isLoading: false, isError: false, refetch: vi.fn(), ...patch });
 
-describe("Resumen de síntomas", () => {
-  it("muestra los reportes de 30 días, la tendencia y el estado de cada reporte", () => {
-    render(<SymptomOverview state={state(effects())} />);
-    expect(screen.getByRole("heading", { name: "Tus reportes" })).toBeTruthy();
-    expect(screen.getByText("reportes en 30 días")).toBeTruthy();
-    expect(screen.getByText("Más que antes")).toBeTruthy();
-    expect(screen.getByText("Más reportes que en las 2 semanas anteriores")).toBeTruthy();
+const month = { from: "2026-12-01", reports: 4, days: 3, severe: 1, topSymptoms: ["Tos", "Fiebre", "Mareo"], previousReports: 2 };
+
+describe("Resumen del mes (encabezado de Reportes)", () => {
+  it("cuatro cifras chicas, la comparación, lo más frecuente y el estado de los reportes", () => {
+    render(<SymptomMonth data={effects({ month })} />);
+    expect(screen.getByRole("heading", { level: 2, name: /^Tu mes de diciembre$/i })).toBeTruthy();
+    const cells = screen.getAllByRole("listitem").slice(0, 4).map((cell) => cell.textContent);
+    expect(cells).toEqual(["4Reportes", "3Días con síntomas", "1Intenso", "Hace 2 díasÚltimo"]);
+    expect(screen.getByText("Más que el mes pasado a esta altura")).toBeTruthy();
+    // Solo dos para que quepa en una línea.
+    expect(screen.getByText("Lo más frecuente: Tos, Fiebre")).toBeTruthy();
     const states = within(screen.getByRole("list", { name: "Estado de tus reportes" }));
     expect(states.getByText("1 enviados")).toBeTruthy();
     expect(states.getByText("2 en seguimiento")).toBeTruthy();
     expect(states.getByText("3 resueltos")).toBeTruthy();
   });
 
-  it("sin reportes invita a registrar el primero", () => {
-    render(<SymptomOverview state={state(effects({ total: 0, last30Days: 0, trend: null, daysSinceLast: null, open: 0, followUp: 0, resolved: 0 }))} />);
-    expect(screen.getByRole("heading", { name: "Aún no tienes reportes" })).toBeTruthy();
-    expect(screen.queryByText("reportes en 30 días")).toBeNull();
+  it("sin el mes del servidor usa los 30 días y la tendencia de dos semanas", () => {
+    render(<SymptomMonth data={effects()} />);
+    expect(screen.getByRole("heading", { name: "Tus reportes" })).toBeTruthy();
+    expect(screen.getAllByRole("listitem").slice(0, 3).map((cell) => cell.textContent))
+      .toEqual(["4En 30 días", "6En total", "Hace 2 díasÚltimo"]);
+    expect(screen.getByText("Más reportes que en las 2 semanas anteriores")).toBeTruthy();
+    expect(screen.getByText("Lo más frecuente: Náuseas, Mareo")).toBeTruthy();
   });
 
-  it("cargando muestra esqueleto y sin datos no estorba al formulario", () => {
-    const { rerender, container } = render(<SymptomOverview state={state<EffectInsights>(undefined, { isLoading: true })} />);
-    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
-    rerender(<SymptomOverview state={state<EffectInsights>(undefined, { isError: true })} />);
-    expect(container.textContent).toBe("");
+  it("un mes sin reportes también cae a los 30 días", () => {
+    render(<SymptomMonth data={effects({ month: { ...month, reports: 0 } })} />);
+    expect(screen.getByRole("heading", { name: "Tus reportes" })).toBeTruthy();
   });
 });
 
-describe("Historial de síntomas", () => {
-  it("agrupa recientes, frecuentes y semanas en pestañas; abre en los recientes con la nota del equipo", () => {
-    render(<SymptomHistory state={state(effects())} />);
-    expect(screen.getByRole("heading", { name: "Tu historial" })).toBeTruthy();
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Recientes", "Frecuentes", "Por semana"]);
-    expect(screen.getByRole("region", { name: "Recientes" })).toBeTruthy();
-    expect(screen.getByText("En seguimiento")).toBeTruthy();
-    expect(screen.getByText("Toma agua en pequeños sorbos")).toBeTruthy();
-    expect(screen.queryByText("3 veces")).toBeNull();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Frecuentes" }));
-    expect(screen.getByRole("list", { name: "Lo que más reportas" })).toBeTruthy();
+describe("Pestaña Reportes de síntomas", () => {
+  const onRegister = vi.fn();
+  it("el resumen va arriba y después las gráficas y los reportes, cada uno con su título", () => {
+    render(<SymptomReports state={state(effects({ month }))} onRegister={onRegister} />);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent))
+      .toEqual(["Tu mes de diciembre", "Por semana", "Lo que más reportas", "Recientes"]);
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.getByText("3 reportes en las últimas 2 semanas")).toBeTruthy();
+    expect(screen.getByLabelText(/Semana del .*: 3 reportes, intensidad máxima moderado/)).toBeTruthy();
+    expect(screen.getByLabelText(/Semana del .*: sin reportes/)).toBeTruthy();
+    expect(screen.getByText("Esta semana")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Color de cada barra: la intensidad más fuerte de la semana" })).toBeTruthy();
     expect(screen.getByText("3 veces")).toBeTruthy();
     expect(screen.getByText("1 vez")).toBeTruthy();
+    expect(screen.getByText("La barra muestra en cuántos de tus 6 reportes aparece.")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Cerca de tus tratamientos" })).toBeTruthy();
     // Junto a los tratamientos siempre va el aviso de que no indica la causa.
     expect(screen.getByText("Elegirlo al reportar no significa que sea la causa.")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Por semana" }));
-    expect(screen.getByLabelText(/Semana del .*: 3 reportes, intensidad máxima moderado/)).toBeTruthy();
-    expect(screen.getByLabelText(/Semana del .*: sin reportes/)).toBeTruthy();
+    expect(screen.getByText("En seguimiento")).toBeTruthy();
+    expect(screen.getByText("Toma agua en pequeños sorbos")).toBeTruthy();
+    expect(screen.getByText(/No es un diagnóstico/)).toBeTruthy();
   });
 
-  it("oculta las pestañas sin datos", () => {
-    render(<SymptomHistory state={state(effects({ topSymptoms: [], treatments: [], weeks: [{ from: "2026-12-14", count: 0, avgLevel: null, peak: null }] }))} />);
-    expect(screen.queryByRole("tablist")).toBeNull();
-    expect(screen.getByRole("region", { name: "Recientes" })).toBeTruthy();
+  it("muestra cuatro recientes y «Ver todos» abre el resto", () => {
+    const base = effects().recent[1];
+    const recent = Array.from({ length: 6 }, (_, index) => ({ ...base, id: `r${index}`, symptom: `Síntoma ${index}` }));
+    render(<SymptomReports state={state(effects({ recent }))} onRegister={onRegister} />);
+    expect(screen.queryByText("Síntoma 4")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ver todos (6)" }));
+    expect(screen.getByText("Síntoma 5")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Ver todos/ })).toBeNull();
   });
 
-  it("sin reportes no muestra nada y con error ofrece reintentar", () => {
-    const { container, rerender } = render(<SymptomHistory state={state(effects({ total: 0 }))} />);
-    expect(container.textContent).toBe("");
+  it("oculta las secciones sin datos", () => {
+    render(<SymptomReports onRegister={onRegister}
+      state={state(effects({ topSymptoms: [], treatments: [], weeks: [{ from: "2026-12-14", count: 0, avgLevel: null, peak: null }] }))} />);
+    expect(screen.queryByRole("heading", { name: "Por semana" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Lo que más reportas" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Recientes" })).toBeTruthy();
+  });
+
+  it("sin reportes invita a registrar el primero y lleva a Registrar", () => {
+    onRegister.mockReset();
+    render(<SymptomReports state={state(effects({ total: 0 }))} onRegister={onRegister} />);
+    expect(screen.getByRole("heading", { name: "Aún no tienes reportes" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar un síntoma" }));
+    expect(onRegister).toHaveBeenCalledTimes(1);
+  });
+
+  it("cargando muestra esqueleto y con error ofrece reintentar", () => {
     const refetch = vi.fn();
-    rerender(<SymptomHistory state={state<EffectInsights>(undefined, { isError: true, refetch })} />);
+    const { rerender } = render(<SymptomReports state={state<EffectInsights>(undefined, { isLoading: true })} onRegister={onRegister} />);
+    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+    rerender(<SymptomReports state={state<EffectInsights>(undefined, { isError: true, refetch })} onRegister={onRegister} />);
     expect(screen.getByText("No pudimos cargar tu historial de reportes.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(refetch).toHaveBeenCalledTimes(1);
-  });
-
-  it("no promete diagnóstico", () => {
-    render(<SymptomHistory state={state(effects())} />);
-    expect(screen.getByText(/No es un diagnóstico/)).toBeTruthy();
   });
 });
 
