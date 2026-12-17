@@ -61,6 +61,11 @@ function useHealthSession(userId: string | null, active: boolean) {
   const resumeVitals = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
+    // DISENO §1: al cerrar sesión se olvidan las anclas de Apple Salud de esta cuenta.
+    const forgetAnchors = () => {
+      if (source !== "apple-health" || !userId) return;
+      try { void resetAppleAnchors(userId).catch(() => {}); } catch { /* Sin plugin no hay anclas. */ }
+    };
     const endSession = () => {
       controller.current?.abort();
       deliveries.current.clear();
@@ -68,10 +73,16 @@ function useHealthSession(userId: string | null, active: boolean) {
       setSummary([]);
       setLastSync(null);
       setSyncing(false);
+      forgetAnchors();
     };
     const stop = onSessionInvalid(endSession);
-    return () => { stop(); controller.current?.abort(); };
-  }, []);
+    return () => {
+      stop();
+      controller.current?.abort();
+      // «Cerrar sesión» borra el token antes de desmontar esta sesión; sin token, la sesión terminó.
+      if (!getAccessToken()) forgetAnchors();
+    };
+  }, [source, userId]);
 
   const sync = useCallback(async (mode: "request" | "manual" | "open" | "resume" | "retry" = "manual") => {
     const now = new Date();
