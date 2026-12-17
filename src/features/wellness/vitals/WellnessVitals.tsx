@@ -18,7 +18,8 @@ import type { CaptureScope } from "./useVitalCapture";
 import { VitalPanel } from "./VitalPanel";
 import { fetchVitals, importLocalVitals, vitalsApiEnabled, VITALS_CHANGED_EVENT } from "./vitals-api";
 import { useVitalsFormat } from "./vitals-format";
-import { loadVitals, VITAL_METRIC_IDS, VITAL_METRICS } from "./vitals-store";
+import { VITAL_TAB_IDS } from "./vital-metrics-ui";
+import { loadVitals, VITAL_METRICS } from "./vitals-store";
 import type { VitalMetric, Vitals } from "./vitals-store";
 import { VitalsPager } from "./VitalsPager";
 import { VitalsTabs } from "./VitalsTabs";
@@ -46,7 +47,7 @@ export function WellnessVitals() {
 }
 
 function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
-  const { realMode } = useApp();
+  const { realMode, navigate } = useApp();
   const [account] = useState(() => realMode ? motorPlanUserId() ?? undefined : undefined);
   const { t } = useI18n();
   const { reducedMotion } = useMotionPrefs();
@@ -179,7 +180,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     <div className="wv-content" ref={content}>
       <VitalsOverview title={t("Signos vitales")} titleRef={title} icon
         onOpenRecords={() => openTab(index)}
-        onOpenMetric={id => openTab(VITAL_METRIC_IDS.indexOf(id))}
+        onOpenMetric={id => openTab(VITAL_TAB_IDS.indexOf(id))}
         reading={id => {
           const entry = latest(id);
           return {
@@ -192,7 +193,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
         }} />
       <section className="wv-sheet-surface" ref={sheet} aria-labelledby="wv-metrics">
         <h2 className="wl-sr-only" id="wv-metrics" ref={recordsTitle} tabIndex={-1}>{t("Mediciones")}</h2>
-        <VitalsTabs active={index} position={position} onSelect={select} />
+        <VitalsTabs active={index} position={position} onSelect={select} onOpenWeight={() => navigate("wellness-health")} />
         {migrationError && !ledger.error && (
           <div className="wv-alert" role="alert">
             <p>{t("Quedan mediciones de este dispositivo por sincronizar.")}</p>
@@ -205,11 +206,11 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
             {server && <IonButton fill="clear" disabled={loading} onClick={() => setReload(x => x + 1)}>{t("Reintentar")}</IonButton>}
           </div>
         )}
-        <div id="wv-panel" role="tabpanel" aria-labelledby={`wv-tab-${VITAL_METRIC_IDS[index]}`}>
-          <VitalsPager index={index} count={VITAL_METRIC_IDS.length} position={position}
+        <div id="wv-panel" role="tabpanel" aria-labelledby={`wv-tab-${VITAL_TAB_IDS[index]}`}>
+          <VitalsPager index={index} count={VITAL_TAB_IDS.length} position={position}
             scroller={scroller} stickTop={stickTop} onIndex={setIndex} onGrab={() => ink.current?.stop()}>
             {i => {
-              const metric = VITAL_METRIC_IDS[i];
+              const metric = VITAL_TAB_IDS[i];
               return <VitalPanel metric={metric} vitals={ledger.vitals} today={today} loading={loading} unavailable={ledger.error}
                 format={format} scope={scope} prefs={prefs} onPrefs={setPrefs}
                 chosen={windows[metric]} onChoose={days => setWindows(old => ({ ...old, [metric]: days }))} />;

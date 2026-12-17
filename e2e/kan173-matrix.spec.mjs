@@ -719,10 +719,11 @@ for (const scenario of scenarios) {
         .click();
       const plan = by("region", "Mi plan");
       await plan.getByText(t("Signos vitales"), { exact: true }).click();
-      await by("region", "Mediciones")
-        .getByRole("tab", { name: new RegExp("^" + t("Peso")) })
-        .click();
-      await expect(history.getByText(/158[,.]73 lb/)).toBeVisible();
+      // AWA-217: el peso vive en Salud; aquí queda un enlace donde estaba su tab.
+      await expect(
+        by("region", "Mediciones").getByRole("tab", { name: new RegExp("^" + t("Peso")) }),
+      ).toHaveCount(0);
+      await expect(button("Peso: está en Salud")).toBeVisible();
       await by("region", "Mediciones")
         .getByRole("tab", { name: new RegExp("^" + t("Temperatura")) })
         .click();
