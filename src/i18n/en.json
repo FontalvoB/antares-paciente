@@ -7129,5 +7129,10 @@
   "Peso normal": "Healthy weight",
   "Obesidad grado I": "Obesity class I",
   "Obesidad grado II": "Obesity class II",
-  "Obesidad grado III": "Obesity class III"
+  "Obesidad grado III": "Obesity class III",
+  "lb": "lb",
+  "Unidades": "Units",
+  "Peso y medidas": "Weight and measurements",
+  "kg · cm": "kg · cm",
+  "lb · in": "lb · in"
 }

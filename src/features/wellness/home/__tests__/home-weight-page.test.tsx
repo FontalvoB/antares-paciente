@@ -209,6 +209,38 @@ describe("HomeWeightPage", () => {
     expect(sheet.getByText("Rango objetivo · 66 kg")).toBeTruthy();
   });
 
+  it("en libras: peso, delta, tendencia y meta en lb; el IMC sigue en kg/m²", () => {
+    const { container } = render(
+      <MotionConfig skipAnimations>
+        <HomeWeightView weight={weightOf({
+          history: clinical([["2026-11-20", 83.4], ["2026-12-03", 83]], 174, { lo: 62, hi: 66 }),
+          local: closeDay([["2026-12-11", 82.4]]),
+        })} admin={false} onRecord={onRecord} units={{ value: "lb", onChange: vi.fn() }} />
+      </MotionConfig>,
+    );
+    const sheet = within(container);
+    expect(sheet.getByText("181,7 lb").className).toBe("hm2-wt-sr");
+    expect(sheet.getByText("1,3 lb desde el 3 de dic")).toBeTruthy();
+    expect(sheet.getByText("Tendencia de 3 registros: de 183,9 a 181,7 lb.")).toBeTruthy();
+    expect(sheet.getByRole("region", { name: "Rango objetivo" }).textContent).toContain("136,7–145,5 lb");
+    expect(sheet.getByText("27,2")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\d kg(?!\/)/);
+  });
+
+  it("el selector de unidades de Salud guarda kg/lb para la cuenta", async () => {
+    vi.mocked(useHomeBodyWeight).mockReturnValue(weightOf({ local: closeDay([["2026-12-11", 82.4]]) }));
+    window.localStorage.clear();
+    renderPage();
+    const select = document.querySelector("ion-select")!;
+    expect(select.getAttribute("label")).toBe("Peso y medidas");
+    await act(async () => {
+      select.dispatchEvent(new CustomEvent("ionChange", { detail: { value: "lb" }, bubbles: true }));
+    });
+    const saved = Object.keys(window.localStorage).find((key) => key.startsWith("wellness.vitals.units.v1."));
+    expect(JSON.parse(window.localStorage.getItem(saved!)!).weight).toBe("lb");
+    expect(screen.getByText("181,7 lb").className).toBe("hm2-wt-sr");
+  });
+
   it("dentro del rango objetivo lo dice sin barra de avance", () => {
     const sheet = mount(weightOf({ history: clinical([["2026-12-01", 66], ["2026-12-10", 64]], 168, { lo: 62, hi: 66 }) }));
     expect(sheet.getByText("Estás dentro de tu rango objetivo.")).toBeTruthy();

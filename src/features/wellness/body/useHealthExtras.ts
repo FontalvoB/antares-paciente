@@ -8,7 +8,7 @@ import { checkinHistory, checkinOwner, closeDayScope } from "../checkin/checkin-
 import { BODY_HISTORY_CODES } from "../home/useHomeBodyWeight";
 import type { MotorDayView } from "../home/home-today";
 import { loadPlanSnapshot, localISODate } from "../state/wellness-home-store";
-import { bodyMeasurementFormatter, loadUnitPrefs } from "../vitals/unit-prefs";
+import { bodyMeasurementFormatter, type UnitPrefs } from "../vitals/unit-prefs";
 import { loadVitals, type VitalDay } from "../vitals/vitals-store";
 import { ageOn } from "./bmi";
 import { HEALTH_MEASUREMENT_CODES, buildMeasures, measuredHeightM } from "./body-measures";
@@ -34,7 +34,7 @@ const latestOf = (days: Record<string, VitalDay> | undefined) =>
  * regla de precedencia que Progreso. Devuelve también las filas leídas para que
  * el peso use la misma fuente.
  */
-export function useHealthExtras(motor: MotorDayView, account: string | null): {
+export function useHealthExtras(motor: MotorDayView, account: string | null, prefs: UnitPrefs): {
   items: readonly MeasurementItemDto[];
   health: HealthExtras;
 } {
@@ -51,7 +51,6 @@ export function useHealthExtras(motor: MotorDayView, account: string | null): {
   const days = bodyDays({ logs: [...localLogs, ...(motorLogs ?? [])], history: account ? history : undefined, measurements: items });
   const snapshot = loadPlanSnapshot();
   const owner = checkinOwner(user);
-  const prefs = loadUnitPrefs(owner, locale);
   const format = (cm: number, delta = false) => bodyMeasurementFormatter("waist", prefs, locale, delta)(cm);
   const { rows, ratio } = buildMeasures({ items, waist: days.waistCm, sex: snapshot?.sex ?? null });
   const today = localISODate(new Date());

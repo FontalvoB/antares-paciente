@@ -1,14 +1,15 @@
 import { useId, type ReactNode } from "react";
-import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal, IonNote } from "@ionic/react";
+import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal, IonNote, IonSelect, IonSelectOption } from "@ionic/react";
 import {
   bodyOutline, chevronForward, close, flagOutline, heartOutline, informationCircleOutline,
-  pieChartOutline, resizeOutline, speedometerOutline, statsChartOutline, swapHorizontalOutline, watchOutline,
+  pieChartOutline, resizeOutline, scaleOutline, speedometerOutline, statsChartOutline, swapHorizontalOutline, watchOutline,
 } from "ionicons/icons";
 import { useReducedMotion } from "framer-motion";
 import { useI18n } from "../../../i18n/I18nContext";
 import { BMI_SCALE, WHO_BMI_CATEGORIES, bmiValue, type WhoBmiCategory } from "./bmi";
 import type { BodyOrigin } from "./body-precedence";
 import type { MeasureId, MeasureRow, WaistHipRatio } from "./body-measures";
+import { inWeightUnit, toWeightUnit, type WeightUnit } from "../home/weight-unit";
 
 /** Aviso del IMC: completo en la hoja, abreviado en la tarjeta. No se recorta. */
 export const BMI_NOTICE = "El IMC no distingue músculo de grasa ni aplica igual en embarazo, deportistas o mayores de 65. Es una referencia, no un diagnóstico: habla de tus resultados con tu equipo de salud.";
@@ -109,7 +110,7 @@ export function HealthBmiCard({ bmi, category, minor, onOpen, children }: {
 }
 
 /** Hoja del IMC: fórmula con tus números, categorías de la OMS, meta y aviso completo. */
-export function HealthBmiSheet({ open, onClose, bmi, category, minor, weightKg, heightM, targetKg, onChangeGoal }: {
+export function HealthBmiSheet({ open, onClose, bmi, category, minor, weightKg, heightM, targetKg, onChangeGoal, unit = "kg" }: {
   open: boolean;
   onClose: () => void;
   bmi: number;
@@ -119,6 +120,8 @@ export function HealthBmiSheet({ open, onClose, bmi, category, minor, weightKg, 
   heightM: number;
   targetKg: number | null;
   onChangeGoal: () => void;
+  /** Unidad de la meta. La fórmula queda en kg: el IMC se define así. */
+  unit?: WeightUnit;
 }) {
   const { t } = useI18n();
   const fmt = useHealthFormats();
@@ -156,7 +159,7 @@ export function HealthBmiSheet({ open, onClose, bmi, category, minor, weightKg, 
             {goalBmi !== null && targetKg !== null && (
               <p className="hl-goal">
                 <IonIcon icon={flagOutline} aria-hidden="true" />
-                <span>{t("Con tu meta de {kg} kg quedarías en IMC {bmi}.", { kg: fmt.number(targetKg), bmi: fmt.bmi(goalBmi) })}</span>
+                <span>{inWeightUnit(t("Con tu meta de {kg} kg quedarías en IMC {bmi}.", { kg: fmt.number(toWeightUnit(targetKg, unit)), bmi: fmt.bmi(goalBmi) }), unit)}</span>
               </p>
             )}
             <IonButton fill="clear" size="small" className="hl-goal-change" onClick={onChangeGoal}>
@@ -314,6 +317,33 @@ export function HealthLinks({ vitals, progress, onVitals, onProgress }: {
           </IonLabel>
         </IonItem>
       </IonList>
+    </section>
+  );
+}
+
+/** Unidades de peso y medidas. Estaban en la pestaña Peso de Vitales; kg/lb decide también cm/in. */
+export function HealthUnits({ value, onChange, error }: {
+  value: WeightUnit;
+  onChange: (unit: WeightUnit) => void;
+  error?: boolean;
+}) {
+  const { t } = useI18n();
+  return (
+    <section className="hl-section" aria-labelledby="hl-units-title">
+      <h2 id="hl-units-title" className="hl-section-title">
+        <IonIcon icon={scaleOutline} aria-hidden="true" />
+        {t("Unidades")}
+      </h2>
+      <IonList inset className="hl-list">
+        <IonItem className="hl-units" lines="none">
+          <IonSelect label={t("Peso y medidas")} value={value} interface="popover"
+            onIonChange={(event) => onChange(event.detail.value === "lb" ? "lb" : "kg")}>
+            <IonSelectOption value="kg">{t("kg · cm")}</IonSelectOption>
+            <IonSelectOption value="lb">{t("lb · in")}</IonSelectOption>
+          </IonSelect>
+        </IonItem>
+      </IonList>
+      {error && <p className="hm2-wt-fine hl-note hl-note-inset" role="alert">{t("No se pudo guardar la unidad de visualización.")}</p>}
     </section>
   );
 }

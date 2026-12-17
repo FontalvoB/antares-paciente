@@ -4,6 +4,7 @@
 //   noheight   sin estatura en ninguna fuente: no hay IMC ni categoría, solo el estado vacío.
 //   minor      17 años: IMC sin categoría y aviso de que la tabla de adultos no aplica.
 //   nomeasures sin mediciones clínicas: cada fila dice quién la registra, sin índice.
+// En full también cambia a lb · in en «Unidades»: peso y cintura cambian, el IMC sigue en kg/m² y la preferencia persiste.
 import { mkdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { webkit, expect } from "playwright/test";
@@ -169,6 +170,23 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   await handle.evaluate((node) => { node.scrollTop = 0; });
 
   if (name === "full") {
+    // Unidades (antes en la pestaña Peso de Vitales): lb · in cambia peso y medidas, no el IMC.
+    const units = page.getByRole("region", { name: "Unidades" });
+    const pick = async (label) => {
+      await units.locator("ion-select").click();
+      await page.locator("ion-popover.select-popover").getByText(label, { exact: true }).click();
+      await expect(page.locator("ion-popover.select-popover")).toHaveCount(0);
+    };
+    await pick("lb · in");
+    await expect(page.locator(".hm2-wt-hero .hm2-wt-sr").first()).toHaveText(/^171,5 lb$/);
+    await expect(measures.locator('[data-measure="waist"]')).toContainText("36,2 in");
+    await expect(bmi.locator(".hl-figure")).toContainText("kg/m²");
+    expect(await page.evaluate(() => Object.entries(localStorage)
+      .find(([key]) => key.startsWith("wellness.vitals.units.v1."))?.[1])).toContain('"weight":"lb"');
+    await page.screenshot({ path: `${out}/${name}-lb.png` });
+    await pick("kg · cm");
+    await expect(page.locator(".hm2-wt-hero .hm2-wt-sr").first()).toHaveText(/^77,8 kg$/);
+
     // Hoja del IMC: fórmula con tus números, la tabla con «Tú» y el aviso completo.
     await bmi.getByText("Cómo se calcula y categorías").click();
     const sheet = page.locator("ion-modal.hl-sheet");

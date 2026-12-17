@@ -25,8 +25,11 @@ import {
   WeightUnlocks, WeightWeeks, useWeightFormats,
 } from "./HomeWeightSections";
 import { ADULT_AGE, WHO_BMI_CATEGORIES, bmiValue, whoBmiCategory } from "../body/bmi";
-import { HealthBmiCard, HealthBmiSheet, HealthLinks, HealthMeasures } from "../body/HealthSections";
+import { HealthBmiCard, HealthBmiSheet, HealthLinks, HealthMeasures, HealthUnits } from "../body/HealthSections";
 import { useHealthExtras, type HealthExtras } from "../body/useHealthExtras";
+import { checkinOwner } from "../checkin/checkin-store";
+import { loadUnitPrefs, saveUnitPrefs, type UnitPrefs } from "../vitals/unit-prefs";
+import { toWeightUnit, type WeightUnit } from "./weight-unit";
 import "./home-weight-page.css";
 import "../body/health.css";
 
@@ -63,8 +66,10 @@ function WeightFigure({ kg, locale, unit }: { kg: number; locale: string; unit: 
   );
 }
 
-function WeightTrend({ trend, target, format, formatDay }: {
+function WeightTrend({ trend, target, format, formatDay, u }: {
   trend: WeightPoint[]; target: number | null; format: (kg: number) => string; formatDay: (day: string) => string;
+  /** Pone el texto en la unidad elegida. */
+  u: (text: string) => string;
 }) {
   const { t } = useI18n();
   if (trend.length < 2) return null;
@@ -85,7 +90,7 @@ function WeightTrend({ trend, target, format, formatDay }: {
     <section className="hm2-wt-card hm2-wt-trend" aria-labelledby="hm2-wt-trend-title">
       <div className="hm2-wt-card-head">
         <h2 id="hm2-wt-trend-title" className="hm2-wt-label">{t("Tus últimos registros")}</h2>
-        <span className="hm2-wt-card-meta" aria-hidden="true">{t("{count} registros", { count: format(trend.length) })}</span>
+        <span className="hm2-wt-card-meta" aria-hidden="true">{t("{count} registros", { count: String(trend.length) })}</span>
       </div>
       <div className="hm2-wt-spark" aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -95,7 +100,7 @@ function WeightTrend({ trend, target, format, formatDay }: {
         {goalY !== null && (
           <span className="hm2-wt-spark-goal" style={{ top: `${goalY}%` }}
             data-above={target! > values[values.length - 1] || undefined}>
-            <span>{t("Rango objetivo · {value} kg", { value: format(target!) })}</span>
+            <span>{u(t("Rango objetivo · {value} kg", { value: format(target!) }))}</span>
           </span>
         )}
         {points.map(({ x, y }, index) => (
@@ -108,19 +113,20 @@ function WeightTrend({ trend, target, format, formatDay }: {
         <span><strong>{format(values[0])}</strong> {formatDay(trend[0].date)}</span>
         <span><strong>{format(values[values.length - 1])}</strong> {formatDay(trend[trend.length - 1].date)}</span>
       </div>
-      <span className="hm2-wt-sr">{t("Tendencia de {count} registros: de {first} a {last} kg.", {
-        count: format(trend.length), first: format(values[0]), last: format(values[values.length - 1]),
-      })}</span>
+      <span className="hm2-wt-sr">{u(t("Tendencia de {count} registros: de {first} a {last} kg.", {
+        count: String(trend.length), first: format(values[0]), last: format(values[values.length - 1]),
+      }))}</span>
     </section>
   );
 }
 
 /** Distancia al rango objetivo del equipo y, si hubo avance en la ventana, cuánto. */
-function WeightGoal({ latest, start, target, format, formatDay }: {
+function WeightGoal({ latest, start, target, format, formatDay, u }: {
   latest: WeightPoint; start: WeightPoint; target: WeightTarget; format: (kg: number) => string; formatDay: (day: string) => string;
+  u: (text: string) => string;
 }) {
   const { t } = useI18n();
-  const range = formatWeightTarget(target, format, t);
+  const range = u(formatWeightTarget(target, format, t));
   const exact = target.lo !== null && target.lo === target.hi;
   const { inside, away, closer, share } = weightGoalProgress(start, latest, target);
   return (
@@ -140,16 +146,16 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
       ) : (
         <>
           <p className="hm2-wt-goal-line">
-            <span><strong>{t("{value} kg", { value: format(away) })}</strong> {exact ? t("para llegar a tu meta") : t("para llegar a tu rango")}</span>
+            <span><strong>{u(t("{value} kg", { value: format(away) }))}</strong> {exact ? t("para llegar a tu meta") : t("para llegar a tu rango")}</span>
           </p>
           {closer > 0 && (
             <>
               <div className="hm2-wt-goal-track" role="img"
-                aria-label={t("{value} kg más cerca desde el {date}", { value: format(closer), date: formatDay(start.date) })}>
+                aria-label={u(t("{value} kg más cerca desde el {date}", { value: format(closer), date: formatDay(start.date) }))}>
                 <span className="hm2-wt-goal-fill" style={{ transform: `scaleX(${share})` }} />
               </div>
               <p className="hm2-wt-fine" aria-hidden="true">
-                {t("{value} kg más cerca desde el {date}", { value: format(closer), date: formatDay(start.date) })}
+                {u(t("{value} kg más cerca desde el {date}", { value: format(closer), date: formatDay(start.date) }))}
               </p>
             </>
           )}
@@ -166,11 +172,26 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
  * lleva al paciente al cierre del día con el foco en el peso.
  */
 export function HomeWeightPage() {
-  const { navigate } = useApp();
+  const { navigate, user } = useApp();
+  const { lang } = useI18n();
   const queryClient = useQueryClient();
   const motor = useMotorDay({ historyDays: 365 });
   const planOwner = motorPlanUserId();
-  const { items, health } = useHealthExtras(motor, planOwner);
+  // Las unidades viven aquí desde que el peso dejó Vitales: kg/lb decide también cm/in.
+  const unitOwner = checkinOwner(user);
+  const [prefs, setPrefs] = useState(() => loadUnitPrefs(unitOwner, lang === "en" ? "en-US" : "es-CO"));
+  const [unitError, setUnitError] = useState(false);
+  const changeUnit = (weight: WeightUnit) => {
+    const next: UnitPrefs = { ...prefs, weight };
+    try {
+      saveUnitPrefs(unitOwner, next);
+      setUnitError(false);
+    } catch {
+      setUnitError(true);
+    }
+    setPrefs(next);
+  };
+  const { items, health } = useHealthExtras(motor, planOwner, prefs);
   const weight = useHomeBodyWeight(motor, planOwner, items);
   // El progreso (promedios, ritmo, fecha estimada) lo calcula el motor; la vista básica sigue funcionando sin él.
   const progress = useMotorWeight(planOwner, motor.kind === "ready");
@@ -188,7 +209,8 @@ export function HomeWeightPage() {
   };
   return (
     <>
-      <HomeWeightView weight={weight} admin={admin} onRecord={record} saved={saved} progress={progress.state} health={health} />
+      <HomeWeightView weight={weight} admin={admin} onRecord={record} saved={saved} progress={progress.state} health={health}
+        units={{ value: prefs.weight, onChange: changeUnit, error: unitError }} />
       {adminOpen && <WeightRecordModal onClose={() => setAdminOpen(false)}
         onSaved={() => {
           haptics.success();
@@ -200,7 +222,7 @@ export function HomeWeightPage() {
   );
 }
 
-export function HomeWeightView({ weight, admin, onRecord, saved = false, progress, health }: {
+export function HomeWeightView({ weight, admin, onRecord, saved = false, progress, health, units }: {
   weight: ReturnType<typeof buildHomeBodyWeight> & { reload?: () => unknown };
   admin: boolean;
   onRecord: () => void;
@@ -210,9 +232,13 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   progress?: MotorWeightState;
   /** Lo que Salud suma al peso: medidas, enlaces, estatura clínica y edad. Sin esto, solo peso e IMC. */
   health?: HealthExtras;
+  /** Unidad de peso elegida y cómo cambiarla. Sin esto, kg y sin selector. */
+  units?: { value: WeightUnit; onChange: (unit: WeightUnit) => void; error?: boolean };
 }) {
   const { t, lang } = useI18n();
-  const fmt = useWeightFormats();
+  const unit = units?.value ?? "kg";
+  const fmt = useWeightFormats(unit);
+  const u = fmt.u;
   const data = progress && "progress" in progress && progress.progress && progress.progress.entries.length > 0 ? progress.progress : null;
   // Solo el peso inicial del plan, sin ningún pesaje: se muestra la ruta y lo que se desbloquea en vez de una vista vacía.
   const startProgress = progress && "progress" in progress && progress.progress ? progress.progress : null;
@@ -224,6 +250,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   const signed = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const formatDay = (day: string) => date.format(new Date(`${day}T00:00:00Z`));
+  const weightText = (kg: number) => number.format(toWeightUnit(kg, unit));
   const { status, latest, previous, trend, canRecordToday, target, loadFailed } = weight;
   // El IMC y la talla los calcula el motor con el último peso; sin él se usa el cálculo local.
   // Estatura: la medida clínica manda; luego la del motor; luego la del historial o el cuestionario.
@@ -322,7 +349,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                 </div>
                 <WeightArt name="scale" size="xl" />
               </div>
-              <WeightFigure kg={latest.kg} locale={locale} unit={t("kg")} />
+              <WeightFigure kg={toWeightUnit(latest.kg, unit)} locale={locale} unit={unit === "lb" ? t("lb") : t("kg")} />
               <p className="hm2-wt-when">
                 {when} · {latest.source === "plan" ? t("Inicio del plan") : latest.source === "clinical" ? t("Registrado por tu equipo de salud") : t("Cierre del día")}
               </p>
@@ -332,8 +359,8 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                     <IonIcon icon={delta < 0 ? arrowDownOutline : delta > 0 ? arrowUpOutline : removeOutline} aria-hidden="true" />
                     {delta === 0 ? <span>{t("Sin cambios desde el {date}", { date: formatDay(previous.date) })}</span>
                       : <>
-                          <span aria-hidden="true">{t("{delta} kg desde el {date}", { delta: number.format(Math.abs(delta)), date: formatDay(previous.date) })}</span>
-                          <span className="hm2-wt-sr">{t("{delta} kg desde el {date}", { delta: signed.format(delta), date: formatDay(previous.date) })}</span>
+                          <span aria-hidden="true">{u(t("{delta} kg desde el {date}", { delta: weightText(Math.abs(delta)), date: formatDay(previous.date) }))}</span>
+                          <span className="hm2-wt-sr">{u(t("{delta} kg desde el {date}", { delta: signed.format(toWeightUnit(delta, unit)), date: formatDay(previous.date) }))}</span>
                         </>}
                   </p>
                 )}
@@ -358,7 +385,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
             {data && <WeightNudge days={data.daysSinceWeighIn} fmt={fmt} />}
             {data && <WeightStats progress={data} fmt={fmt} />}
             {data ? <WeightJourney progress={data} fmt={fmt} />
-              : <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />}
+              : <WeightTrend trend={trend} target={edge} format={weightText} formatDay={formatDay} u={u} />}
 
             <HealthBmiCard bmi={bmi} category={who} minor={minor} onOpen={() => { haptics.light(); setBmiOpen(true); }}>
               {startBmi && startBmi.value !== bmi && (
@@ -376,18 +403,20 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
             </HealthBmiCard>
             {bmi !== null && heightM !== null && (
               <HealthBmiSheet open={bmiOpen} onClose={() => setBmiOpen(false)} bmi={bmi} category={who} minor={minor}
-                weightKg={latest.kg} heightM={heightM} targetKg={roadTarget}
+                weightKg={latest.kg} heightM={heightM} targetKg={roadTarget} unit={unit}
                 onChangeGoal={() => { setBmiOpen(false); health?.onChangeGoal(); }} />
             )}
             {health && <HealthMeasures {...health.measures} />}
             {health && <HealthLinks {...health.links} />}
 
             {/* Con el motor y una meta exacta, «Tu meta» ya dice lo mismo. Un rango («Rango objetivo») sigue con su tarjeta. */}
-            {target && !(startOnly && roadTarget !== null) && !(data && data.targetWeightKg !== null && target.lo !== null && target.lo === target.hi) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
+            {target && !(startOnly && roadTarget !== null) && !(data && data.targetWeightKg !== null && target.lo !== null && target.lo === target.hi) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={weightText} formatDay={formatDay} u={u} />}
             {data && <WeightGoalCard progress={data} fmt={fmt} />}
             {data && <WeightWeeks progress={data} fmt={fmt} />}
 
             {data && <WeightHistory entries={data.entries} fmt={fmt} />}
+            {/* Opciones al final, como en Apple Salud: no compiten con los datos. */}
+            {units && <HealthUnits value={units.value} onChange={units.onChange} error={units.error} />}
           </>
         ) : online && loadFailed ? (
           <section className="hm2-wt-empty" aria-labelledby="hm2-wt-empty-title" role="alert">
