@@ -1,7 +1,7 @@
 import { IonContent } from "@ionic/react";
 import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { useI18n } from "../../../i18n/I18nContext";
-import { sourceLabel } from "./vitals-format";
+import { deviceLabel, sourceLabel } from "./vitals-format";
 import type { VitalsFormat } from "./vitals-format";
 import { VITAL_METRICS } from "./vitals-store";
 import type { VitalDay, VitalMetric, VitalReading } from "./vitals-store";
@@ -18,7 +18,7 @@ export function VitalRecords({ days, metric, today, format }: {
     <>
       <span className="wv-row-meta">
         <time dateTime={entry.measuredAt}><b>{format.day(date, today)}</b><span className="wl-sr-only">, </span><span>{format.time(entry)}</span></time>
-        <span className="wv-row-source"><span>{t(sourceLabel(entry.source))}</span>{entry.device && <span>{entry.device}</span>}</span>
+        <span className="wv-row-source"><span>{t(sourceLabel(entry.source))}</span>{entry.device && <span>{deviceLabel(entry.device, t)}</span>}</span>
         {entry.note && <span className="wv-row-note">{entry.note}</span>}
       </span>
       <strong><span>{format.value(metric, entry.value)}</span> <small>{format.unit(metric)}</small></strong>

@@ -4,16 +4,22 @@ import { displayUnit, toDisplayValue } from "./unit-prefs";
 import type { UnitPrefs } from "./unit-prefs";
 import { calendarDays, vitalSeries } from "./vitals-trend";
 import { VITAL_SOURCES } from "./vitals-store";
+import { USER_ENTERED_DEVICE } from "../../../services/health/apple-vitals-sync";
 import type { VitalMetric, VitalReading, VitalValue } from "./vitals-store";
 
 const SOURCE_LABELS: Readonly<Record<string, string>> = {
-  ...VITAL_SOURCES, device: "Dispositivo", "health-connect": "Health Connect",
+  ...VITAL_SOURCES, apple: "Apple Salud", device: "Dispositivo", "health-connect": "Health Connect",
   patient: "Autorreportado", professional: "Consulta médica", lab: "Laboratorio",
   legacy: "Registro histórico", checkin: "Autorreportado",
 };
 
 export function sourceLabel(source: string) {
   return SOURCE_LABELS[source] ?? "Registro histórico";
+}
+
+/** Dispositivo de una lectura. El dato escrito a mano en Salud (DISENO §4.6) se lee «ingresado a mano». */
+export function deviceLabel(device: string | undefined, t: (key: string) => string) {
+  return device === USER_ENTERED_DEVICE ? t("ingresado a mano") : device;
 }
 
 type DatePart = "weekday" | "day" | "month" | "year";

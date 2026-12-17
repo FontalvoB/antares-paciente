@@ -61,6 +61,7 @@ import { PRIVACY_POLICY_URL } from "../utils/legalLinks";
 import { VitaEntry, openVita, useVitaPanel } from "../features/wellness/vita";
 import { PerlaOrb } from "../components/brand/PerlaOrb";
 import { WhatsAppLinkSheet } from "../components/WhatsAppLinkSheet";
+import { AppleHealthProfileSection } from "../features/wellness/health/AppleHealthConnection";
 import { HapticsSetting } from "../components/HapticsSetting";
 
 /**
@@ -475,6 +476,8 @@ export function ProfilePage() {
               >
                 <ContactSection />
                 <EmergencyContactSection collapsible />
+                {/* AWA-153: Apple Salud, junto a «Cuenta y preferencias». */}
+                <AppleHealthProfileSection />
                 <div className="pf-section-title">
                   <IonIcon icon={optionsOutline} aria-hidden="true" />
                   <h2 id="pf-account-title">{t("Cuenta y preferencias")}</h2>

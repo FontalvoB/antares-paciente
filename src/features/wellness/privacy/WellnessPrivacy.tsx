@@ -37,7 +37,7 @@ const SCOPES: Record<WellnessConsentScope, { title: string; label: string; descr
   "apple-health": {
     title: "Apple Health",
     label: "Acepto conectar Apple Health para ver mi actividad y progreso.",
-    description: "Al activar Apple Health, te pediremos acceso de lectura a pasos, distancia, energía de actividad, sueño, frecuencia cardíaca y frecuencia cardíaca en reposo. Podrás elegir qué compartir con la app. Los resúmenes que se sincronicen irán al servidor de Agentic Wellness AI para tu seguimiento.",
+    description: "Al activar Apple Salud, te pediremos acceso de lectura a pasos, distancia, energía de actividad, sueño, frecuencia cardíaca, frecuencia cardíaca en reposo, presión arterial, oxígeno en sangre, peso, temperatura y glucosa. Podrás elegir qué compartir con la app. Las lecturas que se sincronicen irán al servidor de Agentic Wellness AI para tu seguimiento y se verán en tus Vitales.",
   },
   notifications: {
     title: "Notificaciones del dispositivo",

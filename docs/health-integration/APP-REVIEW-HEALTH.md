@@ -1,5 +1,11 @@
 # App Review y privacidad — lectura de Apple Health / Health Connect (1.0)
 
+> **Actualizado con AWA-153 fase 1 (17-12-2026, aprobada por Luis).** La app lee también presión
+> arterial, oxígeno en sangre, peso, temperatura y glucosa, y lleva las 8 métricas de Vitales a
+> `PUT /api/v1/me/vitals` con el origen «Apple Salud». **D3 queda revertida; D4 sigue vigente:** la
+> lectura ocurre solo con la app en primer plano, sin `background-delivery` ni `UIBackgroundModes`.
+> La entrada nueva es Perfil › Conexiones › «Apple Salud».
+
 > Uso interno. No promete aprobación: describe estrategia, textos y riesgos. Los textos finales de
 > App Store Connect viven en `../docs/app-review/2026-11-21/` (raíz del workspace); este documento
 > **no los modifica**, indica qué habría que ajustar allí.
@@ -20,12 +26,24 @@
 | Energía activa                | `activeEnergyBurned`     | `ActiveCaloriesBurned`       | Resumen de actividad           |
 | Frecuencia cardíaca           | `heartRate`              | `HeartRate`                  | Tendencia diaria (estimación)  |
 | Frecuencia cardíaca en reposo | `restingHeartRate`       | `RestingHeartRate`           | Tendencia semanal (estimación) |
-| Sueño                         | `sleepAnalysis`          | `SleepSession`               | Hábitos de descanso            |
+| Sueño                         | `sleepAnalysis`          | `SleepSession`               | Hábitos de descanso; Vitales (horas por noche) |
+| Presión arterial (AWA-153)    | `bloodPressureSystolic`, `bloodPressureDiastolic` (correlación `bloodPressure`) | — | Vitales, cada lectura |
+| Oxígeno en sangre (AWA-153)   | `oxygenSaturation`       | —                            | Vitales, cada lectura (%)      |
+| Peso (AWA-153)                | `bodyMass`               | —                            | Vitales, cada lectura (kg)     |
+| Temperatura (AWA-153)         | `bodyTemperature`        | —                            | Vitales, cada lectura (°C); la temperatura de muñeca no se pide |
+| Glucosa (AWA-153)             | `bloodGlucose`           | —                            | Vitales, cada lectura (mg/dL)  |
+
+En Vitales, la frecuencia cardíaca se resume a la lectura más reciente de cada hora y los pasos van
+como total diario. Cada tipo que se pide se ve en una pestaña de Vitales (5.1.1, minimización).
 
 `[[CONFIRMAR: identificadores reales que solicita codex vía @capacitor/health-fitness v8; eliminar filas no solicitadas]]`.
-No se leen SpO2, presión arterial, glucosa, temperatura, ECG ni registros clínicos (decisión D3).
+D3 (no leer SpO2, presión, glucosa ni temperatura) quedó **revertida** por AWA-153. Siguen fuera ECG,
+registros clínicos y temperatura de muñeca. Android (Health Connect) no cambia en esta fase.
 
-Destino de los datos: `[[CONFIRMAR: (a) solo en el dispositivo, o (b) enviados al backend de Copp Adresd (AWS) para el seguimiento del programa con el equipo de acompañamiento]]`. Si (b): cifrado en tránsito (HTTPS), vinculado a la cuenta, no se comparte con terceros salvo encargados de tratamiento declarados, borrable con la eliminación de cuenta.
+Destino de los datos: **backend propio** (AWS). Cada lectura va a `PUT /api/v1/me/vitals` con HTTPS,
+ligada a la cuenta, con el UUID de la muestra de Salud como ID (idempotente). Se descarga y se borra
+con las herramientas de Privacidad y con la eliminación de cuenta. Vita **no** lee estas lecturas
+(`VitaClinicalReader` usa `clinical_measurements`).
 
 Compromisos (deben ser verdad en código y política):
 
@@ -44,20 +62,25 @@ HEALTH DATA / NO CONNECTED HARDWARE
 Version 1.0 does not connect to any hardware accessory. All Bluetooth functionality has been
 removed from this build. Instead, with the user's explicit permission, the app READS (read-only,
 no writes) a small set of wellness data that the user's own wearable app has already saved to
-Apple Health: steps, distance, active energy, heart rate, resting heart rate and sleep.
-This data is shown as estimates to track progress in a wellness program. It is not used for
-diagnosis or treatment, advertising, marketing or data mining, and it is not sold or stored in
+Apple Health: steps, distance, active energy, heart rate, resting heart rate, sleep, blood
+pressure, blood oxygen, weight, body temperature and blood glucose. Each type is shown in its own
+tab of the Vitals screen, labeled "Apple Health", next to manual entries. Readings happen only while
+the app is open (no background delivery). The app shows no diagnosis and no alerts by value; Vitals
+keeps the notice that readings are informational and do not replace a health professional.
+This data is not used for advertising, marketing or data mining, and it is not sold or stored in
 iCloud. Users can revoke access at any time in Settings > Health > Data Access & Devices.
 The feature is optional; the program works fully with manual logging.
 
 HOW TO TEST (no hardware needed)
-1. Open the Health app > Browse > Activity > Steps > Add Data, and add a few steps for today.
-   Optionally add Heart Rate and Sleep entries the same way.
+1. Open the Health app > Browse, and add data for today with "Add Data": Heart Rate 72,
+   Blood Pressure 120/80, Blood Oxygen 98 %, Steps 1000, Weight 70 kg, Body Temperature 36.6 °C,
+   Blood Glucose 95 mg/dL, and a Sleep entry for last night.
 2. Sign in to Copp Adresd with the demo account above.
-3. Tap "Connect" on Home (or Profile > Wearable and wellness data).
-4. Tap "Allow reading" > "Continue", enable the categories in the Health sheet and tap Allow.
-5. The screen shows "All set! Your wearable is connected" with today's steps.
-If no data was added in step 1, the app shows guidance and a "Log manually" option.
+3. Go to Profile > Connections > Apple Health and tap "Connect".
+4. Enable the categories in the Health sheet and tap Allow.
+5. Open Profile > Vital signs. Each reading appears once, labeled "Apple Health".
+   Closing and reopening the app does not duplicate them.
+If no data was added in step 1, Vitals stays empty and manual logging is available.
 The same flow works on iPad (iPadOS 17+, Health app available).
 ```
 
@@ -67,9 +90,9 @@ The same flow works on iPad (iPadOS 17+, Health app available).
 
 **iOS / iPadOS (17+)**
 
-1. App Salud > Explorar > Actividad > Pasos > **Añadir datos** (repetir con Frecuencia cardíaca, Sueño).
-2. Abrir Copp Adresd > Conectar > Autorizar lectura > Permitir.
-3. Esperado: estado éxito con los pasos añadidos. Para probar vacío: no añadir datos o desactivar el permiso en Ajustes > Salud.
+1. App Salud > Explorar > **Añadir datos** en cada tipo: frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa.
+2. Abrir Copp Adresd > Perfil > Conexiones > **Apple Salud** > Conectar > Permitir.
+3. Esperado: Perfil › Signos vitales muestra cada lectura una vez, con origen «Apple Salud». Al cerrar y abrir la app no se duplica. Para probar vacío: no añadir datos o desactivar el permiso en Ajustes > Salud.
 4. Simulador: HealthKit funciona en el simulador de iOS; añadir datos en la app Salud del simulador.
 
 **Android (13 / 14+)**
@@ -83,7 +106,7 @@ The same flow works on iPad (iPadOS 17+, Health app available).
 
 | Guía             | Qué exige                                                                                                                                                   | Cómo se cubre / qué falta                                                                                                                                                              |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1.4.1**        | Apps de salud que pueden dar datos inexactos; hardware conectado necesita documentación.                                                                    | Sin hardware conectado. Datos presentados como estimaciones de terceros, sin rangos clínicos ni alertas. No se leen métricas percibidas como médicas (D3).                             |
+| **1.4.1**        | Apps de salud que pueden dar datos inexactos; hardware conectado necesita documentación.                                                                    | Sin hardware conectado. Datos presentados como lecturas de terceros, sin rangos clínicos, diagnóstico ni alertas por valor; Vitales conserva el aviso «informativo, no reemplaza…». **AWA-153 suma presión, SpO2, glucosa y temperatura (D3 revertida): reabre la revisión 1.4.1**; dar un dato de prueba por tipo (§3).                             |
 | **2.1**          | App completa y probable por el revisor.                                                                                                                     | Instrucciones de prueba sin hardware (§3/§4). Cuenta demo funcional. Estado vacío con salida manual.                                                                                   |
 | **2.5.1**        | HealthKit solo para su propósito, y la integración debe identificarse claramente en la UI y en el texto de marketing.                                       | UI nombra "Apple Health". **Falta**: la descripción de App Store hoy habla de "accesorio por Bluetooth"; debe cambiar a "lee datos de Apple Health con tu permiso". Ver §7.            |
 | **5.1.1 (i–ii)** | Política de privacidad accesible; consentimiento; minimización; datos solo para el propósito declarado.                                                     | Pre-permiso con lista exacta de datos y propósito; solo los tipos que se muestran. Política debe incluir la sección HealthKit (§6). Etiquetas de privacidad de App Store actualizadas. |
@@ -104,7 +127,8 @@ Añadir a la política publicada (ES/EN). `[[CONFIRMAR: URL de la política y qu
 > **Datos de Apple Health y Health Connect.** Si lo autorizas, Copp Adresd lee de Apple Health
 > (iOS) o Health Connect (Android) los siguientes datos que tu accesorio de bienestar u otras apps
 > guardaron allí: pasos, distancia, energía activa, frecuencia cardíaca, frecuencia cardíaca en
-> reposo y sueño. Copp Adresd no escribe datos en Apple Health ni en Health Connect. Usamos estos
+> reposo, sueño y, en iOS, presión arterial, oxígeno en sangre, peso, temperatura y glucosa. Solo
+> los leemos mientras usas la app. Copp Adresd no escribe datos en Apple Health ni en Health Connect. Usamos estos
 > datos únicamente para mostrarte tu progreso y acompañar tus hábitos dentro del programa
 > [[CONFIRMAR: "y para que tu equipo de acompañamiento vea tu progreso"]]. Son estimaciones y no
 > se usan para diagnosticar ni tratar. No usamos estos datos para publicidad, marketing ni minería
@@ -117,7 +141,8 @@ Añadir a la política publicada (ES/EN). `[[CONFIRMAR: URL de la política y qu
 
 > **Apple Health and Health Connect data.** If you allow it, Copp Adresd reads from Apple Health
 > (iOS) or Health Connect (Android) the following data that your wellness wearable or other apps
-> saved there: steps, distance, active energy, heart rate, resting heart rate and sleep. Copp
+> saved there: steps, distance, active energy, heart rate, resting heart rate, sleep and, on iOS,
+> blood pressure, blood oxygen, weight, temperature and glucose, only while you use the app. Copp
 > Adresd does not write data to Apple Health or Health Connect. We use this data only to show your
 > progress and support your habits within the program [[CONFIRMAR: "and so your support team can
 > see your progress"]]. It consists of estimates and is not used for diagnosis or treatment. We do
@@ -154,5 +179,6 @@ Health Connect además exige que esta política sea accesible desde la pantalla 
 | Descripción/metadatos siguen hablando de Bluetooth o del anillo → 2.3.1/2.5.1 o reabre 1.4.1.                                               | Alta si no se ajusta | §7 antes de enviar; buscar "Bluetooth", "H59", "R88", "medir" en metadatos y capturas.          |
 | Restos de BLE en el binario (permisos `NSBluetooth*`, código que pide Bluetooth al arrancar) → pregunta del revisor o rechazo 2.1/5.1.1.    | Media                | Checklist de build (CHECKLIST §9).                                                              |
 | Datos de salud llegan a IA de terceros sin divulgación → 5.1.2(i)/5.1.3.                                                                    | Media                | D10; verificar payload del chat.                                                                |
+| AWA-153: presión, glucosa, SpO2 y temperatura se perciben como clínicas → 1.4.1.                                                               | Media                | Sin alertas ni diagnóstico; aviso de Vitales; dato de prueba por tipo en Notes (§3); política actualizada (§6). |
 | Política sin sección HealthKit o etiquetas de privacidad sin Health & Fitness → 5.1.1.                                                      | Media                | §5 y §6.                                                                                        |
 | La app del anillo del programa no escribe en Apple Health → usuarios reales sin datos (no es motivo de rechazo, sí de fracaso de producto). | Desconocida          | `[[CONFIRMAR]]` con el proveedor; guía honesta y registro manual.                               |

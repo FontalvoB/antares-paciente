@@ -59,6 +59,8 @@ beforeEach(() => {
     permissionRequests: 0,
     syncing: false, summary: [], lastSync: null, error: null,
     sync: state.sync, openSettings: state.openSettings,
+    connected: false, vitalsSyncedAt: null, vitalsSyncing: false, vitalsError: null,
+    syncVitals: vi.fn(), connect: vi.fn(), disconnect: vi.fn(),
   };
 });
 

@@ -203,7 +203,7 @@ describe("WellnessVitals", () => {
     expect(history().getByText(reading("82 lpm"))).toBeTruthy();
     expect(history().getByText(reading("81 lpm"))).toBeTruthy();
     expect(history().getByText("Manual")).toBeTruthy();
-    expect(history().getByText("Apple")).toBeTruthy();
+    expect(history().getByText("Apple Salud")).toBeTruthy();
     expect(history().getByText("Faltan datos para mostrar una tendencia.")).toBeTruthy();
     // La explicación completa está a un toque, con y sin datos suficientes.
     const disclaimer = () => history().getByText("La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.");

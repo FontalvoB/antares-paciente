@@ -60,12 +60,35 @@ interface HealthStatus {
 }
 
 type NativeRecord = Pick<HealthSample, "start" | "end" | "value" | "id">;
-const native = registerPlugin<{
+
+/** Muestra de Apple Salud tal como la entrega `readChanges` (AWA-153). */
+export interface AnchoredSample {
+  id: string;
+  start: number;
+  end: number;
+  value: number;
+  diastolic?: number;
+  bundle?: string;
+  device?: string;
+  userEntered?: boolean;
+}
+export interface AnchoredPage { samples: AnchoredSample[]; anchor?: string; more: boolean }
+
+export const native = registerPlugin<{
   status(): Promise<HealthStatus>;
   requestRead(): Promise<void>;
   read(options: { metric: HealthMetric; start: number; end: number }): Promise<{ records: NativeRecord[] }>;
   openSettings(): Promise<void>;
+  readChanges(options: { userId: string; type: string; anchor?: string }): Promise<AnchoredPage>;
+  commitAnchor(options: { userId: string; type: string; anchor: string }): Promise<void>;
+  resetAnchors(options: { userId?: string }): Promise<void>;
 }>("WellnessHealth");
+
+/** Lee un tipo de Inicio en un rango, con la misma limpieza que la lectura de 7 días. */
+export async function readHealthMetric(metric: HealthMetric, start: number, end: number): Promise<HealthSample[]> {
+  const { records } = await native.read({ metric, start, end });
+  return records.map(row => mapRecord(metric, "apple-health", row)).filter((row): row is HealthSample => row !== null);
+}
 
 const metrics = Object.keys(units) as HealthMetric[];
 

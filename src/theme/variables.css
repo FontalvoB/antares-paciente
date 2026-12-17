@@ -367,6 +367,10 @@ ion-app {
   --ui-step-exercise: var(--ui-primary); /* 6.0:1 */
   --ui-step-diet: var(--ui-success); /* 4.9:1 */
   --ui-step-vitals: #b4285a; /* 6.2:1 */
+  --ui-step-vitals-soft: #fbe9f0; /* fondo del ícono de Vitales; --ui-step-vitals encima da 5.5:1 */
+  /* Marca de Apple Salud en Conexiones (AWA-153): del rosa de Vitales al primario. Solo bajo
+     íconos blancos (no texto). */
+  --ui-health-gradient: linear-gradient(140deg, #d0457a, var(--ui-step-vitals) 45%, var(--ui-primary));
   --ui-step-emotional: #94570f; /* 5.8:1 */
   --ui-step-chest: #6b3fc6; /* 6.7:1 */
 

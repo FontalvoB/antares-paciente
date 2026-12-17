@@ -29,6 +29,7 @@ import { AppProvider, useApp } from "./context/AppContext";
 import { LegalConsentProvider } from "./context/LegalConsentContext";
 import { AiDisclosureProvider } from "./context/AiDisclosureContext";
 import { WearableProvider } from "./context/WearableContext";
+import { HealthProvider } from "./context/HealthContext";
 import { I18nProvider, useI18n } from "./i18n/I18nContext";
 import { useKeyboardInset } from "./hooks/useKeyboardInset";
 import { useStatusBarContrast } from "./hooks/useStatusBarContrast";
@@ -566,7 +567,10 @@ function Shell() {
             <AccountLegalStatusContext.Provider value={legalAccess.status}>
               <NotificationAnchor.Provider value={setNotificationAnchor}>
                 <SosAccessEnabled.Provider value={!showingMembershipGate && !awaitingPaidQuestionnaire}>
-                  <Router />
+                  {/* AWA-153: Apple Salud → Vitales (Perfil › Conexiones). */}
+                  <HealthProvider>
+                    <Router />
+                  </HealthProvider>
                 </SosAccessEnabled.Provider>
               </NotificationAnchor.Provider>
             </AccountLegalStatusContext.Provider>

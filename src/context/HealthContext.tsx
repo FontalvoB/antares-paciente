@@ -16,36 +16,23 @@ import { getAccessToken, onSessionInvalid } from "../utils/authApi";
 import { sessionUserId } from "../utils/sessionIdentity";
 import { HEALTH_ENABLED } from "../utils/features";
 import { readWellnessConsent, requireWellnessConsent } from "../features/wellness/privacy/privacy-consent-store";
+import { VITALS_CHANGED_EVENT } from "../features/wellness/vitals/vitals-api";
 
-import { canSyncDeviceVitals, syncVitalTotals } from "../features/wellness/vitals/vitals-devices";
+import { canSyncDeviceVitals } from "../features/wellness/vitals/vitals-devices";
+import { resetAppleAnchors, runAppleVitalsSync } from "../services/health/apple-vitals-runner";
 import { recordPilotEvent } from "../features/wellness/analytics/pilot-analytics";
 import { toLocalISODate } from "../utils/dates";
 
 const RESUME_THROTTLE_MS = 2_000;
 const saveErrorCodes = ["save-failed", "save-unavailable", "save-rejected"] as const;
 type SaveError = (typeof saveErrorCodes)[number];
-const vitalFields = ["steps", "sleepMinutes"] as const;
-type VitalField = (typeof vitalFields)[number];
-type VitalDelivery = { value: number; recordedAt?: string; saved: boolean };
-type DayDelivery = {
-  program: { fingerprint: string; input: DeviceMetricsInput; saved: boolean };
-  vitals: Partial<Record<VitalField, VitalDelivery>>;
-};
+type DayDelivery = { program: { fingerprint: string; input: DeviceMetricsInput; saved: boolean } };
 
 function dayDelivery(input: DeviceMetricsInput, previous?: DayDelivery): DayDelivery {
-  const { recordedAt, ...totals } = input;
+  const { recordedAt: _recordedAt, ...totals } = input;
   const fingerprint = JSON.stringify(totals);
   const program = previous?.program.fingerprint === fingerprint ? previous.program : { fingerprint, input, saved: false };
-  const vitals: DayDelivery["vitals"] = {};
-  for (const field of vitalFields) {
-    const value = input[field];
-    if (value === undefined) continue;
-    const prior = previous?.vitals[field];
-    // El resumen de hoy tiene un punto medio distinto en cada lectura. Un
-    // reintento sin cambios debe conservar la fecha y el ID de la captura.
-    vitals[field] = prior?.value === value ? prior : { value, recordedAt, saved: false };
-  }
-  return { program, vitals };
+  return { program };
 }
 
 function permissionRequestsFor(key: string | null) {
@@ -71,8 +58,14 @@ function useHealthSession(userId: string | null, active: boolean) {
   const controller = useRef<AbortController | null>(null);
   const deliveries = useRef(new Map<string, DayDelivery>());
   const saveErrors = useRef(new Map<string, SaveError>());
+  const resumeVitals = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
+    // DISENO §1: al cerrar sesión se olvidan las anclas de Apple Salud de esta cuenta.
+    const forgetAnchors = () => {
+      if (source !== "apple-health" || !userId) return;
+      try { void resetAppleAnchors(userId).catch(() => {}); } catch { /* Sin plugin no hay anclas. */ }
+    };
     const endSession = () => {
       controller.current?.abort();
       deliveries.current.clear();
@@ -80,10 +73,16 @@ function useHealthSession(userId: string | null, active: boolean) {
       setSummary([]);
       setLastSync(null);
       setSyncing(false);
+      forgetAnchors();
     };
     const stop = onSessionInvalid(endSession);
-    return () => { stop(); controller.current?.abort(); };
-  }, []);
+    return () => {
+      stop();
+      controller.current?.abort();
+      // «Cerrar sesión» borra el token antes de desmontar esta sesión; sin token, la sesión terminó.
+      if (!getAccessToken()) forgetAnchors();
+    };
+  }, [source, userId]);
 
   const sync = useCallback(async (mode: "request" | "manual" | "open" | "resume" | "retry" = "manual") => {
     const now = new Date();
@@ -149,7 +148,6 @@ function useHealthSession(userId: string | null, active: boolean) {
       const dates = new Set(days.map(day => day.date));
       for (const date of saveErrors.current.keys()) if (!dates.has(date)) saveErrors.current.delete(date);
       for (const date of deliveries.current.keys()) if (!dates.has(date)) deliveries.current.delete(date);
-      const canSendVital = () => current() && hasConsent() && canSyncDeviceVitals(userId);
       for (const day of days) {
         if (!current() || !hasConsent()) return;
         if (mode === "retry" && saveErrors.current.get(day.date) !== "save-failed") continue;
@@ -160,22 +158,7 @@ function useHealthSession(userId: string | null, active: boolean) {
         }
         const delivery = dayDelivery(input, deliveries.current.get(day.date));
         deliveries.current.set(day.date, delivery);
-        let vitalFailed = false;
-        if (source) {
-          for (const field of vitalFields) {
-            if (!canSendVital()) break;
-            const pendingVital = delivery.vitals[field];
-            if (!pendingVital || pendingVital.saved) continue;
-            try {
-              await syncVitalTotals(userId, { [field]: pendingVital.value, recordedAt: pendingVital.recordedAt },
-                source === "apple-health" ? "apple" : source, undefined, abort.signal);
-              // El consentimiento pudo retirarse mientras se calculaba el ID.
-              if (canSendVital()) pendingVital.saved = true;
-            } catch {
-              vitalFailed = true;
-            }
-          }
-        }
+        // AWA-153: Vitales ya no se llena desde este resumen de 7 días; lo hace la lectura por anclas.
         if (!current() || !hasConsent()) return;
         try {
           if (!delivery.program.saved) {
@@ -185,14 +168,13 @@ function useHealthSession(userId: string | null, active: boolean) {
             delivery.program.saved = true;
             updated = true;
           }
-          if (vitalFailed) throw new HealthError("save-failed");
           saveErrors.current.delete(day.date);
         } catch (cause) {
           if (!current()) return;
           const code = cause instanceof HealthError
             ? saveErrorCodes.find(code => code === cause.code)
             : undefined;
-          saveErrors.current.set(day.date, vitalFailed ? "save-failed" : code ?? "save-failed");
+          saveErrors.current.set(day.date, code ?? "save-failed");
         }
       }
       const remaining = new Set(saveErrors.current.values());
@@ -237,7 +219,9 @@ function useHealthSession(userId: string | null, active: boolean) {
     if (!source) return;
     let stopped = false;
     const listener = App.addListener("appStateChange", ({ isActive }) => {
-      if (!stopped && isActive && (active || requests.current > 0)) void sync("resume");
+      // La pantalla de accesorio quedó retirada (KAN-146): el resumen de Inicio solo se lee con ella abierta.
+      if (!stopped && isActive && active) void sync("resume");
+      if (!stopped && isActive) void resumeVitals.current?.();
     });
     return () => {
       stopped = true;
@@ -255,7 +239,90 @@ function useHealthSession(userId: string | null, active: boolean) {
     catch { setError("settings-failed"); }
   };
 
-  return { source, availability, permission, permissionRequests, summary, lastSync, syncing, error, sync, openSettings };
+  // AWA-153: Apple Salud → Vitales por anclas, en primer plano (al abrir, al volver y al conectar).
+  const vitalsKey = userId && source === "apple-health" ? `copp.health-vitals-v1.${userId}` : null;
+  const [vitalsSyncedAt, setVitalsSyncedAt] = useState<number | null>(() => {
+    try { return Number(vitalsKey && localStorage.getItem(vitalsKey)) || null; } catch { return null; }
+  });
+  const [vitalsSyncing, setVitalsSyncing] = useState(false);
+  const [vitalsError, setVitalsError] = useState<"failed" | "permission" | null>(null);
+  const vitalsAbort = useRef<AbortController | null>(null);
+  const vitalsRunning = useRef(false);
+  const connected = source === "apple-health" && permissionRequests > 0
+    && Boolean(userId && readWellnessConsent("apple-health", userId));
+
+  const syncVitals = useCallback(async () => {
+    if (source !== "apple-health" || !userId || vitalsRunning.current) return;
+    const allowed = () => requests.current > 0 && sessionUserId(getAccessToken()) === userId
+      && Boolean(readWellnessConsent("apple-health", userId)) && canSyncDeviceVitals(userId);
+    if (!allowed()) return;
+    const abort = new AbortController();
+    vitalsAbort.current = abort;
+    vitalsRunning.current = true;
+    setVitalsSyncing(true);
+    try {
+      const result = await runAppleVitalsSync(userId, abort.signal, allowed);
+      if (result.sent || result.conflicts) window.dispatchEvent(new Event(VITALS_CHANGED_EVENT));
+      if (abort.signal.aborted || result.stopped) return;
+      if (result.failed.length) { setVitalsError("failed"); return; }
+      const at = Date.now();
+      setVitalsSyncedAt(at);
+      setVitalsError(null);
+      try { if (vitalsKey) localStorage.setItem(vitalsKey, String(at)); } catch { /* Solo es la hora mostrada. */ }
+    } catch {
+      if (!abort.signal.aborted) setVitalsError("failed");
+    } finally {
+      vitalsRunning.current = false;
+      if (vitalsAbort.current === abort) setVitalsSyncing(false);
+    }
+  }, [source, userId, vitalsKey]);
+
+  resumeVitals.current = syncVitals;
+  useEffect(() => {
+    void syncVitals();
+    return () => vitalsAbort.current?.abort();
+  }, [syncVitals]);
+
+  /** Hoja «Apple Salud» › Conectar: consentimientos de la app, diálogo de iOS y primera lectura. */
+  const connect = async (): Promise<"connected" | "consent" | "permission"> => {
+    if (source !== "apple-health" || !userId) return "permission";
+    const openPrivacy = () => navigate("wellness-privacy");
+    if (!requireWellnessConsent("sensitive-data", userId, openPrivacy)
+      || !requireWellnessConsent("apple-health", userId, openPrivacy)) return "consent";
+    try {
+      await requestHealthPermissions();
+    } catch {
+      setVitalsError("permission");
+      return "permission";
+    }
+    const count = ++requests.current;
+    setPermissionRequests(count);
+    setPermission("unknown");
+    try { if (key) localStorage.setItem(key, String(count)); } catch { /* La sesión sigue funcionando. */ }
+    setVitalsError(null);
+    void syncVitals();
+    return "connected";
+  };
+
+  /** Deja de leer y borra las anclas. Lo ya guardado se queda; el permiso de iOS se quita en Ajustes. */
+  const disconnect = async () => {
+    vitalsAbort.current?.abort();
+    requests.current = 0;
+    setPermissionRequests(0);
+    setPermission("not-requested");
+    setVitalsSyncedAt(null);
+    setVitalsError(null);
+    try {
+      if (key) localStorage.removeItem(key);
+      if (vitalsKey) localStorage.removeItem(vitalsKey);
+    } catch { /* Sin almacenamiento no hay nada que borrar. */ }
+    if (userId) await resetAppleAnchors(userId).catch(() => {});
+  };
+
+  return {
+    source, availability, permission, permissionRequests, summary, lastSync, syncing, error, sync, openSettings,
+    connected, vitalsSyncedAt, vitalsSyncing, vitalsError, syncVitals, connect, disconnect,
+  };
 }
 
 const HealthContext = createContext<ReturnType<typeof useHealthSession> | null>(null);

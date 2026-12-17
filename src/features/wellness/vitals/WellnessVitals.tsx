@@ -16,7 +16,7 @@ import { WellnessGuidance } from "../WellnessGuidance";
 import { loadUnitPrefs } from "./unit-prefs";
 import type { CaptureScope } from "./useVitalCapture";
 import { VitalPanel } from "./VitalPanel";
-import { fetchVitals, importLocalVitals, vitalsApiEnabled } from "./vitals-api";
+import { fetchVitals, importLocalVitals, vitalsApiEnabled, VITALS_CHANGED_EVENT } from "./vitals-api";
 import { useVitalsFormat } from "./vitals-format";
 import { loadVitals, VITAL_METRIC_IDS, VITAL_METRICS } from "./vitals-store";
 import type { VitalMetric, Vitals } from "./vitals-store";
@@ -101,11 +101,14 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
     };
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const timer = window.setTimeout(refresh, Math.max(1, midnight.getTime() - Date.now()));
+    const onSynced = () => { if (server) setReload(x => x + 1); };
     window.addEventListener("storage", refresh);
+    window.addEventListener(VITALS_CHANGED_EVENT, onSynced);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("storage", refresh);
+      window.removeEventListener(VITALS_CHANGED_EVENT, onSynced);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [owner, now, server]);
