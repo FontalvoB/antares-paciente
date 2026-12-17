@@ -702,6 +702,8 @@
   background: linear-gradient(var(--hm2-card-angle),
     color-mix(in srgb, var(--ui-surface) var(--hm2-card-light), var(--hm2-card-soft)) 0%,
     color-mix(in srgb, var(--module-accent) var(--hm2-card-depth), var(--hm2-card-soft)) 100%);
+  /* Filo del tono del módulo a baja opacidad: despega las tarjetas moradas del fondo lavanda. */
+  border: 1px solid color-mix(in srgb, var(--module-accent) var(--hm2-card-edge, 14%), transparent);
   box-shadow: var(--ui-shadow-card);
   overflow: hidden;
 }
@@ -719,6 +721,9 @@
     --hm2-card-soft: color-mix(in srgb, var(--module-soft) 55%, var(--ui-surface-raised));
     --hm2-card-light: 35%;
     --hm2-card-depth: 6%;
+    --hm2-card-edge: 22%;
+    /* La sombra no se ve sobre el fondo oscuro: en su lugar, el filo y un brillo leve arriba. */
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ui-text) 8%, transparent);
   }
 }
 /* El objeto perlado llena la tarjeta (~76 % del lado): se lee como imagen, no como icono suelto. */
