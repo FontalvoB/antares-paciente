@@ -678,11 +678,14 @@
   gap: var(--ui-space-1);
   text-align: center;
 }
-.hm2-module-art { display: block; inline-size: 2.75rem; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; }
+/* El objeto perlado aprobado se luce a 54 pt, sin disco. Va en px: no crece con el texto y la
+   rejilla sigue en 3 columnas a 320 pt (`max-inline-size` lo protege si la columna se angosta). */
+.hm2-module-art { display: block; inline-size: 54px; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; }
 /* Nombre completo, nunca con «…»: parte entre palabras. Solo si la columna es más angosta que la
    palabra más larga («medicamentos», ~7,1 em; pasa con texto grande) se permite el guion: con
    guiones siempre activos, `balance` partía «Conec-tar» aunque la palabra cupiera. */
-.hm2-module-label { max-width: 100%; overflow-wrap: break-word; text-wrap: balance; }
+/* Reserva dos líneas: todas las celdas miden igual y los objetos quedan en la misma línea. */
+.hm2-module-label { max-width: 100%; min-block-size: 2lh; overflow-wrap: break-word; text-wrap: balance; }
 /* 5.625rem = 7,5 em del nombre (0,75rem): en rem sigue al tamaño de texto del sistema. */
 @container (max-width: 5.625rem) {
   .hm2-module-label { -webkit-hyphens: auto; hyphens: auto; }
