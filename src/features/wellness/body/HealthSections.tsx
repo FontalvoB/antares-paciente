@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal, IonNote } from "@ionic/react";
 import {
-  arrowDownOutline, arrowUpOutline, bodyOutline, chevronForward, close, flagOutline, heartOutline, informationCircleOutline,
+  bodyOutline, chevronForward, close, flagOutline, heartOutline, informationCircleOutline,
   pieChartOutline, resizeOutline, speedometerOutline, statsChartOutline, swapHorizontalOutline, watchOutline,
 } from "ionicons/icons";
 import { useReducedMotion } from "framer-motion";
@@ -221,7 +221,8 @@ export function HealthMeasures({ rows, ratio, format, loading, failed, onRetry }
     const meta = MEASURE_META[id];
     const value = latest && (meta.unit === "%" ? `${fmt.number(latest.value)} %` : format(latest.value));
     const delta = change !== null && change !== 0
-      ? meta.unit === "%" ? `${change > 0 ? "+" : "−"}${fmt.number(Math.abs(change))} %` : format(change, true)
+      // Un solo signo, el tipográfico: sin flecha que lo repita.
+      ? `${change > 0 ? "+" : "−"}${meta.unit === "%" ? `${fmt.number(Math.abs(change))} %` : format(Math.abs(change))}`
       : null;
     return (
       <IonItem key={id} className="hl-measure" lines="full" data-measure={id}>
@@ -234,7 +235,6 @@ export function HealthMeasures({ rows, ratio, format, loading, failed, onRetry }
           {value ? <strong>{value}</strong> : <span className="hl-dash">{t("Sin datos")}</span>}
           {delta && (
             <span className="hl-delta" data-down={change! < 0 || undefined}>
-              <IonIcon icon={change! < 0 ? arrowDownOutline : arrowUpOutline} aria-hidden="true" />
               {t("{delta} en 30 días", { delta })}
             </span>
           )}

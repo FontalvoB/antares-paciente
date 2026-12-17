@@ -174,7 +174,6 @@ ion-item .hl-glyph[slot="start"] { margin-inline-end: var(--ui-space-3); }
   color: var(--ui-text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.hl-delta ion-icon { font-size: 12px; }
 .hl-measure[data-measure="ratio"] .hl-delta[data-down] { color: var(--ui-success-ink); }
 
 /* Con texto grande, el valor baja debajo del nombre en vez de apretarlo. */
