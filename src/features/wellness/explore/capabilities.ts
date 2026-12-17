@@ -17,7 +17,7 @@ import exerciseArt from "../../../assets/explore/exercise.webp";
 import medicationsArt from "../../../assets/explore/medications.webp";
 import heartArt from "../../../assets/explore/heart.webp";
 import calendarArt from "../../../assets/profile-plan/year.webp";
-import bagArt from "../../../assets/explore/bag.webp";
+import goalArt from "../../../assets/profile-plan/goal.webp";
 import sirenArt from "../../../assets/explore/siren.webp";
 import moonArt from "../../../assets/explore/moon.webp";
 import waterArt from "../../../assets/explore/water.webp";
@@ -122,7 +122,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "goal", title: "Tu objetivo", label: "Metas", description: "Tu meta y cómo ajustarla.",
-    art: { src: bagArt, kind: "object", tint: tint.cream },
+    art: { src: goalArt, kind: "object", tint: tint.cream },
     status: "available", target: { screen: "wellness-goal" },
   },
   {
