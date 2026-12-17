@@ -603,7 +603,7 @@ describe("Módulos del nuevo Inicio", () => {
   it("Ver todo abre Medicamentos, Comunidad y Notificaciones; la barra abre el perfil", () => {
     seedPlan(0);
     render(<HomeWithDock />);
-    fireEvent.click(openExplore().getByText("Medicación"));
+    fireEvent.click(openExplore().getByText("Medicamentos"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
     expect(openExplore().queryByLabelText("Comunidad, Próximamente")).toBeNull();
     fireEvent.click(openExplore().getByLabelText("Comunidad. Clubs y retos con otros pacientes."));
