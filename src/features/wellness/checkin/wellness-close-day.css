@@ -560,6 +560,22 @@ ion-button.wc-measures::part(native) {
   backdrop-filter: blur(var(--ui-glass-blur));
 }
 
+/*
+ * Vita flota sobre el pie y no se mueve: el botón le deja su sitio en el lado
+ * donde está (derecha por defecto, izquierda si la persona la llevó ahí), como
+ * en Ejercicio. Sin condición de «aparcada»: si dependiera de eso, botón y
+ * Vita se empujarían el uno al otro.
+ */
+.patient-layout:has(.hm2-dock-vita) .wc-footer {
+  --wc-orb-room: max(0px, calc(var(--ui-orb-target) + var(--ui-space-4) - var(--wc-gutter)));
+}
+.patient-layout:has(.hm2-dock-vita) .wc-footer > :is(ion-button.wc-submit, .wc-error) {
+  margin-inline: 0 var(--wc-orb-room);
+}
+.patient-layout:has(.hm2-dock-vita[data-edge="left"]) .wc-footer > :is(ion-button.wc-submit, .wc-error) {
+  margin-inline: var(--wc-orb-room) 0;
+}
+
 .screen.wc-screen:not(.patient-layout *) > :is(.wc-scroll, .wc-footer) {
   padding-inline: max(var(--wc-gutter), env(safe-area-inset-left, 0px)) max(var(--wc-gutter), env(safe-area-inset-right, 0px));
 }
