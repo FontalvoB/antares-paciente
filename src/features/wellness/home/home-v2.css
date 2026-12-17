@@ -339,11 +339,12 @@
   justify-content: space-between;
   gap: var(--ui-space-2);
   color: var(--ui-text-secondary);
-  font: var(--ui-text-caption);
+  font: var(--ui-text-label);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .hm2-goal-end-target { display: inline-flex; align-items: center; gap: 3px; color: var(--ui-text); font-weight: 700; }
-.hm2-goal-end-target ion-icon { font-size: 11px; color: var(--ui-primary-pressed); }
+.hm2-goal-end-target ion-icon { font-size: .6875rem; color: var(--ui-primary-pressed); }
 @media (prefers-reduced-motion: no-preference) {
   .hm2-goal-fill { animation: hm2GoalFill 400ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: left center; }
   .hm2-goal-dot::after { animation: hm2GoalPing 2.4s ease-out 400ms infinite; }
