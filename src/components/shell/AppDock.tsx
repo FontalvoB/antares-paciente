@@ -9,6 +9,7 @@ import { useI18n } from "../../i18n/I18nContext";
 import { VitaBubbleHost } from "../../features/wellness/vita/VitaBubbleHost";
 import { openVita, vitaSource } from "../../features/wellness/vita/open-vita";
 import { useVitaPanel } from "../../features/wellness/vita";
+import { useVitaWakeListening } from "../../features/wellness/vita/wake-listening";
 import type { Screen } from "../../types";
 import type { TabScreen } from "../../navigation/back-stack";
 import {
@@ -43,6 +44,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
   const footer = useContext(PatientFooter);
   const { navigate, voiceOpen, voiceMinimized, openVoice } = useApp();
   const vita = useVitaPanel();
+  const listening = useVitaWakeListening();
   const { t } = useI18n();
   const activeCall = voiceOpen && voiceMinimized;
   const onVita = () => {
@@ -98,6 +100,7 @@ export function AppDock({ current, vitaOrb }: { current: Screen; vitaOrb?: DockV
           paused={vita.expanded || (voiceOpen && !voiceMinimized)}
           activeCall={activeCall}
           expanded={vita.expanded}
+          listening={listening}
         />
         <VitaBubbleHost key={current} source={vitaSource(current)} blocked={voiceOpen || vita.expanded} />
       </div>
