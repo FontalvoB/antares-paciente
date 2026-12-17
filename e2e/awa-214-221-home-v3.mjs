@@ -290,11 +290,16 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     const compass = page.getByRole("navigation", { name: es ? "Brújula" : "Compass" });
     const compassMore = compass.getByRole("button", { name: es ? "Más accesos" : "More shortcuts" });
     const homeScroll = page.locator(".hm2-content");
+    // Mismo borde que useCompassVisibility: el tope del botón «Siguiente paso» del plan
+    // (sin él, el fondo de la tarjeta). La barra se fija al pasar COMPASS_DOCK_TOP (6 px).
     const scrollToPlanEdge = (visiblePixels) => homeScroll.evaluate(async (el, pixels) => {
       const scroll = await el.getScrollElement();
-      const hero = el.querySelector(".hm2-hero");
-      scroll.scrollTop += hero.getBoundingClientRect().bottom - scroll.getBoundingClientRect().top - pixels;
-      return Math.round(hero.getBoundingClientRect().bottom - scroll.getBoundingClientRect().top);
+      const button = el.querySelector(".hm2-compass-inline");
+      const edge = () => button
+        ? button.getBoundingClientRect().top
+        : el.querySelector(".hm2-hero").getBoundingClientRect().bottom;
+      scroll.scrollTop += edge() - scroll.getBoundingClientRect().top - pixels;
+      return Math.round(edge() - scroll.getBoundingClientRect().top);
     }, visiblePixels);
     const scrollHomeTo = (edge) => homeScroll.evaluate(async (el, position) => {
       const scroll = await el.getScrollElement();
@@ -307,7 +312,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect(compassBar).toHaveAttribute("inert", "");
     assert.ok(await scrollToPlanEdge(12) > 0);
     await expect(compassBar).toBeHidden();
-    assert.ok(await scrollToPlanEdge(-12) < 0, "La tarjeta pasó por completo por encima del scroll");
+    assert.ok(await scrollToPlanEdge(-12) < 0, "El paso siguiente del plan pasó por encima del scroll");
     await expect(compassBar).toBeVisible();
     await expect(compass).toHaveAttribute("data-tone", "next");
     await expect(compass.getByRole("button", { name: es ? /Siguiente paso · 1 de 5.*Nutrición/ : /Next step · 1 of 5.*Nutrition/ })).toBeVisible();
