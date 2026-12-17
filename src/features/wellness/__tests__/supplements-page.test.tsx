@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nProvider } from "../../../i18n/I18nContext";
 import type { MedicationWorkspace } from "../../../utils/medicationsApi";
 import { SupplementsPage } from "../supplements/SupplementsPage";
@@ -60,7 +61,12 @@ vi.mock("@ionic/react", async (importOriginal) => ({
 }));
 
 // Sin animaciones: evitan AbortError de WAAPI en happy-dom al desmontar la vista.
-const withShell = (page: ReactNode) => render(<I18nProvider><MotionConfig skipAnimations>{page}</MotionConfig></I18nProvider>);
+// El registro busca en el catálogo con useQuery (AWA-236): necesita un QueryClient.
+const withShell = (page: ReactNode) => render(
+  <QueryClientProvider client={new QueryClient()}>
+    <I18nProvider><MotionConfig skipAnimations>{page}</MotionConfig></I18nProvider>
+  </QueryClientProvider>,
+);
 const renderPage = () => withShell(<SupplementsPage />);
 
 afterEach(() => {

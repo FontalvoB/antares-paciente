@@ -50,8 +50,16 @@ vi.mock("@ionic/react", () => {
         onKeyDown={onKeyDown} onChange={change(onIonInput)} />,
     IonTextarea: ({ label, value, disabled, onIonInput }: Field) =>
       <textarea aria-label={label} value={value ?? ""} disabled={disabled} onChange={change(onIonInput)} />,
-    IonSelect: ({ label, children }: { label?: string; children: ReactNode }) => <div role="listbox" aria-label={label}>{children}</div>,
-    IonSelectOption: ({ children }: { children: ReactNode }) => <div role="option" aria-selected="false">{children}</div>,
+    // El segmento real emite ionChange; aquí cada pestaña es un botón que lo emite.
+    IonSegment: ({ children, value, onIonChange, "aria-label": label }: { children: ReactNode; value: string; "aria-label"?: string;
+      onIonChange: (event: { detail: { value: string } }) => void }) => (
+      <div role="tablist" aria-label={label} data-value={value} onClick={(event) => {
+        const tab = (event.target as HTMLElement).closest<HTMLElement>("[data-segment]");
+        if (tab) onIonChange({ detail: { value: tab.dataset.segment ?? "" } });
+      }}>{children}</div>
+    ),
+    IonSegmentButton: ({ children, value }: { children: ReactNode; value: string }) =>
+      <button type="button" role="tab" data-segment={value}>{children}</button>,
     IonButton: ({ children, className, disabled, onClick, type }: ComponentProps<"button">) =>
       <button type={type ?? "button"} {...{ className, disabled, onClick }}>{children}</button>,
   };
@@ -88,10 +96,29 @@ afterEach(() => cleanup());
 describe("Registrar síntomas", () => {
   it("es una vista completa: título h1 con foco, sin diálogo ni botón Cerrar", () => {
     mount();
-    const title = screen.getByRole("heading", { level: 1, name: "Registrar síntomas" });
+    const title = screen.getByRole("heading", { level: 1, name: "Síntomas" });
     expect(document.activeElement).toBe(title);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
+  });
+
+  it("dos pestañas, Registrar y Reportes; lo escrito sigue ahí al volver", () => {
+    mount();
+    const tabs = screen.getByRole("tablist", { name: "Secciones de síntomas" });
+    expect(within(tabs).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Registrar", "Reportes"]);
+    expect(tabs.dataset.value).toBe("register");
+    fireEvent.click(sheet().getByRole("button", { name: "Mareo" }));
+    fireEvent.change(sheet().getByLabelText("Síntoma"), { target: { value: "Picazón" } });
+
+    fireEvent.click(within(tabs).getByRole("tab", { name: "Reportes" }));
+    expect(screen.getByRole("tablist").dataset.value).toBe("reports");
+    expect(sheet().queryByRole("button", { name: "Enviar reporte" })).toBeNull();
+    // El resumen aún carga: esqueleto, no un formulario a medias.
+    expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+
+    fireEvent.click(within(screen.getByRole("tablist")).getByRole("tab", { name: "Registrar" }));
+    expect(sheet().getByRole("button", { name: "Mareo" }).getAttribute("aria-pressed")).toBe("true");
+    expect((sheet().getByLabelText("Síntoma") as HTMLInputElement).value).toBe("Picazón");
   });
 
   it("sin permiso del módulo solo muestra el aviso y el SOS", () => {
@@ -101,6 +128,7 @@ describe("Registrar síntomas", () => {
     expect(screen.queryByLabelText("Síntoma")).toBeNull();
     expect(screen.getByText("Si es una urgencia, usa SOS.")).toBeTruthy();
     expect(screen.queryByText("Abrir SOS")).toBeNull();
+    expect(screen.queryByRole("tablist")).toBeNull();
   });
 
   it("mientras confirma el permiso muestra la carga, no el aviso de respaldo", () => {
@@ -194,6 +222,19 @@ describe("Registrar síntomas", () => {
     expect(state.report.mock.calls.map(([, body]) => body.clientRequestId)).toEqual(["req-1", "req-2"]);
   });
 
+  it("tras enviar, «Ver mis reportes» abre Reportes y deja Registrar limpio", async () => {
+    state.report.mockResolvedValue(undefined);
+    mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Hambre" }));
+    submit();
+    await flush();
+    fireEvent.click(sheet().getByRole("button", { name: "Ver mis reportes" }));
+    expect(screen.getByRole("tablist").dataset.value).toBe("reports");
+    fireEvent.click(within(screen.getByRole("tablist")).getByRole("tab", { name: "Registrar" }));
+    expect(sheet().getByRole("button", { name: "Hambre" }).getAttribute("aria-pressed")).toBe("false");
+    expect(sheet().getByRole("button", { name: "Enviar reporte" })).toBeTruthy();
+  });
+
   it("sin señal conserva el reporte y el reintento reutiliza el mismo id", async () => {
     state.report.mockRejectedValueOnce(new ApiError({ message: "x", errorType: "network" }))
       .mockRejectedValueOnce(new ApiError({ message: "x", errorType: "TIMEOUT" }))
@@ -255,15 +296,30 @@ describe("Registrar síntomas", () => {
     expect(sheet().queryByText("Reporte enviado")).toBeNull();
   });
 
-  it("Enter en «Síntoma» no envía: pasa a la intensidad elegida", () => {
+  it("Enter en «Síntoma» no envía: con texto lo agrega como ficha; vacío pasa a la intensidad", () => {
     mount();
-    const input = sheet().getByLabelText("Síntoma");
+    const input = sheet().getByLabelText("Síntoma") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Dolor de espalda" } });
-    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
-    input.dispatchEvent(enter);
-    expect(enter.defaultPrevented).toBe(true);
+    const enter = () => {
+      const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      act(() => { input.dispatchEvent(event); });
+      return event;
+    };
+    expect(enter().defaultPrevented).toBe(true);
+    expect(sheet().getByRole("button", { name: "Dolor de espalda" }).getAttribute("aria-pressed")).toBe("true");
+    expect(input.value).toBe("");
+    expect(sheet().getByText("1 elegido")).toBeTruthy();
+    expect(enter().defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(sheet().getByRole("radio", { name: /Leve/ }));
     expect(state.report).not.toHaveBeenCalled();
+  });
+
+  it("con varios síntomas cuenta los elegidos y pregunta la intensidad en general", () => {
+    mount();
+    fireEvent.click(sheet().getByRole("button", { name: "Mareo" }));
+    fireEvent.click(sheet().getByRole("button", { name: "Fatiga" }));
+    expect(sheet().getByText(/elegidos$/)).toBeTruthy();
+    expect(sheet().getByRole("group", { name: "¿Qué tan fuerte es, en general?" })).toBeTruthy();
   });
 
   it("si se sale de la vista mientras envía, confirma con un toast", async () => {
@@ -277,16 +333,28 @@ describe("Registrar síntomas", () => {
     expect(state.toast).toHaveBeenCalledWith("Reporte guardado", "ok");
   });
 
-  it("solo ofrece asociar un medicamento cuando hay tratamientos activos", () => {
+  it("el medicamento se elige con fichas que muestran el nombre completo", async () => {
     mount();
     fireEvent.click(sheet().getByRole("button", { name: "Agregar una nota" }));
-    expect(sheet().queryByRole("listbox", { name: "Medicamento asociado (opcional)" })).toBeNull();
+    expect(sheet().queryByRole("group", { name: "Medicamento asociado (opcional)" })).toBeNull();
     cleanup();
-    state.treatments = [{ id: "t1", name: "Metformina", status: "active" }, { id: "t2", name: "Antiguo", status: "ended" }];
+    const long = "0.5 ML vitamin K1 2 MG/ML Injection";
+    state.treatments = [{ id: "t1", name: "Metformina", status: "active" }, { id: "t2", name: "Antiguo", status: "ended" },
+      { id: "t3", name: long, status: "active" }];
+    state.report.mockResolvedValue({});
     mount();
     fireEvent.click(sheet().getByRole("button", { name: "Agregar medicamento o nota" }));
-    const select = sheet().getByRole("listbox", { name: "Medicamento asociado (opcional)" });
-    expect(within(select).getAllByRole("option").map((option) => option.textContent))
-      .toEqual(["Sin medicamento asociado", "Metformina"]);
+    const group = sheet().getByRole("group", { name: "Medicamento asociado (opcional)" });
+    expect(within(group).getAllByRole("radio").map((radio) => radio.closest("label")?.textContent))
+      .toEqual(["Ninguno", "Metformina", long]);
+    expect((within(group).getByRole("radio", { name: "Ninguno" }) as HTMLInputElement).checked).toBe(true);
+    // Junto a la elección va el aviso de que no indica la causa.
+    expect(within(group).getByText("Elegirlo al reportar no significa que sea la causa.")).toBeTruthy();
+    fireEvent.click(within(group).getByRole("radio", { name: long }));
+    expect((within(group).getByRole("radio", { name: long }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(sheet().getByRole("button", { name: "Hambre" }));
+    submit();
+    await flush();
+    expect(state.report).toHaveBeenCalledWith("owner-1", expect.objectContaining({ treatmentId: "t3", symptoms: ["Hambre"] }));
   });
 });

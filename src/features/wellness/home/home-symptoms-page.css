@@ -14,6 +14,64 @@
 
 /* Ritmo vertical de la vista. */
 .hm2-symptoms-page .hm2-page-inner { gap: var(--ui-space-3); }
+.hs-panel { display: grid; gap: var(--ui-space-3); min-width: 0; }
+.hs-panel[hidden] { display: none; }
+
+/* ---- Pestañas Registrar / Reportes (AWA-237) ----
+   Las de Medicamentos y Signos vitales: píldoras con ícono, la activa en índigo.
+   Viven en la cabecera fija y reparten el ancho. */
+.hm2-symptoms-page .hs-tabs {
+  --background: var(--hs-tile-fill);
+  width: 100%;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  box-shadow: none;
+}
+.hm2-symptoms-page .hs-tabs ion-segment-button {
+  flex: 1 0 auto;
+  min-width: auto;
+  min-height: var(--ui-target);
+  margin: 0;
+  --border-radius: var(--ui-radius-pill);
+  --indicator-color: var(--ui-primary);
+  --indicator-box-shadow: none;
+  --background-checked: transparent;
+  --color: var(--ui-text-secondary);
+  --color-checked: var(--ui-on-primary);
+  --color-focused: var(--ui-primary);
+  --color-hover: var(--ui-primary);
+  font: 600 .9375rem/1.2 var(--ui-font-sans);
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+.hm2-symptoms-page .hs-tabs ion-segment-button::before { border: 0; }
+.hm2-symptoms-page .hs-tabs ion-segment-button::part(native) { min-height: var(--ui-target); padding-block: 0; opacity: 1; }
+.hm2-symptoms-page .hs-tabs ion-segment-button::part(native):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: -3px;
+  border-radius: var(--ui-radius-pill);
+}
+.hm2-symptoms-page .hs-tabs ion-segment-button::part(indicator-background) {
+  background: var(--ui-primary);
+  border-radius: var(--ui-radius-pill);
+}
+.hm2-symptoms-page .hs-tabs ion-segment-button.segment-button-checked { --color-focused: var(--ui-on-primary); }
+.hm2-symptoms-page .hs-tabs ion-icon { flex: none; margin: 0 7px 0 0; color: currentColor; font-size: 1.125rem; }
+.hm2-symptoms-page .hs-tabs ion-segment-button span { white-space: nowrap; }
+/* Con texto grande el texto manda: los íconos se retiran y, si aun así no caben,
+   la barra se desplaza en horizontal (IonSegment scrollable) en vez de pisarse. */
+@container (width < 20em) {
+  .hm2-symptoms-page .hs-tabs ion-icon { display: none; }
+  .hm2-symptoms-page .hs-tabs ion-segment-button { --padding-start: 14px; --padding-end: 14px; }
+  /* Los bordes se desvanecen para anunciar que la barra sigue. */
+  .hm2-symptoms-page .hs-tabs {
+    mask-image: linear-gradient(to right, transparent, black var(--ui-space-4) calc(100% - var(--ui-space-4)), transparent);
+    scroll-padding-inline: var(--ui-space-4);
+  }
+}
+/* El título de la vista escala con el texto, como el resto (el token base va en px). */
+.hm2-symptoms-page .hm2-page-title { font-size: 1.75rem; }
 
 .hs-form {
   display: flex;
@@ -29,7 +87,7 @@
   justify-content: center;
   gap: 6px;
   margin: 0;
-  font: 500 13px/1.4 var(--ui-font-sans);
+  font: 500 0.8125rem/1.4 var(--ui-font-sans);
   color: var(--ui-text-secondary);
   text-align: center;
 }
@@ -62,7 +120,7 @@
   flex: 1 1 10em;
   margin: 0;
   padding-block: 8px;
-  font: 500 13px/1.4 var(--ui-font-sans);
+  font: 500 0.8125rem/1.4 var(--ui-font-sans);
   color: var(--ui-text);
 }
 .hm2-symptoms-page ion-button.hs-sos-button {
@@ -76,7 +134,7 @@
   --border-radius: var(--ui-radius-pill);
   --background-hover: color-mix(in srgb, var(--ui-sos) 8%, transparent);
   --background-activated: color-mix(in srgb, var(--ui-sos) 12%, transparent);
-  font: 650 14px/1.2 var(--ui-font-sans);
+  font: 650 0.875rem/1.2 var(--ui-font-sans);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -96,7 +154,7 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: var(--ui-radius-sm);
-  font: 500 13.5px/1.45 var(--ui-font-sans);
+  font: 500 0.8438rem/1.45 var(--ui-font-sans);
 }
 .hs-notice ion-icon { flex: none; font-size: 20px; margin-top: 1px; }
 .hs-notice[data-tone="offline"] { background: var(--ui-warning-soft); color: var(--ui-warning); }
@@ -118,19 +176,66 @@ fieldset.hs-card { min-inline-size: 0; }
   margin: 0 0 var(--ui-space-3);
   padding: 0;
   font: var(--ui-text-title-s);
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ui-text);
   letter-spacing: -.01em;
 }
 legend.hs-step { float: left; width: 100%; }
 legend.hs-step + * { clear: both; }
 
-/* ---- Síntomas frecuentes ---- */
-/* AWA-246: síntomas propios y «Agregar» (provisional, pendiente de diseño). */
+/* ---- Síntomas: varios a la vez y propios (AWA-237) ----
+   El título lleva a la derecha cuántos van elegidos; debajo, una línea dice que
+   se pueden elegir varios. Los propios aparecen como fichas ya marcadas en «Tus
+   síntomas»; el campo y «Agregar» van en la misma fila. */
+.hs-step-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); }
+.hs-step-row .hs-step { margin-bottom: 0; }
+.hs-count { flex: none; margin: 0; font: 600 0.8125rem/1.3 var(--ui-font-sans); color: var(--hs-selected-ink); font-variant-numeric: tabular-nums; }
+.hs-step-hint { margin: 2px 0 var(--ui-space-3); font-size: 0.875rem; line-height: 1.4; color: var(--ui-text-secondary); }
 /* Encima ya está el margen inferior de los atajos; debajo, el mismo espacio que separa los chips. */
-.hs-own-label { margin: 0 0 var(--ui-space-2); font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-muted, inherit); }
-/* Separado del campo con el mismo ritmo que dos campos seguidos. */
-.hs-add { margin: var(--ui-space-3) 0 0; }
+.hs-own-label { margin: 0 0 var(--ui-space-2); font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-secondary); }
+.hs-add-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-2); }
+.hm2-symptoms-page ion-button.hs-add {
+  min-height: 56px;
+  margin: 0;
+  --border-radius: var(--ui-radius-md);
+  --background: var(--hs-selected-fill);
+  --background-activated: var(--hs-selected-fill);
+  --color: var(--hs-selected-ink);
+  --box-shadow: none;
+  --padding-start: 14px;
+  --padding-end: 16px;
+  font: 600 0.9375rem/1.2 var(--ui-font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hm2-symptoms-page ion-button.hs-add.button-disabled { opacity: 1; --background: var(--hs-tile-fill); --color: var(--ui-text-secondary); }
+/* Con texto grande el botón baja bajo el campo en vez de estrecharlo. */
+@container hs-what (max-width: 19rem) {
+  .hs-add-row { grid-template-columns: minmax(0, 1fr); }
+}
+.hs-what { container: hs-what / inline-size; }
+
+/* ---- Medicamento asociado: fichas de opción única (AWA-237) ----
+   Reemplazan al desplegable, que recortaba nombres con dosis. El nombre
+   completo parte en varias líneas dentro de su ficha. */
+.hs-meds { min-inline-size: 0; margin: 0 0 var(--ui-space-3); padding: 0; border: 0; }
+.hs-meds-label {
+  display: flex; align-items: center; gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-2); padding: 0;
+  font: var(--ui-text-label); font-weight: 600; color: var(--ui-text);
+}
+.hs-meds-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.hs-med { position: relative; max-width: 100%; }
+.hs-med span { min-width: 0; overflow-wrap: anywhere; }
+.hs-med input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.hs-med[data-checked] { background: var(--hs-selected-fill); border-color: var(--hs-selected-line); color: var(--hs-selected-ink); }
+.hs-med[data-checked] ion-icon { color: var(--hs-selected-ink); }
+.hs-med[data-none]:not([data-checked]) ion-icon { color: var(--ui-text-secondary); }
+.hs-med:has(input:focus-visible) { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: var(--ui-focus-offset); }
+.hs-meds:disabled .hs-med { opacity: var(--ui-disabled-opacity); cursor: default; }
+.hs-meds-note { margin: var(--ui-space-2) 0 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ui-text-secondary); }
+
+/* ---- Síntomas frecuentes ---- */
 .hs-presets {
   display: flex;
   flex-wrap: wrap;
@@ -148,7 +253,7 @@ legend.hs-step + * { clear: both; }
   border-radius: var(--ui-radius-pill);
   background: var(--hs-tile-fill);
   color: var(--ui-text);
-  font: 600 14px/1.25 var(--ui-font-sans);
+  font: 600 0.875rem/1.25 var(--ui-font-sans);
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -189,7 +294,6 @@ legend.hs-step + * { clear: both; }
     background-color var(--motion-base) var(--motion-ease-standard);
 }
 .hs-field > ion-input,
-.hs-field > ion-select,
 .hs-field > ion-textarea { flex: 1 1 auto; min-width: 0; }
 .hs-field-rich { padding-inline-start: 10px; }
 .hs-field-rich .ins-art { flex: none; }
@@ -216,8 +320,7 @@ legend.hs-step + * { clear: both; }
   border: 0;
 }
 .hs-field ion-input,
-.hs-field ion-textarea,
-.hs-field ion-select {
+.hs-field ion-textarea {
   --padding-start: 0;
   --padding-end: 0;
   --color: var(--ui-text);
@@ -225,21 +328,18 @@ legend.hs-step + * { clear: both; }
   --placeholder-opacity: 1;
   --highlight-color-focused: var(--ui-primary);
   min-height: 56px;
-  font: 400 16px/1.4 var(--ui-font-sans);
+  font: 400 1rem/1.4 var(--ui-font-sans);
 }
 .hs-field ion-textarea,
 .hs-field ion-input { --border-width: 0; --highlight-height: 0; }
 .hs-field ion-textarea .textarea-wrapper,
 .hs-field ion-textarea .native-wrapper { border: 0; }
-.hs-field ion-select::part(label) { font: var(--ui-text-label); color: var(--ui-text-secondary); }
-.hs-field ion-select::part(icon) { color: var(--ui-text-secondary); opacity: 1; }
 .hs-field ion-input .label-text,
-.hs-field ion-textarea .label-text,
-.hs-field ion-select .label-text { font: var(--ui-text-label); color: var(--ui-text-secondary); }
+.hs-field ion-textarea .label-text { font: var(--ui-text-label); color: var(--ui-text-secondary); }
 .hs-field ion-textarea { --padding-bottom: 6px; }
 .hs-field-error {
   margin: 6px 2px 0;
-  font: 500 13px/1.4 var(--ui-font-sans);
+  font: 500 0.8125rem/1.4 var(--ui-font-sans);
   color: var(--ui-danger);
 }
 
@@ -313,11 +413,11 @@ legend.hs-step + * { clear: both; }
 .hs-severity-option:has(input:checked)[data-level="1"] .hs-bars i:nth-child(-n + 1),
 .hs-severity-option:has(input:checked)[data-level="2"] .hs-bars i:nth-child(-n + 2),
 .hs-severity-option:has(input:checked)[data-level="3"] .hs-bars i:nth-child(-n + 3) { background: var(--ui-primary); }
-.hs-severity-label { font: 700 15px/1.2 var(--ui-font-sans); }
+.hs-severity-label { font: 700 0.9375rem/1.2 var(--ui-font-sans); }
 /* Una sola pista, la de la opción elegida. */
 .hs-severity-hint {
   margin: var(--ui-space-2) 0 0;
-  font: 500 13px/1.35 var(--ui-font-sans);
+  font: 500 0.8125rem/1.35 var(--ui-font-sans);
   color: var(--ui-text-secondary);
   text-align: center;
 }
@@ -351,7 +451,7 @@ legend.hs-step + * { clear: both; }
   border-radius: var(--ui-radius-md);
   background: transparent;
   color: var(--ui-text);
-  font: 600 15px/1.25 var(--ui-font-sans);
+  font: 600 0.9375rem/1.25 var(--ui-font-sans);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -374,7 +474,7 @@ legend.hs-step + * { clear: both; }
   --color: var(--ui-on-primary);
   --border-radius: var(--ui-radius-pill);
   --box-shadow: 0 10px 22px color-mix(in srgb, var(--ui-primary) 26%, transparent);
-  font: 650 16px/1.2 var(--ui-font-sans);
+  font: 650 1rem/1.2 var(--ui-font-sans);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -394,7 +494,7 @@ legend.hs-step + * { clear: both; }
   min-height: var(--ui-target);
   margin: 0;
   --color: var(--ui-primary);
-  font: 600 15px/1.2 var(--ui-font-sans);
+  font: 600 0.9375rem/1.2 var(--ui-font-sans);
   text-transform: none;
 }
 
@@ -433,7 +533,7 @@ legend.hs-step + * { clear: both; }
   border-radius: var(--ui-radius-md);
   text-wrap: balance;
   background: var(--hs-tile-fill);
-  font: 600 14px/1.35 var(--ui-font-sans);
+  font: 600 0.875rem/1.35 var(--ui-font-sans);
   color: var(--ui-text);
   overflow-wrap: anywhere;
 }
