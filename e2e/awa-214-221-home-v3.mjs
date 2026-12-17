@@ -266,7 +266,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
       await expect(communityEntry.getByRole("button", { name: "Ir a Comunidad" })).toBeVisible();
     }
     await expect(page.getByRole("img", { name: es ? "Racha 7" : "Streak 7", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: es ? "Puntos 125" : "Points 125", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: es ? "Puntos 125. Ver detalle" : "Points 125. See details", exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: es ? "Racha 99" : "Streak 99", exact: true })).toHaveCount(0);
     const protocol = page.locator(".hm2-protocol");
     await expect(protocol.getByRole("listitem")).toHaveCount(5);
@@ -367,10 +367,10 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     await expect(toolbar.getByText(es ? "Racha" : "Streak", { exact: true })).toHaveCount(0);
     await expect(toolbar.getByText(es ? "Puntos" : "Points", { exact: true })).toHaveCount(0);
     await expect.poll(async () => {
-      const boxes = await toolbar.evaluate((el) => [...el.querySelectorAll(":scope > ion-button, .hm2-stat")]
+      const boxes = await toolbar.evaluate((el) => [...el.querySelectorAll(":scope > ion-button")]
         .map((node) => {
           const { left, right, top, bottom, height, width } = node.getBoundingClientRect();
-          const contentFits = [...node.querySelectorAll("ion-icon, ion-label")].every((child) => {
+          const contentFits = [...node.querySelectorAll("ion-icon, span")].every((child) => {
             const rect = child.getBoundingClientRect();
             return rect.left >= left && rect.right <= right && rect.top >= top && rect.bottom <= bottom;
           });
