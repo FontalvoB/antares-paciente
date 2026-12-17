@@ -47,7 +47,8 @@ export function useKeyboardInset(): void {
         const box = parent.getBoundingClientRect();
         const target = field && field.offsetHeight + 20 <= parent.clientHeight ? field : input;
         const rect = target.getBoundingClientRect();
-        const top = box.top + parent.clientTop + 10;
+        // Bajo la cabecera difuminada el campo no se lee: manda el margen de scroll.
+        const top = box.top + parent.clientTop + Math.max(10, parseFloat(getComputedStyle(parent).scrollPaddingTop) || 0);
         const bottom = box.top + parent.clientTop + parent.clientHeight - 10;
         if (rect.bottom > bottom) parent.scrollTop += rect.bottom - bottom;
         else if (rect.top < top) parent.scrollTop -= top - rect.top;

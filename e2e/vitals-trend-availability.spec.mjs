@@ -19,9 +19,13 @@ const labels = {
     profile: "Perfil",
     vitals: "Signos vitales",
     history: "Historial",
-    few: "No hay datos suficientes para mostrar una tendencia.",
+    few: "Faltan datos para mostrar una tendencia.",
+    about: "Qué muestra la gráfica",
     unavailable: "Tendencia no disponible.",
-    empty: "Sin registros en este período.",
+    empty: "Aún no hay registros",
+    all: "Ver todos",
+    records: "Frecuencia cardíaca",
+    close: "Cerrar",
     disclaimer:
       "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
     revisions: "Cambios del día",
@@ -35,8 +39,12 @@ const labels = {
     vitals: "Vital signs",
     history: "History",
     few: "Not enough data to show a trend.",
+    about: "What the chart shows",
     unavailable: "Trend unavailable.",
-    empty: "No records in this period.",
+    empty: "No records yet",
+    all: "View all",
+    records: "Heart rate",
+    close: "Close",
     disclaimer:
       "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
     revisions: "Changes that day",
@@ -202,15 +210,27 @@ for (const [lang, copy] of Object.entries(labels)) {
       await expect(rows).toHaveCount(3);
       await expect(history.getByText(copy.classification)).toHaveCount(0);
       await expect(history.getByRole("status")).toContainText(copy.unavailable);
-      await expect(history.getByRole("status")).toContainText(copy.disclaimer);
+      const disclaimer = history.getByText(copy.disclaimer, { exact: true });
+      await expect(disclaimer).toBeHidden();
+      await history.getByRole("button", { name: copy.about, exact: true }).click();
+      await expect(disclaimer).toBeVisible();
       await expect(history.getByRole("img")).toBeVisible();
       await expect(rows.first()).toContainText(copy.watch);
       await expect(
         rows.first().getByRole("heading", { name: copy.revisions }),
       ).toBeVisible();
 
+      // Los recientes son tres; «Ver todos» conserva el resto, también lo que
+      // queda fuera de los 90 días.
       await selectDays(90);
-      await expect(rows).toHaveCount(4);
+      await expect(rows).toHaveCount(3);
+      await expect(history.getByRole("img")).toHaveAttribute("aria-label", /68.*91/);
+      await history.getByText(copy.all, { exact: true }).click();
+      const sheet = page.locator("ion-modal.wv-records-sheet");
+      await expect(sheet.locator(".wv-days > li")).toHaveCount(5);
+      await expect(sheet.locator(".wv-days > li").first()).toContainText(copy.watch);
+      await sheet.getByRole("button", { name: copy.close, exact: true }).click();
+      await expect(sheet).toBeHidden();
       await expect(history.getByRole("status")).toContainText(copy.unavailable);
       await expect(history.getByText(copy.classification)).toHaveCount(0);
 
@@ -232,5 +252,139 @@ for (const [lang, copy] of Object.entries(labels)) {
       await expect(history.getByRole("img")).toHaveCount(0);
       await expect(history.getByText(copy.classification)).toHaveCount(0);
     });
+  });
+}
+
+/** WKWebView conserva el alto del documento y reduce solo el viewport visual. */
+async function keyboard(page, height) {
+  await page.evaluate((height) => {
+    Object.defineProperty(window.visualViewport, "height", {
+      configurable: true,
+      value: innerHeight - height,
+    });
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  }, height);
+}
+
+for (const [width, height, keys] of [[375, 812, 336], [375, 667, 260]]) {
+  test(`AWA-230 registrar con el teclado abierto en ${width}×${height}`, async ({ browser }, info) => {
+    const { baseURL, timezoneId } = info.project.use;
+    const context = await browser.newContext({ baseURL, timezoneId, viewport: { width, height }, hasTouch: true });
+    const page = await context.newPage();
+    const history = await openHistory(page, "es", true);
+    await page.getByRole("button", { name: "Ver mediciones", exact: true }).click();
+    const scroll = page.locator(".wv-scroll");
+    const tabs = page.getByRole("tablist", { name: "Mediciones", exact: true });
+    await expect.poll(async () => (await tabs.boundingBox()).y).toBeLessThan(260);
+    // Ningún contenido ensancha la página.
+    expect(await scroll.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    const register = history.getByRole("button", { name: "Registrar", exact: true });
+    await register.click({ trial: true });
+    const before = await scroll.evaluate((el) => el.scrollTop);
+    const place = await register.boundingBox();
+    await register.click();
+
+    const sheet = page.locator("ion-modal.wv-sheet");
+    const field = sheet.locator('ion-input[name="vital-value"] input');
+    const save = sheet.getByRole("button", { name: "Guardar medición", exact: true });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute("inputmode", "numeric");
+    for (const input of await sheet.locator("input.native-input").all()) {
+      // Por debajo de 16 px iOS acerca la página al enfocar.
+      expect(await input.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+    }
+
+    await keyboard(page, keys);
+    await expect(page.locator("html")).toHaveClass(/kb-open/);
+    const visible = height - keys;
+    const bottom = async (target) => {
+      const box = await target.boundingBox();
+      return box ? box.y + box.height : Infinity;
+    };
+    // El campo y Guardar caben a la vez sobre el teclado, con aire.
+    await expect.poll(() => bottom(save)).toBeLessThanOrEqual(visible - 8);
+    expect((await field.boundingBox()).y).toBeGreaterThanOrEqual(8);
+    expect(await bottom(field)).toBeLessThan((await save.boundingBox()).y);
+    await expect(page.getByRole("navigation", { name: "Secciones", exact: true })).not.toBeInViewport();
+
+    // Cerrar sin guardar conserva lo escrito y devuelve la pantalla a su sitio.
+    await field.fill("68");
+    // Con el dedo, como en el teléfono: el ratón quita el foco al pulsar y mueve la hoja antes de soltar.
+    await sheet.getByRole("button", { name: "Cerrar", exact: true }).tap();
+    await expect(sheet).toBeHidden();
+    await keyboard(page, 0);
+    await expect(page.locator("html")).not.toHaveClass(/kb-open/);
+    expect(await scroll.evaluate((el) => el.scrollTop)).toBe(before);
+    await expect.poll(async () => (await register.boundingBox()).y).toBeCloseTo(place.y, 0);
+    await register.click();
+    await expect(field).toHaveValue("68");
+    await save.click();
+    await expect(sheet).toBeHidden();
+    await expect(history.getByText("68 lpm", { exact: true })).toBeVisible();
+    await context.close();
+  });
+}
+
+test("AWA-230 presión: dos campos, paso solo al segundo y Guardar sobre el teclado en 375×667", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const history = await openHistory(page, "es", false);
+  await page.getByRole("button", { name: /^Presión arterial: / }).click();
+  await expect(page.getByRole("tab", { name: "Presión arterial" })).toHaveAttribute("aria-selected", "true");
+  await history.getByRole("button", { name: "Registrar", exact: true }).click();
+  const sheet = page.locator("ion-modal.wv-sheet");
+  const systolic = sheet.getByRole("textbox", { name: "Sistólica (mmHg)", exact: true });
+  const diastolic = sheet.getByRole("textbox", { name: "Diastólica (mmHg)", exact: true });
+  await expect(systolic).toBeFocused();
+  await expect(systolic).toHaveAttribute("inputmode", "decimal");
+  await keyboard(page, 260);
+  await page.keyboard.type("118");
+  await expect(diastolic).toBeFocused();
+  await page.keyboard.type("76");
+  await expect(systolic).toHaveValue("118");
+  await expect(diastolic).toHaveValue("76");
+  const save = sheet.getByRole("button", { name: "Guardar medición", exact: true });
+  for (const target of [systolic, diastolic, save]) {
+    await expect.poll(async () => {
+      const box = await target.boundingBox();
+      return box.x >= 0 && box.x + box.width <= 375 && box.y >= 8 && box.y + box.height <= 667 - 260 - 8;
+    }).toBe(true);
+  }
+  await save.click();
+  await expect(sheet).toBeHidden();
+  await expect(history.getByText("118/76 mmHg", { exact: true })).toBeVisible();
+});
+
+for (const [width, height] of [[375, 812], [393, 852], [440, 956]]) {
+  test(`AWA-230 Vita flota sin tapar y la principal es la entrada en ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const history = await openHistory(page, "es", true);
+    const scroll = page.locator(".wv-scroll");
+    const vita = page.locator(".hm2-dock-vita");
+    const top = () => scroll.evaluate((el) => el.scrollTop);
+    const above = async (target) => {
+      const [box, orb] = [await target.boundingBox(), await vita.boundingBox()];
+      expect(box.y + box.height).toBeLessThanOrEqual(orb.y + 1);
+    };
+
+    // Se entra por la principal, desde arriba, y los tabs no asoman.
+    const records = page.getByRole("button", { name: "Ver mediciones", exact: true });
+    await expect(page.getByText("Registra tus mediciones de bienestar de hoy.", { exact: true })).toBeInViewport();
+    expect(await top()).toBe(0);
+    await expect(page.getByRole("tablist", { name: "Mediciones", exact: true })).not.toBeInViewport();
+    await above(records);
+
+    await records.click();
+    const view = await scroll.evaluate((el) => el.clientHeight);
+    await expect.poll(top).toBeGreaterThanOrEqual(view - 1);
+    await above(history.getByRole("button", { name: "Registrar", exact: true }));
+
+    // Al final del scroll, la última lectura también sube por encima de Vita.
+    await scroll.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }));
+    await above(history.locator(".wv-days > li").last());
+
+    await scroll.evaluate((el) => el.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(records).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: /^Frecuencia cardíaca: / }).click();
+    await expect.poll(top).toBeGreaterThanOrEqual(view - 1);
   });
 }

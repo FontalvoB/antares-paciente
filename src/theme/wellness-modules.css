@@ -257,10 +257,6 @@ ion-modal.vita-panel-modal { --background: var(--wm-canvas); }
 }
 
 /* Comunidad y SOS conservan sus barras y estados propios. */
-body:not(.community-dark) .community-screen .com-main-nav {
-  background: linear-gradient(110deg, #eee1ef, #eae7f6 45%, #dbe4fa);
-  border-top: 1px solid var(--wm-line);
-}
 body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current {
   --background: var(--wm-surface-solid);
   --color: var(--wm-violet);

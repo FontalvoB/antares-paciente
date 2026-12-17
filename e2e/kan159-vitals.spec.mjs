@@ -92,8 +92,20 @@ async function openVitals(page) {
   await page.goto("/");
   await page.getByRole("navigation", { name: "Secciones", exact: true })
     .getByRole("button", { name: "Perfil", exact: true }).click();
-  await page.getByRole("region", { name: "Mi plan", exact: true })
-    .getByText("Signos vitales", { exact: true }).click();
+  const card = page.getByRole("region", { name: "Mi plan", exact: true })
+    .getByText("Signos vitales", { exact: true });
+  // La entrada animada de Perfil devuelve el scroll arriba: se espera a que termine y
+  // se aleja la tarjeta de Vita, que flota abajo.
+  const profile = page.locator(".pf-screen");
+  await expect(page.locator(".router-page").filter({ has: profile })).toHaveCSS("transform", "none");
+  await expect(profile).toHaveCSS("transform", "none");
+  await expect.poll(() => card.evaluate(async (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    await new Promise(resolve => setTimeout(resolve, 150));
+    const { top, bottom } = el.getBoundingClientRect();
+    return Math.abs((top + bottom) / 2 - innerHeight / 2) / innerHeight;
+  })).toBeLessThan(0.2);
+  await card.click();
   const heading = page.getByRole("heading", { name: "Signos vitales", exact: true });
   const consent = page.getByRole("checkbox", { name: /Acepto el uso de mis datos sensibles/ });
   await expect(heading.or(consent)).toBeVisible();
@@ -108,16 +120,29 @@ const metrics = (page) => page.getByRole("region", { name: "Mediciones", exact: 
 const history = (page) => page.getByRole("region", { name: "Historial", exact: true });
 const reading = (page, value) => history(page).getByText(value, { exact: true }).locator("xpath=..");
 const input = (page) => page.locator('ion-input[name="vital-value"] input');
-const metric = (page, name) => metrics(page).getByRole("button", { name: new RegExp("^" + name) });
-const metricCard = (page, name) => metrics(page).locator("ion-button").filter({ hasText: new RegExp("^" + name) });
+const metric = (page, name) => metrics(page).getByRole("tab", { name: new RegExp("^" + name) });
 const save = (page) => page.getByRole("button", { name: "Guardar medición", exact: true }).click();
 
+async function openCapture(page) {
+  if (await input(page).isVisible()) return;
+  await history(page).getByRole("button", { name: "Registrar", exact: true }).click();
+  await expect(input(page)).toBeVisible();
+}
+
+async function chooseSource(page, source) {
+  await page.locator(".wv-form ion-select").click();
+  await page.getByRole("radio", { name: source, exact: true }).click();
+  await expect(page.getByRole("radio", { name: source, exact: true })).toBeHidden();
+}
+
+async function writeNote(page, note) {
+  await openCapture(page);
+  await page.locator('ion-input[name="vital-note"] input').fill(note);
+}
+
 async function enter(page, value, { diastolic, source } = {}) {
-  if (source && source !== "Manual") {
-    await page.locator(".wv-form ion-select").click();
-    await page.getByRole("radio", { name: source, exact: true }).click();
-    await page.getByRole("button", { name: "Aceptar", exact: true }).click();
-  }
+  await openCapture(page);
+  if (source && source !== "Manual") await chooseSource(page, source);
   await input(page).fill(value);
   if (diastolic) await page.locator('ion-input[name="vital-diastolic"] input').fill(diastolic);
   await save(page);
@@ -150,7 +175,7 @@ test.describe("KAN-159 · regresión de la UI actual", { tag: "@regression" }, (
       { name: "Glucosa", value: "91", display: "91 mg/dL" },
     ];
 
-    await expect(metrics(page).getByRole("button")).toHaveCount(cases.length);
+    await expect(metrics(page).getByRole("tab")).toHaveCount(cases.length);
     for (const { name, value, diastolic, display } of cases) {
       await metric(page, name).click();
       await enter(page, value, { diastolic });
@@ -159,7 +184,8 @@ test.describe("KAN-159 · regresión de la UI actual", { tag: "@regression" }, (
     }
     await openVitals(page);
     for (const { name, display } of cases) {
-      await expect(metricCard(page, name).getByText(display, { exact: true })).toBeVisible();
+      await metric(page, name).click();
+      await expect(reading(page, display)).toBeVisible();
     }
   });
 
@@ -177,8 +203,9 @@ test.describe("KAN-159 · regresión de la UI actual", { tag: "@regression" }, (
     }
     await expect(history(page).locator(".wv-day")).toHaveCount(1);
     await expect(history(page).locator(".wv-previous li")).toHaveCount(2);
-    await expect(metricCard(page, "Frecuencia cardíaca")).toContainText("78 lpm");
-    await expect(metricCard(page, "Frecuencia cardíaca")).toContainText("Reloj");
+    await expect(page.locator(".wv-now")).toContainText("78 lpm");
+    await expect(history(page).locator(".wv-day > .wv-reading")).toContainText("Reloj");
+    await expect(page.getByRole("button", { name: "Frecuencia cardíaca: 78 lpm, Hoy", exact: true })).toBeVisible();
     await expect(history(page).locator("time")).toHaveCount(3);
     for (const { value, source, at } of observations) {
       const row = reading(page, value + " lpm");
@@ -215,12 +242,13 @@ test.describe("KAN-159 · regresión de la UI actual", { tag: "@regression" }, (
       await page.clock.setFixedTime(new Date(at));
       await enter(page, value);
       await expect(reading(page, value + " lpm").locator("time")).toHaveAttribute("datetime", at);
+      await expect(page.locator("ion-modal.wv-sheet")).toBeHidden();
     }
     await openVitals(page);
     await expect(history(page).locator(".wv-day")).toHaveCount(2);
     await expect(history(page).getByRole("heading", { name: "Cambios del día" })).toHaveCount(0);
-    await expect(reading(page, "71 lpm").locator("time")).toContainText("26/11/2026");
-    await expect(reading(page, "74 lpm").locator("time")).toContainText("27/11/2026");
+    await expect(reading(page, "71 lpm").locator("time")).toContainText("Ayer, 23:59");
+    await expect(reading(page, "74 lpm").locator("time")).toContainText("Hoy, 00:01");
   });
 });
 
@@ -236,7 +264,7 @@ test.describe("KAN-159 · aceptación de vitales de cuenta", { tag: "@acceptance
     const recorded = target => liveUrl
       ? history(target).locator(".wv-reading").filter({ hasText: note })
       : reading(target, "77 lpm");
-    if (liveUrl) await page.locator('ion-input[name="vital-note"] input').fill(note);
+    if (liveUrl) await writeNote(page, note);
     await enter(page, "77");
     await expect(recorded(page)).toContainText("77 lpm");
 
@@ -250,7 +278,7 @@ test.describe("KAN-159 · aceptación de vitales de cuenta", { tag: "@acceptance
         await second.clock.setFixedTime(new Date(fixedTime));
         await openVitals(second);
         if (id === otherOwner) {
-          await expect(history(second).getByText("Sin registros en este período.")).toBeVisible();
+          await expect(history(second).getByText("Aún no hay registros")).toBeVisible();
           await expect(recorded(second)).toHaveCount(0);
         } else {
           await expect(recorded(second),
@@ -305,14 +333,17 @@ test("inicia sesión por Gateway/Auth y registra, convierte y recupera una medic
   await expect(reading(page, "83,25 kg").locator("time")).toHaveAttribute("datetime", legacyTime);
 
   await metric(page, "Presión arterial").click();
+  await openCapture(page);
   await input(page).fill("70");
   await page.locator('ion-input[name="vital-diastolic"] input').fill("85");
   await save(page);
   await expect(page.getByRole("alert").getByText(/La sistólica debe ser mayor/)).toBeVisible();
+  await page.locator("ion-modal.wv-sheet").getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(page.locator("ion-modal.wv-sheet")).toBeHidden();
 
   await metric(page, "Peso").click();
   const note = "QA navegador " + Date.now();
-  await page.locator('ion-input[name="vital-note"] input').fill(note);
+  await writeNote(page, note);
   const saved = page.waitForResponse(response =>
     new URL(response.url()).pathname === "/api/v1/me/vitals" && response.request().method() === "PUT");
   await enter(page, "84,25");
@@ -338,7 +369,7 @@ test("recupera el guardado de cuenta cuando se pierde la respuesta sin duplicar 
   await page.clock.setFixedTime(new Date(fixedTime));
   await openVitals(page);
   const note = "Reintento QA " + randomUUID();
-  await page.locator('ion-input[name="vital-note"] input').fill(note);
+  await writeNote(page, note);
   await enter(page, "76");
   await expect(page.getByRole("alert").getByText("No se pudo guardar la medición. Inténtalo de nuevo.")).toBeVisible();
   await save(page);
@@ -389,7 +420,7 @@ test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => 
     await page.clock.setFixedTime(new Date(at)); // 01:00 Bogotá, 20:00 del día anterior en Honolulu.
     await openVitals(page);
     const note = "Fecha del perfil " + randomUUID();
-    await page.locator('ion-input[name="vital-note"] input').fill(note);
+    await writeNote(page, note);
     const saved = page.waitForResponse(response =>
       new URL(response.url()).pathname.endsWith("/me/vitals") && response.request().method() === "PUT");
     await enter(page, "79");
@@ -397,7 +428,7 @@ test.describe("KAN-159 · calendario del perfil", { tag: "@acceptance" }, () => 
     const row = history(page).locator(".wv-reading").filter({ hasText: note });
     await expect(row).toContainText("79 lpm");
     await expect(row.locator("time")).toHaveAttribute("datetime", at);
-    await expect(row.locator("time")).toContainText("27/11/2026");
+    await expect(row.locator("time")).toContainText("Hoy");
   });
 });
 
@@ -406,8 +437,8 @@ const trendCopy = {
     nav: "Secciones", profile: "Perfil", plan: "Mi plan", vitals: "Signos vitales",
     metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
     watch: "Reloj", revisions: "Cambios del día",
-    empty: "Sin registros en este período.",
-    few: "No hay datos suficientes para mostrar una tendencia.",
+    empty: "Aún no hay registros",
+    few: "Faltan datos para mostrar una tendencia.", about: "Qué muestra la gráfica",
     unavailable: "Tendencia no disponible.",
     disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
     category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
@@ -416,8 +447,8 @@ const trendCopy = {
     nav: "Sections", profile: "Profile", plan: "My plan", vitals: "Vital signs",
     metrics: "Measurements", history: "History", days: n => `${n} days`,
     watch: "Watch", revisions: "Changes that day",
-    empty: "No records in this period.",
-    few: "Not enough data to show a trend.",
+    empty: "No records yet",
+    few: "Not enough data to show a trend.", about: "What the chart shows",
     unavailable: "Trend unavailable.",
     disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
     category: /Trend:|Improving|Worsening|Steady/i,
@@ -491,11 +522,11 @@ test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" 
       const cards = page.getByRole("region", { name: copy.metrics, exact: true });
       const rows = chart.locator(".wv-days > li");
       const status = chart.getByRole("status");
-      await expect(cards.getByRole("button")).toHaveCount(trendMetrics.length);
+      await expect(cards.getByRole("tab")).toHaveCount(trendMetrics.length);
 
       for (const entry of trendMetrics) {
         await test.step(entry.metric, async () => {
-          await cards.getByText(entry[lang], { exact: true }).click();
+          await cards.getByRole("tab", { name: entry[lang] }).click();
           for (const [index, days] of [7, 30, 90].entries()) {
             await chart.getByText(copy.days(days), { exact: true }).click();
             await expect(rows).toHaveCount(index + 1);
@@ -511,7 +542,8 @@ test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" 
               await expect(status).toHaveText(copy.few);
             } else {
               await expect(status).toContainText(copy.unavailable);
-              await expect(status).toContainText(copy.disclaimer);
+              await chart.getByRole("button", { name: copy.about, exact: true }).click();
+              await expect(chart.getByText(copy.disclaimer)).toBeVisible();
             }
           }
         });
@@ -549,13 +581,12 @@ test("guarda los ocho tipos en la API real y conserva los metadatos de captura",
   for (const { name, value, diastolic, expected, source, device } of values) {
     await metric(page, name).click();
     if (source) {
-      await page.locator(".wv-form ion-select").click();
-      await page.getByRole("radio", { name: source, exact: true }).click();
-      await page.getByRole("button", { name: "Aceptar", exact: true }).click();
+      await openCapture(page);
+      await chooseSource(page, source);
     }
     if (device) await page.locator('ion-input[name="vital-device"] input').fill(device);
     const note = "Contrato QA " + randomUUID();
-    await page.locator('ion-input[name="vital-note"] input').fill(note);
+    await writeNote(page, note);
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/me/vitals")
       && r.request().method() === "PUT");
     await enter(page, value, { diastolic });

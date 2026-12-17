@@ -541,6 +541,7 @@ export function CommunityPage() {
   const seenPostIdsRef = useRef(new Set<string>());
 
   const heroRef = useRef<HTMLDivElement | null>(null);
+  const scopeRef = useRef<HTMLDivElement | null>(null);
   const [topbarOn, setTopbarOn] = useState(false);
   const topbarOnRef = useRef(false);
   useEffect(() => {
@@ -565,6 +566,8 @@ export function CommunityPage() {
           const fade = 1 - t * t * (3 - 2 * t);
           hero.style.opacity = String(fade);
           hero.style.transform = `translate3d(0, ${(-t * 40).toFixed(2)}px, 0)`;
+          // Con la cabecera ya fuera, los filtros están fijos y forman parte de la barra.
+          scopeRef.current?.toggleAttribute("data-stuck", st > hero.offsetTop + heroH);
         });
       }
       // Zona muerta <12px (micro-rebotes del dedo) antes de decidir nada.
@@ -942,7 +945,7 @@ export function CommunityPage() {
                         <img src={communityArtwork} alt="" width="84" height="58" />
                       </div>
                     </div>
-                      <div className="com-me-scope-row com-feed-sticky-tabs">
+                      <div className="com-me-scope-row com-feed-sticky-tabs" ref={scopeRef}>
                         <div className="com-scope">
                           <button
                             type="button"

@@ -105,12 +105,17 @@ Hoy **no existe** (AGENTS.md lo lista como migración futura). Las capturas en o
 detectar roturas (texto invisible, superficies Ionic que cambian solas). Implementarlo es un módulo
 aparte, después de Protocolo/Nutrición/Ejercicio.
 
+## Identidad que se conserva
+
+El índigo, los lilas, los degradados suaves, las superficies redondeadas y los botones píldora que ya usa la
+app son parte de su identidad: se conservan y se pulen (decisión de Luis, 2026-12-16). Los degradados salen de
+tokens, acompañan a la jerarquía y nunca bajan el contraste del texto ni tapan un dato.
+
 ## PROHIBIDO
 
-- Gradientes morado/azul (incluye `--aw-action-gradient` y `--ui-accent-gradient` en botones y
-  tarjetas: usar `--ui-primary` sólido; el gradiente queda solo para la orbe de marca de Vita).
+- Degradados morado/azul decorativos, sin función ni relación con los que ya usa la app.
 - Emojis como íconos (usar `ionicons` / SF Symbols vía `IonIcon`).
-- Botones píldora en todo (píldora solo para chips/filtros; CTA con radio del sistema).
+- Píldoras en todo: solo en el botón principal, tabs, chips y filtros.
 - Tarjetas con borde + sombra + radio grande en todo (elige una: superficie, o borde, o sombra).
 - Labels monospace o numeración decorativa "01/02/03".
 - Contraste < 4.5:1 en texto (3:1 en controles y texto ≥ 24 px).

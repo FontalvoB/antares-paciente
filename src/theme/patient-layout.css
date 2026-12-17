@@ -33,32 +33,152 @@
 /* Los halos decorativos de Inicio se recortan antes de ampliar el scroll. */
 .patient-page .hm2-inner { overflow-x: clip; }
 .patient-page .hm2-content::part(scroll) { overflow-x: hidden; }
-/* El contenido pasa por debajo de las barras. Se prolonga únicamente el
-   scroll principal para que un botón fijo de formulario siga fuera del dock. */
+/* En reposo el lienzo lo pinta una sola capa, el marco de la app: así la barra
+   de estado, la cabecera y el contenido no muestran costuras de otro color.
+   Durante el gesto de volver el panel recupera su superficie propia. */
+.patient-stage:not([data-edge-swipe], :has(> .patient-peek)),
+.patient-stage:not([data-edge-swipe], :has(> .patient-peek)) > .patient-layout,
+.patient-stage:not([data-edge-swipe], :has(> .patient-peek)) > .patient-layout > .patient-screen {
+  background: transparent;
+}
+
+/* ── Bordes difuminados del marco ──────────────────────────────────────
+   Único lugar donde el contenido se disuelve bajo la cabecera y sobre la
+   barra inferior. Es el difuminado de Inicio: una máscara fija sobre el
+   scroll principal, sin desenfoque, así que deslizar no cuesta más.
+   --shell-head   solape del scroll con la cabecera
+   --shell-foot   solape con las acciones de un flujo guiado (el dock no solapa:
+                  el scroll termina sobre él y nada queda tocable debajo)
+   --shell-fade-* tramo visible en el que el contenido aparece */
 .patient-layout {
   --shell-foot: 0px;
   --shell-head: 0px;
   --shell-orb-clearance: 0px;
+  --shell-fade-head: var(--ui-space-3);
+  --shell-fade-foot: 0px;
 }
-/* El pie con el dock es un elemento flex del marco: el scroll termina sobre
-   él (sin margen negativo) y solo reserva el sitio del orbe flotante. */
 html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
   --shell-orb-clearance: calc(var(--ui-orb-target) + var(--ui-space-1));
+  --shell-fade-foot: calc(var(--ui-space-6) + var(--ui-space-2));
 }
 .patient-layout:has(> .patient-footer > .guided-actions:not(:empty)) {
   --shell-foot: var(--ui-orb-target);
+  --shell-fade-foot: calc(var(--ui-space-6) + var(--ui-space-2));
 }
-.patient-screen:has(> .patient-toolbar) { --shell-head: var(--ui-space-6); }
+/* Solo se solapa el scroll que abre la pantalla: un encabezado propio delante
+   de él quedaría bajo la barra. */
+.patient-screen:has(> .patient-toolbar):has(.screen > :is(.screen-scroll, ion-content):first-child) {
+  --shell-head: var(--ui-space-6);
+  --shell-fade-head: var(--ui-space-2);
+}
 .patient-layout .patient-screen > .patient-toolbar {
   position: relative;
   z-index: var(--ui-z-dock);
-  background: linear-gradient(var(--ui-canvas), transparent);
+  background: transparent;
 }
+.patient-page { --shell-page-foot: 0px; margin-top: calc(-1 * var(--shell-head)); }
 .patient-screen:has(.screen-scroll, ion-content):not(:has(.screen-scroll ~ :is(footer, form, ion-footer, .chat-composer, .hm2-page-footer), .screen > ion-footer)) > .patient-page {
-  margin-block: calc(-1 * var(--shell-head)) calc(-1 * var(--shell-foot));
-  mask-image: linear-gradient(to bottom, transparent, black calc(var(--shell-head) + var(--ui-space-2)),
-    black calc(100% - var(--shell-foot) + var(--shell-fade-offset, var(--ui-space-2))),
-    transparent calc(100% - var(--shell-foot) * .49));
+  --shell-page-foot: var(--shell-foot);
+  margin-bottom: calc(-1 * var(--shell-foot));
+}
+/* El chat de Vita vive en su hoja, fuera del marco: mismo borde, sin solape. */
+ion-modal.vita-panel-modal .vita-panel-log {
+  --shell-head: 0px;
+  --shell-page-foot: 0px;
+  --shell-fade-head: var(--ui-space-3);
+  --shell-fade-foot: var(--ui-space-5);
+}
+.patient-page .screen > :is(.screen-scroll, ion-content),
+ion-modal.vita-panel-modal .vita-panel-log {
+  --edge-head: calc(var(--shell-head) + var(--shell-fade-head));
+  --edge-foot: calc(100% - .49 * var(--shell-page-foot));
+  mask-image: linear-gradient(to bottom,
+    transparent, rgb(0 0 0 / .06) calc(.4 * var(--edge-head)), rgb(0 0 0 / .5) calc(.72 * var(--edge-head)), black var(--edge-head),
+    black calc(var(--edge-foot) - var(--shell-fade-foot)), rgb(0 0 0 / .55) calc(var(--edge-foot) - .45 * var(--shell-fade-foot)), transparent var(--edge-foot));
+}
+/* Lo que una pantalla deja fijo sobre su scroll (el aviso legal de Signos
+   vitales, el título de Medicación) es parte de la cabecera. El contenido termina de desvanecerse antes de llegar
+   al texto, así que su contraste no depende de lo que pase por debajo. */
+.patient-page .screen > .shell-note {
+  position: relative;
+  z-index: var(--ui-z-header);
+  flex: none;
+  padding: 2px max(var(--ui-space-4), calc((100% - 680px) / 2)) var(--ui-space-3);
+}
+.patient-page .screen > .shell-note + .screen-scroll {
+  --shell-head: var(--ui-space-3);
+  --shell-fade-head: var(--ui-space-3);
+  margin-top: calc(-1 * var(--shell-head));
+}
+/* Comunidad pinta su propio lienzo y lleva su propia barra. En los dos bordes el
+   lienzo es el del marco, para que cabecera, publicaciones y barras se fundan. */
+.patient-page .screen.community-screen {
+  --com-nav-size: 74px;
+  background-color: var(--ui-canvas);
+}
+/* Sin filtros fijos, las portadas también nacen de la cabecera. */
+.patient-page .screen.community-screen:not(.community-feed-active) {
+  mask-image: linear-gradient(to bottom, transparent, black calc(2 * var(--shell-head)));
+}
+.patient-page .screen.community-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ui-canvas) calc(var(--shell-head) + 60px), transparent calc(var(--shell-head) + 160px)),
+    linear-gradient(to top, var(--ui-canvas) var(--com-nav-size), transparent calc(var(--com-nav-size) + 100px));
+  pointer-events: none;
+}
+.patient-page .screen.community-screen > .com-scroll {
+  --shell-fade-foot: var(--ui-space-6);
+  --edge-foot: calc(100% - var(--com-nav-size));
+  position: relative;
+}
+/* Los filtros quedan fijos bajo la cabecera y pasan a ser parte de ella: lo que
+   sube se disuelve antes de alcanzarlos, como bajo los tabs de Signos vitales. */
+.patient-page .community-screen .com-feed-sticky-tabs { top: var(--shell-head); }
+.patient-page .community-screen .com-feed-sticky-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--shell-head)) 0 calc(-1 * var(--ui-space-3));
+  background: linear-gradient(var(--ui-canvas) calc(100% - var(--ui-space-5)), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.patient-page .community-screen .com-feed-sticky-tabs[data-stuck]::before { opacity: 1; }
+/* Sin caja: las publicaciones se desvanecen encima. Las cinco pestañas ocupan el
+   ancho que Vita deja libre, del lado en que esté; su ancho sigue al texto para que
+   quepan también en 320 px. El marco ya aplicó el área segura inferior. */
+.patient-page .screen.community-screen .com-main-nav {
+  box-sizing: border-box;
+  height: var(--com-nav-size);
+  padding: 7px var(--ui-space-2) 9px;
+  padding-inline-end: calc(var(--ui-space-3) + var(--shell-orb-clearance));
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.patient-layout:has(.hm2-dock-vita[data-edge="left"]) .screen.community-screen .com-main-nav {
+  padding-inline: calc(var(--ui-space-3) + var(--shell-orb-clearance)) var(--ui-space-2);
+}
+/* Anclado a la pantalla: fijo a la ventana, WebKit lo dejaba a media altura tras la entrada. */
+.patient-page .community-screen .comfab-wrap {
+  position: absolute;
+  bottom: calc(var(--com-nav-size) + var(--ui-space-6));
+}
+.patient-page .community-screen .com-main-nav ion-button { flex: 1 1 auto; min-width: 40px; }
+.patient-page .community-screen .com-main-nav ion-button::part(native) { padding-inline: 0; overflow: visible; }
+@media (max-width: 359px) {
+  .patient-page .screen.community-screen .com-main-nav { padding-inline-start: 2px; }
+  .patient-page .community-screen .com-main-nav .com-nav-content > span { letter-spacing: -.02em; }
+}
+/* Sin transparencias no hay contenido a medias: se corta al borde de la barra. */
+@media (prefers-reduced-transparency: reduce) {
+  .patient-page .screen > :is(.screen-scroll, ion-content),
+  ion-modal.vita-panel-modal .vita-panel-log {
+    mask-image: linear-gradient(to bottom, transparent var(--shell-head), black 0, black var(--edge-foot), transparent 0);
+  }
 }
 .patient-page .screen-scroll:not(ion-content)::before,
 .patient-page .screen-scroll:not(ion-content)::after {
@@ -91,9 +211,6 @@ html:not(.kb-open) .patient-layout:has(> .patient-footer > .app-dock) {
   gap: var(--ui-space-2);
   padding: var(--ui-space-1) max(var(--ui-space-4), calc((100% - 680px) / 2));
   background: var(--ui-canvas);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .patient-layout .patient-screen > .patient-toolbar { background: var(--ui-canvas); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .wh-header .patient-toolbar { background: transparent; padding: 0 0 8px; }
 .patient-toolbar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--ui-space-1); flex: none; }
@@ -155,13 +272,10 @@ ion-popover.patient-menu {
 /* El marco ya consumió el inset superior. Conservar el espaciado propio de
    cada módulo sin repetir la altura de la isla dinámica en sus cabeceras. */
 .patient-page .wh-screen .screen-scroll.wh-scroll { padding-top: 8px; }
-.patient-page .wv-notice { padding-top: 6px; }
 /* AWA-199: Nutrición repetía el inset superior (franja muerta de ~47 px en iPhone). */
 .patient-page .wl-diet-header { padding-top: 12px; }
 .patient-page .wy-header { margin-block-start: 12px; padding-block-start: 16px; }
-.patient-page .medications-header { padding-block-start: 12px; }
 .patient-page .community-screen :is(.com-feed-header, .com-discover-header) { padding-block-start: 16px; }
-.patient-page .community-screen .com-feed-sticky-tabs { top: 0; }
 .app-safe-viewport .auth-lang { top: 12px; }
 .app-safe-viewport .auth-scroll { padding-block-start: 30px; }
 .kb-open .app-safe-viewport .auth-scroll { padding-block-start: 16px; }

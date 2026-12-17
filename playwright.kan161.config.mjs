@@ -5,7 +5,7 @@ const externalUrl = process.env.KAN161_APP_URL;
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: ["vitals-trend-availability.spec.mjs", "kan173-matrix.spec.mjs"],
+  testMatch: ["vitals-trend-availability.spec.mjs", "kan173-matrix.spec.mjs", "community-chrome.spec.mjs"],
   forbidOnly: Boolean(process.env.CI),
   // WebKit ha fallado intermitentemente al montar Perfil en el runner; un
   // reintento evita bloquear el upload automatico por un flake de navegador.

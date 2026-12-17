@@ -37,25 +37,6 @@
 
 /* Lienzo perla con las dos luces radiales de TOKENS (iris 14 %, aqua 10 %). */
 .wl-diet-scroll.wp-scroll.wl-pv {
-  /* AWA-199: borde de desplazamiento suave bajo la barra común (iOS); el
-     contenido ya no asoma cortado en seco bajo la cabecera. */
-  /* Y lo mismo abajo, contra el compositor de Vita (que va en flujo, fuera del
-     scroll): la tarjeta que queda a medias se lee como «sigue debajo», no como
-     tapada. El relleno inferior del cuerpo deja el final libre de este fundido. */
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    #000 14px,
-    #000 calc(100% - 24px),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    #000 14px,
-    #000 calc(100% - 24px),
-    transparent
-  );
   background: var(--ui-canvas);
 }
 

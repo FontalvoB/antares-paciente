@@ -17,6 +17,11 @@ vi.mock("../../../components/Screen", () => ({
   Scroll: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 const locale = vi.hoisted(() => ({ lang: "es" }));
+// La hoja real tiene sus propias pruebas; aquí importa que solo exista abierta.
+vi.mock("../../../components/shell/PatientSheet", () => ({
+  PatientSheet: ({ children, heading, isOpen }: { children: ReactNode; heading: string; isOpen: boolean }) =>
+    isOpen ? <div role="dialog" aria-label={heading}>{children}</div> : null,
+}));
 vi.mock("../../../i18n/I18nContext", () => ({
   useI18n: () => ({
     lang: locale.lang,
@@ -28,25 +33,27 @@ vi.mock("@ionic/react", () => ({
   IonNote: ({ children }: { children: ReactNode }) => <span role="note">{children}</span>,
   IonBadge: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   IonIcon: () => null,
+  IonSkeletonText: () => null,
+  IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   IonButton: ({ children, onClick, type = "button", disabled, ...props }: ComponentProps<"button">) =>
     <button aria-label={props["aria-label"]} aria-pressed={props["aria-pressed"]} {...{ onClick, type, disabled }}>
       {children}
     </button>,
-  IonInput: ({ label, value, onIonInput, className, errorText }: {
-    label: string; value: string; className?: string; errorText?: string;
-    onIonInput: (event: { detail: { value: string } }) => void;
+  IonInput: ({ label, "aria-label": name, value, onIonInput, className, errorText, inputmode }: {
+    label?: string; "aria-label"?: string; inputmode?: "numeric" | "decimal"; value: string; className?: string; errorText?: string;
+    onIonInput: (event: { detail: { value: string }; target: { value: string } }) => void;
   }) => (
     <>
-      <label>{label}<input value={value} onChange={(event) =>
-        onIonInput({ detail: { value: event.currentTarget.value } })} /></label>
+      <label>{label ?? name}<input value={value} inputMode={inputmode} onChange={(event) =>
+        onIonInput({ detail: { value: event.currentTarget.value }, target: event.currentTarget })} /></label>
       {className?.includes("ion-invalid") && errorText && <div role="alert">{errorText}</div>}
     </>
   ),
-  IonSelect: ({ children, label, value, onIonChange }: {
-    children: ReactNode; label: string; value: string;
+  IonSelect: ({ children, label, "aria-label": name, value, onIonChange }: {
+    children: ReactNode; label: string; "aria-label"?: string; value: string;
     onIonChange: (event: { detail: { value: string } }) => void;
   }) => (
-    <label>{label}<select value={value} onChange={(event) =>
+    <label>{name ?? label}<select value={value} onChange={(event) =>
       onIonChange({ detail: { value: event.currentTarget.value } })}>{children}</select></label>
   ),
   IonSelectOption: ({ children, value }: ComponentProps<"option">) => <option value={value}>{children}</option>,
@@ -70,6 +77,9 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+const tab = (name: string) => screen.getByRole("tab", { name });
+/** El valor y su unidad tienen tamaños distintos dentro de la misma lectura. */
+const reading = (text: string) => (_: string, node: Element | null) => node?.tagName === "STRONG" && node.textContent === text;
 const history = () => within(screen.getByRole("region", { name: "Historial" }));
 
 function dayAgo(days: number) {
@@ -79,16 +89,44 @@ function dayAgo(days: number) {
 }
 
 describe("WellnessVitals", () => {
-  it("el resumen cuenta solo registros de hoy y respeta pasos en cero", async () => {
+  it("el resumen muestra la última lectura con su fecha, respeta pasos en cero y solo llama hoy a lo de hoy", async () => {
     await saveVital("patient", "steps", 0, "manual");
     await saveVital("patient", "heartRate", 71, "manual", dayAgo(1));
     render(<WellnessVitals />);
-    const summary = within(screen.getByRole("group", { name: "Mediciones de hoy" }));
-    expect(summary.getByText("0")).toBeTruthy();
-    expect(summary.queryByText("71")).toBeNull();
-    expect(screen.getByText("1/8")).toBeTruthy();
+    expect(screen.queryByText("Mediciones de hoy")).toBeNull();
+    const summary = within(screen.getByRole("group", { name: "Últimas mediciones" }));
+    expect(summary.getByRole("button", { name: "Pasos: 0 pasos, Hoy" })).toBeTruthy();
+    // Una lectura de ayer se ve, pero nunca sin decir que es de ayer.
+    const heart = summary.getByRole("button", { name: "Frecuencia cardíaca: 71 lpm, Ayer" });
+    expect(within(heart).getByText("Ayer")).toBeTruthy();
+    expect(summary.getByRole("button", { name: "Sueño: Sin registros" })).toBeTruthy();
+    expect(summary.getAllByText("Hoy")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Ver mediciones" }));
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Mediciones" }));
+  });
+  it("el resumen dice «Mediciones de hoy» si todo lo que muestra es de hoy", async () => {
+    await saveVital("patient", "heartRate", 71, "manual");
+    // La temperatura de ayer no sale en el resumen: no cambia su título.
+    await saveVital("patient", "temperature", 36.5, "manual", dayAgo(1));
+    render(<WellnessVitals />);
+    expect(screen.getByRole("heading", { name: "Mediciones de hoy" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Mediciones de hoy" })).toBeTruthy();
+  });
+  it("cada acceso abre la pestaña de su medición", () => {
+    render(<WellnessVitals />);
+    expect(tab("Frecuencia cardíaca").getAttribute("aria-selected")).toBe("true");
+    for (const name of ["Saturación de oxígeno (SpO₂)", "Presión arterial", "Sueño", "Pasos"]) {
+      fireEvent.click(screen.getByRole("button", { name: name + ": Sin registros" }));
+      expect(tab(name).getAttribute("aria-selected")).toBe("true");
+    }
+  });
+  it("recorre las pestañas con el teclado", () => {
+    render(<WellnessVitals />);
+    fireEvent.keyDown(tab("Frecuencia cardíaca"), { key: "End" });
+    expect(tab("Glucosa").getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tab("Glucosa"));
+    fireEvent.keyDown(tab("Glucosa"), { key: "ArrowLeft" });
+    expect(tab("Temperatura").getAttribute("aria-selected")).toBe("true");
   });
   it.each([["es", "Tus registros son informativos y no reemplazan la orientación de un profesional de la salud. Consúltalo ante cualquier duda."], ["en", "Your records are informational and do not replace a health professional's guidance. Check with one if you have any doubt."]] as const)(
     "muestra el aviso permanente en %s",
@@ -100,11 +138,14 @@ describe("WellnessVitals", () => {
   );
   it("ofrece ocho mediciones y el aviso permanente; el volver es el común", () => {
     render(<WellnessVitals />);
-    const metrics = within(screen.getByRole("region", { name: "Mediciones" }));
-    expect(metrics.getAllByRole("button")).toHaveLength(8);
-    for (const metric of Object.values(VITAL_METRICS)) expect(metrics.getByText(metric.label)).toBeTruthy();
+    const metrics = within(screen.getByRole("tablist", { name: "Mediciones" }));
+    expect(metrics.getAllByRole("tab")).toHaveLength(8);
+    for (const metric of Object.values(VITAL_METRICS)) expect(metrics.getByRole("tab", { name: metric.label })).toBeTruthy();
     expect(screen.getByRole("note").textContent).toContain("orientación de un profesional de la salud");
-    expect(history().getByText("Sin registros en este período.")).toBeTruthy();
+    expect(history().getByText("Aún no hay registros")).toBeTruthy();
+    expect(history().getByRole("button", { name: "Registrar" })).toBeTruthy();
+    expect(history().queryByRole("img")).toBeNull();
+    expect(history().queryByRole("status")).toBeNull();
     expect(screen.queryByRole("button", { name: "Volver al protocolo" })).toBeNull();
   });
 
@@ -112,7 +153,8 @@ describe("WellnessVitals", () => {
     const credit = vi.spyOn(protocol, "creditVitals").mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(10);
     try {
       render(<WellnessVitals />);
-      fireEvent.click(screen.getByRole("button", { name: /^Peso/ }));
+      fireEvent.click(tab("Peso"));
+      fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
       fireEvent.change(screen.getByLabelText("Peso (kg)"), { target: { value: "72" } });
       fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
       const retry = await screen.findByRole("button", { name: "Reintentar el paso de Vitales" });
@@ -129,7 +171,8 @@ describe("WellnessVitals", () => {
 
   it("valida y guarda presión con ambos valores y su procedencia", async () => {
     render(<WellnessVitals />);
-    fireEvent.click(screen.getByRole("button", { name: /^Presión arterial/ }));
+    fireEvent.click(tab("Presión arterial"));
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
     const save = screen.getByRole("button", { name: "Guardar medición" });
     fireEvent.click(save);
     expect(screen.getByRole("alert").textContent).toMatch(/sistólica debe ser mayor/);
@@ -137,7 +180,7 @@ describe("WellnessVitals", () => {
     fireEvent.change(screen.getByLabelText("Diastólica (mmHg)"), { target: { value: "80" } });
     fireEvent.change(screen.getByLabelText("Origen de la medición"), { target: { value: "watch" } });
     fireEvent.click(save);
-    expect(await history().findByText("120/80 mmHg")).toBeTruthy();
+    expect(await history().findByText(reading("120/80 mmHg"))).toBeTruthy();
     expect(history().getByText("Reloj")).toBeTruthy();
     expect(history().getByRole("img", { name: /Mínimo 80, máximo 120 mmHg/ })).toBeTruthy();
     expect(history().getByText("Sistólica")).toBeTruthy();
@@ -149,15 +192,24 @@ describe("WellnessVitals", () => {
     await saveVital("patient", "heartRate", 80, "watch", dayAgo(5));
     await saveVital("patient", "heartRate", 82, "apple", dayAgo(0));
     render(<WellnessVitals />);
-    expect(history().getByText("No hay datos suficientes para mostrar una tendencia.")).toBeTruthy();
+    // Abre en el primer período con tres días de datos; aun así, sin clasificar.
+    expect(history().getByText("Tendencia no disponible.")).toBeTruthy();
+    fireEvent.click(history().getByRole("button", { name: "7 días" }));
+    expect(history().getByText("Faltan datos para mostrar una tendencia.")).toBeTruthy();
+    fireEvent.click(history().getByRole("button", { name: "Registrar" }));
     fireEvent.change(screen.getByLabelText("Frecuencia cardíaca (lpm)"), { target: { value: "81" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
     expect(await history().findByText("Cambios del día")).toBeTruthy();
-    expect(history().getByText("82 lpm")).toBeTruthy();
-    expect(history().getByText("81 lpm")).toBeTruthy();
+    expect(history().getByText(reading("82 lpm"))).toBeTruthy();
+    expect(history().getByText(reading("81 lpm"))).toBeTruthy();
     expect(history().getByText("Manual")).toBeTruthy();
     expect(history().getByText("Apple")).toBeTruthy();
-    expect(history().getByText("No hay datos suficientes para mostrar una tendencia.")).toBeTruthy();
+    expect(history().getByText("Faltan datos para mostrar una tendencia.")).toBeTruthy();
+    // La explicación completa está a un toque, con y sin datos suficientes.
+    const disclaimer = () => history().getByText("La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.");
+    expect(disclaimer().hidden).toBe(true);
+    fireEvent.click(history().getByRole("button", { name: "Qué muestra la gráfica" }));
+    expect(disclaimer().hidden).toBe(false);
     fireEvent.click(history().getByRole("button", { name: "30 días" }));
     expect(history().getByText("Tendencia no disponible.")).toBeTruthy();
   });
@@ -166,10 +218,102 @@ describe("WellnessVitals", () => {
     await saveVital("patient", "weight", 72, "manual");
     const baseline = loadVitals("patient");
     render(<WellnessVitals />);
-    fireEvent.click(screen.getByRole("button", { name: /^Peso/ }));
+    fireEvent.click(tab("Peso"));
     fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "lb" } });
-    expect(history().getByText(/158[,.]73 lb/)).toBeTruthy();
+    expect(history().getByText(reading("158,73 lb"))).toBeTruthy();
+    // Se guarda en kg aunque se muestre en lb, y la hoja lo dice.
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
     expect(screen.getByLabelText("Peso (kg)")).toBeTruthy();
+    expect(screen.getByText("Anótala en kg.")).toBeTruthy();
     expect(loadVitals("patient")).toEqual(baseline);
+  });
+
+  it("registra la frecuencia en una hoja con teclado numérico y conserva lo escrito al cerrarla", async () => {
+    const view = render(<WellnessVitals />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+    const field = () => screen.getByLabelText("Frecuencia cardíaca (lpm)") as HTMLInputElement;
+    expect(field().inputMode).toBe("numeric");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    expect(screen.getByRole("alert").textContent).toBe("Revisa el valor y la unidad de la medición.");
+    expect(loadVitals("patient")).toEqual({});
+    // Solo cifras: un teclado externo o el dictado también pasan por aquí.
+    fireEvent.change(field(), { target: { value: "6x8" } });
+    expect(field().value).toBe("68");
+    fireEvent.change(screen.getByLabelText("Origen de la medición"), { target: { value: "watch" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    expect(await screen.findByText("Medición guardada en este dispositivo.")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(history().getByText(reading("68 lpm"))).toBeTruthy();
+    expect(history().getByText("Reloj")).toBeTruthy();
+    view.unmount();
+  });
+
+  it.each([
+    ["Saturación de oxígeno (SpO₂)", "%", "97,5", "decimal"], ["Pasos", "pasos", "7420", "numeric"],
+    ["Sueño", "h", "7,25", "decimal"], ["Temperatura", "°C", "36,4", "decimal"], ["Glucosa", "mg/dL", "92", "decimal"],
+  ])("%s usa la hoja común con su teclado y su unidad", async (name, unit, value, inputMode) => {
+    render(<WellnessVitals />);
+    fireEvent.click(tab(name));
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+    const field = screen.getByLabelText(`${name} (${unit})`) as HTMLInputElement;
+    expect(field.inputMode).toBe(inputMode);
+    // Un negativo no se convierte en positivo al limpiar lo escrito.
+    fireEvent.change(field, { target: { value: "-400" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    expect(screen.getByRole("alert").textContent).toBe("Revisa el valor y la unidad de la medición.");
+    fireEvent.change(field, { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    const shown = value.length > 3 && !value.includes(",") ? Number(value).toLocaleString("es-CO") : value;
+    expect(await history().findByText(reading(`${shown} ${unit}`))).toBeTruthy();
+  });
+
+  it("pasos y sueño muestran un total por día sin sumar sus revisiones", async () => {
+    await saveVital("patient", "steps", 3000, "apple", new Date(Date.now() - 1000));
+    await saveVital("patient", "steps", 5000, "apple");
+    const { container } = render(<WellnessVitals />);
+    fireEvent.click(tab("Pasos"));
+    expect(container.querySelectorAll(".wv-tc-bar")).toHaveLength(1);
+    expect(screen.getByText(/^5\.000 pasos\./)).toBeTruthy();
+    expect(history().getByText(reading("3.000 pasos"))).toBeTruthy();
+  });
+
+  it("los registros recientes son pocos y Ver todos no oculta ninguno", async () => {
+    for (const ago of [4, 3, 2, 1, 0]) await saveVital("patient", "heartRate", 70 + ago, "manual", dayAgo(ago));
+    render(<WellnessVitals />);
+    expect(history().getAllByRole("listitem")).toHaveLength(3);
+    fireEvent.click(history().getByRole("button", { name: "Ver todos" }));
+    const all = within(screen.getByRole("dialog", { name: "Frecuencia cardíaca" }));
+    for (const ago of [0, 1, 2, 3, 4]) expect(all.getByText(reading(`${70 + ago} lpm`))).toBeTruthy();
+  });
+
+  it("90 días con muchas lecturas se resumen por semana sin perder ninguna", async () => {
+    for (let ago = 0; ago < 14; ago++) await saveVital("patient", "heartRate", 60 + ago, "manual", dayAgo(ago));
+    render(<WellnessVitals />);
+    expect(history().queryByText("Mínimo y máximo por semana")).toBeNull();
+    fireEvent.click(history().getByRole("button", { name: "90 días" }));
+    expect(history().getByText("Mínimo y máximo por semana")).toBeTruthy();
+    expect(history().getByRole("img").getAttribute("aria-label")).toMatch(/Mínimo 60, máximo 73 lpm/);
+    // Recorrerla da cada registro exacto, no el resumen.
+    const chart = screen.getByRole("group", { name: "Recorre la gráfica con las flechas" });
+    for (const value of [61, 62, 63, 64]) {
+      fireEvent.keyDown(chart, { key: "ArrowLeft" });
+      expect(screen.getByText(new RegExp(`^${value} lpm\\.`))).toBeTruthy();
+    }
+  });
+
+  it("guardar no cambia el período que la persona está viendo", async () => {
+    await saveVital("patient", "heartRate", 66, "manual", dayAgo(5));
+    await saveVital("patient", "heartRate", 67, "manual", dayAgo(6));
+    await saveVital("patient", "heartRate", 70, "manual", dayAgo(20));
+    render(<WellnessVitals />);
+    expect(history().getByText("Tendencia no disponible.")).toBeTruthy(); // 30 días: 3 lecturas
+    const range = () => history().getByRole("img").getAttribute("aria-label");
+    expect(range()).toMatch(/Mínimo 66, máximo 70/);
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+    fireEvent.change(screen.getByLabelText("Frecuencia cardíaca (lpm)"), { target: { value: "68" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    await screen.findByText("Medición guardada en este dispositivo.");
+    expect(range()).toMatch(/Mínimo 66, máximo 70/);
   });
 });

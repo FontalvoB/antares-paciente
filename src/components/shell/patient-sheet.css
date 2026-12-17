@@ -39,6 +39,7 @@ ion-modal.patient-sheet::part(handle) {
   flex: none;
   width: var(--ui-target);
   height: var(--ui-target);
+  min-height: 0; /* Ionic pide 3.1em en iOS y lo dejaba ovalado. */
   margin: 0;
   --border-radius: 50%;
   --padding-start: 0;

@@ -381,7 +381,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     hour: Number(hourFormat.format(new Date(dose.scheduledAt))),
   }));
   return <Screen className="medications-page">
-    <header className="medications-header">
+    <header className="shell-note medications-header">
       <div className="medications-heading-row">
         {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
         <span className="medications-heading-icon"><IonIcon icon={medicalOutline} aria-hidden="true" /></span>

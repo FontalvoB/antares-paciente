@@ -611,8 +611,10 @@ ion-modal.vita-panel-modal .vita-panel-log {
   overflow-x: hidden;
   overflow-y: auto;
 }
+/* La cabecera comparte el lienzo de la conversación: sin bloque ni línea. */
 ion-modal.vita-panel-modal .vita-panel .vita-panel-head {
-  background: var(--ui-surface);
+  background: transparent;
+  border-bottom: 0;
 }
 .vita-panel-note {
   flex: none;
