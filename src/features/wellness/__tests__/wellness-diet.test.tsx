@@ -99,7 +99,7 @@ describe("WellnessDiet", () => {
     const planView = render(<WellnessDiet />);
     fireEvent.click(screen.getAllByText("Cambiar")[0]);
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).getByText("Alternativas con energía similar (±10 %) y macros parecidos.")).toBeTruthy();
+    expect(within(sheet).getByText("Opciones con calorías y proteína parecidas a tu plato (±10 %). Tu meta del día no cambia.")).toBeTruthy();
     fireEvent.click(sheet.querySelector(".wl-diet-alternative")!);
     // N11: elegir la tarjeta y confirmar con el CTA fijo.
     fireEvent.click(within(sheet).getByText("Cambiar a este plato"));
@@ -118,10 +118,19 @@ describe("WellnessDiet", () => {
     const original = breakfast().getAllByRole("list", { hidden: true })[0].textContent;
     // Cada comida pendiente ofrece la acción (además de la tarjeta «Ahora»).
     expect(within(screen.getByRole("region", { name: "Cena" })).getByText("Cambiar plato")).toBeTruthy();
+    // AWA-241: visible en cada plato sin desplegarlo.
+    expect(breakfast().getByText("Cambiar plato").closest(".wl-diet-meal-details")).toBeNull();
     fireEvent.click(breakfast().getByText("Cambiar plato"));
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).getByText("Alternativas con energía similar (±10 %) y macros parecidos.")).toBeTruthy();
-    fireEvent.click(sheet.querySelector(".wl-diet-alternative")!);
+    expect(within(sheet).getByText("Opciones con calorías y proteína parecidas a tu plato (±10 %). Tu meta del día no cambia.")).toBeTruthy();
+    // Cada alternativa muestra calorías y proteína con su diferencia frente al plato actual.
+    const option = sheet.querySelector(".wl-diet-alternative")!;
+    expect(within(option as HTMLElement).getByText("Calorías")).toBeTruthy();
+    expect(within(option as HTMLElement).getByText("Proteína")).toBeTruthy();
+    expect(option.querySelectorAll(".wl-diet-swap-delta")).toHaveLength(2);
+    expect(within(sheet).queryByText("Total del día")).toBeNull();
+    fireEvent.click(option);
+    expect(within(sheet).getByText("Total del día")).toBeTruthy();
     fireEvent.click(within(sheet).getByText("Cambiar a este plato"));
     expect(readDietDay(today, date).choices.breakfast).toBeDefined();
     expect(breakfast().getAllByRole("list", { hidden: true })[0].textContent).not.toBe(original);
@@ -148,8 +157,8 @@ describe("WellnessDiet", () => {
       expect(share).toHaveBeenCalledOnce();
       const text = share.mock.calls[0][0].text as string;
       expect(text).toContain("Mi plan de hoy");
-      expect(text).toMatch(/Desayuno · [\d.,]+ kcal: /);
-      expect(text).toMatch(/Cena · [\d.,]+ kcal: /);
+      expect(text).toMatch(/Desayuno · [\d.,]+ kcal\n  \S/);
+      expect(text).toMatch(/Cena · [\d.,]+ kcal\n  \S/);
     } finally {
       Reflect.deleteProperty(navigator, "share");
     }
