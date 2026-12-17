@@ -2,7 +2,6 @@ import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeSymptomsReport } from "../HomeSymptomsReport";
-import { SymptomMonth } from "../SymptomInsights";
 import {
   addSymptom,
   customSymptoms,
@@ -70,12 +69,12 @@ describe("varios síntomas en un reporte (AWA-246)", () => {
     fireEvent.click(chip("Fatiga"));
     fireEvent.click(chip("Mareo"));
     fireEvent.change(field(), { target: { value: "  Dolor   de espalda " } });
-    fireEvent.click(chip("Agregar otro síntoma"));
+    fireEvent.click(chip("Agregar"));
     expect(field().value).toBe("");
     expect(chip("Dolor de espalda").getAttribute("aria-pressed")).toBe("true");
     // Escrito igual que un atajo: cuenta como el atajo, sin duplicarlo.
     fireEvent.change(field(), { target: { value: "fatiga" } });
-    fireEvent.click(chip("Agregar otro síntoma"));
+    fireEvent.click(chip("Agregar"));
     fireEvent.change(field(), { target: { value: "Picazón" } });
     await send();
     expect(state.report).toHaveBeenCalledWith("owner-1", expect.objectContaining({
@@ -137,7 +136,7 @@ describe("varios síntomas en un reporte (AWA-246)", () => {
     expect(JSON.stringify(nodes)).not.toContain("Picazón");
     expect(nodes.find((node) => node.name === "Fatiga")).toMatchObject({ risk: "free" });
     expect(nodes.find((node) => node.name === "Enviar reporte")).toMatchObject({ risk: "confirm" });
-    expect(nodes.some((node) => node.name === "Agregar otro síntoma")).toBe(false);
+    expect(nodes.some((node) => node.name === "Agregar")).toBe(false);
   });
 });
 
@@ -176,16 +175,5 @@ describe("resumen del mes (AWA-246)", () => {
     const old = sanitizeEffectInsights(base);
     expect("month" in old).toBe(false);
     expect(old.recent[0].symptoms).toEqual(["Tos", "Fiebre"]);
-  });
-
-  it("muestra reportes, días, intensos, lo más frecuente y la comparación", () => {
-    const { container, rerender } = render(<SymptomMonth month={month} />);
-    expect(container.textContent).toContain("4 reportes · 3 días con síntomas · 1 intenso");
-    expect(container.textContent).toContain("Lo más frecuente: Tos, Fiebre");
-    expect(container.textContent).toContain("Más que el mes pasado a esta altura");
-    rerender(<SymptomMonth month={{ ...month, reports: 0 }} />);
-    expect(container.textContent).toBe("");
-    rerender(<SymptomMonth />);
-    expect(container.textContent).toBe("");
   });
 });

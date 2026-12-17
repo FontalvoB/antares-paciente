@@ -7,6 +7,7 @@ export function useInsightFormats() {
   const locale = lang === "en" ? "en-US" : "es-CO";
   return useMemo(() => {
     const short = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+    const monthName = new Intl.DateTimeFormat(locale, { month: "long" });
     const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
     const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
     const one = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -16,6 +17,8 @@ export function useInsightFormats() {
       whole: whole.format, one: one.format,
       day: (value: string) => short.format(at(value)),
       longDay: (value: string) => long.format(at(value)),
+      /** Nombre del mes como va dentro de una frase («diciembre», «December»). */
+      month: (value: string) => monthName.format(at(value)),
       /** «Hoy», «Ayer» o «Hace N días» a partir de una cantidad de días. */
       ago: (days: number) => days <= 0 ? t("Hoy") : days === 1 ? t("Ayer") : t("Hace {days} días", { days: String(days) }),
     };
