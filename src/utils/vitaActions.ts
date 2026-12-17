@@ -65,7 +65,8 @@ export function normalizeVitaActions(raw: unknown): VitaAction[] {
     const legacy = Object.hasOwn(vitaDestinations, item.destination)
       ? vitaDestinations[item.destination as VitaDestination] : undefined;
     if (!("localDate" in item || "resourceVersion" in item) && item.resourceId == null) {
-      const target = legacy?.screen ?? item.destination;
+      // AWA-217: «Peso e IMC» pasó a Salud; las acciones guardadas con la ruta vieja siguen abriendo.
+      const target = legacy?.screen ?? (item.destination === "wellness-weight" ? "wellness-health" : item.destination);
       if (!Object.hasOwn(vitaScreens, target) || seen.has(target) || !canShowChatAction(target, vitaScreens[target as Screen])) return [];
       seen.add(target);
       return [{ type: "navigate", destination: target as Screen }];

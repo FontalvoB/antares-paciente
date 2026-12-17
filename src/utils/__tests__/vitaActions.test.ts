@@ -27,3 +27,11 @@ it("acepta resourceId nulo del DTO de navegación simple sin degradar un recurso
   expect(normalizeVitaActions([{ ...action, resourceId: null }])).toEqual([action]);
   expect(normalizeVitaActions([{ ...action, resourceId: null, resourceVersion: "" }])).toEqual([]);
 });
+
+it("una acción guardada con la ruta vieja de Peso e IMC abre Salud (AWA-217)", () => {
+  expect(normalizeVitaActions([{ type: "navigate", destination: "wellness-weight" }]))
+    .toEqual([{ type: "navigate", destination: "wellness-health" }]);
+  expect(normalizeVitaActions([
+    { type: "navigate", destination: "wellness-weight" }, { type: "navigate", destination: "wellness-health" },
+  ])).toHaveLength(1);
+});
