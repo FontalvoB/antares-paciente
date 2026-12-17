@@ -139,7 +139,8 @@ function weeklyFilter(el: HTMLElement, screen: string, name: string) {
 }
 
 const weightField = '.wc-sheet ion-input[data-vita-draft="weight"] input[name="weightKg"][type="text"]';
-const doseField = '.sp-dose-row[data-vita-draft="supplement-dose"] .ia-stepper-value[role="spinbutton"]';
+// AWA-236: la dosis es un campo escrito (DoseInput) que conserva el rol spinbutton.
+const doseField = '.sp-dose-row[data-vita-draft="supplement-dose"] [role="spinbutton"]';
 // Acusar la edición sin transmitir la dosis ni el nombre del suplemento.
 const doseRevision = new WeakMap<HTMLElement,number>();
 const routine = 'h2#sp-today-title[data-vita-section="supplements"]';
