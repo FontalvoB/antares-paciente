@@ -1,4 +1,4 @@
-import { IonBadge, IonButton, IonChip, IonIcon, IonLabel } from "@ionic/react";
+import { IonBadge, IonButton, IonIcon } from "@ionic/react";
 import { useCallback, useContext } from "react";
 import { notificationsOutline, star } from "ionicons/icons";
 import { NotificationAnchor } from "../../../components/notifications/notification-anchor";
@@ -60,15 +60,18 @@ export function NotificationsBell({ open, onOpen }: { open: boolean; onOpen: () 
   );
 }
 
-/** El nombre accesible conserva el saldo exacto aunque la ficha lo abrevie. */
-export function HomePoints({ points }: { points: number | null }) {
+/**
+ * Estrella de puntos: abre «Tus puntos» (AWA-218). El nombre accesible
+ * conserva el saldo exacto aunque la ficha lo abrevie.
+ */
+export function HomePoints({ points, onOpen }: { points: number | null; onOpen: () => void }) {
   const { t, lang } = useI18n();
   if (points === null) return null;
   const count = new Intl.NumberFormat(lang === "en" ? "en-US" : "es-CO", { maximumFractionDigits: 0 }).format(points);
   return (
-    <IonChip className="hm2-stat" role="img" aria-label={t("Puntos {count}", { count })}>
-      <IonIcon icon={star} aria-hidden="true" />
-      <IonLabel aria-hidden="true">{compactCount(points, lang)}</IonLabel>
-    </IonChip>
+    <IonButton className="hm2-stat" aria-label={t("Puntos {count}. Ver detalle", { count })} onClick={onOpen}>
+      <IonIcon slot="start" icon={star} aria-hidden="true" />
+      <span aria-hidden="true">{compactCount(points, lang)}</span>
+    </IonButton>
   );
 }

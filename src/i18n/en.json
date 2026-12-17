@@ -7174,5 +7174,7 @@
   "Tus puntos aparecen cuando tu plan esté activo": "Your points appear once your plan is active",
   "No pudimos cargar tus puntos": "We couldn't load your points",
   "Cargando tus puntos…": "Loading your points…",
-  "Programa anterior": "Previous program"
+  "Programa anterior": "Previous program",
+  "Puntos {count}. Ver detalle": "Points {count}. See details",
+  "Ver puntos y niveles": "See points and levels"
 }
