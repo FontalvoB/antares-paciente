@@ -366,7 +366,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                 )}
                 {bmi !== null && (
                   <p className="hm2-wt-pill" data-category={who ?? undefined}>
-                    <WeightArt name="vitals" size="sm" />
+                    <WeightArt name="bmi" size="sm" />
                     <span>{who
                       ? t("IMC {value} · {category}", { value: bmiNumber.format(bmi), category: t(WHO_BMI_CATEGORIES.find(({ id }) => id === who)!.label) })
                       : t("IMC {value}", { value: bmiNumber.format(bmi) })}</span>

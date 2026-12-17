@@ -112,8 +112,9 @@ for (const [name, scenario] of Object.entries(scenarios)) {
 
   const title = page.getByRole("heading", { level: 1, name: "Salud" });
   await expect(title).toBeVisible({ timeout: 8000 });
-  // El encabezado lleva su marca, como el resto de módulos.
-  await expect(title.locator(".hm2-page-mark")).toHaveCount(1);
+  // El encabezado lleva la marca común del módulo (la báscula de Inicio), como el resto de módulos.
+  await expect(title.locator('.ui-module-mark[data-module="weight"][aria-hidden="true"]')).toHaveCount(1);
+  await expect(page.locator(".hm2-weight-page img")).toHaveCount(0); // dentro de Salud, ionicons; sin objetos 3D
   await expect.poll(() => measurementReads, { timeout: 8000 }).toBeGreaterThan(0);
   const bmi = page.getByRole("region", { name: "Índice de masa corporal" });
   const measures = page.getByRole("region", { name: "Medidas" });

@@ -82,8 +82,6 @@ describe("arte de Explorar", () => {
     };
     // Deuda conocida, anotada en ICONOS/NOTAS.md como siguiente tarea (no ampliar):
     const KNOWN_DEBT: Record<string, string[]> = {
-      // Peso/Salud: la reescribe AWA-217 (PR #208); ahí se aplicará la regla.
-      "src/features/wellness/home/WeightArt.tsx": ["*"],
       // «Hoy te queda» lleva el portapapeles de Evaluaciones: falta decidir su objeto.
       [SHORTCUTS]: ["explore/cuestionarios.webp"],
       // Progreso decora sus datos con objetos de otros módulos (viene de dev).
@@ -106,8 +104,12 @@ describe("arte de Explorar", () => {
       expect(importers, asset).toEqual([...OWNERS[asset]].sort());
     }
 
-    // La decoración de secciones dentro de Síntomas y Suplementos no importa imágenes.
+    // La decoración de secciones dentro de Síntomas, Suplementos y Salud no importa imágenes.
     expect(src("src/features/wellness/home/InsightArt.tsx")).not.toMatch(/\.(webp|png|jpe?g)"/);
+    // Ni dentro de Salud (AWA-217): WeightArt y sus secciones tampoco.
+    for (const file of ["src/features/wellness/home/WeightArt.tsx", "src/features/wellness/home/HomeWeightSections.tsx",
+      "src/features/wellness/home/HomeWeightPage.tsx", "src/features/wellness/body/HealthSections.tsx"])
+      expect(src(file), file).not.toMatch(/\.(webp|png|jpe?g)"/);
 
     // Perfil: «Año 365» lleva el calendario y «Signos vitales» el reloj perlado.
     const profile = src("src/pages/ProfilePage.tsx");

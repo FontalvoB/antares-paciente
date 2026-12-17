@@ -82,8 +82,9 @@ describe("Peso e IMC con el progreso del motor", () => {
     const stats = view.getByRole("heading", { name: "Tu progreso" }).closest("section")!;
     const tiles = within(stats).getAllByRole("listitem");
     expect(tiles).toHaveLength(4);
-    // Ilustraciones 3D de la app (decorativas: el texto de al lado dice lo mismo).
-    expect(tiles.map((tile) => tile.querySelector("img.hm2-wt-art[alt='']"))).not.toContain(null);
+    // Dentro de Salud, ionicons perlados del set de marcas (decorativos: el texto de al lado dice lo mismo).
+    expect(tiles.map((tile) => tile.querySelector(".hm2-wt-art.ui-module-mark[aria-hidden='true'] ion-icon"))).not.toContain(null);
+    expect(tiles.map((tile) => tile.querySelector("img"))).toEqual([null, null, null, null]);
     expect(within(tiles[0]).getByText(/2,7/)).toBeTruthy();
     expect(within(tiles[1]).getByText(/0,6/)).toBeTruthy();
     expect(within(tiles[2]).getByText("34")).toBeTruthy();
