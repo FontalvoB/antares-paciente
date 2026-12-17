@@ -12,7 +12,8 @@
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
   [data-patient-screen="wellness-weight"],
-  [data-patient-screen="wellness-pace"]
+  [data-patient-screen="wellness-pace"],
+  [data-patient-screen="wellness-points"]
 )),
 .patient-layout:is(
   [data-patient-screen="wellness-supplements"],
@@ -20,7 +21,8 @@
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
   [data-patient-screen="wellness-weight"],
-  [data-patient-screen="wellness-pace"]
+  [data-patient-screen="wellness-pace"],
+  [data-patient-screen="wellness-points"]
 ),
 .patient-layout:is(
   [data-patient-screen="wellness-supplements"],
@@ -28,7 +30,8 @@
   [data-patient-screen="wellness-symptoms"],
   [data-patient-screen="wellness-emergency"],
   [data-patient-screen="wellness-weight"],
-  [data-patient-screen="wellness-pace"]
+  [data-patient-screen="wellness-pace"],
+  [data-patient-screen="wellness-points"]
 ) > .patient-screen { background: var(--aw-canvas); }
 
 /* Suplementos: lienzo lavanda de Explorar con sus luces iris, aqua y menta. */
