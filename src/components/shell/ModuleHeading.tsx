@@ -2,16 +2,19 @@ import type { ReactNode } from "react";
 import { IonIcon } from "@ionic/react";
 import {
   barbellOutline,
+  calendarOutline,
   callOutline,
   clipboardOutline,
   compassOutline,
   flagOutline,
+  heartOutline,
   leafOutline,
   listOutline,
   lockClosedOutline,
   medicalOutline,
   moonOutline,
   notificationsOutline,
+  peopleOutline,
   personCircleOutline,
   pulseOutline,
   restaurantOutline,
@@ -24,9 +27,9 @@ import "./module-heading.css";
 type Accent = "iris" | "mint" | "sky" | "aqua" | "rose" | "amber" | "lilac";
 
 /**
- * Icono y acento de cada módulo en su encabezado. El icono es el mismo que el
- * módulo ya tiene en Inicio (pasos de «Tu plan de hoy», la brújula, Explora,
- * los accesos) o, si Inicio no lo muestra, el que usa el propio módulo. El
+ * Icono y acento de cada módulo en su encabezado. Es la fuente única del
+ * icono: Inicio (pasos de «Tu plan de hoy», el menú «Más», los accesos) lo
+ * toma de aquí, y si Inicio no lo muestra es el que usa el propio módulo. El
  * acento es la familia de tinte que el módulo tiene en Explora.
  */
 export const MODULE_MARKS = {
@@ -34,6 +37,9 @@ export const MODULE_MARKS = {
   exercise: { icon: barbellOutline, accent: "iris" },
   protocol: { icon: listOutline, accent: "aqua" },
   medications: { icon: medicalOutline, accent: "sky" },
+  vitals: { icon: heartOutline, accent: "sky" },
+  plan: { icon: calendarOutline, accent: "rose" },
+  community: { icon: peopleOutline, accent: "lilac" },
   symptoms: { icon: pulseOutline, accent: "rose" },
   supplements: { icon: leafOutline, accent: "lilac" },
   weight: { icon: scaleOutline, accent: "amber" },

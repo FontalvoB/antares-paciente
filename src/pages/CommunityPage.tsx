@@ -1,4 +1,5 @@
 import { localizedError } from "../utils/localizedError";
+import { ModuleHeading } from "../components/shell/ModuleHeading";
 import { personOutline } from "ionicons/icons";
 import { PERLA_MARK_SRC } from "../components/brand/assets";
 import communityArtwork from "../assets/quick-access/community.png";
@@ -937,7 +938,7 @@ export function CommunityPage() {
                 {tab === "feed" && (
                   <>
                     <div className="com-feed-header" ref={heroRef}>
-                      <div className="com-feed-heading"><div className="com-brand-lockup"><span className="com-brand-mark"><img src={PERLA_MARK_SRC} alt="Agentic Wellness AI" /></span><div><span className="com-feed-eyebrow">Agentic Wellness AI</span><h1>{t("Comunidad")}</h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
+                      <div className="com-feed-heading"><div className="com-brand-lockup">{/* La marca del módulo va en el título; la Perla queda en Vita y en la carga. */}<div><span className="com-feed-eyebrow">Agentic Wellness AI</span><h1><ModuleHeading module="community">{t("Comunidad")}</ModuleHeading></h1></div></div><IonButton className="com-create-btn" onClick={() => setComposeOpen(true)}><IonIcon icon={createOutline} slot="start" />{t("Publicar")}</IonButton></div>
                       <div className="com-feed-tools">
                         <IonButton fill="clear" onClick={() => { setBlockedUsersOpen(true); retryBlockedProfiles(); }}>
                           <IonIcon icon={banOutline} slot="start" />{t('Usuarios bloqueados')}
