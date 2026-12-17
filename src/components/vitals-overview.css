@@ -127,7 +127,7 @@
    que los accesos y el botón queden enteros por encima de ella. */
 .wv-content > .vitals-overview {
   --wv-air: clamp(0px, calc((var(--wv-view, 100vh) - 640px) / 6), 7px);
-  --wv-art: clamp(104px, calc(var(--wv-view, 100vh) - 26.4rem - 5 * var(--wv-air)), clamp(156px, 47vw, 192px));
+  --wv-art: clamp(88px, calc(var(--wv-view, 100vh) - var(--shell-head, 0px) - 26.4rem - 5 * var(--wv-air)), clamp(156px, 47vw, 192px));
 }
 .wv-content .vo-head { padding-top: calc(var(--ui-space-2) + var(--wv-air)); }
 .wv-content .wearable-showcase { padding-block: calc(var(--ui-space-1) + var(--wv-air)) calc(var(--ui-space-2) + var(--wv-air)); }
@@ -138,8 +138,17 @@
 .wv-content .wearable-orbit { width: calc(.936 * var(--wv-art)); }
 .wv-content .wearable-orbit svg { width: calc(.7 * var(--wv-art)); height: auto; }
 .wv-content .wearable-leaf { width: calc(.39 * var(--wv-art)); height: calc(.575 * var(--wv-art)); bottom: calc(.08 * var(--wv-art)); }
-.wv-content .wearable-bluetooth { right: calc(50% - .51 * var(--wv-art)); bottom: calc(.08 * var(--wv-art)); }
+.wv-content .wearable-bluetooth {
+  --wv-pen: clamp(26px, calc(.25 * var(--wv-art)), 40px);
+  right: calc(50% - .51 * var(--wv-art)); bottom: calc(.08 * var(--wv-art));
+  width: var(--wv-pen); height: var(--wv-pen); font-size: calc(.52 * var(--wv-pen));
+}
 
+/* En 375 pt el ícono, el título y el estado caben en una sola fila. */
+@media (max-width: 389px) {
+  .wv-content .vo-head { padding-inline: 2px; }
+  .wv-content .vo-status { padding-inline: 6px; }
+}
 .wv-content .vo-title-row { flex-wrap: wrap; gap: 6px 9px; }
 .wv-content .vo-title-row h1 { flex: 1 0 auto; max-width: calc(100% - 46px); }
 .vo-mark {

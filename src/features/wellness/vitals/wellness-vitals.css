@@ -437,7 +437,8 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
 }
 
 .wv-fields-pressure ion-input {
-  font-size: .875rem;
+  /* Por debajo de 16 px, iOS amplía la página al enfocar el campo. */
+  font-size: max(1rem, 16px);
   --padding-start: 8px;
   --padding-end: 8px;
 }
