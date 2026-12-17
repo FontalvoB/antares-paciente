@@ -46,7 +46,7 @@ const ROW_ICON: Record<PointsRowKind, string> = {
 };
 
 const EARN: readonly { action: EarnAction; label: string; icon: string; target: ScreenId }[] = [
-  { action: "steps", label: "Completa los 4 pasos de tu protocolo", icon: listOutline, target: "protocol" },
+  { action: "steps", label: "Completa cada paso de tu protocolo", icon: listOutline, target: "protocol" },
   { action: "chest", label: "Abre el cofre del día", icon: giftOutline, target: "protocol" },
   { action: "close", label: "Cierra tu día", icon: moonOutline, target: "wellness-checkin" },
   { action: "meal", label: "Registra una comida", icon: restaurantOutline, target: "wellness-diet" },

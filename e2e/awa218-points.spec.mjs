@@ -111,7 +111,7 @@ test("ideal: la estrella abre «Tus puntos» con saldo, racha, nivel e historial
 
   // Cómo ganar: acciones sin montos fijos; la cifra solo si ya pasó.
   await page.locator('ion-segment-button[value="earn"]').click();
-  await expect(page.getByText("Completa los 4 pasos de tu protocolo")).toBeVisible();
+  await expect(page.locator(".pt-earn-row").filter({ hasText: "Completa cada paso de tu protocolo" })).toContainText("La última vez sumó +");
   await expect(page.locator(".pt-earn-row").filter({ hasText: "Abre el cofre del día" })).toContainText("La última vez sumó +30");
   await expect(page.locator(".pt-earn-row").filter({ hasText: "Registra una comida" })).toContainText("La última vez sumó +5");
   await expect(page.getByText("Tus puntos no bajan nunca.")).toBeVisible();
@@ -172,6 +172,22 @@ test("vacío: sin puntos en 30 días, invita a empezar el protocolo", async ({ p
   await shot(page, "vacio");
   await page.getByRole("button", { name: "Empieza tu protocolo de hoy" }).click();
   await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
+});
+
+test("cargando: mientras llega el saldo se ve un esqueleto, no un spinner", async ({ page, baseURL }) => {
+  await open(page, baseURL, "racha", LEGACY);
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route("**/api/v1/people/me/protocol-rewards", async (route) => { await held; await route.fallback(); });
+  await page.locator(".hm2-toolbar .hm2-stat").click();
+  await expect(pointsHeading(page)).toBeVisible();
+  const loading = page.getByRole("status", { name: "Cargando tus puntos…" });
+  await expect(loading).toHaveAttribute("aria-busy", "true");
+  await expect(loading.locator(".ui-skeleton")).toHaveCount(4);
+  await expect(page.locator("ion-spinner")).toHaveCount(0);
+  await shot(page, "cargando");
+  release();
+  await expect(page.locator(".pt-hero")).toContainText("Nivel 4 · Disciplinado");
 });
 
 test("error: si el saldo no carga, se explica y se puede reintentar", async ({ page, baseURL }) => {
