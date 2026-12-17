@@ -175,10 +175,6 @@ body:not(.community-dark) .community-screen .compf-tabs {
 }
 
 /* Navegación inferior: pestaña actual como pill lavanda. */
-body:not(.community-dark) .community-screen .com-main-nav {
-  border-top-color: var(--wm-line);
-  background: var(--wm-surface-solid);
-}
 body:not(.community-dark) .community-screen .com-main-nav ion-button {
   --color: var(--wm-muted);
   --background-hover: var(--wm-pill-bg);

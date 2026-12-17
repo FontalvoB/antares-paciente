@@ -110,14 +110,69 @@ ion-modal.vita-panel-modal .vita-panel-log {
   --shell-fade-head: var(--ui-space-3);
   margin-top: calc(-1 * var(--shell-head));
 }
-/* Comunidad pinta su propio lienzo: también se funde con el de la cabecera, y
-   sus filtros fijos se detienen debajo de la barra, no detrás. */
+/* Comunidad pinta su propio lienzo y lleva su propia barra. En los dos bordes el
+   lienzo es el del marco, para que cabecera, publicaciones y barras se fundan. */
 .patient-page .screen.community-screen {
+  --com-nav-size: 74px;
+  background-color: var(--ui-canvas);
+}
+/* Sin filtros fijos, las portadas también nacen de la cabecera. */
+.patient-page .screen.community-screen:not(.community-feed-active) {
   mask-image: linear-gradient(to bottom, transparent, black calc(2 * var(--shell-head)));
 }
+.patient-page .screen.community-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ui-canvas) calc(var(--shell-head) + 60px), transparent calc(var(--shell-head) + 160px)),
+    linear-gradient(to top, var(--ui-canvas) var(--com-nav-size), transparent calc(var(--com-nav-size) + 100px));
+  pointer-events: none;
+}
+.patient-page .screen.community-screen > .com-scroll {
+  --shell-fade-foot: var(--ui-space-6);
+  --edge-foot: calc(100% - var(--com-nav-size));
+  position: relative;
+}
+/* Los filtros quedan fijos bajo la cabecera y pasan a ser parte de ella: lo que
+   sube se disuelve antes de alcanzarlos, como bajo los tabs de Signos vitales. */
 .patient-page .community-screen .com-feed-sticky-tabs { top: var(--shell-head); }
-/* El marco ya aplicó el área segura inferior: su barra no la repite. */
-.patient-page .community-screen .com-main-nav { padding-bottom: 9px; }
+.patient-page .community-screen .com-feed-sticky-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--shell-head)) 0 calc(-1 * var(--ui-space-3));
+  background: linear-gradient(var(--ui-canvas) calc(100% - var(--ui-space-5)), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.patient-page .community-screen .com-feed-sticky-tabs[data-stuck]::before { opacity: 1; }
+/* Sin caja: las publicaciones se desvanecen encima. Las cinco pestañas ocupan el
+   ancho que Vita deja libre, del lado en que esté; su ancho sigue al texto para que
+   quepan también en 320 px. El marco ya aplicó el área segura inferior. */
+.patient-page .screen.community-screen .com-main-nav {
+  box-sizing: border-box;
+  height: var(--com-nav-size);
+  padding: 7px var(--ui-space-2) 9px;
+  padding-inline-end: calc(var(--ui-space-3) + var(--shell-orb-clearance));
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.patient-layout:has(.hm2-dock-vita[data-edge="left"]) .screen.community-screen .com-main-nav {
+  padding-inline: calc(var(--ui-space-3) + var(--shell-orb-clearance)) var(--ui-space-2);
+}
+/* Anclado a la pantalla: fijo a la ventana, WebKit lo dejaba a media altura tras la entrada. */
+.patient-page .community-screen .comfab-wrap {
+  position: absolute;
+  bottom: calc(var(--com-nav-size) + var(--ui-space-6));
+}
+.patient-page .community-screen .com-main-nav ion-button { flex: 1 1 auto; min-width: 40px; }
+.patient-page .community-screen .com-main-nav ion-button::part(native) { padding-inline: 0; overflow: visible; }
+@media (max-width: 359px) {
+  .patient-page .screen.community-screen .com-main-nav { padding-inline-start: 2px; }
+  .patient-page .community-screen .com-main-nav .com-nav-content > span { letter-spacing: -.02em; }
+}
 /* Sin transparencias no hay contenido a medias: se corta al borde de la barra. */
 @media (prefers-reduced-transparency: reduce) {
   .patient-page .screen > :is(.screen-scroll, ion-content),
