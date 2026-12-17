@@ -224,13 +224,18 @@ for (const scenario of scenarios) {
     const nav = page.getByRole('navigation', { name: english ? 'Sections' : 'Secciones' });
     const verifyHeader = async () => {
       const header = page.locator('.medications-header');
+      // aw-ux-base: volver, idioma y avisos viven en la barra común; Recordatorios y Actualizar
+      // bajaron de la cabecera a la fila .medications-secondary-actions del contenido.
+      const actionsRow = page.locator('.medications-secondary-actions');
       for (const width of [320, 390, 768]) {
         await page.setViewportSize({ width, height: 900 });
         const heading = await header.locator('.medications-heading-row').boundingBox();
-        const actions = await header.locator('.medications-header-actions').boundingBox();
-        assert(Math.abs(heading.y + heading.height / 2 - actions.y - actions.height / 2) < 2, `Header title and controls share one row at ${width}: ${JSON.stringify({heading, actions})}`);
-        assert(actions.x >= heading.x + heading.width + 6, 'Header controls do not overlap the title');
-        for (const button of await header.locator('ion-button').all()) {
+        assert(heading.x >= -1 && heading.x + heading.width <= width + 1, `Header title fits at ${width}: ${JSON.stringify(heading)}`);
+        if (await actionsRow.count()) {
+          const actions = await actionsRow.boundingBox();
+          assert(actions.y >= heading.y + heading.height, `Module controls do not overlap the title at ${width}: ${JSON.stringify({heading, actions})}`);
+        }
+        for (const button of await page.locator('.medications-header ion-button, .medications-secondary-actions ion-button').all()) {
           const box = await button.boundingBox();
           assert(box.width >= 43.9 && box.height >= 43.9, `Header touch targets are at least 44 px at ${width}: ${JSON.stringify(box)}`);
         }
@@ -245,10 +250,12 @@ for (const scenario of scenarios) {
     await expect(nav.getByRole('button', { name: english ? 'Medication control' : 'Control de medicamentos', exact: true })).toHaveCount(0);
     await profileTab.click();
     await expect(page.locator('.pf-screen')).toBeVisible();
-    if (modern) await expect(page.locator('.pf-menu-row').filter({hasText: english ? 'Medications and supplements' : 'Medicamentos y suplementos'})).toBeVisible();
+    // Perfil ofrece el módulo como loseta «Control de medicamentos» (KAN-146).
+    if (modern) await expect(page.locator('.pf-plan-tile').filter({hasText: english ? 'Medication control' : 'Control de medicamentos'})).toBeVisible();
     await nav.getByRole('button', { name: english ? 'Home' : 'Inicio', exact: true }).click();
+    // Inicio › Explora › Control de medicamentos: el acceso fijo de Explora sustituye a los módulos de la Inicio anterior.
+    const modules = page.locator('.hm2-explore-pinned');
     if (scenario === 'disabled' || scenario === 'old-server' || scenario === 'capability-error') {
-      const modules = page.locator('.hm-modules');
       await expect(modules.getByRole('button', { name: /Control de medicamentos/ })).toBeVisible();
       await expect(modules.getByRole('button', { name: /Mi perfil/ })).toHaveCount(0);
       await modules.scrollIntoViewIfNeeded();
@@ -261,9 +268,10 @@ for (const scenario of scenarios) {
       await expect(page.locator('.medications-page')).toHaveCount(0);
       assert.equal(writes.length, 0);
     } else {
-      const medicationCard = page.locator('.hm-modules').getByRole('button', { name: english ? /Medication control/ : /Control de medicamentos/ });
+      const medicationCard = modules.getByRole('button', { name: english ? /Medication control/ : /Control de medicamentos/ });
       await expect(medicationCard).toBeVisible();
-      if (agenda) await expect(page.locator('.hm-module-card').filter({hasText:'Dosis prioritaria QA'})).toBeVisible();
+      // La Inicio nueva no adelanta la próxima toma (la tarjeta .hm-module-card se retiró con la anterior);
+      // el módulo la sigue verificando como «Siguiente toma» más abajo.
       await medicationCard.click();
       await expect(page.getByRole('heading', { name: english ? 'Medication control' : 'Control de medicamentos', exact: true })).toBeVisible();
       await verifyHeader();
@@ -348,7 +356,7 @@ for (const scenario of scenarios) {
       if (modern) {
         const next = page.locator('.medications-dose-next');
         const timeline = page.locator('.medications-timeline');
-        const emptyText = english ? 'No active medications' : 'Sin medicamentos activos';
+        const emptyText = english ? 'No scheduled medications' : 'Sin medicamentos programados';
         for (const width of [320, 390, 768]) {
           await page.setViewportSize({width, height: 900});
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No overflow at ' + width);
@@ -370,15 +378,18 @@ for (const scenario of scenarios) {
         }
         if (agenda) {
           await next.getByRole('button', {name: english ? 'Snooze 15 min' : 'Posponer 15 min', exact: true}).click();
-          await expect(next).toContainText(english ? 'Reminder snoozed' : 'Recordatorio pospuesto');
-          assert.equal(writes[0]?.body.minutes, 15);
+          // 6410abef: la toma pospuesta deja el lugar de «siguiente»; el aviso se lee en su propia tarjeta.
           const priorityDose = page.locator('.medications-dose').filter({hasText:'Dosis prioritaria QA'});
+          await expect(priorityDose).toContainText(english ? 'Reminder snoozed' : 'Recordatorio pospuesto');
+          assert.equal(writes[0]?.body.minutes, 15);
           await priorityDose.getByRole('button', {name: english ? 'I took it' : 'Ya lo tomé', exact: true}).click();
           const undo = priorityDose.getByRole('button', {name: english ? 'Undo dose' : 'Deshacer toma', exact: true});
           await expect(undo).toBeVisible();
           assert((await undo.boundingBox()).height >= 43.9, 'Undo has a 44 px touch target');
           await undo.click();
-          await expect(next).toContainText('Dosis prioritaria QA');
+          // Deshacer la devuelve a pendiente; sigue pospuesta, así que vuelve a su tarjeta y no a «siguiente».
+          await expect(priorityDose.getByRole('button', {name: english ? 'I took it' : 'Ya lo tomé', exact: true})).toBeVisible();
+          await expect(priorityDose).toContainText(english ? 'Reminder snoozed' : 'Recordatorio pospuesto');
           await page.locator('.medications-dose').filter({hasText: 'Dosis siguiente QA'})
             .getByRole('button', {name: english ? 'Skip' : 'Omitir', exact: true}).click();
           await expect(page.locator('.medications-dose').filter({hasText: 'Dosis siguiente QA'}))
@@ -394,7 +405,7 @@ for (const scenario of scenarios) {
       }
       if (scenario === 'forbidden' || scenario === 'read-only') {
         if (scenario === 'forbidden') await expect(page.getByRole('alert')).toContainText('No tienes acceso');
-        else await expect(page.getByRole('heading', {name:'Sin medicamentos activos', exact:true})).toBeVisible();
+        else await expect(page.getByRole('heading', {name:'Sin medicamentos programados', exact:true})).toBeVisible();
         await expect(page.getByRole('button', { name: 'Añadir medicamento', exact: true })).toHaveCount(0);
         assert.equal(writes.length, 0);
         await page.screenshot({ path: path.join(output, scenario + '.png') });
@@ -458,7 +469,8 @@ for (const scenario of scenarios) {
           await page.getByRole('button', { name: 'Tratamiento QA', exact: true }).click();
           await expect(search).toHaveValue('Tratamiento QA');
         } else {
-          await expect(page.getByRole('status')).toContainText('No pudimos leer la etiqueta');
+          // AWA-242 añadió otro role=status (indicador de «Hey Vita»): se busca el aviso por su texto.
+          await expect(page.getByRole('status').filter({ hasText: 'No pudimos leer la etiqueta' })).toBeVisible();
           await expect(search).toHaveValue('');
         }
         assert.equal(writes.length, 0, 'Scanning does not save a medication');
@@ -553,7 +565,9 @@ for (const scenario of scenarios) {
       if (scenario === 'snooze') {
         await page.getByRole('button', { name: 'Posponer recordatorio', exact: true }).click();
         await page.getByRole('button', { name: '30 minutos', exact: true }).click();
-        await expect(page.getByRole('button', { name: 'Recordatorio pospuesto', exact: true })).toBeDisabled();
+        // El botón deshabilitado pasó a ser un aviso de estado con la hora y el botón de posponer desaparece.
+        await expect(page.getByRole('status').filter({ hasText: 'Recordatorio pospuesto hasta las' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Posponer recordatorio', exact: true })).toHaveCount(0);
         const snoozes = writes.filter(write => write.kind === 'snooze');
         assert.equal(snoozes.length, 1);
         assert.equal(snoozes[0].body.minutes, 30);

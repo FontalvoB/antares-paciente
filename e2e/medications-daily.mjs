@@ -35,12 +35,16 @@ if(p==='/api/v1/me/medications'){
 if(r.method()!=='GET'){writes.push({p,body:r.postDataJSON()});if(p.includes('/doses/')){const d=doses.find(d=>p.includes(d.id));d.status=r.postDataJSON().status;d.revision++;workspace.history=[{id:extra,doseId:d.id,treatmentId:d.treatmentId,name:d.name,status:d.status,occurredAt:when,origin:'patient_reported'}];return reply(d);}}
 if(p.includes('/appointments')||p.includes('/requests'))return reply({items:[]});
 return route.fulfill({status:404,json:{}});});
+// Inicio › Explora › Control de medicamentos (la rueda de la Inicio anterior ya no existe).
+const openMedications=()=>page.locator('.hm2-explore-pinned').getByRole('button',{name:/^Control de medicamentos\./}).click();
 try{
 await page.goto(origin);
-await page.locator('.wheel').getByRole('button',{name:'Control de medicamentos',exact:true}).click();
+await openMedications();
 await expect(page.getByRole('heading',{name:'Control de medicamentos',exact:true})).toBeVisible();
 await expect(page.locator('.medications-extra')).toContainText('Nutracéutico QA');
-await expect(page.locator('.medications-dose-list .medications-dose')).toHaveCount(1);
+// La siguiente toma va fuera de la agenda (.medications-dose-list): se cuentan las de «Plan asignado».
+const planDoses=page.getByRole('region',{name:'Plan asignado',exact:true}).locator('.medications-dose');
+await expect(planDoses).toHaveCount(1);
 await expect(page.locator('.medications-extra .medications-dose')).toHaveCount(1);
 const dates=page.locator('.medications-week button');
 await expect(dates).toHaveCount(7);
@@ -49,7 +53,7 @@ await dates.nth(4).click();
 await expect(dates.nth(4)).toHaveAttribute('aria-pressed','true');
 await expect(page.getByText('Sin tomas asignadas para esta fecha',{exact:true})).toBeVisible();
 await dates.nth(3).click();
-await expect(page.locator('.medications-dose-list .medications-dose')).toHaveCount(1);
+await expect(planDoses).toHaveCount(1);
 await page.screenshot({path:out+'/daily-medications.png'});
 await page.locator('.medications-extra').getByRole('button',{name:'Registrar toma',exact:true}).click();
 await page.locator('ion-modal.medications-capture-modal').getByRole('button',{name:'Registrar manualmente',exact:true}).click();
@@ -68,11 +72,10 @@ await expect(page.getByRole('heading', { name:'En curso', exact:true })).toBeVis
 await expect(page.getByRole('heading', { name:'Finalizados', exact:true })).toBeVisible();
 await expect(page.getByRole('heading', { name:'Tratamiento completado QA', exact:true })).toBeVisible();
 await expect(page.locator('.medications-history-row')).toContainText('Tomado');
-await page.getByRole('navigation').getByRole('button',{name:'Inicio',exact:true}).click();
-await page.locator('.hm-day-link').click();
-await expect(page.locator('.pcard-medications')).toBeVisible();
-await expect(page.locator('.pcards .pcard').filter({hasText:'nutraceutico'})).toHaveCount(0);
-await page.locator('.pcard-medications').click();
+// El Programa del día (`prog`) está retirado: se vuelve a Inicio y se reabre el módulo por Explora.
+await page.getByRole('navigation',{name:'Secciones'}).getByRole('button',{name:'Inicio',exact:true}).click();
+await openMedications();
+await expect(page.getByRole('heading',{name:'Control de medicamentos',exact:true})).toBeVisible();
 await expect(page.locator('.medications-extra')).toContainText('Tomado');
 for(const width of [320,390,768]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
 await page.screenshot({path:out+'/daily.png'});
