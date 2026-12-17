@@ -624,6 +624,65 @@
   font-weight: 500;
 }
 
+/* ---- Explora fijo (AWA-234): tres módulos a la vista, sin deslizar ---- */
+.hm2-explore-pinned {
+  /* Encima del rail: su relleno para sombras (16 pt) no debe robar toques a esta fila. */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-1);
+  margin: 0 0 var(--ui-space-3);
+  padding: var(--ui-space-1);
+  list-style: none;
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-lg);
+}
+.hm2-explore-pinned > li { min-width: 0; display: flex; }
+.hm2-screen ion-button.hm2-explore-pinned-action {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: var(--ui-target);
+  margin: 0;
+  --padding-start: var(--ui-space-1);
+  --padding-end: var(--ui-space-1);
+  --padding-top: var(--ui-space-2);
+  --padding-bottom: var(--ui-space-2);
+  --border-radius: var(--ui-radius-sm);
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --background-focused: transparent;
+  --color: var(--ui-text);
+  font: var(--ui-text-label);
+  letter-spacing: normal;
+  white-space: normal;
+  text-transform: none;
+}
+.hm2-explore-pinned-inner {
+  display: grid;
+  align-self: start;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: var(--ui-space-1);
+  text-align: center;
+}
+/* Nombre completo: parte entre palabras, nunca con puntos suspensivos. */
+.hm2-explore-pinned-label { max-width: 100%; overflow-wrap: break-word; hyphens: manual; text-wrap: balance; }
+.hm2-explore-pinned-action::part(native):focus-visible { outline: 2px solid var(--aw-iris); outline-offset: -2px; }
+.hm2-explore-pinned-action.ion-activated .hm2-explore-pinned-inner { opacity: 0.85; }
+@media (prefers-reduced-motion: no-preference) {
+  .hm2-explore-pinned-inner { transition: transform 0.16s ease, opacity 0.16s ease; }
+  .hm2-explore-pinned-action.ion-activated .hm2-explore-pinned-inner { transform: scale(0.96); }
+}
+/* Texto grande: tres columnas ya no caben; lista con el arte a la izquierda. */
+@container (width < 21rem) {
+  .hm2-explore-pinned { grid-template-columns: minmax(0, 1fr); }
+  .hm2-explore-pinned-inner { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--ui-space-3); text-align: start; }
+}
+
 /* ---- Rail Explora (sangrado hasta el borde, scroll-snap) ---- */
 .hm2-rail {
   display: flex;

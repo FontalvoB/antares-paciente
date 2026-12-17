@@ -134,7 +134,7 @@ export interface VitaEntryProps {
 
 /** Nombre visible del módulo (clave i18n en español). */
 const MODULE_LABEL: Record<VitaModuleId, string> = {
-  assessments: "Cuestionarios de bienestar",
+  assessments: "Evaluaciones de bienestar",
   community: "Comunidad",
   medications: "Medicamentos",
   weight: "Peso e IMC",

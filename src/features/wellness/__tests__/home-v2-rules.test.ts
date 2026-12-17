@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HomeToday } from "../home/home-today";
 import { CLOSE_DAY_HOUR, pickVitaSuggestion, rankVitaSuggestions } from "../vita/vita-suggestions";
-import { CAPABILITIES, railCapabilities, sortForRail, withSupplements, type Capability } from "../explore/capabilities";
+import { CAPABILITIES, pinnedCapabilities, railCapabilities, sortForRail, withSupplements, type Capability } from "../explore/capabilities";
 import { recordCapabilityUse, setNotifyInterest, takeReleasedInterests } from "../explore/explore-preferences";
 
 // Día sintético: ningún valor representa a un paciente real.
@@ -66,6 +66,13 @@ describe("capacidades de Explora", () => {
     expect(rail.slice(firstUpcoming).every(upcoming)).toBe(true);
     const sorted = sortForRail(CAPABILITIES.filter((item) => ["nutrition", "exercise", "vitals"].includes(item.id)), { vitals: 3, exercise: 1 });
     expect(ids(sorted)).toEqual(["vitals", "exercise", "nutrition"]);
+  });
+
+  it("fija Vitales, Evaluaciones y Control de medicamentos en ese orden, sin importar el uso (AWA-234)", () => {
+    expect(ids(pinnedCapabilities())).toEqual(["vitals", "assessments", "medications"]);
+    expect(pinnedCapabilities().map((item) => item.title))
+      .toEqual(["Signos vitales", "Evaluaciones de bienestar", "Control de medicamentos"]);
+    expect(railCapabilities({ medications: 9 }).some((item) => item.pinned)).toBe(false);
   });
 
   it("ningún módulo sin implementación se marca como disponible", () => {

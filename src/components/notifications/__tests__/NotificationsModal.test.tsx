@@ -130,7 +130,7 @@ describe("themeForNotification — iconos temáticos", () => {
 
 describe("notificationActionLabel — acción concreta por aviso (AWA-221)", () => {
   it.each([
-    ["health_test_reminder", "Continuar cuestionarios"],
+    ["health_test_reminder", "Continuar evaluaciones"],
     ["medication_reminder", "Abrir medicamentos"],
     ["hydration_nudge", "Abrir nutrición"],
     ["nutrition_plan", "Abrir nutrición"],

@@ -77,7 +77,7 @@ export function PatientMenu({ leading, extraActions, onInbox, onNotifications }:
         </div>
         <div className="patient-menu-list">
           {more.map(link)}
-          <IonButton fill="clear" data-vita-read="navigation" onClick={() => choose(openTests)}>{row("Continuar cuestionarios", clipboardOutline)}</IonButton>
+          <IonButton fill="clear" data-vita-read="navigation" onClick={() => choose(openTests)}>{row("Continuar evaluaciones", clipboardOutline)}</IonButton>
         </div>
         <LanguageToggle />
       </nav>

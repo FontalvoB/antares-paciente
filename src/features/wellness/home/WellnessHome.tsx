@@ -34,7 +34,7 @@ import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
 import { CONTENT_REVIEW_NOTICE, MOTOR_DAY_REFRESH, useMotorDay } from "../calendar/useMotorDay";
 import { MOTOR_PLAN_STATE, motorPlanUserId } from "../calendar/motor-plan-api";
 import { CompletionCheck } from "../components/CompletionCheck";
-import { CAPABILITIES, railCapabilities, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
+import { CAPABILITIES, pinnedCapabilities, railCapabilities, withCommunity, withSupplements, type Capability } from "../explore/capabilities";
 import { takeReleasedInterests, useExplorePrefs } from "../explore/explore-preferences";
 import type { PaidGeneration } from "../generation/wellness-journey-api";
 import { useGeneration } from "../generation/useGeneration";
@@ -311,6 +311,7 @@ export function WellnessHome({
     [supplementDoses],
   );
   const rail = useMemo(() => railCapabilities(explore.usage, capabilities), [explore.usage, capabilities]);
+  const pinned = useMemo(() => pinnedCapabilities(capabilities), [capabilities]);
   const openCapability = (capability: Capability) => {
     if (capability.status !== "available") return;
     explore.recordUse(capability.id);
@@ -511,13 +512,13 @@ export function WellnessHome({
                 </header>
                 <p>
                   {motor.kind === "unlinked"
-                    ? t("Aún no tienes un plan activo. Puedes continuar con tus cuestionarios.")
+                    ? t("Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.")
                     : t("Define tu objetivo y preparamos tu plan de 365 días. Después verás aquí tu día: pasos, agua y comidas.")}
                 </p>
                 {motor.kind === "unlinked" ? (
                   <IonButton shape="round" className="hm2-primary" onClick={openTests}>
                     <IonIcon slot="start" icon={clipboardOutline} aria-hidden="true" />
-                    {t("Continuar cuestionarios")}
+                    {t("Continuar evaluaciones")}
                   </IonButton>
                 ) : (
                   <IonButton shape="round" className="hm2-primary" onClick={() => navigate("wellness-goal")}>
@@ -545,6 +546,7 @@ export function WellnessHome({
           {generationCard}
 
           <HomeExploreRail
+            pinned={pinned}
             items={planOwner ? rail.filter((item) => item.id !== "community") : rail}
             notify={explore.notify}
             onOpen={openCapability}
