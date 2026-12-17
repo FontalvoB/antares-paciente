@@ -572,6 +572,23 @@ ion-button.pr-link-btn ion-icon {
   color: var(--ui-text-secondary);
   font-size: 0.875rem;
 }
+/* «Ver puntos y niveles» (AWA-218): enlace de 44 pt alineado a la derecha del título. */
+.pr-section-head {
+  flex-wrap: wrap;
+}
+.pr-section-head ion-button.pr-section-link {
+  align-self: center;
+  min-height: 44px;
+  height: 44px;
+  margin: 0 calc(var(--ui-space-2) * -1) 0 auto;
+  --padding-start: var(--ui-space-2);
+  --padding-end: var(--ui-space-2);
+  --color: var(--ui-primary-pressed);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
 .pr-steps {
   --pr-art-size: min(3rem, 14vw);
   margin: 0;
