@@ -1,6 +1,6 @@
 import { useMemo, type ComponentProps } from "react";
 import { useApp } from "../../../context/AppContext";
-import { useMyMeasurements } from "../../../hooks/useMyMeasurements";
+import { useMeasurementsCovering } from "../../../hooks/useMyMeasurements";
 import { useMyMetricsHistory } from "../../../hooks/useMyMetricsHistory";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { MeasurementItemDto } from "../../../services/measurements/types";
@@ -41,7 +41,7 @@ export function useHealthExtras(motor: MotorDayView, account: string | null, pre
   const { user, navigate } = useApp();
   const { t, lang } = useI18n();
   const locale = lang === "en" ? "en-US" : "es-CO";
-  const measurements = useMyMeasurements({ codes: [...HEALTH_MEASUREMENT_CODES], pageSize: 100 });
+  const measurements = useMeasurementsCovering({ codes: [...HEALTH_MEASUREMENT_CODES], pageSize: 100 });
   const { history } = useMyMetricsHistory(BODY_HISTORY_CODES, 365, Boolean(account));
   const { scope } = closeDayScope(motor, user, undefined, account);
   const items = account ? measurements.items : [];

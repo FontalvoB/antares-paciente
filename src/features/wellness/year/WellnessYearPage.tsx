@@ -7,7 +7,7 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
-import { useMyMeasurements } from "../../../hooks/useMyMeasurements";
+import { useMeasurementsCovering } from "../../../hooks/useMyMeasurements";
 import { useMyMetricsHistory } from "../../../hooks/useMyMetricsHistory";
 import { useI18n } from "../../../i18n/I18nContext";
 import { HEALTH_MEASUREMENT_CODES } from "../body/body-measures";
@@ -53,7 +53,7 @@ export function WellnessYearPage() {
   // Peso y cintura pasan por la misma regla que Salud (AWA-217): mismas consultas
   // y caché, para que ambas pantallas muestren el mismo número de cada día.
   const account = remote ? motorPlanUserId() : null;
-  const measurements = useMyMeasurements({ codes: [...HEALTH_MEASUREMENT_CODES], pageSize: 100 });
+  const measurements = useMeasurementsCovering({ codes: [...HEALTH_MEASUREMENT_CODES], pageSize: 100 });
   const { history: clinical } = useMyMetricsHistory(BODY_HISTORY_CODES, 365, Boolean(account));
   const measured = account ? measurements.items : undefined;
   const realHistory: CalendarHistory = useMemo(() => {
