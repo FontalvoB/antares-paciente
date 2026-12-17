@@ -134,7 +134,7 @@ test("ideal: la estrella abre «Tus puntos» con saldo, racha, nivel e historial
 
 test("entrada desde «Tu constancia» de Protocolo", async ({ page, baseURL }) => {
   await open(page, baseURL, "racha", LEGACY);
-  await page.getByRole("button", { name: "Ver todo", exact: true }).click();
+  await page.getByRole("button", { name: "Ver todo en Explorar", exact: true }).click();
   await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ }).first().click();
   await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
   const link = page.locator(".pr-streak").getByRole("button", { name: "Ver puntos y niveles", exact: true });
