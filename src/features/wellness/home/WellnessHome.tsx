@@ -286,7 +286,7 @@ export function WellnessHome({
         : {
           id: "supplements", art: supplementsArt,
           label: weightProduct ? "Producto" : "Suplementos",
-          ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : "Registrar suplementos",
+          ariaLabel: weightProduct ? "Registrar tu producto de control de peso" : "Registrar suplemento o medicamento",
           disabled: supplements.status === "loading",
           loading: supplements.status === "loading",
           statusText: supplementDoses === null ? undefined : supplementDoses === 0 ? t("Sin tomas hoy")

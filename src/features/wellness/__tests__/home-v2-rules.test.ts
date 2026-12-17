@@ -75,6 +75,13 @@ describe("capacidades de Explora", () => {
     expect(railCapabilities({ medications: 9 }).some((item) => item.pinned)).toBe(false);
   });
 
+  it("el acceso de suplementos dice Registrar suplemento o medicamento con el frasco recortado (AWA-233)", () => {
+    const supplements = CAPABILITIES.find((item) => item.id === "supplements")!;
+    expect(supplements.title).toBe("Registrar suplemento o medicamento");
+    expect(supplements.label).toBe("Suplementos");
+    expect(supplements.art.kind).toBe("object");
+  });
+
   it("ningún módulo sin implementación se marca como disponible", () => {
     for (const id of ["podcast", "academy", "sleep", "supplements"]) {
       expect(CAPABILITIES.find((item) => item.id === id)?.status).toBe("upcoming");

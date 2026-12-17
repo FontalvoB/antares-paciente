@@ -163,8 +163,9 @@ export const CAPABILITIES: readonly Capability[] = [
     status: "upcoming", photo: podcastPhoto, rail: true, feature: { photo: podcastFeature },
   },
   {
-    id: "supplements", title: "Suplementos", label: "Suplementos", description: "Registro de suplementos, dosis y recordatorios.",
-    art: { src: supplementsArt, kind: "photo", tint: tint.cream },
+    // AWA-233: el acceso nombra la acción; la rejilla conserva el nombre corto.
+    id: "supplements", title: "Registrar suplemento o medicamento", label: "Suplementos", description: "Registro de suplementos, dosis y recordatorios.",
+    art: { src: supplementsArt, kind: "object", tint: tint.lilac },
     status: "upcoming", photo: supplementsPhoto, rail: true,
   },
   {

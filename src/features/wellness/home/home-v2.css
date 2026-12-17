@@ -698,12 +698,15 @@
   scrollbar-width: none;
 }
 .hm2-rail::-webkit-scrollbar { display: none; }
-.hm2-rail-item { flex: 0 0 calc(148 * var(--hm2-unit)); scroll-snap-align: start; }
+.hm2-rail-item { display: flex; flex: 0 0 calc(148 * var(--hm2-unit)); scroll-snap-align: start; }
 .hm2-rail-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: calc(172 * var(--hm2-unit));
+  /* Alto mínimo: un nombre largo (p. ej. «Registrar suplemento o medicamento») crece en vez de recortarse,
+     y la fila estira las demás tarjetas al mismo alto. */
+  flex: 1;
+  min-height: calc(172 * var(--hm2-unit));
   overflow: hidden;
   border: 1px solid var(--hm2-card-border);
   border-radius: 22px;
@@ -720,15 +723,14 @@
   color: var(--aw-iris);
   font-size: 34px;
 }
-.hm2-rail-copy { padding: 10px calc(12 * var(--hm2-unit)) 0; min-width: 0; }
+.hm2-rail-copy { padding: 10px calc(12 * var(--hm2-unit)) 12px; min-width: 0; }
 .hm2-rail-copy h3 {
   margin: 0;
   font-size: calc(14 * var(--hm2-unit));
   line-height: calc(20 * var(--hm2-unit));
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .hm2-rail-copy p {
   margin: 2px 0 0;
