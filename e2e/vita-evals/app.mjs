@@ -32,12 +32,12 @@ export async function serve(real) {
       return `
         import { VisibleControls } from "./features/wellness/vita/visible";
         import { voiceLoop } from "./features/wellness/vita/voiceLoop";
-        import { parseFrame } from "./features/wellness/vita/pilot";
+        import { parseFrame, toWire } from "./features/wellness/vita/pilot";
         import { VitaCapture as QaCapture } from "./components/chat/VitaCapture";
         import { useState as qaState } from "react";
         import { saveWellnessConsent } from "./features/wellness/privacy/privacy-consent-store";
         ${real ? "" : 'saveWellnessConsent("sensitive-data", "'+id+'", true);'}
-      ` + code.replace(marker, "const [capture,setCapture]=qaState(null); window.qa = {VisibleControls,voiceLoop,parseFrame,navigate,screen,flow,setCapture}; "+marker)
+      ` + code.replace(marker, "const [capture,setCapture]=qaState(null); window.qa = {VisibleControls,voiceLoop,parseFrame,toWire,navigate,screen,flow,setCapture}; "+marker)
         .replace("<VitaWelcome />",'<><VitaWelcome />{capture && <div id="qa-card"><QaCapture key={capture.proposalId} action={capture} channel="voice" onDecision={()=>setCapture(null)} /></div>}</>');
     }
   }] });

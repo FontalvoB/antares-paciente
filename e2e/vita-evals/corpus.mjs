@@ -11,7 +11,7 @@ const destinations={
   prof:["mi perfil","my profile"],com:["comunidad","community"],medications:["medicamentos","medications"],
   "wellness-supplements":["suplementos","supplements"],"wellness-supplements-new":["nuevo suplemento","new supplement"],
   "wellness-symptoms":["síntomas","symptoms"],"wellness-emergency":["contacto de emergencia","emergency contact"],
-  "wellness-health":["salud","health"],"wellness-pace":["acelerar","pace settings"]
+  "wellness-weight":["peso e IMC","weight and BMI"],"wellness-pace":["acelerar","pace settings"]
 };
 
 const rows=readFileSync(new URL("orders.txt",import.meta.url),"utf8").trim().split(/\r?\n/)

@@ -67,7 +67,8 @@ export async function gesture({op,screen,target,id}) {
 }
 
 export function frame({op,target,id,order}){
-  const {parseFrame,screen}=window.qa;
+  // El marco viaja con los nombres del contrato compartido (toWire, AWA-217).
+  const {parseFrame,screen,toWire}=window.qa;
   const localDate="2026-12-14",scheduledAt=localDate+"T08:00:00Z";
   const fields={
     record_measurement:{metricCode:"pulse",unitCode:"bpm",value:70},
@@ -81,7 +82,8 @@ export function frame({op,target,id,order}){
     campos:fields[target],expiresAt:new Date(Date.now()+60000).toISOString(),requiresAdditionalConfirmation:false}
     :{type:"navigate",destination:target}];
   if(op==="chain"||op==="compound") steps.push({type:"navigate",destination:"wellness-exercise"});
-  return parseFrame({planVersion:1,revision:1,index:0,screen,steps}).steps;
+  return parseFrame({planVersion:1,revision:1,index:0,screen:toWire(screen),steps}).steps
+    .map(a=>a.type==="navigate"?{...a,wire:toWire(a.destination)}:a);
 }
 
 export async function replay(page,command) {
@@ -92,7 +94,7 @@ export async function replay(page,command) {
     if(action.type==="navigate"){
       await page.evaluate(s=>window.qa.navigate(s),action.destination);
       await page.locator('[data-vita-screen="'+action.destination+'"]').waitFor({state:"attached",timeout:3500});
-      steps.push("navigate:"+action.destination);
+      steps.push("navigate:"+action.wire);
     } else {
       steps.push("proposal:"+action.kind);
       await page.evaluate(a=>window.qa.setCapture(a),action);
