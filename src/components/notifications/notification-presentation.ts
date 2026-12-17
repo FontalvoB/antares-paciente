@@ -15,7 +15,7 @@ export function resolveNotificationTarget(type: string): Screen | null {
 export function notificationActionLabel(type: string): string | null {
   if (type === "health_test_reminder") return "Continuar cuestionarios";
   switch (resolveNotificationTarget(type)) {
-    case "medications": return "Abrir medicamentos";
+    case "medications": return "Abrir control de medicamentos";
     case "wellness-diet": return "Abrir nutrición";
     case "protocol": return "Abrir protocolo";
     default: return null;

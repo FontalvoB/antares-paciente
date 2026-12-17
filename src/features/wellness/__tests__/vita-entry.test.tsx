@@ -206,6 +206,11 @@ describe("VitaEntry — orbe en módulos", () => {
     expect(trigger!.getAttribute("aria-label")).toMatch(/^Preguntar a Vita sobre /);
   });
 
+  it("en Control de medicamentos Vita nombra el módulo como lo ve el usuario (AWA-220)", () => {
+    render(<VitaEntry module="medications" />);
+    expect(orb("medications")!.getAttribute("aria-label")).toBe("Preguntar a Vita sobre Control de medicamentos");
+  });
+
   it.each([
     ["home", () => <HomeWithDock />, "adherencePct"],
     ["protocol", () => <WellnessProtocol />, "pendingSteps"],

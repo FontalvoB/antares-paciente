@@ -97,7 +97,7 @@ export function ProtocolWheel({
             data-task={seg.key}
             style={{ '--wheel-accent': seg.color, left: `${x / VIEW * 100}%`, top: `${y / VIEW * 100}%` } as CSSProperties}>
             {onSelect && <IonButton fill="clear" className="wheel-node-action"
-              aria-label={seg.key === "chest" ? t("Racha") : seg.key === "nutraceutico" && medications ? t("Medicamentos") : t(ACTIVE_PROGRAM_TASKS.find(task => task.id === seg.key)!.title)}
+              aria-label={seg.key === "chest" ? t("Racha") : seg.key === "nutraceutico" && medications ? t("Control de medicamentos") : t(ACTIVE_PROGRAM_TASKS.find(task => task.id === seg.key)!.title)}
               onClick={() => onSelect(seg.key)} />}
             <IonIcon icon={seg.icon} aria-hidden="true" />
             <span className="wheel-number">

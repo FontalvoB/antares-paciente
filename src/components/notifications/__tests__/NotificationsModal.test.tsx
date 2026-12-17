@@ -131,7 +131,7 @@ describe("themeForNotification — iconos temáticos", () => {
 describe("notificationActionLabel — acción concreta por aviso (AWA-221)", () => {
   it.each([
     ["health_test_reminder", "Continuar cuestionarios"],
-    ["medication_reminder", "Abrir medicamentos"],
+    ["medication_reminder", "Abrir control de medicamentos"],
     ["hydration_nudge", "Abrir nutrición"],
     ["nutrition_plan", "Abrir nutrición"],
     ["streak_milestone", "Abrir protocolo"],
@@ -330,7 +330,7 @@ describe("NotificationsModal — agrupación y acciones", () => {
     expect(action.textContent).not.toContain("Novedad");
     expect(screen.getAllByText("Toma tu medicamento")).toHaveLength(1);
     // La acción concreta se ve en la tarjeta y lleva a un destino ya publicado.
-    expect(action.textContent).toContain("Abrir medicamentos →");
+    expect(action.textContent).toContain("Abrir control de medicamentos →");
     fireEvent.click(screen.getByText("Toma tu medicamento"));
     expect(hookState.markAsRead).toHaveBeenCalledWith("med");
     expect(navigateMock).toHaveBeenCalledWith("medications");

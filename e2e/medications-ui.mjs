@@ -254,7 +254,7 @@ for (const scenario of scenarios) {
       await modules.scrollIntoViewIfNeeded();
       await modules.screenshot({ path: path.join(output, scenario + '-home-modules.png') });
       await modules.getByRole('button', { name: /Control de medicamentos/ }).click();
-      await expect(page.getByRole('heading', { name: 'Mi medicación', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Control de medicamentos', exact: true })).toBeVisible();
       await verifyHeader();
       await expect(page.getByRole('button', { name: 'Añadir medicamento', exact: true })).toHaveCount(0);
       await nav.getByRole('button', { name: 'Perfil', exact: true }).click();
@@ -265,7 +265,7 @@ for (const scenario of scenarios) {
       await expect(medicationCard).toBeVisible();
       if (agenda) await expect(page.locator('.hm-module-card').filter({hasText:'Dosis prioritaria QA'})).toBeVisible();
       await medicationCard.click();
-      await expect(page.getByRole('heading', { name: english ? 'My medication' : 'Mi medicación', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: english ? 'Medication control' : 'Control de medicamentos', exact: true })).toBeVisible();
       await verifyHeader();
       if (layout) {
         const fit = (locator, title) => locator.evaluate((element, name) => {

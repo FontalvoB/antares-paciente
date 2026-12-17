@@ -18,7 +18,7 @@ export const SCREEN_LABELS: Record<Screen, string> = {
   "wellness-year": "Año 365",
   prof: "Perfil",
   com: "Comunidad",
-  medications: "Medicamentos",
+  medications: "Control de medicamentos",
   "wellness-supplements": "Suplementos",
   "wellness-supplements-new": "Registrar suplemento",
   "wellness-symptoms": "Registrar síntomas",

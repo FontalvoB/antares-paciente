@@ -421,7 +421,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
       <div className="medications-heading-row">
         {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
         <span className="medications-heading-icon"><IonIcon icon={medicalOutline} aria-hidden="true" /></span>
-        <h1>{t("Mi medicación")}</h1>
+        <h1>{t("Control de medicamentos")}</h1>
       </div>
       {/* Idioma, avisos y "más" viven en la barra común (aw-ux-base); el módulo
           no repite acciones: recordatorios y actualizar van en el contenido. */}

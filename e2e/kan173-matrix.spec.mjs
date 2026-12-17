@@ -785,7 +785,7 @@ for (const scenario of scenarios) {
       await plan
         .getByText(t("Control de medicamentos"), { exact: true })
         .click();
-      await expect(heading("Mi medicación")).toBeVisible();
+      await expect(heading("Control de medicamentos")).toBeVisible();
       // 1f19be02: con tomas a demanda, el vacío de «Hoy» habla de dosis programadas.
       await expect(
         by("region", "Dosis de hoy").getByRole("heading", {
