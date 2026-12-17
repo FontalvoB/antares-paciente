@@ -21080,7 +21080,7 @@ ion-modal.previsit-modal::part(content) {
   letter-spacing: -1.8px;
   color: var(--navy);
 }
-.pf-heading h1 > span {
+.pf-heading h1 > span:not(.ui-module-heading) {
   color: var(--brand-green-soft);
 }
 .pf-heading p {
