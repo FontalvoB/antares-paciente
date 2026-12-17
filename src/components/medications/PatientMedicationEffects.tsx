@@ -79,7 +79,8 @@ export function PatientMedicationEffects({
       />
     );
   return (
-    <section className="medications-effects">
+    <section className="medications-effects"
+      data-vita-reports={query.isSuccess && !query.isFetching && valid() ? query.data.length : undefined}>
       {canManage && (
         <IonButton className="medications-effect-cta" expand="block" onClick={() => setAdding(true)}>
           <span className="medications-monitoring-icon"><IonIcon icon={pulseOutline} aria-hidden="true" /></span>

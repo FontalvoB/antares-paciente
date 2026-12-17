@@ -399,7 +399,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           <IonSegmentButton value="today"><IonIcon icon={calendarOutline} aria-hidden="true" /><span>{t("Hoy")}</span></IonSegmentButton>
           <IonSegmentButton value="treatments"><IonIcon icon={listOutline} aria-hidden="true" /><span>{t("Mi lista")}</span></IonSegmentButton>
           <IonSegmentButton value="inventory"><IonIcon icon={cubeOutline} aria-hidden="true" /><span>{t("Inventario")}</span></IonSegmentButton>
-          <IonSegmentButton value="effects"><IonIcon icon={pulseOutline} aria-hidden="true" /><span>{t("Reportes")}</span></IonSegmentButton>
+          <IonSegmentButton value="effects" data-vita-read="symptom-reports"><IonIcon icon={pulseOutline} aria-hidden="true" /><span>{t("Reportes")}</span></IonSegmentButton>
           <IonSegmentButton value="history"><IonIcon icon={timeOutline} aria-hidden="true" /><span>{t("Historial")}</span></IonSegmentButton>
         </IonSegment>
         <div className="medications-secondary-actions">

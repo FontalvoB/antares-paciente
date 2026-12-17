@@ -80,6 +80,9 @@ export function voiceLoop(session: PilotSession, prepare: (destination?: string)
             previous = position;
             if (!settled) continue;
           }
+          if (action === "tap" && target.role === "tab" && target.name === "Reportes" &&
+              next.screen === "medications" && !next.nodes.some(n =>
+                n.role === "tab" && n.name === "Reportes" && n.risk === "free" && n.value !== undefined)) continue;
           if (observedInbox) {
             const inbox = document.querySelector(".notifications-modal .nt-sheet[data-vita-unread]");
             if (!inbox || (inbox.getAttribute("data-vita-unread") === "1" &&
