@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LegacyRewardEntry, ProtocolRewardDay } from "../../protocol/protocol-rewards-api";
 import {
-  lastEarned, lastWeek, LEGACY_MAX_PAGES, LEGACY_PAGE_SIZE, legacyKind, levelProgress, mergePointsDays,
+  lastEarned, lastWeek, LEGACY_MAX_PAGES, LEGACY_PAGE_SIZE, legacyKind, levelName, levelProgress, mergePointsDays,
   needsMoreLegacy, paceToNext,
 } from "../points-model";
 
@@ -137,5 +137,16 @@ describe("levelProgress", () => {
     const progress = levelProgress(100, 2, 1500);
     expect(progress.ratio).toBeGreaterThanOrEqual(0);
     expect(progress.ratio).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("levelName", () => {
+  it("usa la escala del servidor aunque la API mande otro nombre", () => {
+    expect(levelName(1, "Brote")).toBe("Principiante");
+    expect(levelName(4, "Disciplinado")).toBe("Disciplinado");
+  });
+  it("si el nivel no está en la escala, usa el nombre de la API", () => {
+    expect(levelName(8, "Leyenda")).toBe("Leyenda");
+    expect(levelName(9)).toBe("");
   });
 });

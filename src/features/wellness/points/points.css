@@ -4,6 +4,17 @@
 
 .hm2-points-page .hm2-page-title { font-size: 1.75rem; }
 .hm2-points-page .hm2-page-inner { gap: var(--ui-space-3); }
+/* La marca toma el primario en el propio elemento: el modo oscuro vive en los
+   contenedores, y --ui-module-iris (declarado en :root) se quedaba con el
+   índigo claro sobre el disco claro (< 3:1 en oscuro). */
+.hm2-points-page .ui-module-mark { --module-accent: var(--ui-primary); --module-soft: var(--ui-primary-soft); }
+/* Vacío y error con la misma superficie que el resto de tarjetas. */
+.hm2-points-page .ui-state {
+  border: 0;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-card);
+}
 
 /* ---- Cabecera: saldo, racha, nivel y ritmo ---- */
 .pt-hero {
@@ -111,7 +122,7 @@
 .pt-tabs ion-segment-button::part(indicator-background) { background: var(--ui-primary); border-radius: var(--ui-radius-pill); }
 .pt-tabs ion-segment-button.segment-button-checked { --color-focused: var(--ui-on-primary); }
 .pt-tabs ion-icon { flex: none; margin: 0 6px 0 0; color: currentColor; font-size: 1.125rem; }
-.pt-tabs ion-segment-button ion-label { margin: 0; white-space: nowrap; }
+.pt-tabs ion-segment-button ion-label { margin: 0; padding-block: var(--ui-space-1); line-height: 1.35; white-space: nowrap; }
 @container (width < 22em) {
   .pt-tabs ion-icon { display: none; }
   .pt-tabs ion-segment-button { --padding-start: 12px; --padding-end: 12px; }
@@ -183,6 +194,7 @@
 /* ---- Cómo ganar ---- */
 .pt-earn { margin: 0; padding: 0; overflow: hidden; border-radius: var(--ui-radius-lg); background: var(--ui-surface); box-shadow: var(--ui-shadow-card); }
 .pt-earn-row { --min-height: 56px; --background: var(--ui-surface); }
+.pt-earn-row:last-of-type { --border-width: 0; --inner-border-width: 0; }
 .pt-earn-row h3 { margin: 0; color: var(--ui-text); font: 600 1rem/1.3 var(--ui-font-sans); }
 .pt-earn-row p { margin: 2px 0 0; color: var(--ui-text-secondary); font: 500 .875rem/1.3 var(--ui-font-sans); }
 .pt-promises { display: grid; gap: var(--ui-space-2); margin: var(--ui-space-4) 0 0; padding: 0 var(--ui-space-1); list-style: none; }

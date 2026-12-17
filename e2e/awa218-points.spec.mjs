@@ -167,7 +167,8 @@ test("vacío: sin puntos en 30 días, invita a empezar el protocolo", async ({ p
   await page.locator(".hm2-toolbar .hm2-stat").click();
   await expect(pointsHeading(page)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Aún no sumas puntos en estos 30 días" })).toBeVisible();
-  await expect(page.locator(".pt-hero")).toContainText("Te faltan 2.000 puntos para el nivel 3.");
+  await expect(page.locator(".pt-hero")).toContainText("Nivel 1 · Principiante");
+  await expect(page.locator(".pt-hero")).toContainText("Te faltan 500 puntos para el nivel 2.");
   await expect(page.locator(".pt-streak")).toHaveCount(0);
   await shot(page, "vacio");
   await page.getByRole("button", { name: "Empieza tu protocolo de hoy" }).click();

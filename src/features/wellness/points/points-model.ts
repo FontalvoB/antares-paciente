@@ -159,6 +159,15 @@ export const LEVELS = [
 ] as const;
 
 /**
+ * Nombre del nivel según la escala del servidor, el mismo en el saldo y en
+ * Niveles. Si el servidor estrena un nivel que la escala aún no tiene, se usa
+ * el nombre que mande la API.
+ */
+export function levelName(level: number, serverName?: string | null): string {
+  return LEVELS.find((item) => item.level === level)?.name ?? serverName ?? "";
+}
+
+/**
  * Progreso hacia el siguiente nivel. En el máximo el servidor devuelve
  * `nextLevelAt` igual al último umbral (no null): se trata como máximo cuando
  * ya no queda nada por sumar.

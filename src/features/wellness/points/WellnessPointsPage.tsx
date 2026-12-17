@@ -19,7 +19,7 @@ import { STEP_META } from "../protocol/step-meta";
 import { useProtocolRewards } from "../protocol/useProtocolRewards";
 import { parseLocalDate } from "../state/wellness-home-store";
 import {
-  lastEarned, lastWeek, LEVELS, levelProgress, mergePointsDays, paceToNext, ROW_LABEL, shiftDate,
+  lastEarned, lastWeek, levelName, LEVELS, levelProgress, mergePointsDays, paceToNext, ROW_LABEL, shiftDate,
   type EarnAction, type PointsDay, type PointsRowKind,
 } from "./points-model";
 import { useLegacyHistory, type LegacyHistoryState } from "./useLegacyHistory";
@@ -109,7 +109,7 @@ function PointsHero({ snapshot, streak, week }: {
       </div>
       <p className="pt-level">
         <IonIcon icon={ribbonOutline} aria-hidden="true" />
-        <span>{t("Nivel {level} · {name}", { level: String(snapshot.level), name: t(snapshot.levelName) })}</span>
+        <span>{t("Nivel {level} · {name}", { level: String(snapshot.level), name: t(levelName(snapshot.level, snapshot.levelName)) })}</span>
       </p>
       <IonProgressBar className="pt-level-bar" value={progress.ratio}
         aria-label={progress.max ? t("Nivel más alto") : t("Progreso hacia el nivel {level}", { level: next })} />
@@ -257,7 +257,7 @@ function LevelsPanel({ snapshot }: { snapshot: ProtocolRewards }) {
     <ol className="pt-levels">
       {LEVELS.map((item) => {
         const state = item.level < snapshot.level ? "done" : item.level === snapshot.level ? "current" : "next";
-        const name = item.level === snapshot.level && snapshot.levelName ? snapshot.levelName : item.name;
+        const name = item.name;
         return (
           <li key={item.level} className={`pt-level-row is-${state}`} aria-current={state === "current" ? "step" : undefined}>
             <span className="pt-level-num" aria-hidden="true">
