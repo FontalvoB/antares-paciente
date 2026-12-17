@@ -21392,6 +21392,10 @@ ion-modal.previsit-modal::part(content) {
   color: var(--navy);
   letter-spacing: -0.7px;
   margin: 5px 0 0;
+  /* Con texto grande una palabra larga no cabe: se parte en vez de salirse de la pantalla. */
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .pf-section-mark {
   font:
