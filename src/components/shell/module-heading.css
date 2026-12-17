@@ -9,8 +9,13 @@
    junto a un título grande): con el texto grande el título ocupa varias
    líneas y centrarla en el bloque la dejaba suelta. Con una sola línea el
    resultado es el mismo que centrar. */
-.ui-module-heading {
+/* El tamaño se declara en los dos: ModuleMark también se usa suelto (Ejercicio,
+   junto a «Sesión de hoy»), fuera de un .ui-module-heading. */
+.ui-module-heading,
+.ui-module-mark {
   --module-mark-size: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
+}
+.ui-module-heading {
   display: inline-flex;
   align-items: flex-start;
   gap: min(.4em, var(--ui-module-mark-gap-max));
