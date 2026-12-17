@@ -584,8 +584,14 @@ ion-app {
     --ui-step-vitals: var(--ui-danger);
     --ui-step-emotional: var(--ui-warning);
     --ui-step-chest: #d8b0ff;
-    /* Marcas de módulo en oscuro: glifo claro sobre tinte profundo (≥ 6.9:1). */
+    /* Marcas de módulo en oscuro: glifo claro sobre tinte profundo (≥ 6.9:1).
+       Los alias de :root (iris, mint, lilac) se resuelven allí con el tono claro:
+       se redeclaran aquí para que tomen los valores oscuros de este bloque. */
+    --ui-module-iris: var(--ui-primary);
+    --ui-module-iris-soft: var(--ui-primary-soft);
+    --ui-module-mint: var(--ui-success);
     --ui-module-mint-soft: var(--ui-success-soft);
+    --ui-module-lilac: var(--ui-step-chest);
     --ui-module-sky: #9fcbf2;
     --ui-module-sky-soft: #1c3550;
     --ui-module-aqua: #7fd6df;
