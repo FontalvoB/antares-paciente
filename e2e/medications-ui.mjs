@@ -315,25 +315,25 @@ for (const scenario of scenarios) {
           await fit(reminders.locator('.medications-reminder-channels'), 'Reminder toggles');
           await reminders.getByRole('button', { name: english ? 'Cancel' : 'Cancelar', exact: true }).click();
           await expect(reminders).toHaveCount(0);
-          await tab('treatments');
+          await tab('list');
           await wrapTitle(page.locator('.medications-treatment h3').first(), 'My list medication name', width);
           await fit(page.locator('.medications-times').first(), 'Treatment schedule');
           await capture('my-list', width);
-          await tab('inventory');
+          // AWA-240: el inventario es la segunda sección de Mi lista.
           await wrapTitle(page.locator('.medications-stock-card ion-card-title').first(), 'Inventory medication name', width);
           await fit(page.locator('.medications-stock-balance').first(), 'Stock balance');
           await capture('inventory', width);
           await page.locator('.medications-stock-actions ion-button').first().click();
           await fieldSpacing(page.locator('.medications-form ion-input').first());
           await page.getByRole('button', { name: english ? 'Cancel' : 'Cancelar', exact: true }).click();
-          await tab('effects');
+          await tab('reports');
           await wrapTitle(page.locator('.medications-effect-card ion-card-title').first(), 'Report title', width);
           await capture('reports', width);
           await page.locator('.medications-effect-cta').click();
           await fieldSpacing(page.locator('.medications-form ion-input').first());
           await fit(page.locator('.medications-form ion-select').first(), 'Associated medication field');
           await page.getByRole('button', { name: english ? 'Cancel' : 'Cancelar', exact: true }).click();
-          await tab('history');
+          // AWA-240: el historial es la segunda sección de Reportes.
           await wrapTitle(page.locator('.medications-history-row h3').first(), 'History medication name', width);
           await capture('history', width);
           const last = page.locator('.medications-history-row').last();
@@ -615,10 +615,10 @@ for (const scenario of scenarios) {
         }
       }
       await expect(page.locator('.medications-dose')).toContainText(scenario === 'omitted' ? 'Omitido' : english ? 'Taken' : 'Tomado');
-      await page.locator('ion-segment-button[value="history"]').click();
+      await page.locator('ion-segment-button[value="reports"]').click();
       await expect(page.locator('.medications-history')).toContainText('Tratamiento QA');
       await expect(page.locator('.medications-history')).toContainText(scenario === 'omitted' ? 'Omitido' : english ? 'Taken' : 'Tomado');
-      await page.locator('ion-segment-button[value="treatments"]').click();
+      await page.locator('ion-segment-button[value="list"]').click();
       await page.getByRole('button', { name: english ? 'Pause' : 'Pausar', exact: true }).click();
       await expect(page.locator('.medications-treatment')).toContainText(english ? 'Paused' : 'Pausado');
       await expect(page.getByRole('button', { name: english ? 'Resume' : 'Reanudar', exact: true })).toBeEnabled();

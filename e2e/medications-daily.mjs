@@ -57,7 +57,7 @@ await page.locator('ion-modal.medications-capture-modal').getByRole('button',{na
 await expect(page.locator('.medications-extra')).toContainText('Tomado');
 assert.equal(writes.filter(w=>w.p.includes('/doses/')).length,1);
 assert.equal(writes.filter(w=>w.p.includes('/tasks/complete')).length,0);
-await page.locator('ion-segment-button[value="history"]').click();
+await page.locator('ion-segment-button[value="reports"]').click();
 const weekly = page.getByRole('region', { name:'Adherencia semanal' });
 await expect(weekly.getByText('50%', { exact:true })).toBeVisible();
 await expect(weekly.getByText('3 de 6 tomas', { exact:true })).toBeVisible();

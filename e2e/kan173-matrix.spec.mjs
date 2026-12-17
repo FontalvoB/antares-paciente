@@ -795,8 +795,8 @@ for (const scenario of scenarios) {
       ).toBeVisible();
       await cancelSOS(page, ui);
       for (const [value, label] of [
-        ["inventory", "Inventario"],
-        ["history", "Historial"],
+        ["list", "Mi lista"],
+        ["reports", "Reportes"],
       ]) {
         const tab = page.locator(`ion-segment-button[value="${value}"]`);
         await expect(tab).toHaveText(t(label));

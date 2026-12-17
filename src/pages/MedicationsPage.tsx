@@ -1,5 +1,5 @@
 import { hasSessionActivity, useSessionActivity } from "../features/live-activity/useSessionActivity";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IonActionSheet, IonAlert, IonBadge, IonButton, IonIcon, IonModal, IonSegment, IonSegmentButton,
@@ -22,6 +22,7 @@ import { MedicationReminderSettings } from "../components/medications/Medication
 import { PatientMedicationHistory } from "../components/medications/PatientMedicationHistory";
 import {PatientMedicationEffects} from "../components/medications/PatientMedicationEffects";
 import { useApp } from "../context/AppContext";
+import { useMotionPrefs } from "../hooks/useMotionPrefs";
 import { useI18n } from "../i18n/I18nContext";
 import { fetchMyInventory, isLowMedicationStock } from "../utils/medicationMonitoringApi";
 import { useMedicationLiveRefresh } from "../hooks/useDailyMedications";
@@ -47,6 +48,14 @@ const agendaPeriods = [
   { start: 18, end: 24, label: "Noche", icon: moonOutline },
 ] as const;
 
+/** Tres pestañas (AWA-240): Inventario vive en Mi lista e Historial en Reportes. */
+type MedicationTab = "today" | "list" | "reports";
+const medicationTabs = [
+  { value: "today", label: "Hoy", icon: calendarOutline },
+  { value: "list", label: "Mi lista", icon: listOutline },
+  { value: "reports", label: "Reportes", icon: pulseOutline },
+] as const satisfies readonly { value: MedicationTab; label: string; icon: string }[];
+
 function currentTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
@@ -62,7 +71,33 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const owner = capabilities.owner;
-  const [tab, setTab] = useState("today");
+  const { reducedMotion } = useMotionPrefs();
+  const [tab, setTabState] = useState<MedicationTab>("today");
+  // Un formulario (existencias, reporte) ocupa la pestaña solo, como antes ocupaba la suya.
+  const [editingList, setEditingList] = useState(false);
+  const [editingReport, setEditingReport] = useState(false);
+  const [jumpTo, setJumpTo] = useState<"inventory" | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [inventoryHeading, setInventoryHeading] = useState<HTMLHeadingElement | null>(null);
+  const setTab = (next: MedicationTab) => {
+    setTabState(next);
+    setActionError(null);
+    // La barra fija abre el scroll: el contenido nuevo empieza bajo ella, no a media página.
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  };
+  // Un formulario que ocupa la pestaña se lee desde su inicio.
+  useEffect(() => {
+    if ((editingList || editingReport) && scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [editingList, editingReport]);
+  const openInventory = () => { setTab("list"); setJumpTo("inventory"); };
+  useLayoutEffect(() => {
+    if (tab !== "list" || jumpTo !== "inventory" || editingList) return;
+    const heading = inventoryHeading;
+    if (!heading) return;
+    setJumpTo(null);
+    heading.scrollIntoView?.({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+    heading.focus({ preventScroll: true });
+  }, [tab, jumpTo, editingList, reducedMotion, inventoryHeading]);
   const [adding, setAdding] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [now, setNow] = useState(Date.now);
@@ -224,9 +259,6 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     setCaptureState("manual");
     setActionError(null);
   };
-  const unavailable = !capabilities.isLoading && !capabilities.enabled;
-  const accessDenied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
-  const loading = capabilities.isLoading || (capabilities.enabled && query.isLoading);
   const time = (value: string) => new Intl.DateTimeFormat(locale, {
     hour: "2-digit", minute: "2-digit", timeZone,
   }).format(new Date(value));
@@ -380,6 +412,10 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     dose,
     hour: Number(hourFormat.format(new Date(dose.scheduledAt))),
   }));
+  const unavailable = !capabilities.isLoading && !capabilities.enabled;
+  const accessDenied = query.error instanceof ApiError && [403, 404].includes(query.error.status);
+  const loading = capabilities.isLoading || (capabilities.enabled && query.isLoading);
+  const ready = !loading && !unavailable && !query.isError && Boolean(workspace);
   return <Screen className="medications-page">
     <header className="shell-note medications-header">
       <div className="medications-heading-row">
@@ -389,19 +425,21 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
       </div>
       {/* Idioma, avisos y "más" viven en la barra común (aw-ux-base); el módulo
           no repite acciones: recordatorios y actualizar van en el contenido. */}
+      {/* Las pestañas son parte de la cabecera fija (AWA-240): el contenido se
+          disuelve antes de llegar a ellas, como bajo el aviso de Signos vitales. */}
+      {ready && <IonSegment className="medications-tabs" value={tab} scrollable
+          onIonChange={event => { const next = medicationTabs.find(item => item.value === event.detail.value); if (next) setTab(next.value); }}
+          aria-label={t("Secciones de medicamentos")}>
+          {medicationTabs.map(item => <IonSegmentButton key={item.value} value={item.value} layout="icon-start">
+            <IonIcon icon={item.icon} aria-hidden="true" /><span>{t(item.label)}</span>
+          </IonSegmentButton>)}
+        </IonSegment>}
     </header>
-    <Scroll className="medications-scroll">
+    <Scroll className="medications-scroll" ref={scrollRef}>
       {loading ? <section className="medications-loading" role="status" aria-label={t("Cargando medicamentos")}><IonSkeletonText animated style={{ width: "55%", height: 24 }} /><IonSkeletonText animated style={{ width: "100%", height: 122 }} /><IonSkeletonText animated style={{ width: "100%", height: 122 }} /></section> :
       unavailable ? <section className="medications-state"><img className="medications-state-art" src={medicationArtwork} alt="" /><h2>{t("Control de medicamentos no disponible")}</h2><IonButton onClick={() => navigate("prof")}>{t("Ir a mi perfil")}</IonButton></section> :
       query.isError || !workspace ? <section className="medications-state" role="alert"><IonIcon icon={refreshOutline} aria-hidden="true" /><h2>{t(accessDenied ? "No tienes acceso a este módulo." : "No pudimos cargar tus medicamentos")}</h2>{accessDenied ? <IonButton onClick={() => navigate("prof")}>{t("Ir a mi perfil")}</IonButton> : <IonButton onClick={() => { void query.refetch(); }}>{t("Reintentar")}</IonButton>}</section> :
       <>
-        <IonSegment className="medications-tabs" value={tab} onIonChange={event => { setTab(String(event.detail.value ?? "today")); setActionError(null); }} aria-label={t("Secciones de medicamentos")}>
-          <IonSegmentButton value="today"><IonIcon icon={calendarOutline} aria-hidden="true" /><span>{t("Hoy")}</span></IonSegmentButton>
-          <IonSegmentButton value="treatments"><IonIcon icon={listOutline} aria-hidden="true" /><span>{t("Mi lista")}</span></IonSegmentButton>
-          <IonSegmentButton value="inventory"><IonIcon icon={cubeOutline} aria-hidden="true" /><span>{t("Inventario")}</span></IonSegmentButton>
-          <IonSegmentButton value="effects"><IonIcon icon={pulseOutline} aria-hidden="true" /><span>{t("Reportes")}</span></IonSegmentButton>
-          <IonSegmentButton value="history"><IonIcon icon={timeOutline} aria-hidden="true" /><span>{t("Historial")}</span></IonSegmentButton>
-        </IonSegment>
         <div className="medications-secondary-actions">
           {quickDoseActions && capabilities.canManage && (
             <IonButton fill="clear" size="small" aria-label={t("Recordatorios de medicación")} onClick={() => setSettingsOpen(true)}>
@@ -446,7 +484,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
         {tab === "today" && isToday && owner && <PrnSection key={date}
           owner={owner} date={date} now={now} canManage={capabilities.canManage}
           isCurrent={isCurrent} onSaved={() => showToast(t("Toma registrada"), "ok")} />}
-        {capabilities.canManage && !(tab === "today" && showEmptyToday) && <IonButton className="medications-add" size="small" onClick={() => setAdding(true)}><IonIcon slot="start" icon={addOutline} />{t("Añadir medicamento")}</IonButton>}
+        {capabilities.canManage && tab !== "reports" && !(tab === "list" && editingList) && !(tab === "today" && showEmptyToday) && <IonButton className="medications-add" size="small" onClick={() => setAdding(true)}><IonIcon slot="start" icon={addOutline} />{t("Añadir medicamento")}</IonButton>}
         {actionError && !selectedDose && <p role="alert" className="medications-error">{actionError}</p>}
         {tab === "today" && <section className="medications-today" aria-label={t(isToday ? "Dosis de hoy" : "Tomas programadas")}>
           {firstLowStock && <div className="medications-low-stock">
@@ -454,7 +492,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             <div><strong>{firstLowStock.name}</strong><small>{lowStock.length > 1
               ? t("{count} productos por agotarse", { count: String(lowStock.length) })
               : t("Por agotarse")}</small></div>
-            <IonButton fill="clear" size="small" onClick={() => setTab("inventory")}>{t("Ver inventario")}</IonButton>
+            <IonButton fill="clear" size="small" onClick={openInventory}>{t("Ver inventario")}</IonButton>
           </div>}
           {showEmptyToday ? (
             <section className="medications-state">
@@ -495,7 +533,10 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
           </section>}
         {hasExtra && <section className="medications-extra" aria-label={t("Nutracéutico")}><div className="medications-section-heading"><div><IonIcon icon={leafOutline} aria-hidden="true" /><h2>{t("Nutracéutico")}</h2><span>{t("Adicional")}</span></div></div>{extraDoses.length ? <div className="medications-extra-list">{extraDoses.map(renderDose)}</div> : <p>{t(isToday ? "Sin tomas programadas para hoy" : "Sin tomas programadas para esta fecha")}</p>}</section>}
         </section>}
-        {tab === "treatments" && <section className="medications-treatment-list" aria-label={t("Mis medicamentos")}>
+        {tab === "list" && !editingList && <section className="medications-treatment-list" aria-labelledby="medications-list-title">
+          <div className="medications-section-heading">
+            <div><IonIcon icon={listOutline} aria-hidden="true" /><h2 id="medications-list-title">{t("Mis medicamentos")}</h2></div>
+          </div>
           {workspace.treatments.length ? workspace.treatments.map(treatment => <article className="medications-treatment" key={treatment.id}>
             <div className="medications-treatment-heading"><span className={`medications-product-icon medications-product-${treatment.productType}`}><IonIcon icon={treatment.productType === "medication" ? medicalOutline : treatment.productType === "vitamin" ? flaskOutline : leafOutline} aria-hidden="true" /></span><div><h3 title={treatment.name}>{treatment.name}</h3><span>{t(isRequiredMedication(treatment) ? "Plan asignado" : treatment.productType === "supplement" ? "Adicional" : "Fuera del plan")}</span></div><IonBadge className={`medications-badge medications-badge-${treatment.status}`}>{t(treatmentLabels[treatment.status])}</IonBadge></div>
             <p className="medications-treatment-dose">{new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(treatment.dosage)} {treatment.unit}{treatment.route ? ` · ${treatment.route}` : ""}</p>
@@ -514,11 +555,18 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
             {capabilities.canManage && treatment.origin === "patient_reported" && treatment.status !== "completed" && <div className="medications-treatment-actions"><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, treatment.status === "paused" ? "active" : "paused")}><IonIcon icon={treatment.status === "paused" ? playOutline : pauseOutline} slot="start" />{t(treatment.status === "paused" ? "Reanudar" : "Pausar")}</IonButton><IonButton fill="clear" disabled={Boolean(busy)} onClick={() => void changeStatus(treatment, "completed")}>{t("Finalizar")}</IonButton></div>}
           </article>) : <section className="medications-state"><img className="medications-state-art" src={medicationArtwork} alt="" /><h3>{t("Aún no tienes medicamentos registrados")}</h3>{capabilities.canManage && <IonButton onClick={() => setAdding(true)}>{t("Añadir medicamento")}</IonButton>}</section>}
         </section>}
-        {tab === "inventory" && owner && <PatientMedicationInventory owner={owner} canManage={capabilities.canManage}/>}
-        {tab === "effects" && owner && <PatientMedicationEffects owner={owner} canManage={capabilities.canManage} treatments={workspace.treatments}/>}
-        {tab === "history" && owner && <PatientMedicationHistory
-          owner={owner} today={today} date={date} timeZone={timeZone} locale={locale} workspace={workspace}
-        />}
+        {tab === "list" && owner && <PatientMedicationInventory owner={owner} canManage={capabilities.canManage}
+          headingRef={setInventoryHeading} onEditingChange={setEditingList}/>}
+        {tab === "reports" && owner && <PatientMedicationEffects owner={owner} canManage={capabilities.canManage}
+          treatments={workspace.treatments} onEditingChange={setEditingReport}/>}
+        {tab === "reports" && owner && !editingReport && <section className="medications-history-group" aria-labelledby="medications-history-title">
+          <div className="medications-section-heading">
+            <div><IonIcon icon={timeOutline} aria-hidden="true" /><h2 id="medications-history-title">{t("Historial")}</h2></div>
+          </div>
+          <PatientMedicationHistory
+            owner={owner} today={today} date={date} timeZone={timeZone} locale={locale} workspace={workspace}
+          />
+        </section>}
       </>}
     </Scroll>
     {adding && owner && capabilities.canManage && <MedicationForm

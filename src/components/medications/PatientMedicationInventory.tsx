@@ -1,4 +1,5 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { Ref } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IonBadge,
@@ -35,9 +36,15 @@ import {
 export function PatientMedicationInventory({
   owner,
   canManage,
+  headingRef,
+  onEditingChange,
 }: {
   owner: string;
   canManage: boolean;
+  /** Destino de «Ver inventario» desde Hoy (AWA-240). */
+  headingRef?: Ref<HTMLHeadingElement>;
+  /** Avisa cuando el formulario de existencias ocupa la vista. */
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const { t, lang } = useI18n(),
     { showToast } = useApp(),
@@ -48,6 +55,11 @@ export function PatientMedicationInventory({
       kind: StockRequest["kind"];
     } | null>(null),
     [history, setHistory] = useState<MedicationSupply | null>(null);
+  const isEditing = Boolean(editing);
+  useEffect(() => {
+    onEditingChange?.(isEditing);
+    return () => onEditingChange?.(false);
+  }, [isEditing, onEditingChange]);
   const query = useQuery({
     queryKey: ["medications", "inventory", owner, page],
     queryFn: ({ signal }) => fetchMyInventory(owner, page, signal),
@@ -108,7 +120,7 @@ export function PatientMedicationInventory({
   return (
     <section className="medications-inventory" aria-label={t("Mi inventario")}>
       <div className="medications-section-heading">
-        <div><IonIcon icon={cubeOutline} aria-hidden="true" /><h2>{t("Mi inventario")}</h2></div>
+        <div><IonIcon icon={cubeOutline} aria-hidden="true" /><h2 ref={headingRef} tabIndex={-1}>{t("Mi inventario")}</h2></div>
         <IonButton fill="clear" onClick={() => void query.refetch()}>
           {t("Actualizar")}
         </IonButton>
