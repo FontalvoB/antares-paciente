@@ -19,4 +19,4 @@ Original editable: archivo de Figma «Agentic Wellness · Ilustraciones de módu
 | `step-vitals.webp` | Paso Vitales del protocolo |
 | `progress-waist.webp` | Cintura en la vista de progreso (Año 365): cinta métrica perlada. Generada el 2026-12-17 con el mismo modelo en el archivo de ilustraciones de módulos; recortada con Vision, máscara erosionada y bordes sin blanco (AWA-239) |
 | `medicamentos.webp` | Frasco de farmacia con cápsulas sobre lila `#f3f1fc`, 960 × 720 (ICONOS-PERLA, 2026-12-17; reemplaza la foto del pastillero) |
-| `comunidad.webp` | Tres figuras perladas sobre lila `#f3f1fc`, 960 × 720, objeto al 30 % del alto para que entre en el recorte 32:9 de Inicio (ICONOS-PERLA, 2026-12-17; reemplaza la foto de grupo) |
+| `comunidad.webp` | Tres figuras perladas sobre lila `#f3f1fc`, 960 × 720, objeto al 30 % del alto: en la fila completa 32:9 del Plan se recorta al centro (`cover`) y las figuras ocupan ~80 % del marco (ICONOS-PERLA, 2026-12-17; reemplaza la foto de grupo) |

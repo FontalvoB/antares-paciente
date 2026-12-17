@@ -561,7 +561,10 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
 .wh-shortcut-medications { --badge-bg: #eeebfd; --badge-ink: #5b4bc4; }
 .wh-shortcut-community { --badge-bg: #fbf1dc; --badge-ink: #9a6417; }
 .wh-shortcut-sos { --badge-bg: #fdecef; --badge-ink: #b52a4a; }
-.wh-shortcut-community .wh-shortcut-photo { object-position: 50% 35%; }
+/* La ilustración perlada de Comunidad (4:3, figuras al 30 % del alto) se recorta
+   al centro: en la fila completa 32:9 las figuras ocupan ~80 % del marco, como
+   las vecinas. Con contain quedaban diminutas entre franjas laterales. */
+.wh-screen .wh-shortcut-community .wh-shortcut-photo { object-fit: cover; object-position: 50% 50%; }
 
 /* El volumen de la orbe vive en PerlaOrb (.perla-volume, aw-ux-base); aquí solo
    se separa la sombra de contacto del saludo. */
