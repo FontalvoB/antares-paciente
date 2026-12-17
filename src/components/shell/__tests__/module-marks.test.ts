@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { MODULE_MARKS, type ModuleMarkId } from "../ModuleHeading";
 import { SHORTCUT_GROUPS } from "../../../features/wellness/home/HomeCompass";
 import { ICONS as PROTOCOL_STEP_ICONS } from "../../../features/wellness/home/HomeProtocolSteps";
+import { STEP_META } from "../../../features/wellness/protocol/step-meta";
+import { barbellOutline, restaurantOutline, watchOutline } from "ionicons/icons";
 import type { Screen } from "../../../types";
 
 type Link = { label: string; screen: Screen; module: ModuleMarkId };
@@ -31,6 +33,15 @@ describe("marcas de módulo", () => {
     expect(PROTOCOL_STEP_ICONS.exercise).toBe(MODULE_MARKS.exercise.icon);
     expect(PROTOCOL_STEP_ICONS.diet).toBe(MODULE_MARKS.nutrition.icon);
     expect(PROTOCOL_STEP_ICONS.vitals).toBe(MODULE_MARKS.vitals.icon);
+  });
+
+  it("Protocolo diario y «Tu plan de hoy» muestran el mismo símbolo por paso", () => {
+    // Nombres de ionicons escritos aparte: el paso Vitales es el reloj, no el corazón de Programa.
+    expect(STEP_META.vitals.icon).toBe(watchOutline);
+    expect(STEP_META.exercise.icon).toBe(barbellOutline);
+    expect(STEP_META.diet.icon).toBe(restaurantOutline);
+    for (const step of ["vitals", "exercise", "diet"] as const)
+      expect(STEP_META[step].icon, step).toBe(PROTOCOL_STEP_ICONS[step]);
   });
 
   it("cada módulo tiene un símbolo propio", () => {

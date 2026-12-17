@@ -1,5 +1,6 @@
 import { CompanionOrb } from "../../../components/brand/CompanionOrb";
 import { ModuleHeading } from "../../../components/shell/ModuleHeading";
+import { STEP_META } from "./step-meta";
 import {
   useEffect,
   useMemo,
@@ -19,8 +20,6 @@ import {
   cloudOfflineOutline,
   flameOutline,
   giftOutline,
-  happyOutline,
-  heartOutline,
   leafOutline,
   lockClosedOutline,
   pauseCircleOutline,
@@ -59,39 +58,6 @@ import { MoodFace, stepColor, type Mood } from "./step-visuals";
 import { StepRing } from "./StepRing";
 import "../wellness.css";
 import "./protocol-screen.css";
-
-/** Qué hace cada paso y dónde se hace (módulo existente). */
-const STEP_META: Record<
-  ProtocolStepId,
-  { icon: string; description: string; module?: ScreenId; moduleLabel?: string }
-> = {
-  exercise: {
-    icon: barbellOutline,
-    description: "Haz la sesión de hoy a tu ritmo.",
-    module: "wellness-exercise",
-    moduleLabel: "Ir a Ejercicio",
-  },
-  diet: {
-    icon: restaurantOutline,
-    description: "Registra tu próxima comida.",
-    module: "wellness-diet",
-    moduleLabel: "Ir a Nutrición",
-  },
-  vitals: {
-    icon: heartOutline,
-    description: "Anota tus medidas de hoy.",
-    module: "wellness-vitals",
-    moduleLabel: "Ir a Signos vitales",
-  },
-  emotional: {
-    icon: happyOutline,
-    description: "Elige la cara que refleja tu ánimo.",
-  },
-  chest: {
-    icon: giftOutline,
-    description: "Se abre cuando completas los otros cuatro pasos del día.",
-  },
-};
 
 /**
  * Pregunta de «Ya lo hice» para los pasos que hoy no se completan solos:

@@ -1,28 +1,38 @@
-import symptomsArt from "../../../assets/quick-access/quick-symptoms.webp";
-import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
-import capsuleArt from "../../../assets/explore/medications.webp";
-import teamArt from "../../../assets/profile-plan/assessments.webp";
-import calendarArt from "../../../assets/profile-plan/year.webp";
-import goalArt from "../../../assets/profile-plan/goal.webp";
-import chestArt from "../../../assets/modules/step-chest.webp";
-import chestOpenArt from "../../../assets/modules/step-chest-open.webp";
-import clockArt from "../../../assets/quick-access/quick-pace.webp";
+import { IonIcon } from "@ionic/react";
+import { calendarClearOutline, chatbubbleEllipsesOutline, checkmarkDoneOutline, flameOutline, timeOutline } from "ionicons/icons";
+import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
 import "./home-insights.css";
 
-/** Ilustraciones 3D que ya usa la app, por lo que muestran. Las vistas de Síntomas y Suplementos comparten estas. */
+/**
+ * Decoración de secciones DENTRO de un módulo (Síntomas, Suplementos). Regla de
+ * dirección (17-12-2026): los objetos 3D perlados son solo para ENTRAR a un
+ * módulo; aquí van ionicons del set de marcas, con la misma forma perlada que
+ * ModuleMark. Si el icono es de un módulo, sale de MODULE_MARKS.
+ */
 const ART = {
-  symptoms: symptomsArt, supplements: supplementsArt, capsule: capsuleArt, team: teamArt,
-  calendar: calendarArt, goal: goalArt, chest: chestArt, chestOpen: chestOpenArt, clock: clockArt,
-} as const;
+  symptoms: MODULE_MARKS.symptoms,
+  supplements: MODULE_MARKS.supplements,
+  capsule: MODULE_MARKS.medications,
+  team: { icon: chatbubbleEllipsesOutline, accent: "iris" },
+  // calendarOutline es la marca de Año 365; la semana usa el calendario en blanco.
+  calendar: { icon: calendarClearOutline, accent: "iris" },
+  done: { icon: checkmarkDoneOutline, accent: "mint" },
+  streak: { icon: flameOutline, accent: "amber" },
+  clock: { icon: timeOutline, accent: "aqua" },
+} as const satisfies Record<string, { icon: string; accent: string }>;
 export type InsightArtName = keyof typeof ART;
 
-const SIZE = { sm: 22, md: 36, lg: 56, xl: 80 } as const;
-
-/** Decorativa: el texto de al lado dice lo mismo, así que va sin alt. */
-export function InsightArt({ name, size = "md", dim = false }: { name: InsightArtName; size?: keyof typeof SIZE; dim?: boolean }) {
-  const px = SIZE[size];
-  return <img className="ins-art" data-size={size} data-dim={dim || undefined} src={ART[name]} alt="" width={px} height={px}
-    decoding="async" draggable={false} aria-hidden="true" />;
+/** Decorativa: el texto de al lado dice lo mismo, así que va oculta a lectores. */
+export function InsightArt({ name, size = "md", dim = false, className }: {
+  name: InsightArtName; size?: "sm" | "md" | "lg" | "xl"; dim?: boolean; className?: string;
+}) {
+  const { icon, accent } = ART[name];
+  return (
+    <span className={`ui-module-mark ins-art${className ? ` ${className}` : ""}`} data-insight={name} data-accent={accent}
+      data-size={size} data-dim={dim || undefined} aria-hidden="true">
+      <IonIcon icon={icon} />
+    </span>
+  );
 }
 
 /** Título de sección con su ilustración. */

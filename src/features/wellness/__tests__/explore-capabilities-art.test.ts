@@ -53,11 +53,28 @@ describe("arte de Explorar", () => {
     const importOf = (code: string, name: string) =>
       code.match(new RegExp(`import ${name} from "([^"]+)"`))?.[1]?.replace(/^(\.\.\/)+/, "") ?? null;
 
-    // El corazón 3D solo lo importa el registro de Explorar (Programa).
-    const heartImporters = walk(resolve(ROOT, "src"))
-      .filter((file) => !/__tests__/.test(file) && /explore\/heart\.webp/.test(readFileSync(file, "utf8")))
-      .map((file) => file.slice(ROOT.length + 1));
-    expect(heartImporters).toEqual(["src/features/wellness/explore/capabilities.ts"]);
+    // Cada objeto solo lo importan las entradas a SU módulo (Explorar, Perfil, Inicio).
+    // Dentro de un módulo van ionicons, nunca estos objetos.
+    const CAPS = "src/features/wellness/explore/capabilities.ts";
+    const OWNERS: Record<string, string[]> = {
+      "explore/heart.webp": [CAPS], // Programa
+      "explore/vitals.webp": [CAPS, "src/features/wellness/home/HomeShortcuts.tsx", "src/features/wellness/home/home-remaining-actions.ts"], // Vitales
+      "profile-plan/vitals.webp": ["src/pages/ProfilePage.tsx"], // Vitales
+      "profile-plan/year.webp": [CAPS, "src/pages/ProfilePage.tsx"], // Año 365 / Progreso
+    };
+    // Excepción temporal: la página de Peso la reescribe AWA-217 (PR #208) y ahí se aplicará la regla.
+    const PENDING_AWA_217 = ["src/features/wellness/home/WeightArt.tsx"];
+    const sources = walk(resolve(ROOT, "src"))
+      .filter((file) => !/__tests__/.test(file))
+      .map((file) => ({ file: file.slice(ROOT.length + 1), code: readFileSync(file, "utf8") }))
+      .filter(({ file }) => !PENDING_AWA_217.includes(file));
+    for (const [asset, owners] of Object.entries(OWNERS)) {
+      const importers = sources.filter(({ code }) => code.includes(`assets/${asset}"`)).map(({ file }) => file).sort();
+      expect(importers, asset).toEqual([...owners].sort());
+    }
+
+    // La decoración de secciones dentro de Síntomas y Suplementos no importa imágenes.
+    expect(src("src/features/wellness/home/InsightArt.tsx")).not.toMatch(/\.(webp|png|jpe?g)"/);
 
     // Perfil: «Año 365» lleva el calendario y «Signos vitales» el reloj perlado.
     const profile = src("src/pages/ProfilePage.tsx");

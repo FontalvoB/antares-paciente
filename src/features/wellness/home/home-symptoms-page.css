@@ -507,11 +507,9 @@ legend.hs-step + * { clear: both; }
   padding: var(--ui-space-6) var(--ui-space-2) 0;
   text-align: center;
 }
-.hs-done-art {
-  display: block;
+.hs-done-art.ins-art {
   width: 96px;
   height: 96px;
-  object-fit: contain;
   filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--ui-primary) 18%, transparent));
 }
 .hs-done h3 {

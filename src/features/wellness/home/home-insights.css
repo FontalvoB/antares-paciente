@@ -65,8 +65,11 @@ ion-button.ins-more { justify-self: start; margin: 0; min-height: var(--ui-targe
 .ins-heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); min-width: 0; }
 
 /* Ilustraciones 3D de la app */
-.ins-art { flex: none; display: block; object-fit: contain; }
-.ins-art[data-size="sm"] { width: 22px; height: 22px; }
+/* Marca perlada de ionicons (forma de ModuleMark) a tamaños fijos: dentro de un
+   módulo no van objetos 3D. La pequeña, en línea con el texto, va sin disco. */
+.ins-art { margin-top: 0; }
+.ins-art[data-size="sm"] { width: 22px; height: 22px; border: 0; background: none; box-shadow: none; }
+.ins-art[data-size="sm"] ion-icon { width: 100%; height: 100%; }
 .ins-art[data-size="md"] { width: 36px; height: 36px; }
 .ins-art[data-size="lg"] { width: 56px; height: 56px; }
 .ins-art[data-size="xl"] { width: 80px; height: 80px; }
