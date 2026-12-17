@@ -25,8 +25,8 @@ import {
   trophyOutline,
   videocamOutline,
   warningOutline,
-  waterOutline,
 } from "ionicons/icons";
+import { waterGlass } from "../icons/water-glass";
 import { useI18n } from "../../i18n/I18nContext";
 import { useApp } from "../../context/AppContext";
 import { useNotifications } from "../../hooks/useNotifications";
@@ -55,7 +55,7 @@ export function themeForNotification(type: string): IconTheme {
     return { icon: videocamOutline, tone: "appt" };
   if (type.startsWith("appointment_"))
     return { icon: calendarOutline, tone: "appt" };
-  if (type.startsWith("hydration_")) return { icon: waterOutline, tone: "hyd" };
+  if (type.startsWith("hydration_")) return { icon: waterGlass, tone: "hyd" };
   if (type.startsWith("nutrition_"))
     return { icon: restaurantOutline, tone: "nut" };
   if (

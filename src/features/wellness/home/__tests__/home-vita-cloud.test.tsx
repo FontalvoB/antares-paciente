@@ -14,8 +14,8 @@ describe("HomeVitaCloud: avisos de Vita", () => {
   });
 
   it("alterna datos sin mostrar la fecha ni activar Vita y detiene la onda fuera de vista", () => {
-    const props = { insights: [{ headline: "1 actividad más", detail: "en 7 días. ¡Sigue así!" },
-      { headline: "3 kg más cerca", detail: "de tu meta de peso" }], suggestion: null, loading: false, expanded: false, onOpen: vi.fn() };
+    const props = { insights: [{ headline: "1 actividad más", detail: "en 7 días" },
+      { headline: "3 kg más cerca", detail: "de tu meta" }], suggestion: null, loading: false, expanded: false, onOpen: vi.fn() };
     const view = render(<HomeVitaCloud {...props} />);
     expect(view.container.querySelector("time")).toBeNull();
     const signal = view.container.querySelector(".hm2-signal-content svg");

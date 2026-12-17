@@ -10,7 +10,6 @@ import { IonButton, IonIcon, IonProgressBar } from "@ionic/react";
 import {
   arrowForward,
   bulbOutline,
-  waterOutline,
   informationCircleOutline,
   barbellOutline,
   checkmark,
@@ -29,6 +28,7 @@ import {
   starOutline,
 } from "ionicons/icons";
 import { useApp } from "../../../context/AppContext";
+import { waterGlass } from "../../../components/icons/water-glass";
 import { useI18n } from "../../../i18n/I18nContext";
 import { Screen, Scroll } from "../../../components/Screen";
 import { haptics } from "../../../services/haptics";
@@ -374,7 +374,7 @@ export function WellnessProtocol() {
             {t("{n} de 4 comidas", { n: String(logs.meals) })}
           </div>
           <div className="pr-water">
-            <IonIcon icon={waterOutline} aria-hidden="true" />
+            <IonIcon icon={waterGlass} aria-hidden="true" />
             {t("{ml} ml de agua", { ml: String(logs.waterMl ?? 0) })}
           </div>
           <div className="pr-segments" aria-hidden="true">

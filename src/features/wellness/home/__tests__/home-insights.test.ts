@@ -27,14 +27,14 @@ const translate = (key: string, params?: Record<string, string>) =>
 describe("Cambios junto al saludo", () => {
   it("compara dos semanas cerradas sin contar hoy, el cofre ni fechas fuera del intervalo", () => {
     expect(activityChange(snapshot, date, startDate)).toBe(2);
-    expect(homeInsights(today, snapshot, motor, weight, String, translate).map(item => item.headline))
-      .toEqual(["2 actividades más", "3 kg más cerca"]);
+    expect(homeInsights(today, snapshot, motor, weight, String, translate))
+      .toEqual([{ headline: "2 actividades más", detail: "en 7 días" }, { headline: "3 kg más cerca", detail: "de tu meta" }]);
   });
 
-  it("muestra un descenso con ánimo para retomar", () => {
+  it("muestra un descenso con su cifra y su periodo, sin frases de más", () => {
     const less = { ...snapshot, history: [record("2026-12-07", { diet: 0, exercise: 0 }), record("2026-12-14", { diet: 0 })] };
     expect(homeInsights(today, less, motor, weight, String, translate)[0])
-      .toEqual({ headline: "1 actividad menos", detail: "en 7 días. Hoy puedes retomar." });
+      .toEqual({ headline: "1 actividad menos", detail: "en 7 días" });
   });
 
   it("sin dos periodos comparables no sustituye el avance con una tarea o un total", () => {
@@ -65,11 +65,11 @@ describe("Datos de hoy cuando no hay avance", () => {
   it("muestra lo que queda del día, la distancia a la meta y el día del plan", () => {
     const today = { ...base, steps: { value: 0, goal: 5, nextStep: null } };
     const latest = { kg: 75, date: "2026-12-01", source: "plan" as const };
-    expect(homeTodayInsights(today, { latest, target: { lo: 70, hi: 70 } }, 365, String, tr).map(i => i.headline))
-      .toEqual(["5 actividades", "5 kg", "Día 3 de 365"]);
+    expect(homeTodayInsights(today, { latest, target: { lo: 70, hi: 70 } }, 365, String, tr).map(i => `${i.headline} ${i.detail}`))
+      .toEqual(["5 actividades para hoy", "5 kg para tu meta", "Día 3 de 365 de tu plan"]);
   });
   it("nunca queda vacío", () => {
     expect(homeTodayInsights({ ...base, day: null, steps: null }, { latest: null, target: null }, 365, String, tr))
-      .toEqual([{ headline: "Tu progreso", detail: "aparece al registrar tu día" }]);
+      .toEqual([{ headline: "Tu progreso", detail: "al registrar tu día" }]);
   });
 });

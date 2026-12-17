@@ -39,10 +39,10 @@ export function homeInsights(
     const n = format(Math.abs(change));
     insights.push(change > 0 ? {
       headline: change === 1 ? t("1 actividad más") : t("{n} actividades más", { n }),
-      detail: t("en 7 días. ¡Sigue así!"),
+      detail: t("en 7 días"),
     } : {
       headline: change === -1 ? t("1 actividad menos") : t("{n} actividades menos", { n }),
-      detail: t("en 7 días. Hoy puedes retomar."),
+      detail: t("en 7 días"),
     });
   }
 
@@ -53,12 +53,12 @@ export function homeInsights(
     if (progress?.inside && target && !weightGoalProgress(start, start, target).inside) {
       insights.push({ headline: t("Meta alcanzada"), detail: t("Peso en objetivo") });
     } else if (progress && progress.closer > 0) {
-      insights.push({ headline: t("{n} kg más cerca", { n: format(progress.closer) }), detail: t("de tu meta de peso") });
+      insights.push({ headline: t("{n} kg más cerca", { n: format(progress.closer) }), detail: t("de tu meta") });
     } else if (delta) {
       const n = format(Math.abs(delta));
       insights.push({
         headline: delta < 0 ? t("{n} kg menos", { n }) : t("{n} kg más", { n }),
-        detail: t("desde tu primer peso"),
+        detail: t("desde tu inicio"),
       });
     }
   }
@@ -71,7 +71,7 @@ export function homeInsights(
     const prior = Math.round(logs[1].adherence * 100);
     if (current !== prior) insights.push({
       headline: t("Del {from} al {to}", { from: format(prior) + "%", to: format(current) + "%" }),
-      detail: current > prior ? t("en tu plan. ¡Buen avance!") : t("en tu plan. Paso a paso."),
+      detail: t("en tu plan"),
     });
   }
   return insights;
@@ -93,21 +93,21 @@ export function homeTodayInsights(
   if (steps && steps.goal > 0) {
     const left = Math.max(0, steps.goal - steps.value);
     insights.push(left === 0
-      ? { headline: t("Día completo"), detail: t("Hiciste todo tu plan de hoy.") }
+      ? { headline: t("Día completo"), detail: t("Plan de hoy hecho") }
       : steps.value === 0
-        ? { headline: t("{n} actividades", { n: format(left) }), detail: t("te esperan hoy") }
-        : { headline: t("{done} de {total} hoy", { done: format(steps.value), total: format(steps.goal) }), detail: t("Vas por buen camino.") });
+        ? { headline: t("{n} actividades", { n: format(left) }), detail: t("para hoy") }
+        : { headline: t("{done} de {total}", { done: format(steps.value), total: format(steps.goal) }), detail: t("actividades hoy") });
   }
   const { latest, target } = weight;
   if (latest && target) {
     const distance = weightGoalProgress(latest, latest, target);
     insights.push(distance.inside
       ? { headline: t("En tu rango"), detail: t("de peso objetivo") }
-      : { headline: t("{n} kg", { n: format(distance.away) }), detail: t("para tu meta de peso") });
+      : { headline: t("{n} kg", { n: format(distance.away) }), detail: t("para tu meta") });
   }
   if (today.day !== null && totalDays > 0) {
     insights.push({ headline: t("Día {day} de {total}", { day: format(today.day), total: format(totalDays) }), detail: t("de tu plan") });
   }
-  if (!insights.length) insights.push({ headline: t("Tu progreso"), detail: t("aparece al registrar tu día") });
+  if (!insights.length) insights.push({ headline: t("Tu progreso"), detail: t("al registrar tu día") });
   return insights;
 }

@@ -174,16 +174,18 @@ async function review(width, height, lang, variant = "weight") {
     await expect(page.locator(".hm2-head-row time")).toHaveCount(0);
     await expect(signal).not.toContainText(lang === "es" ? "Tu día" : "Your day");
     await expect(signal.locator(".hm2-signal-pulse")).toHaveCSS("animation-name", variant === "gain" ? "homeSignalPulse" : "none");
-    const greeting = await page.locator(".hm2-greeting-group").boundingBox();
-    assert.ok((await signal.boundingBox()).y < greeting.y + greeting.height);
+    // El objetivo va en su tarjeta, bajo el saludo y junto a la onda.
+    const goalBox = await goal.boundingBox();
+    const signalBox = await signal.boundingBox();
+    assert.ok(signalBox.y < goalBox.y + goalBox.height && signalBox.x >= goalBox.x + goalBox.width);
+    assert.notEqual(await goal.evaluate((el) => getComputedStyle(el.shadowRoot.querySelector('[part="native"]')).backgroundColor), "rgba(0, 0, 0, 0)");
     if (variant === "weight" || variant === "saved") {
       await expect(signal).toContainText(lang === "es" ? "3 kg más cerca" : "3 kg closer");
       await expect(page.locator(".hm2-day-signal")).toHaveCount(0);
       assert.equal((await geometry(page)).planBottom, initial.planBottom);
     }
     if (variant === "activity" || variant === "decline") {
-      await expect(signal).toContainText(variant === "decline" ? "2 actividades menos" : "2 actividades más");
-      if (variant === "decline") await expect(signal).toContainText("Hoy puedes retomar.");
+      await expect(signal).toContainText(variant === "decline" ? /2 actividades menos\s*en 7 días/ : /2 actividades más\s*en 7 días/);
       await signal.click();
       await expect(signal).toContainText("3 kg más cerca");
     }

@@ -121,8 +121,8 @@ const CloudView = memo(function CloudView({
       <div className="hm2-head-row" ref={headRef}>
         <div className="hm2-greeting-group" ref={greetingRef} tabIndex={-1}>
           {greeting ? <motion.h1 className="hm2-greeting" {...entrance.greeting}>{greeting}</motion.h1> : children}
-          {goalProgress}
         </div>
+        {goalProgress}
         {insights && <HomeDaySignal active={inView && !blocked && !expanded} insights={insights} />}
       </div>
       <div className="hm2-bubble-space">

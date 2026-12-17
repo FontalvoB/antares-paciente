@@ -1,5 +1,6 @@
 import { IonButton, IonIcon, IonInput } from "@ionic/react";
-import { checkmarkCircle, checkmarkOutline, closeOutline, happyOutline, heartOutline, scaleOutline, waterOutline } from "ionicons/icons";
+import { checkmarkCircle, checkmarkOutline, closeOutline, happyOutline, heartOutline, scaleOutline } from "ionicons/icons";
+import { waterGlass } from "../../../components/icons/water-glass";
 import { light } from "../../../services/haptics";
 import breakfast from "../../../assets/modules/meal-breakfast.webp";
 import lunch from "../../../assets/modules/meal-lunch.webp";
@@ -56,7 +57,7 @@ const meals: Record<string, string> = { des: breakfast, alm: lunch, cen: dinner,
 function ItemIcon({item}: {item: CaptureAction}) {
   const image = item.kind === "record_meal" ? meals[item.campos.mealCode]
     : item.kind.endsWith("_dose") ? medicine : undefined;
-  const icon = item.kind === "record_water" ? waterOutline : item.kind === "record_checkin"
+  const icon = item.kind === "record_water" ? waterGlass : item.kind === "record_checkin"
     ? happyOutline : item.campos.metricCode === "weight" ? scaleOutline : heartOutline;
   return image ? <img src={image} alt="" /> : <IonIcon icon={icon} aria-hidden="true" />;
 }

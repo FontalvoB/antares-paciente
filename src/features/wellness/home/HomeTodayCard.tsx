@@ -1,7 +1,8 @@
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { useEffect, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonProgressBar, IonSkeletonText } from "@ionic/react";
-import { calendarOutline, chevronForward, flameOutline, trophyOutline, waterOutline } from "ionicons/icons";
+import { calendarOutline, chevronForward, flameOutline, trophyOutline } from "ionicons/icons";
+import { waterGlass } from "../../../components/icons/water-glass";
 import { GlassCard, ProgressRing } from "../../../components/ia";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -55,7 +56,7 @@ export function HomeDayMetrics({ water, kcal, waterText, kcalText, onOpen }: {
     <IonButton fill="clear" className="hm2-day-metrics" onClick={onOpen}
       aria-label={`${t("Agua")}: ${waterText}. ${t("Kcal")}: ${kcalText}. ${t("Abrir Nutrición de hoy")}`}>
       <span className="hm2-day-metrics-grid" aria-hidden="true">
-        <DayBar icon={waterOutline} label={t("Agua")} value={waterText} progress={water} tone="water" />
+        <DayBar icon={waterGlass} label={t("Agua")} value={waterText} progress={water} tone="water" />
         <DayBar icon={flameOutline} label={t("Kcal")} value={kcalText} progress={kcal} tone="kcal" />
       </span>
       <IonIcon className="hm2-day-metrics-chevron" icon={chevronForward} aria-hidden="true" />

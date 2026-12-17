@@ -85,7 +85,7 @@
   color: var(--aw-iris-ink); background: var(--aw-iris-soft);
 }
 [data-kind="record_water"] .vita-batch-item > ion-icon:first-child {
-  background: color-mix(in srgb, var(--aw-aqua) 25%, var(--aw-surface)); color: var(--aw-deep);
+  background: var(--ui-data-water-soft); color: var(--ui-data-water);
 }
 .vita-batch-item > img, .vita-batch-item > .vita-received {
   background: var(--ui-success-soft); color: var(--ui-success-ink);

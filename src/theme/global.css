@@ -13037,8 +13037,8 @@ ion-modal.notifications-modal ion-content {
   color: var(--blue);
 }
 .nt-ico-hyd {
-  background: var(--hc-src-device-bg);
-  color: var(--hc-src-device-tx);
+  background: var(--ui-data-water-soft);
+  color: var(--ui-data-water);
 }
 .nt-ico-nut {
   background: var(--org-l);
@@ -30967,8 +30967,8 @@ ion-button.nutrition-plan-today { margin:4px 0 0; min-height:44px; --color:var(-
 .nutrition-plan-macros > span { display:flex; flex-direction:column; gap:5px; }
 .nutrition-plan-macros small { color:var(--mu); font-size:11px; }
 .nutrition-plan-macros strong { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
-.nutrition-plan-meal-water { margin:16px 0 0; display:flex; align-items:center; gap:7px; font-size:12px; color:var(--blue); }
-.nutrition-plan-meal-water ion-icon { flex-shrink:0; font-size:17px; }
+.nutrition-plan-meal-water { margin:16px 0 0; display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ui-text-secondary); }
+.nutrition-plan-meal-water ion-icon { flex-shrink:0; font-size:17px; color:var(--ui-data-water); }
 .nutrition-plan-note { display:flex; align-items:flex-start; gap:8px; margin-top:18px; padding-top:13px; border-top:1px solid var(--bd); }
 .nutrition-plan-note > ion-icon { font-size:19px; color:var(--blue); flex-shrink:0; }
 .nutrition-plan-note strong { font-size:11px; font-weight:650; color:var(--blue); }
