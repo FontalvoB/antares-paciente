@@ -14,7 +14,7 @@ todavía no debe competir con lo que el paciente puede usar hoy.
 
 - Orden de la rejilla: `HOME_MODULES` en `explore/capabilities.ts`. Nombres propios de Inicio: `HOME_MODULE_LABEL`.
   «Conectar dispositivo» abre `wellness-vitals`; dentro, el módulo se sigue llamando Signos vitales.
-- AWA-217 no estaba en `dev` (39be6d81), así que la casilla dice «Peso» y abre `wellness-weight`. Cuando se fusione, cambian el nombre y la ruta.
+- AWA-217 (#208) ya está en `dev` (7349d085). La rama se rebasó encima y la casilla 6 se llama «Salud» y abre `wellness-health`. Conserva el arte de la báscula y el dato (IMC, kg o «Peso inicial»), y su nombre accesible es «Salud. IMC …».
 - Los 4 accesos que estaban en Para ahora conservan su lógica: permisos de síntomas, Suplementos/Producto/Comida, IMC y `aria-busy`.
   También conservan su `data-quick` (lo usan los e2e) y su nombre accesible con el estado («… 3 tomas hoy»).
 - Comunidad aparece como casilla, porque `withCommunity` la habilita para el paciente. La sección Comunidad de Inicio no cambia.
@@ -54,9 +54,11 @@ texto muy grande solo se ve en WebKit/iOS. En Chromium la palabra se parte sin g
   Arreglé de paso dos selectores obsoletos que impedían llegar a las comprobaciones de la rejilla:
   - `nav.hm2-compass` en awa-214-221.
   - El nombre «Registrar suplemento o medicamento» (AWA-233) en home-layout-review.
+- Después del rebase sobre 7349d085: `tsc -b`, lint, `i18n:check`, `npm test` (410 archivos, 3586 pruebas), build, `home-explora-review` y `kan173-matrix` (10/10) pasan en verde. `awa-214-221` solo falla en Brújula, que es preexistente.
+- WebKit a 375×667, claro y oscuro, con texto normal y grande: `HOME_EXPLORA_ENGINE=webkit HOME_EXPLORA_SIZE=375x667 node home-explora-review.mjs after ../dist <dir>` pasa todas las comprobaciones. Inicio mide 1570 px, o 1873 con texto grande.
+- iosui (`protocol-states`, `nutrition-states`, `ios-ui-shots`): 132 pasan y 16 fallan. Los 16 son las mismas 4 pruebas × 4 proyectos de `ICONOS/NOTAS.md`, que fallan igual en dev: `ios-ui-shots:154` y `:175`, y `nutrition-states:328` y `:66`. Ningún fallo toca «Ver todo en Explorar» ni `[data-quick]`.
 - Simulador: no se capturó. Este entorno no tiene `AGENT_TEST_EMAIL`/`AGENT_TEST_PASSWORD`.
 
 ## Siguiente tarea sugerida
 
 - Captura final en simulador (`agent-large`) cuando haya credenciales.
-- Al fusionar AWA-217: la casilla 6 pasa a «Salud» → `wellness-health`.
