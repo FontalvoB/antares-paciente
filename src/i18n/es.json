@@ -7001,7 +7001,6 @@
   "actividades hoy": "actividades hoy",
   "para tu meta": "para tu meta",
   "al registrar tu día": "al registrar tu día",
-<<<<<<< HEAD
   "Reporte": "Reporte",
   "Día con síntomas": "Día con síntomas",
   "Días con síntomas": "Días con síntomas",
@@ -7020,11 +7019,9 @@
   "Color de cada barra: la intensidad más fuerte de la semana": "Color de cada barra: la intensidad más fuerte de la semana",
   "La barra muestra en cuántos de tus {count} reportes aparece.": "La barra muestra en cuántos de tus {count} reportes aparece.",
   "Registrar un síntoma": "Registrar un síntoma",
-  "Secciones de síntomas": "Secciones de síntomas"
-=======
+  "Secciones de síntomas": "Secciones de síntomas",
   "Continuar evaluaciones": "Continuar evaluaciones",
   "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.": "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.",
   "Accesos de Explora": "Accesos de Explora",
   "Registrar suplemento o medicamento": "Registrar suplemento o medicamento"
->>>>>>> origin/dev
 }

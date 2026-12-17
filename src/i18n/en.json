@@ -7001,7 +7001,6 @@
   "actividades hoy": "activities today",
   "para tu meta": "to your goal",
   "al registrar tu día": "as you log your day",
-<<<<<<< HEAD
   "Reporte": "Report",
   "Día con síntomas": "Day with symptoms",
   "Días con síntomas": "Days with symptoms",
@@ -7020,11 +7019,9 @@
   "Color de cada barra: la intensidad más fuerte de la semana": "Each bar's color: the strongest intensity that week",
   "La barra muestra en cuántos de tus {count} reportes aparece.": "The bar shows how many of your {count} reports include it.",
   "Registrar un síntoma": "Log a symptom",
-  "Secciones de síntomas": "Symptom sections"
-=======
+  "Secciones de síntomas": "Symptom sections",
   "Continuar evaluaciones": "Continue assessments",
   "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.": "You don’t have an active plan yet. You can keep working on your assessments.",
   "Accesos de Explora": "Explore shortcuts",
   "Registrar suplemento o medicamento": "Log a supplement or medication"
->>>>>>> origin/dev
 }
