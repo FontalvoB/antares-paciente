@@ -686,16 +686,22 @@
    leve que se aclara arriba, como luz sobre el objeto. Mide lo que la columna, nunca lo que el
    texto: con texto grande crece el nombre, no la tarjeta. */
 .hm2-module-card {
+  /* Cómo se arma el degradado: el tope se aclara hacia la superficie (la tarjeta se despega del
+     fondo lavanda de Inicio) y la base toma un poco del acento para dar profundidad. */
+  --hm2-card-angle: 160deg;
+  --hm2-card-light: 70%;
+  --hm2-card-depth: 9%;
   --module-accent: var(--ui-module-iris);
   --module-soft: var(--ui-module-iris-soft);
+  --hm2-card-soft: var(--module-soft);
   display: grid;
   place-items: center;
   inline-size: 100%;
   aspect-ratio: 1;
   border-radius: var(--ui-radius-md);
-  background: linear-gradient(160deg,
-    color-mix(in srgb, var(--module-soft) 55%, var(--ui-surface)) 0%,
-    color-mix(in srgb, var(--module-accent) var(--hm2-card-depth, 9%), var(--module-soft)) 100%);
+  background: linear-gradient(var(--hm2-card-angle),
+    color-mix(in srgb, var(--ui-surface) var(--hm2-card-light), var(--hm2-card-soft)) 0%,
+    color-mix(in srgb, var(--module-accent) var(--hm2-card-depth), var(--hm2-card-soft)) 100%);
   box-shadow: var(--ui-shadow-card);
   overflow: hidden;
 }
@@ -705,12 +711,18 @@
 .hm2-module-card[data-accent="rose"] { --module-accent: var(--ui-module-rose); --module-soft: var(--ui-module-rose-soft); }
 .hm2-module-card[data-accent="amber"] { --module-accent: var(--ui-module-amber); --module-soft: var(--ui-module-amber-soft); }
 .hm2-module-card[data-accent="lilac"] { --module-accent: var(--ui-module-lilac); --module-soft: var(--ui-module-lilac-soft); }
-/* En oscuro el acento es claro: mezclar menos para que el fondo siga profundo bajo el objeto. */
+/* En oscuro los tintes profundos tienen luminosidades muy distintas (ámbar terroso, rosa granate):
+   se acercan a la superficie elevada para que las 12 tarjetas se lean como una familia, y el
+   acento, que aquí es claro, se mezcla menos. La sombra no se ve en oscuro: separa el tinte. */
 @media (prefers-color-scheme: dark) {
-  .hm2-module-card { --hm2-card-depth: 5%; }
+  .hm2-module-card {
+    --hm2-card-soft: color-mix(in srgb, var(--module-soft) 55%, var(--ui-surface-raised));
+    --hm2-card-light: 35%;
+    --hm2-card-depth: 6%;
+  }
 }
 /* El objeto perlado llena la tarjeta (~76 % del lado): se lee como imagen, no como icono suelto. */
-.hm2-module-art { display: block; inline-size: 76%; block-size: 76%; object-fit: contain; }
+.hm2-module-art { --hm2-art-fill: 76%; display: block; inline-size: var(--hm2-art-fill); block-size: var(--hm2-art-fill); object-fit: contain; }
 /* Nombre completo, nunca con «…»: parte entre palabras. Solo si la columna es más angosta que la
    palabra más larga («medicamentos», ~7,1 em; pasa con texto grande) se permite el guion: con
    guiones siempre activos, `balance` partía «Conec-tar» aunque la palabra cupiera. */
