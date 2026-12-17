@@ -512,10 +512,10 @@
   font-size: 1rem;
   font-weight: 700;
 }
-/* Vasos de 250 ml: 6 por fila, cada uno con toque de 44 pt. */
+/* Vasos de 250 ml: hasta 6 por fila y menos con texto grande; toque de 44 pt. */
 .wl-diet-glasses {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(44px, min(2.75rem, 60px), calc((100% - 20px) / 6)), 1fr));
   gap: 4px;
   margin: 12px 0 0;
   padding: 0;
@@ -536,7 +536,7 @@
 }
 .wl-diet-scroll .wl-diet-glass:disabled { cursor: default; opacity: 1; background: transparent; box-shadow: none; }
 .wl-diet-glass:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 1px; }
-.wl-glass-icon { width: 2.25rem; height: 2.55rem; overflow: visible; }
+.wl-glass-icon { width: min(2.25rem, 48px); height: auto; overflow: visible; }
 
 /* Vacío: solo el contorno. El siguiente lleva «+». Lleno: agua hasta arriba. */
 .wl-glass-shape {
@@ -585,7 +585,7 @@
 }
 .wl-diet-water-foot .wl-diet-meta { margin: 0; }
 /* N12: al envolver en pantalla chica, el botón queda alineado con el texto. */
-.wl-diet-water-foot ion-button { --padding-start: 0; --padding-end: 0; margin-inline: 0; min-height: 44px; }
+.wl-diet-water-foot ion-button { --padding-start: 0; --padding-end: 0; margin-inline: 0; height: auto; min-height: 44px; font-size: .8125rem; }
 
 /* ---------- Comidas de hoy ---------- */
 .wl-diet-meals {
