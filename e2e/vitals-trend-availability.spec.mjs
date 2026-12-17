@@ -321,6 +321,35 @@ for (const [width, height, keys] of [[375, 812, 336], [375, 667, 260]]) {
   });
 }
 
+test("AWA-230 presión: dos campos, paso solo al segundo y Guardar sobre el teclado en 375×667", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const history = await openHistory(page, "es", false);
+  await page.getByRole("button", { name: /^Presión arterial: / }).click();
+  await expect(page.getByRole("tab", { name: "Presión arterial" })).toHaveAttribute("aria-selected", "true");
+  await history.getByRole("button", { name: "Registrar", exact: true }).click();
+  const sheet = page.locator("ion-modal.wv-sheet");
+  const systolic = sheet.getByRole("textbox", { name: "Sistólica (mmHg)", exact: true });
+  const diastolic = sheet.getByRole("textbox", { name: "Diastólica (mmHg)", exact: true });
+  await expect(systolic).toBeFocused();
+  await expect(systolic).toHaveAttribute("inputmode", "decimal");
+  await keyboard(page, 260);
+  await page.keyboard.type("118");
+  await expect(diastolic).toBeFocused();
+  await page.keyboard.type("76");
+  await expect(systolic).toHaveValue("118");
+  await expect(diastolic).toHaveValue("76");
+  const save = sheet.getByRole("button", { name: "Guardar medición", exact: true });
+  for (const target of [systolic, diastolic, save]) {
+    await expect.poll(async () => {
+      const box = await target.boundingBox();
+      return box.x >= 0 && box.x + box.width <= 375 && box.y >= 8 && box.y + box.height <= 667 - 260 - 8;
+    }).toBe(true);
+  }
+  await save.click();
+  await expect(sheet).toBeHidden();
+  await expect(history.getByText("118/76 mmHg", { exact: true })).toBeVisible();
+});
+
 for (const [width, height] of [[375, 812], [393, 852], [440, 956]]) {
   test(`AWA-230 Vita flota sin tapar y la principal es la entrada en ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });

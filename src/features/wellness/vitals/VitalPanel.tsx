@@ -1,28 +1,29 @@
-import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonSkeletonText } from "@ionic/react";
+import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSkeletonText } from "@ionic/react";
 import { add, checkmarkCircle, informationCircleOutline } from "ionicons/icons";
 import { animate } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { easeEnter } from "../../../design/motion";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import { haptics } from "../../../services/haptics";
+import { hasUnitPrefs, saveUnitPrefs, UNIT_OPTIONS } from "./unit-prefs";
+import type { UnitPrefs } from "./unit-prefs";
 import type { CaptureScope } from "./useVitalCapture";
 import { useVitalCapture } from "./useVitalCapture";
 import { firstUsefulWindow } from "./vital-chart-scale";
-import { VITAL_TABS } from "./vital-metrics-ui";
+import { VITAL_TABS, vitalChart } from "./vital-metrics-ui";
 import { VitalCaptureSheet } from "./VitalCaptureSheet";
 import { VitalRecords, VitalRecordsSheet } from "./VitalRecords";
 import type { VitalsFormat } from "./vitals-format";
 import { VITAL_METRICS } from "./vitals-store";
 import type { VitalMetric, Vitals } from "./vitals-store";
-import { VITAL_WINDOWS, vitalHistory, vitalSeries } from "./vitals-trend";
+import { VITAL_WINDOWS, vitalHistory } from "./vitals-trend";
 import type { VitalWindow } from "./vitals-trend";
 import { VitalTrendChart } from "./VitalTrendChart";
 
 const RECENT = 3;
-/** Amplitud mínima y paso del eje por medición. */
-const SCALE = { minSpan: 40, step: 20 };
+const decimals = (value: number) => Number.isInteger(value) ? 0 : Number.isInteger(Math.round(value * 1000) / 100) ? 1 : 2;
 
 export interface VitalPanelProps {
   metric: VitalMetric;
@@ -32,36 +33,46 @@ export interface VitalPanelProps {
   unavailable: boolean;
   format: VitalsFormat;
   scope: CaptureScope;
+  prefs: UnitPrefs;
+  onPrefs: (prefs: UnitPrefs) => void;
 }
 
 /** La cifra cuenta hasta su nuevo valor; al recorrer la gráfica cambia al instante. */
-function Figure({ value, instant, print }: { value: number; instant: boolean; print: (value: number) => string }) {
+function Figure({ values, instant, print }: { values: readonly number[]; instant: boolean; print: (value: number) => string }) {
   const { reducedMotion } = useMotionPrefs();
   const node = useRef<HTMLSpanElement>(null);
-  const shown = useRef(value);
+  const shown = useRef(values);
   const printer = useRef(print);
   printer.current = print;
+  const key = values.join();
   useEffect(() => {
-    const write = (next: number) => {
+    const to = key.split(",").map(Number);
+    const write = (next: readonly number[]) => {
       shown.current = next;
-      if (node.current) node.current.textContent = printer.current(next);
+      node.current?.querySelectorAll("span").forEach((part, i) => { part.textContent = printer.current(next[i]); });
     };
-    if (instant || reducedMotion || shown.current === value) {
-      write(value);
+    const from = shown.current;
+    if (instant || reducedMotion || from.join() === key) {
+      write(to);
       return;
     }
-    const whole = Number.isInteger(value);
-    const run = animate(shown.current, value, {
+    const run = animate(0, 1, {
       duration: .4, ease: easeEnter,
-      onUpdate: next => write(whole ? Math.round(next) : next),
-      onComplete: () => write(value),
+      // Durante el conteo conserva los decimales del destino: la cifra no tiembla.
+      onUpdate: progress => write(to.map((value, i) =>
+        Number((from[i] + (value - from[i]) * progress).toFixed(decimals(value))))),
+      onComplete: () => write(to),
     });
     return () => run.stop();
-  }, [value, instant, reducedMotion]);
-  return <span ref={node} aria-hidden="true">{print(value)}</span>;
+  }, [key, instant, reducedMotion]);
+  return (
+    <span ref={node} className="wv-figure" aria-hidden="true">
+      {values.map((value, i) => <Fragment key={i}>{i > 0 && <i>/</i>}<span>{print(value)}</span></Fragment>)}
+    </span>
+  );
 }
 
-export function VitalPanel({ metric, vitals, today, loading, unavailable, format, scope, chosen, onChoose }: VitalPanelProps & {
+export function VitalPanel({ metric, vitals, today, loading, unavailable, format, scope, prefs, onPrefs, chosen, onChoose }: VitalPanelProps & {
   /** Período elegido a mano; la pantalla lo recuerda al cambiar de tab. */
   chosen?: VitalWindow;
   onChoose: (days: VitalWindow) => void;
@@ -84,8 +95,24 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
   const shown = all.find(day => day.date === selected) ?? latest;
   const label = t(VITAL_METRICS[metric].label);
   const unit = format.unit(metric);
-  const figure = shown && vitalSeries(shown.value)[0];
-  const values = history.flatMap(day => vitalSeries(day.value));
+  const figure = shown && format.values(metric, shown.value);
+  const values = history.flatMap(day => format.values(metric, day.value));
+  const spec = useMemo(() => vitalChart(metric, prefs), [metric, prefs]);
+  const series = VITAL_METRICS[metric].series;
+  // Solo la frecuencia late: es el ritmo que se midió.
+  const beat = metric === "heartRate" && figure?.[0] ? { "--wv-beat": `${60 / figure[0]}s` } as CSSProperties : undefined;
+  const [unitError, setUnitError] = useState(false);
+
+  function changeUnit(next: string) {
+    const updated = { ...prefs, [metric]: next };
+    try {
+      saveUnitPrefs(scope.owner, updated);
+      onPrefs(updated);
+      setUnitError(false);
+    } catch {
+      setUnitError(true);
+    }
+  }
 
   const chartLabel = history.length ? t("{dates}. Mínimo {min}, máximo {max} {unit}. Los valores por fecha están en el historial.", {
     dates: `${label}: ${format.day(history[0].date, today)} – ${format.day(history.at(-1)!.date, today)}`,
@@ -98,6 +125,16 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
       <IonIcon slot="start" icon={add} aria-hidden="true" />
       {t("Registrar")}
     </IonButton>
+  );
+
+  const unitChoice = hasUnitPrefs(metric) && (
+    <IonSelect className="wv-unit" aria-label={t("Unidad de visualización")} value={prefs[metric]} interface="popover"
+      onIonChange={event => changeUnit(event.detail.value)}>
+      {UNIT_OPTIONS[metric].map(option => <IonSelectOption key={option} value={option}>{option}</IonSelectOption>)}
+    </IonSelect>
+  );
+  const unitFailure = unitError && (
+    <p className="wv-unit-error" role="alert">{t("No se pudo guardar la unidad de visualización.")}</p>
   );
 
   return (
@@ -117,12 +154,11 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
           <div className="wv-now-loading" role="status" aria-label={t("Cargando…")}>
             <IonSkeletonText animated /><IonSkeletonText animated />
           </div>
-        ) : shown && figure !== undefined && (
-          <p className="wv-now-value">
-            <Figure value={figure} instant={selected !== null} print={format.number.format} />
+        ) : shown && figure && (
+          <p className="wv-now-value" style={{ "--wv-chars": figure.map(value => format.number.format(value)).join("/").length } as CSSProperties}>
+            <Figure values={figure} instant={selected !== null} print={format.number.format} />
             <span className="wv-now-side" aria-hidden="true">
-              <b>{unit}<IonIcon key={`${figure}:${shown.date}`} className={figure ? "wv-now-icon is-beating" : "wv-now-icon"}
-                style={figure ? { "--wv-beat": `${60 / figure}s` } as CSSProperties : undefined}
+              <b>{unit}<IonIcon key={`${figure}:${shown.date}`} className={beat ? "wv-now-icon is-beating" : "wv-now-icon"} style={beat}
                 icon={VITAL_TABS[metric].icon} /></b>
               <span>{selected ? `${format.day(shown.date, today)}, ${format.time(shown)}` : format.ago(shown.date, today)}</span>
             </span>
@@ -142,12 +178,22 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
       <section className="wv-history wv-trend-block" aria-label={t("Historial")}>
         {loading && !latest ? <IonSkeletonText className="wv-chart-loading" animated /> : all.length > 0 ? (
           <>
+            {series.length > 1 && (
+              <ul className="wv-legend">{series.map(name => <li key={name}>{t(name)}</li>)}</ul>
+            )}
             {history.length ? (
               <VitalTrendChart days={days} today={today} locale={format.locale} label={chartLabel}
-                minSpan={SCALE.minSpan} step={SCALE.step} selected={selected} onSelect={setSelected}
+                spec={spec} print={format.number.format} selected={selected} onSelect={setSelected}
                 points={all.map(day => {
-                  const entries = [day, ...day.previous].map(entry => vitalSeries(entry.value)[0]);
-                  return { date: day.date, value: entries[0], low: Math.min(...entries), high: Math.max(...entries) };
+                  // De un total manda el último registro del día; las revisiones no se suman.
+                  const entries = (spec.kind === "bars" ? [day] : [day, ...day.previous]).map(entry => format.values(metric, entry.value));
+                  return {
+                    date: day.date,
+                    marks: entries[0].map((value, i) => {
+                      const same = entries.map(entry => entry[i]);
+                      return { value, low: Math.min(...same), high: Math.max(...same) };
+                    }),
+                  };
                 })} />
             ) : (
               <p className="wv-chart-empty">{t("Sin registros en este período.")}</p>
@@ -185,10 +231,12 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
             <div className="wv-recent">
               <div className="wv-recent-head">
                 <h3>{t("Registros")}</h3>
+                {unitChoice}
                 {all.length > RECENT && (
                   <IonButton fill="clear" aria-haspopup="dialog" onClick={() => setRecords(true)}>{t("Ver todos")}</IonButton>
                 )}
               </div>
+              {unitFailure}
               <VitalRecords days={recent} metric={metric} today={today} format={format} />
             </div>
           </>
@@ -198,11 +246,13 @@ export function VitalPanel({ metric, vitals, today, loading, unavailable, format
             <p>{t("Aún no hay registros")}</p>
             <span>{t("Anota la primera y aquí verás cómo cambia.")}</span>
             {register}
+            {unitChoice}
+            {unitFailure}
           </div>
         )}
       </section>
 
-      <VitalCaptureSheet metric={metric} unit={unit} server={scope.server} blocked={scope.blocked || loading}
+      <VitalCaptureSheet metric={metric} unit={format.unitName(VITAL_METRICS[metric].unit)} shownUnit={unit} server={scope.server} blocked={scope.blocked || loading}
         capture={capture} open={sheet} onClose={() => setSheet(false)} />
       <VitalRecordsSheet open={records} onClose={() => setRecords(false)}
         days={[...all].reverse()} metric={metric} today={today} format={format} />

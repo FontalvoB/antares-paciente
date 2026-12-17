@@ -90,8 +90,7 @@
   color: var(--wm-ink);
   font-size: .65rem;
 }
-.vitals-overview .wearable-summary-icon, .vitals-workspace .wearable-summary-icon,
-.wv-symbol {
+.vitals-overview .wearable-summary-icon, .vitals-workspace .wearable-summary-icon {
   color: var(--wm-violet);
   background: linear-gradient(130deg, var(--wh-home-tint), var(--wm-pill-bg));
 }

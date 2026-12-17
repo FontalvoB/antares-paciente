@@ -37,8 +37,10 @@ export function useVitalsFormat(prefs: UnitPrefs) {
     });
     const unitName = (unit: string) => unit === "pasos" ? t("pasos") : unit === "lpm" ? t("lpm") : unit;
     const unit = (metric: VitalMetric) => unitName(displayUnit(metric, prefs));
+    const values = (metric: VitalMetric, reading: VitalValue) =>
+      vitalSeries(reading).map(entry => toDisplayValue(metric, entry, prefs));
     const value = (metric: VitalMetric, reading: VitalValue) =>
-      vitalSeries(reading).map(entry => number.format(toDisplayValue(metric, entry, prefs))).join("/");
+      values(metric, reading).map(entry => number.format(entry)).join("/");
     const time = (entry: VitalReading) =>
       clock.format(new Date(Date.parse(entry.measuredAt) - entry.timezoneOffset * 60_000));
     const day = (date: string, today: string) => {
@@ -56,7 +58,7 @@ export function useVitalsFormat(prefs: UnitPrefs) {
       const days = calendarDays(date, today);
       return days < 2 ? ago(date, today) : t("Hace {days} d", { days: String(days) });
     };
-    return { locale, number, unitName, unit, value, time, day, ago, agoShort };
+    return { locale, number, unitName, unit, values, value, time, day, ago, agoShort };
   }, [t, lang, prefs]);
 }
 

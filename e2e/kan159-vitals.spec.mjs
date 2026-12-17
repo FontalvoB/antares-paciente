@@ -92,8 +92,20 @@ async function openVitals(page) {
   await page.goto("/");
   await page.getByRole("navigation", { name: "Secciones", exact: true })
     .getByRole("button", { name: "Perfil", exact: true }).click();
-  await page.getByRole("region", { name: "Mi plan", exact: true })
-    .getByText("Signos vitales", { exact: true }).click();
+  const card = page.getByRole("region", { name: "Mi plan", exact: true })
+    .getByText("Signos vitales", { exact: true });
+  // La entrada animada de Perfil devuelve el scroll arriba: se espera a que termine y
+  // se aleja la tarjeta de Vita, que flota abajo.
+  const profile = page.locator(".pf-screen");
+  await expect(page.locator(".router-page").filter({ has: profile })).toHaveCSS("transform", "none");
+  await expect(profile).toHaveCSS("transform", "none");
+  await expect.poll(() => card.evaluate(async (el) => {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    await new Promise(resolve => setTimeout(resolve, 150));
+    const { top, bottom } = el.getBoundingClientRect();
+    return Math.abs((top + bottom) / 2 - innerHeight / 2) / innerHeight;
+  })).toBeLessThan(0.2);
+  await card.click();
   const heading = page.getByRole("heading", { name: "Signos vitales", exact: true });
   const consent = page.getByRole("checkbox", { name: /Acepto el uso de mis datos sensibles/ });
   await expect(heading.or(consent)).toBeVisible();
@@ -111,21 +123,15 @@ const input = (page) => page.locator('ion-input[name="vital-value"] input');
 const metric = (page, name) => metrics(page).getByRole("tab", { name: new RegExp("^" + name) });
 const save = (page) => page.getByRole("button", { name: "Guardar medición", exact: true }).click();
 
-// Frecuencia se registra en una hoja; las demás mediciones, en el propio tab.
 async function openCapture(page) {
   if (await input(page).isVisible()) return;
-  const register = history(page).getByRole("button", { name: "Registrar", exact: true });
-  await expect(register.or(input(page))).toBeVisible();
-  if (await register.isVisible()) await register.click();
+  await history(page).getByRole("button", { name: "Registrar", exact: true }).click();
   await expect(input(page)).toBeVisible();
 }
 
 async function chooseSource(page, source) {
   await page.locator(".wv-form ion-select").click();
   await page.getByRole("radio", { name: source, exact: true }).click();
-  // El menú de la hoja se cierra al elegir; el de los demás tabs pide confirmar.
-  const confirm = page.getByRole("button", { name: "Aceptar", exact: true });
-  if (await confirm.isVisible()) await confirm.click();
   await expect(page.getByRole("radio", { name: source, exact: true })).toBeHidden();
 }
 
@@ -327,10 +333,13 @@ test("inicia sesión por Gateway/Auth y registra, convierte y recupera una medic
   await expect(reading(page, "83,25 kg").locator("time")).toHaveAttribute("datetime", legacyTime);
 
   await metric(page, "Presión arterial").click();
+  await openCapture(page);
   await input(page).fill("70");
   await page.locator('ion-input[name="vital-diastolic"] input').fill("85");
   await save(page);
   await expect(page.getByRole("alert").getByText(/La sistólica debe ser mayor/)).toBeVisible();
+  await page.locator("ion-modal.wv-sheet").getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(page.locator("ion-modal.wv-sheet")).toBeHidden();
 
   await metric(page, "Peso").click();
   const note = "QA navegador " + Date.now();
@@ -429,7 +438,7 @@ const trendCopy = {
     metrics: "Mediciones", history: "Historial", days: n => `${n} días`,
     watch: "Reloj", revisions: "Cambios del día",
     empty: "Aún no hay registros",
-    few: "No hay datos suficientes para mostrar una tendencia.", fewShort: "Faltan datos para mostrar una tendencia.", about: "Qué muestra la gráfica",
+    few: "Faltan datos para mostrar una tendencia.", about: "Qué muestra la gráfica",
     unavailable: "Tendencia no disponible.",
     disclaimer: "La gráfica muestra tus registros. No es un diagnóstico ni una alerta médica.",
     category: /Tendencia:|Mejorando|Empeorando|Manteniéndose/i,
@@ -439,7 +448,7 @@ const trendCopy = {
     metrics: "Measurements", history: "History", days: n => `${n} days`,
     watch: "Watch", revisions: "Changes that day",
     empty: "No records yet",
-    few: "Not enough data to show a trend.", fewShort: "Not enough data to show a trend.", about: "What the chart shows",
+    few: "Not enough data to show a trend.", about: "What the chart shows",
     unavailable: "Trend unavailable.",
     disclaimer: "The chart shows your recorded values. It does not provide a diagnosis or medical alert.",
     category: /Trend:|Improving|Worsening|Steady/i,
@@ -530,10 +539,10 @@ test.describe("KAN-161 · guarda con lecturas de cuenta", { tag: "@trend-guard" 
             await expect(chart.getByRole("img")).toBeVisible();
             await expect(chart.getByText(copy.category)).toHaveCount(0);
             if (index < 2) {
-              await expect(status).toHaveText(entry.metric === "heartRate" ? copy.fewShort : copy.few);
+              await expect(status).toHaveText(copy.few);
             } else {
               await expect(status).toContainText(copy.unavailable);
-              if (entry.metric === "heartRate") await chart.getByRole("button", { name: copy.about, exact: true }).click();
+              await chart.getByRole("button", { name: copy.about, exact: true }).click();
               await expect(chart.getByText(copy.disclaimer)).toBeVisible();
             }
           }

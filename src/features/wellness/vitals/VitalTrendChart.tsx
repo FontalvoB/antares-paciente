@@ -6,6 +6,7 @@ import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import { haptics } from "../../../services/haptics";
 import { domainTicks, honestDomain, monotoneSegments, weeklyRanges } from "./vital-chart-scale";
+import type { VitalChartSpec } from "./vital-metrics-ui";
 import { shortDate } from "./vitals-format";
 import { calendarDays } from "./vitals-trend";
 import type { VitalWindow } from "./vitals-trend";
@@ -15,18 +16,31 @@ const TOP = 20;
 const BOTTOM = 30;
 const LEFT = 10;
 const RIGHT = 38;
+/** Los totales llegan a cinco cifras: «10.000». */
+const RIGHT_WIDE = 50;
 /** La franja del borde pertenece al gesto de volver de iOS. */
 const EDGE = 24;
 /** Con más lecturas que estas, 90 días se leen por semana; el dedo sigue dando cada registro. */
 const CROWDED = 12;
 const CAPSULE = 14;
 
-export interface TrendPoint {
-  date: string;
+export interface TrendMark {
   value: number;
   /** Mínimo y máximo del día cuando hubo más de una lectura. */
   low: number;
   high: number;
+}
+export interface TrendPoint {
+  date: string;
+  /** Una marca por serie: presión tiene dos, sistólica y diastólica. */
+  marks: readonly TrendMark[];
+}
+
+/** Barra apoyada en la base: solo redondea arriba. */
+function barPath(x: number, top: number, width: number, floor: number) {
+  const height = Math.max(3, floor - top);
+  const radius = Math.min(width / 2, 9, height);
+  return `M${x} ${floor}v${radius - height}q0 ${-radius} ${radius} ${-radius}h${width - 2 * radius}q${radius} 0 ${radius} ${radius}V${floor}Z`;
 }
 
 /** Valores animados con resorte: un cambio a mitad de camino sigue desde donde va. */
@@ -55,15 +69,16 @@ function useSprung(target: readonly number[], still: boolean) {
   return current;
 }
 
-export function VitalTrendChart({ points, days, today, locale, minSpan, step, label, selected, onSelect }: {
+export function VitalTrendChart({ points, days, today, locale, spec, label, print, selected, onSelect }: {
   /** Todas las lecturas, en orden. La ventana solo mueve la cámara. */
   points: readonly TrendPoint[];
   days: VitalWindow;
   today: string;
   locale: string;
-  minSpan: number;
-  step: number;
+  spec: VitalChartSpec;
   label: string;
+  /** Cifra del eje, con el formato de la medición. */
+  print: (value: number) => string;
   selected: string | null;
   onSelect: (date: string | null) => void;
 }) {
@@ -90,37 +105,45 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
     const ago = calendarDays(point.date, today);
     return ago >= 0 && ago < days;
   }), [points, days, today]);
-  const domain = useMemo(
-    () => honestDomain(visible.flatMap(point => [point.low, point.high]), minSpan, step),
-    [visible, minSpan, step],
+  const { domain, step } = useMemo(
+    () => honestDomain(visible.flatMap(({ marks }) => marks.flatMap(mark => [mark.low, mark.high])), spec),
+    [visible, spec],
   );
+  const bars = spec.kind === "bars", pair = spec.kind === "pair";
   const [span, low, high] = useSprung([days - 1, domain[0], domain[1]], reducedMotion);
 
-  const right = width - RIGHT;
   const floor = height - BOTTOM;
-  const xAgo = (ago: number) => right - (right - LEFT) * ago / span;
+  // Las barras ocupan su carril completo; los demás trazos se apoyan en el punto.
+  const gutter = width - (bars ? RIGHT_WIDE : RIGHT);
+  const slot = bars ? gutter / (span + 1) : (gutter - LEFT) / span;
+  const right = bars ? gutter - slot / 2 : gutter;
+  const xAgo = (ago: number) => right - slot * ago;
   const x = (date: string) => xAgo(calendarDays(date, today));
   const y = (value: number) => floor - (floor - TOP) * (value - low) / ((high - low) || 1);
 
-  const placed = points.map(point => ({ ...point, cx: x(point.date), cy: y(point.value) }));
-  const segments = monotoneSegments(placed.map(point => ({ x: point.cx, y: point.cy })));
+  const placed = points.map(point => ({ ...point, cx: x(point.date), cys: point.marks.map(mark => y(mark.value)) }));
+  const segments = spec.kind === "line" ? monotoneSegments(placed.map(point => ({ x: point.cx, y: point.cys[0] }))) : [];
   // Un hueco largo sin lecturas se dibuja tenue: no hubo mediciones que unir.
   const gap = Math.max(2, days / 10);
   const bridged = (i: number) => calendarDays(points[i].date, points[i + 1].date) > gap;
   const last = placed.at(-1);
   // Con muchas lecturas manda el trazo; con pocas, cada punto.
   const dense = visible.length > CROWDED;
-  const weekly = dense && days === 90;
-  const weeks = weekly ? weeklyRanges(visible, today) : [];
+  // Un total del día no se resume: cada barra sigue siendo un día.
+  const weekly = dense && days === 90 && !bars;
+  const weeks = weekly ? (visible[0]?.marks ?? []).flatMap((_, series) =>
+    weeklyRanges(visible.map(({ date, marks }) => ({ date, ...marks[series] })), today).map(range => ({ ...range, series }))) : [];
   // En esta vista el eje cuenta semanas: cada una ocupa su carril.
   const lane = (week: number) => xAgo(week * 7 + 3);
   const lanes = weekly ? Array.from({ length: 13 }, (_, week) => week) : [];
   const lastX = last && weekly ? lane(Math.floor(calendarDays(last.date, today) / 7)) : last?.cx ?? 0;
-  const area = placed.length > 1
+  const thick = bars ? Math.min(30, Math.max(1.5, slot * .64)) : Math.min(14, Math.max(6, slot * .62));
+  const area = segments.length
     ? `${segments.map((segment, i) => i ? segment.slice(segment.indexOf("C")) : segment).join("")}L${placed.at(-1)!.cx} ${floor}L${placed[0].cx} ${floor}Z`
     : "";
   const active = placed.find(point => point.date === selected);
 
+  const anchor = (at: number) => at < 18 ? "start" : "middle";
   const ticks = (days === 7 ? [6, 5, 4, 3, 2, 1] : days === 30 ? [29, 15] : [89, 45]).map(ago => ({
     ago,
     text: shortDate(Date.parse(today) - ago * 86_400_000, locale, days === 7 ? ["weekday"] : ["day", "month"]),
@@ -157,7 +180,7 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
   }
 
   return (
-    <div ref={box} className="wv-trend-chart" data-no-pager data-scrubbing={active ? "" : undefined} data-weekly={weekly ? "" : undefined}
+    <div ref={box} className="wv-trend-chart" data-no-pager data-kind={spec.kind} data-scrubbing={active ? "" : undefined} data-weekly={weekly ? "" : undefined}
       tabIndex={0} role="group" aria-label={t("Recorre la gráfica con las flechas")}
       onKeyDown={onKeyDown} onBlur={() => onSelect(null)}
       onPointerDown={event => {
@@ -172,7 +195,7 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
         <defs>
           <clipPath id={clip}>
             <motion.rect key={reducedMotion ? "still" : "draw"} x="0" y="0" height={height}
-              initial={reducedMotion ? false : { width: 0 }} animate={{ width: width - RIGHT + 14 }}
+              initial={reducedMotion ? false : { width: 0 }} animate={{ width: gutter + 14 }}
               transition={reducedMotion ? { duration: 0 } : strokeTransition} />
           </clipPath>
           {/* Lo reciente pesa más: el trazo gana color hacia hoy. */}
@@ -196,8 +219,8 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
         <g className="wv-tc-grid">
           {domainTicks(domain, step).map(value => (
             <g key={value} transform={`translate(0 ${y(value)})`}>
-              <line x1="0" x2={right + 8} />
-              <text x={width} dy=".35em" textAnchor="end">{value}</text>
+              <line x1="0" x2={gutter + 4} />
+              <text x={width} dy=".35em" textAnchor="end">{print(value)}</text>
             </g>
           ))}
         </g>
@@ -206,7 +229,7 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
             const at = xAgo(ago);
             return at > -1 && (
               <text key={`${days}:${ago}`} x={Math.max(0, at)} y={height - 6}
-                textAnchor={at < 18 ? "start" : "middle"}>{text}</text>
+                textAnchor={anchor(at)}>{text}</text>
             );
           })}
           <text className="is-today" x={right} y={height - 6} textAnchor="middle">{t("Hoy")}</text>
@@ -219,11 +242,11 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
           ))}
         </g>
         <g className="wv-tc-weeks" clipPath={`url(#${clip})`}>
-          {weeks.map(({ week, low: least, high: most }) => {
+          {weeks.map(({ week, low: least, high: most, series }) => {
             // Los extremos caen justo en el mínimo y el máximo; una sola lectura es un punto.
             const tall = Math.max(CAPSULE, y(least) - y(most));
             return (
-              <rect key={week} fill={`url(#${pill})`} rx={CAPSULE / 2} width={CAPSULE}
+              <rect key={`${series}:${week}`} className={series ? "is-second" : undefined} fill={series ? undefined : `url(#${pill})`} rx={CAPSULE / 2} width={CAPSULE}
                 x={lane(week) - CAPSULE / 2} y={(y(least) + y(most) - tall) / 2} height={tall} />
             );
           })}
@@ -232,29 +255,45 @@ export function VitalTrendChart({ points, days, today, locale, minSpan, step, la
           <path className="wv-tc-area" d={area} fill={`url(#${glow})`} mask={`url(#${fade})`} />
           <path className="wv-tc-bridge" d={segments.filter((_, i) => bridged(i)).join("")} />
           <path className="wv-tc-line" stroke={`url(#${ink})`} d={segments.filter((_, i) => !bridged(i)).join("")} />
-          {placed.map(point => point.high > point.low && (
-            <line key={`r${point.date}`} className="wv-tc-range" x1={point.cx} x2={point.cx} y1={y(point.high)} y2={y(point.low)} />
+          {bars && placed.map(point => (
+            <path key={point.date} className="wv-tc-bar" fill={point === last ? undefined : `url(#${pill})`}
+              data-active={point === active ? "" : undefined}
+              d={barPath(point.cx - thick / 2, point.cys[0], thick, floor)} />
           ))}
-          {!dense && placed.map(point => (
-            <circle key={point.date} className="wv-tc-dot" cx={point.cx} cy={point.cy} r={5} fill={`url(#${ink})`} />
+          {pair && placed.map(point => (
+            <g key={point.date} className="wv-tc-pair" data-active={point === active ? "" : undefined}>
+              {/* Una cápsula une las dos cifras de la misma toma. */}
+              <rect x={point.cx - thick / 2} width={thick} rx={thick / 2}
+                y={point.cys[0] - thick / 2} height={Math.max(thick, point.cys[1] - point.cys[0] + thick)} />
+              <circle cx={point.cx} cy={point.cys[1]} r={thick / 2} className="is-second" />
+              <circle cx={point.cx} cy={point.cys[0]} r={thick / 2} />
+            </g>
+          ))}
+          {spec.kind === "line" && placed.map(({ date, cx, marks: [mark] }) => mark.high > mark.low && (
+            <line key={`r${date}`} className="wv-tc-range" x1={cx} x2={cx} y1={y(mark.high)} y2={y(mark.low)} />
+          ))}
+          {spec.kind === "line" && !dense && placed.map(point => (
+            <circle key={point.date} className="wv-tc-dot" cx={point.cx} cy={point.cys[0]} r={5} fill={`url(#${ink})`} />
           ))}
         </g>
         {/* Al recorrer las semanas aparecen las lecturas de verdad. */}
         {weekly && (
           <g className="wv-tc-detail">
-            {placed.map(point => <circle key={point.date} cx={point.cx} cy={point.cy} r={2.5} />)}
+            {placed.map(point => point.cys.map((cy, series) => (
+              <circle key={`${series}${point.date}`} className={series ? "is-second" : undefined} cx={point.cx} cy={cy} r={2.5} />
+            )))}
           </g>
         )}
-        {last && !active && (
+        {last && !active && spec.kind === "line" && (
           <g className="wv-tc-last">
-            <circle className="wv-tc-halo" cx={lastX} cy={last.cy} r={15} />
-            <circle cx={lastX} cy={last.cy} r={7.5} />
+            <circle className="wv-tc-halo" cx={lastX} cy={last.cys[0]} r={15} />
+            <circle cx={lastX} cy={last.cys[0]} r={7.5} />
           </g>
         )}
         {active && (
           <g className="wv-tc-cursor">
-            <line x1={active.cx} x2={active.cx} y1={TOP - 10} y2={floor} />
-            <circle cx={active.cx} cy={active.cy} r={8} />
+            <line x1={active.cx} x2={active.cx} y1={TOP - 10} y2={bars ? Math.max(TOP - 10, active.cys[0] - 4) : floor} />
+            {!bars && active.cys.map((cy, series) => <circle key={series} className={series ? "is-second" : undefined} cx={active.cx} cy={cy} r={8} />)}
           </g>
         )}
       </svg>

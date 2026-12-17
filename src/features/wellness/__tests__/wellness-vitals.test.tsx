@@ -154,6 +154,7 @@ describe("WellnessVitals", () => {
     try {
       render(<WellnessVitals />);
       fireEvent.click(tab("Peso"));
+      fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
       fireEvent.change(screen.getByLabelText("Peso (kg)"), { target: { value: "72" } });
       fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
       const retry = await screen.findByRole("button", { name: "Reintentar el paso de Vitales" });
@@ -171,6 +172,7 @@ describe("WellnessVitals", () => {
   it("valida y guarda presión con ambos valores y su procedencia", async () => {
     render(<WellnessVitals />);
     fireEvent.click(tab("Presión arterial"));
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
     const save = screen.getByRole("button", { name: "Guardar medición" });
     fireEvent.click(save);
     expect(screen.getByRole("alert").textContent).toMatch(/sistólica debe ser mayor/);
@@ -178,7 +180,7 @@ describe("WellnessVitals", () => {
     fireEvent.change(screen.getByLabelText("Diastólica (mmHg)"), { target: { value: "80" } });
     fireEvent.change(screen.getByLabelText("Origen de la medición"), { target: { value: "watch" } });
     fireEvent.click(save);
-    expect(await history().findByText("120/80 mmHg")).toBeTruthy();
+    expect(await history().findByText(reading("120/80 mmHg"))).toBeTruthy();
     expect(history().getByText("Reloj")).toBeTruthy();
     expect(history().getByRole("img", { name: /Mínimo 80, máximo 120 mmHg/ })).toBeTruthy();
     expect(history().getByText("Sistólica")).toBeTruthy();
@@ -218,8 +220,11 @@ describe("WellnessVitals", () => {
     render(<WellnessVitals />);
     fireEvent.click(tab("Peso"));
     fireEvent.change(history().getByLabelText("Unidad de visualización"), { target: { value: "lb" } });
-    expect(history().getByText(/158[,.]73 lb/)).toBeTruthy();
+    expect(history().getByText(reading("158,73 lb"))).toBeTruthy();
+    // Se guarda en kg aunque se muestre en lb, y la hoja lo dice.
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
     expect(screen.getByLabelText("Peso (kg)")).toBeTruthy();
+    expect(screen.getByText("Anótala en kg.")).toBeTruthy();
     expect(loadVitals("patient")).toEqual(baseline);
   });
 
@@ -242,6 +247,35 @@ describe("WellnessVitals", () => {
     expect(history().getByText(reading("68 lpm"))).toBeTruthy();
     expect(history().getByText("Reloj")).toBeTruthy();
     view.unmount();
+  });
+
+  it.each([
+    ["Saturación de oxígeno (SpO₂)", "%", "97,5", "decimal"], ["Pasos", "pasos", "7420", "numeric"],
+    ["Sueño", "h", "7,25", "decimal"], ["Temperatura", "°C", "36,4", "decimal"], ["Glucosa", "mg/dL", "92", "decimal"],
+  ])("%s usa la hoja común con su teclado y su unidad", async (name, unit, value, inputMode) => {
+    render(<WellnessVitals />);
+    fireEvent.click(tab(name));
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+    const field = screen.getByLabelText(`${name} (${unit})`) as HTMLInputElement;
+    expect(field.inputMode).toBe(inputMode);
+    // Un negativo no se convierte en positivo al limpiar lo escrito.
+    fireEvent.change(field, { target: { value: "-400" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    expect(screen.getByRole("alert").textContent).toBe("Revisa el valor y la unidad de la medición.");
+    fireEvent.change(field, { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar medición" }));
+    const shown = value.length > 3 && !value.includes(",") ? Number(value).toLocaleString("es-CO") : value;
+    expect(await history().findByText(reading(`${shown} ${unit}`))).toBeTruthy();
+  });
+
+  it("pasos y sueño muestran un total por día sin sumar sus revisiones", async () => {
+    await saveVital("patient", "steps", 3000, "apple", new Date(Date.now() - 1000));
+    await saveVital("patient", "steps", 5000, "apple");
+    const { container } = render(<WellnessVitals />);
+    fireEvent.click(tab("Pasos"));
+    expect(container.querySelectorAll(".wv-tc-bar")).toHaveLength(1);
+    expect(screen.getByText(/^5\.000 pasos\./)).toBeTruthy();
+    expect(history().getByText(reading("3.000 pasos"))).toBeTruthy();
   });
 
   it("los registros recientes son pocos y Ver todos no oculta ninguno", async () => {

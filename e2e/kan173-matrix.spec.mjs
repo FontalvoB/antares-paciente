@@ -568,7 +568,10 @@ for (const scenario of scenarios) {
           .click();
         await expect(heading(metric)).toBeVisible();
         if (lang === "en") await chooseUnit(canonical);
+        await button("Registrar").click();
         const input = page.locator('ion-input[name="vital-value"] input');
+        // La hoja entrega el foco al terminar de abrir; se escribe desde ahí.
+        await expect(input).toBeFocused();
         await input.pressSequentially(value);
         await expect(input).toHaveValue(value);
         await button("Guardar medición").click();
@@ -579,7 +582,7 @@ for (const scenario of scenarios) {
         await expect(history.getByText(converted)).toBeVisible();
       }
       await page.context().setOffline(false);
-      await expect(button("Guardar medición")).toBeEnabled();
+      await expect(button("Registrar")).toBeEnabled();
       const retryVitals = button("Reintentar el paso de Vitales");
       if (await retryVitals.isVisible()) await retryVitals.click();
       await expect.poll(() => fixture.writes.steps.map(({ step }) => step)).toEqual(["exercise", "diet", "vitals"]);

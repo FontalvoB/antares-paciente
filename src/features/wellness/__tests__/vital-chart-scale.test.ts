@@ -1,22 +1,53 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_UNITS, toDisplayValue } from "../vitals/unit-prefs";
+import { vitalChart } from "../vitals/vital-metrics-ui";
+import { VITAL_METRIC_IDS } from "../vitals/vitals-store";
+import type { VitalMetric } from "../vitals/vitals-store";
 import { domainTicks, firstUsefulWindow, honestDomain, monotoneSegments, weeklyRanges } from "../vitals/vital-chart-scale";
 
 describe("escala de la gráfica de vitales", () => {
   it("no convierte un latido de diferencia en una caída", () => {
-    const [low, high] = honestDomain([66, 67], 40, 20);
+    const { domain: [low, high] } = honestDomain([66, 67], { minSpan: 40, steps: [20] });
     expect(high - low).toBeGreaterThanOrEqual(40);
     expect(1 / (high - low)).toBeLessThan(.03);
   });
 
   it("contiene siempre todas las lecturas, también las extremas", () => {
     for (const values of [[0], [30, 220], [59, 61], [119, 121]]) {
-      const [low, high] = honestDomain(values, 40, 20);
+      const { domain: [low, high] } = honestDomain(values, { minSpan: 40, steps: [20] });
       expect(low).toBeGreaterThanOrEqual(0);
       expect(low).toBeLessThanOrEqual(Math.min(...values));
       expect(high).toBeGreaterThanOrEqual(Math.max(...values));
       const ticks = domainTicks([low, high], 20);
       expect(ticks.length).toBeLessThanOrEqual(8);
     }
+  });
+
+  it.each(VITAL_METRIC_IDS)("%s: eje con pocos tramos que contiene cada lectura, en ambas unidades", metric => {
+    const samples: Record<VitalMetric, number[][]> = {
+      heartRate: [[66, 68]], bloodPressure: [[118, 76], [190, 60]], oxygen: [[98], [100, 99], [72, 98]],
+      steps: [[0], [432], [7420, 6420], [48_210]], sleep: [[6.87], [0], [24]], weight: [[90], [72.4, 92]],
+      temperature: [[36.4], [35.1, 40.2], [-4]], glucose: [[92], [60, 410]],
+    };
+    for (const prefs of [DEFAULT_UNITS, { weight: "lb", temperature: "°F", glucose: "mmol/L" } as const]) {
+      const spec = vitalChart(metric, prefs);
+      for (const sample of samples[metric]) {
+        const values = sample.map(value => toDisplayValue(metric, value, prefs));
+        const { domain, step } = honestDomain(values, spec);
+        expect(domain[0]).toBeLessThanOrEqual(Math.min(...values));
+        expect(domain[1]).toBeGreaterThanOrEqual(Math.max(...values));
+        expect(domain[1]).toBeLessThanOrEqual(spec.max ?? Infinity);
+        const ticks = domainTicks(domain, step).length;
+        expect(ticks).toBeGreaterThanOrEqual(2);
+        expect(ticks).toBeLessThanOrEqual(5);
+      }
+    }
+  });
+
+  it("los totales del día nacen en cero y el oxígeno no pasa de 100", () => {
+    expect(honestDomain([7420, 6420], vitalChart("steps", DEFAULT_UNITS)).domain[0]).toBe(0);
+    expect(honestDomain([6.87], vitalChart("sleep", DEFAULT_UNITS)).domain).toEqual([0, 8]);
+    expect(honestDomain([98], vitalChart("oxygen", DEFAULT_UNITS)).domain).toEqual([90, 100]);
   });
 
   it("la curva pasa por cada lectura y no inventa picos", () => {

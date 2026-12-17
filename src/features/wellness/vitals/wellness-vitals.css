@@ -69,6 +69,8 @@
   min-width: 100%;
   /* Arriba, el tramo difuminado del marco: la píldora queda entera. */
   padding: var(--ui-space-6) var(--ui-space-4) var(--ui-space-2);
+  /* El último tab se detiene antes del tramo que se desvanece. */
+  padding-inline-end: 46px;
 }
 .wv-tab {
   position: relative;
@@ -118,41 +120,53 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
 
 .wv-pager { position: relative; overflow: clip; touch-action: pan-y; }
 .wv-page { width: 100%; will-change: transform; }
-.wv-panel { padding: var(--ui-space-3) var(--wv-gutter) 0; }
+.wv-panel { padding: var(--ui-space-3) var(--wv-gutter) 0; container-type: inline-size; }
 
-/* ── Frecuencia ────────────────────────────────────────────────────── */
+/* ── Medición ──────────────────────────────────────────────────────── */
 
 /* Iris: entre el índigo de los botones y el lila de los anillos. */
-.wv-panel[data-metric="heartRate"], .wv-capture[data-metric="heartRate"], .wv-sheet {
+.wv-panel, .wv-sheet {
   --wv-hue: var(--ui-primary);
   --wv-hue-light: color-mix(in oklab, var(--wm-ring) 70%, var(--ui-primary));
+  /* Diastólica: lila a 3:1 sobre la hoja, claramente más claro que el índigo. */
+  --wv-second: color-mix(in oklab, var(--wm-ring) 84%, var(--wm-violet));
 }
 .wv-now { position: relative; }
 .wv-now-icon { flex: none; color: var(--wv-hue); font-size: 1.125rem; }
 .wv-now-value {
   display: flex;
+  /* Con texto grande la unidad baja a su línea; la cifra nunca se parte. */
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 11px;
+  gap: 2px 11px;
   min-height: 4.25rem;
   margin: 2px 0 0 -3px;
   color: var(--wm-ink);
 }
-.wv-now-value > span:first-child {
-  font: 600 4.5rem/.94 var(--ui-font-numeric);
+.wv-figure {
+  /* Cifras largas (118/76, 10.432) ceden tamaño para que la unidad quepa al lado. */
+  font: 600 clamp(2.25rem, calc((100cqi - 2 * var(--wv-gutter, 20px) - 6.5rem) / (var(--wv-chars, 1) * .54)), 4.5rem)/.94 var(--ui-font-numeric);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.055em;
+  white-space: nowrap;
 }
+.wv-figure i { position: relative; top: -.1em; margin-inline: .1em .14em; font-size: .7em; color: var(--wv-hue-light); font-style: normal; font-weight: 400; }
 .wv-now-side { display: grid; gap: 2px; padding-bottom: 5px; }
-.wv-now-side b { display: flex; align-items: center; gap: 6px; font: 650 1.0625rem/1.2 var(--ui-font-sans); }
+.wv-now-side b { white-space: nowrap; display: flex; align-items: center; gap: 6px; font: 650 1.0625rem/1.2 var(--ui-font-sans); }
 .wv-now-side span { color: var(--wm-muted); font: 450 .9375rem/1.3 var(--ui-font-sans); }
 .wv-now-loading { display: flex; align-items: flex-end; gap: 12px; min-height: 4.25rem; padding-bottom: 6px; }
 .wv-now-loading ion-skeleton-text { width: 96px; height: 56px; border-radius: var(--ui-radius-sm); }
 .wv-now-loading ion-skeleton-text + ion-skeleton-text { width: 88px; height: 18px; }
 
 .wv-panel > .wv-trend-block { display: block; margin: 0; padding: 0; border: 0; }
+.wv-legend { display: flex; flex-wrap: wrap; gap: 2px var(--ui-space-4); margin-top: var(--ui-space-3); color: var(--wm-muted); font: 500 .8125rem/1.3 var(--ui-font-sans); }
+.wv-legend li { display: flex; align-items: center; gap: 6px; }
+.wv-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--wv-hue); }
+.wv-legend li + li::before { background: var(--wv-second); }
+.wv-legend + .wv-trend-chart { --wv-above: 1.45rem; margin-top: var(--ui-space-2); }
 .wv-trend-chart {
   /* Cede lo justo para que Registrar quede entero por encima de Vita. */
-  height: clamp(150px, calc(var(--wv-view, 100vh) - 386px), 300px);
+  height: clamp(150px, calc(var(--wv-view, 100vh) - 386px - var(--wv-above, 0px)), 300px);
   margin-top: var(--ui-space-3);
   border-radius: var(--ui-radius-sm);
   touch-action: pan-y;
@@ -185,6 +199,14 @@ button.wv-tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focu
 [data-scrubbing] .wv-tc-detail { opacity: 1; }
 .wv-tc-detail circle { fill: var(--wv-hue); }
 .wv-tc-lane { fill: var(--wh-home-tint); opacity: .6; }
+.wv-tc-weeks .is-second, .wv-tc-detail .is-second { fill: var(--wv-second); }
+.wv-tc-bar:not([fill]) { fill: var(--wv-hue); }
+.wv-tc-bar { transition: opacity 140ms ease-out; }
+.wv-tc-pair { transition: opacity 140ms ease-out; }
+.wv-tc-pair rect { fill: var(--wm-ring); opacity: .45; }
+.wv-tc-pair circle { fill: var(--wv-hue); }
+.wv-tc-pair circle.is-second, .wv-tc-cursor circle.is-second { fill: var(--wv-second); }
+[data-scrubbing] :is(.wv-tc-bar, .wv-tc-pair):not([data-active]) { opacity: .4; }
 /* La última lectura es la protagonista. */
 .wv-tc-last circle { fill: var(--wv-hue); stroke: var(--wm-surface-solid); stroke-width: 3; }
 .wv-tc-last .wv-tc-halo { fill: var(--wm-ring); stroke: none; opacity: .35; transform-box: fill-box; transform-origin: center; }
@@ -251,6 +273,10 @@ ion-button.wv-cta ion-icon { margin-inline-end: 5px; font-size: 1.375rem; }
 .wv-recent { margin-top: calc(var(--wv-orb) - var(--ui-target)); }
 .wv-recent-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-target); }
 .wv-content .wv-recent-head h3 { margin: 0; font: 700 1.125rem/1.25 var(--ui-font-sans); letter-spacing: -.02em; }
+.wv-unit { flex: none; width: auto; min-height: var(--ui-target); margin-inline-start: auto; --highlight-height: 0px; color: var(--wm-violet); font: 600 .9375rem var(--ui-font-sans); }
+.wv-unit::part(icon) { color: inherit; opacity: 1; }
+.wv-first .wv-unit { margin: var(--ui-space-2) auto 0; }
+.wv-unit-error { margin: 0 0 var(--ui-space-2); color: var(--ui-danger); font: 500 .875rem/1.4 var(--ui-font-sans); }
 .wv-recent-head ion-button { margin: 0 calc(-1 * var(--ui-space-2)) 0 0; --padding-start: var(--ui-space-2); --padding-end: var(--ui-space-2); font: 600 .9375rem var(--ui-font-sans); letter-spacing: 0; }
 /* Las lecturas comparten una bandeja, como los campos de la hoja. */
 ol.wv-days.wv-rows { color: var(--wm-ink); padding: 0 var(--ui-space-4); border-radius: var(--ui-radius-md); background: var(--ui-surface-sunken); }
@@ -287,7 +313,6 @@ ol.wv-days.wv-rows { color: var(--wm-ink); padding: 0 var(--ui-space-4); border-
 }
 .wv-receipt-mark { display: inline-flex; align-items: center; gap: 5px; }
 .wv-receipt ion-icon { color: var(--ui-success); font-size: 1.25rem; }
-.wv-previous-panel .wv-receipt:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 @media (prefers-reduced-motion: no-preference) {
   .wv-receipt-mark, .wv-receipt strong { animation: wv-saved 260ms var(--motion-ease-out); }
 }
@@ -304,15 +329,26 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
 .wv-sheet .wv-capture {
   --wv-keyboard: calc(100vh - var(--app-viewport-height, 100vh));
   display: block;
+  container-type: inline-size;
   overflow-y: auto;
   padding: 0 var(--ui-space-5) calc(max(var(--app-safe-bottom), var(--wv-keyboard)) + var(--ui-space-4));
   transition: padding-bottom 320ms cubic-bezier(.38, .7, .125, 1);
 }
 .wv-capture-name { margin: var(--ui-space-2) 0 0; color: var(--wm-muted); font: 500 1rem/1.3 var(--ui-font-sans); text-align: center; }
-.wv-capture-value { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 8px 0 14px; color: var(--wm-ink); cursor: text; }
+.wv-capture-value {
+  /* Ya es enorme: con texto grande no crece más, y las cifras largas ceden para caber con su unidad. */
+  --wv-size: min(5.25rem, 92px, calc((100cqi - 8rem) / (var(--wv-chars) * .6)));
+  display: flex; align-items: baseline; justify-content: center; gap: 10px;
+  /* Alto fijo: la hoja no salta cuando una cifra larga cede tamaño. */
+  min-height: 130px; padding: 8px 0 14px; color: var(--wm-ink); cursor: text;
+}
+.wv-capture-value[data-pair] { --wv-size: min(4.25rem, 76px, calc((100cqi - 9rem) / (var(--wv-chars) * .6))); gap: 6px; }
+.wv-capture-value > i { color: var(--wv-hue-light); font: 400 calc(.75 * var(--wv-size))/1 var(--ui-font-numeric); }
+.wv-capture-field { display: grid; justify-items: center; min-width: var(--ui-target); }
+.wv-capture-field > span { color: var(--wm-muted); font: 500 .875rem/1.2 var(--ui-font-sans); }
 .wv-capture-value ion-input.ion-input, .wv-capture-value ion-input {
   flex: none;
-  width: calc(var(--wv-chars) * .6em + 12px);
+  width: calc(var(--wv-own) * .6em + 12px);
   min-height: 96px;
   --padding-start: 0;
   --padding-end: 0;
@@ -320,15 +356,16 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
   --placeholder-color: var(--ui-border-strong);
   --placeholder-opacity: .55;
   caret-color: var(--wv-hue);
-  /* Ya es enorme: con texto grande no crece más y Guardar sigue sobre el teclado. */
-  font: 600 min(5.25rem, 92px)/1 var(--ui-font-numeric);
+  font: 600 var(--wv-size)/1 var(--ui-font-numeric);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.04em;
   text-align: end;
 }
+.wv-capture-value[data-pair] ion-input { min-width: var(--ui-target); min-height: 76px; text-align: center; }
 .wv-capture-value .native-input { height: 1.02em; line-height: 1.02; }
-.wv-capture-value > span { font: 600 1.25rem/1 var(--ui-font-sans); color: var(--wm-muted); }
-.wv-capture-value[data-invalid] ion-input { --color: var(--ui-danger); }
+.wv-capture-unit { font: 600 1.25rem/1 var(--ui-font-sans); color: var(--wm-muted); }
+.wv-capture-hint { margin: -4px 0 var(--ui-space-3); color: var(--wm-muted); font: 450 .875rem/1.4 var(--ui-font-sans); text-align: center; }
+.wv-capture-value ion-input.ion-invalid { --color: var(--ui-danger); }
 .wv-capture-error { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 var(--ui-space-3); color: var(--ui-danger); font: 500 .875rem/1.4 var(--ui-font-sans); }
 .wv-capture-error ion-icon { flex: none; font-size: 1.125rem; }
 .wv-capture-more { border-radius: var(--ui-radius-sm); background: var(--ui-surface-sunken); }
@@ -361,277 +398,21 @@ html.kb-open ion-modal.wv-sheet { top: 0; height: 100%; max-height: none; --max-
 @keyframes wv-fade { from { opacity: 0; } }
 @keyframes wv-beat { 0%, 45%, 100% { transform: none; } 12% { transform: scale(1.2); } 24% { transform: scale(.97); } 32% { transform: scale(1.08); } }
 
-/* ── Panel anterior (mediciones aún sin rediseñar) ─────────────────── */
+/* ── Base de la pantalla ───────────────────────────────────────────── */
 
-.wv-previous-title { display: flex; align-items: center; gap: 10px; }
-.wv-symbol { flex: none; }
-.wv-content h2 {
-  margin: 0 0 8px;
-  font-size: 1.125rem;
-}
-
-.wv-content h3,
-.wv-content h4 {
-  margin: 0;
-  font-size: .9375rem;
-}
-
-.wv-days,
-.wv-previous ol,
-.wv-legend {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wv-empty,
-.wv-meta time,
-.wv-dates,
-.wv-trend p {
-  color: var(--wellness-muted);
-}
-
-.wv-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  font-size: .75rem;
-  font-weight: 500;
-}
-
-.wv-source {
-  --background: var(--g1);
-  --color: var(--wellness-navy);
-  font-size: .6875rem;
-}
-
-.wv-source-apple {
-  --background: var(--wellness-accent);
-  --color: var(--wellness-primary);
-}
-
-.wv-source-watch {
-  --background: var(--teal-l);
-  --color: var(--teal-d);
-}
-
-.wv-form,
-.wv-history,
-.wv-fields {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-}
-
-.wv-form ion-input,
-.wv-form ion-select,
-.wv-history ion-select,
-.wv-history ion-segment-button {
-  min-height: 44px;
-  min-width: 0;
-}
-
-.wv-fields-pressure {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.wv-fields-pressure ion-input {
-  /* Por debajo de 16 px, iOS amplía la página al enfocar el campo. */
-  font-size: max(1rem, 16px);
-  --padding-start: 8px;
-  --padding-end: 8px;
-}
-
-.wv-message {
-  margin: 8px 0;
-  font-size: .875rem;
-  color: var(--teal-d);
-}
-
-.wv-message:empty {
-  margin: 0;
-}
-
-.wv-error {
-  color: var(--wellness-error);
-}
-
-.wv-history {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--bd);
-}
-
-.wv-history ion-segment-button {
-  --padding-start: 4px;
-  --padding-end: 4px;
-  font-size: .8125rem;
-  letter-spacing: normal;
-}
-
-.wv-day {
-  padding: 10px 0;
-  border-top: 1px solid var(--bd);
-}
-
-.wv-reading,
-.wv-legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px 10px;
-}
-
-.wv-previous {
-  margin-top: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--g0);
-}
-
-.wv-previous li {
-  margin-top: 6px;
-  font-size: .875rem;
-}
-
-.wv-chart {
-  margin: 0;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--g0);
-}
-
-.wv-chart figcaption {
-  font-size: .875rem;
-  font-weight: 650;
-}
-
-.wv-plot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 4px;
-}
-
-.wv-plot svg {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
-
-.wv-y-axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 75%;
-  font-size: .75rem;
-  overflow-wrap: normal;
-}
-
-.wv-y-axis:has(> :only-child) {
-  justify-content: center;
-}
-
-.wv-grid {
-  stroke: var(--bd);
-  fill: none;
-}
-
-.wv-series {
-  color: var(--wellness-primary);
-}
-
-.wv-series-1 {
-  color: var(--teal-d);
-}
-
-.wv-series polyline {
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
-}
-
-.wv-series circle {
-  fill: currentColor;
-}
-
-.wv-series-1 polyline {
-  stroke-dasharray: 4 3;
-}
-
-.wv-dates,
-.wv-legend {
-  margin: 4px 0 0;
-  font-size: .75rem;
-}
-
-.wv-key {
-  display: inline-block;
-  width: 14px;
-  margin-inline-end: 4px;
-  vertical-align: middle;
-  border-top: 2px solid var(--wellness-primary);
-}
-
-.wv-key-1 {
-  border-top: 2px dashed var(--teal-d);
-}
-
-.wv-trend {
-  font-size: .875rem;
-}
-
-.wv-trend p {
-  margin: 4px 0;
-  line-height: 1.4;
-}
-
-.wv-content ion-button:focus-within,
-.wv-content ion-input:focus-within,
-.wv-content ion-select:focus-within,
-.wv-content ion-segment-button:focus-within,
-.wv-content [tabindex="-1"]:focus-visible {
-  outline: 2px solid var(--wellness-primary);
+.wv-content :is(h2, h3, h4) { margin: 0; }
+.wv-days, .wv-previous ol, .wv-legend { margin: 0; padding: 0; list-style: none; }
+.wv-form :is(ion-input, ion-select) { min-width: 0; min-height: var(--ui-target); }
+.wv-history ion-segment-button { --padding-start: 4px; --padding-end: 4px; min-width: 0; letter-spacing: normal; }
+.wv-scroll .wv-content :is(ion-button, ion-select, ion-segment-button):focus-within,
+.wv-scroll .wv-content [tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--wm-accent);
   outline-offset: 2px;
   border-radius: 6px;
 }
-.wv-symbol {
-  box-sizing: content-box; padding: 8px; border-radius: 50%; font-size: 20px;
-  background: var(--wm-pill-bg); color: var(--wm-violet);
-}
-.wv-scroll :is(.wv-empty, .wv-meta time, .wv-dates, .wv-trend p) { color: var(--wm-muted); }
-.wv-scroll .wv-error {
-  padding: 9px 12px;
-  border-radius: 14px;
-  background: var(--wellness-error-bg);
-}
-.wv-scroll .wv-previous li { border-color: var(--wm-line); }
-.wv-scroll .wv-grid { stroke: var(--wm-line); }
-.wv-scroll .wv-series { color: var(--wm-accent); }
-.wv-scroll .wv-series-1 { color: var(--wm-violet); }
-.wv-scroll .wv-key { border-top-color: var(--wm-accent); }
-.wv-scroll .wv-key-1 { border-top-color: var(--wm-violet); }
-.wv-scroll .wv-history ion-segment-button { --indicator-color: var(--wm-cta); --color-checked: var(--wm-cta-ink); --border-radius: 999px; }
-
-.wv-scroll .wv-content :is(ion-button, ion-input, ion-select, ion-segment-button):focus-within,
-.wv-scroll .wv-content [tabindex="-1"]:focus-visible,
-.wv-scroll .wv-back:focus-within {
-  outline: 3px solid var(--wm-accent);
-  outline-offset: 2px;
-}
 .wv-scroll .wv-content .vo-title-row h1:focus { outline: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .wv-form .wp-primary { transition: transform var(--motion-base) var(--motion-ease-out); }
-  .wv-form .wp-primary:active { transform: scale(.98); }
-}
-
-
 @media (prefers-color-scheme: dark) {
-  .wv-scroll :is(ion-input, ion-select) {
-    --color: var(--ui-text);
-    --border-color: var(--ui-border-strong);
-    --placeholder-color: var(--ui-text-secondary);
-  }
+  /* Aquí el anillo y el índigo son el mismo token: la segunda serie baja hacia la superficie. */
+  .wv-panel, .wv-sheet { --wv-second: color-mix(in oklab, var(--ui-primary) 58%, var(--ui-surface)); }
 }

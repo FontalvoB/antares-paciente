@@ -16,7 +16,6 @@ import { WellnessGuidance } from "../WellnessGuidance";
 import { loadUnitPrefs } from "./unit-prefs";
 import type { CaptureScope } from "./useVitalCapture";
 import { VitalPanel } from "./VitalPanel";
-import { VitalPanelPrevious } from "./VitalPanelPrevious";
 import { fetchVitals, importLocalVitals, vitalsApiEnabled } from "./vitals-api";
 import { useVitalsFormat } from "./vitals-format";
 import { loadVitals, VITAL_METRIC_IDS, VITAL_METRICS } from "./vitals-store";
@@ -27,9 +26,6 @@ import type { VitalWindow } from "./vitals-trend";
 import "../protocol/wellness-protocol.css";
 import "../wellness-plan-surface.css";
 import "./wellness-vitals.css";
-
-/** Mediciones que ya usan el patrón nuevo. Las demás conservan el panel anterior. */
-const REDESIGNED: ReadonlySet<VitalMetric> = new Set(["heartRate"]);
 
 export function WellnessVitals() {
   const { user, realMode } = useApp();
@@ -132,10 +128,11 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
   useLayoutEffect(() => {
     const node = scroller();
     if (!node || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver(([{ borderBoxSize }]) => {
+      // Hacia arriba: con fracciones de píxel asomaba un hilo de los tabs.
       // El teclado encoge el scroll un momento: la página no debe moverse con él.
       if (document.documentElement.classList.contains("kb-open")) return;
-      content.current?.style.setProperty("--wv-view", `${node.clientHeight}px`);
+      content.current?.style.setProperty("--wv-view", `${Math.ceil(borderBoxSize?.[0]?.blockSize ?? node.clientHeight)}px`);
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -210,9 +207,9 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
             scroller={scroller} stickTop={stickTop} onIndex={setIndex} onGrab={() => ink.current?.stop()}>
             {i => {
               const metric = VITAL_METRIC_IDS[i];
-              const panel = { metric, vitals: ledger.vitals, today, loading, unavailable: ledger.error, format, scope };
-              return REDESIGNED.has(metric) ? <VitalPanel {...panel} chosen={windows[metric]} onChoose={days => setWindows(old => ({ ...old, [metric]: days }))} />
-                : <VitalPanelPrevious {...panel} prefs={prefs} onPrefs={setPrefs} />;
+              return <VitalPanel metric={metric} vitals={ledger.vitals} today={today} loading={loading} unavailable={ledger.error}
+                format={format} scope={scope} prefs={prefs} onPrefs={setPrefs}
+                chosen={windows[metric]} onChoose={days => setWindows(old => ({ ...old, [metric]: days }))} />;
             }}
           </VitalsPager>
         </div>

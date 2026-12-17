@@ -1,18 +1,31 @@
 import { calendarDays, VITAL_WINDOWS } from "./vitals-trend";
 import type { VitalWindow } from "./vitals-trend";
+import type { ChartScale } from "./vital-metrics-ui";
 
 export interface ChartPoint { x: number; y: number }
 
 /**
  * Escala vertical honesta: nunca abarca menos que `minSpan`, así 66 y 67 se ven
- * casi a la misma altura y no como una caída.
+ * casi a la misma altura y no como una caída. Usa el menor paso que deja el eje
+ * en cuatro tramos, y los totales nacen en cero para que las barras se comparen.
  */
-export function honestDomain(values: readonly number[], minSpan: number, step: number): [number, number] {
-  if (!values.length) return [0, minSpan];
+export function honestDomain(values: readonly number[], { minSpan, steps, max: ceiling = Infinity, zero }: ChartScale):
+  { domain: [number, number]; step: number } {
+  if (!values.length) return { domain: [0, minSpan], step: steps[0] };
   const min = Math.min(...values);
   const max = Math.max(...values);
   const pad = Math.max((max - min) * .08, (minSpan - (max - min)) / 2);
-  return [Math.max(0, Math.floor((min - pad) / step) * step), Math.ceil((max + pad) / step) * step];
+  // Al chocar con el tope físico, la ventana se corre hacia abajo sin encogerse.
+  const top = Math.min(ceiling, zero ? Math.max(minSpan, max * 1.04) : max + pad);
+  const bottom = zero ? 0 : Math.max(min < 0 ? -Infinity : 0, Math.min(min - pad, top - minSpan));
+  const round = (step: number): [number, number] => [
+    Math.floor(bottom / step) * step, Math.min(ceiling, Math.ceil(top / step) * step),
+  ];
+  const step = steps.find(size => {
+    const [from, to] = round(size);
+    return (to - from) / size <= 4;
+  }) ?? steps.at(-1)!;
+  return { domain: round(step), step };
 }
 
 export function domainTicks([low, high]: readonly [number, number], step: number): number[] {
