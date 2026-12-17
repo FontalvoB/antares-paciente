@@ -1,5 +1,6 @@
 import { IonIcon } from "@ionic/react";
-import { checkboxOutline, flameOutline, waterOutline } from "ionicons/icons";
+import { checkboxOutline, flameOutline } from "ionicons/icons";
+import { waterGlass } from "../../../components/icons/water-glass";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { CloseDaySummaryData } from "./close-day-summary";
 
@@ -48,7 +49,7 @@ export function CloseDaySummary({ data }: { data: CloseDaySummaryData }) {
           </dd>
         </div>
         <div>
-          <dt><IonIcon icon={waterOutline} aria-hidden="true" />{t("Agua")}</dt>
+          <dt><IonIcon icon={waterGlass} aria-hidden="true" />{t("Agua")}</dt>
           <dd>{t("{value} ml", { value: number.format(data.waterMl) })}</dd>
         </div>
         <div>

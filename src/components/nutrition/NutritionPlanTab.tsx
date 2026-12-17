@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { IonAccordion, IonAccordionGroup, IonButton, IonSkeletonText, IonIcon, IonItem, IonProgressBar } from "@ionic/react";
-import { leafOutline, waterOutline, restaurantOutline, timeOutline, checkmarkCircleOutline, analyticsOutline, shieldCheckmarkOutline, calendarOutline, refreshOutline, cafeOutline, sunnyOutline, moonOutline, informationCircleOutline, chevronForwardOutline, cameraOutline } from "ionicons/icons";
+import { leafOutline, restaurantOutline, timeOutline, checkmarkCircleOutline, analyticsOutline, shieldCheckmarkOutline, calendarOutline, refreshOutline, cafeOutline, sunnyOutline, moonOutline, informationCircleOutline, chevronForwardOutline, cameraOutline } from "ionicons/icons";
+import { waterGlass } from "../icons/water-glass";
 import { useI18n } from "../../i18n/I18nContext";
 import { localizedError } from "../../utils/localizedError";
 import { formatMetricValue } from "../../data/metrics";
@@ -358,7 +359,7 @@ export function NutritionPlanTab({
               })}</ul></div>}
               {!m.description && !m.foods && <p className="nutrition-plan-missing">{t('Consulta con tu nutricionista las porciones de esta comida.')}</p>}
               {m.macros.length > 0 && <div className="premium-macros"><div className="premium-macro-bar" aria-hidden="true">{m.macros.map(macro => <span key={macro.tone} className={macro.tone} style={{flex: Math.max(0,macro.value)}} />)}</div><div className="nutrition-plan-macros">{m.macros.map(macro => <span key={macro.tone}><small>{t(macro.label)}</small><strong>{macro.text}</strong></span>)}</div></div>}
-              {m.waterMl != null && <p className="nutrition-plan-meal-water"><IonIcon icon={waterOutline} aria-hidden="true" />{t('Agua con esta comida: {amount} ml', { amount: formatMetricValue(m.waterMl, 0, locale) })}</p>}
+              {m.waterMl != null && <p className="nutrition-plan-meal-water"><IonIcon icon={waterGlass} aria-hidden="true" />{t('Agua con esta comida: {amount} ml', { amount: formatMetricValue(m.waterMl, 0, locale) })}</p>}
               {m.notes && <div className="nutrition-plan-note"><IonIcon icon={informationCircleOutline} aria-hidden="true" /><div><strong>{t('Indicación de tu nutricionista')}</strong><p>{m.notes}</p></div></div>}
               {m.code && m.code !== 'agua' && !m.missing && onRegisterMeal && <div className="premium-meal-actions"><IonButton disabled={!canRegister || !isTodayMenu} onClick={() => { if(canRegister && isTodayMenu) onRegisterMeal(m.code as Exclude<MealCode,'agua'>); }}>{t('Registrar {meal}',{meal:m.labelIsKey ? t(m.label).toLocaleLowerCase(locale) : m.label})}</IonButton>{onPhotoMeal && <IonButton fill="outline" disabled={!canRegister || !isTodayMenu} onClick={() => { if(canRegister && isTodayMenu) onPhotoMeal(m.code as Exclude<MealCode,'agua'>); }}><IonIcon slot="start" icon={cameraOutline}/>{t('Foto IA')}</IonButton>}</div>}
             </div>}

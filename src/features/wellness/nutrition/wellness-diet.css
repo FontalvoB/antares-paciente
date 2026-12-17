@@ -15,7 +15,7 @@
   --nd-carbs: var(--ui-macro-carbs);
   --nd-fat: var(--ui-macro-fat);
   --nd-fiber: var(--ui-macro-fiber);
-  --nd-water: var(--ui-data-carbs);
+  --nd-water: var(--ui-data-water);
   --nd-track: var(--aw-line);
   /* Semánticos de TOKENS (color.light.success/warning*), AA sobre su fondo. */
   --nd-success: var(--ui-success);
@@ -500,7 +500,8 @@
 }
 .wl-diet-water h2 ion-icon {
   color: var(--nd-water);
-  vertical-align: -2px;
+  font-size: 1.25em;
+  vertical-align: -0.22em;
 }
 .wl-diet-water ion-button[fill="clear"] {
   --color: var(--aw-iris-ink);
@@ -524,55 +525,55 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 44px;
+  min-height: 56px;
   padding: 0;
   border: 0;
   border-radius: var(--ui-radius-sm);
   background: transparent;
   color: var(--nd-water);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .wl-diet-scroll .wl-diet-glass:disabled { cursor: default; opacity: 1; background: transparent; box-shadow: none; }
-/* N12: respuesta al toque y «pop» del vaso recién llenado. */
-.wl-diet-glass {
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--nd-instant, 80ms) var(--nd-ease);
-}
-.wl-diet-glass:not(:disabled):active { transform: scale(0.97); }
-.wl-diet-glass.is-pop { animation: wl-glass-pop 220ms ease-out; }
-@keyframes wl-glass-pop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-.wl-glass-shine {
-  fill: none;
-  stroke: var(--ui-surface);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  opacity: 0.7;
-}
 .wl-diet-glass:focus-visible { outline: 2px solid var(--aw-iris); outline-offset: 1px; }
-.wl-glass-icon { width: 1.5rem; height: 1.75rem; overflow: visible; }
+.wl-glass-icon { width: 2.25rem; height: 2.55rem; overflow: visible; }
+
+/* Vacío: solo el contorno. El siguiente lleva «+». Lleno: agua hasta arriba. */
 .wl-glass-shape {
-  fill: color-mix(in srgb, var(--nd-water) 8%, transparent);
-  stroke: var(--nd-water);
-  stroke-width: 1.5;
+  fill: color-mix(in srgb, var(--nd-water) 5%, transparent);
+  stroke: color-mix(in srgb, var(--nd-water) 72%, var(--ui-surface)); /* ≥ 3:1 */
+  stroke-width: 1.6;
   stroke-linejoin: round;
 }
-.wl-glass-fill {
-  fill: var(--nd-water);
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transform: scaleY(0);
-}
-.wl-glass-fill.is-filled { transform: scaleY(1); }
+.is-filled .wl-glass-shape, .is-next .wl-glass-shape { stroke: var(--nd-water); }
+.wl-glass-plus { stroke: var(--nd-water); stroke-width: 2; stroke-linecap: round; }
+.wl-glass-wave { fill: var(--nd-water); }
+.wl-glass-wave.is-back { opacity: 0.45; }
+.wl-glass-shine { fill: none; stroke: var(--ui-surface); stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
+.is-filled .wl-glass-shine { opacity: 0.7; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .wl-glass-fill { transition: transform var(--motion-base, 240ms) ease-out; }
+  /* El agua sube desde el fondo y la superficie se mece mientras llega. */
+  .wl-glass-water { transform: translateY(24px); transition: transform 380ms var(--nd-ease) var(--pour-delay, 0ms); }
+  .is-filled .wl-glass-water { transform: none; }
+  .wl-glass-shine { transition: opacity 160ms linear var(--pour-delay, 0ms); }
+  .wl-diet-glass .wl-glass-icon { transform-origin: 50% 100%; transition: transform var(--nd-instant, 80ms) var(--nd-ease); }
+  .wl-diet-glass:not(:disabled):active .wl-glass-icon { transform: scale(0.92); }
+  .is-pour .wl-glass-wave { animation: wl-glass-slosh 400ms ease-out var(--pour-delay, 0ms) backwards; }
+  .is-pour .wl-glass-wave.is-back { animation-name: wl-glass-slosh-back; }
+  .is-pour .wl-glass-icon { animation: wl-glass-settle 400ms var(--nd-ease) var(--pour-delay, 0ms); }
+}
+@keyframes wl-glass-slosh { from { transform: translateX(-18px); } }
+@keyframes wl-glass-slosh-back { from { transform: translateX(16px); } }
+@keyframes wl-glass-settle {
+  0% { transform: scale(0.92); }
+  45% { transform: scale(1.1, 1.06); }
+  100% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wl-diet-glass, .wl-diet-glass.is-pop { transition: none; animation: none; }
-  .wl-diet-glass:not(:disabled):active { transform: none; }
+  /* Sin recorrido: el agua aparece con un fundido corto. */
+  .wl-glass-water { opacity: 0; transition: opacity 160ms linear; }
+  .is-filled .wl-glass-water { opacity: 1; }
 }
 .wl-diet-water-foot {
   display: flex;

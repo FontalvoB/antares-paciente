@@ -19,8 +19,8 @@ import {
   leafOutline,
   shareOutline,
   trophy,
-  water,
 } from "ionicons/icons";
+import { waterGlass } from "../icons/water-glass";
 import { useI18n } from "../../i18n/I18nContext";
 
 export type AchievementKind =
@@ -38,7 +38,7 @@ export interface Achievement {
 
 const KIND_ICON: Record<AchievementKind, string> = {
   streak: flame,
-  hydration: water,
+  hydration: waterGlass,
   nutrition: leafOutline,
   exercise: fitnessOutline,
   custom: trophy,

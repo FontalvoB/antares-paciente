@@ -919,6 +919,7 @@ button.pr-step-row {
   color: var(--ui-text-secondary);
   font-weight: 500;
 }
+.pr-water ion-icon { color: var(--ui-data-water); }
 .pr-segments {
   width: 100%;
   display: grid;

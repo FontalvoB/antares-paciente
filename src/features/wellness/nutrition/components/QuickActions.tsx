@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { IonIcon } from "@ionic/react";
-import { cameraOutline, createOutline, flaskOutline, waterOutline } from "ionicons/icons";
+import { cameraOutline, createOutline, flaskOutline } from "ionicons/icons";
+import { waterGlass } from "../../../../components/icons/water-glass";
 import { useI18n } from "../../../../i18n/I18nContext";
 import { hapticPress } from "../nutrition-feedback";
 import { usePilotControl } from "../../vita/pilot";
@@ -108,7 +109,7 @@ export function QuickActions({
             onWater();
           }}
         >
-          <IonIcon icon={waterOutline} aria-hidden="true" />
+          <IonIcon icon={waterGlass} aria-hidden="true" />
           <span>{t("+250 ml")}</span>
         </button>
         {onSupplement && (

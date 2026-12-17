@@ -4,7 +4,7 @@
   --hm2-card-fill: rgba(255, 255, 255, 0.82);
   --hm2-card-border: rgba(255, 255, 255, 0.9);
   --hm2-shadow: 0 2px 4px rgba(28, 26, 58, 0.05), 0 12px 28px rgba(58, 47, 138, 0.08);
-  --hm2-water: #22b8cf;
+  --hm2-water: var(--ui-data-water);
   --hm2-streak-ink: #b4530f;
   background: transparent;
   color: var(--aw-ink);
