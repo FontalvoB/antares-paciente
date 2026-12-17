@@ -630,19 +630,18 @@
   font-weight: 500;
 }
 
-/* ---- Explora (HOME-EXPLORA): rejilla de módulos en 3 columnas, al estilo de un catálogo ---- */
+/* ---- Explora (HOME-EXPLORA · EXPLORA-CARDS): cada módulo es su propia tarjeta-imagen, en 3 columnas ---- */
 .hm2-see-all ion-icon { font-size: 1.1em; margin-inline-start: 2px; }
 .hm2-modules {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   /* Todas las filas miden lo que la más alta: un nombre en dos líneas no desalinea la rejilla. */
   grid-auto-rows: 1fr;
-  gap: var(--ui-space-1);
+  /* Sin contenedor común: las tarjetas se separan solas, 12 pt entre ellas. */
+  gap: var(--ui-space-3);
   margin: 0;
-  padding: var(--ui-space-1);
+  padding: 0;
   list-style: none;
-  background: var(--ui-surface);
-  border-radius: var(--ui-radius-lg);
 }
 .hm2-modules > li { min-width: 0; display: flex; }
 .hm2-screen ion-button.hm2-module {
@@ -651,16 +650,15 @@
   height: auto;
   min-height: var(--ui-target);
   margin: 0;
-  /* Sin relleno lateral: el nombre usa todo el ancho de la columna (320 pt). */
+  /* Tarjeta y nombre son un solo botón; la tarjeta es el fondo visible, el botón no pinta nada. */
   --padding-start: 0;
   --padding-end: 0;
-  --padding-top: var(--ui-space-2);
-  --padding-bottom: var(--ui-space-1);
+  --padding-top: 0;
+  --padding-bottom: 0;
   --border-radius: var(--ui-radius-md);
   --background: transparent;
   --background-hover: transparent;
-  --background-activated: var(--ui-primary);
-  --background-activated-opacity: 0.06;
+  --background-activated: transparent;
   --background-focused: transparent;
   --color: var(--ui-text);
   font: var(--ui-text-label);
@@ -670,7 +668,7 @@
 }
 .hm2-module::part(native) {
   align-items: flex-start;
-  /* La tinta de «m» y «s» sobresale unas décimas de su avance: que no la recorte el botón. */
+  /* La tinta de «m» y «s» y la sombra de la tarjeta sobresalen del botón: que no las recorte. */
   overflow: visible;
 }
 .hm2-module-inner {
@@ -681,26 +679,70 @@
   justify-items: center;
   width: 100%;
   min-width: 0;
-  gap: var(--ui-space-1);
+  gap: var(--ui-space-2);
   text-align: center;
 }
-/* El objeto perlado aprobado se luce a 54 pt, sin disco. Va en px: no crece con el texto y la
-   rejilla sigue en 3 columnas a 320 pt (`max-inline-size` lo protege si la columna se angosta). */
-.hm2-module-art { display: block; inline-size: 54px; max-inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; }
+/* La tarjeta: cuadrada, con el tinte suave del acento del módulo (MODULE_MARKS) en un degradado
+   leve que se aclara arriba, como luz sobre el objeto. Mide lo que la columna, nunca lo que el
+   texto: con texto grande crece el nombre, no la tarjeta. */
+.hm2-module-card {
+  /* Cómo se arma el degradado: el tope se aclara hacia la superficie (la tarjeta se despega del
+     fondo lavanda de Inicio) y la base toma un poco del acento para dar profundidad. */
+  --hm2-card-angle: 160deg;
+  --hm2-card-light: 70%;
+  --hm2-card-depth: 9%;
+  --module-accent: var(--ui-module-iris);
+  --module-soft: var(--ui-module-iris-soft);
+  --hm2-card-soft: var(--module-soft);
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--ui-radius-md);
+  background: linear-gradient(var(--hm2-card-angle),
+    color-mix(in srgb, var(--ui-surface) var(--hm2-card-light), var(--hm2-card-soft)) 0%,
+    color-mix(in srgb, var(--module-accent) var(--hm2-card-depth), var(--hm2-card-soft)) 100%);
+  /* Filo del tono del módulo a baja opacidad: despega las tarjetas moradas del fondo lavanda.
+     Es lo único que separa: sin sombra (DESIGN.md, nunca borde + sombra + radio grande). */
+  border: 1px solid color-mix(in srgb, var(--module-accent) var(--hm2-card-edge, 14%), transparent);
+  overflow: hidden;
+}
+.hm2-module-card[data-accent="mint"] { --module-accent: var(--ui-module-mint); --module-soft: var(--ui-module-mint-soft); }
+.hm2-module-card[data-accent="sky"] { --module-accent: var(--ui-module-sky); --module-soft: var(--ui-module-sky-soft); }
+.hm2-module-card[data-accent="aqua"] { --module-accent: var(--ui-module-aqua); --module-soft: var(--ui-module-aqua-soft); }
+.hm2-module-card[data-accent="rose"] { --module-accent: var(--ui-module-rose); --module-soft: var(--ui-module-rose-soft); }
+.hm2-module-card[data-accent="amber"] { --module-accent: var(--ui-module-amber); --module-soft: var(--ui-module-amber-soft); }
+.hm2-module-card[data-accent="lilac"] { --module-accent: var(--ui-module-lilac); --module-soft: var(--ui-module-lilac-soft); }
+/* En oscuro los tintes profundos tienen luminosidades muy distintas (ámbar terroso, rosa granate):
+   se acercan a la superficie elevada para que las 12 tarjetas se lean como una familia, y el
+   acento, que aquí es claro, se mezcla menos. La sombra no se ve en oscuro: separa el tinte. */
+@media (prefers-color-scheme: dark) {
+  .hm2-module-card {
+    --hm2-card-soft: color-mix(in srgb, var(--module-soft) 55%, var(--ui-surface-raised));
+    --hm2-card-light: 35%;
+    --hm2-card-depth: 6%;
+    --hm2-card-edge: 22%;
+    /* La sombra no se ve sobre el fondo oscuro: en su lugar, el filo y un brillo leve arriba. */
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ui-text) 8%, transparent);
+  }
+}
+/* El objeto perlado llena la tarjeta (~76 % del lado): se lee como imagen, no como icono suelto. */
+.hm2-module-art { --hm2-art-fill: 76%; display: block; inline-size: var(--hm2-art-fill); block-size: var(--hm2-art-fill); object-fit: contain; }
 /* Nombre completo, nunca con «…»: parte entre palabras. Solo si la columna es más angosta que la
    palabra más larga («medicamentos», ~7,1 em; pasa con texto grande) se permite el guion: con
    guiones siempre activos, `balance` partía «Conec-tar» aunque la palabra cupiera. */
-/* Reserva dos líneas: todas las celdas miden igual y los objetos quedan en la misma línea. */
+/* Reserva dos líneas: todas las celdas miden igual y las tarjetas quedan en la misma línea. */
 .hm2-module-label { max-width: 100%; min-block-size: 2lh; overflow-wrap: break-word; text-wrap: balance; }
 /* 5.625rem = 7,5 em del nombre (0,75rem): en rem sigue al tamaño de texto del sistema. */
 @container (max-width: 5.625rem) {
   .hm2-module-label { -webkit-hyphens: auto; hyphens: auto; }
 }
-.hm2-module::part(native):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
+.hm2-module::part(native):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+/* Al tocar: con movimiento, la tarjeta y su nombre ceden a 0,97; con «Reducir movimiento», solo se atenúan. */
 .hm2-module.ion-activated .hm2-module-inner { opacity: 0.85; }
 @media (prefers-reduced-motion: no-preference) {
   .hm2-module-inner { transition: transform var(--motion-micro) ease, opacity var(--motion-micro) ease; }
-  .hm2-module.ion-activated .hm2-module-inner { transform: scale(0.94); }
+  .hm2-module.ion-activated .hm2-module-inner { opacity: 1; transform: scale(0.97); }
 }
 
 /* Próximamente: debajo de la rejilla, en las tarjetas grandes del rail con Avisar. */

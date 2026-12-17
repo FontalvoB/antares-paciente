@@ -1,3 +1,30 @@
+# EXPLORA-CARDS · notas (17-12-2026)
+
+Pedido de Luis: cada módulo de Explora es su propia tarjeta-imagen, como las tiendas de Rappi (tarjeta con esquinas
+redondeadas y el nombre debajo). No se toma marca, color ni badges de Rappi. Capturas en `screenshots/2026-12-17/explora-cards/`
+(`explora-antes-*` / `explora-despues-*`, WebKit 390 y 375, claro/oscuro, texto normal/grande; `simulador-despues-*` en agent-large).
+
+| Listo cuando | Evidencia |
+|---|---|
+| Sin contenedor blanco común; 3 columnas, 12 módulos en el orden de #210, gap 12 pt | `explora-despues-390-webkit-light.png`; `home-explora-review.mjs` (orden, 4 filas, alturas iguales) |
+| Tarjeta cuadrada, radio `--ui-radius-md`, tinte del acento (`MODULE_MARKS` → `--ui-module-*-soft`) en degradado, claro y oscuro | `explora-despues-390-webkit-{light,dark}.png` |
+| Objeto perlado al 76 % del lado | mismas capturas; `--hm2-art-fill` |
+| Nombre debajo, fuera de la tarjeta, 2 líneas reservadas | `home-quick-actions.test.tsx` (objeto → tarjeta → nombre) |
+| Un solo botón ≥ 44 pt con el mismo aria-label; tarjeta e imagen `aria-hidden` | review (≥ 44, nombres por rol), vitest home/explore 265/265 |
+| Al tocar escala 0,97; con Reducir movimiento solo se atenúa | CSS `prefers-reduced-motion`; no se pudo capturar el estado presionado |
+| 375 px y texto grande sin deformar; 320 px sin desborde | `explora-despues-375-webkit-*-texto-grande.png`; review a 320 px |
+| «Ver todo ›» y Próximamente sin cambios; espacio para Vita | review (Ver todo ≥ 44, 3 Avisar, última tarjeta sobre el dock) |
+
+Auditoría independiente: 84 → 90 tras una ronda (topes del degradado al 70 % de superficie en claro; en oscuro cada tinte
+se acerca a `--ui-surface-raised` para que los 12 se lean como familia; valores nombrados). Ronda corta del orquestador: filo 1px
+del tono del módulo (14 % claro, 22 % oscuro) y brillo superior en oscuro → 93. El auditor pidió quitar la sombra en claro (borde
++ sombra + radio va contra DESIGN.md) y se quitó. Confirmación final del mismo auditor sobre c0549808: **95/100**, sin
+hallazgos por encima de bajo.
+
+Siguiente tarea (no se abrió en esta ronda):
+- Con texto grande a 375 px, «medicamen-tos» ocupa 3 líneas y esa fila crece. Opción: nombre corto «Medicamentos».
+- El arte de nutrición, medicamentos y comunidad mide 184–192 px. A unos 80 pt en @3x se ve algo blando: vale la pena exportarlo a 256 px o más.
+
 # HOME-EXPLORA · notas (17-12-2026)
 
 ## Dirección elegida

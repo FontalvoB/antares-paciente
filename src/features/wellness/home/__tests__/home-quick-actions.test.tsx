@@ -115,7 +115,13 @@ describe("accesos de Explora (antes en Para ahora)", () => {
       .toEqual(["weight", "symptoms", "supplements", "pace"]);
     const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-module-art[aria-hidden="true"][alt=""]'));
     expect(arts.map((art) => art?.getAttribute("src"))).toEqual([weightArt, symptomsArt, supplementsArt, paceArt]);
-    for (const art of arts) expect(art?.nextElementSibling?.className).toBe("hm2-module-label");
+    // EXPLORA-CARDS: el objeto va dentro de su tarjeta-imagen y el nombre debajo, fuera de ella.
+    for (const art of arts) {
+      const card = art?.parentElement;
+      expect(card?.className).toBe("hm2-module-card");
+      expect(card?.getAttribute("aria-hidden")).toBe("true");
+      expect(card?.nextElementSibling?.className).toBe("hm2-module-label");
+    }
     // Etiquetas cortas de una palabra; el nombre accesible conserva la acción completa.
     expect(shortcuts.map((el) => el.querySelector(".hm2-module-label")?.textContent))
       .toEqual(["Salud", "Síntomas", "Suplementos", "Acelerar"]);
