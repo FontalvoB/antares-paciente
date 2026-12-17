@@ -54,6 +54,18 @@
 .ui-module-mark[data-accent="amber"] { --module-accent: var(--ui-module-amber); --module-soft: var(--ui-module-amber-soft); }
 .ui-module-mark[data-accent="lilac"] { --module-accent: var(--ui-module-lilac); --module-soft: var(--ui-module-lilac-soft); }
 
+/* Tamaños de accesibilidad (AX1 o más; 15.5rem son unos 430 px con el texto
+   a 28 px): como pide la HIG, lo que iba en fila se apila. La marca sube sobre
+   el título y le deja todo el ancho, para que «Explorar» no se parta. */
+@container app (width < 15.5rem) {
+  .ui-module-heading {
+    flex-direction: column;
+    gap: min(.2em, var(--ui-module-mark-gap-max));
+  }
+  .ui-module-heading-text,
+  .ui-module-heading .ui-module-mark { margin-top: 0; }
+}
+
 /* El glifo se asienta al entrar en la pantalla: escala y opacidad, sin rebote. */
 @media (prefers-reduced-motion: no-preference) {
   .ui-module-mark ion-icon {
