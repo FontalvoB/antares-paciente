@@ -79,7 +79,9 @@ vi.mock("@ionic/react", async (original) => ({
 
 let queryClient: QueryClient;
 const mount = () => render(<QueryClientProvider client={queryClient}><WellnessHome /></QueryClientProvider>);
-const quick = () => screen.getByRole("region", { name: "Para ahora" });
+// Los accesos que vivían en Para ahora ahora son casillas de la rejilla de Explora (HOME-EXPLORA).
+const quick = () => screen.getByRole("region", { name: "Explora" });
+const now = () => screen.getByRole("region", { name: "Para ahora" });
 
 beforeEach(() => {
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -99,25 +101,37 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("Para ahora", () => {
-  it("muestra solo cuatro accesos, sin duplicados, con Acelerar e IMC real", () => {
+describe("accesos de Explora (antes en Para ahora)", () => {
+  it("Para ahora queda solo con el plan; Explora ordena los 12 módulos con Acelerar e IMC real", () => {
     const { container } = mount();
+    expect(now().querySelector("[data-quick], [data-quick-all]")).toBeNull();
+    expect(container.querySelector("[data-quick-all]")).toBeNull();
+    expect([...quick().querySelectorAll("[data-module]")].map((el) => el.getAttribute("data-module"))).toEqual([
+      "vitals", "medications", "exercise", "assessments", "nutrition", "weight",
+      "symptoms", "supplements", "pace", "goal", "year", "community",
+    ]);
     const shortcuts = [...quick().querySelectorAll("[data-quick]")];
     expect(shortcuts.map((el) => el.getAttribute("data-quick")))
-      .toEqual(["supplements", "symptoms", "pace", "weight"]);
-    const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-quick-art[aria-hidden="true"][alt=""]'));
-    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([supplementsArt, symptomsArt, paceArt, weightArt]);
-    for (const art of arts) expect(art?.parentElement?.nextElementSibling?.className).toBe("hm2-quick-label");
-    expect(quick().querySelector(".hm2-quick-meta")).toBeNull();
+      .toEqual(["weight", "symptoms", "supplements", "pace"]);
+    const arts = shortcuts.map((shortcut) => shortcut.querySelector('img.hm2-module-art[aria-hidden="true"][alt=""]'));
+    expect(arts.map((art) => art?.getAttribute("src"))).toEqual([weightArt, symptomsArt, supplementsArt, paceArt]);
+    for (const art of arts) expect(art?.nextElementSibling?.className).toBe("hm2-module-label");
     // Etiquetas cortas de una palabra; el nombre accesible conserva la acción completa.
-    expect(shortcuts.map((el) => el.querySelector(".hm2-quick-label")?.textContent))
-      .toEqual(["Suplementos", "Síntomas", "Acelerar", "Peso"]);
-    // Acelerar no lleva punto de atención: nunca se sugiere con urgencia.
-    expect(quick().querySelector(".hm2-quick-icon[data-attention]")).toBeNull();
-    expect(within(quick()).getByRole("button", { name: "Acelerar tu plan" })).toBe(shortcuts[2]);
-    expect(within(quick()).getByRole("button", { name: "Registrar peso. IMC 27,4" })).toBeTruthy();
+    expect(shortcuts.map((el) => el.querySelector(".hm2-module-label")?.textContent))
+      .toEqual(["Peso", "Síntomas", "Suplementos", "Acelerar"]);
+    expect(within(quick()).getByRole("button", { name: "Acelerar tu plan" })).toBe(shortcuts[3]);
+    expect(within(quick()).getByRole("button", { name: "Registrar peso. IMC 27,4" })).toBe(shortcuts[0]);
+    expect(within(quick()).getByRole("button", { name: /^Conectar dispositivo\. / }).textContent).toBe("Conectar dispositivo");
     expect(container.querySelector(".hm2-carousel")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Atajos directos" })).toBeNull();
+  });
+
+  it("Ver todo abre Explorar desde el encabezado de Explora", () => {
+    mount();
+    const seeAll = within(quick()).getByRole("button", { name: "Ver todo en Explorar" });
+    expect(seeAll.textContent).toBe("Ver todo");
+    fireEvent.click(seeAll);
+    expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
   it("el objetivo verificado cambia el nombre, pero abre suplementos", () => {
@@ -125,20 +139,22 @@ describe("Para ahora", () => {
     mount();
     expect(within(quick()).getByText("Producto")).toBeTruthy();
     const action = within(quick()).getByLabelText("Registrar tu producto de control de peso. Sin tomas hoy");
-    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(supplementsArt);
+    expect(action.querySelector(".hm2-module-art")?.getAttribute("src")).toBe(supplementsArt);
     expect(action.hasAttribute("aria-haspopup")).toBe(false);
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-supplements");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("sin módulo ofrece Registrar comida en Nutrición Hoy, con cuatro acciones", () => {
+  it("sin módulo ofrece Registrar comida en Nutrición Hoy en la casilla de suplementos", () => {
     state.medications.enabled = false;
     mount();
     expect(quick().querySelectorAll("[data-quick]")).toHaveLength(4);
     const action = within(quick()).getByLabelText("Registrar comida");
-    expect(action.querySelector(".hm2-quick-art")?.getAttribute("src")).toBe(mealArt);
-    expect(action.querySelector(".hm2-quick-label")?.textContent).toBe("Comida");
+    expect(action.getAttribute("data-quick")).toBe("meal");
+    expect(action.closest("[data-module]")?.getAttribute("data-module")).toBe("supplements");
+    expect(action.querySelector(".hm2-module-art")?.getAttribute("src")).toBe(mealArt);
+    expect(action.querySelector(".hm2-module-label")?.textContent).toBe("Comida");
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-diet");
     expect(location.search).toBe("?tab=hoy");

@@ -49,7 +49,7 @@ async function open(page, baseURL, scenario) {
 
 async function enterProtocol(page) {
   await expect(page.getByRole("heading", { name: "Para ahora", exact: true })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Ver todo", exact: true }).click();
+  await page.getByRole("button", { name: "Ver todo en Explorar", exact: true }).click();
   await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ }).first().click();
   await expect(page.getByRole("heading", { name: "Protocolo diario" })).toBeVisible();
   await page.waitForTimeout(1200);

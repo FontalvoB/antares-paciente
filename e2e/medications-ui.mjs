@@ -253,8 +253,8 @@ for (const scenario of scenarios) {
     // Perfil ofrece el módulo como loseta «Control de medicamentos» (KAN-146).
     if (modern) await expect(page.locator('.pf-plan-tile').filter({hasText: english ? 'Medication control' : 'Control de medicamentos'})).toBeVisible();
     await nav.getByRole('button', { name: english ? 'Home' : 'Inicio', exact: true }).click();
-    // Inicio › Explora › Control de medicamentos: el acceso fijo de Explora sustituye a los módulos de la Inicio anterior.
-    const modules = page.locator('.hm2-explore-pinned');
+    // Inicio › Explora › Control de medicamentos: la casilla de la rejilla de Explora sustituye a los módulos de la Inicio anterior.
+    const modules = page.locator('.hm2-modules');
     if (scenario === 'disabled' || scenario === 'old-server' || scenario === 'capability-error') {
       await expect(modules.getByRole('button', { name: /Control de medicamentos/ })).toBeVisible();
       await expect(modules.getByRole('button', { name: /Mi perfil/ })).toHaveCount(0);

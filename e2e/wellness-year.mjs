@@ -43,7 +43,7 @@ const motorDay = {
 await mkdir(evidence, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.COP_E2E_BROWSER_CHANNEL });
 const english = {
-  "Ver todo": "See all", "Explorar": "Explore", "Progreso": "Progress", "Año 365": "Year 365",
+  "Ver todo": "See all in Explore", "Explorar": "Explore", "Progreso": "Progress", "Año 365": "Year 365",
   "Resumen mensual": "Monthly summary", "Curvas de peso y cintura": "Weight and waist charts",
   "Curva de Peso": "Weight chart", "Curva de Cintura": "Waist chart", "Calendario del plan": "Plan calendar",
   "octubre de 2026": "October 2026", "enero de 2027": "January 2027", "noviembre de 2026": "November 2026",
@@ -118,7 +118,7 @@ try {
     const tip = page.getByRole("button", { name: lang === "en" ? "Got it" : "Entendido", exact: true });
     await tip.waitFor({ timeout: 4000 }).then(() => tip.click(), () => {});
     // Entrada 1: Inicio › Ver todo › Explorar › Progreso.
-    await page.locator("[data-quick-all]").getByRole("button", { name: label("Ver todo") }).click();
+    await page.locator("[data-explore-all]").getByRole("button", { name: label("Ver todo") }).click();
     // La hoja Explorar es un IonModal: se localiza por su título, no por el nombre del diálogo.
     const explore = page.locator("ion-modal").filter({ has: page.getByRole("heading", { name: label("Explorar"), exact: true }) });
     await explore.getByRole("button", { name: new RegExp("^" + label("Progreso") + "\\.") }).click();
@@ -222,7 +222,7 @@ try {
 
     // Volver lo pinta la barra común; Inicio ya no tiene el atajo antiguo a Año 365.
     await page.getByRole("button", { name: label("Volver a Inicio") }).click();
-    await expect(page.locator("[data-quick-all]")).toBeVisible();
+    await expect(page.locator("[data-explore-all]")).toBeVisible();
     // Entrada 2: la ruta de Perfil › Año 365, desde la barra inferior.
     const sections = page.getByRole("navigation", { name: label("Secciones") });
     const profileTab = sections.getByRole("button", { name: label("Perfil"), exact: true });

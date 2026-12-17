@@ -226,19 +226,19 @@ describe("WellnessHome (KAN-142)", () => {
     }
   });
 
-  it("muestra Signos vitales, Evaluaciones y Control de medicamentos fijos en Explora (AWA-234)", () => {
+  it("abre Conectar dispositivo, medicamentos, ejercicio y evaluaciones desde la primera fila de Explora (HOME-EXPLORA)", () => {
     seedPlan(9);
     render(<WellnessHome />);
-    const pinned = screen.getByRole("list", { name: "Accesos de Explora" });
-    expect(within(pinned).getAllByRole("listitem").map((item) => item.textContent))
-      .toEqual(["Signos vitales", "Evaluaciones de bienestar", "Control de medicamentos"]);
-    // Fuera del rail con desplazamiento lateral.
-    expect(pinned.closest(".hm2-rail")).toBeNull();
-    fireEvent.click(within(pinned).getByText("Signos vitales"));
+    const grid = screen.getByRole("list", { name: "Módulos para explorar" });
+    expect(within(grid).getAllByRole("listitem").slice(0, 4).map((item) => item.textContent))
+      .toEqual(["Conectar dispositivo", "Control de medicamentos", "Plan de ejercicios", "Evaluación de bienestar"]);
+    // Rejilla fija: nada se esconde en un rail con desplazamiento lateral.
+    expect(grid.closest(".hm2-rail")).toBeNull();
+    fireEvent.click(within(grid).getByText("Conectar dispositivo"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-vitals");
-    fireEvent.click(within(pinned).getByText("Control de medicamentos"));
+    fireEvent.click(within(grid).getByText("Control de medicamentos"));
     expect(state.navigate).toHaveBeenLastCalledWith("medications");
-    fireEvent.click(within(pinned).getByText("Evaluaciones de bienestar"));
+    fireEvent.click(within(grid).getByText("Evaluación de bienestar"));
     expect(state.openTests).toHaveBeenCalled();
   });
 
@@ -476,16 +476,19 @@ describe("Módulos del nuevo Inicio", () => {
     expect(screen.getByLabelText("Abrir accesos")).toBeTruthy();
   });
 
-  it("muestra las acciones antes del estado del plan y deja el chat en el orbe", () => {
+  it("Para ahora solo contiene el plan; los accesos viven en Explora y el chat en el orbe", () => {
     state.motor = { kind: "unlinked" };
     render(<WellnessHome />);
     const composer = document.querySelector("[data-vita-home-composer]");
-    const quick = screen.getByRole("region", { name: "Para ahora" });
+    const now = screen.getByRole("region", { name: "Para ahora" });
     const plan = screen.getByRole("region", { name: "Tu plan de bienestar" });
+    const explore = screen.getByRole("region", { name: "Explora" });
     expect(composer).toBeNull();
-    expect(quick.compareDocumentPosition(plan)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(within(quick).getByLabelText("Registrar comida")).toBeTruthy();
-    expect(quick.querySelectorAll(".hm2-quick [data-quick]")).toHaveLength(4);
+    expect(now.contains(plan)).toBe(true);
+    expect(now.querySelector("[data-quick]")).toBeNull();
+    expect(now.compareDocumentPosition(explore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(explore).getByLabelText("Registrar comida")).toBeTruthy();
+    expect(explore.querySelectorAll(".hm2-modules [data-quick]")).toHaveLength(4);
   });
 
   it("deja Explora antes de Comunidad y después del plan", () => {
@@ -579,10 +582,11 @@ describe("Módulos del nuevo Inicio", () => {
     expect(within(screen.getByRole("dialog")).queryByLabelText("Abrir SOS de emergencia")).toBeNull();
     expect(screen.getAllByLabelText("Abrir SOS de emergencia")).toHaveLength(1);
     // AWA-219: Comunidad ya no se anuncia como Próximamente en Inicio; abre la Comunidad real.
-    const rail = within(screen.getByRole("list", { name: "Módulos para explorar" }));
-    const community = rail.getByRole("heading", { name: "Comunidad" }).closest("article")!;
-    expect(within(community as HTMLElement).queryByText("Próximamente")).toBeNull();
-    fireEvent.click(within(community as HTMLElement).getByLabelText("Comunidad. Clubs y retos con otros pacientes."));
+    const grid = screen.getByRole("list", { name: "Módulos para explorar" });
+    const community = within(grid).getByLabelText("Comunidad. Clubs y retos con otros pacientes.");
+    expect(community.closest("[data-module]")?.getAttribute("data-module")).toBe("community");
+    expect(screen.queryByRole("article", { name: "Comunidad" })).toBeNull();
+    fireEvent.click(community);
     expect(state.navigate).toHaveBeenLastCalledWith("com");
   });
 

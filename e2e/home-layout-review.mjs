@@ -26,7 +26,7 @@ async function geometry(page) {
   return page.evaluate(async () => {
     const scroll = await document.querySelector(".hm2-content").getScrollElement();
     const bottom = (selector) => document.querySelector(selector)?.getBoundingClientRect().bottom;
-    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-signal, [data-quick], [data-quick-all], .hm2-protocol-step, .hm2-compass-inline .hm2-compass-primary, .hm2-remaining-trigger")].map((el) => {
+    const controls = [...document.querySelectorAll("ion-button.hm2-goal, .hm2-day-signal, [data-quick], [data-explore-all], .hm2-protocol-step, .hm2-compass-inline .hm2-compass-primary, .hm2-remaining-trigger")].map((el) => {
       const native = el.shadowRoot?.querySelector('[part="native"]') ?? el;
       const { width, height } = native.getBoundingClientRect();
       return { width, height };
@@ -40,10 +40,10 @@ async function geometry(page) {
       scrollTop: scroll.scrollTop,
       scrollX: scroll.scrollWidth - scroll.clientWidth,
       documentScrollX: document.documentElement.scrollWidth - innerWidth,
-      localOverflows: [...document.querySelectorAll(".hm2-quick, .hm2-quick-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-goal-ends, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-signal-content, .hm2-metric-value, .wh-plan-progress-copy")]
+      localOverflows: [...document.querySelectorAll(".hm2-modules, .hm2-module-label, .hm2-protocol-label, .hm2-goal-top, .hm2-goal-now, .hm2-goal-ends, .hm2-hero-meta, .hm2-hero-main, .hm2-remaining-pill, .hm2-greeting, .hm2-signal-content, .hm2-metric-value, .wh-plan-progress-copy")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
       smallestTarget: Math.min(...controls.flatMap(({ width, height }) => [width, height])),
-      labelSizes: [".hm2-quick-label", ".hm2-protocol-label", ".hm2-hero-meta"].map((selector) => {
+      labelSizes: [".hm2-module-label", ".hm2-protocol-label", ".hm2-hero-meta"].map((selector) => {
         const el = document.querySelector(selector);
         return el && parseFloat(getComputedStyle(el).fontSize);
       }),
@@ -119,19 +119,19 @@ async function review(width, height, lang, variant = "weight") {
     await expect(page.locator(".hm2-location")).toContainText("Bogotá");
     await expect(page.locator(".hm2-compass-inline")).toBeVisible();
     await expect(page.getByRole("button", { name: patientPlan
-      ? "Registrar tu producto de control de peso. 3 tomas hoy" : lang === "es" ? "Registrar suplementos. 3 tomas hoy" : "Log supplements. 3 doses today", exact: true })).toBeEnabled();
+      ? "Registrar tu producto de control de peso. 3 tomas hoy" : lang === "es" ? "Registrar suplemento o medicamento. 3 tomas hoy" : "Log a supplement or medication. 3 doses today", exact: true })).toBeEnabled();
     const tip = page.getByRole("button", { name: lang === "es" ? "Entendido" : "Got it", exact: true });
     if (await tip.isVisible()) await tip.click();
     await page.mouse.move(0, 0);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".hm2-plan-summary")).toHaveCSS("opacity", "1");
-    await expect(page.locator(".hm2-quick-section")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".hm2-modules")).toHaveCSS("opacity", "1");
     await expect(page.locator(".hm2-section-title ion-icon svg").first()).toBeVisible();
-    await page.locator(".hm2-quick-art").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+    await page.locator(".hm2-module-art").evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
     const goal = page.locator(".hm2-goal");
     if (phase === "after") {
       await expect(page.locator("[data-vita-home-composer]")).toHaveCount(0);
-      await expect(page.locator(".hm2-quick-meta")).toHaveCount(0);
+      await expect(page.locator(".hm2-now-section [data-quick]")).toHaveCount(0);
       if (variant === "gain") await expect(goal).toContainText("Subir masa muscular");
       if (variant === "weight") await expect(goal).toContainText(lang === "es" ? "Definición muscular" : "Muscle definition");
       await expect(page.locator(".hm2-head-row")).not.toContainText("Objetivo de hoy");

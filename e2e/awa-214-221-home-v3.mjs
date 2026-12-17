@@ -35,27 +35,31 @@ before(async () => {
 });
 after(async () => browser?.close());
 
+// HOME-EXPLORA: los accesos de Para ahora viven en la rejilla de Explora (12 módulos, 4 filas de 3).
 async function expectQuickGrid(page, { textScaled = false } = {}) {
-  const grid = page.locator(".hm2-quick");
+  const grid = page.locator(".hm2-modules");
   const shortcuts = grid.locator("[data-quick]");
   await expect(shortcuts).toHaveCount(4);
-  await expect(grid.locator(".hm2-quick-meta")).toHaveCount(0);
+  await expect(grid.locator("[data-module] ion-button")).toHaveCount(12);
+  await expect(page.locator(".hm2-now-section [data-quick]")).toHaveCount(0);
+  await grid.scrollIntoViewIfNeeded();
   for (const shortcut of await shortcuts.all()) await expect(shortcut).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => {}));
-  const boxes = await grid.evaluate((list) => [...list.querySelectorAll("[data-quick]")].map((button) => {
+  const boxes = await grid.evaluate((list) => [...list.querySelectorAll("[data-module] ion-button")].map((button) => {
     const { left, top, right, width, height } = button.getBoundingClientRect();
     const bounds = list.getBoundingClientRect();
-    const inner = button.querySelector(".hm2-quick-inner");
-    const label = inner.querySelector(".hm2-quick-label");
+    const inner = button.querySelector(".hm2-module-inner");
+    const label = inner.querySelector(".hm2-module-label");
     const labelStyle = getComputedStyle(label);
-    const image = inner.querySelector(".hm2-quick-art");
+    const image = inner.querySelector(".hm2-module-art");
     const art = image.getBoundingClientRect();
     const native = button.shadowRoot.querySelector('[part="native"]');
     const target = native.getBoundingClientRect();
     const nativeStyle = getComputedStyle(native);
     return {
       left, top, right, width, height,
-      labelFits: label.scrollWidth === label.clientWidth,
+      columns: getComputedStyle(list).gridTemplateColumns.split(" ").length,
+      labelFits: label.scrollWidth <= label.clientWidth + 1,
       labelLines: Math.round(label.getBoundingClientRect().height / Number.parseFloat(labelStyle.lineHeight)),
       labelText: label.textContent,
       labelWidth: label.clientWidth,
@@ -71,13 +75,17 @@ async function expectQuickGrid(page, { textScaled = false } = {}) {
     };
   }));
   const first = boxes[0];
+  assert.equal(first.columns, 3, "La rejilla de Explora tiene 3 columnas");
+  assert.equal(new Set(boxes.map((box) => Math.round(box.top))).size, 4, "12 módulos en 4 filas");
   for (const [index, box] of boxes.entries()) {
-    if (!textScaled) assert.ok(Math.abs(box.top - first.top) < 1, "Los cuatro accesos comparten una sola fila");
+    const row = Math.floor(index / 3);
+    assert.ok(Math.abs(box.top - boxes[row * 3].top) < 1, "Cada fila comparte borde superior");
+    assert.ok(Math.abs(box.height - first.height) < 1, `«${box.labelText}» mide lo mismo que las demás casillas`);
     assert.ok(box.fitsRow);
-    if (index > 0 && Math.abs(box.top - boxes[index - 1].top) < 1) assert.ok(box.left >= boxes[index - 1].right);
+    if (index % 3 > 0) assert.ok(box.left >= boxes[index - 1].right);
     assert.ok(box.labelFits && (textScaled || box.labelLines <= 3),
       `«${box.labelText}» ocupa ${box.labelLines} líneas en ${box.labelWidth} px a ${page.viewportSize().width} px`);
-    assert.ok(box.artAboveLabel && box.centered && box.touchable);
+    assert.ok(box.artAboveLabel && box.centered && box.touchable, `«${box.labelText}»: ${JSON.stringify(box)}`);
     assert.ok(box.transparent && box.borderless);
   }
   return first;
@@ -238,8 +246,8 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
           await expectQuickGrid(page);
         }
         await page.setViewportSize({ width, height: 870 });
-        const shortcuts = page.locator(".hm2-quick");
-        await shortcuts.locator('[data-quick="symptoms"]').getByRole("button").press("Tab");
+        const shortcuts = page.locator(".hm2-modules");
+        await shortcuts.locator('[data-quick="supplements"], [data-quick="meal"]').getByRole("button").press("Tab");
         const pace = shortcuts.locator('[data-quick="pace"]').getByRole("button", {
           name: lang === "es" ? "Acelerar tu plan" : "Speed up your plan", exact: true,
         });
@@ -278,7 +286,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
     const homeViewport = page.viewportSize();
     // Un viewport alto puede mostrar parte del plan incluso al llegar al final.
     await page.setViewportSize({ width, height: 490 });
-    const compassBar = page.locator(".hm2-compass");
+    const compassBar = page.locator("nav.hm2-compass");
     const compass = page.getByRole("navigation", { name: es ? "Brújula" : "Compass" });
     const compassMore = compass.getByRole("button", { name: es ? "Más accesos" : "More shortcuts" });
     const homeScroll = page.locator(".hm2-content");

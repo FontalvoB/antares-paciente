@@ -75,7 +75,7 @@ test("Pase 2 · capturas", async ({ page }) => {
     await home(page);
   }
   if (STEPS.includes("protocol")) {
-    await page.getByRole("button", { name: "Ver todo", exact: true }).click();
+    await page.getByRole("button", { name: "Ver todo en Explorar", exact: true }).click();
     await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Protocolo/ }).first().click();
     await page.waitForTimeout(1500);
     await consent(page);
