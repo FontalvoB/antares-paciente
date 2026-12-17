@@ -8,7 +8,7 @@ export const vitaScreens: Record<Screen, string> = {
   "wellness-diet": "Nutrición", "wellness-exercise": "Ejercicios", "wellness-vitals": "Signos vitales",
   "wellness-checkin": "Cierre del día", "wellness-notifications": "Notificaciones", "wellness-goal": "Mi objetivo",
   "wellness-privacy": "Privacidad", "wellness-year": "Mi año", prof: "Perfil", com: "Comunidad",
-  medications: "Medicamentos", "wellness-supplements": "Suplementos", "wellness-supplements-new": "Nuevo suplemento",
+  medications: "Control de medicamentos", "wellness-supplements": "Suplementos", "wellness-supplements-new": "Nuevo suplemento",
   "wellness-symptoms": "Síntomas", "wellness-emergency": "Contacto de emergencia", "wellness-weight": "Peso e IMC", "wellness-pace": "Acelerar",
 };
 export type VitaAction = VitaResourceAction | CaptureAction

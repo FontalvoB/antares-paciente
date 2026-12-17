@@ -22,7 +22,7 @@ try {
     await page.locator("ion-modal.hm2-explore-sheet").getByRole("button", { name: /^Medica/ }).first().click();
     const segment = page.locator(".medications-tabs");
     const buttons = segment.locator("ion-segment-button");
-    await expect(buttons).toHaveCount(5, { timeout: 45000 });
+    await expect(buttons).toHaveCount(3, { timeout: 45000 });
     await expect(page.locator(".medications-page")).toHaveCSS("opacity", "1", { timeout: 45000 });
     for (const [size, width, height] of [["small", 375, 812], ["large", 440, 956]]) {
       await page.setViewportSize({ width, height });
@@ -31,17 +31,21 @@ try {
         for (const colorScheme of ["light", "dark"]) {
           await page.emulateMedia({ colorScheme });
           await segment.scrollIntoViewIfNeeded();
-          for (const index of [1, 2, 3, 4, 0]) {
+          for (const index of [1, 2, 0]) {
             const button = buttons.nth(index);
             await button.tap();
             await expect(button.getByRole("tab")).toHaveAttribute("aria-selected", "true");
             await expect(segment.locator(".segment-button-checked")).toHaveCount(1);
-            if (index === 2 && process.env.IOSUI_SHOTS) {
+            if (process.env.IOSUI_SHOTS) {
               await page.waitForTimeout(350);
-              await page.screenshot({ path: process.env.IOSUI_SHOTS + "/med-tabs-" + lang + "-" + scale + "-" +
+              await page.screenshot({ path: process.env.IOSUI_SHOTS + "/med-tabs-" + index + "-" + lang + "-" + scale + "-" +
                 (process.env.IOSUI_TAG ?? "despues") + "-" + size + "-" + colorScheme + ".png" });
             }
           }
+          // AWA-240: con texto grande la barra se desplaza; cada pestaña debe caber
+          // entera en su píldora y la barra, en la pantalla.
+          const bar = await segment.boundingBox();
+          expect(bar.x >= 0 && bar.x + bar.width <= (width + 1), [lang, size, scale, colorScheme, "barra"].join(" ")).toBe(true);
           const issues = await buttons.evaluateAll(items => items.flatMap(item => {
             const label = item.querySelector("span");
             const range = document.createRange();
@@ -49,7 +53,7 @@ try {
             const text = range.getBoundingClientRect();
             const box = item.shadowRoot.querySelector("button").getBoundingClientRect();
             return range.getClientRects().length !== 1 || text.left < box.left || text.right > box.right ||
-              text.bottom > box.bottom || box.width < 44 || box.height < 44 || box.left < 0 || box.right > innerWidth
+              text.bottom > box.bottom || box.width < 44 || box.height < 44
               ? [label.innerText] : [];
           }));
           expect(issues, [lang, size, scale, colorScheme].join(" ")).toEqual([]);

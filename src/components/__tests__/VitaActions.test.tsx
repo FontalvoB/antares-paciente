@@ -80,7 +80,7 @@ describe("acciones Vita y confirmación de actividad", () => {
     await act(async () => fireEvent.click(screen.getByText("Ver sesión guiada")));
     expect(currentVitaWorkout()?.fingerprint).toContain('"B"');
     expect(mocks.navigate).toHaveBeenCalledWith("wellness-exercise");
-    fireEvent.click(screen.getByText("Medicamentos"));
+    fireEvent.click(screen.getByText("Control de medicamentos"));
     expect(mocks.navigate).toHaveBeenCalledWith("medications");
     expect(leave).toHaveBeenCalledTimes(2);
     expect(mocks.api).toHaveBeenCalledExactlyOnceWith("/api/v1/vita/me/context?scope=exercise", expect.objectContaining({ cache: "no-store" }));

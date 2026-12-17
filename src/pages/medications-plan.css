@@ -52,29 +52,81 @@
   letter-spacing: normal;
 }
 
-/* Pestañas como pills: la activa usa el mismo degradado que el CTA. */
+/* Pestañas (AWA-240): las de Signos vitales. Píldoras con ícono y texto en línea,
+   la activa en índigo. Viven en la cabecera fija, así que lo que sube se disuelve
+   antes de llegar a ellas. Reparten el ancho; con texto grande se desplazan en
+   horizontal (la rejilla de IonSegment) en vez de recortarse. */
+.medications-page .medications-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ui-space-2);
+  container-type: inline-size;
+}
 .medications-page .medications-tabs {
-  border-color: var(--wm-line);
-  border-radius: var(--wm-radius-lg);
-  --background: var(--wm-surface);
-  box-shadow: var(--wm-shadow);
+  --background: transparent;
+  width: 100%;
+  gap: var(--ui-space-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  box-shadow: none;
 }
 .medications-page .medications-tabs ion-segment-button {
-  --border-radius: 16px;
+  min-width: auto;
+  min-height: var(--ui-target);
+  margin: 0;
+  --padding-start: 15px;
+  --padding-end: 15px;
+  --border-radius: var(--ui-radius-pill);
   --indicator-color: var(--wm-cta);
+  --indicator-box-shadow: none;
+  --background-checked: transparent;
   --color: var(--wm-muted);
   --color-checked: var(--wm-cta-ink);
   --color-focused: var(--wm-violet);
-  --medications-tab-icon: var(--wm-stage-ink);
+  --color-hover: var(--wm-violet);
+  font: 600 .9375rem/1.2 var(--ui-font-sans);
+  letter-spacing: -.01em;
+  text-transform: none;
 }
-.medications-page .medications-tabs ion-segment-button.segment-button-checked {
-  --color-focused: var(--wm-cta-ink);
+.medications-page .medications-tabs ion-segment-button::before { border: 0; }
+.medications-page .medications-tabs ion-segment-button::part(native) { min-height: var(--ui-target); padding-block: 0; opacity: 1; }
+.medications-page .medications-tabs ion-segment-button::part(native):focus-visible {
+  outline: var(--ui-focus-width) solid var(--ui-focus);
+  outline-offset: -3px;
+  border-radius: var(--ui-radius-pill);
 }
-.medications-page
-  .medications-tabs
-  ion-segment-button::part(indicator-background) {
+.medications-page .medications-tabs ion-segment-button::part(indicator-background) {
   background: var(--wm-cta);
+  border-radius: var(--ui-radius-pill);
 }
+.medications-page .medications-tabs ion-segment-button.segment-button-checked { --color-focused: var(--wm-cta-ink); }
+.medications-page .medications-tabs ion-icon { flex: none; margin: 0 7px 0 0; color: currentColor; font-size: 1.1875rem; }
+.medications-page .medications-tabs ion-segment-button span { white-space: nowrap; }
+/* Las tres caben en unos 21rem. Con menos (texto grande) el texto manda: los
+   íconos se retiran para que la siguiente pestaña asome, y los bordes de la barra
+   se desvanecen como en Signos vitales para anunciar que hay más. */
+@container (width < 21rem) {
+  .medications-page .medications-tabs {
+    /* El tramo que se desvanece sale al margen: en reposo ninguna píldora queda a medias. */
+    width: calc(100% + 2 * var(--ui-space-3));
+    margin-inline: calc(-1 * var(--ui-space-3));
+    padding-inline: var(--ui-space-3);
+    scroll-padding-inline: var(--ui-space-3);
+    mask-image: linear-gradient(to right, transparent, black var(--ui-space-3) calc(100% - var(--ui-space-3)), transparent);
+  }
+  .medications-page .medications-tabs ion-segment-button { --padding-start: 12px; --padding-end: 12px; }
+  .medications-page .medications-tabs ion-icon { display: none; }
+}
+
+/* Mi lista y Reportes reúnen dos secciones: cada una con su título, separadas. */
+.medications-page :is(.medications-treatment-list, .medications-effects) + :is(.medications-inventory, .medications-history-group, .medications-state, ion-skeleton-text) {
+  margin-top: var(--ui-space-6);
+}
+.medications-page .medications-inventory .medications-section-heading h2 { scroll-margin-top: var(--ui-space-6); }
+.medications-page .medications-inventory .medications-section-heading h2:focus { outline: none; }
+.medications-page .medications-inventory .medications-section-heading h2:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus); outline-offset: 2px; }
+.medications-page .medications-history-group > .medications-section-heading ion-icon { background: var(--wm-pill-bg); color: var(--wm-pill-ink); }
 
 /* Semana: rejilla de pills; el día elegido toma el degradado del plan. */
 .medications-page .medications-calendar > p {

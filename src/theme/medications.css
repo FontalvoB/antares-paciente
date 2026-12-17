@@ -23,54 +23,6 @@
 .medications-topline > div > span { color: var(--wellness-muted); font-size: 12px; }
 .medications-topline strong { font-size: 15px; color: var(--wellness-navy); }
 .medications-add { margin: 0; min-height: 44px; --border-radius: 14px; --background: var(--wellness-primary); --box-shadow: none; font-size: 12px; text-transform: none; letter-spacing: 0; }
-.medications-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding: 4px;
-  border: 1px solid var(--wellness-border);
-  border-radius: 16px;
-  --background: var(--wellness-surface);
-}
-.medications-tabs ion-segment-button {
-  flex: 1 1 0;
-  min-width: max-content;
-  min-height: 54px;
-  --padding-start: 2px;
-  --padding-end: 2px;
-  --border-radius: 12px;
-  --indicator-color: var(--wellness-navy);
-  --color: var(--wellness-muted);
-  --color-checked: var(--wellness-surface);
-  --color-focused: var(--wellness-primary);
-  font-size: .6875rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.medications-tabs ion-segment-button::before { border: 0; }
-.medications-tabs ion-segment-button::part(native) { padding-block: 7px; opacity: 1; }
-.medications-tabs ion-segment-button::part(native):focus-visible {
-  outline: 2px solid var(--wellness-action);
-  outline-offset: -2px;
-  border-radius: 11px;
-}
-.medications-tabs ion-segment-button span { white-space: nowrap; line-height: 1.2; }
-.medications-tabs ion-icon { font-size: 1rem; color: var(--medications-tab-icon, var(--wellness-primary)); margin: 0 0 3px; }
-.medications-tabs ion-segment-button[value="treatments"] { --medications-tab-icon: var(--brand-green); }
-.medications-tabs ion-segment-button[value="inventory"] { --medications-tab-icon: var(--org-d); flex-grow: 1.15; }
-.medications-tabs ion-segment-button[value="effects"] { --medications-tab-icon: var(--pur-d); }
-.medications-tabs ion-segment-button.segment-button-checked { --color-focused: var(--wellness-surface); }
-.medications-tabs ion-segment-button.segment-button-checked ion-icon { color: currentColor; }
-/* Al ampliar el texto, tres secciones arriba y dos abajo. */
-@container (width < 21rem) {
-  .medications-page .medications-tabs ion-segment-button {
-    flex: 1 0 25%;
-    --padding-start: var(--ui-space-2);
-    --padding-end: var(--ui-space-2);
-  }
-}
-
 .medications-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; min-width: 0; }
 .medications-section-heading > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .medications-section-heading h2 { min-width: 0; margin: 0; color: var(--wellness-navy); font-size: 1.0625rem; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere; }
@@ -890,7 +842,6 @@
   .medications-treatment-heading > .medications-badge,
   .medications-history-row > .medications-badge,
   .medications-history-treatment .medications-dose-product > .medications-badge { grid-column: 2; justify-self: start; }
-  .medications-tabs ion-segment-button { --padding-start: 1px; --padding-end: 1px; }
 }
 @container (max-width: 370px) {
   .medications-low-stock { grid-template-columns: auto minmax(0, 1fr); }

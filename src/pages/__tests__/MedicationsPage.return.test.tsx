@@ -47,7 +47,7 @@ describe("MedicationsPage · retorno (KAN-135)", () => {
       </QueryClientProvider>,
     );
     const header = container.querySelector(".medications-header");
-    expect(header?.textContent).toContain("Mi medicación");
+    expect(header?.textContent).toContain("Control de medicamentos");
     expect(header?.querySelectorAll("button, ion-button")).toHaveLength(0);
     expect(screen.queryByText("idioma")).toBeNull();
   });

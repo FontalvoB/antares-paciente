@@ -785,7 +785,7 @@ for (const scenario of scenarios) {
       await plan
         .getByText(t("Control de medicamentos"), { exact: true })
         .click();
-      await expect(heading("Mi medicación")).toBeVisible();
+      await expect(heading("Control de medicamentos")).toBeVisible();
       // 1f19be02: con tomas a demanda, el vacío de «Hoy» habla de dosis programadas.
       await expect(
         by("region", "Dosis de hoy").getByRole("heading", {
@@ -795,8 +795,8 @@ for (const scenario of scenarios) {
       ).toBeVisible();
       await cancelSOS(page, ui);
       for (const [value, label] of [
-        ["inventory", "Inventario"],
-        ["history", "Historial"],
+        ["list", "Mi lista"],
+        ["reports", "Reportes"],
       ]) {
         const tab = page.locator(`ion-segment-button[value="${value}"]`);
         await expect(tab).toHaveText(t(label));

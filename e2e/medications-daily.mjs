@@ -37,8 +37,8 @@ if(p.includes('/appointments')||p.includes('/requests'))return reply({items:[]})
 return route.fulfill({status:404,json:{}});});
 try{
 await page.goto(origin);
-await page.locator('.wheel').getByRole('button',{name:'Medicamentos',exact:true}).click();
-await expect(page.getByRole('heading',{name:'Mi medicación',exact:true})).toBeVisible();
+await page.locator('.wheel').getByRole('button',{name:'Control de medicamentos',exact:true}).click();
+await expect(page.getByRole('heading',{name:'Control de medicamentos',exact:true})).toBeVisible();
 await expect(page.locator('.medications-extra')).toContainText('Nutracéutico QA');
 await expect(page.locator('.medications-dose-list .medications-dose')).toHaveCount(1);
 await expect(page.locator('.medications-extra .medications-dose')).toHaveCount(1);
@@ -57,7 +57,7 @@ await page.locator('ion-modal.medications-capture-modal').getByRole('button',{na
 await expect(page.locator('.medications-extra')).toContainText('Tomado');
 assert.equal(writes.filter(w=>w.p.includes('/doses/')).length,1);
 assert.equal(writes.filter(w=>w.p.includes('/tasks/complete')).length,0);
-await page.locator('ion-segment-button[value="history"]').click();
+await page.locator('ion-segment-button[value="reports"]').click();
 const weekly = page.getByRole('region', { name:'Adherencia semanal' });
 await expect(weekly.getByText('50%', { exact:true })).toBeVisible();
 await expect(weekly.getByText('3 de 6 tomas', { exact:true })).toBeVisible();

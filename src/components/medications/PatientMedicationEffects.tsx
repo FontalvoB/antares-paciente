@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IonBadge,
@@ -44,15 +44,22 @@ export function PatientMedicationEffects({
   owner,
   canManage,
   treatments,
+  onEditingChange,
 }: {
   owner: string;
   canManage: boolean;
   treatments: MedicationTreatment[];
+  /** Avisa cuando el formulario de reporte ocupa la vista (AWA-240). */
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const { t } = useI18n(),
     { showToast } = useApp(),
     cache = useQueryClient();
   const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    onEditingChange?.(adding);
+    return () => onEditingChange?.(false);
+  }, [adding, onEditingChange]);
   const query = useQuery({
     queryKey: ["medications", "effects", owner],
     queryFn: ({ signal }) => fetchMyEffects(owner, signal),

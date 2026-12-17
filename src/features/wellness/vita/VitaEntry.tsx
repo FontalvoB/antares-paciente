@@ -136,7 +136,7 @@ export interface VitaEntryProps {
 const MODULE_LABEL: Record<VitaModuleId, string> = {
   assessments: "Evaluaciones de bienestar",
   community: "Comunidad",
-  medications: "Medicamentos",
+  medications: "Control de medicamentos",
   weight: "Peso e IMC",
   symptoms: "Síntomas",
   home: "Inicio",
