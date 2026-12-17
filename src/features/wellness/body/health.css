@@ -137,7 +137,7 @@ ion-item .hl-glyph[slot="start"] { margin-inline-end: var(--ui-space-3); }
   box-shadow: var(--ui-shadow-card);
   --ion-item-background: var(--ui-surface);
 }
-.hl-list[aria-busy] { opacity: 0.6; transition: opacity var(--motion-base) var(--motion-ease-standard); }
+.hl-list[aria-busy="true"] { opacity: 0.6; transition: opacity var(--motion-base) var(--motion-ease-standard); }
 .hl-measure,
 .hl-link {
   --background: var(--ui-surface);

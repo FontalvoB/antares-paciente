@@ -261,7 +261,8 @@ export function HealthMeasures({ rows, ratio, format, loading, failed, onRetry }
           <IonButton fill="outline" size="small" className="hm2-wt-retry" onClick={onRetry}>{t("Reintentar")}</IonButton>
         </div>
       )}
-      <IonList inset className="hl-list" aria-busy={loading || undefined}>
+      {/* Valor explícito: en un web component React 19 no retira el atributo al pasar a undefined. */}
+      <IonList inset className="hl-list" aria-busy={loading ? "true" : "false"}>
         {main.map(row)}
         {ratio && (
           <IonItem className="hl-measure" lines="full" data-measure="ratio">

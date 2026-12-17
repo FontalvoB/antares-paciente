@@ -71,8 +71,10 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   await context.route((url) => url.pathname === "/api/v1/people/me/plan/weight", (route) =>
     route.fulfill({ json: progress(scenario.heightCm) }));
   let measurementReads = 0;
-  await context.route((url) => url.pathname === "/api/v1/me/measurements", (route) => {
+  await context.route((url) => url.pathname === "/api/v1/me/measurements", async (route) => {
     measurementReads += 1;
+    // Respuesta lenta, como en el dispositivo: la lista pasa por «cargando».
+    await new Promise((done) => setTimeout(done, 800));
     return route.fulfill({ json: { items: scenario.items, nextCursor: null, hasNextPage: false } });
   });
   if (scenario.dateOfBirth) {
@@ -116,6 +118,8 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   const bmi = page.getByRole("region", { name: "Índice de masa corporal" });
   const measures = page.getByRole("region", { name: "Medidas" });
   await expect(measures).toBeVisible();
+  // Al terminar de cargar, la lista deja de estar atenuada.
+  await expect.poll(() => measures.locator(".hl-list").evaluate((el) => [el.getAttribute("aria-busy"), getComputedStyle(el).opacity].join("|")), { timeout: 8000 }).toBe("false|1");
 
   if (name === "noheight") {
     await expect(bmi.getByText("Sin tu estatura no calculamos el IMC.")).toBeVisible();
