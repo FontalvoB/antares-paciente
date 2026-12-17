@@ -230,17 +230,20 @@ export function HealthMeasures({ rows, ratio, format, loading, failed, onRetry }
     return (
       <IonItem key={id} className="hl-measure" lines="full" data-measure={id}>
         <span className="hl-glyph" slot="start" aria-hidden="true"><IonIcon icon={meta.icon} /></span>
+        {/* Nombre y valor en una fila propia que se envuelve: con texto grande el valor baja. */}
+        <div className="hl-measure-body">
         <IonLabel>
           <h3>{t(meta.label)}</h3>
           <p>{latest ? `${t(ORIGIN_LABEL[latest.origin])} · ${fmt.day(latest.date)}` : t(meta.empty)}</p>
         </IonLabel>
-        <div slot="end" className="hl-measure-value">
+        <div className="hl-measure-value">
           {value ? <strong>{value}</strong> : <span className="hl-dash">{t("Sin datos")}</span>}
           {delta && (
             <span className="hl-delta" data-down={change! < 0 || undefined}>
               {t("{delta} en 30 días", { delta })}
             </span>
           )}
+        </div>
         </div>
       </IonItem>
     );
@@ -263,17 +266,19 @@ export function HealthMeasures({ rows, ratio, format, loading, failed, onRetry }
         {ratio && (
           <IonItem className="hl-measure" lines="full" data-measure="ratio">
             <span className="hl-glyph" slot="start" aria-hidden="true"><IonIcon icon={swapHorizontalOutline} /></span>
+            <div className="hl-measure-body">
             <IonLabel>
               <h3>{t("Cintura / cadera")}</h3>
               <p>{ratio.limit === null
                 ? t("Referencia de la OMS: 0,90 en hombres y 0,85 en mujeres")
                 : t("Referencia de la OMS: menos de {limit}", { limit: fmt.number(ratio.limit, 2) })}</p>
             </IonLabel>
-            <div slot="end" className="hl-measure-value">
+            <div className="hl-measure-value">
               <strong>{fmt.number(ratio.value, 2)}</strong>
               {ratio.within !== null && (
                 <span className="hl-delta" data-down={ratio.within || undefined}>{ratio.within ? t("Dentro") : t("Por encima")}</span>
               )}
+            </div>
             </div>
           </IonItem>
         )}
