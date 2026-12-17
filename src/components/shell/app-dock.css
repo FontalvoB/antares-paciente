@@ -50,8 +50,9 @@
   position: relative;
   display: grid;
   /* Centros de Figma a 343 pt: 34 / 103 / 171.5 / 240 / 309. */
-  /* minmax(0, …): con texto grande las columnas no crecen; la etiqueta se
-     acorta con elipsis (el nombre accesible sigue completo). */
+  /* minmax(0, …): las columnas no crecen. Con texto grande la barra pasa a
+     dos filas (dynamic-type.css) y la etiqueta tiene tope de tamaño, así que
+     se lee completa; la elipsis queda solo como red de seguridad. */
   grid-template-columns: minmax(0, 68fr) minmax(0, 70fr) minmax(0, 67fr) minmax(0, 70fr) minmax(0, 68fr);
   align-items: center;
   max-width: var(--ui-dock-max-w);
@@ -190,6 +191,41 @@
   color: var(--ui-text);
   font: var(--ui-text-label);
   pointer-events: none;
+}
+/* AWA-242: el micrófono de «Hey Vita» está abierto. Viaja con Vita al arrastrarla. */
+.vita-wake-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  box-shadow: 0 0 0 2px var(--ui-surface);
+  font-size: .875rem;
+  pointer-events: none;
+}
+.vita-wake-badge::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-primary);
+  opacity: 0;
+}
+.hm2-dock-vita[data-piloting] .vita-wake-badge { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .vita-wake-badge { animation: vitaWakeIn var(--motion-base) ease-out both; }
+  /* Ciclo ambiental de 4 s, como la respiración de Vita (DESIGN.md). */
+  .vita-wake-badge::after { animation: vitaWakeHalo 4s ease-out infinite; }
+}
+@keyframes vitaWakeIn { from { opacity: 0; transform: scale(.6); } }
+@keyframes vitaWakeHalo {
+  0% { opacity: .55; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(1.7); }
 }
 .hm2-dock-vita[data-pressed] .hm2-dock-vita-art { transform: scale(.92); }
 .hm2-dock-vita:focus-visible, .app-dock .dock-sos.ion-focused {

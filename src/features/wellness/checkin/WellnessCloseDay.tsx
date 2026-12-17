@@ -222,15 +222,16 @@ export function WellnessCloseDay() {
     touched.current[field] = true;
     setPrefilledSteps((current) => ({ ...current, [field]: false }));
   };
-  // El aviso solo nombra lo que de verdad llegó lleno y sigue sin tocar.
-  const prefillHint =
-    prefilledSteps.adherence && prefilledSteps.exercised
-      ? t("Llenamos tu plan y tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.")
-      : prefilledSteps.adherence
-        ? t("Llenamos tu plan con lo que hiciste hoy. Puedes cambiarlo.")
-        : prefilledSteps.exercised
-          ? t("Llenamos tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.")
-          : null;
+  // AWA-238: cada pregunta llena y sin tocar dice de dónde sale y cómo
+  // cambiarla; al elegir otra opción la marca desaparece.
+  const prefillNote = {
+    adherence: prefilledSteps.adherence
+      ? t("Según los pasos de tu plan que hiciste hoy. Toca otra opción si no fue así.")
+      : undefined,
+    exercised: prefilledSteps.exercised
+      ? t("Según el ejercicio que registraste hoy. Toca otra opción si no fue así.")
+      : undefined,
+  };
 
   useEffect(() => {
     const hint = takeCloseDayFocus();
@@ -600,11 +601,6 @@ export function WellnessCloseDay() {
                 }))
               }
             />
-            {prefillHint && (
-              <p className="wc-notice wc-prefill-hint" role="note">
-                {prefillHint}
-              </p>
-            )}
             <ChoiceGroup
               field="adherence"
               label={t("¿Cuánto seguiste tu plan?")}
@@ -612,6 +608,7 @@ export function WellnessCloseDay() {
               className="wc-tiles"
               options={adherenceOptions}
               value={draft.adherence}
+              prefill={prefillNote.adherence}
               error={fieldError("adherence")}
               onChange={(adherence) => {
                 choose("adherence");
@@ -635,6 +632,7 @@ export function WellnessCloseDay() {
                     : "no"
               }
               error={fieldError("exercised")}
+              prefill={prefillNote.exercised}
               onChange={(value) => {
                 choose("exercised");
                 update({ exercised: value === "yes" });

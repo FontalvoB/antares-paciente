@@ -67,6 +67,8 @@ interface CapabilityBase {
   label: string;
   /** Descripción del módulo (no son datos del paciente). */
   description: string;
+  /** Otros nombres con que se busca el módulo; no se muestran. */
+  aliases?: readonly string[];
   art: CapabilityArt;
   /** Foto del rail Explora de Inicio (export original de Figma). */
   photo?: string;
@@ -110,7 +112,9 @@ export const CAPABILITIES: readonly Capability[] = [
     status: "available", target: { screen: "wellness-exercise" },
   },
   {
-    id: "medications", title: "Control de medicamentos", label: "Medicación", description: "Recordatorios, control y adherencia.",
+    // AWA-220: «Control de medicamentos» no cabe en una línea de la rejilla; la loseta dice «Medicamentos».
+    id: "medications", title: "Control de medicamentos", label: "Medicamentos", description: "Recordatorios, control y adherencia.",
+    aliases: ["Medicación"],
     art: { src: medicationsArt, kind: "object", tint: tint.sky },
     status: "available", pinned: true, target: { screen: "medications" },
   },
@@ -244,7 +248,7 @@ export function matchCapabilities(
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [...items];
   return items.filter((item) => {
-    const haystack = fold([item.label, item.title, item.description].map(translate).join(" "));
+    const haystack = fold([item.label, item.title, item.description, ...(item.aliases ?? [])].map(translate).join(" "));
     return words.every((word) => haystack.includes(word));
   });
 }

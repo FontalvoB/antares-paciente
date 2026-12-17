@@ -34,29 +34,48 @@ interface SwapSheetProps {
   fmt: NutritionFormat;
 }
 
-/** Diferencia clave frente al plato actual: energía y, si destaca, proteína. */
-function keyDifference(
-  dish: DietDish,
-  current: DietDish,
-  fmt: NutritionFormat,
-) {
-  const { t, format } = fmt;
-  const kcal = Math.round(dish.kcal - current.kcal);
-  const protein = Math.round(dish.proteinG - current.proteinG);
-  const energyDiff =
-    kcal === 0
-      ? t("Misma energía")
-      : t("{sign}{value} kcal", {
-          sign: kcal > 0 ? "+" : "−",
-          value: format(Math.abs(kcal)),
-        });
-  const proteinNote =
-    protein >= 5
-      ? t("más proteína")
-      : protein <= -5
-        ? t("menos proteína")
-        : undefined;
-  return { energyDiff, proteinNote };
+/** Diferencia firmada frente al plato actual: «+12 kcal», «−3 g» o «Igual». */
+function signedDelta(value: number, unit: (n: number) => string, fmt: NutritionFormat) {
+  const rounded = Math.round(value);
+  if (rounded === 0) return fmt.t("Igual");
+  return `${rounded > 0 ? "+" : "−"}${unit(Math.abs(rounded))}`;
+}
+
+/**
+ * AWA-241: calorías y proteína de un plato con su diferencia frente al actual.
+ * Es la prueba visible de que el cambio conserva el consumo calórico.
+ */
+function DishCompare({ dish, current, fmt }: { dish: DietDish; current: DietDish; fmt: NutritionFormat }) {
+  const { t, energy, grams } = fmt;
+  const rows = [
+    // La diferencia sale de los valores redondeados que se ven: 706 frente a 707 es −1, no «Igual».
+    {
+      key: "kcal", label: t("Calorías"), value: energy(dish.kcal),
+      delta: Math.round(dish.kcal) - Math.round(current.kcal), unit: energy,
+    },
+    {
+      key: "protein", label: t("Proteína"), value: grams(Math.round(dish.proteinG)),
+      delta: Math.round(dish.proteinG) - Math.round(current.proteinG), unit: grams,
+    },
+  ];
+  return (
+    <span className="wl-diet-swap-compare">
+      {rows.map((row) => {
+        const same = Math.round(row.delta) === 0;
+        return (
+          <span key={row.key} className={`wl-diet-swap-metric is-${row.key}`}>
+            <span className="wl-diet-swap-label">{row.label}</span>
+            <span className="wl-diet-swap-figures">
+              <span className="wl-num wl-diet-swap-value">{row.value}</span>
+              <span className={`wl-num wl-diet-swap-delta${same ? " is-same" : ""}`}>
+                {signedDelta(row.delta, row.unit, fmt)}
+              </span>
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 /**
@@ -72,12 +91,13 @@ export function SwapSheet({
   dishName,
   fmt,
 }: SwapSheetProps) {
-  const { t, energy } = fmt;
+  const { t, energy, format } = fmt;
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const swapping =
     mealId && plan ? plan.meals.find((meal) => meal.id === mealId) : undefined;
   const alternatives = mealId && plan ? swapAlternatives(plan, mealId) : [];
+  const chosen = alternatives.find((dish) => dish.option === selected);
   const apply = () => {
     if (!swapping || selected === null) return;
     if (onSwap(swapping.id, selected)) onClose();
@@ -107,7 +127,7 @@ export function SwapSheet({
               </h2>
               <p>
                 {t(
-                  "Alternativas con energía similar (±10 %) y macros parecidos.",
+                  "Opciones con calorías y proteína parecidas a tu plato (±10 %). Tu meta del día no cambia.",
                 )}
               </p>
               <section
@@ -117,16 +137,13 @@ export function SwapSheet({
                 <span className="wl-diet-swap-tag">{t("Ahora")}</span>
                 <DishIcons dish={swapping} fallback={MEAL_ART[swapping.id]} />
                 <strong>{dishName(swapping)}</strong>
-                <span className="wl-num">{energy(swapping.kcal)}</span>
+                <span className="wl-num">
+                  {energy(swapping.kcal)} · {t("{value} g proteína", { value: format(Math.round(swapping.proteinG)) })}
+                </span>
               </section>
               {alternatives.length ? (
                 <ul className="wl-diet-alternatives" role="radiogroup">
                   {alternatives.map((dish) => {
-                    const { energyDiff, proteinNote } = keyDifference(
-                      dish,
-                      swapping,
-                      fmt,
-                    );
                     const isSelected = selected === dish.option;
                     return (
                       <li key={dish.option}>
@@ -150,16 +167,7 @@ export function SwapSheet({
                               aria-hidden="true"
                             />
                           </span>
-                          <span className="wl-diet-alternative-diff">
-                            <span className="wl-diet-diff-chip">
-                              {energyDiff}
-                            </span>
-                            {proteinNote && (
-                              <span className="wl-diet-diff-chip is-protein">
-                                {proteinNote}
-                              </span>
-                            )}
-                          </span>
+                          <DishCompare dish={dish} current={swapping} fmt={fmt} />
                           <FoodItems
                             items={dish.ingredients}
                             fallbackArt={MEAL_ART[swapping.id]}
@@ -188,6 +196,19 @@ export function SwapSheet({
             </div>
           </IonContent>
           <IonFooter className="wl-diet-swap-footer">
+            {chosen && plan && (
+              <p className="wl-diet-swap-total" role="status">
+                <span>{t("Total del día")}</span>
+                <span className="wl-num">
+                  {energy(plan.total.kcal)}
+                  <span aria-hidden="true"> → </span>
+                  <span className="wl-sr-only"> {t("pasa a")} </span>
+                  <strong>
+                    {energy(Math.round(plan.total.kcal) - Math.round(swapping.kcal) + Math.round(chosen.kcal))}
+                  </strong>
+                </span>
+              </p>
+            )}
             {alternatives.length > 0 && (
               <IonButton
                 expand="block"

@@ -164,6 +164,17 @@ export function TodayMealCard({
           aria-hidden="true"
         />
       </button>
+      {/* AWA-241: el cambio de plato se ve en cada plato, sin desplegarlo
+          (mismo botón que la tarjeta «Ahora», sin atributos Vita). */}
+      {!entry && canSwap && onSwap && (
+        <div className="wl-diet-meal-swap">
+          <IonButton fill="clear" size="small" aria-describedby={titleId} onClick={onSwap}>
+            <IonIcon icon={refreshOutline} slot="start" aria-hidden="true" />
+            {t("Cambiar plato")}
+          </IonButton>
+          <span className="wl-diet-meal-swap-hint">{t("Misma meta de kcal")}</span>
+        </div>
+      )}
       {/* N11: altura + opacidad animadas (CSS, 240 ms); cerrado queda inerte. */}
       <div id={detailsId} className="wl-diet-meal-details" inert={!open}>
         <div className="wl-diet-meal-details-inner">
@@ -236,13 +247,6 @@ export function TodayMealCard({
               <IonIcon icon={cameraOutline} slot="start" aria-hidden="true" />
               {hasDraft ? t("Revisar registro") : t("Foto de comida")}
             </IonButton>
-            {/* AWA-248: mismo botón que la tarjeta «Ahora» (sin atributos Vita). */}
-            {!entry && canSwap && onSwap && (
-              <IonButton fill="clear" onClick={onSwap}>
-                <IonIcon icon={refreshOutline} slot="start" aria-hidden="true" />
-                {t("Cambiar plato")}
-              </IonButton>
-            )}
           </div>
         </div>
       </div>

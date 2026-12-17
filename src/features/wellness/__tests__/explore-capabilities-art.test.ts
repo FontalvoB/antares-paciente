@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAPABILITIES, sortForGrid } from "../explore/capabilities";
+import { CAPABILITIES, matchCapabilities, sortForGrid } from "../explore/capabilities";
 import en from "../../../i18n/en.json";
 
 /** Fichero del asset sin hash ni ruta, para comparar entre capacidades. */
@@ -46,4 +46,12 @@ it("reserva SOS para el centro de la navegación incluso con el catálogo comple
   const grid = sortForGrid(CAPABILITIES, { sos: 100 });
   expect(grid.map((item) => item.id)).not.toContain("sos");
   expect(grid.length).toBeGreaterThan(0);
+});
+
+it("AWA-220: el módulo de medicamentos se sigue encontrando por «medicación»", () => {
+  const ids = (query: string) => matchCapabilities(CAPABILITIES, query).map((item) => item.id);
+  expect(ids("medicación")).toContain("medications");
+  expect(ids("control de medicamentos")).toContain("medications");
+  const translate = (key: string) => (en as Record<string, string>)[key] ?? key;
+  expect(matchCapabilities(CAPABILITIES, "medication", translate).map((item) => item.id)).toContain("medications");
 });

@@ -83,7 +83,8 @@ vi.mock("@ionic/react", () => ({
     </button>
   ),
   IonContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  IonIcon: () => null,
+  IonIcon: ({ icon, className }: { icon?: string; className?: string }) =>
+    className === "wc-chip-icon" ? <i className={className} data-icon={icon} /> : null,
   IonSpinner: () => null,
   IonInput: ({ label, value, onIonInput, className, errorText }: {
     label: string; value: string; className?: string; errorText: string;
@@ -114,15 +115,18 @@ vi.mock("@ionic/react", () => ({
     value,
     onIonChange,
     "aria-label": label,
+    "aria-describedby": describedBy,
   }: {
     children: ReactNode;
     value?: string;
     "aria-label": string;
+    "aria-describedby"?: string;
     onIonChange: (event: { detail: { value: string } }) => void;
   }) => (
     <div
       role="radiogroup"
       aria-label={label}
+      aria-describedby={describedBy}
       data-value={value}
       onChange={(event) =>
         onIonChange({
@@ -304,6 +308,21 @@ describe("WellnessCloseDay", () => {
     expect(progress.getAttribute("aria-valuetext")).toBe("1 de 5 preguntas respondidas");
     completeRequired();
     expect(progress.getAttribute("aria-valuetext")).toBe("5 de 5 preguntas respondidas");
+  });
+
+  it("AWA-238: cada opción de «¿Algo más hoy?» tiene su ícono y se rellena al elegirla", () => {
+    render(<WellnessCloseDay />);
+    const icon = (name: string) =>
+      screen.getByRole("checkbox", { name }).closest("label")!.querySelector(".wc-chip-icon")!.getAttribute("data-icon");
+    const names = ["Ninguno", "Mareo", "Fatiga", "Hambre", "Insomnio", "Náuseas"];
+    const before = names.map(icon);
+    expect(before.every(Boolean)).toBe(true);
+    expect(new Set(before).size).toBe(names.length);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mareo" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Hambre" }));
+    expect(icon("Mareo")).not.toBe(before[1]);
+    expect(icon("Hambre")).not.toBe(before[3]);
+    expect(icon("Fatiga")).toBe(before[2]);
   });
 
   it("anuncia el sueño en horas y minutos y aplica Ninguno como excluyente", () => {
@@ -579,10 +598,13 @@ describe("WellnessCloseDay", () => {
 describe("AWA-247: plan y ejercicio llenos desde los pasos de hoy", () => {
   const picked = (group: string) =>
     screen.getByRole("radiogroup", { name: group }).getAttribute("data-value");
-  const hint = () => screen.queryByText("Llenamos tu plan y tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.");
-  const planHint = () => screen.queryByText("Llenamos tu plan con lo que hiciste hoy. Puedes cambiarlo.");
-  const exerciseHint = () => screen.queryByText("Llenamos tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.");
-  const anyHint = () => document.querySelector(".wc-prefill-hint");
+  // AWA-238: cada pregunta precargada lleva su propia nota y la etiqueta «Precargado».
+  const note = (field: string) =>
+    document.querySelector(`[data-field="${field}"][data-prefilled="true"] .wc-prefill-note`);
+  const hint = () => (note("adherence") && note("exercised") ? true : null);
+  const planHint = () => (note("adherence") && !note("exercised") ? true : null);
+  const exerciseHint = () => (note("exercised") && !note("adherence") ? true : null);
+  const anyHint = () => document.querySelector(".wc-prefill-note, .wc-prefill-badge");
 
   it("sin pasos hechos deja las dos preguntas en blanco y no muestra aviso", () => {
     render(<WellnessCloseDay />);
@@ -600,6 +622,24 @@ describe("AWA-247: plan y ejercicio llenos desde los pasos de hoy", () => {
     expect(picked("¿Hiciste ejercicio hoy?")).toBe("yes");
     expect(picked("¿Cuánto seguiste tu plan?")).toBe("little");
     expect(hint()).toBeTruthy();
+  });
+
+  it("AWA-238: lo precargado se nombra, se explica al lector y se puede cambiar", () => {
+    saveProtocolHistory({ [localISODate(new Date())]: ["exercise"] });
+    render(<WellnessCloseDay />);
+    const group = screen.getByRole("radiogroup", { name: "¿Hiciste ejercicio hoy?" });
+    const exercise = group.closest("fieldset")!;
+    expect(within(exercise).getByText("Precargado")).toBeTruthy();
+    const described = document.getElementById(group.getAttribute("aria-describedby")!);
+    expect(described?.textContent).toBe(
+      "Según el ejercicio que registraste hoy. Toca otra opción si no fue así.",
+    );
+    choose("¿Hiciste ejercicio hoy?", "No");
+    expect(picked("¿Hiciste ejercicio hoy?")).toBe("no");
+    expect(within(exercise).queryByText("Precargado")).toBeNull();
+    expect(group.getAttribute("aria-describedby")).toBeNull();
+    // El plan sigue precargado mientras nadie lo toque.
+    expect(planHint()).toBeTruthy();
   });
 
   it("1 de 4 sin ejercicio marca «Poco», deja el ejercicio en blanco y solo avisa del plan", () => {
