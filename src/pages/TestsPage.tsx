@@ -449,7 +449,7 @@ export function TestsPage() {
               <div className="h2">
                 {openId !== null
                   ? t(displayedTitle || theme.kicker)
-                  : t("Tests de evaluación")}
+                  : t("Evaluaciones de bienestar")}
               </div>
             </div>
             {canSkip && (

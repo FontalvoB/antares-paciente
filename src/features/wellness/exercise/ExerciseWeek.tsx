@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { IonIcon } from "@ionic/react";
 import {
   barbellOutline,
@@ -12,9 +13,10 @@ import {
   footstepsOutline,
   leafOutline,
   pauseCircleOutline,
-  todayOutline,
   walkOutline,
 } from "ionicons/icons";
+import { springs } from "../../../design/motion";
+import { haptics } from "../../../services/haptics";
 import { useI18n } from "../../../i18n/I18nContext";
 import { DAY_NAMES, DAY_TYPES } from "./exercise-catalog";
 import type { ExerciseWeekDay } from "./exercise-week";
@@ -44,11 +46,13 @@ function weekdayName(iso: string, lang: string, style: "long" | "narrow") {
 }
 
 /**
- * Tu semana: L–D con el ícono y el nombre corto del tipo de día, hoy
- * resaltado y los días hechos con check. Tocar un día explica qué toca.
+ * Tu semana de un vistazo: lleno y con check, hecho; con anillo, hoy; tenue,
+ * lo que viene. Tocar un día mueve la selección y explica qué se trabaja.
  */
 export function ExerciseWeek({ days, resting }: { days: ExerciseWeekDay[]; resting: boolean }) {
   const { t, lang } = useI18n();
+  const reduced = useReducedMotion();
+  const pill = useId();
   const [selected, setSelected] = useState(() => days.find((day) => day.today)?.iso ?? days[0]?.iso);
   const day = days.find((item) => item.iso === selected);
   const doneCount = days.filter((item) => item.done).length;
@@ -66,14 +70,15 @@ export function ExerciseWeek({ days, resting }: { days: ExerciseWeekDay[]; resti
       ? new Intl.ListFormat(lang, { type: "conjunction" }).format(slots)
       : "";
     const status = day.done ? t("Sesión hecha.")
-      : day.today ? t("Es tu sesión de hoy.")
+      // Hoy ya lo dice el héroe: aquí solo se explica qué se trabaja.
+      : day.today ? undefined
         : day.past ? t("Sin sesión registrada. El descanso también cuenta.")
           : t("Día {day} de tu plan.", { day: String(day.planDay) });
     return {
       title: type ? `${name} · ${type}` : name,
       focus: focus ? t("Trabajas {focus}.", { focus }) : undefined,
       status,
-      icon: day.done ? checkmarkCircleOutline : day.today ? todayOutline : day.past ? leafOutline : calendarNumberOutline,
+      icon: day.done ? checkmarkCircleOutline : day.past ? leafOutline : calendarNumberOutline,
     };
   })();
 
@@ -83,48 +88,58 @@ export function ExerciseWeek({ days, resting }: { days: ExerciseWeekDay[]; resti
         <h2 id="ex-week-title">{t("Tu semana")}</h2>
         <span>{t("{done} de 7 hechas", { done: String(doneCount) })}</span>
       </div>
-      <div className="ex-week-card">
-        <ul className="ex-week-days">
-          {days.map((item) => {
-            const restToday = item.today && resting && !item.done;
-            const short = restToday ? t("Descanso") : item.letter ? t(SHORT[item.letter] ?? item.letter) : "";
-            const icon = restToday ? pauseCircleOutline : item.letter ? ICON[item.letter] ?? barbellOutline : calendarClearOutline;
-            const state = item.done ? t("hecha") : item.today ? t("hoy") : "";
-            const label = [weekdayName(item.iso, lang, "long"), short, state].filter(Boolean).join(", ");
-            return (
-              <li key={item.iso}>
-                <button
-                  type="button"
-                  className={`ex-week-day${item.today ? " is-today" : ""}${item.done ? " is-done" : ""}${item.iso === selected ? " is-selected" : ""}${item.planDay ? "" : " is-out"}`}
-                  aria-pressed={item.iso === selected}
-                  aria-label={label}
-                  aria-controls="ex-week-detail"
-                  onClick={() => setSelected(item.iso)}
-                >
-                  <span className="ex-week-letter" aria-hidden="true">{weekdayName(item.iso, lang, "narrow")}</span>
-                  <span className="ex-week-icon" aria-hidden="true">
-                    <IonIcon icon={icon} />
-                    {item.done && <span className="ex-week-check"><IonIcon icon={checkmark} /></span>}
-                  </span>
-                  <span className="ex-week-name" aria-hidden="true" lang={lang}>{short}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {detail && (
-          <p id="ex-week-detail" className="ex-week-detail" aria-live="polite">
-            <span key={selected}>
-              <strong>{detail.title}</strong>
-              {detail.focus}
+      <ul className="ex-week-days">
+        {days.map((item) => {
+          const restToday = item.today && resting && !item.done;
+          const short = restToday ? t("Descanso") : item.letter ? t(SHORT[item.letter] ?? item.letter) : "";
+          const icon = item.done ? checkmark : restToday ? pauseCircleOutline
+            : item.letter ? ICON[item.letter] ?? barbellOutline : calendarClearOutline;
+          const state = item.done ? t("hecha") : item.today ? t("hoy") : "";
+          const label = [weekdayName(item.iso, lang, "long"), short, state].filter(Boolean).join(", ");
+          const isSelected = item.iso === selected;
+          return (
+            <li key={item.iso}>
+              <button
+                type="button"
+                className={`ex-week-day${item.today ? " is-today" : ""}${item.done ? " is-done" : ""}${item.past ? " is-past" : ""}${isSelected ? " is-selected" : ""}${item.planDay ? "" : " is-out"}`}
+                aria-pressed={isSelected}
+                aria-label={label}
+                aria-controls="ex-week-detail"
+                onClick={() => {
+                  if (!isSelected) haptics.selection();
+                  setSelected(item.iso);
+                }}
+              >
+                {isSelected && (
+                  <motion.span
+                    className="ex-week-pill"
+                    layoutId={pill}
+                    transition={reduced ? { duration: 0 } : springs.default}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="ex-week-letter" aria-hidden="true">{weekdayName(item.iso, lang, "narrow")}</span>
+                <span className="ex-week-icon" aria-hidden="true"><IonIcon icon={icon} /></span>
+                <span className="ex-week-name" aria-hidden="true">{short}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {detail && (
+        <p id="ex-week-detail" className="ex-week-detail" aria-live="polite">
+          <span key={selected}>
+            <strong>{detail.title}</strong>
+            {detail.focus}
+            {detail.status && (
               <span className={day?.done ? "ex-week-status is-done" : "ex-week-status"}>
                 <IonIcon icon={detail.icon} aria-hidden="true" />
                 {detail.status}
               </span>
-            </span>
-          </p>
-        )}
-      </div>
+            )}
+          </span>
+        </p>
+      )}
     </section>
   );
 }

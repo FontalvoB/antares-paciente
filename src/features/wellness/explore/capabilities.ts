@@ -72,6 +72,8 @@ interface CapabilityBase {
   photo?: string;
   /** Aparece en el rail Explora de Inicio. */
   rail?: boolean;
+  /** Fijo en el Explora de Inicio, encima del rail: se ve sin deslizar de lado (AWA-234). */
+  pinned?: boolean;
   /** Destacado editorial de Explorar (foto ancha). */
   feature?: { photo: string };
   /** Fecha (yyyy-mm-dd) en que el módulo se publicó: ordena por novedad. */
@@ -108,9 +110,9 @@ export const CAPABILITIES: readonly Capability[] = [
     status: "available", target: { screen: "wellness-exercise" },
   },
   {
-    id: "medications", title: "Medicamentos", label: "Medicación", description: "Recordatorios, control y adherencia.",
+    id: "medications", title: "Control de medicamentos", label: "Medicación", description: "Recordatorios, control y adherencia.",
     art: { src: medicationsArt, kind: "object", tint: tint.sky },
-    status: "available", target: { screen: "medications" },
+    status: "available", pinned: true, target: { screen: "medications" },
   },
   {
     id: "plan", title: "Tu Plan de Bienestar", label: "Programa", description: "Objetivo, etapas y progreso.",
@@ -135,13 +137,13 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     id: "vitals", title: "Signos vitales", label: "Vitales", description: "Mediciones y tendencias.",
     art: { src: vitalsArt, kind: "photo", tint: tint.sky },
-    status: "available", target: { screen: "wellness-vitals" },
+    status: "available", pinned: true, target: { screen: "wellness-vitals" },
   },
   {
-    id: "assessments", title: "Cuestionarios", label: "Tests", description: "Personalizan mejor tu plan.",
+    id: "assessments", title: "Evaluaciones de bienestar", label: "Evaluaciones", description: "Personalizan mejor tu plan.",
     // Arte propio publicado en la biblioteca del ERP ("Arte · Cuestionarios").
     art: { src: assessmentsArt, kind: "object", tint: tint.iris },
-    status: "available", target: { flow: "tests" },
+    status: "available", pinned: true, target: { flow: "tests" },
   },
   {
     id: "year", title: "Tu Progreso", label: "Progreso", description: "Tu año de 365 días.",
@@ -161,8 +163,9 @@ export const CAPABILITIES: readonly Capability[] = [
     status: "upcoming", photo: podcastPhoto, rail: true, feature: { photo: podcastFeature },
   },
   {
-    id: "supplements", title: "Suplementos", label: "Suplementos", description: "Registro de suplementos, dosis y recordatorios.",
-    art: { src: supplementsArt, kind: "photo", tint: tint.cream },
+    // AWA-233: el acceso nombra la acción; la rejilla conserva el nombre corto.
+    id: "supplements", title: "Registrar suplemento o medicamento", label: "Suplementos", description: "Registro de suplementos, dosis y recordatorios.",
+    art: { src: supplementsArt, kind: "object", tint: tint.lilac },
     status: "upcoming", photo: supplementsPhoto, rail: true,
   },
   {
@@ -200,6 +203,13 @@ export function sortForRail(items: readonly Capability[], usage: Readonly<Record
 
 export const railCapabilities = (usage: Readonly<Record<string, number>>, items: readonly Capability[] = CAPABILITIES) =>
   sortForRail(items.filter((item) => item.rail), usage);
+
+/** Orden de los fijos de Explora en Inicio: el del pedido de Luis (AWA-234). */
+const PINNED_ORDER: readonly CapabilityId[] = ["vitals", "assessments", "medications"];
+
+/** Fijos del Explora de Inicio: disponibles, en orden estable (el uso no los mueve). */
+export const pinnedCapabilities = (items: readonly Capability[] = CAPABILITIES) =>
+  PINNED_ORDER.flatMap((id) => items.filter((item) => item.id === id && item.pinned && item.status === "available"));
 
 /**
  * Rejilla "Disponible" de Explorar (spec AWA-206): lo más usado primero; a

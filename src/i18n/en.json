@@ -6414,7 +6414,6 @@
   "{minutes} min · 1 ejercicio": "{minutes} min · 1 exercise",
   "{minutes} min · {count} ejercicios": "{minutes} min · {count} exercises",
   "Hoy descansas": "Rest day today",
-  "{phase} · semana {week} de {total}": "{phase} · week {week} of {total}",
   "Semana de descarga": "Deload week",
   "Retomar · ejercicio {n} de {total}": "Resume · exercise {n} of {total}",
   "Empezar sesión guiada": "Start guided session",
@@ -6445,7 +6444,6 @@
   "respiración": "breathing",
   "Fuera de tu plan de 365 días.": "Outside your 365-day plan.",
   "Sesión hecha.": "Session done.",
-  "Es tu sesión de hoy.": "It's today's session.",
   "Sin sesión registrada. El descanso también cuenta.": "No session logged. Rest counts too.",
   "Día {day} de tu plan.": "Day {day} of your plan.",
   "Trabajas {focus}.": "You work on {focus}.",
@@ -7002,5 +7000,9 @@
   "para hoy": "for today",
   "actividades hoy": "activities today",
   "para tu meta": "to your goal",
-  "al registrar tu día": "as you log your day"
+  "al registrar tu día": "as you log your day",
+  "Continuar evaluaciones": "Continue assessments",
+  "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.": "You don’t have an active plan yet. You can keep working on your assessments.",
+  "Accesos de Explora": "Explore shortcuts",
+  "Registrar suplemento o medicamento": "Log a supplement or medication"
 }
