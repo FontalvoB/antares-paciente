@@ -7043,5 +7043,18 @@
   "Fibra (psyllium)": "Fiber (psyllium)",
   "Electrolitos": "Electrolytes",
   "Potasio": "Potassium",
-  "Ver los {count} resultados": "See all {count} results"
+  "Ver los {count} resultados": "See all {count} results",
+  "Cuando te peses al cerrar el día, aquí verás cómo cambia.": "When you weigh in while closing your day, you'll see how it changes here.",
+  "Cuando la midas al cerrar el día, aquí verás cómo cambia. Una vez por semana basta.": "Measure it when you close your day and you'll see how it changes here. Once a week is enough.",
+  "Anotar peso": "Log weight",
+  "Anotar cintura": "Log waist",
+  "{change} desde el {date}": "{change} since {date}",
+  "Con otra medida verás la tendencia.": "One more measurement will show the trend.",
+  "Mejor racha": "Best streak",
+  "Sin medir": "Not measured",
+  "Racha: días seguidos con 60 % o más de adherencia.": "Streak: days in a row with 60% adherence or more.",
+  "Hitos del plan ({count})": "Plan milestones ({count})",
+  "Cambio de plan": "Plan change",
+  "Peso del mes": "Weight this month",
+  "Cintura del mes": "Waist this month"
 }

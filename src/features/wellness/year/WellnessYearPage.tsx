@@ -1,4 +1,7 @@
-import { IonButton, IonIcon, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from "@ionic/react";
+import {
+  IonAccordion, IonAccordionGroup, IonButton, IonIcon, IonItem, IonLabel, IonSegment, IonSegmentButton, IonSelect,
+  IonSelectOption,
+} from "@ionic/react";
 import { calendarOutline } from "ionicons/icons";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -6,10 +9,13 @@ import { Screen, Scroll } from "../../../components/Screen";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { useMotorDay } from "../calendar/useMotorDay";
+import { setCloseDayFocus } from "../checkin/close-day-focus";
 import { checkinHistory, checkinOwner, subscribeCheckins } from "../checkin/checkin-store";
 import { loadPlanSnapshot, loadPlanVersions, localISODate, parseLocalDate, planDay } from "../state/wellness-home-store";
 import { bodyMeasurementFormatter, loadUnitPrefs } from "../vitals/unit-prefs";
 import { MeasurementCurve } from "./MeasurementCurve";
+import { ProgressArt } from "./ProgressArt";
+import type { ProgressArtName } from "./ProgressArt";
 import { YearCalendar } from "./YearCalendar";
 import { buildCalendar, planMilestones, selectRange, summarizeMonth } from "./year-data";
 import type { CalendarHistory, Period } from "./year-data";
@@ -19,7 +25,7 @@ import { VitaEntry } from "../vita";
 const EMPTY_HISTORY: CalendarHistory = {};
 
 export function WellnessYearPage() {
-  const { user } = useApp();
+  const { user, navigate } = useApp();
   const { t, lang } = useI18n();
   const reducedMotion = useReducedMotion();
   const locale = lang === "en" ? "en-US" : "es-ES";
@@ -74,10 +80,36 @@ export function WellnessYearPage() {
       .filter(({ date }) => date >= range[0].date && date <= range[range.length - 1].date)
       .sort((a, b) => a.time.localeCompare(b.time));
   }, [versions, start, today, range, snapshot, legacy, lang]);
+  const dayMonth = useMemo(() => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }), [locale]);
+  const shortMonth = useMemo(() => new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }), [locale]);
   const monthFormat = useMemo(() => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }), [locale]);
-  const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }), [locale]);
   const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const emptyValue = t("Sin datos");
+  const reachesToday = range.length > 0 && range[range.length - 1].date === today;
+  const recordMeasures = () => {
+    setCloseDayFocus("weight");
+    navigate("wellness-checkin");
+  };
+  const metrics: { id: string; art: ProgressArtName; label: string; value: string | null; empty?: string }[] = summary ? [
+    {
+      id: "adherence", art: "adherence", label: t("Adherencia"),
+      value: summary.adherence === null ? null
+        : new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(summary.adherence / 100),
+    },
+    {
+      id: "streak", art: "streak", label: t("Mejor racha"),
+      value: summary.longestStreak === 1 ? t("1 día") : t("{count} días", { count: numberFormat.format(summary.longestStreak) }),
+    },
+    {
+      id: "weight", art: "weight", label: t("Peso del mes"),
+      value: summary.weight === null ? null : bodyMeasurementFormatter("weight", units, locale, true)(summary.weight),
+    },
+    {
+      id: "waist", art: "waist", label: t("Cintura del mes"),
+      value: summary.waist === null ? null : bodyMeasurementFormatter("waist", units, locale, true)(summary.waist),
+      empty: t("Sin medir"),
+    },
+  ] : [];
 
   return (
     <Screen className="wy-screen">
@@ -103,37 +135,39 @@ export function WellnessYearPage() {
         {summary ? (
           <div className="wy-content">
             <section className="wy-card" aria-labelledby="wy-summary">
-              <h2 id="wy-summary">{t("Resumen mensual")}</h2>
-              <IonSelect
-                className="wy-month-select"
-                label={t("Mes del plan")}
-                interface="popover"
-                interfaceOptions={{ animated: !reducedMotion }}
-                value={monthId}
-                onIonChange={(event) => {
-                  setMonth(event.detail.value);
-                  setPeriod("month");
-                }}
-              >
-                {months.map(({ id, days: monthDays }) => (
-                  <IonSelectOption key={id} value={id}>
-                    {monthFormat.format(parseLocalDate(monthDays[0].date)!)}
-                  </IonSelectOption>
-                ))}
-              </IonSelect>
+              <div className="wy-card-head">
+                <h2 id="wy-summary">{t("Resumen mensual")}</h2>
+                <IonSelect
+                  className="wy-month-select"
+                  aria-label={t("Mes del plan")}
+                  interface="popover"
+                  interfaceOptions={{ animated: !reducedMotion, cssClass: "wy-month-popover" }}
+                  value={monthId}
+                  selectedText={selectedMonth ? shortMonth.format(parseLocalDate(selectedMonth.days[0].date)!) : undefined}
+                  onIonChange={(event) => {
+                    setMonth(event.detail.value);
+                    setPeriod("month");
+                  }}
+                >
+                  {months.map(({ id, days: monthDays }) => (
+                    <IonSelectOption key={id} value={id}>
+                      {monthFormat.format(parseLocalDate(monthDays[0].date)!)}
+                    </IonSelectOption>
+                  ))}
+                </IonSelect>
+              </div>
               {summary.count ? (
                 <>
                   <dl className="wy-metrics" aria-live="polite">
-                    <div><dt>{t("Adherencia media")}</dt><dd>{summary.adherence === null ? emptyValue :
-                      new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(summary.adherence / 100)}</dd></div>
-                    <div><dt>{t("Variación de peso")}</dt><dd>{summary.weight === null ? emptyValue :
-                      bodyMeasurementFormatter("weight", units, locale, true)(summary.weight)}</dd></div>
-                    <div><dt>{t("Variación de cintura")}</dt><dd>{summary.waist === null ? emptyValue :
-                      bodyMeasurementFormatter("waist", units, locale, true)(summary.waist)}</dd></div>
-                    <div><dt>{t("Racha más larga")}</dt><dd>{summary.longestStreak === 1 ? t("1 día") :
-                      t("{count} días", { count: numberFormat.format(summary.longestStreak) })}</dd></div>
+                    {metrics.map((metric) => (
+                      <div key={metric.id} data-metric={metric.id} data-empty={metric.value === null || undefined}>
+                        <ProgressArt name={metric.art} />
+                        <dd>{metric.value ?? metric.empty ?? emptyValue}</dd>
+                        <dt>{metric.label}</dt>
+                      </div>
+                    ))}
                   </dl>
-                  <p className="wy-note">{t("La racha cuenta días consecutivos con al menos 60 % de adherencia.")}</p>
+                  <p className="wy-note">{t("Racha: días seguidos con 60 % o más de adherencia.")}</p>
                 </>
               ) : <p role="status">{t("Aún no hay cierres registrados en este mes.")}</p>}
             </section>
@@ -154,22 +188,27 @@ export function WellnessYearPage() {
                 <IonSegmentButton value="90">{t("{count} días", { count: "90" })}</IonSegmentButton>
                 <IonSegmentButton value="month">{t("Mes")}</IonSegmentButton>
               </IonSegment>
-              <MeasurementCurve days={range} milestones={milestones} metric="weightKg" units={units} />
-              <MeasurementCurve days={range} milestones={milestones} metric="waistCm" units={units} />
-              {!range.some(({ checkin }) => checkin?.weightKg != null || checkin?.waistCm != null) && (
-                <p>{t("Registra tus mediciones al cerrar el día o selecciona otro período.")}</p>
-              )}
+              <MeasurementCurve days={range} milestones={milestones} metric="weightKg" units={units}
+                onRecord={reachesToday ? recordMeasures : undefined} />
+              <MeasurementCurve days={range} milestones={milestones} metric="waistCm" units={units}
+                onRecord={reachesToday ? recordMeasures : undefined} />
               {milestones.length > 0 && (
-                <ul className="wy-milestones" aria-label={t("Hitos del plan")}>
-                  {milestones.map((milestone, index) => (
-                    <li key={`${milestone.time}-${index}`}>
-                      <span aria-hidden="true" />
-                      {"label" in milestone
-                        ? `${dateFormat.format(parseLocalDate(milestone.date)!)} · ${milestone.label}`
-                        : t("Cambio de plan · {date}", { date: dateFormat.format(parseLocalDate(milestone.date)!) })}
-                    </li>
-                  ))}
-                </ul>
+                <IonAccordionGroup className="wy-milestones-group" animated={!reducedMotion}>
+                  <IonAccordion value="milestones" toggleIconSlot="end">
+                    <IonItem slot="header" lines="none" className="wy-milestones-toggle">
+                      <span className="wy-milestone-key" aria-hidden="true" />
+                      <IonLabel>{t("Hitos del plan ({count})", { count: numberFormat.format(milestones.length) })}</IonLabel>
+                    </IonItem>
+                    <ul slot="content" className="wy-milestones" aria-label={t("Hitos del plan")}>
+                      {milestones.map((milestone, index) => (
+                        <li key={`${milestone.time}-${index}`}>
+                          <time dateTime={milestone.date}>{dayMonth.format(parseLocalDate(milestone.date)!)}</time>
+                          <span>{"label" in milestone ? String(milestone.label) : t("Cambio de plan")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </IonAccordion>
+                </IonAccordionGroup>
               )}
             </section>
 

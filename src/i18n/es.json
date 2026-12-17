@@ -7043,5 +7043,18 @@
   "Fibra (psyllium)": "Fibra (psyllium)",
   "Electrolitos": "Electrolitos",
   "Potasio": "Potasio",
-  "Ver los {count} resultados": "Ver los {count} resultados"
+  "Ver los {count} resultados": "Ver los {count} resultados",
+  "Cuando te peses al cerrar el día, aquí verás cómo cambia.": "Cuando te peses al cerrar el día, aquí verás cómo cambia.",
+  "Cuando la midas al cerrar el día, aquí verás cómo cambia. Una vez por semana basta.": "Cuando la midas al cerrar el día, aquí verás cómo cambia. Una vez por semana basta.",
+  "Anotar peso": "Anotar peso",
+  "Anotar cintura": "Anotar cintura",
+  "{change} desde el {date}": "{change} desde el {date}",
+  "Con otra medida verás la tendencia.": "Con otra medida verás la tendencia.",
+  "Mejor racha": "Mejor racha",
+  "Sin medir": "Sin medir",
+  "Racha: días seguidos con 60 % o más de adherencia.": "Racha: días seguidos con 60 % o más de adherencia.",
+  "Hitos del plan ({count})": "Hitos del plan ({count})",
+  "Cambio de plan": "Cambio de plan",
+  "Peso del mes": "Peso del mes",
+  "Cintura del mes": "Cintura del mes"
 }
