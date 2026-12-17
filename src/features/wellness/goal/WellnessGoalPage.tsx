@@ -1,4 +1,5 @@
 import { BRAND_NAME } from "../../../utils/brand";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IonBadge, IonButton, IonIcon } from "@ionic/react";
 import {
@@ -140,7 +141,7 @@ export function WellnessGoalPage() {
           <div className="onb-head-brand">{BRAND_NAME}</div>
         </div>
         <h1 className="onb-head-title" ref={titleRef} tabIndex={-1}>
-          {title}
+          <ModuleHeading module="goal">{title}</ModuleHeading>
         </h1>
         <p className="onb-head-sub">
           {t("Sigues en el día {day} de {total}.", dayParams)}

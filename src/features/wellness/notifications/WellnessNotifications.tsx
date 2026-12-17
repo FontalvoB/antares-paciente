@@ -1,4 +1,5 @@
 import { VitaPushPreference } from "../vita/VitaPushPreference";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import { useEffect, useState } from "react";
 import { IonButton, IonDatetime, IonIcon, IonItem, IonList, IonPopover, IonToggle } from "@ionic/react";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -97,7 +98,7 @@ export function WellnessNotifications() {
         <main className="wn-content">
           <header className="wn-header">
             {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-            <h1>{t("Preferencias de notificaciones")}</h1>
+            <h1><ModuleHeading module="notifications">{t("Preferencias de notificaciones")}</ModuleHeading></h1>
             <p><IonIcon icon={shieldCheckmarkOutline} aria-hidden="true" />{t("En la pantalla de bloqueo solo verás un aviso genérico.")}</p>
             <p>{t("Usamos la hora local del dispositivo. Si las horas de silencio coinciden, no hay silencio.")}</p>
           </header>

@@ -6,6 +6,7 @@
  * concentra lecturas, escrituras y feedback.
  */
 import { WellnessGuidance } from "../WellnessGuidance";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import { useEffect, useState } from "react";
 import { IonChip, IonToast, IonSkeletonText, IonButton } from "@ionic/react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -566,7 +567,7 @@ function WellnessDietDay({
       <Scroll className="wp-scroll wl-diet-scroll wl-pv">
         <header className="wl-diet-header">
           {/* Volver: lo pinta la barra común con el historial (aw-ux-base). SOS: carril de cabecera global. */}
-          <h1 className="wl-diet-title">{t("Nutrición")}</h1>
+          <h1 className="wl-diet-title"><ModuleHeading module="nutrition">{t("Nutrición")}</ModuleHeading></h1>
           <p className="wl-diet-subtitle">
             <span className="wl-diet-date">{dateLabel}</span>
             {heroDay != null && tab !== "hoy" && (

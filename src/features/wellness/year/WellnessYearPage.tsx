@@ -2,6 +2,7 @@ import {
   IonAccordion, IonAccordionGroup, IonButton, IonIcon, IonItem, IonLabel, IonSegment, IonSegmentButton, IonSelect,
   IonSelectOption,
 } from "@ionic/react";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import { calendarOutline } from "ionicons/icons";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export function WellnessYearPage() {
       <Scroll className="wy-scroll">
         <header className="wy-header">
           {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-          <h1 ref={title} tabIndex={-1}>{t("Año 365")}</h1>
+          <h1 ref={title} tabIndex={-1}><ModuleHeading module="year">{t("Año 365")}</ModuleHeading></h1>
           {selectedMonth && (
             <IonButton
               className="wy-calendar-link"

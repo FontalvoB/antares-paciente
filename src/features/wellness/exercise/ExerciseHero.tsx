@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ModuleMark } from "../../../components/shell/ModuleHeading";
 import { IonButton, IonIcon } from "@ionic/react";
 import { checkmark, informationCircleOutline, leafOutline, play, playForward } from "ionicons/icons";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -53,7 +54,10 @@ export function ExerciseHero(props: {
     <section className={`ex-hero is-${state}`} aria-labelledby="ex-hero-title">
       <div className="ex-hero-top">
         <div className="ex-hero-copy">
+          {/* La marca del módulo va con «Sesión de hoy»: el h1 es el nombre de la
+              sesión y ya lo acompaña la pesa 3D. */}
           <p className="ex-eyebrow">
+            <ModuleMark module="exercise" />
             {state === "done" && <IonIcon icon={checkmark} aria-hidden="true" />}
             {eyebrow}
           </p>

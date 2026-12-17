@@ -103,20 +103,6 @@
   overflow-wrap: anywhere;
 }
 .hm2-page-title:focus { outline: none; }
-/* Marca del módulo junto al título, como en Signos vitales y el resto de módulos. */
-.hm2-page-title:has(.hm2-page-mark) { display: flex; align-items: center; gap: 10px; }
-.hm2-page-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ui-primary-soft);
-  color: var(--ui-primary);
-  font-size: 19px;
-  box-shadow: 0 0 0 2px var(--ui-surface), 0 5px 12px -4px color-mix(in srgb, var(--ui-primary) 35%, transparent);
-}
 .hm2-page-title:focus-visible {
   outline: var(--ui-focus-width) solid var(--ui-focus);
   outline-offset: var(--ui-focus-offset);

@@ -1,4 +1,5 @@
 import { CompanionOrb } from "../../../components/brand/CompanionOrb";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import {
   useEffect,
   useMemo,
@@ -404,7 +405,7 @@ export function WellnessProtocol() {
       <Scroll className="pr-screen">
         <header className="pr-header">
           {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-          <h1 className="pr-title">{t("Protocolo diario")}</h1>
+          <h1 className="pr-title"><ModuleHeading module="protocol">{t("Protocolo diario")}</ModuleHeading></h1>
           <p className="pr-date">
             {todayLabel(lang)}
             {day !== null && (

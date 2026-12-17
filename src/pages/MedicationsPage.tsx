@@ -1,4 +1,5 @@
 import { hasSessionActivity, useSessionActivity } from "../features/live-activity/useSessionActivity";
+import { ModuleHeading } from "../components/shell/ModuleHeading";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -420,8 +421,7 @@ function MedicationContent({ capabilities }: { capabilities: ReturnType<typeof u
     <header className="shell-note medications-header">
       <div className="medications-heading-row">
         {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-        <span className="medications-heading-icon"><IonIcon icon={medicalOutline} aria-hidden="true" /></span>
-        <h1>{t("Control de medicamentos")}</h1>
+        <h1><ModuleHeading module="medications">{t("Control de medicamentos")}</ModuleHeading></h1>
       </div>
       {/* Idioma, avisos y "más" viven en la barra común (aw-ux-base); el módulo
           no repite acciones: recordatorios y actualizar van en el contenido. */}

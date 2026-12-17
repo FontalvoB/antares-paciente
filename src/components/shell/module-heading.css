@@ -1,0 +1,48 @@
+/* Marca de módulo junto al título (ModuleHeading). La forma es la de Signos
+   vitales: círculo perlado con borde de superficie y un anillo fino; aquí el
+   anillo y el tinte toman el acento del módulo (`--ui-module-*`). Las medidas
+   van en `em` del título, así que la marca crece con el texto grande de iOS y
+   mantiene su proporción en un h1 o en el h2 de una hoja. */
+.ui-module-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.ui-module-heading-text { min-width: 0; overflow-wrap: break-word; }
+
+.ui-module-mark {
+  --module-accent: var(--ui-module-iris);
+  --module-soft: var(--ui-module-iris-soft);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: clamp(1.75rem, 1.2em, 2.75rem);
+  height: clamp(1.75rem, 1.2em, 2.75rem);
+  border: 2px solid var(--ui-surface);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, var(--ui-surface), var(--module-soft) 85%);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--module-accent) 22%, transparent),
+    0 5px 12px -5px color-mix(in srgb, var(--module-accent) 45%, transparent);
+  color: var(--module-accent);
+}
+.ui-module-mark ion-icon { width: 58%; height: 58%; }
+
+.ui-module-mark[data-accent="mint"] { --module-accent: var(--ui-module-mint); --module-soft: var(--ui-module-mint-soft); }
+.ui-module-mark[data-accent="sky"] { --module-accent: var(--ui-module-sky); --module-soft: var(--ui-module-sky-soft); }
+.ui-module-mark[data-accent="aqua"] { --module-accent: var(--ui-module-aqua); --module-soft: var(--ui-module-aqua-soft); }
+.ui-module-mark[data-accent="rose"] { --module-accent: var(--ui-module-rose); --module-soft: var(--ui-module-rose-soft); }
+.ui-module-mark[data-accent="amber"] { --module-accent: var(--ui-module-amber); --module-soft: var(--ui-module-amber-soft); }
+.ui-module-mark[data-accent="lilac"] { --module-accent: var(--ui-module-lilac); --module-soft: var(--ui-module-lilac-soft); }
+
+/* El glifo se asienta al entrar en la pantalla: escala y opacidad, sin rebote. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-module-mark ion-icon {
+    animation: ui-module-mark-in 280ms 80ms var(--motion-ease-out) backwards;
+  }
+}
+@keyframes ui-module-mark-in {
+  from { opacity: 0; transform: scale(.6); }
+}
