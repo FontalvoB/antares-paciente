@@ -730,7 +730,7 @@ for (const scenario of scenarios) {
       await ui.back("Volver al perfil");
       await plan.getByText(t("Año 365"), { exact: true }).click();
       await expect(heading("Año 365")).toBeFocused();
-      await expect(text("Racha más larga").locator("..")).toContainText(
+      await expect(text("Mejor racha").locator("..")).toContainText(
         t("1 día"),
       );
       expect(fixture.writes.closures).toHaveLength(1);
