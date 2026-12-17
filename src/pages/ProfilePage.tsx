@@ -21,6 +21,7 @@ import communityArt from "../assets/profile-plan/community.webp";
 import medicationsArt from "../assets/profile-plan/medications.webp";
 import paceArt from "../assets/quick-access/quick-pace.webp";
 import "./profile.css";
+import { VitaWakeProfileSetting } from "../features/wellness/vita/VitaWake";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
   bodyOutline,
@@ -514,6 +515,8 @@ export function ProfilePage() {
                     </IonLabel>
                     <IonIcon slot="end" className="pf-chevron" icon={chevronForward} aria-hidden="true" />
                   </IonItem>
+                  {/* AWA-242: «Hey Vita» se busca en ajustes, junto al otro canal de Vita. */}
+                  <VitaWakeProfileSetting />
                   <IonItem
                     button
                     detail={false}

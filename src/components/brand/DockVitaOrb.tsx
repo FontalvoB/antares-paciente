@@ -1,4 +1,5 @@
-import { IonToast } from "@ionic/react";
+import { IonIcon, IonToast } from "@ionic/react";
+import { mic } from "ionicons/icons";
 import { light } from "../../services/haptics";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { orbBounds, placeOrb, snapOrb } from "./orb-position";
@@ -11,6 +12,8 @@ export interface DockVitaOrbProps {
   state?: VitaOrbState;
   onPress?: () => void;
   onLongPress?: () => void;
+  /** AWA-242: «Hey Vita» tiene el micrófono abierto. */
+  listening?: boolean;
 }
 
 const HOLD_MS = 500;
@@ -26,7 +29,7 @@ const pearls = new WeakMap<HTMLElement, {
 export function dockPearl(button: HTMLElement) { return pearls.get(button); }
 
 export const DockVitaOrb = memo(function DockVitaOrb({
-  onPress, onLongPress, state, paused, expanded, activeCall,
+  onPress, onLongPress, state, paused, expanded, activeCall, listening,
 }: DockVitaOrbProps & { paused: boolean; expanded: boolean; activeCall: boolean }) {
   const { t } = useI18n();
   const pearl = useRef<VitaPearlHandle>(null);
@@ -138,7 +141,8 @@ export const DockVitaOrb = memo(function DockVitaOrb({
       }}
       aria-keyshortcuts="Shift+Enter"
       aria-label={t(activeCall ? "Restaurar llamada" : "Hablar con Vita")}
-      aria-description={activeCall ? undefined : `${t("Tu Agente de Bienestar IA")}. ${t("Mantén pulsado para abrir el chat de Vita.")}`}
+      aria-description={activeCall ? undefined : [t("Tu Agente de Bienestar IA"),
+        listening && t("Escuchando «Hey Vita»"), t("Mantén pulsado para abrir el chat de Vita.")].filter(Boolean).join(". ")}
       aria-haspopup="dialog"
       aria-expanded={!activeCall && expanded}
       onPointerDown={(event) => {
@@ -222,6 +226,7 @@ export const DockVitaOrb = memo(function DockVitaOrb({
         <CompanionOrb ref={pearl} state={working ? "thinking" : state} paused={paused} />
       </span>
       <span className="vita-orb-ai-label" aria-hidden="true">{t("IA")}</span>
+      {listening && !activeCall && <span className="vita-wake-badge" aria-hidden="true"><IonIcon icon={mic} /></span>}
     </button>
     {!working && <button type="button" className="vita-move-access" data-vita-block onClick={() => {
       const node = button.current;

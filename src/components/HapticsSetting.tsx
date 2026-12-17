@@ -6,20 +6,30 @@ import { selection } from "../services/haptics";
 import { useT } from "../i18n/I18nContext";
 import "./haptics-setting.css";
 
-/** Ionic's own touch handler vibrates independently of the user's preference. */
-export function HapticsSwitch({ label, showLabel, slot }: { label: string; showLabel?: boolean; slot?: string }) {
-  const [enabled, setEnabled] = useHapticsPreference();
+/**
+ * Interruptor accesible para filas de preferencias. Ionic vibra en su propio
+ * manejador de toque sin mirar la preferencia de háptica, así que el IonToggle
+ * solo se dibuja y el control real es un checkbox con rol de switch.
+ */
+export function SettingSwitch({ label, checked, disabled, onChange, showLabel, slot }: {
+  label: string; checked: boolean; disabled?: boolean; onChange: (next: boolean) => void; showLabel?: boolean; slot?: string;
+}) {
   return (
     <label slot={slot} className="haptics-switch">
       {showLabel && <span>{label}</span>}
-      <IonToggle checked={enabled} inert aria-hidden="true" />
-      <input type="checkbox" role="switch" aria-label={label} checked={enabled} onChange={event => {
-        const next = event.currentTarget.checked;
-        setEnabled(next);
-        if (next) selection();
-      }} />
+      <IonToggle checked={checked} disabled={disabled} inert aria-hidden="true" />
+      <input type="checkbox" role="switch" aria-label={label} checked={checked} disabled={disabled}
+        onChange={event => onChange(event.currentTarget.checked)} />
     </label>
   );
+}
+
+export function HapticsSwitch({ label, showLabel, slot }: { label: string; showLabel?: boolean; slot?: string }) {
+  const [enabled, setEnabled] = useHapticsPreference();
+  return <SettingSwitch label={label} showLabel={showLabel} slot={slot} checked={enabled} onChange={next => {
+    setEnabled(next);
+    if (next) selection();
+  }} />;
 }
 
 /**
