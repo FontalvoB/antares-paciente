@@ -181,6 +181,32 @@
 
 .wc-optional { color: var(--ui-text-secondary); }
 
+/*
+ * AWA-238: respuesta precargada y sin tocar. El trazo discontinuo une la
+ * etiqueta con la opción que llegó elegida: es una propuesta, no algo fijo.
+ */
+.wc-prefill-badge {
+  max-inline-size: 100%;
+  padding: 3px 8px;
+  border: 1px dashed var(--ui-primary);
+  border-radius: var(--ui-radius-pill);
+  color: var(--ui-primary-pressed);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.wc-prefill-note {
+  margin: -4px 0 10px;
+  color: var(--ui-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.wc-screen .wc-field[data-prefilled="true"] ion-radio.wc-choice.radio-checked {
+  border-style: dashed;
+}
+
 .wc-field[data-invalid="true"] { border-color: var(--ui-danger); }
 
 .wc-screen :is(.wc-title, .wc-field-label, .wc-field, .wc-range, .wc-error):focus-visible,
@@ -466,19 +492,24 @@ ion-button.wc-step {
 ion-checkbox.wc-chip::part(label) {
   min-width: 0;
   margin: 0;
-  padding: 7px 10px;
+  padding: 7px 12px 7px 10px;
   white-space: normal;
 }
 
 .wc-chip-content {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   overflow-wrap: anywhere;
 }
 
-.wc-chip-check { display: none; flex: none; font-size: 1em; }
-.wc-chip.checkbox-checked .wc-chip-check { display: inline-block; }
+/* AWA-238: ícono por opción; contorno sin elegir, relleno al elegir. */
+.wc-chip-icon {
+  flex: none;
+  color: var(--ui-primary);
+  font-size: 1.125rem;
+}
+.wc-chip.checkbox-checked .wc-chip-icon { color: var(--ui-primary-pressed); }
 
 ion-button.wc-measures {
   --background: var(--wc-glass);
@@ -527,6 +558,22 @@ ion-button.wc-measures::part(native) {
   border-top: 1px solid var(--wc-edge);
   background: var(--wc-glass);
   backdrop-filter: blur(var(--ui-glass-blur));
+}
+
+/*
+ * Vita flota sobre el pie y no se mueve: el botón le deja su sitio en el lado
+ * donde está (derecha por defecto, izquierda si la persona la llevó ahí), como
+ * en Ejercicio. Sin condición de «aparcada»: si dependiera de eso, botón y
+ * Vita se empujarían el uno al otro.
+ */
+.patient-layout:has(.hm2-dock-vita) .wc-footer {
+  --wc-orb-room: max(0px, calc(var(--ui-orb-target) + var(--ui-space-4) - var(--wc-gutter)));
+}
+.patient-layout:has(.hm2-dock-vita) .wc-footer > :is(ion-button.wc-submit, .wc-error) {
+  margin-inline: 0 var(--wc-orb-room);
+}
+.patient-layout:has(.hm2-dock-vita[data-edge="left"]) .wc-footer > :is(ion-button.wc-submit, .wc-error) {
+  margin-inline: var(--wc-orb-room) 0;
 }
 
 .screen.wc-screen:not(.patient-layout *) > :is(.wc-scroll, .wc-footer) {

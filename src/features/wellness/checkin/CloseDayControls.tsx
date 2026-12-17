@@ -7,11 +7,23 @@ import {
 } from "@ionic/react";
 import {
   addOutline,
+  batteryDead,
+  batteryDeadOutline,
   checkmark,
+  cloudyNight,
+  cloudyNightOutline,
+  happy,
+  happyOutline,
   heartOutline,
   moonOutline,
   pulseOutline,
   removeOutline,
+  restaurant,
+  restaurantOutline,
+  sad,
+  sadOutline,
+  syncCircle,
+  syncCircleOutline,
 } from "ionicons/icons";
 import type { CSSProperties, ReactNode } from "react";
 import { useI18n } from "../../../i18n/I18nContext";
@@ -42,12 +54,18 @@ interface FieldProps {
   error?: string;
   /** Texto visible del valor actual, junto a la etiqueta. */
   value?: ReactNode;
+  /** AWA-238: la respuesta llegó llena y sigue sin tocar; explica de dónde sale. */
+  prefill?: string;
   className?: string;
   children: ReactNode;
 }
 
 function errorId(field: CloseDayField) {
   return `wc-${field}-error`;
+}
+
+function prefillId(field: CloseDayField) {
+  return `wc-${field}-prefill`;
 }
 
 /** Contenedor común: `fieldset` + `legend` dan el nombre del grupo al lector. */
@@ -57,15 +75,18 @@ export function CloseDayField({
   icon,
   error,
   value,
+  prefill,
   className,
   children,
 }: FieldProps) {
+  const { t } = useI18n();
   const labelId = `wc-${field}-label`;
   return (
     <fieldset
       className={`wc-field${className ? ` ${className}` : ""}`}
       data-field={field}
       data-invalid={error ? "true" : undefined}
+      data-prefilled={prefill ? "true" : undefined}
       tabIndex={-1}
       aria-describedby={error ? errorId(field) : undefined}
     >
@@ -74,7 +95,13 @@ export function CloseDayField({
         {icon && <IonIcon icon={icon} aria-hidden="true" />}
         <span className="wc-field-label">{label}</span>
         {value !== undefined && <span className="wc-field-value">{value}</span>}
+        {prefill && <span className="wc-prefill-badge">{t("Precargado")}</span>}
       </div>
+      {prefill && (
+        <p id={prefillId(field)} className="wc-prefill-note">
+          {prefill}
+        </p>
+      )}
       {children}
       {error && (
         <p id={errorId(field)} className="wc-field-error">
@@ -190,6 +217,7 @@ export function ChoiceGroup<T extends string>({
   onChange,
   error,
   display,
+  prefill,
   className,
 }: {
   field: CloseDayField;
@@ -200,6 +228,7 @@ export function ChoiceGroup<T extends string>({
   onChange: (value: T) => void;
   error?: string;
   display?: ReactNode;
+  prefill?: string;
   className?: string;
 }) {
   return (
@@ -209,6 +238,7 @@ export function ChoiceGroup<T extends string>({
       icon={icon}
       error={error}
       value={display}
+      prefill={prefill}
       className={className}
     >
       <IonRadioGroup
@@ -217,6 +247,7 @@ export function ChoiceGroup<T extends string>({
         value={value}
         data-value={value}
         aria-label={label}
+        aria-describedby={prefill ? prefillId(field) : undefined}
         onIonChange={(event) => {
           closeDayHaptics.selection();
           onChange(event.detail.value as T);
@@ -320,6 +351,20 @@ export function PainStepper({
   );
 }
 
+/**
+ * AWA-238: un ícono por opción, de la familia de la app (ionicons). Al elegirla
+ * pasa de contorno a relleno (la batería no tiene relleno propio: ahí cambian
+ * fondo, borde y peso del chip, como en las demás).
+ */
+const SYMPTOM_ICONS: Record<SymptomId | "none", { off: string; on: string }> = {
+  none: { off: happyOutline, on: happy },
+  mareo: { off: syncCircleOutline, on: syncCircle },
+  fatiga: { off: batteryDeadOutline, on: batteryDead },
+  hambre: { off: restaurantOutline, on: restaurant },
+  insomnio: { off: cloudyNightOutline, on: cloudyNight },
+  nauseas: { off: sadOutline, on: sad },
+};
+
 /** Síntomas soportados por el contrato + "Ninguno" excluyente. Opcional. */
 export function SymptomChips({
   headingRef,
@@ -368,7 +413,11 @@ export function SymptomChips({
             }}
           >
             <span className="wc-chip-content">
-              <IonIcon icon={checkmark} className="wc-chip-check" aria-hidden="true" />
+              <IonIcon
+                icon={checked ? SYMPTOM_ICONS[id].on : SYMPTOM_ICONS[id].off}
+                className="wc-chip-icon"
+                aria-hidden="true"
+              />
               {label}
             </span>
           </IonCheckbox>

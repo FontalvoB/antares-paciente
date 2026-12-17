@@ -91,7 +91,7 @@ const SHORTCUT_GROUPS = [
     { label: "Nutrición", screen: "wellness-diet", icon: restaurantOutline },
     { label: "Ejercicio", screen: "wellness-exercise", icon: walkOutline },
     { label: "Signos vitales", screen: "wellness-vitals", icon: heartOutline },
-    { label: "Medicamentos", screen: "medications", icon: fitnessOutline },
+    { label: "Control de medicamentos", screen: "medications", icon: fitnessOutline },
   ] },
 ] as const satisfies readonly { title: string; links: readonly { label: string; screen: Screen; icon: string }[] }[];
 

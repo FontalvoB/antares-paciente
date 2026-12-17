@@ -7,7 +7,8 @@ import { mkdirSync } from "node:fs";
 import { expect, test } from "playwright/test";
 import { copy, installFixture } from "./fixtures/kan173.mjs";
 
-const lang = "en";
+// AWA238_LANG=es saca las capturas en español; la suite corre en inglés.
+const lang = process.env.AWA238_LANG ?? "en";
 const t = copy(lang);
 const PHASE = process.env.AWA199_PHASE ?? "after";
 const SHOTS = process.env.AWA199_SHOTS;
@@ -586,4 +587,54 @@ test("AWA199-07 Texto legible: ≥ 14 px y contraste ≥ 4.5 en las pantallas re
   for (const [name, list] of Object.entries(issues)) {
     expect(list, name).toEqual([]);
   }
+});
+
+test("AWA238-01 Cerrar el día: lo precargado se ve propuesto y se puede cambiar", async ({
+  page,
+  baseURL,
+}) => {
+  // Datos simulados: tres pasos del plan hechos hoy, entre ellos el ejercicio.
+  // No se envía el cierre.
+  await page.route(
+    (url) => url.pathname === "/api/v1/people/me/protocol-rewards",
+    (route) =>
+      route.fulfill({
+        json: {
+          today: { localDate: "2026-11-29", steps: { exercise: 10, diet: 10, vitals: 10 }, bonus: 0, closed: false },
+          balance: 30, legacyBalance: 0, level: 1, levelName: "Semilla",
+          streak: 0, longestStreak: 0, history: [],
+        },
+      }),
+  );
+  await setUp(page, baseURL);
+  await openCloseDay(page);
+  const plan = page.locator('.wc-field[data-field="adherence"]');
+  const exercise = page.locator('.wc-field[data-field="exercised"]');
+  const exerciseGroup = page.getByRole("radiogroup", { name: t("¿Hiciste ejercicio hoy?") });
+  await expect(plan).toHaveAttribute("data-prefilled", "true");
+  await expect(exercise).toHaveAttribute("data-prefilled", "true");
+  await expect(plan.locator("ion-radio-group")).toHaveAttribute("data-value", "most");
+  await expect(exerciseGroup).toHaveAttribute("data-value", "yes");
+  await expect(exercise.getByText(t("Precargado"), { exact: true })).toBeVisible();
+  await expect(
+    exercise.getByText(t("Según el ejercicio que registraste hoy. Toca otra opción si no fue así."), { exact: true }),
+  ).toBeVisible();
+  // La opción propuesta se distingue con trazo discontinuo.
+  const style = await exercise
+    .locator("ion-radio.radio-checked")
+    .evaluate((el) => getComputedStyle(el).borderTopStyle);
+  expect(style).toBe("dashed");
+  await plan.scrollIntoViewIfNeeded();
+  await shot(page, "close-day-prefilled");
+
+  await exerciseGroup.getByText(t("Día sin ejercicio"), { exact: true }).click();
+  await expect(exerciseGroup).toHaveAttribute("data-value", "no");
+  await expect(exercise).not.toHaveAttribute("data-prefilled", "true");
+  await expect(exercise.getByText(t("Precargado"), { exact: true })).toHaveCount(0);
+  await expect(
+    exercise.locator("ion-radio.radio-checked").evaluate((el) => getComputedStyle(el).borderTopStyle),
+  ).resolves.toBe("solid");
+  // El plan sigue propuesto mientras nadie lo toque.
+  await expect(plan).toHaveAttribute("data-prefilled", "true");
+  await shot(page, "close-day-prefilled-changed");
 });

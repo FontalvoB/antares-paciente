@@ -218,7 +218,7 @@ export function WellnessModules() {
     },
     {
       id: "medications",
-      title: "Medicamentos",
+      title: "Control de medicamentos",
       copy: "Recordatorios, control y adherencia.",
       icon: medkitOutline,
       image: medicationsPhoto,
