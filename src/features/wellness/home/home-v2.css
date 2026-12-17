@@ -702,9 +702,9 @@
   background: linear-gradient(var(--hm2-card-angle),
     color-mix(in srgb, var(--ui-surface) var(--hm2-card-light), var(--hm2-card-soft)) 0%,
     color-mix(in srgb, var(--module-accent) var(--hm2-card-depth), var(--hm2-card-soft)) 100%);
-  /* Filo del tono del módulo a baja opacidad: despega las tarjetas moradas del fondo lavanda. */
+  /* Filo del tono del módulo a baja opacidad: despega las tarjetas moradas del fondo lavanda.
+     Es lo único que separa: sin sombra (DESIGN.md, nunca borde + sombra + radio grande). */
   border: 1px solid color-mix(in srgb, var(--module-accent) var(--hm2-card-edge, 14%), transparent);
-  box-shadow: var(--ui-shadow-card);
   overflow: hidden;
 }
 .hm2-module-card[data-accent="mint"] { --module-accent: var(--ui-module-mint); --module-soft: var(--ui-module-mint-soft); }

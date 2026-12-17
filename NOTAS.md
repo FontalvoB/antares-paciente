@@ -16,12 +16,12 @@ redondeadas y el nombre debajo). No se toma marca, color ni badges de Rappi. Cap
 | «Ver todo ›» y Próximamente sin cambios; espacio para Vita | review (Ver todo ≥ 44, 3 Avisar, última tarjeta sobre el dock) |
 
 Auditoría independiente: 84 → 90 tras una ronda (topes del degradado al 70 % de superficie en claro; en oscuro cada tinte
-se acerca a `--ui-surface-raised` para que los 12 se lean como familia; valores nombrados). No llegó a 95; sin hallazgos críticos ni altos.
+se acerca a `--ui-surface-raised` para que los 12 se lean como familia; valores nombrados). Ronda corta del orquestador: filo 1px
+del tono del módulo (14 % claro, 22 % oscuro) y brillo superior en oscuro → 93. El auditor pidió quitar la sombra en claro (borde
++ sombra + radio va contra DESIGN.md) y se quitó; esa última línea no tuvo otra confirmación.
 
 Siguiente tarea (no se abrió en esta ronda):
-- En claro, las tarjetas iris (Ejercicios, Evaluación, Progreso, Comunidad) son las más tenues contra el fondo lavanda.
 - Con texto grande a 375 px, «medicamen-tos» ocupa 3 líneas y esa fila crece. Opción: nombre corto «Medicamentos».
-- En oscuro no se ve la sombra de las tarjetas; un token de sombra oscura lo resolvería.
 - El arte de nutrición, medicamentos y comunidad mide 184–192 px. A unos 80 pt en @3x se ve algo blando: vale la pena exportarlo a 256 px o más.
 
 # HOME-EXPLORA · notas (17-12-2026)
