@@ -856,8 +856,8 @@
 }
 .wl-diet-swap-current {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "tag tag tag" "icons name kcal";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "tag tag" "name name" "icons kcal";
   align-items: center;
   gap: 6px 10px;
   margin-top: 12px;
@@ -883,6 +883,7 @@
   grid-area: kcal;
   color: var(--aw-muted);
   font-size: 0.875rem;
+  text-align: end;
   white-space: nowrap;
 }
 .wl-diet-dish-icons {
@@ -951,23 +952,56 @@
 .wl-diet-alternative.is-selected .wl-diet-alternative-check {
   color: var(--aw-iris);
 }
-.wl-diet-alternative-diff {
+/* AWA-241: calorías y proteína frente al plato actual, en dos celdas. */
+.wl-diet-swap-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 8px;
+}
+.wl-diet-swap-metric {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+}
+.wl-diet-swap-label {
+  color: var(--aw-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.wl-diet-swap-figures {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: baseline;
+  gap: 2px 8px;
 }
-.wl-diet-diff-chip {
-  padding: 3px 10px;
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-primary-soft);
+.wl-diet-swap-value {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.wl-diet-swap-delta {
   color: var(--ui-primary-pressed);
   font-size: 0.8125rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
-.wl-diet-diff-chip.is-protein {
-  background: var(--ui-success-soft);
-  color: var(--ui-success-ink); /* 6:1; --ui-success daba 4,35:1 */
+.wl-diet-swap-delta.is-same {
+  color: var(--ui-success-ink); /* 6:1 sobre la superficie hundida */
+}
+.wl-diet-swap-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 2px 4px 8px;
+  color: var(--aw-muted);
+  font-size: 0.875rem;
+}
+.wl-diet-swap-total .wl-num {
+  white-space: nowrap;
+}
+.wl-diet-swap-total strong {
+  color: var(--aw-ink);
 }
 .wl-diet-foods.is-compact {
   gap: 4px;
@@ -2052,6 +2086,41 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-meal.is-open .wl-diet-meal-chevron {
   transform: rotate(180deg);
 }
+/* AWA-241: «Cambiar plato» visible bajo la fila, alineado con el texto. */
+.wl-diet-meal-swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-top: -10px;
+  /* Deja libre la columna de Vita (fija abajo a la derecha), como Vitales y
+     Ejercicio: Vita mide --ui-orb-target y queda a 16 px del borde; la
+     tarjeta, a 20 px. */
+  padding: 0 calc(var(--ui-orb-target) - var(--ui-space-1)) 2px 76px;
+}
+.wl-diet-meal-swap ion-button {
+  --padding-start: 0;
+  --padding-end: 4px;
+  --color: var(--ui-primary-pressed);
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  /* Con texto grande «Cambiar plato» puede ocupar dos líneas: crece, no se corta. */
+  height: auto;
+  min-block-size: 44px;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: normal;
+  text-align: start;
+}
+.wl-diet-meal-swap ion-button ion-icon {
+  margin-inline-end: 4px;
+  font-size: 1.125rem;
+}
+.wl-diet-meal-swap-hint {
+  color: var(--aw-muted);
+  font-size: 0.75rem;
+}
 .wl-diet-meal-details {
   display: grid;
   grid-template-rows: 0fr;
@@ -2435,6 +2504,9 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
   font-size: min(1.125rem, 20px);
 }
 @container (max-width: 300px) {
+  .wl-diet-meal-swap {
+    padding-inline-start: 12px;
+  }
   .wl-diet-meal.is-compact .wl-diet-meal-art {
     display: none;
   }
@@ -2626,4 +2698,44 @@ img:is(.wl-diet-item-icon, .wl-diet-result-icon):not([data-loaded]) {
     linear-gradient(currentColor 0 0) bottom left, linear-gradient(currentColor 0 0) bottom right;
   mask-size: 2rem 2rem;
   mask-repeat: no-repeat;
+}
+
+/* AWA-241 · «Compartir plan»: qué se envía y el mensaje tal cual, bajo demanda. */
+.wl-diet-share-summary {
+  margin: 0;
+  color: var(--aw-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.wl-diet-share-preview-toggle {
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: var(--ui-primary-pressed);
+  justify-self: start;
+  min-block-size: 44px;
+  margin: 0;
+  font-weight: 650;
+}
+.wl-diet-share-preview-toggle ion-icon {
+  transition: transform 200ms ease-out;
+}
+.wl-diet-share-preview-toggle ion-icon.is-open {
+  transform: rotate(180deg);
+}
+.wl-diet-share-preview {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-sunken);
+  color: var(--aw-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-diet-share-preview-toggle ion-icon {
+    transition: none;
+  }
 }

@@ -1,8 +1,8 @@
-// node e2e/symptoms-supplements-insights-review.mjs [outDir] — Síntomas (resumen + historial) y Suplementos (constancia, calendario, por suplemento).
-// SIZE=375x667 cambia el tamaño. Escenarios: full, empty (sin reportes), error (el resumen no llega).
+// node e2e/symptoms-supplements-insights-review.mjs [outDir] — Síntomas (pestañas Registrar y Reportes, AWA-237) y Suplementos (constancia, calendario, por suplemento).
+// SIZE=375x667 cambia el tamaño; BROWSER=chromium cambia el motor. Escenarios: full, empty (sin reportes), error (el resumen no llega).
 import { mkdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
-import { webkit, expect } from "playwright/test";
+import { chromium, webkit, expect } from "playwright/test";
 import { installFixture } from "./fixtures/kan173.mjs";
 
 const out = process.argv[2] ?? "/tmp/symptoms-supplements";
@@ -36,6 +36,8 @@ const effects = {
     { id: "r3", symptom: "Mareo", severity: "severe", status: "open", occurredAt: at(addDays(TODAY, -20), 15), treatmentName: "Metformina", followUps: 0, teamNote: null, teamNoteAt: null },
   ],
   truncated: false,
+  month: { from: "2026-12-01", reports: 6, days: 5, severe: 1, topSymptoms: ["Náuseas", "Dolor de cabeza", "Mareo"], previousReports: 8 },
+  knownSymptoms: ["Cansancio"],
 };
 const states = ["taken", "taken", "partial", "taken", "missed", "none", "taken"];
 const supplements = {
@@ -68,7 +70,8 @@ const scenarios = {
   error: { effects: { status: 500, body: { error: "boom" } }, supplements: { status: 500, body: { error: "boom" } } },
 };
 
-const browser = await webkit.launch();
+// BROWSER=chromium si WebKit no arranca en la máquina.
+const browser = await (process.env.BROWSER === "chromium" ? chromium : webkit).launch();
 for (const [name, scenario] of Object.entries(scenarios)) {
   const context = await browser.newContext({ viewport: { width, height }, locale: "es", timezoneId: "America/Bogota" });
   await installFixture(context, origin, "es", { supplements: true, timeZoneId: "America/Bogota", localDate: TODAY });
@@ -129,24 +132,27 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   await page.waitForTimeout(400);
   if (reads.effects) throw new Error("The symptom summary must not be read before the view opens");
   await sym.click();
-  await shoot("symptoms", "Registrar síntomas", "¿Qué sientes?");
+  await shoot("symptoms", "Síntomas", "¿Qué sientes?");
   if (!reads.effects) throw new Error("The symptom summary was never requested");
+  // Registrar: solo el formulario; el resumen y el historial viven en Reportes.
+  await expect(page.getByRole("heading", { name: /^Tu mes de|^Tus reportes$/ })).toHaveCount(0);
+  await page.locator('ion-segment-button[value="reports"]').click();
   if (name === "full") {
-    await expect(page.getByRole("heading", { name: "Tus reportes" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Tu historial" })).toBeVisible();
-    await expect(page.getByText("Come porciones pequeñas")).toBeVisible();
-    await page.locator(`ion-segment-button[value="top"]`).click();
-    await expect(page.getByRole("list", { name: "Lo que más reportas" })).toBeVisible();
-    await expect(page.getByText("Elegirlo al reportar no significa que sea la causa.")).toBeVisible();
-    await page.locator(`ion-segment-button[value="weeks"]`).click();
+    await shoot("symptoms-reports", "Tu mes de diciembre", "Lo que más reportas");
+    await expect(page.getByText("Menos que el mes pasado a esta altura")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Por semana" })).toBeVisible();
     await expect(page.getByLabel(/Semana del .*: 5 reportes/)).toBeVisible();
-    await page.locator(`ion-segment-button[value="recent"]`).click();
+    await expect(page.getByText("Elegirlo al reportar no significa que sea la causa.")).toBeVisible();
+    await expect(page.getByText("Come porciones pequeñas")).toBeVisible();
+    await expect(page.getByText(/No es un diagnóstico/)).toBeVisible();
   } else if (name === "empty") {
-    await expect(page.getByRole("heading", { name: "Aún no tienes reportes" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Tu historial" })).toHaveCount(0);
+    await shoot("symptoms-reports", "Aún no tienes reportes", "Registrar un síntoma");
+    await page.getByRole("button", { name: "Registrar un síntoma" }).click();
+    await expect(page.getByText("¿Qué sientes?")).toBeVisible();
   } else {
-    await expect(page.getByText("No pudimos cargar tu historial de reportes.")).toBeVisible();
-    await expect(page.getByLabel("Síntoma")).toBeVisible();
+    await shoot("symptoms-reports", "Síntomas", "No pudimos cargar tu historial de reportes.");
+    await page.locator('ion-segment-button[value="register"]').click();
+    await expect(page.getByLabel("Síntoma").first()).toBeVisible();
   }
   await page.goto(origin);
   await tip.waitFor({ timeout: 4000 }).then(() => tip.click(), () => {});

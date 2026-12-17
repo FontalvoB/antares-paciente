@@ -115,6 +115,27 @@
   color: var(--aw-muted);
 }
 
+/* ---- Cabecera fija con barra (pestañas), fuera del desplazamiento ---- */
+.hm2-page-top {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  gap: var(--ui-space-3);
+  width: 100%;
+  max-width: 600px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 4px var(--hm2-gutter) var(--ui-space-2);
+  container-type: inline-size;
+}
+.hm2-page-top .hm2-page-head { margin-bottom: 0; }
+/* Lo que sube se disuelve antes de llegar a la barra, como en Medicamentos. */
+.hm2-page-top + .hm2-page-scroll {
+  mask-image: linear-gradient(to bottom, transparent, black var(--ui-space-3));
+}
+.hm2-page-top + .hm2-page-scroll .hm2-page-inner { padding-top: var(--ui-space-3); }
+
 /* ---- Acción fija al pie (fuera del desplazamiento) ---- */
 .hm2-page-footer {
   position: relative;
