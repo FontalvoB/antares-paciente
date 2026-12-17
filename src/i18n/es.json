@@ -6414,7 +6414,6 @@
   "{minutes} min · 1 ejercicio": "{minutes} min · 1 ejercicio",
   "{minutes} min · {count} ejercicios": "{minutes} min · {count} ejercicios",
   "Hoy descansas": "Hoy descansas",
-  "{phase} · semana {week} de {total}": "{phase} · semana {week} de {total}",
   "Semana de descarga": "Semana de descarga",
   "Retomar · ejercicio {n} de {total}": "Retomar · ejercicio {n} de {total}",
   "Empezar sesión guiada": "Empezar sesión guiada",
@@ -6445,7 +6444,6 @@
   "respiración": "respiración",
   "Fuera de tu plan de 365 días.": "Fuera de tu plan de 365 días.",
   "Sesión hecha.": "Sesión hecha.",
-  "Es tu sesión de hoy.": "Es tu sesión de hoy.",
   "Sin sesión registrada. El descanso también cuenta.": "Sin sesión registrada. El descanso también cuenta.",
   "Día {day} de tu plan.": "Día {day} de tu plan.",
   "Trabajas {focus}.": "Trabajas {focus}.",
@@ -7003,6 +7001,7 @@
   "actividades hoy": "actividades hoy",
   "para tu meta": "para tu meta",
   "al registrar tu día": "al registrar tu día",
+<<<<<<< HEAD
   "Reporte": "Reporte",
   "Día con síntomas": "Día con síntomas",
   "Días con síntomas": "Días con síntomas",
@@ -7022,4 +7021,10 @@
   "La barra muestra en cuántos de tus {count} reportes aparece.": "La barra muestra en cuántos de tus {count} reportes aparece.",
   "Registrar un síntoma": "Registrar un síntoma",
   "Secciones de síntomas": "Secciones de síntomas"
+=======
+  "Continuar evaluaciones": "Continuar evaluaciones",
+  "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.": "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.",
+  "Accesos de Explora": "Accesos de Explora",
+  "Registrar suplemento o medicamento": "Registrar suplemento o medicamento"
+>>>>>>> origin/dev
 }

@@ -17,6 +17,7 @@ export function ExerciseSkeleton() {
   return (
     <div className="ex-skeleton" role="status" aria-label={t("Cargando tu sesión")}>
       <div className="ex-skel ex-skel-hero" />
+      <div className="ex-skel ex-skel-cta" />
       <div className="ex-skel ex-skel-week" />
       <div className="ex-skel ex-skel-card" />
       <div className="ex-skel ex-skel-card" />

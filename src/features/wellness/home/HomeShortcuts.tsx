@@ -35,7 +35,7 @@ export function HomeShortcuts({
   const { t } = useI18n();
   const links = [
     { label: "Mi objetivo", icon: flagOutline, open: () => onNavigate("wellness-goal") },
-    { label: "Cuestionarios de bienestar", icon: clipboardOutline, open: onTests },
+    { label: "Evaluaciones de bienestar", icon: clipboardOutline, open: onTests },
     { label: "Notificaciones", icon: notificationsOutline, open: () => onNavigate("wellness-notifications") },
     { label: "Privacidad y datos", icon: lockClosedOutline, open: () => onNavigate("wellness-privacy") },
   ] as const;

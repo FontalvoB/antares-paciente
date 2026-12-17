@@ -131,7 +131,7 @@ export function HomeRemaining({
           {today.status !== "loading" && (
             <IonButton shape="round" expand="block" className="hm2-remaining-cta"
               onClick={() => today.status === "none" ? onNoPlan() : onOpenStep(first?.screen ?? "protocol")}>
-              {today.status === "none" ? t(unlinked ? "Continuar cuestionarios" : "Definir mi objetivo")
+              {today.status === "none" ? t(unlinked ? "Continuar evaluaciones" : "Definir mi objetivo")
                 : first ? t("Empezar por: {step}", { step: t(first.label) })
                 : t("Abrir protocolo de hoy")}
             </IonButton>
