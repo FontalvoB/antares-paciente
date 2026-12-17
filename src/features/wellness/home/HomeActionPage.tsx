@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import { IonIcon } from "@ionic/react";
 import { Screen, Scroll } from "../../../components/Screen";
 import "./home-action-page.css";
 
@@ -11,9 +12,11 @@ export type HomeActionPageKind = "supplements" | "supplement-register" | "sympto
  * de Android y el gesto de borde; esta pieza solo da el título `h1`, el
  * desplazamiento y, si la vista lo pide, una acción fija al pie.
  */
-export function HomeActionPage({ kind, title, titleId, eyebrow, subtitle, toolbar, footer, scrollRef, children }: {
+export function HomeActionPage({ kind, title, icon, titleId, eyebrow, subtitle, toolbar, footer, scrollRef, children }: {
   kind: HomeActionPageKind;
   title: string;
+  /** Marca del módulo junto al título (icono de Ionicons), como en el resto de módulos. */
+  icon?: string;
   /** Id del `h1` (para `aria-labelledby` o para devolverle el foco). */
   titleId?: string;
   eyebrow?: ReactNode;
@@ -35,7 +38,10 @@ export function HomeActionPage({ kind, title, titleId, eyebrow, subtitle, toolba
   const head = (
     <header className="hm2-page-head">
       {eyebrow && <p className="hm2-page-eyebrow">{eyebrow}</p>}
-      <h1 id={titleId} ref={heading} tabIndex={-1} className="hm2-page-title">{title}</h1>
+      <h1 id={titleId} ref={heading} tabIndex={-1} className="hm2-page-title">
+        {icon && <span className="hm2-page-mark" aria-hidden="true"><IonIcon icon={icon} /></span>}
+        {title}
+      </h1>
       {subtitle && <p className="hm2-page-subtitle">{subtitle}</p>}
     </header>
   );

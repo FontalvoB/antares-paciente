@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import { IonButton, IonIcon, IonSkeletonText } from "@ionic/react";
 import {
   alertCircleOutline, arrowDownOutline, lockClosedOutline, arrowUpOutline, checkmarkCircle, cloudOfflineOutline, informationCircleOutline,
-  refreshOutline, removeOutline, scaleOutline,
+  bodyOutline, refreshOutline, removeOutline, scaleOutline,
 } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { BmiScale } from "../../../components/body/BmiScale";
 import { WeightRecordModal } from "../../../components/avatar/WeightRecordModal";
 import { useApp } from "../../../context/AppContext";
 import { useCanRecordWeight } from "../../../hooks/useCanRecordWeight";
@@ -22,12 +21,15 @@ import { formatWeightTarget, goalEdge, weightGoalProgress } from "./weight-goal"
 import { WeightArt } from "./WeightArt";
 import { useMotorWeight, type MotorWeightState } from "./useMotorWeight";
 import {
-  WeightGoalCard, WeightHistory, WeightJourney, WeightNote, WeightNudge, WeightPlanExpects, WeightRoad, WeightStartRoute, WeightStats,
+  WeightGoalCard, WeightHistory, WeightJourney, WeightNudge, WeightPlanExpects, WeightRoad, WeightStartRoute, WeightStats,
   WeightUnlocks, WeightWeeks, useWeightFormats,
 } from "./HomeWeightSections";
+import { ADULT_AGE, WHO_BMI_CATEGORIES, bmiValue, whoBmiCategory } from "../body/bmi";
+import { HealthBmiCard, HealthBmiSheet, HealthLinks, HealthMeasures } from "../body/HealthSections";
+import { useHealthExtras, type HealthExtras } from "../body/useHealthExtras";
 import "./home-weight-page.css";
+import "../body/health.css";
 
-const CATEGORY = { under: "Bajo peso", reference: "Rango de referencia", over: "Sobrepeso", obesity: "Obesidad" } as const;
 /** Rango mínimo del eje vertical (kg): cambios pequeños se ven pequeños, sin dramatizar. */
 const MIN_SPAN_KG = 2;
 
@@ -158,7 +160,7 @@ function WeightGoal({ latest, start, target, format, formatDay }: {
 }
 
 /**
- * Peso e IMC (Inicio ▸ Para ahora ▸ Registrar peso) como vista completa. Lee
+ * Salud (antes «Peso e IMC»; Inicio ▸ Para ahora ▸ Registrar peso) como vista completa. Lee
  * sus propios datos (Motor, historial clínico y cierres locales), así que no
  * depende de Inicio. «Registrar» abre el registro clínico a un administrador y
  * lleva al paciente al cierre del día con el foco en el peso.
@@ -168,7 +170,8 @@ export function HomeWeightPage() {
   const queryClient = useQueryClient();
   const motor = useMotorDay({ historyDays: 365 });
   const planOwner = motorPlanUserId();
-  const weight = useHomeBodyWeight(motor, planOwner);
+  const { items, health } = useHealthExtras(motor, planOwner);
+  const weight = useHomeBodyWeight(motor, planOwner, items);
   // El progreso (promedios, ritmo, fecha estimada) lo calcula el motor; la vista básica sigue funcionando sin él.
   const progress = useMotorWeight(planOwner, motor.kind === "ready");
   const admin = useCanRecordWeight(true, planOwner);
@@ -185,7 +188,7 @@ export function HomeWeightPage() {
   };
   return (
     <>
-      <HomeWeightView weight={weight} admin={admin} onRecord={record} saved={saved} progress={progress.state} />
+      <HomeWeightView weight={weight} admin={admin} onRecord={record} saved={saved} progress={progress.state} health={health} />
       {adminOpen && <WeightRecordModal onClose={() => setAdminOpen(false)}
         onSaved={() => {
           haptics.success();
@@ -197,7 +200,7 @@ export function HomeWeightPage() {
   );
 }
 
-export function HomeWeightView({ weight, admin, onRecord, saved = false, progress }: {
+export function HomeWeightView({ weight, admin, onRecord, saved = false, progress, health }: {
   weight: ReturnType<typeof buildHomeBodyWeight> & { reload?: () => unknown };
   admin: boolean;
   onRecord: () => void;
@@ -205,7 +208,8 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   saved?: boolean;
   /** Progreso calculado por el motor. Sin él (o sin pesajes) la vista muestra solo lo básico. */
   progress?: MotorWeightState;
-  /** Permite escribir la talla (una sola vez) cuando falta. Sin esto solo se avisa que falta. */
+  /** Lo que Salud suma al peso: medidas, enlaces, estatura clínica y edad. Sin esto, solo peso e IMC. */
+  health?: HealthExtras;
 }) {
   const { t, lang } = useI18n();
   const fmt = useWeightFormats();
@@ -222,9 +226,13 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   const formatDay = (day: string) => date.format(new Date(`${day}T00:00:00Z`));
   const { status, latest, previous, trend, canRecordToday, target, loadFailed } = weight;
   // El IMC y la talla los calcula el motor con el último peso; sin él se usa el cálculo local.
-  const bmi = data?.bmi?.value ?? weight.bmi;
-  const category = data?.bmi?.category ?? weight.category;
-  const heightM = data?.heightCm ? data.heightCm / 100 : weight.heightM;
+  // Estatura: la medida clínica manda; luego la del motor; luego la del historial o el cuestionario.
+  const heightM = health?.heightM ?? (data?.heightCm ? data.heightCm / 100 : weight.heightM);
+  // IMC con la estatura vigente y el último peso (1 decimal); sin estatura no hay IMC.
+  const bmi = latest ? bmiValue(latest.kg, heightM) ?? data?.bmi?.value ?? null : null;
+  const minor = health?.age != null && health.age < ADULT_AGE;
+  const who = whoBmiCategory(bmi, health?.age ?? null);
+  const [bmiOpen, setBmiOpen] = useState(false);
   const startBmi = data?.startBmi ?? null;
   const today = localISODate(new Date());
   const age = latest ? Math.round(dayNumber(today) - dayNumber(latest.date)) : null;
@@ -263,7 +271,8 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   );
 
   return (
-    <HomeActionPage kind="weight" title={t("Peso e IMC")}>
+    <HomeActionPage kind="weight" title={t("Salud")} icon={bodyOutline}
+      subtitle={latest && latest.source !== "plan" ? t("Tu cuerpo hoy · último dato el {date}", { date: formatDay(latest.date) }) : t("Tu cuerpo hoy")}>
       <div className="hm2-wt">
         {saved && (
           <p className="hm2-wt-saved" role="status">
@@ -328,10 +337,12 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                         </>}
                   </p>
                 )}
-                {bmi !== null && category && (
-                  <p className="hm2-wt-pill" data-category={category}>
+                {bmi !== null && (
+                  <p className="hm2-wt-pill" data-category={who ?? undefined}>
                     <WeightArt name="vitals" size="sm" />
-                    <span>{t("IMC {value} · {category}", { value: bmiNumber.format(bmi), category: t(CATEGORY[category]) })}</span>
+                    <span>{who
+                      ? t("IMC {value} · {category}", { value: bmiNumber.format(bmi), category: t(WHO_BMI_CATEGORIES.find(({ id }) => id === who)!.label) })
+                      : t("IMC {value}", { value: bmiNumber.format(bmi) })}</span>
                   </p>
                 )}
               </div>
@@ -349,37 +360,33 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
             {data ? <WeightJourney progress={data} fmt={fmt} />
               : <WeightTrend trend={trend} target={edge} format={number.format} formatDay={formatDay} />}
 
+            <HealthBmiCard bmi={bmi} category={who} minor={minor} onOpen={() => { haptics.light(); setBmiOpen(true); }}>
+              {startBmi && startBmi.value !== bmi && (
+                <p className="hm2-wt-fine">{t("Al comenzar tu plan era {value}.", { value: bmiNumber.format(startBmi.value) })}</p>
+              )}
+              {heightM !== null && (
+                <p className="hm2-wt-fine">
+                  <span className="hm2-wt-height-fixed">
+                    <IonIcon icon={lockClosedOutline} aria-hidden="true" />
+                    {t("Talla {value} m", { value: height.format(heightM) })}
+                    <span className="hm2-wt-sr">{t("No se puede cambiar.")}</span>
+                  </span>
+                </p>
+              )}
+            </HealthBmiCard>
+            {bmi !== null && heightM !== null && (
+              <HealthBmiSheet open={bmiOpen} onClose={() => setBmiOpen(false)} bmi={bmi} category={who} minor={minor}
+                weightKg={latest.kg} heightM={heightM} targetKg={roadTarget}
+                onChangeGoal={() => { setBmiOpen(false); health?.onChangeGoal(); }} />
+            )}
+            {health && <HealthMeasures {...health.measures} />}
+            {health && <HealthLinks {...health.links} />}
+
             {/* Con el motor y una meta exacta, «Tu meta» ya dice lo mismo. Un rango («Rango objetivo») sigue con su tarjeta. */}
             {target && !(startOnly && roadTarget !== null) && !(data && data.targetWeightKg !== null && target.lo !== null && target.lo === target.hi) && <WeightGoal latest={latest} start={weight.start ?? latest} target={target} format={number.format} formatDay={formatDay} />}
             {data && <WeightGoalCard progress={data} fmt={fmt} />}
             {data && <WeightWeeks progress={data} fmt={fmt} />}
 
-            {bmi !== null && category ? (
-              <section className="hm2-wt-card hm2-wt-bmi" aria-labelledby="hm2-wt-bmi-label">
-                <div className="hm2-wt-card-head">
-                  <div className="hm2-wt-heading">
-                    <WeightArt name="vitals" size="md" />
-                    <h2 id="hm2-wt-bmi-label" className="hm2-wt-label">{t("IMC")}</h2>
-                  </div>
-                  <span className="hm2-wt-bmi-cat">{t("{category} · OMS", { category: t(CATEGORY[category]) })}</span>
-                </div>
-                <strong className="hm2-wt-bmi-value">{bmiNumber.format(bmi)}</strong>
-                <BmiScale bmi={bmi} locale={locale} />
-                {startBmi && startBmi.value !== bmi && (
-                  <p className="hm2-wt-fine">{t("Al comenzar tu plan era {value}.", { value: bmiNumber.format(startBmi.value) })}</p>
-                )}
-                {heightM !== null && (
-                  <p className="hm2-wt-fine">
-                    <span className="hm2-wt-height-fixed">
-                      <IonIcon icon={lockClosedOutline} aria-hidden="true" />
-                      {t("Talla {value} m", { value: height.format(heightM) })}
-                      <span className="hm2-wt-sr">{t("No se puede cambiar.")}</span>
-                    </span>
-                  </p>
-                )}
-                <WeightNote>{t("El IMC es una referencia general: no distingue músculo de grasa. Consulta a tu equipo de salud.")}</WeightNote>
-              </section>
-            ) : null}
             {data && <WeightHistory entries={data.entries} fmt={fmt} />}
           </>
         ) : online && loadFailed ? (

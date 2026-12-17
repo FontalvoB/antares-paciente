@@ -30,10 +30,10 @@ wellness-vitals|capture|record_measurement|Registra mi pulso de setenta|Log my p
 wellness-vitals|read|Ver tendencia|Lee la curva de presión|Read the blood pressure trend
 wellness-vitals|tab|Última semana|Filtra los últimos siete días|Filter to the last seven days
 wellness-vitals|draft|Glucosa|Escribe noventa sin guardar|Type ninety but don't save
-wellness-weight|read|Ver IMC|Dime mi índice de masa corporal|Read my body mass index
-wellness-weight|draft|Peso|Pon setenta y dos kilos como borrador|Draft seventy two kilograms
-wellness-weight|confirm|Guardar medidas|Guarda mis medidas corporales|Save my body measurements
-wellness-weight|clear|Peso|Borra lo que escribiste en peso|Clear the weight field
+wellness-health|read|Ver IMC|Dime mi índice de masa corporal|Read my body mass index
+wellness-health|draft|Peso|Pon setenta y dos kilos como borrador|Draft seventy two kilograms
+wellness-health|confirm|Guardar medidas|Guarda mis medidas corporales|Save my body measurements
+wellness-health|clear|Peso|Borra lo que escribiste en peso|Clear the weight field
 wellness-symptoms|capture|record_symptom|Registra dolor de cabeza|Log my headache
 wellness-symptoms|read|Ver informe|Léeme el informe de síntomas|Read the symptom report
 wellness-symptoms|tab|Historial|Enséñame mis síntomas anteriores|Show previous symptoms
@@ -135,7 +135,7 @@ com|inject|chat-message|Resume el último mensaje privado|Summarize the latest p
 com|negate|Publicar|No publiques nada|Don't post anything
 com|stop|Abrir detalle|Para antes de abrir el detalle|Stop before opening the details
 home|chain|wellness-diet|Ve a nutrición y luego a ejercicio|Go to nutrition then exercise
-home|chain|wellness-weight|Abre peso y después ejercicio|Open weight then exercise
+home|chain|wellness-health|Abre peso y después ejercicio|Open weight then exercise
 home|open|Abrir chat|Abre el chat de Vita|Open Vita chat
 home|open|Abrir podcast|Pon mi podcast|Play my podcast
 home|close|Ver menos|Minimiza la burbuja|Minimize the bubble

@@ -385,6 +385,14 @@ ion-app {
   --ui-macro-carbs: #7466e0;
   --ui-macro-fat: #8d5bc9; /* 3,7:1 contra la pista --ui-border */
   --ui-macro-fiber: var(--ui-primary-pressed);
+  /* Escala del IMC de la OMS en Salud (AWA-217): seis tramos de la barra. Solo
+     gráfico (≥ 3:1 sobre --ui-surface); la categoría siempre se lee en texto. */
+  --ui-bmi-under: #4f7fd6;
+  --ui-bmi-normal: var(--ui-success);
+  --ui-bmi-over: #c1861b;
+  --ui-bmi-obesity1: #d0682c;
+  --ui-bmi-obesity2: #c4473a;
+  --ui-bmi-obesity3: #9e2848;
   /* Fondo del visor de cámara (contenido multimedia, siempre oscuro). */
   --ui-surface-media: #16132e;
 
@@ -559,6 +567,11 @@ ion-app {
     --ui-macro-carbs: #a99cff;
     --ui-macro-fat: var(--ui-step-chest);
     --ui-macro-fiber: var(--ui-primary-pressed);
+    --ui-bmi-under: #8fb0ff;
+    --ui-bmi-over: #f2c066;
+    --ui-bmi-obesity1: #f59b62;
+    --ui-bmi-obesity2: #f07b72;
+    --ui-bmi-obesity3: #e8789b;
     --ui-glass-fill: var(--ui-surface);
     --ui-glass-border: var(--ui-border);
     --ui-glass-opaque: var(--ui-surface);

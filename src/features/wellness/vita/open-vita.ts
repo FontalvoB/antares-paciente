@@ -10,7 +10,7 @@ export type VitaVoiceRequest = {
 const sources: Partial<Record<Screen, VitaModuleId>> = {
   home: "home", prof: "profile", protocol: "protocol", com: "community", medications: "medications",
   "wellness-diet": "diet", "wellness-exercise": "exercise", "wellness-goal": "goal",
-  "wellness-checkin": "close-day", "wellness-weight": "weight", "wellness-symptoms": "symptoms",
+  "wellness-checkin": "close-day", "wellness-health": "weight", "wellness-symptoms": "symptoms",
   "wellness-plan": "plan", "wellness-year": "year", "wellness-notifications": "notifications",
   "wellness-vitals": "vitals", "wellness-privacy": "privacy",
 };

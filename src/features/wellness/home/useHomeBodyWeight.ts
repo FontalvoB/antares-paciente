@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../../../context/AppContext";
 import { useMyMetricsHistory } from "../../../hooks/useMyMetricsHistory";
+import type { MeasurementItemDto } from "../../../services/measurements/types";
 import type { MetricsHistoryDto } from "../../../services/program/types";
 import { computeBmi } from "../../../utils/body-composition";
 import { checkinHistory, closeDayScope, loadCheckins, subscribeCheckins } from "../checkin/checkin-store";
 import type { DailyCheckin } from "../checkin/close-day";
 import { loadPlanSnapshot } from "../state/wellness-home-store";
+import {
+  closeDayReadings, historyReadings, measurementReadings, resolveByDate, type BodyOrigin, type BodyReading,
+} from "../body/body-precedence";
 import { patientObjective, verifiedPlanGoal } from "./home-plan-goal";
 import type { MotorDayView } from "./home-today";
 
@@ -13,31 +17,37 @@ export type WeightPoint = { date: string; kg: number; source: "close-day" | "cli
 /** Rango objetivo de la serie clínica de peso (`target` del contrato), si el equipo lo definió. */
 export type WeightTarget = { lo: number | null; hi: number | null };
 
+/** Serie clínica que comparten Inicio, Salud y Progreso (misma clave de caché). */
+export const BODY_HISTORY_CODES = ["weight", "waist"] as const;
+
 const positive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 
 export function buildHomeBodyWeight(
   motor: MotorDayView, history: MetricsHistoryDto | undefined,
   local: Record<string, DailyCheckin>, canRecordToday: boolean, loading = false, loadFailed = false,
-  initial?: WeightPoint, planHeightCm?: number | null,
+  initial?: WeightPoint, planHeightCm?: number | null, measurements?: readonly MeasurementItemDto[],
 ) {
-  const byDate = new Map<string, WeightPoint>();
-  const add = (date: string, kg: number | null | undefined, source: WeightPoint["source"]) => {
-    if (date && typeof kg === "number" && Number.isFinite(kg) && kg > 0) byDate.set(date, { date, kg, source });
-  };
-  if (initial) add(initial.date, initial.kg, "plan");
+  // Una sola regla para el peso (AWA-217): la misma de Progreso, en `resolveByDate`.
+  const readings: BodyReading[] = [];
+  if (initial) readings.push({ date: initial.date, value: initial.kg, origin: "plan" });
   const metrics = Array.isArray(history?.metrics) ? history.metrics : [];
   const series = metrics.find(({ code }) => code.toLowerCase() === "weight");
-  for (const point of series?.points ?? []) add(point.date, point.value, "clinical");
+  readings.push(...historyReadings(history, "weight"), ...measurementReadings(measurements, "weight"));
   const lo = positive(series?.target?.lo) ? series.target.lo : null;
   const hi = positive(series?.target?.hi) ? series.target.hi : null;
   const target: WeightTarget | null = lo === null && hi === null || lo !== null && hi !== null && lo > hi ? null : { lo, hi };
-  for (const [date, input] of Object.entries(local)) add(date, input.weightKg, "close-day");
+  readings.push(...closeDayReadings(Object.entries(local).map(([date, input]) => ({ date, weightKg: input.weightKg })), "weightKg"));
   if (motor.kind === "ready") {
-    if (motor.day.logStatus === "recorded") add(motor.day.todayLocalDate, motor.day.measuredWeightKg, "close-day");
-    // Ante un cierre ya confirmado por el Motor se prefiere ese dato al caché local.
-    for (const log of motor.day.sync?.logs ?? []) add(log.date, log.weightKg, "close-day");
+    if (motor.day.logStatus === "recorded") {
+      readings.push(...closeDayReadings([{ date: motor.day.todayLocalDate, weightKg: motor.day.measuredWeightKg }], "weightKg"));
+    }
+    // Ante un cierre ya confirmado por el Motor se prefiere ese dato al caché local (llega después).
+    readings.push(...closeDayReadings(motor.day.sync?.logs, "weightKg"));
   }
-  const seriesByDate = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const source = (origin: BodyOrigin): WeightPoint["source"] =>
+    origin === "plan" ? "plan" : origin === "close-day" || origin === "patient" ? "close-day" : "clinical";
+  const byDate = resolveByDate(readings).map(({ date, value, origin }): WeightPoint => ({ date, kg: value, source: source(origin) }));
+  const seriesByDate = byDate;
   const trend = seriesByDate.slice(-8);
   const from = motor.kind === "ready" ? motor.day.startDate : undefined;
   const start = initial ?? seriesByDate.find(point => !from || point.date >= from) ?? null;
@@ -56,10 +66,11 @@ export function buildHomeBodyWeight(
   };
 }
 
-export function useHomeBodyWeight(motor: MotorDayView, account: string | null) {
+/** `measurements`: filas de `/me/measurements` que la vista ya leyó (Salud); Inicio no las pide. */
+export function useHomeBodyWeight(motor: MotorDayView, account: string | null, measurements?: readonly MeasurementItemDto[]) {
   const { user } = useApp();
   const { scope, key } = closeDayScope(motor, user, undefined, account);
-  const { history, isLoading, error, reload } = useMyMetricsHistory(["weight"], 365, Boolean(account));
+  const { history, isLoading, error, reload } = useMyMetricsHistory(BODY_HISTORY_CODES, 365, Boolean(account));
   const [, refresh] = useState(0);
   useEffect(() => {
     if (!scope) return;
@@ -78,7 +89,7 @@ export function useHomeBodyWeight(motor: MotorDayView, account: string | null) {
   const date = remote?.startDate ?? saved?.startDate;
   const initial: WeightPoint | undefined = date && positive(kg) ? { date, kg, source: "plan" } : undefined;
   const weight = buildHomeBodyWeight(motor, account ? history : undefined,
-    scope ? checkinHistory(scope, true) : {}, canRecordToday, isLoading, loadFailed, initial, planHeightCm);
+    scope ? checkinHistory(scope, true) : {}, canRecordToday, isLoading, loadFailed, initial, planHeightCm, account ? measurements : undefined);
   const goal = objective?.targetWeightKg;
   const fallback = saved?.targetWeightKg;
   const target = positive(goal) ? { lo: goal, hi: goal }

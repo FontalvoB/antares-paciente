@@ -31,7 +31,7 @@ const scenarios = {
   "wellness-supplements-new":[notifications,exercise],
   "wellness-symptoms":[diet,archive,today],
   "wellness-emergency":[notifications,profile],
-  "wellness-weight":[exercise,diet,archive],
+  "wellness-health":[exercise,diet,archive],
   "wellness-pace":[route("Ver mi plan","wellness-plan"),notifications]
 };
 assert.deepEqual(new Set(Object.keys(scenarios)),new Set(contract.catalog.navigate));

@@ -214,8 +214,8 @@ describe("PatientLayout monta el dock una sola vez", () => {
     },
   );
 
-  it.each(["weight", "symptoms"] as const)("monta un único panel contextual en %s", (module) => {
-    const { container } = render(<PatientLayout screen={`wellness-${module}`}><p>página</p></PatientLayout>);
+  it.each([["weight", "wellness-health"], ["symptoms", "wellness-symptoms"]] as const)("monta un único panel contextual en %s", (module, view) => {
+    const { container } = render(<PatientLayout screen={view}><p>página</p></PatientLayout>);
     const panels = container.querySelectorAll("[data-panel-origin]");
     expect(panels).toHaveLength(1);
     expect(panels[0].getAttribute("data-panel-origin")).toBe(module);

@@ -23,6 +23,6 @@ export const SCREEN_LABELS: Record<Screen, string> = {
   "wellness-supplements-new": "Registrar suplemento",
   "wellness-symptoms": "Registrar síntomas",
   "wellness-emergency": "Contacto de emergencia",
-  "wellness-weight": "Peso e IMC",
+  "wellness-health": "Salud",
   "wellness-pace": "Acelerar",
 };

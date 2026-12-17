@@ -19,7 +19,7 @@ export type Screen =
   | "wellness-supplements-new"
   | "wellness-symptoms"
   | "wellness-emergency"
-  | "wellness-weight"
+  | "wellness-health"
   | "wellness-pace";
 
 // TODO KAN-146: los m?dulos legados todav?a emiten estos identificadores.
@@ -40,7 +40,9 @@ export type NavigationTarget =
   | `program-${ProgramTaskId}`
   | "program-racha"
   | "room"
-  | "body";
+  | "body"
+  // AWA-217: «Peso e IMC» pasó a Salud; la ruta anterior abre Salud.
+  | "wellness-weight";
 
 export type Flow = "login" | "onboarding" | "tests" | "app";
 
@@ -58,7 +60,7 @@ export type TabId =
       | "wellness-supplements-new"
       | "wellness-symptoms"
       | "wellness-emergency"
-      | "wellness-weight"
+      | "wellness-health"
       | "wellness-pace"
     >
   | "sos";

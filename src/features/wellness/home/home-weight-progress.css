@@ -208,8 +208,8 @@
   color: var(--ui-text);
 }
 .hm2-wt-pills .hm2-wt-delta ion-icon { background: var(--ui-surface); }
-.hm2-wt-pill[data-category="reference"] { background: var(--ui-success-soft); color: var(--ui-success-ink); }
-.hm2-wt-pill[data-category="over"], .hm2-wt-pill[data-category="obesity"], .hm2-wt-pill[data-category="under"] { background: var(--ui-warning-soft); }
+.hm2-wt-pill[data-category="normal"] { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+.hm2-wt-pill:is([data-category="under"], [data-category="over"], [data-category^="obesity"]) { background: var(--ui-warning-soft); }
 
 /* ---- Héroe: ruta del peso inicial a la meta ---- */
 .hm2-wt-road { display: grid; gap: var(--ui-space-1); margin-top: var(--ui-space-4); padding-top: var(--ui-space-4); border-top: 1px solid var(--ui-border, var(--ui-surface-sunken)); }

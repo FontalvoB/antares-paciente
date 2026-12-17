@@ -9,7 +9,7 @@ export const vitaScreens: Record<Screen, string> = {
   "wellness-checkin": "Cierre del día", "wellness-notifications": "Notificaciones", "wellness-goal": "Mi objetivo",
   "wellness-privacy": "Privacidad", "wellness-year": "Mi año", prof: "Perfil", com: "Comunidad",
   medications: "Control de medicamentos", "wellness-supplements": "Suplementos", "wellness-supplements-new": "Nuevo suplemento",
-  "wellness-symptoms": "Síntomas", "wellness-emergency": "Contacto de emergencia", "wellness-weight": "Peso e IMC", "wellness-pace": "Acelerar",
+  "wellness-symptoms": "Síntomas", "wellness-emergency": "Contacto de emergencia", "wellness-health": "Salud", "wellness-pace": "Acelerar",
 };
 export type VitaAction = VitaResourceAction | CaptureAction
   | { type: "navigate"; destination: Screen }

@@ -102,7 +102,7 @@ describe("piloto", () => {
     document.querySelector("button")!.onclick = accept;
     const signal = new AbortController().signal;
     expect(consentGate()).not.toBeNull();
-    await expect(visit("screen.heading", "wellness-weight", document.createElement("div"), signal))
+    await expect(visit("screen.heading", "wellness-health", document.createElement("div"), signal))
       .rejects.toThrow("PILOT_CONSENT");
     expect(accept).not.toHaveBeenCalled();
   });

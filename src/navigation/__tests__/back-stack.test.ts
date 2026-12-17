@@ -110,7 +110,7 @@ describe("pila de historial de pantallas", () => {
       "wellness-supplements",
       "wellness-symptoms",
       "wellness-emergency",
-      "wellness-weight",
+      "wellness-health",
     ];
     for (const page of pages) {
       expect(isTabScreen(page)).toBe(false);
