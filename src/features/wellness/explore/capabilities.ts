@@ -10,6 +10,7 @@ import type { Screen } from "../../../types";
 import podcastPhoto from "../../../assets/home-v2/podcast.webp";
 import supplementsPhoto from "../../../assets/home-v2/supplements.webp";
 import communityPhoto from "../../../assets/home-v2/community.webp";
+import academyPhoto from "../../../assets/home-v2/academy.webp";
 // Objetos 3D y fotos de Explorar: exports originales de Figma (P2 · 11 y 02 · Accesos).
 import nutritionArt from "../../../assets/explore/nutrition.webp";
 import exerciseArt from "../../../assets/explore/exercise.webp";
@@ -175,7 +176,7 @@ export const CAPABILITIES: readonly Capability[] = [
   {
     id: "academy", title: "Academia", label: "Academia", description: "Cursos cortos para tu plan de bienestar.",
     art: { src: academyArt, kind: "object", tint: tint.cream },
-    status: "upcoming", rail: true,
+    status: "upcoming", photo: academyPhoto, rail: true,
   },
   // Comunidad: Próximamente en Explorar e Inicio por decisión del owner (Pase 2,
   // Figma P2 · 11/15); la pantalla `com` sigue existiendo para los accesos previos.
