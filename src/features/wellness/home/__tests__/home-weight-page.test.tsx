@@ -78,7 +78,7 @@ afterEach(() => {
 describe("HomeWeightPage", () => {
   it("es una vista completa: título h1 con foco, sin diálogo ni botón Cerrar", () => {
     const view = mount(weightOf({}));
-    const title = view.getByRole("heading", { level: 1, name: "Peso e IMC" });
+    const title = view.getByRole("heading", { level: 1, name: "Salud" });
     expect(document.activeElement).toBe(title);
     expect(view.queryByRole("dialog")).toBeNull();
     expect(view.queryByRole("button", { name: "Cerrar" })).toBeNull();
@@ -134,7 +134,7 @@ describe("HomeWeightPage", () => {
     expect(sheet.getByText("Tendencia de 3 registros: de 83,4 a 82,4 kg.")).toBeTruthy();
     expect(sheet.getByText("27,2")).toBeTruthy();
     expect(sheet.getByText("Sobrepeso · OMS")).toBeTruthy();
-    expect(sheet.getByText(/El IMC es una referencia general/)).toBeTruthy();
+    expect(sheet.getByText("Referencia de la OMS, no un diagnóstico.")).toBeTruthy();
     expect(sheet.getByText("Talla 1,74 m")).toBeTruthy();
   });
 
@@ -150,7 +150,7 @@ describe("HomeWeightPage", () => {
   it("día cerrado: confirma el registro de hoy en lugar de un botón deshabilitado", () => {
     const sheet = mount(weightOf({ local: closeDay([["2026-12-11", 64]]), canRecordToday: false }));
     expect(sheet.queryByRole("button", { name: "Registrar peso de hoy" })).toBeNull();
-    expect(sheet.getByRole("note").textContent).toBe("Tu peso de hoy ya quedó en el cierre del día.");
+    expect(sheet.getByText("Tu peso de hoy ya quedó en el cierre del día.").closest("[role=note]")).toBeTruthy();
   });
 
   it("día cerrado sin peso de hoy: nota neutra para el próximo cierre", () => {

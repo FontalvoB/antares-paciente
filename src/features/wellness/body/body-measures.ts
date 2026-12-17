@@ -26,9 +26,10 @@ const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY_MS;
 
 /** Longitudes a cm (el catálogo guarda cm; se aceptan mm y m). */
 function toCm(item: MeasurementItemDto): MeasurementItemDto {
-  const unit = `${item.unitCode ?? ""} ${item.unitSymbol ?? ""}`.toLowerCase();
-  if (unit.includes("mm")) return { ...item, value: item.value / 10 };
-  if (!unit.includes("cm") && unit.trim() === "m" && item.value < 3) return { ...item, value: item.value * 100 };
+  // Código y símbolo por separado: juntos, «m m» no se reconocía como metros.
+  const units = [item.unitCode, item.unitSymbol].map((unit) => unit?.trim().toLowerCase()).filter(Boolean);
+  if (units.includes("mm")) return { ...item, value: item.value / 10 };
+  if (units.length && units.every((unit) => unit === "m") && item.value < 3) return { ...item, value: item.value * 100 };
   return item;
 }
 
