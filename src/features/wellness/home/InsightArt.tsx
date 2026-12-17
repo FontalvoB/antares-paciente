@@ -1,6 +1,5 @@
 import symptomsArt from "../../../assets/quick-access/quick-symptoms.webp";
 import supplementsArt from "../../../assets/quick-access/quick-supplements.webp";
-import heartArt from "../../../assets/explore/heart.webp";
 import capsuleArt from "../../../assets/explore/medications.webp";
 import teamArt from "../../../assets/profile-plan/assessments.webp";
 import calendarArt from "../../../assets/profile-plan/year.webp";
@@ -12,7 +11,7 @@ import "./home-insights.css";
 
 /** Ilustraciones 3D que ya usa la app, por lo que muestran. Las vistas de Síntomas y Suplementos comparten estas. */
 const ART = {
-  symptoms: symptomsArt, supplements: supplementsArt, heart: heartArt, capsule: capsuleArt, team: teamArt,
+  symptoms: symptomsArt, supplements: supplementsArt, capsule: capsuleArt, team: teamArt,
   calendar: calendarArt, goal: goalArt, chest: chestArt, chestOpen: chestOpenArt, clock: clockArt,
 } as const;
 export type InsightArtName = keyof typeof ART;

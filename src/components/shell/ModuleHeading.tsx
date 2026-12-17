@@ -20,7 +20,7 @@ import {
   restaurantOutline,
   scaleOutline,
   speedometerOutline,
-  statsChartOutline,
+  watchOutline,
 } from "ionicons/icons";
 import "./module-heading.css";
 
@@ -37,15 +37,15 @@ export const MODULE_MARKS = {
   exercise: { icon: barbellOutline, accent: "iris" },
   protocol: { icon: listOutline, accent: "aqua" },
   medications: { icon: medicalOutline, accent: "sky" },
-  vitals: { icon: heartOutline, accent: "sky" },
-  plan: { icon: calendarOutline, accent: "rose" },
+  vitals: { icon: watchOutline, accent: "sky" },
+  plan: { icon: heartOutline, accent: "rose" },
   community: { icon: peopleOutline, accent: "lilac" },
   symptoms: { icon: pulseOutline, accent: "rose" },
   supplements: { icon: leafOutline, accent: "lilac" },
   weight: { icon: scaleOutline, accent: "amber" },
   pace: { icon: speedometerOutline, accent: "amber" },
   emergency: { icon: callOutline, accent: "rose" },
-  year: { icon: statsChartOutline, accent: "iris" },
+  year: { icon: calendarOutline, accent: "iris" },
   explore: { icon: compassOutline, accent: "iris" },
   profile: { icon: personCircleOutline, accent: "iris" },
   "close-day": { icon: moonOutline, accent: "lilac" },

@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { CAPABILITIES, matchCapabilities, sortForGrid } from "../explore/capabilities";
 import en from "../../../i18n/en.json";
-import { calendarOutline } from "ionicons/icons";
+import { calendarOutline, heartOutline, watchOutline } from "ionicons/icons";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
+
+const ROOT = resolve(__dirname, "../../../..");
+const walk = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : /\.(ts|tsx)$/.test(name) ? [path] : [];
+  });
 
 /** Fichero del asset sin hash ni ruta, para comparar entre capacidades. */
 const fileOf = (src: string) => src.split("?")[0].split("/").pop() ?? src;
@@ -25,21 +34,53 @@ describe("arte de Explorar", () => {
     expect(art && art.kind !== "icon" ? fileOf(art.src) : null).toMatch(/^cuestionarios(\.|-)/);
   });
 
-  it("el corazón es de Vitales: Programa lleva el calendario de su marca", () => {
-    // En Inicio el corazón 3D abre Vitales y es su marca; ninguna otra capacidad lo usa.
-    for (const capability of CAPABILITIES) {
-      if (capability.art.kind === "icon" || capability.id === "vitals") continue;
-      expect(fileOf(capability.art.src), capability.id).not.toMatch(/^heart(\.|-)/);
-    }
-    const plan = CAPABILITIES.find((capability) => capability.id === "plan")?.art;
-    expect(plan && plan.kind !== "icon" ? fileOf(plan.src) : null).toMatch(/^year(\.|-)/);
-    expect(MODULE_MARKS.plan.icon).toBe(calendarOutline);
+  // Un objeto 3D = un solo significado en toda la app (decisión de dirección, 17-12-2026):
+  // corazón perlado = Programa, reloj perlado = Vitales, calendario = Año 365 / Progreso.
+  it("cada objeto 3D tiene un solo dueño en Explorar: corazón, reloj y calendario", () => {
+    const fileFor = (id: string) => {
+      const art = CAPABILITIES.find((capability) => capability.id === id)?.art;
+      expect(art?.kind, id).toBe("object");
+      return art && art.kind !== "icon" ? art.src : "";
+    };
+    expect(fileFor("plan")).toMatch(/explore\/heart\.webp/);
+    expect(fileFor("vitals")).toMatch(/explore\/vitals\.webp/);
+    expect(fileFor("year")).toMatch(/profile-plan\/year\.webp/);
   });
 
-  it("los iconos de Explorar son los de la marca del módulo (set outline)", () => {
-    const year = CAPABILITIES.find((capability) => capability.id === "year")?.art;
-    expect(year?.kind).toBe("icon");
-    expect(year && year.kind === "icon" ? year.icon : null).toBe(MODULE_MARKS.year.icon);
+  it("Inicio y Perfil usan para cada módulo el mismo objeto que Explorar", () => {
+    // Se lee el código fuente: las listas de Inicio y Perfil no se exportan.
+    const src = (path: string) => readFileSync(resolve(ROOT, path), "utf8");
+    const importOf = (code: string, name: string) =>
+      code.match(new RegExp(`import ${name} from "([^"]+)"`))?.[1]?.replace(/^(\.\.\/)+/, "") ?? null;
+
+    // El corazón 3D solo lo importa el registro de Explorar (Programa).
+    const heartImporters = walk(resolve(ROOT, "src"))
+      .filter((file) => !/__tests__/.test(file) && /explore\/heart\.webp/.test(readFileSync(file, "utf8")))
+      .map((file) => file.slice(ROOT.length + 1));
+    expect(heartImporters).toEqual(["src/features/wellness/explore/capabilities.ts"]);
+
+    // Perfil: «Año 365» lleva el calendario y «Signos vitales» el reloj perlado.
+    const profile = src("src/pages/ProfilePage.tsx");
+    expect(profile).toMatch(/image: yearArt,\s*title: "Año 365"/);
+    expect(importOf(profile, "yearArt")).toBe("assets/profile-plan/year.webp");
+    expect(profile).toMatch(/image: vitalsArt,\s*title: "Signos vitales"/);
+    expect(importOf(profile, "vitalsArt")).toBe("assets/profile-plan/vitals.webp");
+
+    // Inicio: los accesos y «Hoy te queda» abren Vitales con el mismo reloj que Explorar.
+    for (const file of ["src/features/wellness/home/HomeShortcuts.tsx", "src/features/wellness/home/home-remaining-actions.ts"]) {
+      const code = src(file);
+      expect(code, file).toMatch(/id: "vitals"[^}]*art: vitalsArt/);
+      expect(importOf(code, "vitalsArt"), file).toBe("assets/explore/vitals.webp");
+    }
+  });
+
+  it("la marca del encabezado no contradice al objeto: corazón, reloj y calendario", () => {
+    // Comparación con nombres de ionicons escritos aparte, no con MODULE_MARKS contra sí mismo.
+    expect(MODULE_MARKS.plan.icon).toBe(heartOutline);
+    expect(MODULE_MARKS.vitals.icon).toBe(watchOutline);
+    expect(MODULE_MARKS.year.icon).toBe(calendarOutline);
+    const owners = Object.entries(MODULE_MARKS).filter(([, mark]) => [heartOutline, watchOutline, calendarOutline].includes(mark.icon));
+    expect(owners.map(([id]) => id).sort()).toEqual(["plan", "vitals", "year"]);
   });
 
   it("Telemedicina y Laboratorios ya no están en Explorar", () => {

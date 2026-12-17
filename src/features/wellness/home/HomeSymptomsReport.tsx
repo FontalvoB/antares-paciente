@@ -18,7 +18,8 @@ import {
   peopleOutline,
   removeCircleOutline,
 } from "ionicons/icons";
-import heartArt from "../../../assets/explore/heart.webp";
+// Objeto del propio módulo: el corazón 3D es de Programa.
+import symptomsArt from "../../../assets/quick-access/quick-symptoms.webp";
 import { useApp } from "../../../context/AppContext";
 import { useI18n } from "../../../i18n/I18nContext";
 import { getAccessToken } from "../../../utils/authApi";
@@ -222,7 +223,7 @@ export function HomeSymptomsReport({ owner, treatments, known, onSaved, onClose,
   if (saved) {
     return (
       <section className="hs-done" aria-labelledby={`${ids}-done`}>
-        <img src={heartArt} alt="" aria-hidden="true" className="hs-done-art" width={96} height={96} />
+        <img src={symptomsArt} alt="" aria-hidden="true" className="hs-done-art" width={96} height={96} />
         <h3 id={`${ids}-done`} ref={doneHeading} tabIndex={-1}>{t("Reporte enviado")}</h3>
         <p className="hs-done-text" role="status">{t("Tu equipo de salud ya puede verlo.")}</p>
         <p className="hs-done-summary">
