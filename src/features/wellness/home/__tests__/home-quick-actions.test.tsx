@@ -187,7 +187,7 @@ describe("Para ahora", () => {
   it("distingue la carga de la disponibilidad sin inventar el conteo", () => {
     state.medications.capabilityLoading = true;
     mount();
-    const action = within(quick()).getByLabelText("Registrar suplementos");
+    const action = within(quick()).getByLabelText("Registrar suplemento o medicamento");
     expect(action.hasAttribute("disabled")).toBe(true);
     expect(action.getAttribute("aria-busy")).toBe("true");
     expect(action.textContent).not.toContain("Sin tomas hoy");

@@ -210,7 +210,7 @@ describe("WellnessHome (KAN-142)", () => {
     state.motor = { kind: "unlinked" };
     view.rerender(<WellnessHome />);
     expect(screen.getByText("Registra tu peso")).toBeTruthy();
-    fireEvent.click(screen.getByText("Continuar cuestionarios"));
+    fireEvent.click(screen.getByText("Continuar evaluaciones"));
     expect(state.openTests).toHaveBeenCalledOnce();
   });
 
@@ -224,6 +224,22 @@ describe("WellnessHome (KAN-142)", () => {
     for (const removed of ["IMC", "HbA1c", "% de grasa"]) {
       expect(screen.queryByText(new RegExp(removed))).toBeNull();
     }
+  });
+
+  it("muestra Signos vitales, Evaluaciones y Control de medicamentos fijos en Explora (AWA-234)", () => {
+    seedPlan(9);
+    render(<WellnessHome />);
+    const pinned = screen.getByRole("list", { name: "Accesos de Explora" });
+    expect(within(pinned).getAllByRole("listitem").map((item) => item.textContent))
+      .toEqual(["Signos vitales", "Evaluaciones de bienestar", "Control de medicamentos"]);
+    // Fuera del rail con desplazamiento lateral.
+    expect(pinned.closest(".hm2-rail")).toBeNull();
+    fireEvent.click(within(pinned).getByText("Signos vitales"));
+    expect(state.navigate).toHaveBeenLastCalledWith("wellness-vitals");
+    fireEvent.click(within(pinned).getByText("Control de medicamentos"));
+    expect(state.navigate).toHaveBeenLastCalledWith("medications");
+    fireEvent.click(within(pinned).getByText("Evaluaciones de bienestar"));
+    expect(state.openTests).toHaveBeenCalled();
   });
 
   it("no pasa del día 365", () => {
@@ -252,7 +268,7 @@ describe("WellnessHome (KAN-142)", () => {
   it("lleva a los cuestionarios y a Vita", () => {
     seedPlan(0);
     render(<HomeWithDock />);
-    fireEvent.click(openShortcuts().getByText("Cuestionarios de bienestar"));
+    fireEvent.click(openShortcuts().getByText("Evaluaciones de bienestar"));
     expect(state.openTests).toHaveBeenCalled();
     // El atajo de teclado equivale a mantener pulsado.
     const orb = document.querySelector(".hm2-dock-vita")!;
@@ -292,7 +308,7 @@ describe("WellnessHome (KAN-142)", () => {
     expect(screen.getByRole("heading", { name: /^(Good morning|Good afternoon|Good evening), Ana$/ })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Today's plan" })).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Today's plan" })).getByText("Open protocol")).toBeTruthy();
-    expect(openShortcuts().getByText("Wellness questionnaires")).toBeTruthy();
+    expect(openShortcuts().getByText("Wellness assessments")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByLabelText("Close"));
     fireEvent.click(openExplore().getByText("Program"));
     expect(state.navigate).toHaveBeenLastCalledWith("wellness-plan");
@@ -388,7 +404,7 @@ describe("WellnessHome (KAN-142)", () => {
     };
     try {
       const view = render(<WellnessHome paidGeneration={pending} />);
-      expect(screen.queryByText("Continuar cuestionarios")).toBeNull();
+      expect(screen.queryByText("Continuar evaluaciones")).toBeNull();
       expect(refresh).not.toHaveBeenCalled();
       view.rerender(<WellnessHome paidGeneration={ready} />);
       expect(refresh).toHaveBeenCalledOnce();
@@ -520,7 +536,7 @@ describe("Módulos del nuevo Inicio", () => {
     const bag = within(screen.getByRole("dialog"));
     expect(bag.getByText("Tu cuenta no tiene un plan vinculado.")).toBeTruthy();
     expect(bag.queryByText(/acciones pendientes/)).toBeNull();
-    fireEvent.click(bag.getByText("Continuar cuestionarios"));
+    fireEvent.click(bag.getByText("Continuar evaluaciones"));
     expect(state.openTests).toHaveBeenCalledOnce();
   });
 
