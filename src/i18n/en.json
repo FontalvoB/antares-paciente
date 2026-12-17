@@ -6940,9 +6940,6 @@
   "Más que el mes pasado a esta altura": "More than at this point last month",
   "Menos que el mes pasado a esta altura": "Fewer than at this point last month",
   "Igual que el mes pasado a esta altura": "Same as at this point last month",
-  "Llenamos tu plan y tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.": "We filled in your plan and exercise from what you did today. You can change them.",
-  "Llenamos tu plan con lo que hiciste hoy. Puedes cambiarlo.": "We filled in your plan from what you did today. You can change it.",
-  "Llenamos tu ejercicio con lo que hiciste hoy. Puedes cambiarlo.": "We filled in your exercise from what you did today. You can change it.",
   "mcg": "mcg",
   "UI": "IU",
   "tab.": "tab.",
@@ -7004,5 +7001,8 @@
   "Continuar evaluaciones": "Continue assessments",
   "Aún no tienes un plan activo. Puedes continuar con tus evaluaciones.": "You don’t have an active plan yet. You can keep working on your assessments.",
   "Accesos de Explora": "Explore shortcuts",
-  "Registrar suplemento o medicamento": "Log a supplement or medication"
+  "Registrar suplemento o medicamento": "Log a supplement or medication",
+  "Precargado": "Prefilled",
+  "Según los pasos de tu plan que hiciste hoy. Toca otra opción si no fue así.": "Based on the plan steps you did today. Tap another option if that’s not right.",
+  "Según el ejercicio que registraste hoy. Toca otra opción si no fue así.": "Based on the exercise you logged today. Tap another option if that’s not right."
 }
