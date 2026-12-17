@@ -4,15 +4,24 @@
    mide 1.2em del título, entre dos topes fijos: con el texto grande de iOS no
    se come el ancho del título. `anywhere` (y no `break-word`) deja que el
    ancho mínimo del título baje, para que una palabra larga con el texto grande
-   se parta dentro de la pantalla en vez de ensanchar el encabezado. */
+   se parta dentro de la pantalla en vez de ensanchar el encabezado.
+   La marca se centra en la PRIMERA línea del título (como un icono de iOS
+   junto a un título grande): con el texto grande el título ocupa varias
+   líneas y centrarla en el bloque la dejaba suelta. Con una sola línea el
+   resultado es el mismo que centrar. */
 .ui-module-heading {
+  --module-mark-size: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
   display: inline-flex;
-  align-items: center;
-  gap: .4em;
+  align-items: flex-start;
+  gap: min(.4em, var(--ui-module-mark-gap-max));
   max-width: 100%;
   vertical-align: middle;
 }
-.ui-module-heading-text { min-width: 0; overflow-wrap: anywhere; }
+.ui-module-heading-text {
+  min-width: 0;
+  margin-top: max(0px, calc((var(--module-mark-size) - 1lh) / 2));
+  overflow-wrap: anywhere;
+}
 
 .ui-module-mark {
   --module-accent: var(--ui-module-iris);
@@ -20,8 +29,9 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
-  height: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
+  width: var(--module-mark-size);
+  height: var(--module-mark-size);
+  margin-top: max(0px, calc((1lh - var(--module-mark-size)) / 2));
   border: 2px solid var(--ui-surface);
   border-radius: 50%;
   background: radial-gradient(circle at 40% 32%, var(--ui-surface), var(--module-soft) 85%);

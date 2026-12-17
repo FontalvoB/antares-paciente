@@ -483,6 +483,7 @@ ion-app {
      marca acabaría comiéndose el ancho del título. */
   --ui-module-mark-min: 28px;
   --ui-module-mark-max: 44px;
+  --ui-module-mark-gap-max: 12px;
   --ui-header-h: 44px;
   --ui-dock-h: 64px;
   --ui-dock-space: 96px; /* reserva de scroll bajo el dock */
