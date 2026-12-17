@@ -111,7 +111,7 @@
 .pt-tabs ion-segment-button::part(indicator-background) { background: var(--ui-primary); border-radius: var(--ui-radius-pill); }
 .pt-tabs ion-segment-button.segment-button-checked { --color-focused: var(--ui-on-primary); }
 .pt-tabs ion-icon { flex: none; margin: 0 6px 0 0; color: currentColor; font-size: 1.125rem; }
-.pt-tabs ion-segment-button span { white-space: nowrap; }
+.pt-tabs ion-segment-button ion-label { margin: 0; white-space: nowrap; }
 @container (width < 22em) {
   .pt-tabs ion-icon { display: none; }
   .pt-tabs ion-segment-button { --padding-start: 12px; --padding-end: 12px; }
@@ -181,11 +181,11 @@
 .pt-row-count { color: var(--ui-text-secondary); }
 
 /* ---- Cómo ganar ---- */
-.pt-earn { margin: 0; border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow-card); }
+.pt-earn { margin: 0; padding: 0; overflow: hidden; border-radius: var(--ui-radius-lg); background: var(--ui-surface); box-shadow: var(--ui-shadow-card); }
 .pt-earn-row { --min-height: 56px; --background: var(--ui-surface); }
 .pt-earn-row h3 { margin: 0; color: var(--ui-text); font: 600 1rem/1.3 var(--ui-font-sans); }
 .pt-earn-row p { margin: 2px 0 0; color: var(--ui-text-secondary); font: 500 .875rem/1.3 var(--ui-font-sans); }
-.pt-promises { display: grid; gap: var(--ui-space-2); margin: var(--ui-space-2) 0 0; padding: 0 var(--ui-space-1); list-style: none; }
+.pt-promises { display: grid; gap: var(--ui-space-2); margin: var(--ui-space-4) 0 0; padding: 0 var(--ui-space-1); list-style: none; }
 .pt-promises li { display: flex; gap: var(--ui-space-2); color: var(--ui-text-secondary); font: 500 .9375rem/1.4 var(--ui-font-sans); }
 .pt-promises ion-icon { flex: none; margin-top: 2px; color: var(--ui-primary); font-size: 1.125rem; }
 

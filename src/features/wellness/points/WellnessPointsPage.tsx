@@ -141,7 +141,7 @@ function PointsTabs({ tab, onChange }: { tab: PointsTab; onChange: (tab: PointsT
       {TABS.map((item) => (
         <IonSegmentButton key={item.value} value={item.value} layout="icon-start">
           <IonIcon icon={item.icon} aria-hidden="true" />
-          <span>{t(item.label)}</span>
+          <IonLabel>{t(item.label)}</IonLabel>
         </IonSegmentButton>
       ))}
     </IonSegment>
@@ -224,7 +224,7 @@ function EarnPanel({ days, onGo }: { days: PointsDay[]; onGo: (target: ScreenId)
   const number = useNumber();
   return (
     <>
-      <IonList className="pt-earn" lines="full" inset>
+      <IonList className="pt-earn" lines="full">
         {EARN.map((item) => {
           const last = lastEarned(days, item.action);
           return (
