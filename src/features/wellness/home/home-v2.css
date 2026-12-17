@@ -126,10 +126,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ui-space-2);
-  margin-block-start: var(--ui-space-2);
+  gap: 6px var(--ui-space-2);
+  margin-block-start: var(--ui-space-1);
 }
-.hm2-greeting-group { flex: 1 1 8.5rem; min-inline-size: 0; }
+.hm2-greeting-group { flex: 1 0 100%; min-inline-size: 0; }
 .hm2-greeting {
   position: relative;
   z-index: 1;
@@ -209,11 +209,12 @@
   12%, 88% { opacity: 1; }
   100% { stroke-dashoffset: -100; opacity: 0; }
 }
-/* Objetivo bajo el saludo: texto de cabecera, sin tarjeta. */
+/* Objetivo y peso: tarjeta con la misma superficie y radio que «Para ahora». */
 .hm2-screen ion-button.hm2-goal,
 .hm2-goal-loading {
   display: block;
-  width: 100%;
+  flex: 1 1 10rem;
+  min-inline-size: 0;
   min-height: var(--ui-target);
   height: auto;
   margin: 0;
@@ -222,15 +223,15 @@
   /* El halo del punto sale del botón: no se recorta. */
   --overflow: visible;
   overflow: visible;
-  --background: transparent;
+  --background: var(--ui-surface);
   --background-activated: var(--ui-primary);
   --background-activated-opacity: .06;
   --color: var(--ui-text);
-  --border-radius: var(--ui-radius-sm);
-  --padding-start: 0;
-  --padding-end: 0;
-  --padding-top: var(--ui-space-1);
-  --padding-bottom: var(--ui-space-1);
+  --border-radius: var(--ui-radius-lg);
+  --padding-start: var(--ui-space-3);
+  --padding-end: var(--ui-space-3);
+  --padding-top: var(--ui-space-2);
+  --padding-bottom: var(--ui-space-2);
   font: var(--ui-text-label);
   letter-spacing: normal;
   white-space: normal;
@@ -251,7 +252,7 @@
   gap: 6px;
   min-inline-size: 0;
 }
-.hm2-goal-top > ion-icon { flex: none; font-size: 14px; color: var(--ui-primary-pressed); }
+.hm2-goal-top > ion-icon { flex: none; margin-inline-start: auto; font-size: 14px; color: var(--ui-primary-pressed); }
 .hm2-goal-badge {
   display: inline-grid;
   flex: none;
@@ -296,7 +297,7 @@
 .hm2-goal > ion-icon { flex: none; margin-inline-start: var(--ui-space-2); font-size: 18px; color: var(--ui-text-secondary); }
 
 /* Recorrido de peso: inicio, punto de hoy y bandera de la meta. */
-.hm2-goal-rail { display: grid; gap: 4px; padding-block-start: 4px; }
+.hm2-goal-rail { display: grid; gap: 6px; padding-block-start: 4px; }
 .hm2-goal-track {
   position: relative;
   block-size: 6px;
@@ -353,7 +354,7 @@
   70%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--ui-primary) 0%, transparent); }
 }
 .hm2-goal::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
-.hm2-goal-loading { display: grid; gap: 6px; padding-block: var(--ui-space-1); }
+.hm2-goal-loading { display: grid; align-content: center; gap: 6px; box-sizing: border-box; min-height: 7.5rem; padding: var(--ui-space-3); border-radius: var(--ui-radius-lg); background: var(--ui-surface); }
 .hm2-goal-skeleton-label { width: 40%; height: .75rem; margin: 0; }
 .hm2-goal-skeleton-value { width: 30%; height: 1.5rem; margin: 0; }
 /* ---- Burbuja de cómic de Vita ---- */
@@ -1241,6 +1242,8 @@ ion-modal.hm2-sheet {
 
 .hm2-inner > .hm2-section { margin-block-start: var(--ui-space-6); }
 .hm2-inner > :is(.hm2-quick-section, .hm2-plan-area) { margin-block-start: var(--ui-space-4); }
+/* El encabezado de 44 px ya trae aire propio bajo la tarjeta de peso. */
+.hm2-inner > .hm2-quick-section { margin-block-start: var(--ui-space-2); }
 .hm2-inner .hm2-section-head {
   height: auto;
   min-height: var(--ui-target);

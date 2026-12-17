@@ -18,8 +18,8 @@ type Props = {
 };
 
 /**
- * Objetivo y recorrido de peso bajo el saludo, como texto de la cabecera (sin
- * tarjeta): objetivo y meta, peso actual con su cambio y una barra fina de
+ * Objetivo y recorrido de peso bajo el saludo, en una tarjeta de la familia de
+ * Inicio junto a la onda de Vita: objetivo y meta, peso actual con su cambio y una barra fina de
  * avance. Solo datos reales; sin registros invita a pesarse.
  */
 export function HomeGoalProgress({ goal, weight, onOpen }: Props) {
