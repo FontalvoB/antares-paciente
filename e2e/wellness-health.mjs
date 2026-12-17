@@ -1,5 +1,5 @@
 // node e2e/wellness-health.mjs [outDir] — Salud (AWA-217 F1): peso, IMC con la tabla de la OMS, medidas y enlaces.
-// Usa dist/ (npm run build). SIZE=375x667 cambia el tamaño. Escenarios:
+// Usa dist/ (npm run build). SIZE=375x667 cambia el tamaño; SCHEME=dark, el esquema. Escenarios:
 //   full       estatura y medidas del equipo: IMC con categoría, hoja, índice cintura/cadera, enlaces a Vitales y Progreso.
 //   noheight   sin estatura en ninguna fuente: no hay IMC ni categoría, solo el estado vacío.
 //   minor      17 años: IMC sin categoría y aviso de que la tabla de adultos no aplica.
@@ -51,7 +51,7 @@ const scenarios = {
 
 const browser = await webkit.launch();
 for (const [name, scenario] of Object.entries(scenarios)) {
-  const context = await browser.newContext({ viewport: { width, height }, locale: "es", timezoneId: "America/Bogota" });
+  const context = await browser.newContext({ viewport: { width, height }, locale: "es", timezoneId: "America/Bogota", colorScheme: process.env.SCHEME ?? "light" });
   await installFixture(context, origin, "es", {
     supplements: true, timeZoneId: "America/Bogota", localDate: iso(TODAY),
     patientPlan: {
