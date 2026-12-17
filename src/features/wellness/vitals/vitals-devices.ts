@@ -41,6 +41,26 @@ export async function syncDeviceVital(
   recordPilotVital(metric, source, `device:${source}:${metric}:${toLocalISODate(new Date(timestamp))}`, owner);
 }
 
+/**
+ * AWA-153: un dato de Apple Salud. Las muestras llevan el UUID de Salud como ID; los totales diarios,
+ * el mismo ID determinista que `syncDeviceVital`, así un total ya enviado no se repite. Los errores
+ * del servidor (409 incluido) llegan a quien llama, que decide si el ancla avanza.
+ */
+export async function syncAppleVital(
+  owner: string, item: { metric: VitalMetric; value: VitalValue; at: number; id?: string; device?: string },
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const allowed = () => canSyncDeviceVitals(owner) && Boolean(readWellnessConsent("apple-health", owner));
+  if (!allowed() || !validVitalValue(item.metric, item.value) || !Number.isFinite(item.at)
+      || item.at < 0 || item.at > Date.now() + 5 * 60_000) return false;
+  const observedAt = new Date(item.at).toISOString();
+  const id = item.id ?? await vitalCaptureId(["device-v1", owner, item.metric, item.value, "apple", observedAt, item.device ?? ""]);
+  if (!allowed()) return false;
+  await putVital(owner, captureVital(item.metric, item.value, "apple", observedAt, id, { device: item.device?.slice(0, 120) }), signal);
+  recordPilotVital(item.metric, "apple", `device:apple:${item.metric}:${toLocalISODate(new Date(item.at))}`, owner);
+  return true;
+}
+
 export function watchPointsForSync(snapshot: SampleSnapshot): HealthSample[] {
   const days = new Map<string, HealthSample>();
   for (const sample of [...snapshot.history, ...Object.values(snapshot.latest)]) {

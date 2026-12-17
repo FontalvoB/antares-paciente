@@ -4,6 +4,8 @@ import type { VitalMetric, VitalReading, Vitals, VitalSource, VitalValue } from 
 import { recordPilotEvent } from "../analytics/pilot-analytics";
 
 const endpoint = "/api/v1/me/vitals";
+/** Llegaron lecturas de Apple Salud: Vitales vuelve a pedir el historial. */
+export const VITALS_CHANGED_EVENT = "wellness-vitals-changed";
 export const vitalsApiEnabled = import.meta.env.VITE_WELLNESS_VITALS_API_ENABLED !== "false";
 
 export type VitalCapture = {
