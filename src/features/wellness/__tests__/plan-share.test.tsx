@@ -80,8 +80,8 @@ describe("Texto del plan (AWA-249)", () => {
     expect(value).toContain("los días siguientes son una proyección");
     expect(value).toContain("16/12/2026 (hoy)");
     expect(value).toContain("17/12/2026");
-    expect(value).toContain("Desayuno · 400 kcal: breakfast-a 120 g");
-    expect(value).toContain("Almuerzo · 410 kcal: lunch-b 120 g");
+    expect(value).toContain("Desayuno · 400 kcal\n  breakfast-a 120 g");
+    expect(value).toContain("Almuerzo · 410 kcal\n  lunch-b 120 g");
     expect(value).toContain("Total del día: 1610 kcal");
     expect(value).toContain("Ejercicio: Fuerza básica · 25 min");
     expect(value).toContain("  - Sentadilla · 10 min");
@@ -105,8 +105,29 @@ describe("Texto del plan (AWA-249)", () => {
       meals: menu.meals.map((meal) => (meal.id === "breakfast" ? { ...meal, options: [breakfast] } : meal)),
     }, 1600, {})!.meals;
     const value = planShareText([{ date: "2026-12-16", meals }], "today", fmt);
-    expect(value).toContain("Desayuno · 400 kcal: Avena en hojuelas 35 g, Semillas de chía 30 g, Aceite de oliva 15 g, Huevo 2 huevos");
+    expect(value).toContain("Desayuno · 400 kcal\n  Avena en hojuelas 35 g, Semillas de chía 30 g, Aceite de oliva 15 g, Huevo 2 huevos");
     expect(value).not.toMatch(/\b(36|29|14|100) g\b/);
+  });
+
+  it("AWA-241: semana con rango, promedio diario y proteína por día", () => {
+    const meals = buildMotorDietDay(menu, 1600, {})!.meals;
+    const days: ShareDay[] = ["2026-12-16", "2026-12-17"].map((date) => ({ date, meals }));
+    const value = planShareText(days, "week", fmt);
+    expect(value).toContain("16/12/2026 – 17/12/2026 · 2 días");
+    expect(value).toContain("Promedio por día: 1600 kcal · 80 g proteína");
+    expect(value).toContain("Total del día: 1600 kcal · 80 g proteína");
+    expect(value).not.toContain("Semana 1");
+  });
+
+  it("AWA-241: el mes se agrupa por semanas sin omitir días", () => {
+    const meals = buildMotorDietDay(menu, 1600, {})!.meals;
+    const days: ShareDay[] = Array.from({ length: 30 }, (_, index) => ({
+      date: `2027-01-${String(index + 1).padStart(2, "0")}`, meals,
+    }));
+    const value = planShareText(days, "month", fmt);
+    expect(value).toContain("— Semana 1 · 01/01/2027 – 07/01/2027 —");
+    expect(value).toContain("— Semana 5 · 29/01/2027 – 30/01/2027 —");
+    expect(value.match(/Total del día:/g)).toHaveLength(30);
   });
 
   it("hoy no lleva aviso de proyección; un día sin menú lo dice en vez de omitirlo", () => {
@@ -197,6 +218,23 @@ describe("Tarjeta «Compartir plan»", () => {
     expect(navShare).toHaveBeenCalledOnce();
     expect(navShare.mock.calls[0][0].text).toContain("Mi plan de hoy");
     expect(onShared).not.toHaveBeenCalled();
+  });
+
+  it("AWA-241: resume lo que se envía y muestra el mensaje exacto antes de compartir", async () => {
+    vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(false);
+    const navShare = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share: navShare });
+    const following = [{ date: "2026-12-17", meals: today.meals }];
+    render(<PlanShareCard today={today} loadFollowing={vi.fn().mockResolvedValue({ days: following })}
+      onShared={vi.fn()} fmt={fmt} />);
+    expect(screen.getByText("1 día · 4 comidas · 1600 kcal por día")).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole("tab", { name: "Semana" })); });
+    expect(screen.getByText("2 días · 8 comidas · 1600 kcal por día")).toBeTruthy();
+    fireEvent.click(screen.getByText("Ver el mensaje"));
+    const preview = screen.getByLabelText("Mensaje que se compartirá");
+    const share = screen.getAllByText("Compartir plan").find((node) => node.closest("button"))!.closest("button")!;
+    await act(async () => { fireEvent.click(share); });
+    expect(navShare.mock.calls[0][0].text).toBe(preview.textContent);
   });
 
   it("solo con el plan del equipo encima aclara que comparte el menú de Hoy", () => {

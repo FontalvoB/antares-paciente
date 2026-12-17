@@ -806,6 +806,22 @@ function WellnessDietDay({
                   onSwap={swapDish}
                   fmt={fmt}
                 >
+                  {/* AWA-241: compartir va justo después del menú del día. */}
+                  {shareToday && (
+                    <PlanShareCard
+                      today={shareToday}
+                      loadFollowing={loadFollowingDays}
+                      onShared={(outcome) =>
+                        showToast(
+                          outcome === "copied"
+                            ? t("Plan copiado. Pégalo en la app donde quieras compartirlo.")
+                            : t("No se pudo compartir el plan. Inténtalo de nuevo."),
+                          outcome === "copied" ? "ok" : "warn",
+                        )
+                      }
+                      fmt={fmt}
+                    />
+                  )}
                   {(serverMenu || legacy) && (
                     <section
                       className="wl-glass wl-diet-preferences-card"
@@ -860,11 +876,11 @@ function WellnessDietDay({
                   )}
                 </PlanTab>
               ))}
-            {tab === "plan" && shareToday && (
+            {tab === "plan" && showAssignedPlan && assigned && shareToday && (
               <PlanShareCard
                 today={shareToday}
                 loadFollowing={loadFollowingDays}
-                menuFromToday={showAssignedPlan && Boolean(assigned)}
+                menuFromToday
                 onShared={(outcome) =>
                   showToast(
                     outcome === "copied"
