@@ -10,3 +10,9 @@ Instrucción común en las cuatro imágenes: *Landscape 4:3 image. Use case phot
 | `shortcut-exercise.webp` | Two purple matte neoprene dumbbells resting parallel and offset on a lilac textured exercise mat, diagonally framed, fitness editorial, soft purple gradient light. |
 | `shortcut-sleep.webp` | One plump white-lilac cotton pillow resting on folded pale lavender bed linen, soft folds and diffuse daylight, calm uncluttered bedroom with no furniture visible. |
 | `shortcut-medications.webp` | Three distinct teal, pale blue and warm yellow capsules arranged on a clean cool grey lavender tabletop with a softly blurred plain white unlabeled medicine bottle to the right in back. Simple and tasteful. |
+
+## Set perlado (ICONOS-PERLA, 2026-12-17)
+
+Las cuatro fotos se reemplazaron por objetos del set perlado (ensalada, frasco de farmacia, mancuernas y almohada con
+luna) sobre el lila `#f3f1fc`, 640 × 360, objeto al 74 % del alto y centrado para que sobreviva al recorte `cover`.
+Origen: IA de Figma (gpt-image-2.5-flare), recorte con Vision. `doctor-avatar.png` no cambia.

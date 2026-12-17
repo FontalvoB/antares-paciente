@@ -10,6 +10,7 @@ import type { Screen } from "../../../types";
 import podcastPhoto from "../../../assets/home-v2/podcast.webp";
 import supplementsPhoto from "../../../assets/home-v2/supplements.webp";
 import communityPhoto from "../../../assets/home-v2/community.webp";
+import academyPhoto from "../../../assets/home-v2/academy.webp";
 // Objetos 3D y fotos de Explorar: exports originales de Figma (P2 · 11 y 02 · Accesos).
 import nutritionArt from "../../../assets/explore/nutrition.webp";
 import exerciseArt from "../../../assets/explore/exercise.webp";
@@ -140,7 +141,7 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "vitals", title: "Signos vitales", label: "Vitales", description: "Mediciones y tendencias.",
-    art: { src: vitalsArt, kind: "photo", tint: tint.sky },
+    art: { src: vitalsArt, kind: "object", tint: tint.sky },
     status: "available", pinned: true, target: { screen: "wellness-vitals" },
   },
   {
@@ -163,7 +164,7 @@ export const CAPABILITIES: readonly Capability[] = [
   // Sin implementación todavía (AWA-207, AWA-208…): Próximamente con Avisar.
   {
     id: "podcast", title: "Podcast", label: "Podcast", description: "Episodios de bienestar con resumen de Vita.",
-    art: { src: podcastArt, kind: "photo", tint: tint.iris },
+    art: { src: podcastArt, kind: "object", tint: tint.iris },
     status: "upcoming", photo: podcastPhoto, rail: true, feature: { photo: podcastFeature },
   },
   {
@@ -174,8 +175,8 @@ export const CAPABILITIES: readonly Capability[] = [
   },
   {
     id: "academy", title: "Academia", label: "Academia", description: "Cursos cortos para tu plan de bienestar.",
-    art: { src: academyArt, kind: "photo", tint: tint.cream },
-    status: "upcoming", rail: true,
+    art: { src: academyArt, kind: "object", tint: tint.cream },
+    status: "upcoming", photo: academyPhoto, rail: true,
   },
   // Comunidad: Próximamente en Explorar e Inicio por decisión del owner (Pase 2,
   // Figma P2 · 11/15); la pantalla `com` sigue existiendo para los accesos previos.
@@ -188,7 +189,7 @@ export const CAPABILITIES: readonly Capability[] = [
   // "Dormir mejor" (Para hoy) aún no tiene módulo propio.
   {
     id: "sleep", title: "Dormir mejor", label: "Dormir", description: "Rutinas y consejos para descansar mejor.",
-    art: { src: sleepArt, kind: "photo", tint: tint.lilac },
+    art: { src: sleepArt, kind: "object", tint: tint.lilac },
     status: "upcoming",
   },
 ];
