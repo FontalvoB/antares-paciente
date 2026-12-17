@@ -1,10 +1,11 @@
 // node e2e/home-explora-review.mjs [before|after] [build-directory] [screenshot-directory]
+// Opcional: HOME_EXPLORA_ENGINE=webkit (guion español como en iOS) y HOME_EXPLORA_SIZE=375x667.
 // HOME-EXPLORA: Para ahora solo con «Tu plan de hoy» y Explora como rejilla de 12 módulos.
 // Captura Inicio completo y la sección Explora (claro/oscuro, texto normal/grande) y mide su altura.
 import assert from "node:assert/strict";
 import { mkdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium, expect } from "playwright/test";
+import { chromium, expect, webkit } from "playwright/test";
 import { installFixture } from "./fixtures/kan173.mjs";
 
 const phase = process.argv[2] ?? "after";
@@ -12,7 +13,9 @@ const dist = resolve(process.argv[3] ?? "dist");
 const out = process.argv[4] ? resolve(process.argv[4]) : null;
 const origin = "http://home-explora.test";
 const timeZoneId = "America/Bogota";
-const browser = await chromium.launch();
+const engine = process.env.HOME_EXPLORA_ENGINE === "webkit" ? webkit : chromium;
+const [W, H] = (process.env.HOME_EXPLORA_SIZE ?? "390x844").split("x").map(Number);
+const browser = await engine.launch();
 
 /** Los 12 módulos de la rejilla, en el orden pedido (fixture con suplementos activos y plan sin bajar de peso). */
 const GRID = [
@@ -21,7 +24,7 @@ const GRID = [
   ["exercise", "Plan de ejercicios"],
   ["assessments", "Evaluación de bienestar"],
   ["nutrition", "Plan nutricional"],
-  ["weight", "Peso"],
+  ["weight", "Salud"],
   ["symptoms", "Síntomas"],
   ["supplements", "Suplementos"],
   ["pace", "Acelerar"],
@@ -116,7 +119,7 @@ async function assertAfter(page) {
   await expect(explore.getByRole("button", { name: "Registrar suplemento o medicamento. 3 tomas hoy", exact: true })).toBeEnabled();
   await expect(explore.getByRole("button", { name: "Registrar síntomas", exact: true })).toBeVisible();
   await expect(explore.getByRole("button", { name: "Acelerar tu plan", exact: true })).toBeVisible();
-  await expect(explore.getByRole("button", { name: /^Registrar peso\. / })).toBeVisible();
+  await expect(explore.getByRole("button", { name: /^Salud\. / })).toBeVisible();
 
   // Próximamente debajo, en tarjetas grandes con «Avisar».
   const soon = explore.locator(".hm2-soon-card");
@@ -145,19 +148,19 @@ try {
   if (out) await mkdir(out, { recursive: true });
   for (const scheme of ["light", "dark"]) {
     for (const largeText of [false, true]) {
-      const tag = `${phase}-390-${scheme}${largeText ? "-texto-grande" : ""}`;
-      const { context, page, errors } = await open({ width: 390, height: 844, scheme, largeText });
+      const tag = `${phase}-${W}${engine === webkit ? "-webkit" : ""}-${scheme}${largeText ? "-texto-grande" : ""}`;
+      const { context, page, errors } = await open({ width: W, height: H, scheme, largeText });
       try {
         const height = await scrollHeight(page);
         report.push({ tag, height });
         if (out) {
-          await page.setViewportSize({ width: 390, height });
+          await page.setViewportSize({ width: W, height });
           await page.waitForTimeout(150);
           await page.screenshot({ path: `${out}/inicio-${tag}.png` });
           const section = page.locator(".hm2-section-discovery");
           await section.scrollIntoViewIfNeeded();
           await section.screenshot({ path: `${out}/explora-${tag}.png` });
-          await page.setViewportSize({ width: 390, height: 844 });
+          await page.setViewportSize({ width: W, height: H });
         }
         if (phase === "after") await assertAfter(page);
         assert.deepEqual(errors, []);

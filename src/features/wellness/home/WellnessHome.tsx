@@ -298,7 +298,8 @@ export function WellnessHome({
       // Sin punto de atención ni estado: acelerar nunca se sugiere con urgencia.
       { id: "pace", art: paceArt, label: "Acelerar", ariaLabel: "Acelerar tu plan",
         onOpen: () => navigate("wellness-pace") },
-      { id: "weight", art: weightArt, label: "Peso", ariaLabel: "Registrar peso",
+      // AWA-217: Peso vive dentro de Salud; la casilla lleva su nombre y conserva el dato.
+      { id: "weight", art: weightArt, label: "Salud",
         statusText: weight.latest?.source === "plan" ? t("Peso inicial")
           : weight.bmi !== null ? t("IMC {value}", { value: bmiNumber.format(weight.bmi) })
           : weightKg != null ? t("{value} kg", { value: decimal.format(weightKg) }) : t("Sin registro"),

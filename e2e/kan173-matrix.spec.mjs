@@ -94,7 +94,7 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   const tiles = actions.getByRole("listitem");
   await expect(tiles).toHaveCount(12);
   await expect(tiles.nth(0)).toContainText("Conectar dispositivo");
-  await expect(tiles.nth(5)).toContainText("Peso");
+  await expect(tiles.nth(5)).toContainText("Salud");
   await expect(tiles.nth(6)).toContainText("Síntomas");
   await expect(tiles.nth(7)).toContainText(/Suplementos|Producto|Comida/);
   await expect(tiles.nth(8)).toContainText("Acelerar");

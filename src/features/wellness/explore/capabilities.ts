@@ -192,7 +192,7 @@ export const CAPABILITIES: readonly Capability[] = [
 
 /**
  * Rejilla de módulos del Explora de Inicio (HOME-EXPLORA): 12 en 4 filas de 3,
- * en el orden que pidió el owner. `weight`, `symptoms` y `pace` son los
+ * en el orden que pidió el owner. `weight` (Salud, AWA-217), `symptoms` y `pace` son los
  * accesos que venían de Para ahora; `supplements` muestra Suplementos,
  * Producto o Comida con la misma lógica de entonces.
  */

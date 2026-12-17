@@ -118,9 +118,9 @@ describe("accesos de Explora (antes en Para ahora)", () => {
     for (const art of arts) expect(art?.nextElementSibling?.className).toBe("hm2-module-label");
     // Etiquetas cortas de una palabra; el nombre accesible conserva la acción completa.
     expect(shortcuts.map((el) => el.querySelector(".hm2-module-label")?.textContent))
-      .toEqual(["Peso", "Síntomas", "Suplementos", "Acelerar"]);
+      .toEqual(["Salud", "Síntomas", "Suplementos", "Acelerar"]);
     expect(within(quick()).getByRole("button", { name: "Acelerar tu plan" })).toBe(shortcuts[3]);
-    expect(within(quick()).getByRole("button", { name: "Registrar peso. IMC 27,4" })).toBe(shortcuts[0]);
+    expect(within(quick()).getByRole("button", { name: "Salud. IMC 27,4" })).toBe(shortcuts[0]);
     expect(within(quick()).getByRole("button", { name: /^Conectar dispositivo\. / }).textContent).toBe("Conectar dispositivo");
     expect(container.querySelector(".hm2-carousel")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Atajos directos" })).toBeNull();
@@ -186,13 +186,13 @@ describe("accesos de Explora (antes en Para ahora)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("abre la vista de peso; el traspaso al cierre vive en la vista", () => {
+  it("Salud abre wellness-health con el dato de peso; el traspaso al cierre vive en la vista", () => {
     state.motor = { kind: "ready", day: {
       today: 11, todayLocalDate: "2026-12-11", personId: "test-person", status: { state: "active" },
       logStatus: "open", streak: 0,
     } };
     mount();
-    const action = within(quick()).getByLabelText("Registrar peso. IMC 27,4");
+    const action = within(quick()).getByLabelText("Salud. IMC 27,4");
     expect(action.hasAttribute("aria-haspopup")).toBe(false);
     fireEvent.click(action);
     expect(state.navigate).toHaveBeenCalledWith("wellness-health");
