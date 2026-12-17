@@ -31,6 +31,7 @@ import {
   type MeResult,
   type MeSubmitAnswer,
 } from "../utils/healthTestsApi";
+import { ModuleHeading } from "../components/shell";
 import { AssessmentResults } from "../components/tests/AssessmentResults";
 import { TestWizard, type WizardExtras } from "../components/tests/TestWizard";
 import {
@@ -447,9 +448,11 @@ export function TestsPage() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="kicker">{t("Agentic Wellness AI · PERFIL DE SALUD")}</div>
               <div className="h2">
-                {openId !== null
-                  ? t(displayedTitle || theme.kicker)
-                  : t("Evaluaciones de bienestar")}
+                {openId !== null ? (
+                  t(displayedTitle || theme.kicker)
+                ) : (
+                  <ModuleHeading module="assessments">{t("Evaluaciones de bienestar")}</ModuleHeading>
+                )}
               </div>
             </div>
             {canSkip && (

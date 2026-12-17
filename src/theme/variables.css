@@ -478,6 +478,11 @@ ion-app {
   --ui-target: 44px;
   --ui-icon-sm: 20px;
   --ui-icon-md: 24px;
+  /* Marca de módulo (ModuleMark): crece con el título entre estos topes. En px
+     y no en rem, porque en el WebView el rem sigue el texto grande de iOS y la
+     marca acabaría comiéndose el ancho del título. */
+  --ui-module-mark-min: 28px;
+  --ui-module-mark-max: 44px;
   --ui-header-h: 44px;
   --ui-dock-h: 64px;
   --ui-dock-space: 96px; /* reserva de scroll bajo el dock */

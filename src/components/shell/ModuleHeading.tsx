@@ -3,6 +3,7 @@ import { IonIcon } from "@ionic/react";
 import {
   barbellOutline,
   callOutline,
+  clipboardOutline,
   compassOutline,
   flagOutline,
   leafOutline,
@@ -45,6 +46,7 @@ export const MODULE_MARKS = {
   goal: { icon: flagOutline, accent: "amber" },
   notifications: { icon: notificationsOutline, accent: "iris" },
   privacy: { icon: lockClosedOutline, accent: "iris" },
+  assessments: { icon: clipboardOutline, accent: "iris" },
 } as const satisfies Record<string, { icon: string; accent: Accent }>;
 
 export type ModuleMarkId = keyof typeof MODULE_MARKS;

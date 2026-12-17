@@ -1,8 +1,10 @@
 /* Marca de módulo junto al título (ModuleHeading). La forma es la de Signos
    vitales: círculo perlado con borde de superficie y un anillo fino; aquí el
-   anillo y el tinte toman el acento del módulo (`--ui-module-*`). Las medidas
-   van en `em` del título, así que la marca crece con el texto grande de iOS y
-   mantiene su proporción en un h1 o en el h2 de una hoja. */
+   anillo y el tinte toman el acento del módulo (`--ui-module-*`). La marca
+   mide 1.2em del título, entre dos topes fijos: con el texto grande de iOS no
+   se come el ancho del título. `anywhere` (y no `break-word`) deja que el
+   ancho mínimo del título baje, para que una palabra larga con el texto grande
+   se parta dentro de la pantalla en vez de ensanchar el encabezado. */
 .ui-module-heading {
   display: inline-flex;
   align-items: center;
@@ -10,7 +12,7 @@
   max-width: 100%;
   vertical-align: middle;
 }
-.ui-module-heading-text { min-width: 0; overflow-wrap: break-word; }
+.ui-module-heading-text { min-width: 0; overflow-wrap: anywhere; }
 
 .ui-module-mark {
   --module-accent: var(--ui-module-iris);
@@ -18,8 +20,8 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: clamp(1.75rem, 1.2em, 2.75rem);
-  height: clamp(1.75rem, 1.2em, 2.75rem);
+  width: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
+  height: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
   border: 2px solid var(--ui-surface);
   border-radius: 50%;
   background: radial-gradient(circle at 40% 32%, var(--ui-surface), var(--module-soft) 85%);
