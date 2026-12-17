@@ -50,8 +50,9 @@
   position: relative;
   display: grid;
   /* Centros de Figma a 343 pt: 34 / 103 / 171.5 / 240 / 309. */
-  /* minmax(0, …): con texto grande las columnas no crecen; la etiqueta se
-     acorta con elipsis (el nombre accesible sigue completo). */
+  /* minmax(0, …): las columnas no crecen. Con texto grande la barra pasa a
+     dos filas (dynamic-type.css) y la etiqueta tiene tope de tamaño, así que
+     se lee completa; la elipsis queda solo como red de seguridad. */
   grid-template-columns: minmax(0, 68fr) minmax(0, 70fr) minmax(0, 67fr) minmax(0, 70fr) minmax(0, 68fr);
   align-items: center;
   max-width: var(--ui-dock-max-w);
