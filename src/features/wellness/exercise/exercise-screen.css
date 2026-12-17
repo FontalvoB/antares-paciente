@@ -127,6 +127,8 @@
   background: var(--ui-primary);
   transform: translateX(calc((var(--fill) - 1) * 100%));
 }
+/* El actual empieza como un punto entero: con 1 % se veía una raya suelta. */
+.ex-track i.is-current::before { transform: translateX(max(calc((var(--fill) - 1) * 100%), calc(8px - 100%))); }
 
 /* «¿Algo te molesta hoy?» ----------------------------------------------- */
 .ex-check-chip {
@@ -307,7 +309,8 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
   display: grid;
   grid-template-columns: repeat(7, minmax(max(44px, 2.875rem), 1fr));
   margin: 0;
-  padding: 0 calc(var(--ex-gutter) - var(--ui-space-2));
+  /* En 375 pt cada columna necesita todo su ancho para «Movilidad». */
+  padding: 0 max(4px, calc(var(--ex-gutter) - var(--ui-space-5)));
   overflow: auto hidden;
   list-style: none;
   scrollbar-width: none;
@@ -364,7 +367,7 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
 .ex-week-name {
   min-height: 1.2em;
   font: 550 .75rem/1.2 var(--ui-font-sans);
-  letter-spacing: -.015em;
+  letter-spacing: -.025em;
   white-space: nowrap;
 }
 .ex-week-detail {
@@ -521,7 +524,7 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ex-demo-b {
+  .ex-demo .ex-demo-b {
     display: none;
     animation: none;
   }
@@ -699,3 +702,6 @@ body:has(ion-modal.ex-check-sheet.show-modal) .sos-layer ion-button.sos-quick-ac
     --handle-background-checked: var(--ui-on-primary);
   }
 }
+
+/* Con texto grande, los nombres largos se parten por sílaba, no a media letra. */
+:is(.ex-hero-title, .ex-item-name, .ex-session-name, .ex-unlock-copy strong, .ex-week-detail strong) { hyphens: auto; -webkit-hyphens: auto; }
