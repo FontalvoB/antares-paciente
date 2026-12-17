@@ -1,11 +1,7 @@
 import { useContext, useRef, useState, type ReactNode } from "react";
 import { IonButton, IonIcon, IonPopover } from "@ionic/react";
 import { useReducedMotion } from "framer-motion";
-import {
-  barbellOutline, calendarOutline, checkmarkDoneOutline, clipboardOutline, ellipsisHorizontal,
-  homeOutline, leafOutline, medkitOutline, notificationsOutline, peopleOutline, personOutline,
-  sunnyOutline, timeOutline,
-} from "ionicons/icons";
+import { clipboardOutline, ellipsisHorizontal, homeOutline, notificationsOutline, personOutline } from "ionicons/icons";
 import { useApp } from "../context/AppContext";
 import { useI18n } from "../i18n/I18nContext";
 import type { Screen } from "../types";
@@ -13,15 +9,16 @@ import { LanguageToggle } from "./LanguageToggle";
 import { BackButton } from "./shell/BackButton";
 import { SCREEN_LABELS } from "./shell/screen-labels";
 import { ScreenPeekContext } from "./shell/screen-peek";
+import { MODULE_MARKS } from "./shell/ModuleHeading";
 
 const primary = [
-  ["home", "Inicio", homeOutline], ["wellness-diet", "Nutrición", leafOutline],
-  ["wellness-exercise", "Ejercicio", barbellOutline], ["prof", "Perfil", personOutline],
+  ["home", "Inicio", homeOutline], ["wellness-diet", "Nutrición", MODULE_MARKS.nutrition.icon],
+  ["wellness-exercise", "Ejercicio", MODULE_MARKS.exercise.icon], ["prof", "Perfil", personOutline],
 ] as const;
 const more = [
-  ["wellness-plan", "Tu Plan de Bienestar", calendarOutline], ["protocol", "Protocolo de hoy", sunnyOutline],
-  ["wellness-checkin", "Cerrar el día", checkmarkDoneOutline], ["com", "Comunidad", peopleOutline],
-  ["medications", "Control de medicamentos", medkitOutline], ["wellness-notifications", "Notificaciones", timeOutline],
+  ["wellness-plan", "Tu Plan de Bienestar", MODULE_MARKS.plan.icon], ["protocol", "Protocolo de hoy", MODULE_MARKS.protocol.icon],
+  ["wellness-checkin", "Cerrar el día", MODULE_MARKS["close-day"].icon], ["com", "Comunidad", MODULE_MARKS.community.icon],
+  ["medications", "Control de medicamentos", MODULE_MARKS.medications.icon], ["wellness-notifications", "Notificaciones", MODULE_MARKS.notifications.icon],
 ] as const;
 
 export function PatientMenu({ leading, extraActions, onInbox, onNotifications }: {

@@ -59,6 +59,7 @@
   font: 600 .9375rem/1.3 var(--ui-font-sans);
 }
 .ex-eyebrow ion-icon { font-size: 1.25rem; }
+.ex-eyebrow .ui-module-mark { margin-inline-end: var(--ui-space-1); }
 .ex-hero.is-done .ex-eyebrow { color: var(--ui-success); font-weight: 700; }
 .ex-hero-title {
   margin: var(--ui-space-1) 0 0;

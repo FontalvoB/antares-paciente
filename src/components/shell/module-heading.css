@@ -1,0 +1,77 @@
+/* Marca de módulo junto al título (ModuleHeading). La forma es la de Signos
+   vitales: círculo perlado con borde de superficie y un anillo fino; aquí el
+   anillo y el tinte toman el acento del módulo (`--ui-module-*`). La marca
+   mide 1.2em del título, entre dos topes fijos: con el texto grande de iOS no
+   se come el ancho del título. `anywhere` (y no `break-word`) deja que el
+   ancho mínimo del título baje, para que una palabra larga con el texto grande
+   se parta dentro de la pantalla en vez de ensanchar el encabezado.
+   La marca se centra en la PRIMERA línea del título (como un icono de iOS
+   junto a un título grande): con el texto grande el título ocupa varias
+   líneas y centrarla en el bloque la dejaba suelta. Con una sola línea el
+   resultado es el mismo que centrar. */
+/* El tamaño se declara en los dos: ModuleMark también se usa suelto (Ejercicio,
+   junto a «Sesión de hoy»), fuera de un .ui-module-heading. */
+.ui-module-heading,
+.ui-module-mark {
+  --module-mark-size: clamp(var(--ui-module-mark-min), 1.2em, var(--ui-module-mark-max));
+}
+.ui-module-heading {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: min(.4em, var(--ui-module-mark-gap-max));
+  max-width: 100%;
+  vertical-align: middle;
+}
+.ui-module-heading-text {
+  min-width: 0;
+  margin-top: max(0px, calc((var(--module-mark-size) - 1lh) / 2));
+  overflow-wrap: anywhere;
+}
+
+.ui-module-mark {
+  --module-accent: var(--ui-module-iris);
+  --module-soft: var(--ui-module-iris-soft);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--module-mark-size);
+  height: var(--module-mark-size);
+  margin-top: max(0px, calc((1lh - var(--module-mark-size)) / 2));
+  border: 2px solid var(--ui-surface);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, var(--ui-surface), var(--module-soft) 85%);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--module-accent) 22%, transparent),
+    0 5px 12px -5px color-mix(in srgb, var(--module-accent) 45%, transparent);
+  color: var(--module-accent);
+}
+.ui-module-mark ion-icon { width: 58%; height: 58%; }
+
+.ui-module-mark[data-accent="mint"] { --module-accent: var(--ui-module-mint); --module-soft: var(--ui-module-mint-soft); }
+.ui-module-mark[data-accent="sky"] { --module-accent: var(--ui-module-sky); --module-soft: var(--ui-module-sky-soft); }
+.ui-module-mark[data-accent="aqua"] { --module-accent: var(--ui-module-aqua); --module-soft: var(--ui-module-aqua-soft); }
+.ui-module-mark[data-accent="rose"] { --module-accent: var(--ui-module-rose); --module-soft: var(--ui-module-rose-soft); }
+.ui-module-mark[data-accent="amber"] { --module-accent: var(--ui-module-amber); --module-soft: var(--ui-module-amber-soft); }
+.ui-module-mark[data-accent="lilac"] { --module-accent: var(--ui-module-lilac); --module-soft: var(--ui-module-lilac-soft); }
+
+/* Tamaños de accesibilidad (AX1 o más; 15.5rem son unos 430 px con el texto
+   a 28 px): como pide la HIG, lo que iba en fila se apila. La marca sube sobre
+   el título y le deja todo el ancho, para que «Explorar» no se parta. */
+@container app (width < 15.5rem) {
+  .ui-module-heading {
+    flex-direction: column;
+    gap: min(.2em, var(--ui-module-mark-gap-max));
+  }
+  .ui-module-heading-text,
+  .ui-module-heading .ui-module-mark { margin-top: 0; }
+}
+
+/* El glifo se asienta al entrar en la pantalla: escala y opacidad, sin rebote. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-module-mark ion-icon {
+    animation: ui-module-mark-in 280ms 80ms var(--motion-ease-out) backwards;
+  }
+}
+@keyframes ui-module-mark-in {
+  from { opacity: 0; transform: scale(.6); }
+}

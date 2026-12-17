@@ -38,6 +38,8 @@ vi.mock("../../../utils/authApi", async (original) => ({
   getAccessToken: () => mocks.token,
 }));
 vi.mock("@ionic/react", () => ({
+  // La marca del encabezado (ModuleHeading) pinta un IonIcon decorativo.
+  IonIcon: () => <span aria-hidden="true" />,
   IonButton: ({ children, onClick, disabled }: ComponentProps<"button">) =>
     <button type="button" {...{ onClick, disabled }}>{children}</button>,
   IonCheckbox: ({ children, checked, onIonChange }: {

@@ -178,7 +178,7 @@ function VitalsContent({ owner, server }: { owner: string; server: boolean }) {
 
   return (
     <div className="wv-content" ref={content}>
-      <VitalsOverview title={t("Signos vitales")} titleRef={title} icon
+      <VitalsOverview title={t("Signos vitales")} titleRef={title} module="vitals"
         onOpenRecords={() => openTab(index)}
         onOpenMetric={id => openTab(VITAL_TAB_IDS.indexOf(id))}
         reading={id => {

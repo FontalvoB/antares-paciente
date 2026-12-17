@@ -4,6 +4,7 @@ import { batteryHalfOutline, bluetooth, createOutline, footstepsOutline, heart, 
 import { useI18n } from "../i18n/I18nContext";
 import { WEARABLE_ENABLED } from "../utils/features";
 import { WatchIcon3D } from "./icons3d";
+import { ModuleHeading, type ModuleMarkId } from "./shell/ModuleHeading";
 import "./vitals-overview.css";
 
 const summaryMetrics = [
@@ -30,13 +31,13 @@ interface VitalsOverviewProps {
   onOpenRecords: () => void;
   /** Con destino, cada acceso es un botón que abre esa medición. */
   onOpenMetric?: (metric: SummaryMetric) => void;
-  /** Ícono de la pantalla junto al título. */
-  icon?: boolean;
+  /** Marca del módulo junto al título (la pieza común de los encabezados). */
+  module?: ModuleMarkId;
   onSync?: () => void;
   syncing?: boolean;
 }
 
-export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecords, onOpenMetric, icon, onSync, syncing }: VitalsOverviewProps) {
+export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecords, onOpenMetric, module, onSync, syncing }: VitalsOverviewProps) {
   const { t } = useI18n();
   const canOpenWearable = WEARABLE_ENABLED && !!wearable;
   const connected = canOpenWearable && wearable.connected;
@@ -54,8 +55,7 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
       <header className="vo-head">
         <span className="vo-kicker">{t("Registro de mediciones")}</span>
         <div className="vo-title-row">
-          {icon && <VitalsMark />}
-          <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+          <h1 ref={titleRef} tabIndex={-1}>{module ? <ModuleHeading module={module}>{title}</ModuleHeading> : title}</h1>
           <IonBadge className="vo-status" data-state={connected ? "on" : connecting ? "busy" : "off"}>
             {t(canOpenWearable ? status : "Registro manual")}
             {connected && wearable.battery !== undefined && <span><IonIcon icon={batteryHalfOutline} /> {wearable.battery}%</span>}
@@ -106,17 +106,5 @@ export function VitalsOverview({ title, titleRef, wearable, reading, onOpenRecor
         )}
       </div>
     </div>
-  );
-}
-
-/** Corazón con pulso dentro del mismo aro claro del reloj. */
-function VitalsMark() {
-  return (
-    <span className="vo-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
-        <path className="vo-mark-heart" d="M16 27.2C9.4 22.6 4 18 4 12.1 4 8 7.1 5 10.8 5c2.2 0 4.1 1.1 5.2 2.9C17.1 6.1 19 5 21.2 5 24.9 5 28 8 28 12.1c0 5.9-5.4 10.5-12 15.1Z" />
-        <path className="vo-mark-pulse" d="M7.5 15.5h4.2l2-4.4 3.6 8.2 2-3.8h5.2" />
-      </svg>
-    </span>
   );
 }

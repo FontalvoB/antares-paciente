@@ -1,4 +1,5 @@
 import { CompletionCheck } from "../components/CompletionCheck";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import { PerlaOrb } from "../../../components/brand/PerlaOrb";
 import { VitaPearl } from "../../../components/brand/vita-pearl/VitaPearl";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
@@ -457,7 +458,7 @@ export function WellnessCloseDay() {
             <div className="wc-hero-head">
               <div className="wc-hero-copy">
                 {canSubmit && <time className="wc-date" dateTime={date}>{formattedDate}</time>}
-                <h1 className="wc-title">{t("Cerrar el día")}</h1>
+                <h1 className="wc-title"><ModuleHeading module="close-day">{t("Cerrar el día")}</ModuleHeading></h1>
                 {canSubmit && <p>{t("Un momento para ti.")}</p>}
               </div>
               {canSubmit && (
@@ -535,7 +536,7 @@ export function WellnessCloseDay() {
                 <CompletionCheck animate={fresh && !reducedMotion} />
               </div>
               <time className="wc-date" dateTime={date}>{formattedDate}</time>
-              <h1 className="wc-title" ref={title} tabIndex={-1}>{t("Día cerrado")}</h1>
+              <h1 className="wc-title" ref={title} tabIndex={-1}><ModuleHeading module="close-day">{t("Día cerrado")}</ModuleHeading></h1>
               <p className="wc-status" role="status">{statusMessage}</p>
             </header>
             <CloseDaySummary data={summary} />

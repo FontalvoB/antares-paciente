@@ -1,4 +1,5 @@
 import { PatientSheet } from "../../../components/shell/PatientSheet";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   IonButton,
@@ -228,7 +229,7 @@ export function ExploreSheet({
 
   return (
     <PatientSheet
-      heading={t("Explorar")} headingId="xp-title" onRequestClose={onDismiss}
+      heading={<ModuleHeading module="explore">{t("Explorar")}</ModuleHeading>} headingId="xp-title" onRequestClose={onDismiss}
       className="hm2-explore-sheet xp-modal"
       isOpen={isOpen}
       onDidDismiss={() => {

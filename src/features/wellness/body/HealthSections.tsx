@@ -1,9 +1,10 @@
 import { useId, type ReactNode } from "react";
 import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonModal, IonNote, IonSelect, IonSelectOption } from "@ionic/react";
 import {
-  bodyOutline, chevronForward, close, flagOutline, heartOutline, informationCircleOutline,
-  pieChartOutline, resizeOutline, scaleOutline, speedometerOutline, statsChartOutline, swapHorizontalOutline, watchOutline,
+  bodyOutline, chevronForward, close, ellipseOutline, flagOutline, handLeftOutline, informationCircleOutline, linkOutline,
+  pieChartOutline, resizeOutline, scaleOutline, swapHorizontalOutline,
 } from "ionicons/icons";
+import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
 import { useReducedMotion } from "framer-motion";
 import { useI18n } from "../../../i18n/I18nContext";
 import { BMI_SCALE, WHO_BMI_CATEGORIES, bmiValue, type WhoBmiCategory } from "./bmi";
@@ -79,7 +80,7 @@ export function HealthBmiCard({ bmi, category, minor, onOpen, children }: {
   return (
     <section className="hm2-wt-card hl-bmi" aria-labelledby="hl-bmi-title">
       <div className="hl-card-head">
-        <span className="hl-glyph" data-tone="body" aria-hidden="true"><IonIcon icon={speedometerOutline} /></span>
+        <span className="hl-glyph" data-tone="body" aria-hidden="true"><IonIcon icon={bodyOutline} /></span>
         <h2 id="hl-bmi-title" className="hm2-wt-label">{t("Índice de masa corporal")}</h2>
         {label && <span className="hl-chip" data-category={category}>{t("{category} · OMS", { category: t(label) })}</span>}
       </div>
@@ -199,8 +200,8 @@ export function HealthBmiSheet({ open, onClose, bmi, category, minor, weightKg, 
 
 const MEASURE_META: Record<MeasureId, { label: string; icon: string; unit: "cm" | "%"; empty: string }> = {
   waist: { label: "Cintura", icon: resizeOutline, unit: "cm", empty: "Anótala en tu cierre del día" },
-  hip: { label: "Cadera", icon: bodyOutline, unit: "cm", empty: "La registra tu equipo en consulta" },
-  wrist: { label: "Muñeca", icon: watchOutline, unit: "cm", empty: "La registra tu equipo en consulta" },
+  hip: { label: "Cadera", icon: ellipseOutline, unit: "cm", empty: "La registra tu equipo en consulta" },
+  wrist: { label: "Muñeca", icon: handLeftOutline, unit: "cm", empty: "La registra tu equipo en consulta" },
   body_fat: { label: "% de grasa", icon: pieChartOutline, unit: "%", empty: "Lo registra tu equipo con bioimpedancia" },
 };
 
@@ -304,19 +305,19 @@ export function HealthLinks({ vitals, progress, onVitals, onProgress }: {
   return (
     <section className="hl-section" aria-labelledby="hl-links-title">
       <h2 id="hl-links-title" className="hl-section-title">
-        <IonIcon icon={heartOutline} aria-hidden="true" />
+        <IonIcon icon={linkOutline} aria-hidden="true" />
         {t("También es tu salud")}
       </h2>
       <IonList inset className="hl-list">
         <IonItem button detail className="hl-link" lines="full" onClick={onVitals}>
-          <span className="hl-glyph" data-tone="vitals" slot="start" aria-hidden="true"><IonIcon icon={heartOutline} /></span>
+          <span className="hl-glyph" data-tone={MODULE_MARKS.vitals.accent} slot="start" aria-hidden="true"><IonIcon icon={MODULE_MARKS.vitals.icon} /></span>
           <IonLabel>
             <h3>{t("Signos vitales")}</h3>
             <p>{vitals ?? t("Pulso, presión, oxígeno, sueño y más")}</p>
           </IonLabel>
         </IonItem>
         <IonItem button detail className="hl-link" lines="none" onClick={onProgress}>
-          <span className="hl-glyph" data-tone="year" slot="start" aria-hidden="true"><IonIcon icon={statsChartOutline} /></span>
+          <span className="hl-glyph" data-tone={MODULE_MARKS.year.accent} slot="start" aria-hidden="true"><IonIcon icon={MODULE_MARKS.year.icon} /></span>
           <IonLabel>
             <h3>{t("Progreso del año")}</h3>
             <p>{progress ?? t("Tu adherencia y tus curvas del plan")}</p>

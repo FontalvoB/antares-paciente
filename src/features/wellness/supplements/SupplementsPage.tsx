@@ -28,7 +28,7 @@ import {
 } from "../../../utils/medicationsApi";
 import { success } from "../../../services/haptics";
 import { ProgressRing } from "../../../components/ia/ProgressRing";
-import capsuleArt from "../../../assets/explore/medications.webp";
+import { InsightArt } from "../home/InsightArt";
 import {
   activeSupplements,
   groupByDayPart,
@@ -293,9 +293,7 @@ export function SupplementsPage() {
             className="sp-card sp-welcome"
             aria-labelledby="sp-welcome-title"
           >
-            <span className="sp-welcome-art" aria-hidden="true">
-              <img src={capsuleArt} alt="" />
-            </span>
+            <InsightArt name="supplements" size="xl" className="sp-welcome-art" />
             <h2 id="sp-welcome-title">{t("Empieza tu rutina")}</h2>
             <p>
               {canManage

@@ -374,6 +374,25 @@ ion-app {
   --ui-step-emotional: #94570f; /* 5.8:1 */
   --ui-step-chest: #6b3fc6; /* 6.7:1 */
 
+  /* Acento de cada módulo en su marca de encabezado (ModuleMark). Son las
+     familias de tinte de Explora, en armonía con el iris de marca: el glifo usa
+     el acento y el círculo perlado se funde hacia el tinte suave.
+     Contraste glifo/tinte (≥ 3:1 para iconos; entre paréntesis, sobre #fff). */
+  --ui-module-iris: var(--ui-primary); /* 4.9:1 (6.0:1) */
+  --ui-module-iris-soft: var(--ui-primary-soft);
+  --ui-module-mint: var(--ui-success); /* 4.4:1 (4.9:1) */
+  --ui-module-mint-soft: var(--ui-success-soft);
+  --ui-module-sky: #1f5f99; /* 5.8:1 (6.7:1) */
+  --ui-module-sky-soft: #e4f1fb;
+  --ui-module-aqua: #0e6873; /* 5.8:1 (6.5:1) */
+  --ui-module-aqua-soft: #e5f6f8;
+  --ui-module-rose: var(--ui-step-vitals); /* 5.4:1 (6.2:1) */
+  --ui-module-rose-soft: #fbeaf3;
+  --ui-module-amber: var(--ui-step-emotional); /* 5.3:1 (5.8:1) */
+  --ui-module-amber-soft: #fbf4e2;
+  --ui-module-lilac: var(--ui-step-chest); /* 5.8:1 (6.7:1) */
+  --ui-module-lilac-soft: #f1ecfb;
+
   /* Series de datos de Nutrición (barras de macros, agua). ≥ 3:1 sobre #ffffff. */
   --ui-data-carbs: #1a8ea2; /* 3.9:1 */
   --ui-data-fat: #2f9e68; /* 3.4:1 */
@@ -459,6 +478,12 @@ ion-app {
   --ui-target: 44px;
   --ui-icon-sm: 20px;
   --ui-icon-md: 24px;
+  /* Marca de módulo (ModuleMark): crece con el título entre estos topes. En px
+     y no en rem, porque en el WebView el rem sigue el texto grande de iOS y la
+     marca acabaría comiéndose el ancho del título. */
+  --ui-module-mark-min: 28px;
+  --ui-module-mark-max: 44px;
+  --ui-module-mark-gap-max: 12px;
   --ui-header-h: 44px;
   --ui-dock-h: 64px;
   --ui-dock-space: 96px; /* reserva de scroll bajo el dock */
@@ -559,6 +584,17 @@ ion-app {
     --ui-step-vitals: var(--ui-danger);
     --ui-step-emotional: var(--ui-warning);
     --ui-step-chest: #d8b0ff;
+    /* Marcas de módulo en oscuro: glifo claro sobre tinte profundo (≥ 6.9:1). */
+    --ui-module-mint-soft: var(--ui-success-soft);
+    --ui-module-sky: #9fcbf2;
+    --ui-module-sky-soft: #1c3550;
+    --ui-module-aqua: #7fd6df;
+    --ui-module-aqua-soft: #153c42;
+    --ui-module-rose: #ffadc8;
+    --ui-module-rose-soft: #4c2236;
+    --ui-module-amber: var(--ui-warning);
+    --ui-module-amber-soft: var(--ui-warning-soft);
+    --ui-module-lilac-soft: #3a2a5c;
     --ui-data-carbs: #6ed7e6;
     --ui-data-fat: var(--ui-success);
     --ui-data-water: #c2a3ff;

@@ -1,13 +1,7 @@
 import type { CSSProperties } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
-import {
-  barbellOutline,
-  checkmark,
-  giftOutline,
-  heartOutline,
-  happyOutline,
-  restaurantOutline,
-} from "ionicons/icons";
+import { checkmark, giftOutline, happyOutline } from "ionicons/icons";
+import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import type { ProtocolStepId } from "../state/wellness-home-store";
@@ -17,10 +11,11 @@ import {
 } from "./home-protocol-steps";
 import type { HomeToday } from "./home-today";
 
-const ICONS: Record<ProtocolStepId, string> = {
-  exercise: barbellOutline,
-  diet: restaurantOutline,
-  vitals: heartOutline,
+/** Los pasos que son módulos llevan la marca del módulo (`MODULE_MARKS`). */
+export const ICONS: Record<ProtocolStepId, string> = {
+  exercise: MODULE_MARKS.exercise.icon,
+  diet: MODULE_MARKS.nutrition.icon,
+  vitals: MODULE_MARKS.vitals.icon,
   emotional: happyOutline,
   chest: giftOutline,
 };

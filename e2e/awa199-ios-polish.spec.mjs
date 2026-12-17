@@ -101,14 +101,13 @@ async function openProgram(page) {
   ).toBeVisible();
 }
 
+/** El plan ya no tiene tarjetas de módulo (.wp-card): se entra por la pestaña
+ *  Nutrición de la barra inferior, la entrada real de la app. */
 async function openNutrition(page) {
-  await openProgram(page);
-  await button(page, "Continuar mi plan").click();
-  await page
-    .locator(".wp-card")
-    .filter({ has: page.getByRole("heading", { name: t("Dieta") }) })
-    .getByRole("button", { name: t("Abrir módulo"), exact: true })
-    .click();
+  await button(
+    page.getByRole("navigation", { name: t("Secciones") }),
+    "Nutrición",
+  ).click();
   await expect(
     page.getByRole("heading", { name: t("Nutrición"), exact: true }),
   ).toBeVisible();

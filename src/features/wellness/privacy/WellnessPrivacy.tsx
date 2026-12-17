@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { ModuleHeading } from "../../../components/shell/ModuleHeading";
 import type { ReactNode } from "react";
 import { Capacitor } from "@capacitor/core";
 import { IonAlert, IonButton, IonCheckbox } from "@ionic/react";
@@ -225,7 +226,7 @@ export function WellnessPrivacy() {
         <main className="wellness-privacy">
           <header>
             {/* Volver: lo pinta la barra común con el historial (aw-ux-base). */}
-            <h1 ref={title} tabIndex={-1}>{t("Privacidad y datos")}</h1>
+            <h1 ref={title} tabIndex={-1}><ModuleHeading module="privacy">{t("Privacidad y datos")}</ModuleHeading></h1>
           </header>
 
           <AccountLegalSummary />

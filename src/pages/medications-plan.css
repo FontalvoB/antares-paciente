@@ -25,12 +25,6 @@
   --background: var(--wm-icon-bg);
   --color: var(--wm-icon-ink);
 }
-.medications-page .medications-heading-icon {
-  border-radius: 50%;
-  border: 1px solid var(--wm-pill-line);
-  color: var(--wm-stage-ink);
-  background: var(--wm-surface);
-}
 /* Acciones secundarias del módulo (recordatorios, actualizar): dentro del
    contenido, bajo las pestañas; la barra común no se repite. */
 .medications-page .medications-secondary-actions {

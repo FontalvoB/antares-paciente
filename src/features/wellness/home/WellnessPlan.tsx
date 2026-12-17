@@ -50,7 +50,7 @@ export function WellnessPlan() {
   });
 
   return (
-    <WellnessFrame title={t("Tu Plan de Bienestar")}>
+    <WellnessFrame title={t("Tu Plan de Bienestar")} module="plan">
       <WellnessPlanOverview
         data={{ ...data, ...(counts ?? { batteriesTotal: 0, batteriesCompleted: 0 }) }}
         day={day}

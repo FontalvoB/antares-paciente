@@ -149,20 +149,7 @@
   .wv-content .vo-status { padding-inline: 6px; }
 }
 .wv-content .vo-title-row { flex-wrap: wrap; gap: 6px 9px; }
-.wv-content .vo-title-row h1 { flex: 1 0 auto; max-width: calc(100% - 46px); }
-.vo-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--wm-surface-solid);
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 32%, var(--wm-surface-solid), var(--wm-pill-bg) 85%);
-  box-shadow: 0 0 0 2px var(--wm-ring-track), 0 5px 12px -4px var(--wm-ring-track);
-}
-.vo-mark-heart { fill: var(--wm-violet); }
-.vo-mark-pulse { stroke: var(--wm-surface-solid); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; }
+.wv-content .vo-title-row h1 { flex: 1 0 auto; max-width: 100%; }
 /* Cinco en fila; con texto grande pasan a menos columnas en vez de encimarse. */
 .wv-content .wearable-summary { grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
 .wv-content .wearable-summary-item.is-link {
@@ -181,6 +168,4 @@
 @media (prefers-reduced-motion: no-preference) {
   .wv-content .is-link { transition: transform 200ms var(--motion-ease-out); }
   .wv-content .is-link:active { transform: scale(.94); transition-duration: 70ms; }
-  .vo-mark-pulse { animation: vo-pulse 700ms 180ms var(--motion-ease-out) backwards; }
 }
-@keyframes vo-pulse { from { stroke-dashoffset: 34; } }

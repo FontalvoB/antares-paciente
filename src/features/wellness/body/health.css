@@ -21,8 +21,10 @@
   color: var(--ui-primary);
   font-size: 17px;
 }
-.hl-glyph[data-tone="vitals"] { background: var(--ui-step-vitals-soft, var(--ui-danger-soft)); color: var(--ui-step-vitals); }
-.hl-glyph[data-tone="year"] { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+/* Enlaces a otro módulo: el acento de su marca (MODULE_MARKS[x].accent), no uno propio. */
+.hl-glyph[data-tone="body"] { background: var(--ui-module-amber-soft); color: var(--ui-module-amber); }
+.hl-glyph[data-tone="sky"] { background: var(--ui-module-sky-soft); color: var(--ui-module-sky); }
+.hl-glyph[data-tone="iris"] { background: var(--ui-module-iris-soft); color: var(--ui-module-iris); }
 ion-item .hl-glyph[slot="start"] { margin-inline-end: var(--ui-space-3); }
 
 /* Chip de categoría: verde solo en «Peso normal»; el resto, ámbar suave (sin alarma roja). */

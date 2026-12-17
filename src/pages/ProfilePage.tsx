@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ModuleHeading } from "../components/shell/ModuleHeading";
 import {
   IonAlert,
   IonAvatar,
@@ -271,7 +272,7 @@ export function ProfilePage() {
                 {/* Cabecera común (aw-ux-base): volver, SOS, avisos y más; sin marca ni
                     accesos propios, igual que el resto de pantallas del paciente. */}
                 <PatientMenu onNotifications={() => setNotificationsOpen(true)} />
-                <h1>{t("Perfil")}</h1>
+                <h1><ModuleHeading module="profile">{t("Perfil")}</ModuleHeading></h1>
                 <p>{t("Tu progreso, nuestra prioridad")}</p>
               </header>
 

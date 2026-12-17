@@ -3,7 +3,7 @@ import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList } from "@ion
 import { chevronForward, flagOutline, lockClosedOutline, clipboardOutline, notificationsOutline } from "ionicons/icons";
 import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
 import tasksArt from "../../../assets/explore/cuestionarios.webp";
-import heartArt from "../../../assets/explore/heart.webp";
+import vitalsArt from "../../../assets/explore/vitals.webp";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import { CAPABILITIES, type CapabilityId } from "../explore/capabilities";
@@ -14,7 +14,7 @@ const SHORTCUTS = [
   { id: "nutrition", label: "Nutrición" },
   { id: "exercise", label: "Ejercicio" },
   { id: "protocol", label: "Hidratación", action: "hydration" },
-  { id: "vitals", label: "Signos vitales", art: heartArt },
+  { id: "vitals", label: "Signos vitales", art: vitalsArt },
   { id: "close-day", label: "Cierre del día" },
   { id: "protocol", label: "Hoy te queda", art: tasksArt, action: "remaining" },
 ] as const satisfies readonly { id: CapabilityId; label: string; art?: string; action?: "hydration" | "remaining" }[];

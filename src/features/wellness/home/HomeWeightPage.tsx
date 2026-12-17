@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { IonButton, IonIcon, IonSkeletonText } from "@ionic/react";
 import {
   alertCircleOutline, arrowDownOutline, lockClosedOutline, arrowUpOutline, checkmarkCircle, cloudOfflineOutline, informationCircleOutline,
-  bodyOutline, refreshOutline, removeOutline, scaleOutline,
+  refreshOutline, removeOutline, scaleOutline,
 } from "ionicons/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { WeightRecordModal } from "../../../components/avatar/WeightRecordModal";
@@ -298,7 +298,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
   );
 
   return (
-    <HomeActionPage kind="weight" title={t("Salud")} icon={bodyOutline}
+    <HomeActionPage kind="weight" title={t("Salud")}
       subtitle={latest && latest.source !== "plan" ? t("Tu cuerpo hoy · último dato el {date}", { date: formatDay(latest.date) }) : t("Tu cuerpo hoy")}>
       <div className="hm2-wt">
         {saved && (
@@ -366,7 +366,7 @@ export function HomeWeightView({ weight, admin, onRecord, saved = false, progres
                 )}
                 {bmi !== null && (
                   <p className="hm2-wt-pill" data-category={who ?? undefined}>
-                    <WeightArt name="vitals" size="sm" />
+                    <WeightArt name="bmi" size="sm" />
                     <span>{who
                       ? t("IMC {value} · {category}", { value: bmiNumber.format(bmi), category: t(WHO_BMI_CATEGORIES.find(({ id }) => id === who)!.label) })
                       : t("IMC {value}", { value: bmiNumber.format(bmi) })}</span>

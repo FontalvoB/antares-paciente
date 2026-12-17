@@ -2,10 +2,7 @@
 .hm2-wt-section { display: grid; gap: var(--ui-space-3); }
 
 /* ---- Ilustraciones 3D de la app (las mismas de los atajos de Inicio y Perfil) ---- */
-.hm2-wt-art { flex: none; display: block; object-fit: contain; }
-.hm2-wt-art[data-size="lg"] { width: 56px; height: 56px; }
-.hm2-wt-art[data-size="xl"] { width: 80px; height: 80px; }
-.hm2-wt-art[data-dim] { filter: grayscale(1); opacity: 0.45; }
+/* Tamaños y atenuado: .ins-art (home-insights.css), como en Síntomas. */
 .hm2-wt-heading { display: flex; align-items: center; gap: var(--ui-space-2); min-width: 0; }
 .hm2-wt-heading h2 { margin: 0; }
 

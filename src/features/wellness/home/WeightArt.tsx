@@ -1,26 +1,28 @@
-import scaleArt from "../../../assets/quick-access/quick-weight.webp";
-import paceArt from "../../../assets/quick-access/quick-pace.webp";
-import goalArt from "../../../assets/profile-plan/goal.webp";
-import calendarArt from "../../../assets/profile-plan/year.webp";
-import vitalsArt from "../../../assets/profile-plan/vitals.webp";
-import assessmentsArt from "../../../assets/profile-plan/assessments.webp";
-import chestArt from "../../../assets/modules/step-chest.webp";
-import chestOpenArt from "../../../assets/modules/step-chest-open.webp";
+import { chatbubbleEllipsesOutline, calendarClearOutline, bodyOutline, giftOutline, trophyOutline } from "ionicons/icons";
+import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
+import { PearlArt } from "./InsightArt";
 
-/** Las ilustraciones 3D que ya usa la app (atajos de Inicio, Perfil y cofres de constancia), por lo que muestran. */
+/**
+ * Decoración de secciones DENTRO de Salud. Misma regla que Síntomas y
+ * Suplementos (17-12-2026): los objetos 3D son solo para ENTRAR a un módulo;
+ * aquí van ionicons del set de marcas con la forma perlada. Si el icono es de
+ * un módulo, sale de MODULE_MARKS; si no, no puede repetir la marca de otro.
+ */
 export const WEIGHT_ART = {
-  scale: scaleArt, pace: paceArt, goal: goalArt, calendar: calendarArt, vitals: vitalsArt, team: assessmentsArt,
-  chest: chestArt, chestOpen: chestOpenArt,
-} as const;
+  scale: MODULE_MARKS.weight,
+  pace: MODULE_MARKS.pace,
+  goal: MODULE_MARKS.goal,
+  // El IMC es del cuerpo, no de Vitales (reloj) ni de Acelerar (velocímetro).
+  bmi: { icon: bodyOutline, accent: "amber" },
+  calendar: { icon: calendarClearOutline, accent: "iris" },
+  team: { icon: chatbubbleEllipsesOutline, accent: "iris" },
+  // Hitos de constancia: por alcanzar (atenuado) y alcanzado.
+  chest: { icon: giftOutline, accent: "amber" },
+  chestOpen: { icon: trophyOutline, accent: "amber" },
+} as const satisfies Record<string, { icon: string; accent: string }>;
 export type WeightArtName = keyof typeof WEIGHT_ART;
 
-const SIZE = { sm: 22, md: 36, lg: 56, xl: 80 } as const;
-
-/** Ilustración decorativa (el texto de al lado dice lo mismo): sin alt, sin arrastre. */
-export function WeightArt({ name, size = "md", dim = false }: { name: WeightArtName; size?: keyof typeof SIZE; dim?: boolean }) {
-  const px = SIZE[size];
-  return (
-    <img className="hm2-wt-art" data-size={size} data-dim={dim || undefined} src={WEIGHT_ART[name]} alt=""
-      width={px} height={px} decoding="async" draggable={false} aria-hidden="true" />
-  );
+/** Decorativa: el texto de al lado dice lo mismo. */
+export function WeightArt({ name, size = "md", dim = false }: { name: WeightArtName; size?: "sm" | "md" | "lg" | "xl"; dim?: boolean }) {
+  return <PearlArt {...WEIGHT_ART[name]} size={size} dim={dim} className="hm2-wt-art" data-weight-art={name} />;
 }

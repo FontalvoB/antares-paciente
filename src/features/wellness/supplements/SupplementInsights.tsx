@@ -50,16 +50,16 @@ export function SupplementInsights({ state }: { state: InsightsState<Insights> }
   return (
     <div className="ins-stack">
       <section className="ins-card" aria-labelledby="ins-sup-streak">
-        <InsightHeading id="ins-sup-streak" art="chestOpen" aside={t("Últimos 28 días")}>{t("Tu constancia")}</InsightHeading>
+        <InsightHeading id="ins-sup-streak" art="streak" aside={t("Últimos 28 días")}>{t("Tu constancia")}</InsightHeading>
         <ul className="ins-stats">
           <li>
-            <InsightArt name="chestOpen" size="lg" dim={data.currentStreak === 0} />
+            <InsightArt name="streak" size="lg" dim={data.currentStreak === 0} />
             <span className="ins-stat-value">{fmt.whole(data.currentStreak)} <small>{data.currentStreak === 1 ? t("día") : t("días")}</small></span>
             <span className="ins-stat-label">{t("Racha actual")}</span>
             {data.bestStreak > data.currentStreak && <span className="ins-stat-note">{t("Tu mejor: {days}", { days: fmt.whole(data.bestStreak) })}</span>}
           </li>
           <li>
-            <InsightArt name="goal" size="lg" dim={percent === null} />
+            <InsightArt name="done" size="lg" dim={percent === null} />
             <span className="ins-stat-value">{percent === null ? "—" : <>{fmt.whole(percent)} <small>%</small></>}</span>
             <span className="ins-stat-label">{t("Tomas hechas")}</span>
             <span className="ins-stat-note">{percent === null ? t("Aparece con tus primeras tomas") : t("De las que registraste")}</span>
