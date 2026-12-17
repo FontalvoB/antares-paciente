@@ -20,7 +20,7 @@ import type { Screen } from "../../../types";
 import { ApiError, apiPost } from "../../../utils/apiClient";
 import { getAccessToken } from "../../../utils/authApi";
 import { sessionUserId } from "../../../utils/sessionIdentity";
-import { consentGate, mounted, parseFrame, safeToMove, sessionLifetime, sessionLost, visit, visitElement } from "./pilot";
+import { consentGate, fromWire, mounted, parseFrame, safeToMove, sessionLifetime, sessionLost, toWire, visit, visitElement } from "./pilot";
 import { VisibleControls, type Instruction } from "./visible";
 import { vitaScreens } from "../../../utils/vitaActions";
 import { spokenDecision } from "./spokenDecision";
@@ -180,7 +180,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
     let active = false;
     let local = false;
     const controls = new VisibleControls(() => ({
-      owner: owner() ? session.owner : "", screen: latest.current.screen,
+      owner: owner() ? session.owner : "", screen: toWire(latest.current.screen),
     }));
     let planned: Screen | undefined;
     let reading: AbortController | undefined;
@@ -218,7 +218,7 @@ export function PilotHost({ session }: { session: PilotSession }) {
       if (!owner() || document.hidden) throw Error("PILOT_STALE");
     }
     const body = (operation: string) => ({
-      operation, sessionId: session.id, screen: latest.current.screen, revision,
+      operation, sessionId: session.id, screen: toWire(latest.current.screen), revision,
       ...(operation === "start" ? {supportsBatch:true} : {}),
     });
     const send = async (operation: string) => {
@@ -576,21 +576,23 @@ export function PilotHost({ session }: { session: PilotSession }) {
         }
       }
     };
-    session.loop = voiceLoop(session, async destination => {
+    session.loop = voiceLoop(session, async requested => {
       guard();
       if (active || sheet.current) throw Error("PILOT_BUSY");
       latest.current.minimizeVoice();
       await mounted(() => revision && !document.querySelector(".voice-modal.show-modal") ? true : undefined,signal);
-      if (!destination || destination === latest.current.screen) return;
+      if (!requested || requested === toWire(latest.current.screen)) return;
       guard();
-      if (active || sheet.current || !Object.hasOwn(vitaScreens,destination) || !safeToMove())
+      // El servidor nombra las pantallas con el catálogo compartido (ver fromWire).
+      const destination = fromWire(requested);
+      if (active || sheet.current || !destination || !safeToMove())
         throw Error("PILOT_BLOCKED");
       reading?.abort();
       local = active = true;
       setRunning(true);
       try {
         await takeOff();
-        await goto(destination as Screen);
+        await goto(destination);
         await send("screen");
       } catch (error) {
         missingConsent(error);
