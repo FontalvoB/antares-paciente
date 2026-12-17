@@ -267,8 +267,10 @@ async function keyboard(page, height) {
 }
 
 for (const [width, height, keys] of [[375, 812, 336], [375, 667, 260]]) {
-  test(`AWA-230 registrar con el teclado abierto en ${width}×${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
+  test(`AWA-230 registrar con el teclado abierto en ${width}×${height}`, async ({ browser }, info) => {
+    const { baseURL, timezoneId } = info.project.use;
+    const context = await browser.newContext({ baseURL, timezoneId, viewport: { width, height }, hasTouch: true });
+    const page = await context.newPage();
     const history = await openHistory(page, "es", true);
     await page.getByRole("button", { name: "Ver mediciones", exact: true }).click();
     const scroll = page.locator(".wv-scroll");
@@ -307,7 +309,8 @@ for (const [width, height, keys] of [[375, 812, 336], [375, 667, 260]]) {
 
     // Cerrar sin guardar conserva lo escrito y devuelve la pantalla a su sitio.
     await field.fill("68");
-    await sheet.getByRole("button", { name: "Cerrar", exact: true }).click();
+    // Con el dedo, como en el teléfono: el ratón quita el foco al pulsar y mueve la hoja antes de soltar.
+    await sheet.getByRole("button", { name: "Cerrar", exact: true }).tap();
     await expect(sheet).toBeHidden();
     await keyboard(page, 0);
     await expect(page.locator("html")).not.toHaveClass(/kb-open/);
@@ -318,6 +321,7 @@ for (const [width, height, keys] of [[375, 812, 336], [375, 667, 260]]) {
     await save.click();
     await expect(sheet).toBeHidden();
     await expect(history.getByText("68 lpm", { exact: true })).toBeVisible();
+    await context.close();
   });
 }
 
