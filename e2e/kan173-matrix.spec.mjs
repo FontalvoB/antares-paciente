@@ -559,8 +559,8 @@ for (const scenario of scenarios) {
         await expect(unitPopover).toHaveCount(0);
       };
       await page.context().setOffline(true);
+      // AWA-217: el peso ya no es pestaña de Vitales (vive en Salud); la temperatura cubre las unidades.
       for (const [metric, value, canonical, unit, converted] of [
-        ["Peso", "72", "kg", "lb", /158[,.]73 lb/],
         ["Temperatura", "37", "°C", "°F", /98[,.]6 °F/],
       ]) {
         await by("region", "Mediciones")
