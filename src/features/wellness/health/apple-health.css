@@ -1,0 +1,154 @@
+/* AWA-153 · Perfil › Conexiones › Apple Salud. Solo tokens --ui-* y --motion-*. */
+
+.ah-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ui-health-gradient);
+  color: var(--ui-on-primary);
+  font-size: 26px;
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--ui-step-vitals) 45%, transparent);
+}
+.ah-mark-small {
+  width: 38px;
+  height: 38px;
+  margin-inline: 0 12px;
+  font-size: 19px;
+  box-shadow: none;
+}
+
+.ah-status {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ah-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ui-border-strong);
+}
+.ah-status-on .ah-dot { background: var(--ui-success); }
+.ah-status-check .ah-dot { background: var(--ui-warning); }
+
+/* Hoja de altura automática, como la de WhatsApp: sin IonContent. */
+.ah-sheet {
+  --height: auto;
+  --max-width: 520px;
+  --border-radius: var(--ui-radius-xl) var(--ui-radius-xl) 0 0;
+  --backdrop-opacity: 0.4;
+  --background: var(--ui-surface);
+  --ion-text-color: var(--ui-text);
+}
+.ah-sheet .ion-page { position: relative; display: block; contain: content; }
+.ah-scroll { max-height: 92dvh; overflow-y: auto; background: var(--ui-surface); }
+.ah-body {
+  padding: var(--ui-space-6) var(--ui-space-5) max(var(--ui-space-6), env(safe-area-inset-bottom));
+  color: var(--ui-text);
+}
+.ah-top { display: flex; align-items: center; justify-content: space-between; }
+.ah-top ion-button { min-width: 44px; min-height: 44px; --color: var(--ui-text); }
+.ah-body h2 {
+  margin: var(--ui-space-4) 0 var(--ui-space-2);
+  font: var(--ui-text-title-l);
+  letter-spacing: -0.02em;
+}
+.ah-lead {
+  margin: 0 0 var(--ui-space-5);
+  font: var(--ui-text-body-l);
+  color: var(--ui-text-secondary);
+}
+
+.ah-state {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  margin: 0 0 var(--ui-space-3);
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  font: var(--ui-text-title-s);
+}
+.ah-state ion-icon, .ah-state ion-spinner { flex: none; width: 20px; height: 20px; font-size: 20px; }
+.ah-state-on { background: var(--ui-success-soft); color: var(--ui-success-ink); }
+.ah-state-check { background: var(--ui-warning-soft); color: var(--ui-text); }
+.ah-state-check ion-icon { color: var(--ui-warning); }
+
+/* Los 8 tipos que se leen: el mismo ícono que su pestaña en Vitales. */
+.ah-types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-3) var(--ui-space-2);
+  margin: 0 0 var(--ui-space-6);
+  padding: var(--ui-space-4) var(--ui-space-2);
+  list-style: none;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface-sunken);
+}
+.ah-types li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: var(--ui-text-label);
+  color: var(--ui-text);
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: ah-rise var(--motion-enter) var(--motion-ease-out) both;
+  animation-delay: calc(var(--ah-i, 0) * 35ms);
+}
+.ah-type-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-step-vitals);
+  font-size: 20px;
+}
+@keyframes ah-rise {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.ah-body ion-button {
+  min-height: 50px;
+  margin: 0 0 var(--ui-space-2);
+  font: var(--ui-text-title-s);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ah-body .ah-primary {
+  --background: var(--ui-accent-gradient);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  --border-radius: var(--ui-radius-pill);
+  --box-shadow: var(--ui-shadow-float);
+}
+.ah-body .ah-primary ion-spinner { color: var(--ui-on-primary); width: 22px; height: 22px; }
+.ah-body .ah-secondary {
+  --border-radius: var(--ui-radius-pill);
+  --border-color: var(--ui-border-strong);
+  --border-width: 1.5px;
+  --color: var(--ui-primary-pressed);
+}
+.ah-body .ah-quiet { --color: var(--ui-primary-pressed); min-height: 44px; }
+.ah-body .ah-danger { --color: var(--ui-danger); min-height: 44px; }
+.ah-note {
+  display: block;
+  margin-top: var(--ui-space-2);
+  font: var(--ui-text-label);
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-types li { animation: ah-fade var(--motion-fast) linear both; animation-delay: 0ms; }
+  @keyframes ah-fade { from { opacity: 0; } to { opacity: 1; } }
+}
