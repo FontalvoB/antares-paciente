@@ -690,7 +690,7 @@
 .hm2-module-card {
   display: grid;
   place-items: center;
-  inline-size: min(88%, 6.09rem);
+  inline-size: min(82%, 5.67rem);
   aspect-ratio: 1;
   border-radius: var(--ui-radius-md);
   background: var(--hm2-card-fill);
