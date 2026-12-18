@@ -169,7 +169,7 @@ export const medicalSources = [
         organization: "Agentic Wellness AI",
         title: "Política de privacidad de Agentic Wellness AI",
         year: 2026,
-        url: "https://diomedescerda.github.io/coppadresd-privacy/",
+        url: "https://agenticwellness.ai/privacy.html",
       },
     ],
   },

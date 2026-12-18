@@ -72,16 +72,16 @@ const ERROR_COPY: Record<ActivationError, string> = {
   // la membresía (el Auth no tiene canje por código con sesión). El enlace del
   // correo de bienvenida sí: pide iniciar sesión y canjea la compra.
   registered:
-    "Este correo ya tiene una cuenta. Para sumar una compra nueva, abre su correo de bienvenida y toca el botón. Si ya está activa, inicia sesión.",
+    "Este correo ya tiene una cuenta. Inicia sesión; si recibiste un nuevo correo de bienvenida, abre su enlace.",
   "not-found":
-    "No encontramos una membresía pagada activa con este correo. Usa el mismo correo con el que compraste tu membresía.",
+    "No encontramos una membresía activa con este correo. Usa el correo de tu membresía.",
   "rate-limited":
     "Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.",
   unavailable:
     "La activación no está disponible en este momento. Inténtalo más tarde.",
   "code-format":
-    "Escribe el código de 8 caracteres de tu compra, por ejemplo ABCD-1234.",
-  code: "El código no es válido o ya venció. Revisa el código de tu compra e inténtalo de nuevo.",
+    "Escribe tu código de activación de 8 caracteres, por ejemplo ABCD-1234.",
+  code: "El código no es válido o ya venció. Revísalo e inténtalo de nuevo.",
   details: "Completa tu nombre y tu apellido.",
   password: "La contraseña no cumple los requisitos.",
   mismatch: "Las contraseñas no coinciden.",
@@ -369,7 +369,7 @@ export function AccountActivationForm({
             </h1>
             <p className="auth-head-sub" role="status">
               {t(
-                "La compra de {email} no tiene código de activación. Abre el correo de bienvenida de tu membresía y toca su botón para crear tu cuenta.",
+                "La membresía de {email} se activa desde el correo de bienvenida. Ábrelo y toca su botón para crear tu cuenta.",
                 { email: eligibleEmail },
               )}
             </p>
@@ -380,7 +380,7 @@ export function AccountActivationForm({
             <IonIcon icon={mailOpenOutline} aria-hidden="true" />
             <span>
               {t(
-                "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu compra.",
+                "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu membresía.",
               )}
             </span>
           </div>
@@ -424,7 +424,7 @@ export function AccountActivationForm({
             </h1>
             <p className="auth-head-sub">
               {t(
-                "Completa tus datos e ingresa el código de tu compra.",
+                "Completa tus datos e ingresa tu código de activación.",
               )}
             </p>
           </div>
@@ -532,7 +532,7 @@ export function AccountActivationForm({
               <IonIcon slot="start" icon={keyOutline} className="auth-input-ico" aria-hidden="true" />
             </IonInput>
             <p id="activation-code-hint" className="auth-hint">
-              {t("Lo encuentras en la confirmación de tu compra. Solo se puede usar una vez.")}
+              {t("Lo encuentras en tu correo de bienvenida. Solo se puede usar una vez.")}
             </p>
           </div>
 
@@ -680,7 +680,7 @@ export function AccountActivationForm({
         <div>
           <h1 className="auth-head-title">{t("Activa tu cuenta")}</h1>
           <p className="auth-head-sub">
-            {t("Ingresa el correo que usaste para comprar tu membresía.")}
+            {t("Ingresa el correo de tu membresía.")}
           </p>
         </div>
       </header>

@@ -245,7 +245,7 @@ export function PaidWelcomePage({
 const invalidLinkSteps = [
   "Busca el correo de bienvenida más reciente de tu membresía.",
   "Ábrelo en la app de correo de tu teléfono y toca el botón para abrir la app.",
-  "Si sigue sin abrirse, pide ayuda a soporte e indica el correo con el que compraste tu membresía.",
+  "Si sigue sin abrirse, pide ayuda a soporte e indica el correo de tu membresía.",
 ] as const;
 
 // No se infiere la causa: el servidor no la expone y cualquier motivo sería una suposición.

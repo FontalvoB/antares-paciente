@@ -75,10 +75,10 @@ const create = () => fireEvent.click(screen.getByRole("button", { name: "Create 
 async function reachDetails(email = "buyer@example.invalid") {
   fetchMock.mockResolvedValueOnce(eligible());
   openActivation(email);
-  expect(screen.getByText("Enter the email you used to buy your membership.")).toBeTruthy();
+  expect(screen.getByText("Enter your membership email.")).toBeTruthy();
   check();
   await screen.findByRole("heading", { name: "Create your account" });
-  expect(screen.getByText("Enter your details and the code from your purchase.")).toBeTruthy();
+  expect(screen.getByText("Enter your details and your activation code.")).toBeTruthy();
 }
 
 function fillDetails({ code = "abcd-1234", password = "Welcome123!", confirm = undefined as string | undefined } = {}) {
@@ -177,7 +177,7 @@ describe("paid account activation with a purchase code", () => {
 
   it.each([
     ["server email validation", 400, "invalid_activation_email", "Check the email address; it doesn’t look valid."],
-    ["no active paid membership", 404, "activation_paid_membership_not_found", "We couldn’t find an active paid membership for this email. Use the same email you used to buy your membership."],
+    ["no active paid membership", 404, "activation_paid_membership_not_found", "We couldn’t find an active membership for this email. Use your membership email."],
     ["the activation rate limit", 429, "activation_rate_limited", "You’ve made too many requests. Wait a few minutes and try again."],
     ["a generic rate limit", 429, undefined, "You’ve made too many requests. Wait a few minutes and try again."],
     ["activation being unavailable", 503, "activation_unavailable", "Activation isn’t available right now. Please try again later."],
@@ -205,7 +205,7 @@ describe("paid account activation with a purchase code", () => {
     openActivation("member@example.invalid");
     check();
 
-    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. To add a new purchase, open its welcome email and tap the button. If it’s already active, sign in.");
+    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. Sign in; if you received a new welcome email, open its link.");
     fireEvent.click(screen.getByRole("button", { name: "Forgot your password?" }));
     expect(valueOf("Email")).toBe("member@example.invalid");
     expect(screen.getByRole("button", { name: "Send link" })).toBeTruthy();
@@ -225,7 +225,7 @@ describe("paid account activation with a purchase code", () => {
   it.each([
     ["missing names", () => { typeInto("Activation code", "ABCD1234"); typeInto("New password", "Welcome123!"); typeInto("Confirm password", "Welcome123!"); },
       "Enter your first and last name.", "Name"],
-    ["an incomplete code", () => fillDetails({ code: "ABC1" }), "Enter the 8-character code from your purchase, for example ABCD-1234.", "Activation code"],
+    ["an incomplete code", () => fillDetails({ code: "ABC1" }), "Enter your 8-character activation code, for example ABCD-1234.", "Activation code"],
     ["a weak password", () => fillDetails({ password: "welcome" }), "Your password doesn’t meet the requirements.", "New password"],
     ["mismatched passwords", () => fillDetails({ confirm: "Welcome123?" }), "Passwords don't match.", "Confirm password"],
   ])("blocks %s locally without calling the server", async (_case, fill, message, field) => {
@@ -238,10 +238,10 @@ describe("paid account activation with a purchase code", () => {
   });
 
   it.each([
-    ["a wrong or expired code", 400, "invalid_activation_code", "The code isn’t valid or has expired. Check your purchase code and try again.", "Activation code"],
+    ["a wrong or expired code", 400, "invalid_activation_code", "The code isn’t valid or has expired. Check it and try again.", "Activation code"],
     ["the password policy", 400, "password_policy", "Your password doesn’t meet the requirements.", "New password"],
     ["invalid contact details", 400, "invalid_contact_details", "Enter your first and last name.", "Name"],
-    ["a lost paid membership", 404, "activation_paid_membership_not_found", "We couldn’t find an active paid membership for this email. Use the same email you used to buy your membership.", null],
+    ["a lost paid membership", 404, "activation_paid_membership_not_found", "We couldn’t find an active membership for this email. Use your membership email.", null],
     ["the rate limit", 429, "activation_rate_limited", "You’ve made too many requests. Wait a few minutes and try again.", null],
     ["activation being unavailable", 503, "activation_unavailable", "Activation isn’t available right now. Please try again later.", null],
     ["an unexpected server error", 500, undefined, "We couldn’t create your account. Check your connection and try again.", null],
@@ -269,7 +269,7 @@ describe("paid account activation with a purchase code", () => {
     fetchMock.mockResolvedValueOnce(reply({ code: "activation_already_registered" }, 409));
     create();
 
-    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. To add a new purchase, open its welcome email and tap the button. If it’s already active, sign in.");
+    expect((await screen.findByRole("alert")).textContent).toBe("This email already has an account. Sign in; if you received a new welcome email, open its link.");
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
     expect(valueOf("Email")).toBe("member@example.invalid");
   });
@@ -350,7 +350,7 @@ describe("paid account activation with a purchase code", () => {
     fetchMock.mockResolvedValueOnce(eligible());
     render(<I18nProvider><LoginPage /></I18nProvider>);
     fireEvent.click(screen.getByRole("button", { name: "Activa tu cuenta" }));
-    expect(screen.getByText("Ingresa el correo que usaste para comprar tu membresía.")).toBeTruthy();
+    expect(screen.getByText("Ingresa el correo de tu membresía.")).toBeTruthy();
     // Fila superior de activación: un único selector de idioma visible y el
     // volver accesible por nombre.
     expect(screen.getAllByRole("button", { name: "Cambiar idioma" })).toHaveLength(1);
@@ -358,7 +358,7 @@ describe("paid account activation with a purchase code", () => {
     typeInto("Correo electrónico", "comprador@example.invalid");
     fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     await screen.findByRole("heading", { name: "Crea tu cuenta" });
-    expect(screen.getByText("Completa tus datos e ingresa el código de tu compra.")).toBeTruthy();
+    expect(screen.getByText("Completa tus datos e ingresa tu código de activación.")).toBeTruthy();
     expect(screen.getByLabelText("Código de activación")).toBeTruthy();
     fetchMock.mockResolvedValueOnce(reply({ code: "invalid_activation_code" }, 400));
     typeInto("Nombre", "Ana");
@@ -368,6 +368,6 @@ describe("paid account activation with a purchase code", () => {
     typeInto("Confirmar contraseña", "Welcome123!");
     fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
     expect((await screen.findByRole("alert")).textContent)
-      .toBe("El código no es válido o ya venció. Revisa el código de tu compra e inténtalo de nuevo.");
+      .toBe("El código no es válido o ya venció. Revísalo e inténtalo de nuevo.");
   });
 });

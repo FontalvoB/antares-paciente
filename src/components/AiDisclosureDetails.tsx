@@ -11,7 +11,7 @@ const DATA = [
   { icon: chatbubbleEllipsesOutline, label: "Chat y voz", text: "Tus mensajes y el audio cuando usas el asistente de voz." },
   { icon: imageOutline, label: "Fotos que eliges", text: "Fotos de comidas o exámenes de laboratorio que elijas analizar." },
   { icon: personCircleOutline, label: "Perfil y plan", text: "Solo el contexto necesario para responderte." },
-  { icon: pulseOutline, label: "Bienestar sincronizado", text: "Si sincronizas Apple Health o Health Connect, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta." },
+  { icon: pulseOutline, label: "Bienestar sincronizado", text: "Si sincronizas Apple Health, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta." },
 ] as const;
 
 const PROVIDERS = [

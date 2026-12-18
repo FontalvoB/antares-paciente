@@ -133,7 +133,7 @@ describe("AI disclosure modal", () => {
     for (const provider of ["Anthropic, PBC", "OpenAI, L.L.C.", "ElevenLabs, Inc.", "Amazon Web Services"]) {
       expect(screen.getByText(provider)).toBeTruthy();
     }
-    expect(screen.getByText(/Apple Health o Health Connect/)).toBeTruthy();
+    expect(screen.getByText(/Si sincronizas Apple Health, Vita/)).toBeTruthy();
     expect(screen.getByText(/No enviamos tu documento/)).toBeTruthy();
     expect(screen.getByText(/No se usan para publicidad/)).toBeTruthy();
     expect(screen.getByText(/no sustituye a tu equipo de salud/)).toBeTruthy();

@@ -33,7 +33,7 @@
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Agentic Wellness AI usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.</string>
+	<string>Agentic Wellness AI usa la cámara para analizar tus comidas y leer etiquetas de medicamentos.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Agentic Wellness AI lee de Salud, solo con tu permiso, tu frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa para mostrarlos en Vitales y en tu progreso y, si aceptas la privacidad de IA, para que Vita personalice sus respuestas. Es solo lectura, puedes desactivarlo cuando quieras y no vendemos estos datos ni los usamos para publicidad.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -43,7 +43,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.</string>
+	<string>El micrófono permite hablar con Vita y detectar “Hey Vita” mientras usas la app.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Agentic Wellness AI guarda las fotos de tus comidas para tu registro nutricional.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
