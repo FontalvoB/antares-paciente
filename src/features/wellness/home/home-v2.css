@@ -691,7 +691,7 @@
   display: grid;
   place-items: center;
   inline-size: min(76%, 5.25rem);
-  aspect-ratio: 1;
+  aspect-ratio: 25 / 23;
   border-radius: var(--ui-radius-md);
   background: var(--hm2-card-fill);
   border: 1px solid var(--hm2-card-border);
