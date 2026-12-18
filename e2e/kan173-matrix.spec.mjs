@@ -72,16 +72,15 @@ test("AWA-210 mantiene la escala de Inicio en iPhone ancho y compacto", async ({
   await expect(page.locator(".hm2-screen")).toBeVisible();
 
   const tile = page.locator("[data-quick]").first();
-  const rail = page.locator(".hm2-rail-card").first();
   const dockOrb = page.locator(".hm2-dock-vita");
   await expect(tile).toBeVisible();
-  await expect(rail).toBeVisible();
+  // 1.0: el riel «Próximamente» está apagado por build (VITE_UPCOMING_MODULES_ENABLED).
+  await expect(page.locator(".hm2-soon-card")).toHaveCount(0);
   await expect(dockOrb).toBeVisible();
   await expect(page.locator(".hm2-screen .vita-pearl")).toHaveCount(0);
   await expect(dockOrb).toHaveCount(1);
   await expect(dockOrb.locator(".vita-orb-ai-label")).toHaveText("IA");
   expect(await tile.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(44);
-  expect(await rail.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(195);
   expect(await dockOrb.evaluate((el) => el.offsetWidth)).toBeGreaterThanOrEqual(70);
 
   await page.screenshot({ path: testInfo.outputPath("home-430.png"), animations: "disabled" });
