@@ -637,8 +637,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   /* Todas las filas miden lo que la más alta: un nombre en dos líneas no desalinea la rejilla. */
   grid-auto-rows: 1fr;
-  /* Sin contenedor común: las tarjetas se separan solas, 12 pt entre ellas. */
-  gap: var(--ui-space-3);
+  /* Sin contenedor común: las tarjetas se separan solas, 4 pt entre ellas. */
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -690,7 +690,7 @@
 .hm2-module-card {
   display: grid;
   place-items: center;
-  inline-size: min(82%, 5.67rem);
+  inline-size: min(92%, 6.5rem);
   aspect-ratio: 1;
   border-radius: var(--ui-radius-md);
   background: var(--hm2-card-fill);
@@ -708,7 +708,7 @@
    palabra más larga («medicamentos», ~7,1 em; pasa con texto grande) se permite el guion: con
    guiones siempre activos, `balance` partía «Conec-tar» aunque la palabra cupiera. */
 /* Reserva dos líneas: todas las celdas miden igual y las tarjetas quedan en la misma línea. */
-.hm2-module-label { max-width: 100%; min-block-size: 2lh; overflow-wrap: break-word; hyphens: auto; text-wrap: balance; }
+.hm2-module-label { max-width: 100%; min-block-size: 2lh; overflow-wrap: break-word; -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }
 /* 5.625rem = 7,5 em del nombre (0,75rem): en rem sigue al tamaño de texto del sistema. */
 @container (max-width: 5.625rem) {
   .hm2-module-label { -webkit-hyphens: auto; hyphens: auto; }
