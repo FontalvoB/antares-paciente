@@ -7,15 +7,14 @@ import { useI18n } from "../../../i18n/I18nContext";
 import type { Capability, CapabilityId } from "../explore/capabilities";
 import { NotifyButton } from "../explore/NotifyButton";
 import type { HomeModule } from "./home-modules";
-import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
 
 export { NotifyButton };
 
 /**
  * Explora de Inicio (HOME-EXPLORA): encabezado con «Ver todo ›», rejilla de
  * módulos en 3 columnas y, debajo, lo que llega pronto en tarjetas grandes con Avisar.
- * Cada módulo es su propia tarjeta-imagen (EXPLORA-CARDS): el objeto perlado llena
- * un cuadrado con el tinte de su acento y el nombre va debajo, fuera de la tarjeta.
+ * Cada módulo es su propia tarjeta-imagen (EXPLORA-CARDS): un cuadrado blanco, más
+ * pequeño que la columna, con el objeto perlado dentro y el nombre debajo (EXPLORA-CLEAN).
  */
 export function HomeExplore({ modules, upcoming, notify, onSeeAll, onToggleNotify, cardMotion }: {
   modules: readonly HomeModule[];
@@ -52,7 +51,7 @@ export function HomeExplore({ modules, upcoming, notify, onSeeAll, onToggleNotif
             <IonButton fill="clear" className="hm2-module" data-quick={item.quick}
               disabled={item.disabled} aria-busy={item.loading || undefined} aria-label={item.name} onClick={item.onOpen}>
               <span className="hm2-module-inner">
-                <span className="hm2-module-card" data-accent={MODULE_MARKS[item.id].accent} aria-hidden="true">
+                <span className="hm2-module-card" aria-hidden="true">
                   <img className="hm2-module-art" src={item.art} alt="" aria-hidden="true"
                     width={80} height={80} decoding="async" draggable={false} />
                 </span>
