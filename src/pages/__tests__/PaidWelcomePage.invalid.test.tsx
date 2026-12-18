@@ -60,7 +60,7 @@ describe("PaidWelcomePage · enlace no válido", () => {
     const help = screen.getByRole("region", { name: "¿Aún no tienes cuenta?" });
     expect(within(help).getAllByRole("listitem")).toHaveLength(3);
 
-    const signIn = screen.getByRole("region", { name: "¿Ya activaste tu membresía?" });
+    const signIn = screen.getByRole("region", { name: "¿Ya activaste tu cuenta?" });
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((button) => button.textContent)).toEqual(["Iniciar sesión"]);
     fireEvent.click(within(signIn).getByRole("button", { name: "Iniciar sesión" }));
@@ -72,7 +72,7 @@ describe("PaidWelcomePage · enlace no válido", () => {
     mocks.token = "token";
     render(<PaidWelcomePage link={noInvitation} {...props()} />);
 
-    expect(screen.queryByText("¿Ya activaste tu membresía?")).toBeNull();
+    expect(screen.queryByText("¿Ya activaste tu cuenta?")).toBeNull();
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Cerrar"]);
   });
 

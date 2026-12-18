@@ -93,7 +93,7 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
             </span>
             <div className="account-legal-hero-text">
               <h1 ref={title} tabIndex={-1}>
-                {access.membership ? t("Tu membresía está activa") : t("Documentos de la cuenta")}
+                {access.membership ? t("Tu cuenta está activa") : t("Documentos de la cuenta")}
               </h1>
               {access.membership && !access.unavailable && (
                 <p>{t("Antes de empezar tu cuestionario, revisa y acepta los Términos y la Política de privacidad.")}</p>
@@ -116,7 +116,7 @@ export function AccountLegalPrompt({ access }: { access: Access }) {
             </div>
           ) : access.membership && access.unavailable ? (
             <div className="account-legal-panel">
-              <p role="status" className="account-legal-panel-lead">{t("Tu cuenta ya está vinculada a tu membresía.")}</p>
+              <p role="status" className="account-legal-panel-lead">{t("Tu cuenta ya está vinculada al programa.")}</p>
               <p>{t("Los Términos y la Política de privacidad todavía no están disponibles. Cuando se publiquen podrás aceptarlos y empezar tu cuestionario.")}</p>
               <IonButton className="account-legal-retry" fill="outline" onClick={() => void access.reload()}>
                 {t("Reintentar")}

@@ -172,8 +172,8 @@ export function PaidWelcomePage({
   const back = () => { setError(null); setStep((value) => value - 1); };
   const invalidLink = blockingError === "invalid";
   const heading = invalidLink ? t("No pudimos abrir este enlace")
-    : blockingError || !setup ? t("Activa tu membresía")
-    : mustSignOut ? t("Confirma la cuenta de tu membresía")
+    : blockingError || !setup ? t("Activa tu cuenta")
+    : mustSignOut ? t("Confirma tu cuenta")
     : existing ? t("Ya tienes una cuenta")
     : linked ? t("Tu cuenta está lista")
     : t(stepTitles[step]);
@@ -186,7 +186,7 @@ export function PaidWelcomePage({
           {setup && !existing && !linked && !mustSignOut && !blockingError && <WellnessStepper current={step + 1} total={stepTitles.length} />}
           {invalidLink && <>
             <IonIcon className="paid-welcome-invalid-icon" icon={linkOutline} aria-hidden="true" />
-            <p className="paid-welcome-eyebrow">{t("Activa tu membresía")}</p>
+            <p className="paid-welcome-eyebrow">{t("Activa tu cuenta")}</p>
           </>}
           <h1 ref={title} tabIndex={-1} className="wl-title">{heading}</h1>
 
@@ -208,9 +208,9 @@ export function PaidWelcomePage({
             </>
           ) : existing || linked ? (
             <form className="wl-summary" aria-busy={busy} onSubmit={(event) => { event.preventDefault(); void run(submit); }}>
-              <p>{sameAccount ? t("Vincula tu membresía a esta cuenta para continuar.")
-                : existing ? t("Inicia sesión para activar tu membresía.") : t("Inicia sesión para continuar con tu membresía.")}</p>
-              <IonInput className="auth-input" type="email" label={t("Correo de tu membresía")} labelPlacement="stacked"
+              <p>{sameAccount ? t("Vincula tu acceso al programa con esta cuenta para continuar.")
+                : existing ? t("Inicia sesión para activar tu cuenta.") : t("Inicia sesión para continuar con tu programa.")}</p>
+              <IonInput className="auth-input" type="email" label={t("Correo de tu cuenta")} labelPlacement="stacked"
                 autocomplete="username" readonly value={setup.email} />
               {!sameAccount && <IonInput className="auth-input" label={t("Contraseña")} labelPlacement="stacked"
                 type="password" autocomplete="current-password" enterkeyhint="go" required maxlength={128}
@@ -226,7 +226,7 @@ export function PaidWelcomePage({
               busy={busy} error={error ? messages[error] : null} requireLowercase />
           ) : (
             <form className="wl-summary" onSubmit={next}>
-              <IonInput className="auth-input" label={t("Correo de tu membresía")} labelPlacement="stacked"
+              <IonInput className="auth-input" label={t("Correo de tu cuenta")} labelPlacement="stacked"
                 type="email" readonly value={setup.email} />
               <WelcomeInput label={t("Nombre")} value={details.firstName} autocomplete="given-name" onChange={change("firstName")} />
               <WelcomeInput label={t("Apellido")} value={details.lastName} autocomplete="family-name" onChange={change("lastName")} />
@@ -243,9 +243,9 @@ export function PaidWelcomePage({
 }
 
 const invalidLinkSteps = [
-  "Busca el correo de bienvenida más reciente de tu membresía.",
+  "Busca el correo de bienvenida más reciente.",
   "Ábrelo en la app de correo de tu teléfono y toca el botón para abrir la app.",
-  "Si sigue sin abrirse, pide ayuda a soporte e indica el correo de tu membresía.",
+  "Si sigue sin abrirse, pide ayuda a soporte e indica el correo de tu cuenta.",
 ] as const;
 
 // No se infiere la causa: el servidor no la expone y cualquier motivo sería una suposición.
@@ -264,8 +264,8 @@ function InvalidWelcomeLink({ message, signedIn, busy, onClose }: {
       </section>
       <section className="paid-welcome-signin" aria-labelledby={signedIn ? undefined : "paid-welcome-signin-title"}>
         {!signedIn && <>
-          <h2 id="paid-welcome-signin-title">{t("¿Ya activaste tu membresía?")}</h2>
-          <p>{t("Inicia sesión con el correo de tu membresía.")}</p>
+          <h2 id="paid-welcome-signin-title">{t("¿Ya activaste tu cuenta?")}</h2>
+          <p>{t("Inicia sesión con el correo de tu cuenta.")}</p>
         </>}
         <IonButton expand="block" fill="outline" disabled={busy} onClick={onClose}>
           {signedIn ? t("Cerrar") : t("Iniciar sesión")}

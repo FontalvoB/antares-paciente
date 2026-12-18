@@ -201,7 +201,7 @@ describe("documentos legales de una membresía pagada", () => {
       .mockResolvedValueOnce(status(true));
     render(app(new QueryClient(), true));
     expect(screen.queryByText("Inicio de prueba")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Tu membresía está activa" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Tu cuenta está activa" })).toBeTruthy();
     expect(document.querySelector(".auth-burbuja-brand")).toBeNull();
     expect(await screen.findByText("Texto exacto")).toBeTruthy();
     expect(screen.getByText(/revisa y acepta los Términos y la Política de privacidad/)).toBeTruthy();
@@ -213,7 +213,7 @@ describe("documentos legales de una membresía pagada", () => {
   it("sin documentos publicados muestra la membresía vinculada, reintento y cierre de sesión", async () => {
     state.apiFetch.mockRejectedValueOnce(unavailable).mockResolvedValueOnce(status(false));
     render(app(new QueryClient(), true));
-    expect(await screen.findByText("Tu cuenta ya está vinculada a tu membresía.")).toBeTruthy();
+    expect(await screen.findByText("Tu cuenta ya está vinculada al programa.")).toBeTruthy();
     expect(screen.queryByText(/revisa y acepta/)).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByText("Inicio de prueba")).toBeNull();
@@ -226,7 +226,7 @@ describe("documentos legales de una membresía pagada", () => {
   it("no entra con un estado sin documentos aunque no exija aceptación", async () => {
     state.apiFetch.mockResolvedValueOnce({ locale: "es", enforcementEnabled: false, acceptanceRequired: false, documents: [] });
     render(app(new QueryClient(), true));
-    expect(await screen.findByText("Tu cuenta ya está vinculada a tu membresía.")).toBeTruthy();
+    expect(await screen.findByText("Tu cuenta ya está vinculada al programa.")).toBeTruthy();
     expect(screen.queryByText("Inicio de prueba")).toBeNull();
   });
 
@@ -235,7 +235,7 @@ describe("documentos legales de una membresía pagada", () => {
     render(app(new QueryClient(), true));
     expect((await screen.findByRole("alert")).textContent)
       .toBe("No pudimos comprobar los documentos de tu cuenta. Intenta de nuevo.");
-    expect(screen.queryByText("Tu cuenta ya está vinculada a tu membresía.")).toBeNull();
+    expect(screen.queryByText("Tu cuenta ya está vinculada al programa.")).toBeNull();
   });
 });
 

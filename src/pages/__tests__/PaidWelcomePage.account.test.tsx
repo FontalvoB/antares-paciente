@@ -83,7 +83,7 @@ describe("PaidWelcomePage · cuenta antes de los documentos", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Tu nombre" })).toBeTruthy();
     expect(screen.getByText("Paso 1 de 2")).toBeTruthy();
-    expect((screen.getByLabelText("Correo de tu membresía") as HTMLInputElement).readOnly).toBe(true);
+    expect((screen.getByLabelText("Correo de tu cuenta") as HTMLInputElement).readOnly).toBe(true);
     expect(screen.queryByLabelText(/emergencia/i)).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
 

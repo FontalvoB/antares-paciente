@@ -74,7 +74,7 @@ const ERROR_COPY: Record<ActivationError, string> = {
   registered:
     "Este correo ya tiene una cuenta. Inicia sesión; si recibiste un nuevo correo de bienvenida, abre su enlace.",
   "not-found":
-    "No encontramos una membresía activa con este correo. Usa el correo de tu membresía.",
+    "No encontramos una cuenta habilitada con este correo. Usa el correo donde recibiste la bienvenida.",
   "rate-limited":
     "Hiciste demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.",
   unavailable:
@@ -334,7 +334,7 @@ export function AccountActivationForm({
             <IonIcon icon={checkmarkCircleOutline} aria-hidden="true" />
             <span>
               {t(
-                "Al entrar te pediremos completar tu perfil para empezar tu membresía.",
+                "Al entrar te pediremos completar tu perfil para empezar tu programa.",
               )}
             </span>
           </div>
@@ -369,7 +369,7 @@ export function AccountActivationForm({
             </h1>
             <p className="auth-head-sub" role="status">
               {t(
-                "La membresía de {email} se activa desde el correo de bienvenida. Ábrelo y toca su botón para crear tu cuenta.",
+                "La cuenta de {email} se activa desde el correo de bienvenida. Ábrelo y toca su botón para crearla.",
                 { email: eligibleEmail },
               )}
             </p>
@@ -380,7 +380,7 @@ export function AccountActivationForm({
             <IonIcon icon={mailOpenOutline} aria-hidden="true" />
             <span>
               {t(
-                "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu membresía.",
+                "Si no encuentras ese correo, revisa spam o promociones, o pide ayuda a soporte con el correo de tu cuenta.",
               )}
             </span>
           </div>
@@ -441,7 +441,7 @@ export function AccountActivationForm({
         >
           <div className="auth-field">
             <label id="activation-fixed-email-label" htmlFor="activation-fixed-email">
-              {t("Correo de tu membresía")}
+              {t("Correo de tu cuenta")}
             </label>
             <IonInput
               id="activation-fixed-email"
@@ -680,7 +680,7 @@ export function AccountActivationForm({
         <div>
           <h1 className="auth-head-title">{t("Activa tu cuenta")}</h1>
           <p className="auth-head-sub">
-            {t("Ingresa el correo de tu membresía.")}
+            {t("Ingresa el correo donde recibiste la bienvenida.")}
           </p>
         </div>
       </header>

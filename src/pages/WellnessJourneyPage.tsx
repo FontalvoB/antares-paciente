@@ -328,7 +328,7 @@ export function WellnessJourneyPage({
                 "membership_inactive",
               ].includes(generation.error.code ?? "")
                 ? t(
-                    "Confirma tu membresía y acepta la versión vigente de los documentos para continuar.",
+                    "Confirma tu cuenta y acepta la versión vigente de los documentos para continuar.",
                   )
                 : t("No pudimos consultar tu plan. Intenta de nuevo.")}
             </p>

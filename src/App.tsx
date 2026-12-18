@@ -250,7 +250,7 @@ function Router() {
       <div className="screen journey-page">
         <main className="journey-status">
           <p role="alert">
-            {t("No pudimos comprobar tu membresía. Intenta de nuevo.")}
+            {t("No pudimos comprobar tu cuenta. Intenta de nuevo.")}
           </p>
           <IonButton
             onClick={() => void paidStatus.refetch()}
