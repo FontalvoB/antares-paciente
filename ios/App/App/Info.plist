@@ -35,7 +35,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Agentic Wellness AI usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Agentic Wellness AI lee de Salud, solo con tu permiso, tu frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa para mostrarlos en Vitales y en tu progreso. Es solo lectura, puedes desactivarlo cuando quieras y no vendemos estos datos ni los usamos para publicidad.</string>
+	<string>Agentic Wellness AI lee de Salud, solo con tu permiso, tu frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa para mostrarlos en Vitales y en tu progreso y, si aceptas la privacidad de IA, para que Vita personalice sus respuestas. Es solo lectura, puedes desactivarlo cuando quieras y no vendemos estos datos ni los usamos para publicidad.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Agentic Wellness AI usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
