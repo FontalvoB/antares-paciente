@@ -253,11 +253,11 @@ try {
           },
         )
         .toBe(1);
-      await expect(page.getByLabel("Correo de tu membresía")).toHaveValue(
+      await expect(page.getByLabel("Correo de tu cuenta")).toHaveValue(
         email,
       );
       await expect(
-        page.getByLabel("Correo de tu membresía"),
+        page.getByLabel("Correo de tu cuenta"),
       ).not.toBeEditable();
       await fill(page, "Nombre", "Ana");
       await fill(page, "Apellido", "Prueba");
@@ -269,7 +269,7 @@ try {
         .click();
       await expect(
         page.getByRole("heading", {
-          name: "Tu membresía está activa",
+          name: "Tu cuenta está activa",
           exact: true,
         }),
       ).toBeVisible();
@@ -317,12 +317,12 @@ try {
         .click();
       await expect(
         page.getByRole("heading", {
-          name: "Tu membresía está activa",
+          name: "Tu cuenta está activa",
           exact: true,
         }),
       ).toBeVisible();
       await expect(
-        page.getByText("Tu cuenta ya está vinculada a tu membresía.", {
+        page.getByText("Tu cuenta ya está vinculada al programa.", {
           exact: true,
         }),
       ).toBeVisible();
@@ -374,8 +374,8 @@ try {
     await expect(
       page.getByRole("heading", { name: "You already have an account" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Membership email")).toHaveValue(email);
-    await expect(page.getByLabel("Membership email")).not.toBeEditable();
+    await expect(page.getByLabel("Account email")).toHaveValue(email);
+    await expect(page.getByLabel("Account email")).not.toBeEditable();
     await fill(page, "Password", "Welcome123!");
     await page
       .getByRole("button", { name: "Sign in and continue", exact: true })
@@ -396,7 +396,7 @@ try {
 
   await scenario({ launchUrl: invite(), retry: true }, async (page, calls) => {
     await page.getByRole("button", { name: "Reintentar", exact: true }).click();
-    await expect(page.getByLabel("Correo de tu membresía")).toHaveValue(email);
+    await expect(page.getByLabel("Correo de tu cuenta")).toHaveValue(email);
     assert.equal(
       calls.filter(([path]) => path.endsWith("/prepare-account")).length,
       2,
@@ -418,7 +418,7 @@ try {
       );
       await signOut.click();
       await expect(
-        page.getByLabel("Correo de tu membresía"),
+        page.getByLabel("Correo de tu cuenta"),
       ).not.toBeEditable();
       await fill(page, "Contraseña", "Welcome123!");
       await page

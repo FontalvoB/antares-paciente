@@ -70,7 +70,7 @@ try {
   const fill = (name, value) => page.getByLabel(name, { exact: true }).fill(value);
   const heading = (name) => expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   await page.goto(appUrl);
-  await expect(page.getByLabel("Correo de tu membresía")).toHaveValue(email);
+  await expect(page.getByLabel("Correo de tu cuenta")).toHaveValue(email);
   const returning = process.env.COP_E2E_PAID_EXISTING === "true";
   if (returning) {
     await heading("Ya tienes una cuenta");
@@ -86,7 +86,7 @@ try {
     await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
     // Términos y privacidad se aceptan ya con sesión, antes del cuestionario.
     // AWA-110: Términos y Privacidad en una sola pantalla, un recibo por documento.
-    await heading("Tu membresía está activa");
+    await heading("Tu cuenta está activa");
     await expect(page.getByRole("checkbox")).toHaveCount(2);
     for (const checkbox of await page.getByRole("checkbox").all()) await checkbox.click();
     await page.getByRole("button", { name: "Aceptar y continuar", exact: true }).click();
