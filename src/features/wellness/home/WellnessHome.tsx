@@ -28,6 +28,7 @@ import { useMedicationCapabilities } from "../../../hooks/useMedicationCapabilit
 import { setCloseDayFocus, type CloseDayFocus } from "../checkin/close-day-focus";
 import { programKeys } from "../../../hooks/queryKeys";
 import { light } from "../../../services/haptics";
+import { UPCOMING_MODULES_ENABLED } from "../../../utils/features";
 import { setVitaVoiceOrigin } from "../../../services/chat/vita-origin";
 import { writeNutritionTab } from "../nutrition/nutrition-tab";
 import { recordPilotPlanGenerated } from "../analytics/pilot-analytics";
@@ -321,7 +322,9 @@ export function WellnessHome({
     else openTests();
   };
   const modules = homeModules(capabilities, quickActions, openCapability, t);
-  const upcoming = upcomingForHome(capabilities, modules.map((item) => item.quick === "meal" ? "meal" : item.id));
+  const upcoming = UPCOMING_MODULES_ENABLED
+    ? upcomingForHome(capabilities, modules.map((item) => item.quick === "meal" ? "meal" : item.id))
+    : [];
   // "Avisar": cuando un build publica el módulo, se dice una sola vez.
   useEffect(() => {
     for (const id of takeReleasedInterests(actor, capabilities)) {

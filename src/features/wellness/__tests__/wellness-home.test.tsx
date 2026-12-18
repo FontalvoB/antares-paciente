@@ -19,6 +19,11 @@ const assignments = vi.hoisted(() => vi.fn());
 vi.mock("../../../utils/healthTestsApi", () => ({ fetchMyAssignments: assignments }));
 vi.mock("../home/useHomeCommunityHighlight", () => ({ useHomeCommunityHighlight: () => null }));
 vi.mock("../home/useHomeCommunityEvents", () => ({ useHomeCommunityEvents: () => null }));
+// Estos casos cubren el riel "Próximamente"; en 1.0 está apagado por build.
+vi.mock("../../../utils/features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../utils/features")>()),
+  UPCOMING_MODULES_ENABLED: true,
+}));
 import {
   getGenerationState,
   requestGeneration,

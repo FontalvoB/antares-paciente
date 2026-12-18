@@ -12,6 +12,14 @@
 export const WEARABLE_ENABLED =
   import.meta.env.VITE_WEARABLE_ENABLED !== "false";
 
+/**
+ * Rieles "Próximamente" de Inicio y Explorar. Apagados en 1.0 para App Review
+ * (2.1: nada que parezca incompleto). Los módulos siguen definidos; basta con
+ * `VITE_UPCOMING_MODULES_ENABLED=true` para volver a mostrarlos.
+ */
+export const UPCOMING_MODULES_ENABLED =
+  import.meta.env.VITE_UPCOMING_MODULES_ENABLED === "true";
+
 export const HEALTH_ENABLED = import.meta.env.VITE_HEALTH_ENABLED === "true";
 
 /** La app no captura BLE en segundo plano en el build sin wearable. */

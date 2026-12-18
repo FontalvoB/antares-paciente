@@ -269,7 +269,7 @@ describe("SOS — REQ-SOS-07: sin auto-activación y doble confirmación", () =>
     const sections = Array.from(container.querySelector("#sos-medical-panel")!.children);
     expect(sections.map(section => section.className)).toEqual(["sos-alert-card", "sos-network", "sos-shared"]);
     expect(container.querySelector(".sos-network")!.contains(screen.getByLabelText("Llamar familiar"))).toBe(true);
-    expect(container.querySelector(".sos-feed-row strong")!.textContent).toBe("Equipo clínico");
+    expect(container.querySelector(".sos-feed-row strong")!.textContent).toBe("Equipo de bienestar");
     expect(screen.queryByRole("group", { name: "País para llamar" })).toBeNull();
     expect(container.textContent).not.toMatch(/\b(?:911|123)\b|\+573001234567/);
     for (const button of container.querySelectorAll("[data-emergency-service]")) {
@@ -383,7 +383,7 @@ describe("SOS — REQ-SOS-07: sin auto-activación y doble confirmación", () =>
     await flush();
     const network = container.querySelector(".sos-network")!;
     const titles = Array.from(network.querySelectorAll(".sos-feed-row strong, .emergency-contact-card-title h3"));
-    expect(titles[0].textContent).toBe("Equipo clínico");
+    expect(titles[0].textContent).toBe("Equipo de bienestar");
     expect(container.textContent).not.toContain("+57*****4567");
     expect(container.textContent).not.toContain("+573001234567");
   });
@@ -655,7 +655,7 @@ describe("BUG-01 — copy honesto según el estado real de la alerta", () => {
     // Mensaje principal honesto de degradación (SMS y voz sin confirmar).
     expect(
       screen.getByText(
-        "Alerta registrada para tu equipo clínico. Canal de contacto no disponible en este momento. Sin ubicación en esta alerta.",
+        "Alerta registrada para tu equipo de bienestar. Canal de contacto no disponible en este momento. Sin ubicación en esta alerta.",
       ),
     ).toBeTruthy();
     const copy = document.querySelector(".sos-copy p");
@@ -958,7 +958,7 @@ describe("BUG-01 — copy honesto según el estado real de la alerta", () => {
 
     expect(
       screen.getByText(
-        "Alerta registrada para tu equipo clínico. Canal de contacto no disponible en este momento. Sin ubicación en esta alerta.",
+        "Alerta registrada para tu equipo de bienestar. Canal de contacto no disponible en este momento. Sin ubicación en esta alerta.",
       ),
     ).toBeTruthy();
   });
@@ -1040,7 +1040,7 @@ describe("BUG-01 — copy honesto según el estado real de la alerta", () => {
 
     expect(
       screen.getByText(
-        "Alerta registrada para tu equipo clínico. Canal de contacto no disponible en este momento. Sin ubicación en esta alerta.",
+        "Alerta registrada para tu equipo de bienestar. Canal de contacto no disponible en este momento. Sin ubicación en esta alerta.",
       ),
     ).toBeTruthy();
     expect(screen.queryByText("Llamada realizada · +573001234567")).toBeNull();

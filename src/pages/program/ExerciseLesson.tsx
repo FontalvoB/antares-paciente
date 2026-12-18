@@ -64,7 +64,7 @@ function ExerciseDemonstration({ exercise, onPlay }: { exercise: ExerciseItemDto
           aria-label={t("Vídeo de {exercise}", { exercise: t(exercise.name) })} onPlay={onPlay} onError={() => setFailed(true)} />
       : <img key={attempt} src={source} alt={t("Técnica de {exercise}", { exercise: t(exercise.name) })}
           loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
-    <figcaption>{t("Demostración de tu equipo clínico")}</figcaption>
+    <figcaption>{t("Demostración de tu equipo de bienestar")}</figcaption>
   </figure>;
 }
 

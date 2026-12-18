@@ -561,9 +561,9 @@ export function PanicOverlay() {
         ? t("SMS enviado a tu contacto de emergencia.")
         : contactDegraded
           ? t(
-              "Alerta registrada para tu equipo clínico. Canal de contacto no disponible en este momento.",
+              "Alerta registrada para tu equipo de bienestar. Canal de contacto no disponible en este momento.",
             )
-          : t("Alerta registrada para tu equipo clínico.");
+          : t("Alerta registrada para tu equipo de bienestar.");
   const locationCopy = locationShared
     ? t("Tu ubicación fue compartida con tu equipo.")
     : t("Sin ubicación en esta alerta.");
@@ -643,7 +643,7 @@ export function PanicOverlay() {
     {
       key: "push",
       ico: people,
-      title: t("Equipo clínico"),
+      title: t("Equipo de bienestar"),
       status: realAlert?.pushChannelStatus ?? null,
       deliveryStatus: null,
       answeredBy: null,
@@ -680,12 +680,12 @@ export function PanicOverlay() {
     {
       key: "doc",
       ico: pulse,
-      title: t("Equipo clínico"),
+      title: t("Equipo de bienestar"),
       sub:
         sosActive
           ? hasRecipientDetails
             ? deliveryLabel(realAlert?.pushChannelStatus ?? "SinDatos", t("Notificado"))
-            : t("Alerta registrada para tu equipo clínico")
+            : t("Alerta registrada para tu equipo de bienestar")
           : t("Médico de cabecera"),
       tone: "blue",
       on: realAlert?.pushChannelStatus === "Enviado",
@@ -1009,7 +1009,7 @@ export function PanicOverlay() {
                           {sosActive
                             ? `${activeCopy} ${locationCopy}`
                             : t(
-                                "Toca SOS y confirma para solicitar ayuda a tus contactos registrados y a tu equipo clínico.",
+                                "Toca SOS y confirma para solicitar ayuda a tus contactos registrados y a tu equipo de bienestar.",
                               )}
                         </p>
                       </div>
@@ -1023,7 +1023,7 @@ export function PanicOverlay() {
                       <div className="sos-delivery">
                         <div className="sos-delivery-head">
                           <small>{t("ESTADO DE LA ENTREGA")}</small>
-                          <h2>{t(hasRecipientDetails ? "Contactos y equipo clínico" : "Confirmación de canales")}</h2>
+                          <h2>{t(hasRecipientDetails ? "Contactos y equipo de bienestar" : "Confirmación de canales")}</h2>
                         </div>
                         {hasRecipientDetails && <p className="sos-delivery-contact-count"><strong>{t(realAlert!.recipients!.length === 1 ? "{count} contacto incluido" : "{count} contactos incluidos", { count: String(realAlert!.recipients!.length) })}</strong><span>{t("Consulta abajo el estado de cada contacto.")}</span></p>}
                         <ul className="sos-delivery-list">
@@ -1248,7 +1248,7 @@ export function PanicOverlay() {
                           <IonIcon slot="start" icon={call} />{t("Si no responde, llamar a la central")}
                         </IonButton>
                       )}
-                      <p className="sos-services-separate">{t("Estas llamadas son independientes de la alerta a tu contacto y equipo clínico.")}</p>
+                      <p className="sos-services-separate">{t("Estas llamadas son independientes de la alerta a tu contacto y equipo de bienestar.")}</p>
                     </section>
                   </div>
 

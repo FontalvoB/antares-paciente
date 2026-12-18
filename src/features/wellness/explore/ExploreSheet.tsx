@@ -26,6 +26,7 @@ import { durations, seconds } from "../../../design/motion";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import { light } from "../../../services/haptics";
+import { UPCOMING_MODULES_ENABLED } from "../../../utils/features";
 import {
   matchCapabilities,
   pickFeature,
@@ -186,7 +187,9 @@ export function ExploreSheet({
 
   const grid = useMemo(() => matchCapabilities(sortForGrid(items, usage), query, t), [items, usage, query, t]);
   const upcoming = useMemo(
-    () => matchCapabilities(items.filter((item) => item.status === "upcoming"), query, t),
+    () => UPCOMING_MODULES_ENABLED
+      ? matchCapabilities(items.filter((item) => item.status === "upcoming"), query, t)
+      : [],
     [items, query, t],
   );
   const feature = query.trim() ? null : pickFeature(upcoming);
