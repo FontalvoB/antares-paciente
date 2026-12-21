@@ -1,266 +1,53 @@
-name: Agentic Wellness AI · iOS TestFlight
-
+name: Apple review status (read only)
 on:
-  push:
-    branches: [dev, main]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".agents/**"
-      - "android/**"
   workflow_dispatch:
-    inputs:
-      skip_upload:
-        description: "Dry run: compilar/archivar sin subir a TestFlight"
-        type: boolean
-        default: false
-      build_number:
-        description: "Forzar número de build (vacío = último de TestFlight + 1)"
-        type: string
-        required: false
-      pilot_analytics:
-        description: "Build del piloto: habilitar la medición opcional (AWA-170)"
-        type: boolean
-        default: false
-
-# Nunca dos despliegues en paralelo (evita números de build duplicados).
-# Un push nuevo reemplaza al build pendiente; las ejecuciones manuales no se
-# cancelan entre sí.
-concurrency:
-  group: ios-agentic-testflight
-  cancel-in-progress: ${{ github.event_name == 'push' }}
-
 permissions:
   contents: read
-
-env:
-  LC_ALL: en_US.UTF-8
-  LANG: en_US.UTF-8
-  # fastlane/xcodebuild: evita timeouts largos consultando build settings.
-  FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "10"
-  FASTLANE_XCODE_LIST_TIMEOUT: "60"
-  FASTLANE_SKIP_UPDATE_CHECK: "true"
-  FASTLANE_OPT_OUT_USAGE: "true"
-
+concurrency:
+  group: apple-review-readonly
+  cancel-in-progress: false
 jobs:
-  # ---------------------------------------------------------------------------
-  # 1) Build web de producción (~1 min). Es el único gate del upload: `npm run
-  #    build` incluye `tsc -b`, y las guardas de release fallan cerrado.
-  # ---------------------------------------------------------------------------
-  build:
-    if: github.ref == 'refs/heads/dev'
-    name: Build web de producción
-    # Imagen fija (no `ubuntu-latest`): evita migraciones sorpresa de runner.
+  review-status:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    outputs:
-      upload_allowed: ${{ steps.destination.outputs.upload_allowed }}
-      signing_present: ${{ steps.signing.outputs.present }}
+    timeout-minutes: 5
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Node 24
-        uses: actions/setup-node@v7
+      - uses: actions/setup-python@v5
         with:
-          node-version: "24"
-          cache: yarn
-
-      - name: Instalar dependencias (yarn.lock)
-        run: yarn install --frozen-lockfile
-
-      - name: Guardas de release (ATS y número de build dinámico)
-        run: npm run release:check
-
-      - name: Probar la guarda de destino TestFlight
-        run: node --test scripts/check-ios-upload-destination.test.mjs
-
-      - name: Build web de producción (vite)
-        run: npm run build
-        env:
-          # main = producción (el build que se envía a revisión); dev = stack aislado erp-dev.
-          VITE_GATEWAY_BASE_URL: ${{ github.ref_name == 'main' && 'https://erp.agenticwellness.ai' || 'https://erp-dev.agenticwellness.ai' }}
-          VITE_CHAT_NUTRITION_ENABLED: "true"
-          VITE_VITA_PILOT_ENABLED: "true"
-          # AWA-170: solo una ejecución manual del build piloto muestra el opt-in de analítica.
-          VITE_PILOT_ANALYTICS: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_analytics && 'true' || 'false' }}
-
-      - name: Verificar el destino de TestFlight
-        id: destination
-        env:
-          LANE: ${{ github.ref_name == 'main' && 'agentic' || 'agentic-dev' }}
-        run: |
-          set -euo pipefail
-          node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json ai.agenticwellness.app "$LANE"
-          echo "upload_allowed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Comprobar el perfil de distribución de Agentic
-        id: signing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          profile=profiles/appstore/AppStore_ai.agenticwellness.app.mobileprovision
-          present=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/match-certificates?recursive=1" \
-            --jq ".tree | any(.path == \"$profile\")")
-          echo "present=$present" >> "$GITHUB_OUTPUT"
-
-      - name: Publicar `dist/` para el job de firma
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist-web
-          path: dist/
-          retention-days: 3
-
-  provision-signing:
-    name: Crear perfil de distribución de Agentic
-    needs: build
-    if: needs.build.outputs.signing_present == 'false'
-    runs-on: xcode-27
-    timeout-minutes: 30
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.4"
-          bundler-cache: true
-      - name: Crear el perfil App Store con Match
-        env:
-          ASC_KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          GH_TOKEN_WRITE: ${{ github.token }}
-          MATCH_GIT_FULL_NAME: github-actions[bot]
-          MATCH_GIT_USER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          MATCH_GIT_URL: ${{ github.server_url }}/${{ github.repository }}.git
-          MATCH_GIT_BRANCH: match-certificates
-        run: |
-          set -euo pipefail
-          umask 077
-          export AGENTIC_ASC_P8_PATH="$RUNNER_TEMP/agentic-asc.p8"
-          printf '%s' "$ASC_KEY_B64" | base64 --decode > "$AGENTIC_ASC_P8_PATH"
-          export MATCH_GIT_BASIC_AUTHORIZATION
-          MATCH_GIT_BASIC_AUTHORIZATION="$(printf 'x-access-token:%s' "$GH_TOKEN_WRITE" | base64 | tr -d '\n')"
-          echo "::add-mask::$MATCH_GIT_BASIC_AUTHORIZATION"
-          bundle exec fastlane ios signing
-
-  testflight:
-    name: Agentic Wellness AI → TestFlight
-    needs: [build, provision-signing]
-    if: >-
-      !cancelled() && needs.build.result == 'success' &&
-      needs.build.outputs.upload_allowed == 'true' &&
-      (needs.provision-signing.result == 'success' || needs.provision-signing.result == 'skipped')
-    # La imagen xcode-27 es ARM64 e incluye el SDK de iOS 27.
-    runs-on: xcode-27
-    timeout-minutes: 120
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Xcode 27.2 (fijado para builds reproducibles)
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: "27.2"
-
-      - name: Ruby 3.4 + Bundler (cache de gems)
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.4"
-          bundler-cache: true
-
-      - name: Verificar numeración de builds
-        run: bundle exec ruby fastlane/tests/build_number_test.rb
-
-      - name: Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: yarn
-
-      - name: Instalar dependencias JS (para Capacitor/SPM y cap sync)
-        run: yarn install --frozen-lockfile
-
-      - name: Descargar `dist/` ya construido (no se recompila el bundle)
-        uses: actions/download-artifact@v7
-        with:
-          name: dist-web
-          path: dist
-
-      - name: Preparar App Store Connect API Key (.p8)
+          python-version: '3.12'
+      - name: Install JWT client
+        run: python -m pip install 'PyJWT[crypto]==2.10.1'
+      - name: Read version and selected build from Apple
         env:
           ASC_KEY_B64: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
-          set -euo pipefail
-          KEY_DIR="$RUNNER_TEMP/asc_private_keys"
-          mkdir -p "$KEY_DIR"
-          printf '%s' "$ASC_KEY_B64" | base64 --decode > "$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8"
-          chmod 600 "$KEY_DIR"/AuthKey_*.p8
-          echo "AGENTIC_ASC_P8_PATH=$KEY_DIR/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
-
-      - name: Capacitor sync (ios)
-        run: npx cap sync ios
-
-      - name: Preparar configuración iOS de Firebase si está habilitada
-        env:
-          FIREBASE_IOS_CONFIG_B64: ${{ secrets.AGENTIC_FIREBASE_IOS_CONFIG_B64 }}
-        run: |
-          set -euo pipefail
-          if [ -n "$FIREBASE_IOS_CONFIG_B64" ]; then
-            config="ios/App/App/GoogleService-Info.plist"
-            printf '%s' "$FIREBASE_IOS_CONFIG_B64" | base64 --decode > "$config"
-            /usr/bin/plutil -lint -s "$config"
-            bundle_id=$(/usr/libexec/PlistBuddy -c 'Print BUNDLE_ID' "$config")
-            test "$bundle_id" = 'ai.agenticwellness.app'
-          fi
-
-      - name: Credencial de lectura para los certificados (GITHUB_TOKEN)
-        env:
-          GH_TOKEN_READ: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          match_auth="$(printf 'x-access-token:%s' "$GH_TOKEN_READ" | base64 | tr -d '\n')"
-          echo "::add-mask::$match_auth"
-          printf 'MATCH_GIT_BASIC_AUTHORIZATION=%s\n' "$match_auth" >> "$GITHUB_ENV"
-
-      - name: Fastlane (firma + archive + IPA + TestFlight)
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          MATCH_GIT_URL: ${{ github.server_url }}/${{ github.repository }}.git
-          MATCH_GIT_BRANCH: match-certificates
-          MATCH_READONLY: "true"
-          BUILD_NUMBER: ${{ inputs.build_number }}
-          # No esperar el procesado de Apple: el build llega a testers cuando
-          # App Store Connect termina, sin retener el runner ni la cola.
-          WAIT_FOR_PROCESSING: "false"
-          SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          RELEASE_LANE: ${{ github.ref_name == 'main' && 'agentic' || 'agentic-dev' }}
-        run: |
-          set -euo pipefail
-          if [ "$SKIP_UPLOAD" = "true" ]; then
-            echo "▶️  Dry run: solo archive (sin upload)"
-            bundle exec fastlane ios build skip_web_build:true
-          else
-            bundle exec fastlane ios beta skip_web_build:true
-          fi
-
-      - name: Subir IPA / dSYMs como artefacto
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ios-artifacts-${{ github.run_number }}
-          path: |
-            ios/App/output/*.ipa
-            ios/App/output/*.dSYM.zip
-          if-no-files-found: ignore
-          retention-days: 7
+          python - <<'PY'
+          import base64,json,os,time,urllib.request,urllib.parse,urllib.error
+          import jwt
+          now=int(time.time())
+          token=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'],'iat':now,'exp':now+300,'aud':'appstoreconnect-v1'},base64.b64decode(os.environ['ASC_KEY_B64']),algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'],'typ':'JWT'})
+          def get(path,params=None):
+              url='https://api.appstoreconnect.apple.com/v1/'+path
+              if params: url+='?'+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token})
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as response: return json.load(response)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit('Apple API HTTP '+str(e.code)+' for '+path) from None
+          apps=get('apps',{'filter[bundleId]':'ai.agenticwellness.app'})['data']
+          assert len(apps)==1, 'Expected one matching app'
+          app_id=apps[0]['id']
+          versions=get('apps/'+app_id+'/appStoreVersions',{'filter[platform]':'IOS','limit':20})['data']
+          output=[]
+          for version in versions:
+              attrs=version['attributes']
+              result={'version':attrs.get('versionString'),'state':attrs.get('appVersionState') or attrs.get('appStoreState')}
+              build=get('appStoreVersions/'+version['id']+'/build')['data']
+              result['build']=build['attributes']['version'] if build else None
+              result['uploadedDate']=build['attributes'].get('uploadedDate') if build else None
+              output.append(result)
+          print('APPLE_REVIEW_RESULT='+json.dumps(output,sort_keys=True))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
+              summary.write('Read-only App Store Connect evidence\n\n```json\n'+json.dumps(output,indent=2)+'\n```\n')
+          PY
