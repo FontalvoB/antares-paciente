@@ -48,6 +48,19 @@ jobs:
               result['uploadedDate']=build['attributes'].get('uploadedDate') if build else None
               output.append(result)
           print('APPLE_REVIEW_RESULT='+json.dumps(output,sort_keys=True))
+          # TestFlight: Apple's own processing state, which the upload workflow does not wait for.
+          page=get('builds',{'filter[app]':app_id,'sort':'-uploadedDate','limit':6,'include':'preReleaseVersion,buildBetaDetail',
+              'fields[builds]':'version,uploadedDate,processingState,expired,preReleaseVersion,buildBetaDetail',
+              'fields[preReleaseVersions]':'version','fields[buildBetaDetails]':'internalBuildState,externalBuildState'})
+          linked={(item['type'],item['id']):item.get('attributes',{}) for item in page.get('included',[])}
+          def related(build,name):
+              ref=((build.get('relationships') or {}).get(name) or {}).get('data')
+              return linked.get((ref['type'],ref['id']),{}) if ref else {}
+          for build in page['data']:
+              attrs=build['attributes']
+              print('TESTFLIGHT_BUILD='+json.dumps({'version':related(build,'preReleaseVersion').get('version'),'build':attrs.get('version'),
+                  'uploaded':attrs.get('uploadedDate'),'processing':attrs.get('processingState'),'expired':attrs.get('expired'),
+                  'internal':related(build,'buildBetaDetail').get('internalBuildState')},sort_keys=True))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
               summary.write('Read-only App Store Connect evidence\n\n```json\n'+json.dumps(output,indent=2)+'\n```\n')
           PY
