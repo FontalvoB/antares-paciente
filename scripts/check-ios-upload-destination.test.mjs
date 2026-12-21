@@ -52,3 +52,15 @@ test('the existing CoppAdresd record, legacy lane, and mixed payloads are reject
     assert.match(result.stderr, /upload blocked/i);
   }
 });
+
+test('the dev lane accepts only the erp-dev gateway, and production never does', t => {
+  const dev = { ...production, gateway: 'https://erp-dev.agenticwellness.ai' };
+  const ok = check(t, dev, bundle, 'agentic-dev');
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /lane=agentic-dev/);
+  assert.equal(check(t, dev, bundle, 'agentic').status, 1);
+  assert.equal(check(t, dev).status, 1);
+  assert.equal(check(t, production, bundle, 'agentic-dev').status, 1);
+  assert.equal(check(t, { ...dev, gateway: 'https://erp-dev.agenticwellness.ai.example.test' }, bundle, 'agentic-dev').status, 1);
+  assert.equal(check(t, { ...dev, mode: 'development' }, bundle, 'agentic-dev').status, 1);
+});
