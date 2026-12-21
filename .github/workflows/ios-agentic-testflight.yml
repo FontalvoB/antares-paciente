@@ -244,7 +244,7 @@ jobs:
           # App Store Connect termina, sin retener el runner ni la cola.
           WAIT_FOR_PROCESSING: "false"
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          RELEASE_LANE: agentic
+          RELEASE_LANE: ${{ github.ref_name == 'main' && 'agentic' || 'agentic-dev' }}
         run: |
           set -euo pipefail
           if [ "$SKIP_UPLOAD" = "true" ]; then
