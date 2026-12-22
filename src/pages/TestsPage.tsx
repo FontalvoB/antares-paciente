@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   IonAlert,
@@ -474,14 +474,7 @@ export function TestsPage() {
               </div>
               <IonProgressBar
                 className="pb"
-                style={
-                  {
-                    marginTop: 8,
-                    "--background": "var(--g1)",
-                    "--progress-background":
-                      "linear-gradient(90deg,var(--teal),var(--cyan))",
-                  } as CSSProperties
-                }
+                style={{ marginTop: 8 }}
                 value={pct / 100}
               />
             </>

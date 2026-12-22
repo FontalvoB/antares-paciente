@@ -308,6 +308,61 @@ body:not(.community-dark) .community-screen .com-main-nav ion-button.is-current 
 .ht-page .hero.ht-hero :is(.kicker,.ar-eyebrow,.ht-hero-meta) { color: var(--wm-muted); }
 .ht-page .ht-hero-orbs { opacity: .18; }
 
+/* Batería de evaluación: acciones, progreso y regreso con el mismo lenguaje que
+   el resto de la app (CTA de marca y píldora). Los acentos por dimensión se
+   quedan en tarjetas, iconos y opciones. */
+.app-shell .ht-page ion-button.ht-cta.bt:not(.bt-ghost) {
+  --background: var(--wm-cta);
+  --background-hover: var(--ui-primary-pressed);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--wm-cta-ink);
+  --border-radius: 24px;
+  --box-shadow: none;
+}
+/* El pie ya no se desvanece hacia el color de la dimensión (una franja
+   melocotón sobre el lienzo lavanda): el escenario hace scroll por encima y no
+   hay contenido que tapar. Ambos botones comparten alto y píldora; "Anterior"
+   es una superficie con borde para que se lea sobre el lienzo. */
+.app-shell .ht-page .ht-foot { background: transparent; }
+.app-shell .ht-page .ht-foot-row { grid-auto-rows: minmax(52px, auto); }
+.app-shell .ht-page .ht-foot ion-button {
+  min-height: 52px;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.app-shell .ht-page .ht-foot-row ion-button.ht-previous {
+  --background: var(--wm-surface-solid);
+  --background-hover: var(--wm-tile);
+  --background-activated: var(--wm-track);
+  --color: var(--wm-violet);
+  --border-color: var(--wm-line);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: 24px;
+  --box-shadow: none;
+}
+.app-shell .ht-page .ht-wizard ion-progress-bar.ht-bar {
+  width: calc(100% - 32px);
+  --background: var(--wm-track);
+  --progress-background: var(--wm-cta);
+}
+.app-shell .ht-page .ht-hero ion-progress-bar {
+  --background: var(--wm-track);
+  --progress-background: var(--wm-cta);
+}
+/* El borde y la sombra viven en el host: sin el radio se dibujaba un cuadrado
+   alrededor del botón circular. */
+.ht-page .ht-hero ion-button.ht-hero-back { border-radius: 50%; }
+
+/* El fondo de las evaluaciones vive en el contenedor entero (pantalla + pie de
+   Vita): si cada pieza pintara su propio degradado se vería un corte donde
+   termina la página. */
+.app-shell .patient-layout:has(.ht-page) { background: var(--wm-backdrop), var(--wm-canvas); }
+.app-shell .patient-layout:has(.ht-page) > .patient-screen,
+.app-shell .patient-layout:has(.ht-page) .screen.ht-page { background: transparent; }
+
 /* La misma familia variable en títulos, controles y cifras de seguimiento. */
 .app-shell .screen :is(h1, h2, h3, .h1, .h2, .h3, .display),
 .vita-panel-modal .vita-panel :is(h1, h2, h3) {

@@ -238,6 +238,84 @@ ion-modal.vita-panel-modal .vita-panel-log {
   border-color: var(--wm-ring-track); box-shadow: var(--wm-shadow);
 }
 .patient-footer .vita-home-tool[hidden], .patient-footer:empty { display: none; }
+/* Flujos guiados (evaluaciones...): la capa de Vita flota sobre la pantalla,
+   anclada al borde superior del pie, en lugar de reservar una franja con su
+   propio alto. El scroll ya deja su sitio con --shell-foot. Si la pantalla
+   tiene acciones propias fijas abajo (el pie del asistente de evaluación), se
+   eleva lo que ocupan para no taparlas. */
+.patient-layout { --shell-guided-foot: 0px; --guided-orb: var(--ui-orb-target); }
+.patient-layout:has(.ht-foot) { --shell-guided-foot: calc(80px + env(safe-area-inset-bottom, 0px)); }
+.patient-footer > .vita-landing.guided-actions {
+  position: absolute;
+  inset-inline: max(var(--app-safe-left), var(--ui-space-4)) max(var(--app-safe-right), var(--ui-space-4));
+  bottom: calc(100% + var(--ui-space-2) + var(--shell-guided-foot));
+  width: auto;
+  max-width: var(--ui-dock-max-w);
+  margin-inline: auto;
+  height: var(--guided-orb);
+  --orb-size: var(--guided-orb);
+}
+/* El aviso proactivo toma la misma forma que la burbuja del dock (.vita-speech):
+   en la fila de la órbita, a su lado y con su cola, sin abrir un hueco en el pie.
+   Si la órbita se arrastra al borde izquierdo, el aviso pasa al otro lado. */
+.patient-footer:has(> .guided-actions) > .vita-nudge {
+  --guided-side: max(var(--app-safe-right), var(--ui-space-4), calc((100% - var(--ui-dock-max-w)) / 2));
+  position: absolute;
+  right: calc(var(--guided-side) + var(--guided-orb) + var(--ui-space-2));
+  bottom: calc(100% + var(--ui-space-2) + var(--shell-guided-foot));
+  align-items: center;
+  box-sizing: border-box;
+  width: min(280px, calc(100% - var(--guided-orb) - 3 * var(--ui-space-4)));
+  min-height: var(--guided-orb);
+  margin: 0;
+  border: 0;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface-raised);
+  box-shadow: var(--ui-shadow-float);
+  z-index: var(--ui-z-dock);
+}
+.patient-footer:has(> .guided-actions) > .vita-nudge::after {
+  content: "";
+  position: absolute;
+  right: calc(-1 * var(--ui-space-1));
+  width: var(--ui-space-3);
+  height: var(--ui-space-3);
+  transform: rotate(45deg);
+  background: inherit;
+  pointer-events: none;
+}
+.patient-footer:has(> .guided-actions .hm2-dock-vita[data-edge="left"]) > .vita-nudge {
+  right: auto;
+  left: calc(var(--guided-side) + var(--guided-orb) + var(--ui-space-2));
+}
+.patient-footer:has(> .guided-actions .hm2-dock-vita[data-edge="left"]) > .vita-nudge::after {
+  right: auto;
+  left: calc(-1 * var(--ui-space-1));
+}
+/* Pantallas bajas (iPhone SE y menores): el asistente de evaluación ocupa casi
+   todo el alto y no queda un hueco de 88 px junto a las respuestas, así que la
+   órbita saltaba a una esquina de la tarjeta. Se compacta: órbita de 56 px,
+   apoyada sobre el relleno superior del pie (no tapa los botones) y la etiqueta
+   de la cabecera en una sola línea. */
+@media (max-height: 700px) {
+  .patient-layout { --guided-orb: 56px; }
+  .patient-layout:has(.ht-foot) { --shell-guided-foot: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .ht-page .hero.ht-hero .kicker { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Muy bajas (iPhone 5/SE de primera generación, 568 px): la fila de botones se
+   compacta para que quepa una órbita de 48 px entre la tarjeta y los botones. */
+@media (max-height: 600px) {
+  .patient-layout { --guided-orb: 48px; }
+  .patient-layout:has(.ht-foot) { --shell-guided-foot: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .app-shell .ht-page .ht-foot { padding-top: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .app-shell .ht-page .ht-foot-row { grid-auto-rows: minmax(44px, auto); }
+  .app-shell .ht-page .ht-foot ion-button {
+    min-height: 44px;
+    font-size: 14px;
+    --padding-top: 6px;
+    --padding-bottom: 6px;
+  }
+}
 .patient-footer .vita-home-history { --background: var(--wm-pill-bg); }
 .kb-open .patient-footer { padding-block: 4px; }
 .kb-open .patient-layout:has(.patient-page :focus-within) .patient-footer { display: none; }
