@@ -21,6 +21,7 @@ vi.hoisted(() => vi.stubEnv("VITE_LEGACY_ID_RECOVERY", "false"));
 vi.mock("../../context/AppContext", () => ({ useApp: () => app }));
 vi.mock("../../components/LanguageToggle", () => ({ LanguageToggle: () => null }));
 vi.mock("framer-motion", () => ({
+  useReducedMotion: () => false,
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
   motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> },
 }));

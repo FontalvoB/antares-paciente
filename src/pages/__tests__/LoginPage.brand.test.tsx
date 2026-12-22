@@ -23,6 +23,7 @@ vi.mock("../../components/BrandWordmark", () => ({
   BrandWordmark: () => <div data-testid="legacy-wordmark" />,
 }));
 vi.mock("framer-motion", () => ({
+  useReducedMotion: () => false,
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
   motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> },
 }));

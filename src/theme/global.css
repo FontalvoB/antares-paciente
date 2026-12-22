@@ -32528,6 +32528,22 @@ ion-input.vc-input input,
   }
 }
 
+/* Vita con rostro en el héroe del acceso (`LoginVitaPearl`): ocupa la misma
+   caja que la Burbuja, que queda de respaldo. El lienzo de Inicio dibuja el
+   cuerpo con radio 0,3 del lado y centro al 48 %: a 166,67 % de la caja y
+   subido un 30 %, el cuerpo mide `--orb` y queda centrado como la esfera. */
+.auth-burbuja-live {
+  position: absolute;
+  inset: 0;
+}
+
+.auth-burbuja .vita-pearl-home .vita-pearl-canvas {
+  top: -30%;
+  left: -33.333%;
+  width: 166.667%;
+  height: 166.667%;
+}
+
 .auth-burbuja-name {
   font-size: 12px;
   font-weight: 700;

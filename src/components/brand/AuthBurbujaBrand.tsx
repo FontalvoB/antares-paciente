@@ -1,5 +1,28 @@
+import type { ReactNode } from "react";
 import { BRAND_DESCRIPTOR, BRAND_NAME } from "../../utils/brand";
 import burbujaSrc from "../../assets/home-v2/pearl-home.webp";
+
+/**
+ * Burbuja estática sin rostro que flota despacio. Es el arte por defecto de la
+ * marca y el respaldo de la Perla Viva del acceso mientras carga, sin Canvas 2D
+ * o si el lienzo falla.
+ */
+export function AuthBurbujaArt() {
+  return (
+    <span className="auth-burbuja-float">
+      <span className="auth-burbuja-aura" />
+      <img
+        className="auth-burbuja-img"
+        src={burbujaSrc}
+        alt=""
+        width={318}
+        height={359}
+        draggable={false}
+        decoding="async"
+      />
+    </span>
+  );
+}
 
 /**
  * Marca del acceso: la orbe "Orbe A · Burbuja" (Perla Viva) sin rostro, con el
@@ -14,7 +37,8 @@ import burbujaSrc from "../../assets/home-v2/pearl-home.webp";
  * activación y recuperación) y el splash de arranque/sesión (`AuthSplash` en
  * `App.tsx`), para que la carga y el acceso muestren la misma Burbuja. El resto
  * de la app conserva `BrandWordmark`. Decorativa (`aria-hidden`); el nombre se
- * lee como texto.
+ * lee como texto. `art` sustituye a la Burbuja dentro de la misma caja (el
+ * héroe del acceso pone ahí a Vita con rostro), sin mover el lockup.
  *
  * Excepción Ionic-first justificada: ilustración de marca, sin equivalente
  * Ionic (skill `ionic-components` §Excepciones).
@@ -22,9 +46,11 @@ import burbujaSrc from "../../assets/home-v2/pearl-home.webp";
 export function AuthBurbujaBrand({
   compact = false,
   className,
+  art,
 }: {
   compact?: boolean;
   className?: string;
+  art?: ReactNode;
 }) {
   const classes = ["auth-burbuja-brand"];
   if (compact) classes.push("is-compact");
@@ -32,18 +58,7 @@ export function AuthBurbujaBrand({
   return (
     <div className={classes.join(" ")}>
       <span className="auth-burbuja" aria-hidden="true">
-        <span className="auth-burbuja-float">
-          <span className="auth-burbuja-aura" />
-          <img
-            className="auth-burbuja-img"
-            src={burbujaSrc}
-            alt=""
-            width={318}
-            height={359}
-            draggable={false}
-            decoding="async"
-          />
-        </span>
+        {art ?? <AuthBurbujaArt />}
       </span>
       {compact ? (
         <strong className="auth-burbuja-name">{BRAND_NAME}</strong>

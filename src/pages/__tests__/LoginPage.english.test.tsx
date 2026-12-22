@@ -21,7 +21,7 @@ vi.hoisted(() => vi.stubEnv("VITE_LEGACY_ID_RECOVERY", "true"));
 vi.mock("../../context/AppContext", () => ({ useApp: () => app }));
 vi.mock("../../components/Mascot", () => ({ Mascot: () => null }));
 vi.mock("../../components/LanguageToggle", () => ({ LanguageToggle: () => null }));
-vi.mock("framer-motion", () => ({ AnimatePresence: ({ children }: { children: ReactNode }) => children, motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> } }));
+vi.mock("framer-motion", () => ({ useReducedMotion: () => false, AnimatePresence: ({ children }: { children: ReactNode }) => children, motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> } }));
 vi.mock("@ionic/react", () => ({
   IonButton: ({ children, onClick, type, "aria-label": ariaLabel }: { children: ReactNode; onClick?: () => void; type?: "button" | "submit" | "reset"; "aria-label"?: string }) => <button type={type ?? "button"} aria-label={ariaLabel} onClick={onClick}>{children}</button>,
   IonInput: ({ id, value, onIonInput }: { id: string; value: string; onIonInput: (event: { detail: { value: string } }) => void }) => <input id={id} value={value} onChange={event => onIonInput({ detail: { value: event.target.value } })} />,

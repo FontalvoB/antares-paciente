@@ -19,6 +19,7 @@ vi.mock("../../components/LanguageToggle", () => ({
   LanguageToggle: () => <button type="button" aria-label="Cambiar idioma">ES</button>,
 }));
 vi.mock("framer-motion", () => ({
+  useReducedMotion: () => false,
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
   motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> },
 }));
