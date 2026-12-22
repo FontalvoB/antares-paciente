@@ -24,6 +24,8 @@
   --nd-warning-bg: var(--ui-warning-soft);
   --nd-glass: rgba(255, 255, 255, 0.82);
   --nd-glass-edge: rgba(255, 255, 255, 0.9);
+  /* Filete de tarjeta: sobre el lienzo blanco el borde de vidrio blanco no se ve. */
+  --nd-card-edge: var(--ui-border);
   --nd-shadow:
     0 12px 28px rgba(58, 47, 138, 0.08), 0 2px 4px rgba(28, 26, 58, 0.05);
   --nd-radius-md: 16px;
@@ -122,7 +124,7 @@
 .wl-glass {
   position: relative;
   padding: 16px;
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: var(--nd-radius-lg);
   background: var(--nd-glass);
   box-shadow:
@@ -214,9 +216,10 @@
 .wl-diet-tabs {
   min-height: 44px;
   padding: 3px;
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: 999px;
-  --background: var(--nd-glass);
+  /* Pista hundida: la pestaña elegida (blanca) se distingue del lienzo. */
+  --background: var(--ui-surface-sunken);
   box-shadow: var(--nd-shadow);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -440,7 +443,7 @@
   gap: 4px;
   min-height: 56px;
   padding: 8px 6px;
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: 18px;
   background: var(--nd-glass);
   box-shadow: var(--nd-shadow);
@@ -728,7 +731,7 @@
   gap: 2px;
   min-height: 62px;
   padding: 8px 0 6px;
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: 999px;
   background: var(--nd-glass);
   color: var(--aw-ink);
@@ -1750,7 +1753,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 .wl-diet-body .nutrition-plan-guidance {
   margin-top: 12px;
   padding: 18px;
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: var(--nd-radius-lg, 28px);
   background: var(--aw-surface);
   box-shadow: var(--nd-shadow);
@@ -1965,7 +1968,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
    El despliegue anima altura (grid 0fr → 1fr) y opacidad en 240 ms ease-out;
    cerrado queda `inert`. Reduce Motion: sin transición. */
 .wl-diet-meal.is-compact {
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: 20px;
   background: var(--nd-glass);
   box-shadow: var(--nd-shadow);
@@ -2407,7 +2410,7 @@ body:has(ion-modal.wl-diet-modal.show-modal:not(.is-dark))
 /* ---------- N16 · Plan asignado con la barra de interacción ----------
    Solo dentro de Nutrición (.wl-diet-body): wellness-premium.css es compartido. */
 .wl-diet-body .premium-plan ion-accordion.nutrition-plan-meal {
-  border: 1px solid var(--nd-glass-edge);
+  border: 1px solid var(--nd-card-edge);
   border-radius: 22px;
   background: var(--nd-glass);
   box-shadow: var(--nd-shadow);

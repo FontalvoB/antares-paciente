@@ -23,9 +23,6 @@
    una superficie propia para ocultar la vista previa al volver. */
 .app-shell:has(.patient-layout),
 .patient-layout, .patient-layout > .patient-screen { background: var(--ui-canvas); }
-.app-shell:has(.patient-stage > .patient-layout[data-patient-screen="home"]:not(.patient-peek)) {
-  background: url("../assets/home-v2/home-background.svg") center / 100% 100% no-repeat var(--ui-canvas);
-}
 .app-shell .patient-page .router-page > .screen:not(.community-screen),
 .app-shell .patient-page .router-page > .screen:not(.community-screen) > .screen-scroll {
   background: transparent;

@@ -146,6 +146,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
 }
