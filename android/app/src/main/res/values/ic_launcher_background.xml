@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fondo del icono adaptativo: blanco lavanda de Vita by Antares (Bubble Buddy). -->
-    <color name="ic_launcher_background">#F6F4FB</color>
-    <!-- Fondo del splash: lienzo claro de Vita by Antares, igual que el acceso. -->
-    <color name="splash_background">#F5F4FA</color>
+    <!-- Fondo del icono adaptativo: blanco puro de Vita by Antares (Bubble Buddy). -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Fondo del splash: blanco puro, igual que el icono. -->
+    <color name="splash_background">#FFFFFF</color>
 </resources>
