@@ -188,7 +188,7 @@ for (const [width, lang, reduced] of [[320, "es", true], [390, "es", false], [12
             });
             return route.fulfill({ status: response.status, contentType: "application/json", body: await response.text() });
           }
-          const author = { id: "10101010-1010-4010-8010-101010101010", displayName: "Equipo Agentic Wellness",
+          const author = { id: "10101010-1010-4010-8010-101010101010", displayName: "Equipo Vita by Antares",
             avatarUrl: null, isSystem: true };
           const post = {
             id: postId, body: postBody, profile: author, createdAt: now, pinned: true,

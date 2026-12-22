@@ -32179,7 +32179,7 @@ ion-alert.ht-confirm-alert { --background: var(--wh); --max-width: min(360px, 90
 }
 
 /* ==========================================================================
-   Agentic Wellness AI — marca perla-iris (orbe) y agente de voz.
+   Vita by Antares — marca perla-iris (orbe) y agente de voz.
    Va al final para ganar a los bloques heredados de CoppAddresd.
    ========================================================================== */
 
@@ -32536,6 +32536,21 @@ ion-input.vc-input input,
   color: var(--aw-muted);
 }
 
+/* Lockup del héroe: nombre del producto y, debajo, el descriptor. */
+.auth-burbuja-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.auth-burbuja-descriptor {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: var(--aw-muted);
+}
+
 /* Splash de arranque/sesión: la misma Burbuja héroe, centrada sobre el
    spinner (el `gap` de `.auth-splash` marca la separación). */
 .screen.auth-splash .auth-burbuja-brand {
@@ -32785,6 +32800,10 @@ ion-input.vc-input input,
     --orb-lift: 4px;
     gap: 9px;
     margin: 6px 0 10px;
+  }
+  /* Sin desplazamiento en 568 px: el descriptor cede su línea. */
+  .auth-burbuja-descriptor {
+    display: none;
   }
   .auth-burbuja-brand.is-compact {
     --orb: 38px;

@@ -2,7 +2,7 @@
 
 Los cambios de la app publicados en `dev` ejecutan
 [`ios-agentic-testflight.yml`](../.github/workflows/ios-agentic-testflight.yml).
-El único destino de subida es **Agentic Wellness AI** (`ai.agenticwellness.app`,
+El único destino de subida es **Vita by Antares** (antes Agentic Wellness AI; `ai.agenticwellness.app`,
 App Store Connect `6846115246`). Se verifica el ambiente de producción que
 contiene el build, el identificador firmado, el número de compilación y los
 dominios asociados antes del upload.

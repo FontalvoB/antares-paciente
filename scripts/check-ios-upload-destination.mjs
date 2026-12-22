@@ -21,7 +21,7 @@ if (!lanes.has(requestedLane)) {
   rejectUpload('unknown release lane');
 }
 if (bundleIdentifier !== agenticBundle) {
-  rejectUpload('the bundle identifier does not match the Agentic Wellness AI iOS app record');
+  rejectUpload('the bundle identifier does not match the Vita by Antares iOS app record');
 }
 
 let target;
@@ -44,5 +44,5 @@ if (!matches(target.gateway, gateway)
     : 'the Agentic release requires the production gateway, website and exact welcome-link origin');
 }
 
-console.log('Agentic Wellness AI TestFlight destination verified.');
+console.log('Vita by Antares TestFlight destination verified.');
 console.log(requestedLane === 'agentic-dev' ? 'lane=agentic-dev' : 'lane=agentic');

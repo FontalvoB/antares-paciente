@@ -11,9 +11,9 @@ export function AcademyPage() {
     <Screen>
       <Scroll>
         <div className="hero hero-cosmos">
-          <div className="kicker">Agentic Wellness AI BIOHACKING</div>
+          <div className="kicker">Vita by Antares BIOHACKING</div>
           <div className="h1">🎓 {t('Academia BIO')}</div>
-          <div className="sub">{t('Formación y certificación profesional · Agentic Wellness AI')}</div>
+          <div className="sub">{t('Formación y certificación profesional · Vita by Antares')}</div>
           <div className="chips">
             <span className="chip chip-gold">{t('18 hrs completadas')}</span>
             <span className="chip chip-glass">{t('3 certificados')}</span>

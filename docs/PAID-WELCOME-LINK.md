@@ -23,9 +23,9 @@ uso no coincide, el usuario debe cerrar la sesión explícitamente. El flujo
 continúa al cuestionario existente, que vuelve a verificar la membresía y
 los consentimientos con el servidor.
 
-## Agentic Wellness iOS en la ficha existente
+## Vita by Antares iOS en la ficha existente
 
-Agentic Wellness reutiliza `XZSSM34MU6.com.coppadresd.mobile` para TestFlight y App Store.
+Vita by Antares (antes Agentic Wellness) reutiliza `XZSSM34MU6.com.coppadresd.mobile` para TestFlight y App Store.
 En Apple Developer, habilita Associated Domains para ese App ID y actualiza
 el perfil App Store de Match antes de firmar. Los pushes a `dev` publican
 automáticamente: el workflow deduce el carril del manifiesto y firma con

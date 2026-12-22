@@ -126,7 +126,7 @@ export function OnboardingPage() {
       case "emergency":
         return t("Una persona de confianza para avisarte si usas el SOS.");
       case "terms":
-        return t("Lee y acepta para usar Agentic Wellness AI.");
+        return t("Lee y acepta para usar Vita by Antares.");
       case "password":
         return t("Protege tu cuenta con una contraseña segura.");
       case "objective":

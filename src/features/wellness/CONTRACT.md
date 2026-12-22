@@ -23,7 +23,7 @@ servidor. Puede reintentar la lectura tras un corte. El modo demo guarda sus
 datos localmente. Los registros anteriores sin un vínculo de persona
 verificable se conservan en el dispositivo para evitar asignarlos a otra cuenta.
 
-Onboarding nuevo de Agentic Wellness IA. Reemplaza el onboarding de cédula/seguro.
+Onboarding nuevo de Vita by Antares (antes Agentic Wellness IA). Reemplaza el onboarding de cédula/seguro.
 El plan real lo calcula el backend (`/v1`, KAN-130); aquí hay mock + vista previa.
 
 ## Propiedad de ficheros (evitar conflictos entre agentes)

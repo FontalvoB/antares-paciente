@@ -3,7 +3,7 @@ import manifest from "./package.json";
 
 const config: CapacitorConfig = {
   appId: "com.coppadresd.app",
-  appName: "Agentic Wellness AI",
+  appName: "Vita",
   webDir: "dist",
   server: {
     // Dev: sin server.url → Capacitor carga el bundle local (webDir). En
@@ -35,18 +35,18 @@ const config: CapacitorConfig = {
       // ios/App/App/Info.plist, que sí sobrevive a `cap sync`. Se dejan aquí
       // como documentación/por si una versión futura del CLI sí las aplica.
       NSBluetoothAlwaysUsageDescription:
-        "Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
+        "Vita by Antares usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSBluetoothPeripheralUsageDescription:
-        "Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
+        "Vita by Antares usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSCameraUsageDescription:
-        "Agentic Wellness AI usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.",
+        "Vita by Antares usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.",
       NSSpeechRecognitionUsageDescription: "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.",
       NSMicrophoneUsageDescription:
         "El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.",
       NSPhotoLibraryUsageDescription:
-        "Agentic Wellness AI accede a tus fotos para analizar tus comidas.",
+        "Vita by Antares accede a tus fotos para analizar tus comidas.",
       NSPhotoLibraryAddUsageDescription:
-        "Agentic Wellness AI guarda las fotos de tus comidas para tu registro nutricional.",
+        "Vita by Antares guarda las fotos de tus comidas para tu registro nutricional.",
     },
   },
   android: {

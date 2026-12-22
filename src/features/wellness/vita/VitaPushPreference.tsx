@@ -77,7 +77,7 @@ export function VitaPushPreference() {
       {error && <p role="alert">{error}</p>}
       <IonAlert isOpen={confirm} onDidDismiss={() => setConfirm(false)}
         header={t("Vita me puede escribir")}
-        message={t("Vita usará tu progreso para enviarte avisos de tu plan. Agentic Wellness AI guardará un identificador del dispositivo. Los avisos pueden verse en la pantalla bloqueada. Puedes desactivarlos aquí.")}
+        message={t("Vita usará tu progreso para enviarte avisos de tu plan. Vita by Antares guardará un identificador del dispositivo. Los avisos pueden verse en la pantalla bloqueada. Puedes desactivarlos aquí.")}
         buttons={[{ text: t("Cancelar"), role: "cancel" }, { text: t("Permitir avisos"), handler: () => { void update(true); } }]} />
     </section>
   );

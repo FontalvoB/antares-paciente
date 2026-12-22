@@ -13,7 +13,7 @@ const modules = {
 /** Datos efímeros de una sola sesión. Nunca enviar IDs, pauta, dosis ni instrucciones. */
 export async function sessionVocabulary(owner: string | null, language: "es" | "en", signal?: AbortSignal) {
   const following = language === "en" ? "following" : "siguiendo";
-  const base = ["Vita", "Agentic Wellness", ...modules[language], following];
+  const base = ["Vita", "Antares", ...modules[language], following];
   if (!owner || signal?.aborted) return base;
   const controller = new AbortController();
   const cancel = () => controller.abort();
