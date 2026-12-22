@@ -1,11 +1,11 @@
-# DESIGN.md — Agentic Wellness AI (app iOS)
+# DESIGN.md — Vita by Antares (app iOS)
 
 Fuente de verdad visual para los agentes. Si algo de aquí choca con el código, gana este archivo
 (y se anota la diferencia en TASKS.md como tarea).
 
 ## Producto
 
-App móvil del programa de bienestar Agentic Wellness AI (antes Copp Adresd). La persona sigue un
+App móvil del programa de bienestar Vita by Antares (antes Agentic Wellness AI y Copp Adresd). La persona sigue un
 plan de 365 días con un **protocolo** diario (pasos/hábitos), **nutrición** (plan, registro de comidas
 con foto, historial), **ejercicio** (rutina del Motor 365 con dosis y chequeo previo), suplementos,
 signos vitales (Apple Health), check-in emocional y Vita (asistente IA).

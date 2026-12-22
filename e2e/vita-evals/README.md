@@ -1,4 +1,4 @@
-# Agentic Wellness · Vita QA
+# Vita by Antares · Vita QA
 
 ## C1b · ejecución con Playwright
 
@@ -37,7 +37,7 @@ node e2e/vita-evals/run.mjs --strict
 ```
 
 El modo predeterminado usa la cuenta sintética de kan173. En dev se lee en memoria
-`%USERPROFILE%\.secrets\vita-qa.env` y se inicia sesión en el gateway de Agentic Wellness.
+`%USERPROFILE%\.secrets\vita-qa.env` y se inicia sesión en el gateway de Vita by Antares.
 Solo se reenvían consultas GET, sin redirecciones. No se conceden permisos ni se aceptan
 consentimientos. El refresco reutiliza el token de la sesión corta. No hay audio, vídeo,
 trazas ni nombres de controles reales en los informes de dev. La app puede mostrar estados

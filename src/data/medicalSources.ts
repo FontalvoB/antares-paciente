@@ -131,8 +131,8 @@ export const medicalSources = [
       "La adherencia registra el seguimiento semanal y los puntos (XP) reconocen el avance. Son métricas internas del programa y carecen de validación como cálculos clínicos.",
     sources: [
       {
-        organization: "Programa Agentic Wellness AI",
-        title: "Programa Agentic Wellness AI. Adherencia y puntos",
+        organization: "Programa Vita by Antares",
+        title: "Programa Vita by Antares. Adherencia y puntos",
         year: 2026,
         url: "https://www.coppadresd.com/",
       },
@@ -166,8 +166,8 @@ export const medicalSources = [
         url: "https://www.who.int/publications/i/item/9789240029200",
       },
       {
-        organization: "Agentic Wellness AI",
-        title: "Política de privacidad de Agentic Wellness AI",
+        organization: "Vita by Antares",
+        title: "Política de privacidad de Vita by Antares",
         year: 2026,
         url: "https://agenticwellness.ai/privacy.html",
       },

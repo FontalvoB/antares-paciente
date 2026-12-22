@@ -385,7 +385,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     fireEvent.click(await screen.findByText("Revisar y usar voz del dispositivo"));
     await waitFor(() => expect(mocks.speech.startListening).toHaveBeenCalled());
     expect(container.querySelector(".vc-vita-scene")).toBeNull();
-    expect(screen.getByText("Agentic Wellness AI")).toBeTruthy();
+    expect(screen.getByText("Vita by Antares")).toBeTruthy();
     expect(screen.getByText("Escuchando…")).toBeTruthy();
     const pearl = () => container.querySelector<HTMLElement>(".vc-orb .vita-pearl-voice");
     expect(pearl()?.dataset.expression).toBe("listening");

@@ -1,4 +1,4 @@
-# Agentic Wellness IA · Preparación para lanzamiento
+# Vita by Antares (antes Agentic Wellness IA) · Preparación para lanzamiento
 
 Material de revisión para la versión de lanzamiento. La base inspeccionada fue `f4e594b2` de la app y `5d40dc98` del backend en `dev`. Una función presente en código o en TestFlight no equivale a una función disponible al público.
 

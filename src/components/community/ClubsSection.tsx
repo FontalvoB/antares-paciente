@@ -765,7 +765,7 @@ export function ClubsSection({ me, onToast, openEventsFor = null, onOpenEventsDo
                       <span className="club-live-kicker">
                         {live.status === "ACTIVO"
                           ? t("EN VIVO")
-                          : t("LIVE Agentic Wellness AI")}
+                          : t("LIVE Vita by Antares")}
                       </span>
                     </div>
                     <p className="club-live-title">{live.title}</p>

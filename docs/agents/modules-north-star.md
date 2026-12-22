@@ -1,6 +1,6 @@
 # Norte de producto: Protocolo, Nutrición y Ejercicio
 
-Este documento resume los documentos de producto de Agentic Wellness IA (especificación v5.1, guía del devkit v5.2 y resumen de mercadeo). El usuario los entregó el 2026-12-11; son confidenciales y no se copian al repo. Aquí está lo que define estas tres vistas. **Manda sobre los retoques**: si una tarea de TASKS.md contradice esto, gana este documento.
+Este documento resume los documentos de producto de Vita by Antares (antes Agentic Wellness IA; especificación v5.1, guía del devkit v5.2 y resumen de mercadeo). El usuario los entregó el 2026-12-11; son confidenciales y no se copian al repo. Aquí está lo que define estas tres vistas. **Manda sobre los retoques**: si una tarea de TASKS.md contradice esto, gana este documento.
 
 ## Qué es el producto, en una línea
 Es un acompañante diario con IA. La persona elige su objetivo (bajar de peso, subir masa o definir) y cada día cumple un **protocolo de 5 pasos**:

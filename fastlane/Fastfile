@@ -22,7 +22,7 @@ require "base64"
 # =============================================================================
 
 APP_IDENTIFIER = "ai.agenticwellness.app"
-APP_NAME       = "Agentic Wellness AI"
+APP_NAME       = "Vita by Antares"
 SCHEME         = "App"
 PROJECT        = "ios/App/App.xcodeproj"
 ROOT           = File.expand_path("..", __dir__)
@@ -326,7 +326,7 @@ platform :ios do
 
     actual_bundle = get_ipa_info_plist_value(ipa: ipa, key: "CFBundleIdentifier").to_s
     unless actual_bundle == APP_IDENTIFIER
-      UI.user_error!("El bundle identifier del IPA no corresponde a la ficha de Agentic Wellness AI. No se subirá a TestFlight.")
+      UI.user_error!("El bundle identifier del IPA no corresponde a la ficha de Vita by Antares. No se subirá a TestFlight.")
     end
 
     # 8-9) Upload a App Store Connect y publicación en TestFlight.

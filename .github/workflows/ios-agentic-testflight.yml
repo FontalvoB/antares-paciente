@@ -1,4 +1,4 @@
-name: Agentic Wellness AI · iOS TestFlight
+name: Vita by Antares · iOS TestFlight
 
 on:
   push:
@@ -151,7 +151,7 @@ jobs:
           bundle exec fastlane ios signing
 
   testflight:
-    name: Agentic Wellness AI → TestFlight
+    name: Vita by Antares → TestFlight
     needs: [build, provision-signing]
     if: >-
       !cancelled() && needs.build.result == 'success' &&

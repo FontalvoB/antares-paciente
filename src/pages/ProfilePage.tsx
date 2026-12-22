@@ -654,7 +654,7 @@ export function ProfilePage() {
               ? { ...current, step: "confirm" } : null)}
           header={t("Eliminar cuenta")}
           message={t(
-            "Perderás el acceso a esta app y se borrarán sus datos locales en este dispositivo. Si no utilizas tu cuenta en otros servicios de Agentic Wellness AI, se programará la eliminación de tu cuenta tras el plazo de retención de 90 días.",
+            "Perderás el acceso a esta app y se borrarán sus datos locales en este dispositivo. Si no utilizas tu cuenta en otros servicios de Vita by Antares, se programará la eliminación de tu cuenta tras el plazo de retención de 90 días.",
           )}
           buttons={[
             { text: t("Cancelar"), role: "cancel" },
