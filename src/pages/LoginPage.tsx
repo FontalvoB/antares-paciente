@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useRef, useState, type CSSProperties } from "react";
 import {
   IonButton,
   IonCheckbox,
@@ -25,7 +25,8 @@ import { AuthSubmitButton } from "../components/AuthSubmitButton";
 import { EmailRecoveryForm } from "../components/EmailRecoveryForm";
 import { AccountActivationForm } from "../components/AccountActivationForm";
 import { loginUser } from "../utils/authApi";
-import { AuthBurbujaBrand } from "../components/brand/AuthBurbujaBrand";
+import { AuthBurbujaArt, AuthBurbujaBrand } from "../components/brand/AuthBurbujaBrand";
+import type { LoginPearlField, LoginVitaPearlHandle } from "../components/brand/LoginVitaPearl";
 
 type LoginMode = "login" | "activation" | "recovery" | "email-recovery";
 
@@ -45,6 +46,16 @@ const LegacyIdRecoveryForm =
         })),
       )
     : null;
+
+/**
+ * Vita con rostro en el héroe del acceso. Se carga aparte para no retrasar el
+ * primer pintado: mientras llega se ve la Burbuja estática en la misma caja.
+ */
+const LoginVitaPearl = lazy(() =>
+  import("../components/brand/LoginVitaPearl").then((m) => ({
+    default: m.LoginVitaPearl,
+  })),
+);
 
 /** Transición compartida por los paneles de modo/paso del acceso. */
 const panelMotion = {
@@ -67,6 +78,11 @@ export function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Vita reacciona al formulario sin cambiar su comportamiento.
+  const pearl = useRef<LoginVitaPearlHandle>(null);
+  const [pearlFocus, setPearlFocus] = useState<LoginPearlField | null>(null);
+  const blurPearl = (field: LoginPearlField) =>
+    setPearlFocus((current) => (current === field ? null : current));
 
   const submit = async () => {
     if (busy) return;
@@ -79,12 +95,17 @@ export function LoginPage() {
     setBusy(true);
     try {
       await loginUser(loginEmail, pwd, remember);
+      // Acceso real recién confirmado: Vita lo celebra un instante antes de
+      // cambiar de pantalla (0 ms si no se vería).
+      const celebration = pearl.current?.celebrate() ?? 0;
+      if (celebration) await new Promise((done) => setTimeout(done, celebration));
       setBusy(false);
       finishLogin({ email: loginEmail }, "app");
     } catch (e) {
       setBusy(false);
       const message = loginErrorMessage(e, i18n);
       setLoginError(message);
+      pearl.current?.failed();
       showToast(message, "err");
     }
   };
@@ -110,7 +131,16 @@ export function LoginPage() {
             <LanguageToggle />
           </div>
         ) : (
-          <AuthBurbujaBrand compact={mode !== "login"} />
+          <AuthBurbujaBrand
+            compact={mode !== "login"}
+            art={
+              mode === "login" ? (
+                <Suspense fallback={<AuthBurbujaArt />}>
+                  <LoginVitaPearl ref={pearl} focus={pearlFocus} busy={busy} />
+                </Suspense>
+              ) : undefined
+            }
+          />
         )}
 
         <AnimatePresence mode="wait" initial={false}>
@@ -155,9 +185,12 @@ export function LoginPage() {
                     spellcheck={false}
                     enterkeyhint="next"
                     value={email}
+                    onIonFocus={() => setPearlFocus("email")}
+                    onIonBlur={() => blurPearl("email")}
                     onIonInput={(e) => {
                       setEmail(e.detail.value ?? "");
                       setLoginError(null);
+                      pearl.current?.typed("email");
                     }}
                   >
                     <IonIcon
@@ -181,9 +214,12 @@ export function LoginPage() {
                     value={pwd}
                     placeholder={t("Tu contraseña actual")}
                     style={{ "--padding-end": "48px" } as CSSProperties}
+                    onIonFocus={() => setPearlFocus("password")}
+                    onIonBlur={() => blurPearl("password")}
                     onIonInput={(e) => {
                       setPwd(e.detail.value ?? "");
                       setLoginError(null);
+                      pearl.current?.typed("password");
                     }}
                   >
                     <IonIcon
