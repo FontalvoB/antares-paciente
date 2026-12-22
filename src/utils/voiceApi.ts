@@ -45,9 +45,20 @@ export interface VoiceSession {
   sessionToken?: string | null;
   expiresAt?: string | null;
   runtimeMode?: "legacy" | "vita";
+  /** Segundos de voz que quedan este mes. Ausente o null: sin límite. */
+  remainingSeconds?: number | null;
 }
 
 export class VoiceSessionContractError extends Error {}
+
+/** El paciente agotó sus minutos de voz del mes. No es una caída del servicio. */
+export class VoiceQuotaExceededError extends Error {}
+
+async function isVoiceQuotaExceeded(response: Response): Promise<boolean> {
+  if (response.status !== 429) return false;
+  const body = await response.json().catch(() => null) as { code?: unknown } | null;
+  return body?.code === "VITA_VOICE_QUOTA_EXCEEDED";
+}
 
 /** Solo el vínculo de sesión/hilo emitido por el servidor autoriza agrupar. */
 export function linkedVoiceSessionId(session: VoiceSession, threadId: string): string | undefined {
@@ -96,8 +107,8 @@ export async function revokeVoiceSession(sessionId: string, ownerToken: string |
 
 /**
  * Solicita una sesión de voz tras verificar su autorización. Los rechazos de
- * consentimiento se propagan tipados y nunca habilitan otro motor. Otros
- * fallos devuelven null para ofrecer una elección explícita de alternativa.
+ * consentimiento y el límite mensual de voz se propagan tipados y nunca
+ * habilitan otro motor. Otros fallos devuelven null para ofrecer una elección explícita de alternativa.
  */
 export async function requestVoiceSession(
   language?: "es" | "en",
@@ -132,6 +143,7 @@ export async function requestVoiceSession(
       assertLegalConsentOwner(owner);
       const consentError = await legalConsentResponseError(res);
       if (consentError) throw consentError;
+      if (await isVoiceQuotaExceeded(res)) throw new VoiceQuotaExceededError();
       return null;
     }
     const data = (await res.json()) as VoiceSession;
@@ -139,7 +151,7 @@ export async function requestVoiceSession(
     assertLegalConsentOwner(owner);
     return data.signedUrl || data.runtimeMode ? data : null;
   } catch (error) {
-    if (isLegalConsentError(error)) throw error;
+    if (isLegalConsentError(error) || error instanceof VoiceQuotaExceededError) throw error;
     console.warn("[voice] No se pudo iniciar la sesión de voz:", error);
     return null;
   }

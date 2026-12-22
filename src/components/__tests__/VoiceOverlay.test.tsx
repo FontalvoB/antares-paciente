@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { readVitaVoiceOrigin } from "../../services/chat/vita-origin";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
+import { VoiceQuotaExceededError } from "../../utils/voiceApi";
 import { consentFailure, requireLegalConsent, verifyLegalConsent, withdrawLegalConsent } from "../../utils/legalConsents";
 
 vi.mock("../../features/wellness/vita/VitaEntry", () => ({
@@ -355,6 +356,29 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     try {
       render(<VoiceOverlay />);
       fireEvent.click(await screen.findByText("Usar chat de texto"));
+      expect(mocks.app.closeVoice).toHaveBeenCalled();
+      expect(openChat).toHaveBeenCalledTimes(1);
+      expect(mocks.speech.startListening).not.toHaveBeenCalled();
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it.each([true, false])("sin minutos de voz explica el límite y ofrece solo el chat (reconocimiento %s)", async supported => {
+    mocks.speech.supported = supported;
+    vi.clearAllMocks();
+    mocks.session.mockRejectedValue(new VoiceQuotaExceededError());
+    const openChat = vi.fn();
+    const unsubscribe = onVitaPanelRequest(openChat);
+    try {
+      render(<VoiceOverlay />);
+      expect(await screen.findByText(/^Ya usaste tus minutos de voz de este mes\./)).toBeTruthy();
+      expect(mocks.session).toHaveBeenCalledOnce();
+      expect(mocks.eleven.startSession).not.toHaveBeenCalled();
+      expect(mocks.app.showToast).not.toHaveBeenCalled();
+      expect(mocks.app.closeVoice).not.toHaveBeenCalled();
+      expect(screen.queryByText("Revisar y usar voz del dispositivo")).toBeNull();
+      fireEvent.click(screen.getByText("Usar chat de texto"));
       expect(mocks.app.closeVoice).toHaveBeenCalled();
       expect(openChat).toHaveBeenCalledTimes(1);
       expect(mocks.speech.startListening).not.toHaveBeenCalled();

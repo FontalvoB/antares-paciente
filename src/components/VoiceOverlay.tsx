@@ -65,6 +65,7 @@ import {
   type VoiceCloseCause,
   voiceSessionStartOptions,
   linkedVoiceSessionId,
+  VoiceQuotaExceededError,
   VoiceSessionContractError,
   type VoiceSession,
   toolCancelAppointment,
@@ -78,6 +79,7 @@ import {
 } from "../utils/voiceApi";
 import { buildVitaModuleContext, VITA_MODULES } from "../features/wellness/vita/context";
 import { setVitaVoiceOrigin, clearVitaVoiceOrigin, readVitaVoiceOrigin, sendVitaVoiceTurn } from "../services/chat/vita-origin";
+import { VoiceQuotaNotice } from "./VoiceQuotaNotice";
 import "./vita-voice-presence.css";
 import { PilotHost, type PilotSession } from "../features/wellness/vita/PilotHost";
 import { explicitSos } from "../features/wellness/vita/spokenDecision";
@@ -101,7 +103,7 @@ import { sessionVocabulary } from "../features/wellness/vita/sessionVocabulary";
  * amigables y opciones claras (reintentar / chat de texto).
  */
 
-type VoiceMode = "idle" | "eleven" | "fallback-choice" | "webspeech";
+type VoiceMode = "idle" | "eleven" | "fallback-choice" | "quota-exceeded" | "webspeech";
 interface ActiveVoiceSession {
   transcript: Transcript;
   generation: number;
@@ -1170,6 +1172,8 @@ export function VoiceOverlay() {
             </IonButton>
           </div>
         </IonModal>
+      ) : mode === "quota-exceeded" ? (
+        <VoiceQuotaNotice open={voiceOpen} onClose={closeVoice} onUseChat={switchToChat} />
       ) : mode === "eleven" ? (
         <ConversationProvider
           clientTools={clientTools}
@@ -1257,6 +1261,11 @@ export function VoiceOverlay() {
               micLevel.release();
               setMode("fallback-choice");
             }}
+            onQuotaExceeded={() => {
+              wasConnectedRef.current = false;
+              micLevel.release();
+              setMode("quota-exceeded");
+            }}
             onConsentBlocked={(error) => {
               if (activeSession.current !== sdkSession) return;
               showToast(t(legalConsentMessage(error)), "warn");
@@ -1321,6 +1330,7 @@ interface ElevenVoiceBodyProps {
   botLine: string;
   actions: VitaAction[];
   onFallback: () => void;
+  onQuotaExceeded: () => void;
   onConsentBlocked: (error: unknown) => void;
   assertActive: () => void;
 }
@@ -1341,6 +1351,7 @@ function ElevenVoiceBody({
   botLine,
   actions,
   onFallback,
+  onQuotaExceeded,
   onConsentBlocked,
   assertActive,
 }: ElevenVoiceBodyProps) {
@@ -1428,6 +1439,7 @@ function ElevenVoiceBody({
       if (!isCancelled() && !signal?.aborted) {
         if (error instanceof VoiceSessionContractError) onInvalidSession();
         else if (isLegalConsentError(error)) onConsentBlocked(error);
+        else if (error instanceof VoiceQuotaExceededError) onQuotaExceeded();
         else onFallback();
       }
     }
