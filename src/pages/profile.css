@@ -33,7 +33,11 @@
   text-transform: none;
   letter-spacing: normal;
   --border-radius: var(--ui-radius-md);
-  --box-shadow: none;
+  /* Blanco sobre el lienzo blanco: filete y sombra de tarjeta la separan. */
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--ui-border);
+  --box-shadow: var(--ui-shadow-card);
   --padding-start: var(--ui-space-2);
   --padding-end: var(--ui-space-2);
   --padding-top: var(--ui-space-3);
@@ -72,7 +76,11 @@
   text-transform: none;
   letter-spacing: normal;
   --border-radius: var(--ui-radius-md);
-  --box-shadow: none;
+  /* Blanco sobre el lienzo blanco: filete y sombra de tarjeta la separan. */
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--ui-border);
+  --box-shadow: var(--ui-shadow-card);
   --padding-start: var(--ui-space-3);
   --padding-end: var(--ui-space-3);
   --padding-top: var(--ui-space-3);
@@ -107,6 +115,7 @@
 .pf-emergency ion-accordion-group { display: grid; gap: var(--ui-space-2); }
 .pf-emergency ion-accordion {
   background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   overflow: hidden;
 }
@@ -190,6 +199,9 @@
 .pf-screen.pf-reference .pf-account .bt-ghost {
   --background: var(--ui-surface);
   --color: var(--ui-primary-pressed);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--ui-border);
 }
 .pf-screen.pf-reference .pf-account .pf-menu-icon.mint {
   background: var(--ui-success-soft);
@@ -201,9 +213,9 @@
 }
 .pf-screen.pf-reference .pf-overview .pf-identity {
   background: var(--ui-surface);
-  border: none;
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
-  box-shadow: none;
+  box-shadow: var(--ui-shadow-card);
 }
 .pf-screen.pf-reference .pf-identity::after { content: none; }
 .pf-screen.pf-reference .pf-identity .pf-monogram {

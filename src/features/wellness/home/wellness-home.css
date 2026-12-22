@@ -245,6 +245,8 @@
   --wh-home-gap: clamp(16px, 3vw, 24px);
 }
 .wh-screen-home::before { display: none; }
+/* Tu Plan de Bienestar va sobre el lienzo blanco liso de la app, sin halos (como en oscuro). */
+[data-patient-screen="wellness-plan"] .wh-screen::before { display: none; }
 .wh-screen-home .screen-scroll.wh-scroll {
   padding: max(8px, env(safe-area-inset-top)) clamp(12px, 4vw, 32px) calc(36px + env(safe-area-inset-bottom));
   background: radial-gradient(ellipse at 80% 0%, var(--wh-home-tint), transparent 60%);
@@ -657,8 +659,9 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
   font-size: 14px;
 }
 [data-patient-screen="wellness-plan"] .wh-screen .wh-shortcut {
-  box-shadow: none;
-  border: none;
+  /* Lienzo blanco: filete y sombra de tarjeta separan el acceso. */
+  box-shadow: var(--ui-shadow-card);
+  border: 1px solid var(--ui-border);
   --background: var(--ui-surface);
 }
 [data-patient-screen="wellness-plan"] .wh-shortcut-photo { object-fit: contain; }

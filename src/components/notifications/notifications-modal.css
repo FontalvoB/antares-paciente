@@ -23,7 +23,8 @@ ion-modal.notifications-modal ion-content { --background: var(--ui-canvas); }
   text-transform: none;
   margin: 18px 0 8px;
 }
-.notifications-modal .nt-list { gap: 0; background: var(--ui-surface); border-radius: var(--ui-radius-md); }
+/* Lienzo blanco: filete y sombra de tarjeta separan cada grupo de avisos. */
+.notifications-modal .nt-list { gap: 0; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); box-shadow: var(--ui-shadow-card); }
 .notifications-modal .nt-card {
   background: transparent;
   padding: 14px 12px;
@@ -46,7 +47,7 @@ ion-modal.notifications-modal ion-content { --background: var(--ui-canvas); }
 .notifications-modal .nt-msg { color: var(--ui-text-secondary); font-size: .875rem; }
 .notifications-modal .nt-time { color: var(--ui-text-secondary); font: var(--ui-text-label); }
 .notifications-modal .nt-action { color: var(--ui-primary-pressed); font-size: .875rem; margin: 2px 0; }
-.notifications-modal .nt-empty { background: var(--ui-surface); border: 0; color: var(--ui-text-secondary); }
+.notifications-modal .nt-empty { background: var(--ui-surface); border: 1px solid var(--ui-border); color: var(--ui-text-secondary); }
 .notifications-modal .nt-empty ion-icon { color: var(--ui-primary); }
 .notifications-modal .nt-card.nt-skeleton { background: var(--ui-surface); }
 

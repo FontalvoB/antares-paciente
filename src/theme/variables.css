@@ -36,7 +36,7 @@
   );
 
   /* Componentes base IA-native (AWA-204, Figma "Pase 2 · IA-native").
-     Vidrio sobre el lienzo lavanda; `--ia-glass-opaque` es la versión sin
+     Vidrio sobre el lienzo blanco; `--ia-glass-opaque` es la versión sin
      transparencia para `prefers-reduced-transparency`. */
   --ia-glass-fill: var(--ui-glass-fill);
   --ia-glass-opaque: var(--ui-glass-opaque);
@@ -89,8 +89,8 @@
   --wellness-dock-height: 72px;
   --wellness-dock-clearance: 12px;
   --wellness-session-end: #0e4b62;
-  /* Portada de Bienestar: superficies lavanda y contraste de texto. */
-  --wh-home-canvas: #f7f5fc;
+  /* Portada de Bienestar: lienzo de la app y contraste de texto. */
+  --wh-home-canvas: var(--ui-canvas);
   --wh-home-ink: #20183e;
   --wh-home-muted: #57506e;
   --wh-home-accent: #6141a7;
@@ -102,10 +102,9 @@
   /* Lenguaje de "Tu Plan de Bienestar" (WellnessPlan) compartido por los módulos:
      tarjeta degradada, pills de estado, anillos y CTA pill. El CTA y las pills usan
      tonos más profundos que el Inicio para mantener contraste AA en texto pequeño. */
-  --wm-canvas: #eff0f5;
-  --wm-backdrop:
-    radial-gradient(ellipse at 15% 85%, #fbe7e99c, transparent 55%),
-    radial-gradient(ellipse at 95% 100%, #b8cef770, transparent 60%);
+  /* Lienzo blanco de la app, sin halos (igual que en oscuro). */
+  --wm-canvas: var(--ui-canvas);
+  --wm-backdrop: none;
   --wm-ink: #152e57;
   --wm-muted: #4f5f74;
   --wm-accent: #4964c8;
@@ -332,7 +331,10 @@ ion-app {
    --------------------------------------------------------------- */
 :root {
   /* Color (Perla Iris). */
-  --ui-canvas: #f5f4fa; /* fondo de app */
+  /* Fondo de app: blanco puro, como el ícono y el splash nativo. Sobre él, las
+     tarjetas (--ui-surface, también blanco) se separan con --ui-border y
+     --ui-shadow-card; los campos, con --ui-border-strong. */
+  --ui-canvas: #ffffff;
   --ui-surface: #ffffff; /* tarjetas sólidas */
   --ui-surface-raised: var(--ui-surface); /* compatibilidad aw-ux-base */
   --ui-surface-sunken: #f1effa; /* tiles, campos */
@@ -457,7 +459,9 @@ ion-app {
   --ui-text-caption: 500 11px/1.3 var(--ui-font-sans);
 
   /* Sombra. */
-  --ui-shadow-card: 0 5px 16px rgba(66, 36, 110, 0.05);
+  /* Sobre el lienzo blanco la tarjeta blanca se separa por filete + sombra:
+     contacto corto y un halo leve (la misma receta que las casillas de Inicio). */
+  --ui-shadow-card: 0 1px 2px rgba(28, 26, 58, 0.05), 0 6px 16px rgba(58, 47, 138, 0.07);
   --ui-shadow-raised: 0 8px 24px rgba(28, 26, 58, 0.06);
   --ui-shadow-float:
     0 2px 6px rgba(28, 26, 58, 0.08), 0 24px 48px -8px rgba(70, 50, 168, 0.16); /* dock, sheets, CTA flotante */
@@ -506,9 +510,9 @@ ion-app {
   --ui-dock-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --ui-dock-scrim: linear-gradient(
     180deg,
-    rgba(242, 243, 250, 0) 0%,
-    rgba(242, 243, 250, 0.86) 45%,
-    rgba(240, 244, 250, 0.97) 100%
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.86) 45%,
+    rgba(255, 255, 255, 0.97) 100%
   ); /* degradado del pie flotante sobre el contenido */
   --ui-dock-max-w: 560px; /* tablet: el dock no se estira */
   --ui-dock-item-h: 56px;
