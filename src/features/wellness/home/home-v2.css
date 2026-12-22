@@ -637,7 +637,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   /* Todas las filas miden lo que la más alta: un nombre en dos líneas no desalinea la rejilla. */
   grid-auto-rows: 1fr;
-  /* Sin contenedor común: las tarjetas se separan solas, 4 pt entre ellas. */
+  /* Sin contenedor común: 4 px entre columnas; el aire que se ve lo completa la tarjeta, más angosta. */
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -685,12 +685,14 @@
 /* La tarjeta (EXPLORA-CLEAN): blanca, la misma superficie que «Tu progreso» y el resto de Inicio,
    y más pequeña que la columna para que la rejilla respire. El color lo pone el objeto perlado, no
    el fondo: con doce tintes distintos la sección se veía recargada. En oscuro, --hm2-card-* pasan
-   a la superficie y el borde del tema (patient-layout.css). Mide lo que la columna, nunca lo que el
-   texto: con texto grande crece el nombre, no la tarjeta. */
+   a la superficie y el borde del tema (patient-layout.css). Mide la columna menos 15 px: con los 4 px
+   de la rejilla quedan 19 px entre tarjetas en todos los iPhone. Todo en px, nunca en rem: en iOS el
+   rem sigue al tamaño de texto del sistema, y ahí crece el nombre, no la tarjeta. El tope de 115 px
+   solo actúa en pantallas más anchas que cualquier iPhone. */
 .hm2-module-card {
   display: grid;
   place-items: center;
-  inline-size: min(92%, 6.5rem);
+  inline-size: min(100% - 15px, 115px);
   aspect-ratio: 1;
   border-radius: var(--ui-radius-md);
   background: var(--hm2-card-fill);
