@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { IonButton, IonInput, IonIcon, IonProgressBar, IonSpinner, IonTextarea } from "@ionic/react";
 import { light as tapHaptic } from "../../services/haptics";
@@ -157,12 +157,6 @@ export function TestWizard({
       {current?.kind !== "intro" && (
         <IonProgressBar
           className="pb ht-bar"
-          style={
-            {
-              "--background": "var(--ht-track)",
-              "--progress-background": theme.accent,
-            } as CSSProperties
-          }
           value={progress}
         />
       )}
