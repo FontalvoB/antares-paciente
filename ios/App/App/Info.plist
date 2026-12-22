@@ -38,6 +38,8 @@
 	<string>Agentic Wellness AI lee de Salud, solo con tu permiso, tu frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa para mostrarlos en Vitales y en tu progreso y, si aceptas la privacidad de IA, para que Vita personalice sus respuestas. Es solo lectura, puedes desactivarlo cuando quieras y no vendemos estos datos ni los usamos para publicidad.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Agentic Wellness AI usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Agentic Wellness AI usa tu ubicación solo mientras usas la app, para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS. No la seguimos en segundo plano.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Agentic Wellness AI usa tu ubicación para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
