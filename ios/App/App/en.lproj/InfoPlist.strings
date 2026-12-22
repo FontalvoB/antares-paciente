@@ -4,6 +4,7 @@
 "NSCameraUsageDescription" = "Agentic Wellness AI uses the camera to analyze your meals and read medication labels.";
 "NSHealthShareUsageDescription" = "Agentic Wellness AI reads, only with your permission, your heart rate, blood pressure, blood oxygen, steps, sleep, weight, temperature and glucose from Health to show them in Vitals and in your progress and, if you accept AI privacy, so Vita can personalize its answers. It is read-only, you can turn it off anytime, and we don't sell this data or use it for advertising.";
 "NSHealthUpdateUsageDescription" = "Agentic Wellness AI uses Health only to show your wellness progress. Access in this version is read-only.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Agentic Wellness AI uses your location only while you use the app, to show where you are on Home, identify the country's emergency number and share your location with your contact if you activate SOS. We don't track it in the background.";
 "NSLocationWhenInUseUsageDescription" = "Agentic Wellness AI uses your location to show where you are on Home, identify the country's emergency number and share your location with your contact if you activate SOS.";
 "NSSpeechRecognitionUsageDescription" = "Hey Vita is recognized on your device to start a voice conversation.";
 "NSMicrophoneUsageDescription" = "The microphone lets you talk to Vita and detect “Hey Vita” while you use the app.";
