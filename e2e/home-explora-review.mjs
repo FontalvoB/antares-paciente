@@ -179,6 +179,19 @@ try {
     } finally {
       await context.close();
     }
+    // Aire visible entre tarjetas: igual en 390 y 428 con la raíz de 17 px de iOS, y con texto más grande (23 px).
+    const gaps = [];
+    for (const [width, root] of [[390, 17], [428, 17], [390, 23]]) {
+      const phone = await open({ width, height: 844, scheme: "light" });
+      try {
+        await phone.page.addStyleTag({ content: `html { font-size: ${root}px }` });
+        const row = await phone.page.locator(".hm2-module-card").evaluateAll((els) => els.slice(0, 3).map((el) => el.getBoundingClientRect().toJSON()));
+        gaps.push(row[1].left - row[0].right, row[2].left - row[1].right);
+      } finally {
+        await phone.context.close();
+      }
+    }
+    assert.ok(Math.max(...gaps) - Math.min(...gaps) <= 0.5, `aire entre tarjetas: ${gaps.map((gap) => gap.toFixed(1))}`);
   }
   console.log(JSON.stringify(report));
 } finally {

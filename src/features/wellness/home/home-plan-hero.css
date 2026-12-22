@@ -117,6 +117,56 @@
   background: var(--ui-surface);
   box-shadow: 0 0 0 2px var(--step-c, var(--ui-primary));
 }
+/* Brillo: el paso hecho es un botón pulido por el que pasa una luz; al actual, un destello le recorre
+   el borde. Va en pseudo-elementos entre el fondo y el icono: el tamaño y el color de cada estado no
+   dependen de él, y con «Reducir movimiento» queda el mismo acabado, quieto. */
+.hm2-hero .hm2-protocol-dot { position: relative; isolation: isolate; }
+.hm2-hero .hm2-protocol-dot::before,
+.hm2-hero .hm2-protocol-dot::after { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+.hm2-hero [data-state="done"] .hm2-protocol-dot {
+  overflow: hidden;
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--aw-iris) 36%, transparent);
+}
+/* La luz: una franja perlada que en reposo espera fuera del círculo. */
+.hm2-hero [data-state="done"] .hm2-protocol-dot::before {
+  content: "";
+  inset: 0 -50%;
+  border-radius: 0;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--aw-iris-glow) 70%, transparent) 42%,
+    rgb(255 255 255 / .94) 48% 52%, color-mix(in srgb, var(--aw-aqua) 60%, transparent) 58%, transparent 70%);
+  transform: translateX(-50%);
+}
+/* El pulido, fijo. El tercer degradado repite el color del círculo detrás del visto: la luz pasa por
+   debajo y el visto nunca baja de 3:1. */
+.hm2-hero [data-state="done"] .hm2-protocol-dot::after {
+  content: "";
+  inset: 0;
+  background:
+    radial-gradient(60% 34% at 36% 13%, rgb(255 255 255 / .46), transparent),
+    radial-gradient(80% 38% at 60% 104%, color-mix(in srgb, var(--aw-iris-glow) 62%, transparent), transparent),
+    radial-gradient(circle closest-side, color-mix(in srgb, var(--aw-iris) 78%, transparent) 46%, transparent 78%);
+  box-shadow: inset 0 1px .5px rgb(255 255 255 / .42);
+}
+/* El halo del paso actual sobresale del botón: que no lo recorte. Sin ese recorte, el tinte de foco
+   de Ionic necesita sus propias esquinas. */
+.hm2-hero [data-state="next"] > .hm2-protocol-step { --overflow: visible; }
+.hm2-hero [data-state="next"] > .hm2-protocol-step::part(native)::after { border-radius: inherit; }
+.hm2-hero [data-state="next"] .hm2-protocol-dot::before {
+  content: "";
+  inset: -2px;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--aw-iris) 32%, transparent);
+}
+/* El destello gira sobre el aro de 2 px sin taparlo: pleno en el centro del trazo y halo hacia afuera.
+   El halo acaba a 4 px del círculo, antes del nombre: la luz no lo toca. */
+.hm2-hero [data-state="next"] .hm2-protocol-dot::after {
+  --step-ring: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.4px) calc(100% - 2.6px),
+    rgb(0 0 0 / .6) calc(100% - 2px), rgb(0 0 0 / .4) calc(100% - 1px), transparent);
+  content: "";
+  inset: -4px;
+  background: conic-gradient(transparent 40%, var(--aw-iris-glow) 66%, var(--aw-aqua) 85%, #fff 92%, transparent);
+  -webkit-mask: var(--step-ring);
+  mask: var(--step-ring);
+}
 .hm2-hero .hm2-protocol-step::part(native):focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: -2px;
@@ -211,7 +261,28 @@
 @media (prefers-reduced-motion: no-preference) {
   .hm2-hero .hm2-protocol-dot { transition: transform var(--motion-micro) ease; }
   .hm2-hero .hm2-protocol-step:active .hm2-protocol-dot { transform: scale(0.94); }
+  /* `data-motion` trae la preferencia de Android (useMotionPrefs), que puede no llegar a esta consulta.
+     La luz dura casi un segundo de cada cinco; el desfase por paso hace que cruce la fila de uno en uno. */
+  .hm2-protocol:not([data-motion="reduced"]) [data-state="done"] .hm2-protocol-dot::before {
+    animation: hm2StepSweep 4.8s ease-in-out calc(1s + var(--step-i) * .24s) infinite;
+  }
+  /* Mismo recorrido con otro nombre: al completarse un paso cambia la paridad y todas las luces reinician. */
+  .hm2-protocol[data-sync="1"]:not([data-motion="reduced"]) [data-state="done"] .hm2-protocol-dot::before {
+    animation-name: hm2StepSweepB;
+  }
+  .hm2-protocol:not([data-motion="reduced"]) [data-state="next"] .hm2-protocol-dot::after {
+    animation: hm2StepOrbit 3.2s linear infinite;
+  }
 }
+@keyframes hm2StepSweep {
+  0% { transform: translateX(-50%); }
+  18%, 100% { transform: translateX(50%); }
+}
+@keyframes hm2StepSweepB {
+  0% { transform: translateX(-50%); }
+  18%, 100% { transform: translateX(50%); }
+}
+@keyframes hm2StepOrbit { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) {
   .hm2-hero-progress .wh-plan-progress-copy ion-progress-bar::part(progress) { transition: none; }
 }

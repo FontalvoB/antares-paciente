@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { checkmark, giftOutline, happyOutline } from "ionicons/icons";
 import { MODULE_MARKS } from "../../../components/shell/ModuleHeading";
+import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { useI18n } from "../../../i18n/I18nContext";
 import type { Screen } from "../../../types";
 import type { ProtocolStepId } from "../state/wellness-home-store";
@@ -39,16 +40,31 @@ export function HomeProtocolSteps({
   onOpenStep: (screen: Screen) => void;
 }) {
   const { t } = useI18n();
+  const { reducedMotion } = useMotionPrefs();
   const steps = protocolStepsView(today);
   if (!steps) return null;
+  // Un paso puede completarse con Inicio abierto (p. ej. desde Vita). La paridad de la cuenta
+  // cambia el nombre de la animación: los brillos arrancan juntos y la luz cruza la fila en orden,
+  // sin remontar los círculos (un toque en curso no se pierde).
+  const sync = (today.completedStepIds?.length ?? 0) % 2;
   return (
-    <ol className="hm2-protocol" aria-label={t("Pasos del protocolo")}>
-      {steps.map((step) => (
+    <ol
+      className="hm2-protocol"
+      aria-label={t("Pasos del protocolo")}
+      data-motion={reducedMotion ? "reduced" : undefined}
+      data-sync={sync}
+    >
+      {steps.map((step, index) => (
         <li
           key={step.id}
           className="hm2-protocol-item"
           data-state={step.state}
-          style={{ "--step-c": `var(--ui-step-${step.id})` } as CSSProperties}
+          style={
+            {
+              "--step-c": `var(--ui-step-${step.id})`,
+              "--step-i": index,
+            } as CSSProperties
+          }
         >
           <IonButton
             fill="clear"
