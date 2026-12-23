@@ -1,8 +1,9 @@
 import { onVitaPanelRequest } from "../../features/wellness/vita/panel-store";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { readVitaVoiceOrigin } from "../../services/chat/vita-origin";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
+import { resetVitaReports, useVitaReportTarget } from "../../features/wellness/vita/report-store";
 import { VoiceQuotaExceededError } from "../../utils/voiceApi";
 import { consentFailure, requireLegalConsent, verifyLegalConsent, withdrawLegalConsent } from "../../utils/legalConsents";
 
@@ -118,6 +119,20 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     act(() => callbacks.onMessage({ role: "agent", source: "ai", message: "Texto final", event_id: 7 }));
     expect(screen.queryByText("Audio")).toBeNull();
     expect(mocks.app.upsertVoiceMessage.mock.calls.at(-1)![0].text).toBe("Texto final");
+  });
+
+  it("la última respuesta de Vita se puede reportar, también tras interrumpirla", async () => {
+    render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const callbacks = mocks.callbacks;
+    act(() => callbacks.onMessage({ role: "user", source: "user", message: "Pregunta", event_id: 1 }));
+    expect(screen.queryByRole("button", { name: "Reportar la última respuesta de Vita" })).toBeNull();
+    act(() => callbacks.onMessage({ role: "agent", source: "ai", message: "Respuesta hablada", event_id: 2 }));
+    act(() => callbacks.onInterruption({ event_id: 3 }));
+    fireEvent.click(screen.getByRole("button", { name: "Reportar la última respuesta de Vita" }));
+    const { result } = renderHook(() => useVitaReportTarget());
+    expect(result.current).toMatchObject({ text: "Respuesta hablada", source: "voice" });
+    act(resetVitaReports);
   });
 
   it.each([["sin tarjeta", false, 1], ["con una tarjeta esperando", true, 0]])(
