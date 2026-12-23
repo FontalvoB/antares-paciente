@@ -47,7 +47,7 @@
 - [ ] Sin timers ni polling en segundo plano; consumo de batería sin cambios apreciables en 30 min de uso (Xcode Energy Log / Android Battery Historian, lectura cualitativa).
 - [ ] Unidades según locale (km/mi, kcal) y zona horaria del dispositivo; sueño que cruza medianoche se asigna a "anoche".
 - [ ] Datos de HealthKit no se escriben en iCloud/CloudKit ni en backups gestionados por la app.
-- [ ] Payload del chat IA no incluye métricas de HealthKit/Health Connect (D10). `[[CONFIRMAR]]`
+- [ ] De HealthKit/Health Connect, a la IA no llega ningún tipo fuera de pasos, distancia, energía activa y sueño, que son los que declara el aviso de IA (D10).
 
 ## 4. i18n y copy
 
