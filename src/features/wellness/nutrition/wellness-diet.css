@@ -544,7 +544,7 @@
 /* Vacío: solo el contorno. El siguiente lleva «+». Lleno: agua hasta arriba. */
 .wl-glass-shape {
   fill: color-mix(in srgb, var(--nd-water) 5%, transparent);
-  stroke: color-mix(in srgb, var(--nd-water) 72%, var(--ui-surface)); /* ≥ 3:1 */
+  stroke: color-mix(in srgb, var(--nd-water) 72%, var(--ui-surface)); /* 3.3:1 claro, 4.6:1 oscuro */
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
@@ -556,18 +556,27 @@
 .is-filled .wl-glass-shine { opacity: 0.7; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* El agua sube desde el fondo y la superficie se mece mientras llega. */
+  /* El agua sube desde el fondo, vaso tras vaso, y la superficie se mece mientras llega. */
   .wl-glass-water { transform: translateY(24px); transition: transform 380ms var(--nd-ease) var(--pour-delay, 0ms); }
   .is-filled .wl-glass-water { transform: none; }
   .wl-glass-shine { transition: opacity 160ms linear var(--pour-delay, 0ms); }
   .wl-diet-glass .wl-glass-icon { transform-origin: 50% 100%; transition: transform var(--nd-instant, 80ms) var(--nd-ease); }
   .wl-diet-glass:not(:disabled):active .wl-glass-icon { transform: scale(0.92); }
-  .is-pour .wl-glass-wave { animation: wl-glass-slosh 400ms ease-out var(--pour-delay, 0ms) backwards; }
-  .is-pour .wl-glass-wave.is-back { animation-name: wl-glass-slosh-back; }
+  /* Vertido: mece el grupo de cada onda; el bucle vive en el trazo, así no se pisan. */
+  .is-pour .wl-glass-slosh { animation: wl-glass-slosh 400ms ease-out var(--pour-delay, 0ms) backwards; }
+  .is-pour .wl-glass-slosh.is-back { animation-name: wl-glass-slosh-back; }
   .is-pour .wl-glass-icon { animation: wl-glass-settle 400ms var(--nd-ease) var(--pour-delay, 0ms); }
+  /* Agua en reposo: la onda de delante avanza y la de atrás vuelve, a otro
+     ritmo y con la fase de cada vaso (`--glass`), en un bucle de 28 (un periodo). */
+  .is-filled .wl-glass-wave { animation: wl-glass-flow 2.6s linear calc(var(--glass, 0) * -0.43s) infinite; }
+  .is-filled .wl-glass-wave.is-back { animation: wl-glass-flow-back 3.9s linear calc(var(--glass, 0) * -0.71s) infinite; }
+  /* Fuera de la vista el bucle se detiene (después de la regla del bucle: el atajo `animation` reinicia el estado). */
+  .wl-diet-water.is-offscreen .wl-glass-wave { animation-play-state: paused; }
 }
 @keyframes wl-glass-slosh { from { transform: translateX(-18px); } }
 @keyframes wl-glass-slosh-back { from { transform: translateX(16px); } }
+@keyframes wl-glass-flow { from { transform: translateX(0); } to { transform: translateX(28px); } }
+@keyframes wl-glass-flow-back { from { transform: translateX(28px); } to { transform: translateX(0); } }
 @keyframes wl-glass-settle {
   0% { transform: scale(0.92); }
   45% { transform: scale(1.1, 1.06); }
@@ -586,7 +595,8 @@
   gap: 4px;
   margin-top: 4px;
 }
-.wl-diet-water-foot .wl-diet-meta { margin: 0; }
+/* El texto envuelve junto al botón; con poco ancho o texto grande, el botón baja. */
+.wl-diet-water-foot .wl-diet-meta { flex: 1 1 12rem; min-width: 0; margin: 0; }
 /* N12: al envolver en pantalla chica, el botón queda alineado con el texto. */
 .wl-diet-water-foot ion-button { --padding-start: 0; --padding-end: 0; margin-inline: 0; height: auto; min-height: 44px; font-size: .8125rem; }
 

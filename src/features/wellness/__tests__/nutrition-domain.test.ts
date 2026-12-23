@@ -83,6 +83,10 @@ describe("diario: agua y edición del historial", () => {
     expect(readDietDay(today, localISODate(today)).waterMl).toBe(900);
     expect(() => addWaterServing(today, 0)).toThrow(RangeError);
     expect(() => addWaterServing(today, 5000)).toThrow(RangeError);
+    // Un toque puede llenar los 12 vasos de una vez (3000 ml), no más.
+    expect(() => addWaterServing(today, 3001)).toThrow(RangeError);
+    addWaterServing(today, 3000);
+    expect(readDietDay(today, localISODate(today)).waterMl).toBe(3900);
   });
 
   it("lista, corrige, elimina y restaura registros manteniendo el protocolo coherente", () => {

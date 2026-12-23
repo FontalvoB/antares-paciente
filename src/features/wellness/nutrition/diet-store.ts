@@ -33,7 +33,8 @@ export function dietStorageKey(token: string | null = getAccessToken()) {
 /** Cantidades de agua ofrecidas al mantener pulsado (+250 es la acción directa). */
 export const WATER_AMOUNTS_ML = [150, 250, 500] as const;
 const WATER_MIN_ML = 50;
-const WATER_MAX_ML = 1000;
+/** Tope por registro: los 12 vasos de «Agua de hoy» llenados de un solo toque. */
+const WATER_MAX_ML = 3000;
 
 export interface PhotoEstimate extends DietMacros {
   grams: number | null;
@@ -174,7 +175,7 @@ export function saveDishChoice(today: Date, id: MealId, option: number) {
   }));
 }
 
-/** Suma agua al día. Rechaza cantidades fuera de 50–1000 ml (entrada de UI acotada). */
+/** Suma agua al día. Rechaza cantidades fuera de 50–3000 ml (entrada de UI acotada). */
 export function addWaterServing(today: Date, ml: number = WATER_SERVING_ML) {
   if (!Number.isFinite(ml) || ml < WATER_MIN_ML || ml > WATER_MAX_ML) {
     throw new RangeError(`Cantidad de agua fuera de rango: ${ml}`);

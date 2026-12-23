@@ -398,8 +398,8 @@ ion-app {
   /* Series de datos de Nutrición (barras de macros, agua). ≥ 3:1 sobre #ffffff. */
   --ui-data-carbs: #1a8ea2; /* 3.9:1 */
   --ui-data-fat: #2f9e68; /* 3.4:1 */
-  --ui-data-water: #7646d4; /* 5.7:1; agua en toda la app */
-  --ui-data-water-soft: #f0e9fd; /* fondo del ícono de agua */
+  --ui-data-water: #1763c6; /* azul, 5.8:1; agua en toda la app (contorno al 72 %: 3.3:1) */
+  --ui-data-water-soft: #e6effc; /* fondo del ícono de agua; glifo 5.0:1 */
   /* N10 · Macros de Nutrición: una familia tonal del primario (la identidad de
      cada macro la dan los íconos 3D; los valores van en texto). */
   --ui-macro-protein: var(--ui-primary);
@@ -608,8 +608,8 @@ ion-app {
     --ui-module-lilac-soft: #3a2a5c;
     --ui-data-carbs: #6ed7e6;
     --ui-data-fat: var(--ui-success);
-    --ui-data-water: #c2a3ff;
-    --ui-data-water-soft: #392c5c;
+    --ui-data-water: #8fb0ff; /* 7.5:1 sobre --ui-surface; contorno al 72 %: 4.6:1 */
+    --ui-data-water-soft: #1b3354; /* glifo 6.0:1 */
     --ui-macro-protein: var(--ui-primary);
     --ui-macro-carbs: #a99cff;
     --ui-macro-fat: var(--ui-step-chest);
