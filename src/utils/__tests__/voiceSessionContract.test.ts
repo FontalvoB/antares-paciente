@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { linkedVoiceSessionId, requestVoiceSession, revokeVoiceSession, voiceCloseCause, voiceSessionStartOptions } from "../voiceApi";
+import { linkedVoiceSessionId, requestVoiceSession, revokeVoiceSession, voiceCloseCause, VoiceQuotaExceededError, voiceSessionStartOptions } from "../voiceApi";
 vi.mock("../legalConsents", async original => ({ ...await original<object>(), requireLegalConsent: vi.fn().mockResolvedValue(undefined) }));
 
 describe("contrato de sesión Vita", () => {
@@ -36,6 +36,26 @@ describe("contrato de sesión Vita", () => {
     vi.stubGlobal("fetch", fetch);
     expect(await requestVoiceSession("es", "thread")).toMatchObject({ runtimeMode: "vita" });
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ supportsVitaVoice: true, language: "es", threadId: "thread" });
+  });
+  it("el límite mensual de voz se propaga tipado y sin reintentar", async () => {
+    localStorage.setItem("copp_access_token", `header.${btoa(JSON.stringify({ sub: "owner-a" }))}.signature`);
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: "VITA_VOICE_QUOTA_EXCEEDED", remainingSeconds: 0 }), { status: 429 }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(requestVoiceSession("es", "thread")).rejects.toBeInstanceOf(VoiceQuotaExceededError);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it.each([
+    [429, "{}"], [429, "null"], [429, "Too many requests"], [429, JSON.stringify({ code: "RATE_LIMITED" })],
+    [503, JSON.stringify({ code: "VITA_VOICE_QUOTA_EXCEEDED" })],
+  ])("otro rechazo %s %s conserva la alternativa habitual", async (status, body) => {
+    localStorage.setItem("copp_access_token", `header.${btoa(JSON.stringify({ sub: "owner-a" }))}.signature`);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, { status })));
+    expect(await requestVoiceSession("es", "thread")).toBeNull();
+  });
+  it.each([120, null])("conserva remainingSeconds %s de una sesión emitida", async remainingSeconds => {
+    localStorage.setItem("copp_access_token", `header.${btoa(JSON.stringify({ sub: "owner-a" }))}.signature`);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ ...session, remainingSeconds }), { status: 200 })));
+    expect((await requestVoiceSession("es", "thread"))?.remainingSeconds).toBe(remainingSeconds);
   });
   it.each([undefined, "legacy"] as const)("admite legacy vinculado con modo %s sin transmitir token al SDK", runtimeMode => {
     const linked = { signedUrl: session.signedUrl, agentId: "legacy", runtimeMode, sessionId: "linked-id", threadId: "thread" };
