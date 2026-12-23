@@ -1,9 +1,10 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import { IonActionSheet, IonButton, IonIcon } from "@ionic/react";
 import { waterGlass } from "../../../../components/icons/water-glass";
 import { WATER_AMOUNTS_ML } from "../diet-store";
 import type { NutritionFormat } from "../nutrition-format";
 import { hapticPress, hapticSuccess } from "../nutrition-feedback";
+import { useInScrollView } from "../../home/useInScrollView";
 
 interface WaterCardProps {
   waterMl: number;
@@ -18,14 +19,22 @@ interface WaterCardProps {
 const GLASS_ML = 250;
 const MAX_GLASSES = 12;
 
-/** Onda de 28 de periodo, más ancha que el vaso para poder mecerse sin dejar huecos. */
-const WAVE = "q7 -3.4 14 0t14 0t14 0t14 0t14 0t14 0V34H-28Z";
-const BACK_WAVE = "q7 3.2 14 0t14 0t14 0t14 0t14 0t14 0V34H-28Z";
+/** Pausa entre un vaso y el siguiente al llenar varios de un toque. */
+const POUR_STEP_MS = 55;
+
+/**
+ * Onda de 28 de periodo, de x = -56 a 56: cubre el vaso (5,6–22,4) en todo el
+ * recorrido del bucle (0–28) más el vaivén del vertido (hasta ±18).
+ */
+const WAVE = "q7 -4.8 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0V34H-56Z";
+const BACK_WAVE = "q7 4.2 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0V34H-56Z";
 
 /**
  * Vaso propio: el contorno siempre se ve; el agua vive recortada dentro y sube
  * cuando el botón tiene `is-filled`. El siguiente vaso por tomar lleva «+», así vacío, siguiente y
- * lleno se distinguen por forma y no solo por color.
+ * lleno se distinguen por forma y no solo por color. Cada onda va en su propio
+ * grupo: el grupo se mece al servir (`is-pour`) y el trazo ondula en bucle, así
+ * una animación no pisa a la otra.
  */
 function Glass({ next }: { next: boolean }) {
   const clip = `wl-glass-${useId().replace(/[^\w-]/g, "")}`;
@@ -41,8 +50,12 @@ function Glass({ next }: { next: boolean }) {
       {next && <path className="wl-glass-plus" d="M14 12.2v8M10 16.2h8" />}
       <g clipPath={`url(#${clip})`}>
         <g className="wl-glass-water">
-          <path className="wl-glass-wave is-back" d={`M-28 8.6${BACK_WAVE}`} />
-          <path className="wl-glass-wave" d={`M-28 10.4${WAVE}`} />
+          <g className="wl-glass-slosh is-back">
+            <path className="wl-glass-wave is-back" d={`M-56 8.8${BACK_WAVE}`} />
+          </g>
+          <g className="wl-glass-slosh">
+            <path className="wl-glass-wave" d={`M-56 10.6${WAVE}`} />
+          </g>
         </g>
       </g>
       <path className="wl-glass-shine" d="M9.2 14.6l.7 8.4" />
@@ -51,8 +64,9 @@ function Glass({ next }: { next: boolean }) {
 }
 
 /**
- * Agua de hoy como vasos de 250 ml: tocar un vaso vacío suma uno (el
- * siguiente se llena). «Otra cantidad» abre las demás medidas.
+ * Agua de hoy como vasos de 250 ml: tocar un vaso vacío llena todos hasta él
+ * en un solo registro (un aviso y un «Deshacer»). «Otra cantidad» abre las
+ * demás medidas.
  */
 export function WaterCard({
   waterMl,
@@ -77,17 +91,27 @@ export function WaterCard({
   // toque, de «Otra cantidad» o de las acciones rápidas.
   const [poured, setPoured] = useState({ from: full, to: full });
   if (poured.to !== full) setPoured({ from: Math.min(poured.to, full), to: full });
-  const addGlass = () => {
+  // El agua ondula solo con la tarjeta a la vista (hasta 24 animaciones SVG).
+  const sectionRef = useRef<HTMLElement>(null);
+  const noContent = useRef<HTMLIonContentElement>(null);
+  const inView = useInScrollView(noContent, sectionRef);
+  /** Vasos que faltan para llegar al vaso `index` (incluido). */
+  const glassesTo = (index: number) => index + 1 - full;
+  const fillTo = (index: number) => {
+    // Se suma lo que falta hasta ese vaso, no `n × 250 − agua`: con restos de
+    // 150 ml esa resta podría quedar por debajo del mínimo de un registro.
+    const amount = glassesTo(index) * GLASS_ML;
     // Sin guardar no hay vaso lleno ni vibración de éxito.
-    if (onAdd(GLASS_ML) === false) return;
+    if (onAdd(amount) === false) return;
     const reachesGoal =
-      goalMl !== null && goalMl > 0 && !done && waterMl + GLASS_ML >= goalMl;
+      goalMl !== null && goalMl > 0 && !done && waterMl + amount >= goalMl;
     if (reachesGoal) hapticSuccess();
     else hapticPress();
   };
   return (
     <section
-      className={`wl-glass wl-diet-water${done ? " is-done" : ""}`}
+      ref={sectionRef}
+      className={`wl-glass wl-diet-water${done ? " is-done" : ""}${inView ? "" : " is-offscreen"}`}
       aria-labelledby="wl-diet-water-title"
     >
       <div className="wl-diet-water-head">
@@ -108,20 +132,29 @@ export function WaterCard({
           const filled = index < full;
           const next = index === full;
           const pouring = filled && index >= poured.from;
+          // `--glass` desfasa la onda de cada vaso; va siempre (no solo al servir)
+          // para que la onda no salte cuando el vaso deja de estar `is-pour`.
+          const style = {
+            "--glass": index,
+            ...(pouring ? { "--pour-delay": `${(index - poured.from) * POUR_STEP_MS}ms` } : {}),
+          } as CSSProperties;
           return (
             <li key={index}>
               <button
                 type="button"
                 className={`wl-diet-glass${filled ? " is-filled" : ""}${next ? " is-next" : ""}${pouring ? " is-pour" : ""}`}
-                style={pouring ? ({ "--pour-delay": `${Math.min(index - poured.from, 3) * 40}ms` } as CSSProperties) : undefined}
+                style={style}
                 aria-pressed={filled}
                 aria-label={
                   filled
                     ? t("Vaso {n}: tomado", { n: format(index + 1) })
-                    : t("Vaso {n}: añadir 250 ml", { n: format(index + 1) })
+                    : t("Vaso {n}: añadir {amount}", {
+                        n: format(index + 1),
+                        amount: ml(glassesTo(index) * GLASS_ML),
+                      })
                 }
                 disabled={filled}
-                onClick={addGlass}
+                onClick={() => fillTo(index)}
               >
                 <Glass next={next} />
               </button>
@@ -133,7 +166,7 @@ export function WaterCard({
         <p className="wl-diet-meta">
           {done
             ? t("Meta de agua cumplida.")
-            : t("Cada vaso suma 250 ml.")}
+            : t("Cada vaso registra 250 ml. Toca el total que llevas hoy.")}
         </p>
         <IonButton
           fill="clear"

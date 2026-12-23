@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WellnessDiet } from "../nutrition/WellnessDiet";
-import { logDietMeal, readDietDay } from "../nutrition/diet-store";
+import { WaterCard } from "../nutrition/components/WaterCard";
+import { useNutritionFormat } from "../nutrition/nutrition-format";
+import { addWaterServing, logDietMeal, readDietDay } from "../nutrition/diet-store";
 import { getWellnessHomeData, loadProtocolHistory, localISODate, savePlanSnapshot } from "../state/wellness-home-store";
 import { analyzeFoodImage } from "../../../utils/foodAiApi";
 
@@ -45,6 +47,14 @@ vi.mock("@ionic/react", async (original) => ({
   ...(await original<object>()),
   IonModal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
     isOpen ? <div role="dialog">{children}</div> : null,
+  // El aviso de Ionic no pinta sus botones en jsdom: se exponen para probar «Deshacer».
+  IonToast: ({ isOpen, message, buttons = [] }: { isOpen: boolean; message?: string; buttons?: { text: string; handler?: () => void }[] }) =>
+    isOpen ? (
+      <div data-testid="ion-toast">
+        {message}
+        {buttons.map((button) => <button key={button.text} onClick={button.handler}>{button.text}</button>)}
+      </div>
+    ) : null,
 }));
 
 const today = new Date();
@@ -213,6 +223,48 @@ describe("WellnessDiet", () => {
     expect(readDietDay(tomorrow, date).waterMl).toBe(0);
   });
 
+  it("llena de un toque todos los vasos hasta el tocado", () => {
+    render(<WellnessDiet />);
+    // Meta de 2,5 L: diez vasos; el décimo llena los diez en un solo registro.
+    fireEvent.click(screen.getByRole("button", { name: /^Vaso 10: añadir/ }));
+    expect(readDietDay(today, date).waterMl).toBe(2500);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(10);
+    expect(screen.getByRole("button", { name: "Vaso 10: tomado" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getAllByTestId("ion-toast")).toHaveLength(1);
+    expect(screen.getByTestId("ion-toast").textContent).toContain("Sumaste 2.500 ml de agua.");
+  });
+
+  it("suma solo los vasos que faltan: vaso 2 y luego vaso 5 dejan 1.250 ml", () => {
+    render(<WellnessDiet />);
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 2: añadir 500 ml" }));
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 5: añadir 750 ml" }));
+    expect(readDietDay(today, date).waterMl).toBe(1250);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(5);
+    // El siguiente vaso sigue anunciando un vaso.
+    expect(screen.getByRole("button", { name: "Vaso 6: añadir 250 ml" })).toBeTruthy();
+  });
+
+  it("con 150 ml registrados, el vaso 4 deja exactamente cuatro vasos llenos", () => {
+    addWaterServing(today, 150);
+    render(<WellnessDiet />);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(0);
+    // Se suman los cuatro vasos (1.000 ml), no 4 × 250 − 150 = 850 ml.
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 4: añadir 1.000 ml" }));
+    expect(readDietDay(today, date).waterMl).toBe(1150);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Vaso 5: añadir 250 ml" })).toBeTruthy();
+  });
+
+  it("«Deshacer» tras llenar varios vasos devuelve la cantidad anterior", () => {
+    render(<WellnessDiet />);
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 1: añadir 250 ml" }));
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 6: añadir 1.250 ml" }));
+    expect(readDietDay(today, date).waterMl).toBe(1500);
+    fireEvent.click(within(screen.getByTestId("ion-toast")).getByText("Deshacer"));
+    expect(readDietDay(today, date).waterMl).toBe(250);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(1);
+  });
+
   it("aplica modo manual y modo automático tras dos días por debajo de 60 %", () => {
     window.history.replaceState(null, "", "/?tab=plan");
     const view = render(<WellnessDiet />);
@@ -236,3 +288,29 @@ describe("WellnessDiet", () => {
   });
 });
 
+describe("WaterCard", () => {
+  function Card({ waterMl, onAdd }: { waterMl: number; onAdd: (ml: number) => boolean | void }) {
+    const fmt = useNutritionFormat();
+    return <WaterCard waterMl={waterMl} goalMl={2500} menuOpen={false} onMenuOpenChange={() => {}} onAdd={onAdd} fmt={fmt} />;
+  }
+
+  it("con 150 ml registrados, el vaso 4 pide 1.000 ml en una sola llamada", () => {
+    const onAdd = vi.fn();
+    const view = render(<Card waterMl={150} onAdd={onAdd} />);
+    // Ningún vaso lleno con 150 ml: el vaso 4 suma 4 × 250 = 1.000 ml en una llamada.
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 4: añadir 1.000 ml" }));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledWith(1000);
+    view.rerender(<Card waterMl={1150} onAdd={onAdd} />);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Vaso 5: añadir 250 ml" })).toBeTruthy();
+  });
+
+  it("si no se guarda, no llena vasos", () => {
+    const onAdd = vi.fn(() => false);
+    render(<Card waterMl={500} onAdd={onAdd} />);
+    fireEvent.click(screen.getByRole("button", { name: "Vaso 10: añadir 2.000 ml" }));
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith(2000);
+    expect(document.querySelectorAll(".wl-diet-glass.is-filled")).toHaveLength(2);
+  });
+});
