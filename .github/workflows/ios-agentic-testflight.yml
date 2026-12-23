@@ -61,43 +61,6 @@ jobs:
               print('TESTFLIGHT_BUILD='+json.dumps({'version':related(build,'preReleaseVersion').get('version'),'build':attrs.get('version'),
                   'uploaded':attrs.get('uploadedDate'),'processing':attrs.get('processingState'),'expired':attrs.get('expired'),
                   'internal':related(build,'buildBetaDetail').get('internalBuildState')},sort_keys=True))
-          # App Review notes only, encrypted for a local key: this repo and its logs are public.
-          import subprocess
-          cert='''
-          -----BEGIN CERTIFICATE-----
-          MIIEITCCAomgAwIBAgIUJhtfte2Asea3X9DqHauHy3U37f8wDQYJKoZIhvcNAQEL
-          BQAwIDEeMBwGA1UEAwwVcmV2aWV3LW5vdGVzLXJlYWRvbmx5MB4XDTI2MTIyMzIw
-          MDc0MFoXDTI2MTIyNTIwMDc0MFowIDEeMBwGA1UEAwwVcmV2aWV3LW5vdGVzLXJl
-          YWRvbmx5MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvwK6IWss84Jy
-          aAmVKlZnp1q3HuzUfjObeTNIN8aCmsUgsI3jvN7do0/A+GoV38CNASnQknosVpu5
-          qmqB9/lfKfdF+wJ33JE///BClLzPa+8XI2x9tCHMMX9HSPZKmnrEvSxB8nu+MqL5
-          I7AF1Iw/Yp/Aqnd5xwzgE4L8iRigGPSI9p+SrF3BuuDxOewgvpgWHWFfzr3eMgTH
-          pbb3lzBd/68JwFPD2I/yhiWV3ohX1XjujHtOvHBqFwb1mbMK4XK3MGfevCZBLSDW
-          iYIv5qiIuY/8tudYAjtZ44ShE3laLqAOR/lxmvI6KldZkQYUxpnb55RfUaNYm1vG
-          OrUxw9EQt2P0al98zkNckCCOr2sh+p82p6kb/sIs3HuTO6KTDwrO0ARVEqzdJnRB
-          WUuOo+vYn0kr6bQSG8yO21FZmhHFApuAXrHqW8zexa+jiG6xMOhIvmQCi3c263qy
-          SqCIGlvMHXxZY0C91sVOfYH1v/9Iy6kCg8K3snGwJoPfCuCWm2DxAgMBAAGjUzBR
-          MB0GA1UdDgQWBBS6k02MnWPdZLEm6CRidMRh0CMK8zAfBgNVHSMEGDAWgBS6k02M
-          nWPdZLEm6CRidMRh0CMK8zAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUA
-          A4IBgQASk8XltjRx0ArpnFrXSEpwuSQ1ivX2MjkF+quB7RXonratx+coTgpRb1qe
-          9/aI3z6vctZO72ljb6gF6kI7sG5U2GHAU/urbiHoSjF0IMc7hoJAS8ROpa8BrT4t
-          FvIKB87XKHOfDiiSjwdLEVz2OawmI012zoh1cER3BlIXUMyKh6AWY9N3mvw/UWVT
-          eRs+/86kthlo8RWetJbpf1gOe+CrryadKVvsDBSmfaZG6k48p3TiGk2hujJdIuuk
-          61h1BXr7KvTNqVPDkWBQ7Tyl1MgfYsop9i7Srh4XW3a1T8VJtoGpkiNr82U67Z5S
-          Hqpg1KG8FKgUUn5YuM6oHO5HFCbAUeybK6qpIl2r/PsqrqcdJ65PBhYKHcDd2MY9
-          wUj+zfBpvLMQl3Ox7vmdt5sPeyHSy+k7u9GnkwBqj5/ECASG7ql/mNut/UKWtG5h
-          wuDBKwo8vgZ4Dyz7XV3IU0CnxzWauoMswlba9yZz9iQSthTrq49MLxknm4VuKOo7
-          ppxwlt0=
-          -----END CERTIFICATE-----
-          '''
-          open('notes-cert.pem','w').write(cert.lstrip())
-          for version in versions:
-              attrs=version['attributes']
-              detail=get('appStoreVersions/'+version['id']+'/appStoreReviewDetail',{'fields[appStoreReviewDetails]':'notes'}).get('data')
-              notes=((detail or {}).get('attributes') or {}).get('notes') or ''
-              enc=subprocess.run(['openssl','smime','-encrypt','-aes256','-binary','-outform','DER','notes-cert.pem'],
-                  input=notes.encode('utf-8'),capture_output=True,check=True).stdout
-              print('REVIEW_NOTES_ENC='+attrs.get('versionString')+':'+base64.b64encode(enc).decode())
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
               summary.write('Read-only App Store Connect evidence\n\n```json\n'+json.dumps(output,indent=2)+'\n```\n')
           PY
