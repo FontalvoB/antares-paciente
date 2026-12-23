@@ -52,6 +52,6 @@ la app también contiene su alias `ViewPermissionUsageActivity` con
 
 1. API real del plugin para disponibilidad, permisos, lectura agregada y origen del dato (`[[CONFIRMAR]]` en UX-FLOW §3).
 2. Si las muestras leídas se envían al backend (p. ej. vía `metrics-outbox`) y con qué deduplicación.
-3. Si el chat IA recibe métricas del accesorio como contexto. **Resuelto (23-12-2026):** sí, pasos, distancia, energía activa y sueño, con la privacidad de IA aceptada.
+3. Si el chat IA recibe métricas del accesorio como contexto. **Revisado (23-12-2026):** el aviso declara pasos, distancia, energía activa y sueño; hoy solo puede llegar el total de pasos del día, por la lectura de pantalla en voz (APP-REVIEW-HEALTH §2).
 4. Nombre del feature flag para la entrada nueva (p. ej. `HEALTH_SYNC_ENABLED`) y su relación con `WEARABLE_ENABLED`.
 5. Si la app del fabricante del anillo del programa escribe en Apple Health / Health Connect (ver riesgos en APP-REVIEW-HEALTH §8).
