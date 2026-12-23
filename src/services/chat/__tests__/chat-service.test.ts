@@ -53,6 +53,7 @@ import { ApiError } from "../../../utils/apiClient";
 import {
   CHAT_UNAVAILABLE_MESSAGE,
   fetchThreadHistory,
+  reportChatReply,
   sendChatFeedback,
   sendChatMessage,
 } from "../chat-service";
@@ -283,6 +284,44 @@ describe("sendChatFeedback — POST /api/v1/chat/feedback", () => {
         rating: 1,
       }),
     ).rejects.toMatchObject({ status: 401 });
+  });
+});
+
+describe("reportChatReply — POST /api/v1/chat/reports", () => {
+  const lastBody = () => apiFetchMock.mock.calls.at(-1)![1].body;
+  beforeEach(() => { apiFetchMock.mockReset().mockResolvedValue({ id: "report-1" }); });
+
+  it("envía exactamente los campos del contrato", async () => {
+    await expect(reportChatReply({
+      executionId: "exec-1", reason: "unsafe", comment: "  No es seguro \n", replyText: "Respuesta", source: "text",
+    })).resolves.toEqual({ id: "report-1" });
+    expect(apiFetchMock.mock.calls).toEqual([["/api/v1/chat/reports", {
+      method: "POST",
+      body: { executionId: "exec-1", reason: "unsafe", comment: "No es seguro", replyText: "Respuesta", source: "text" },
+    }]]);
+  });
+
+  it("sin ejecución ni comentario envía null", async () => {
+    await reportChatReply({ reason: "other", comment: "   ", replyText: "Respuesta", source: "voice" });
+    expect(lastBody()).toEqual({ executionId: null, reason: "other", comment: null, replyText: "Respuesta", source: "voice" });
+    await reportChatReply({ executionId: "x".repeat(129), reason: "other", replyText: "Respuesta", source: "text" });
+    expect(lastBody()).toMatchObject({ executionId: null, comment: null });
+  });
+
+  it("recorta respuesta y comentario sin partir un emoji", async () => {
+    await reportChatReply({ reason: "other", comment: "c".repeat(1200), replyText: "a".repeat(5000), source: "text" });
+    expect(lastBody().replyText).toBe("a".repeat(4000));
+    expect(lastBody().comment).toBe("c".repeat(1000));
+    await reportChatReply({ reason: "other", replyText: "a".repeat(3999) + "😀", source: "text" });
+    expect(lastBody().replyText).toBe("a".repeat(3999));
+  });
+
+  it("propaga el error intacto y no envía una respuesta vacía", async () => {
+    apiFetchMock.mockRejectedValue(new ApiError({ message: "Too many", status: 429 }));
+    await expect(reportChatReply({ reason: "other", replyText: "Respuesta", source: "text" })).rejects.toMatchObject({ status: 429 });
+    apiFetchMock.mockClear();
+    await expect(reportChatReply({ reason: "other", replyText: "  ", source: "text" })).rejects.toThrow();
+    expect(apiFetchMock).not.toHaveBeenCalled();
   });
 });
 

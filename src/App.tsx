@@ -40,6 +40,7 @@ import { SosLayer } from "./components/SosLayer";
 import { VitaWakeHost } from "./features/wellness/vita/VitaWake";
 import { VitaWelcome } from "./components/VitaWelcome";
 import { ToastHost } from "./components/ToastHost";
+import { VitaReportHost } from "./features/wellness/vita/VitaReportHost";
 import { NotificationBannerHost } from "./components/notifications/NotificationBannerHost";
 import { NotificationAnchor } from "./components/notifications/notification-anchor";
 import { OfflineBanner } from "./components/common/OfflineBanner";
@@ -598,6 +599,7 @@ function Shell() {
           flow === "app" &&
           motorAccount && <VitaWakeHost key={`vita-wake:${motorAccount}`} />}
         <ToastHost />
+        <VitaReportHost key={`vita-report:${motorAccount}`} />
         {!showingLinkFlow && welcome.launchReady && !authLoading && flow === "app" &&
           appReady && !awaitingPaidQuestionnaire && motorAccount && (
             <NotificationBannerHost key={`notification-banners:${motorAccount}`} account={motorAccount} anchor={notificationAnchor} />

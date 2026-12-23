@@ -556,6 +556,7 @@ ion-app {
       ion-modal.sp-register,
       ion-modal.ex-check-sheet,
       ion-modal.vita-panel-modal,
+      ion-modal.vita-report-sheet,
       ion-modal.voice-modal,
       ion-modal.wh-detail-modal, ion-modal.hl-sheet, ion-modal:is(.medications-capture-modal, .medications-entry-modal, .medications-date-modal, .medications-reminder-modal),
       body.vita-panel-open ion-app > :is(ion-action-sheet, ion-alert),

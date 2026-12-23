@@ -5,6 +5,8 @@ import { VoiceTextPanel } from "../features/wellness/vita/VitaEntry";
 import { requestVitaPanel } from "../features/wellness/vita/panel-store";
 import { setVitaCallLabel } from "../features/wellness/vita/call-label";
 import { setVitaCallPresence } from "../features/wellness/vita/call-presence";
+import { VitaReportAction } from "../features/wellness/vita/VitaReportAction";
+import { chatTextForDisplay } from "../utils/chatNutritionVisibility";
 import { isVoicePlaceholder, voiceGreeting } from "../utils/voiceTranscript";
 import { voiceMessage } from "../utils/voiceMessages";
 import type {
@@ -121,6 +123,11 @@ interface ActiveVoiceSession {
   answered?: boolean;
 }
 
+interface VoiceReply {
+  text: string;
+  executionId?: string | null;
+}
+
 /** Props de la cápsula visual compartida por ambos motores. */
 interface VoiceShellProps {
   active: boolean;
@@ -131,6 +138,8 @@ interface VoiceShellProps {
   statusLabel: string;
   transcriptLine: string;
   transcript?: Transcript;
+  /** Última respuesta de Vita, aunque su línea ya no esté en pantalla. */
+  lastReply: VoiceReply | null;
   actions?: VitaAction[];
   muted: boolean;
   onToggleMute: () => void;
@@ -167,6 +176,7 @@ function VoiceShell({
   statusLabel,
   transcriptLine,
   transcript,
+  lastReply,
   actions,
   muted,
   onToggleMute,
@@ -335,6 +345,7 @@ function VoiceShell({
                 </span>
               </div>
               <VoiceTranscript stream={transcript} line={transcriptLine} placeholder={t("Estoy aquí para acompañarte.")} />
+              {lastReply && <VitaReportAction text={chatTextForDisplay(lastReply.text)} executionId={lastReply.executionId} source="voice" last />}
             </div>
             {actions?.length ? (
               <div className="vc-actions">
@@ -621,6 +632,8 @@ export function VoiceOverlay() {
   const sosVoiceTurns = useRef(new Set<string>());
   const [actions, setActions] = useState<VitaAction[]>([]);
   const [botLine, setBotLine] = useState("");
+  // A diferencia de `botLine`, sobrevive a una interrupción para poder reportarla.
+  const [lastReply, setLastReply] = useState<VoiceReply | null>(null);
 
   const wasConnectedRef = useRef(false);
 
@@ -658,6 +671,9 @@ export function VoiceOverlay() {
           const answer = botMessage?.text ?? "";
           if (answer) {
             setBotLine(answer);
+            // El aviso de indisponibilidad es texto de la app, no una respuesta de Vita.
+            if (!("kind" in botMessage && botMessage.kind === "service-error"))
+              setLastReply({ text: answer, executionId: botMessage.executionId });
             await assistant.speak(answer);
           } else {
             setBotLine(t("No pude escuchar bien. Inténtalo de nuevo."));
@@ -841,6 +857,7 @@ export function VoiceOverlay() {
       setThinking(false);
       setUserLine("");
       setBotLine(message.text);
+      setLastReply({ text: message.text });
       pilot?.checkReceipt();
       setActions(normalizeVitaActions("actions" in payload ? payload.actions : undefined));
     }
@@ -872,7 +889,10 @@ export function VoiceOverlay() {
     upsertVoiceMessage(corrected);
     sdkSession!.transcript.end();
     setThinking(false);
-    if (!voiceGreeting(corrected)) setBotLine(corrected.text);
+    if (!voiceGreeting(corrected)) {
+      setBotLine(corrected.text);
+      setLastReply({ text: corrected.text });
+    }
   };
   const interruptVoiceMessage = () => {
     try {
@@ -934,6 +954,7 @@ export function VoiceOverlay() {
       setUserLine("");
       setActions([]);
       setBotLine("");
+      setLastReply(null);
       return;
     }
     if (mode === "idle") {
@@ -1254,6 +1275,7 @@ export function VoiceOverlay() {
             thinking={thinking}
             userLine={userLine}
             botLine={botLine}
+            lastReply={lastReply}
             actions={actions}
             assertActive={() => assertSession(sdkSession, true)}
             onFallback={() => {
@@ -1303,6 +1325,7 @@ export function VoiceOverlay() {
               ? assistant.transcript
               : botLine
           }
+          lastReply={lastReply}
           muted={assistant.muted}
           onToggleMute={assistant.toggleMute}
           onHangUp={hangUp}
@@ -1328,6 +1351,7 @@ interface ElevenVoiceBodyProps {
   onHangUp: () => void;
   userLine: string;
   botLine: string;
+  lastReply: VoiceReply | null;
   actions: VitaAction[];
   onFallback: () => void;
   onQuotaExceeded: () => void;
@@ -1349,6 +1373,7 @@ function ElevenVoiceBody({
   onHangUp,
   userLine,
   botLine,
+  lastReply,
   actions,
   onFallback,
   onQuotaExceeded,
@@ -1518,6 +1543,7 @@ function ElevenVoiceBody({
       phase={phase}
       statusLabel={label}
       transcript={transcript}
+      lastReply={lastReply}
       transcriptLine={compact ? userLine || botLine : eleven.isSpeaking ? botLine : userLine}
       muted={eleven.isMuted}
       onToggleMute={() => eleven.setMuted(!eleven.isMuted)}

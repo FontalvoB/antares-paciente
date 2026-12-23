@@ -1,5 +1,6 @@
 import { useHoldDictation } from "./useHoldDictation";
 import { VitaAnswer } from "./VitaAnswer";
+import { VitaReportAction } from "./VitaReportAction";
 import { requestQuickVoice } from "./quick-store";
 import { useLongPress } from "../explore/useLongPress";
 import { QuickVoice } from "./QuickVoice";
@@ -222,10 +223,14 @@ export function VoiceTextPanel({ onDismiss }: { onDismiss: () => void }) {
 const WINDOW_SIZE = 50;
 const PAGE = 20;
 
-const VoiceTurn = memo(function VoiceTurn({ id, role, text }: { id: string; role: string; text: string }) {
+const VoiceTurn = memo(function VoiceTurn({ id, role, text, executionId, reportable }: {
+  id: string; role: string; text: string; executionId?: string | null; reportable: boolean;
+}) {
+  const display = chatTextForDisplay(text);
   return (
     <div data-turn={id} className={`vita-msg vita-msg-voice vita-msg-${role === "user" ? "user" : "bot"}`}>
-      <div className="vita-bubble"><ChatRichText text={chatTextForDisplay(text)} /></div>
+      <div className="vita-bubble"><ChatRichText text={display} /></div>
+      {reportable && <VitaReportAction text={display} executionId={executionId} source="voice" />}
     </div>
   );
 });
@@ -245,6 +250,20 @@ const TextTurn = memo(function TextTurn({
 }) {
   const { t } = useI18n();
   const isUser = message.role === "user";
+  const meta = failed ? (
+    <span className="vita-msg-meta vita-msg-unsent">
+      <IonIcon icon={alertCircleOutline} aria-hidden="true" />
+      {t("No se envió")}
+    </span>
+  ) : stopped ? (
+    <span className="vita-msg-meta">{t("Respuesta detenida")}</span>
+  ) : streaming ? (
+    <span className="vita-msg-meta">{t("Escribiendo…")}</span>
+  ) : showTime ? (
+    <span className="vita-msg-meta vita-msg-time">{clock.format(new Date(message.at))}</span>
+  ) : null;
+  // `failed` marca avisos propios de la app, no respuestas de Vita.
+  const reportable = !isUser && !streaming && !message.failed && Boolean(message.text);
   return (
     <div data-turn={message.id} className={`vita-msg ${isUser ? "vita-msg-user" : "vita-msg-bot"}${fresh ? " vita-msg-fresh" : ""}${failed ? " is-unsent" : ""}`}>
       <div className={`vita-bubble${message.failed ? " vita-bubble-failed" : ""}${streaming ? " is-streaming" : ""}`} role={message.failed ? "status" : undefined}>
@@ -259,18 +278,12 @@ const TextTurn = memo(function TextTurn({
           : message.text && <VitaAnswer streaming={streaming} text={chatTextForDisplay(message.text)} />}
         {message.actions?.length ? <VitaActions actions={message.actions} onNavigate={onNavigate} onEdit={onEdit} /> : null}
       </div>
-      {failed ? (
-        <span className="vita-msg-meta vita-msg-unsent">
-          <IonIcon icon={alertCircleOutline} aria-hidden="true" />
-          {t("No se envió")}
-        </span>
-      ) : stopped ? (
-        <span className="vita-msg-meta">{t("Respuesta detenida")}</span>
-      ) : streaming ? (
-        <span className="vita-msg-meta">{t("Escribiendo…")}</span>
-      ) : showTime ? (
-        <span className="vita-msg-meta vita-msg-time">{clock.format(new Date(message.at))}</span>
-      ) : null}
+      {reportable ? (
+        <div className="vita-msg-foot">
+          {meta}
+          <VitaReportAction id={message.id} text={chatTextForDisplay(message.text)} executionId={message.executionId} source="text" />
+        </div>
+      ) : meta}
     </div>
   );
 });
@@ -1006,7 +1019,8 @@ function VitaPanel({ onExitVoiceChat, module, summary, companion, explore, live,
               {voicePage.length > 0 && (
                 <p className="vita-log-divider">{t("Conversación por voz")}</p>
               )}
-              {voicePage.map(message => <VoiceTurn key={message.id} id={message.id} role={message.role} text={message.text} />)}
+              {voicePage.map(message => <VoiceTurn key={message.id} id={message.id} role={message.role} text={message.text} executionId={message.executionId}
+                reportable={message.role === "bot" && message.kind !== "service-error" && message.delivery !== "streaming"} />)}
               {voicePage.length > 0 && textPage.length > 0 && (
                 <p className="vita-log-divider">{t("Por escrito")}</p>
               )}

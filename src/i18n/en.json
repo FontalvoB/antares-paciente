@@ -7176,5 +7176,19 @@
   "Cargando tus puntos…": "Loading your points…",
   "Programa anterior": "Previous program",
   "Puntos {count}. Ver detalle": "Points {count}. See details",
-  "Ver puntos y niveles": "See points and levels"
+  "Ver puntos y niveles": "See points and levels",
+  "Reportar respuesta": "Report this answer",
+  "Reportar la última respuesta de Vita": "Report Vita’s last answer",
+  "Respuesta reportada": "Answer reported",
+  "Respuesta de Vita": "Vita’s answer",
+  "¿Qué problema tiene?": "What’s wrong with it?",
+  "Ofensiva o inapropiada": "Offensive or inappropriate",
+  "Peligrosa para mi salud o mi seguridad": "Unsafe for my health or safety",
+  "Incorrecta o engañosa": "Incorrect or misleading",
+  "Otro motivo": "Something else",
+  "Comentario (opcional)": "Comment (optional)",
+  "Con tu reporte enviaremos el texto de esta respuesta.": "We’ll send the text of this answer with your report.",
+  "Has enviado varios reportes en poco tiempo. Inténtalo de nuevo más tarde.": "You’ve sent several reports in a short time. Please try again later.",
+  "No pudimos enviar tu reporte. Inténtalo de nuevo.": "We couldn’t send your report. Please try again.",
+  "Gracias. Recibimos tu reporte.": "Thank you. We received your report."
 }

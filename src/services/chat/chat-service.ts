@@ -9,6 +9,7 @@
  *
  * - `sendChatMessage` → POST /api/v1/chat
  * - `sendChatFeedback` → POST /api/v1/chat/feedback
+ * - `reportChatReply` → POST /api/v1/chat/reports
  * - `fetchThreadHistory` → GET /api/v1/threads/{threadId}/messages
  *
  * Errores: 401 (sesión inválida) se propaga como ApiError para que el puente
@@ -33,6 +34,8 @@ import {
 import type { ChatLanguage } from "../../utils/threadApi";
 import { readChatStream } from "../../utils/threadApi";
 import type {
+  ChatReportInput,
+  ChatReportResult,
   ChatResult,
   ChatSendOptions,
   FeedbackRequest,
@@ -43,6 +46,12 @@ import { recordPilotVitaQuery } from "../../features/wellness/analytics/pilot-an
 
 const CHAT_PATH = "/api/v1/chat";
 const CHAT_FEEDBACK_PATH = "/api/v1/chat/feedback";
+const CHAT_REPORTS_PATH = "/api/v1/chat/reports";
+
+/** Límites del contrato de reportes. */
+export const CHAT_REPORT_COMMENT_MAX = 1000;
+const CHAT_REPORT_REPLY_MAX = 4000;
+const CHAT_REPORT_EXECUTION_MAX = 128;
 
 /** Mensaje amigable cuando el asistente no está disponible (502/503). */
 export const CHAT_UNAVAILABLE_MESSAGE =
@@ -241,6 +250,35 @@ export async function sendChatFeedback(
   } catch (error) {
     throw toFriendlyChatError(error);
   }
+}
+
+/** Recorta sin dejar medio emoji al final. */
+function truncate(text: string, max: number): string {
+  return text.slice(0, max).replace(/[\uD800-\uDBFF]$/, "");
+}
+
+/**
+ * Reporta una respuesta de Vita. El backend deriva usuario e hilo del JWT: solo
+ * viajan los campos del contrato. No exige el consentimiento del chat, para que
+ * se pueda reportar una respuesta ya visible aunque se haya retirado.
+ *
+ * @throws ApiError — se propaga intacto; la interfaz distingue el 429.
+ */
+export async function reportChatReply(input: ChatReportInput): Promise<ChatReportResult> {
+  const replyText = truncate(input.replyText.trim(), CHAT_REPORT_REPLY_MAX);
+  if (!replyText) throw new Error("La respuesta reportada no puede estar vacía.");
+  const executionId = input.executionId?.trim();
+  return apiFetch<ChatReportResult>(CHAT_REPORTS_PATH, {
+    method: "POST",
+    body: {
+      // Un id recortado no identificaría nada: mejor ninguno.
+      executionId: executionId && executionId.length <= CHAT_REPORT_EXECUTION_MAX ? executionId : null,
+      reason: input.reason,
+      comment: truncate(input.comment?.trim() ?? "", CHAT_REPORT_COMMENT_MAX) || null,
+      replyText,
+      source: input.source,
+    },
+  });
 }
 
 /**

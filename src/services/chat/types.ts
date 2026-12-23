@@ -55,6 +55,28 @@ export interface FeedbackResult {
   ok: boolean;
 }
 
+/** Motivo de un reporte (valores del contrato). */
+export type ChatReportReason = "offensive" | "unsafe" | "inaccurate" | "other";
+
+/** Canal en el que se mostró la respuesta reportada. */
+export type ChatReportSource = "text" | "voice";
+
+/** Reporte de una respuesta de Vita (POST /api/v1/chat/reports). */
+export interface ChatReportInput {
+  /** `ChatResult.executionId`; ausente en voz y en el historial restaurado. */
+  executionId?: string | null;
+  reason: ChatReportReason;
+  comment?: string;
+  /** Texto de la respuesta tal como se mostró. */
+  replyText: string;
+  source: ChatReportSource;
+}
+
+/** Respuesta del backend al registrar el reporte. */
+export interface ChatReportResult {
+  id: string;
+}
+
 /** Página del historial de un thread (GET /api/v1/threads/{id}/messages). */
 export interface ThreadState extends ThreadHistoryMetadata {
   threadId: string;

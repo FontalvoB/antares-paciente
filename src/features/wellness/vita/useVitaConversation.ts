@@ -32,6 +32,8 @@ import type { VitaHistoryMessage } from "./history";
 /** Mensaje en pantalla: el persistido más datos efímeros de la sesión. */
 export interface VitaLiveMessage extends VitaHistoryMessage {
   actions?: VitaAction[];
+  /** Enlaza un reporte con su ejecución. Nunca se persiste. */
+  executionId?: string;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -223,6 +225,7 @@ export function useVitaConversation(module: VitaModuleId, summary?: VitaModuleSu
       commit([...sent, {
         ...botMessage, text: answer,
         actions: normalizeVitaActions(result.actions),
+        executionId: result.executionId,
       }]);
       setReplyId(botMessage.id);
       return true;
