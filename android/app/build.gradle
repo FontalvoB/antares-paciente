@@ -5,6 +5,26 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Firma de release (llave de subida de Play). Nada de esto vive en el repo, que es público:
+// en CI llegan por variables de entorno y en local por un key.properties fuera de git
+// (android/key.properties, o la ruta de ANDROID_KEY_PROPERTIES). Sin llave, el release
+// sale sin firmar para que validate.yml y las pruebas locales sigan compilando.
+def keyProps = new Properties()
+def keyPropsFile = System.getenv("ANDROID_KEY_PROPERTIES")
+        ? new File(System.getenv("ANDROID_KEY_PROPERTIES"))
+        : rootProject.file("key.properties")
+if (keyPropsFile.exists()) {
+    keyPropsFile.withInputStream { keyProps.load(it) }
+}
+def signingValue = { String envName, String propName ->
+    System.getenv(envName) ?: keyProps.getProperty(propName)
+}
+def releaseStoreFile = signingValue("ANDROID_KEYSTORE_FILE", "storeFile")
+def releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+def releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
+def releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace = "com.coppadresd.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -12,7 +32,8 @@ android {
         applicationId "ai.agenticwellness.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // Play exige un versionCode mayor en cada subida; CI lo entrega en ANDROID_VERSION_CODE.
+        versionCode Integer.parseInt(System.getenv("ANDROID_VERSION_CODE") ?: "1")
         versionName "1.0"
         // Sin una variante configurada, no reclamar enlaces de un dominio real.
         def welcomeHost = System.getenv("PAID_WELCOME_LINK_HOST") ?: "paid-welcome-unconfigured.invalid"
@@ -27,8 +48,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
