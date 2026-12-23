@@ -7,12 +7,13 @@ import { IonButton, IonIcon, IonModal } from "@ionic/react";
 import { micOutline, volumeHighOutline } from "ionicons/icons";
 import { useSpeechAssistant } from "../../../hooks/useSpeechAssistant";
 import { useI18n } from "../../../i18n/I18nContext";
+import { VitaReportAction } from "./VitaReportAction";
 import { onQuickVoice, setQuickActive, setOrbState } from "./quick-store";
 
 interface Props {
   busy: boolean;
   send(input: { text: string }): Promise<boolean>;
-  reply?: { id: string; text: string };
+  reply?: { id: string; text: string; executionId?: string };
   onChat(): void;
 }
 
@@ -83,6 +84,8 @@ function VoiceSheet({ send, reply, onChat, close }: Props & { close(): void }) {
         {phase === "listen" ? t("Te escucho…") : phase === "waiting" ? t("Pensando…") : "Vita"}</strong>
       <p role="status">{answer || (phase === "failed" ? t("Vita no pudo responder") : phase === "error" || (phase === "review" && !question)
         ? t("No pude escucharte. Puedes escribir en el chat.") : question)}</p>
+      {/* Misma respuesta e id que en el chat: se reporta una sola vez. */}
+      {answer && reply && <VitaReportAction id={reply.id} text={answer} executionId={reply.executionId} source="text" />}
       <div>
         <IonButton fill="clear" onClick={close}>{t("Cerrar")}</IonButton>
         {reviewing && (question || phase === "listen")
