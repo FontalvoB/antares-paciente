@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 import manifest from "./package.json";
 
 const config: CapacitorConfig = {
-  appId: "com.coppadresd.app",
+  appId: "ai.agenticwellness.app",
   appName: "Vita",
   webDir: "dist",
   server: {

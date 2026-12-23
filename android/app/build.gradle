@@ -9,7 +9,7 @@ android {
     namespace = "com.coppadresd.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.coppadresd.app"
+        applicationId "ai.agenticwellness.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

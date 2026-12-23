@@ -1,9 +1,9 @@
 # Medicamentos: acceso directo desde el grid de Inicio, menú "Más opciones",
 # Tu Plan y Perfil; "Volver" regresa al origen; pestañas Hoy / Inventario /
 # Historial y captura por foto.
-appId: com.coppadresd.app
+appId: ai.agenticwellness.app
 env:
-  APP_ID: com.coppadresd.app
+  APP_ID: ai.agenticwellness.app
 name: "KAN-135 Medicamentos (ES)"
 tags:
   - kan-135

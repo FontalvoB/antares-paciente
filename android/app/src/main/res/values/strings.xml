@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Vita</string>
     <string name="title_activity_main">Vita</string>
-    <string name="package_name">com.coppadresd.app</string>
-    <string name="custom_url_scheme">com.coppadresd.app</string>
-    <string name="background_notification_title">Measuring your health and fitness data.</string>    <string name="background_notification_description">The app is running in the background.</string>    <string name="privacy_policy_url">https://diomedescerda.github.io/coppadresd-privacy/</string>
+    <string name="package_name">ai.agenticwellness.app</string>
+    <string name="custom_url_scheme">ai.agenticwellness.app</string>
+    <string name="background_notification_title">Measuring your health and fitness data.</string>    <string name="background_notification_description">The app is running in the background.</string>    <string name="privacy_policy_url">https://agenticwellness.ai/privacy.html</string>
 </resources>
