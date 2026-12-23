@@ -18,7 +18,7 @@ vi.mock("@ionic/react", () => {
 });
 
 const IOS = "Si sincronizas Apple Health, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta.";
-const ANDROID = "Si sincronizas Health Connect, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta.";
+const ANDROID = "Vita puede usar los pasos, la distancia, la energía activa y el sueño registrados en tu cuenta para personalizar la respuesta.";
 
 beforeEach(() => { mocks.lang = "es"; });
 afterEach(() => {
@@ -26,11 +26,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each(["es", "en"])("en Android nombra Health Connect y nunca Apple (%s)", (lang) => {
+it.each(["es", "en"])("en Android no nombra Health Connect ni Apple (%s)", (lang) => {
   mocks.lang = lang;
   vi.spyOn(Capacitor, "getPlatform").mockReturnValue("android");
   const { container } = render(<AiDisclosureDetails />);
-  expect(container.textContent).not.toMatch(/Apple/);
+  expect(container.textContent).not.toMatch(/Apple|Health Connect|Si sincronizas|If you sync/);
   const expected = lang === "en" ? (en as Record<string, string>)[ANDROID] : ANDROID;
   expect(expected).toBeTruthy();
   expect(screen.getByText(expected)).toBeTruthy();

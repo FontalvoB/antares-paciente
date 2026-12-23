@@ -25,8 +25,8 @@ const config: CapacitorConfig = {
   // @capacitor/camera) y galería (selector de fotos de comidas).
   // Se aplican en `npm run sync`.
   ios: {
-    // El plugin oficial solo se usa en Android. Su inicializador de iOS toma
-    // el delegado de notificaciones, que aquí pertenece al router de Capacitor.
+    // Sin el plugin oficial de salud: su inicializador de iOS toma el delegado
+    // de notificaciones, que aquí pertenece al router de Capacitor.
     includePlugins: Object.keys(manifest.dependencies).filter(name => name !== "@capacitor/health-fitness"),
     infoPlist: {
       // Permisos de Bluetooth: sin estas claves iOS mata la app al primer
@@ -50,6 +50,12 @@ const config: CapacitorConfig = {
     },
   },
   android: {
+    // Android no usa Health Connect: ninguna pantalla accesible lo conecta. El
+    // plugin oficial añade permisos, pantallas y servicios de salud, así que no
+    // se incluye. Al reactivarlo, restaurar también los permisos del manifiesto:
+    // si healthfitness.config.json no declara ninguno, su hook añade TODOS los
+    // de lectura y escritura.
+    includePlugins: Object.keys(manifest.dependencies).filter(name => name !== "@capacitor/health-fitness"),
     permissions: [
       "android.permission.CAMERA",
       "android.permission.RECORD_AUDIO",
