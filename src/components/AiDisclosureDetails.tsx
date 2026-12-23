@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Capacitor } from "@capacitor/core";
 import { IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
 import {
   chatbubbleEllipsesOutline, cloudOutline, hardwareChipOutline, imageOutline,
@@ -13,6 +14,8 @@ const DATA = [
   { icon: personCircleOutline, label: "Perfil y plan", text: "Solo el contexto necesario para responderte." },
   { icon: pulseOutline, label: "Bienestar sincronizado", text: "Si sincronizas Apple Health, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta." },
 ] as const;
+// En Android la sincronización pasa por Health Connect y sube los mismos cuatro datos.
+const SYNCED_ANDROID = "Si sincronizas Health Connect, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta.";
 
 const PROVIDERS = [
   { icon: hardwareChipOutline, name: "Anthropic, PBC", text: "Modelos Claude para texto y análisis" },
@@ -32,6 +35,7 @@ function DetailSection({ id, title, icon, children }: { id: string; title: strin
 
 export function AiDisclosureDetails() {
   const { t } = useI18n();
+  const android = Capacitor.getPlatform() === "android";
   return (
     <>
       <DetailSection id="ai-data" title={t("Qué datos se envían")} icon={layersOutline}>
@@ -39,7 +43,10 @@ export function AiDisclosureDetails() {
           {DATA.map((item) => (
             <IonItem key={item.label}>
               <span slot="start" className="ai-detail-icon"><IonIcon icon={item.icon} aria-hidden="true" /></span>
-              <IonLabel className="ion-text-wrap"><h3>{t(item.label)}</h3><p>{t(item.text)}</p></IonLabel>
+              <IonLabel className="ion-text-wrap">
+                <h3>{t(item.label)}</h3>
+                <p>{t(android && item.label === "Bienestar sincronizado" ? SYNCED_ANDROID : item.text)}</p>
+              </IonLabel>
             </IonItem>
           ))}
         </IonList>

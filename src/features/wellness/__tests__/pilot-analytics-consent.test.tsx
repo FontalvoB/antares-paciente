@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -59,7 +60,10 @@ beforeEach(() => {
     return true;
   });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 it("está apagado por defecto y explica el aviso, el destino y la retirada", () => {
   render(<PilotAnalyticsConsent context="journey" />);
@@ -145,4 +149,19 @@ it("tiene todos los textos en español e inglés", () => {
   for (const key of Object.keys(en).filter((key) => /piloto|Activada|Desactivada|tu preferencia|tu registro/.test(key))) {
     expect((es as Record<string, string>)[key]).toBe(key);
   }
+});
+
+it.each(["es", "en"])("en Android omite la sincronización con Apple Health (%s)", (lang) => {
+  mocks.lang = lang;
+  vi.spyOn(Capacitor, "getPlatform").mockReturnValue("android");
+  const { container } = render(<PilotAnalyticsConsent context="privacy" />);
+  expect(container.textContent).not.toMatch(/Apple/);
+  expect(within(container).getAllByRole("listitem")).toHaveLength(5);
+});
+
+it("en iPhone mantiene la sincronización con Apple Health", () => {
+  vi.spyOn(Capacitor, "getPlatform").mockReturnValue("ios");
+  render(<PilotAnalyticsConsent context="privacy" />);
+  expect(screen.getAllByRole("listitem")).toHaveLength(6);
+  expect(screen.getByText("Sincronización con Apple Health")).toBeTruthy();
 });

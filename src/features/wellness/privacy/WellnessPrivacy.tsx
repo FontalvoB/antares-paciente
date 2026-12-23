@@ -184,6 +184,8 @@ export function WellnessPrivacy() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const native = Capacitor.isNativePlatform();
+  // Android sincroniza con Health Connect: el permiso de Apple Health solo se lee en iPhone.
+  const android = Capacitor.getPlatform() === "android";
 
   useEffect(() => { title.current?.focus(); }, []);
 
@@ -238,7 +240,7 @@ export function WellnessPrivacy() {
           <section className="wellness-privacy-card">
             <h2>{t("Consentimientos y permisos")}</h2>
             <p>{t("La app solicita cada permiso cuando eliges usar la función que lo necesita.")}</p>
-            {(Object.keys(SCOPES) as WellnessConsentScope[]).filter((scope) => native || scope !== "notifications").map((scope) => (
+            {(Object.keys(SCOPES) as WellnessConsentScope[]).filter((scope) => (native || scope !== "notifications") && (!android || scope !== "apple-health")).map((scope) => (
               <div key={scope} className="wellness-privacy-scope">
                 <h3>{t(SCOPES[scope].title)}</h3>
                 <ConsentChoice scope={scope} actor={actor} onChange={update} />
