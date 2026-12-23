@@ -30,8 +30,30 @@ ANDROID_KEY_PROPERTIES=/ruta/a/key.properties ANDROID_VERSION_CODE=7 ./gradlew b
 jarsigner -verify app/build/outputs/bundle/release/app-release.aab   # "jar verified."
 ```
 
+## CI: `.github/workflows/android-play-bundle.yml`
+
+Compila el AAB y lo deja como artefacto (7 días). **No sube a Play todavía.**
+
+- Se ejecuta en push a `dev`, en pull requests que tocan Android y a mano (`workflow_dispatch`).
+  En `main` (solo a mano) apunta a producción; en cualquier otra rama, a `erp-dev`.
+- `versionCode` = número de ejecución del workflow (o el valor que se ponga a mano). Cuando exista la subida a Play
+  hay que cambiarlo por «último versionCode de Play + 1».
+- Verifica que el bundle web apunte al backend de la rama, que el AAB sea `ai.agenticwellness.app`, que el `versionCode`
+  coincida y que la firma verifique. Los pull requests nunca reciben los secretos y producen un AAB **sin firmar**
+  (artefacto `vita-android-aab-UNSIGNED`).
+- Secretos del repo que debe crear el dueño (no se pueden crear desde el código):
+
+```bash
+base64 -w0 vita-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD   # storePassword de key.properties
+gh secret set ANDROID_KEY_ALIAS           # vita-upload
+gh secret set ANDROID_KEY_PASSWORD        # keyPassword de key.properties
+```
+
+Sin ellos el workflow sigue en verde pero el artefacto sale sin firmar y con una advertencia.
+
 ## Pendiente
 
 - Los enlaces de activación (`assetlinks.json`) deben usar la huella SHA-256 de la **firma de Play App Signing**,
   no la de esta llave de subida.
-- Workflow de Android en CI (aún no existe) y subida a Play (cuenta de Play Console por confirmar).
+- Subida a Play desde CI (cuenta de Play Console y cuenta de servicio por confirmar).
