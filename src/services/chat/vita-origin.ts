@@ -43,5 +43,9 @@ export async function sendVitaVoiceTurn(text: string, language: "es" | "en", mod
   const result = await sendChatMessage(text, "", language, [], undefined, { moduleContext, omitThreadId: true });
   const answer = (result.answer ?? result.reply ?? "").trim();
   const actions = normalizeVitaActions(result.actions);
-  return answer ? { text: answer, ...(actions.length ? { actions } : {}) } : null;
+  return answer ? {
+    text: answer,
+    ...(result.executionId ? { executionId: result.executionId } : {}),
+    ...(actions.length ? { actions } : {}),
+  } : null;
 }
