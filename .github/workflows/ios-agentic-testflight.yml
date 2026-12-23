@@ -39,37 +39,28 @@ jobs:
           assert len(apps)==1, 'Expected one matching app'
           app_id=apps[0]['id']
           versions=get('apps/'+app_id+'/appStoreVersions',{'filter[platform]':'IOS','limit':20})['data']
-          import sys
-          SWAPS=[
-              ('Apple Health: Home > Explore > Connect device.',
-               'Apple Health: Profile > Connections > Apple Health > Connect.'),
-              ('AI providers (Anthropic, OpenAI, ElevenLabs) are reached only through our backend and only after consent.',
-               'AI providers (Anthropic, OpenAI, ElevenLabs) are reached only after consent. Voice calls connect directly to ElevenLabs using a signed link issued by our backend; other AI requests go through our backend.'),
-          ]
-          version=[v for v in versions if v['attributes'].get('versionString')=='1.0']
-          assert len(version)==1, 'Expected one 1.0 version'
-          state=version[0]['attributes'].get('appVersionState') or version[0]['attributes'].get('appStoreState')
-          print('STATE_BEFORE='+str(state))
-          assert state in ('WAITING_FOR_REVIEW','IN_REVIEW'), 'Unexpected state, nothing changed'
-          def detail():
-              return get('appStoreVersions/'+version[0]['id']+'/appStoreReviewDetail',{'fields[appStoreReviewDetails]':'notes'})['data']
-          before=detail()
-          notes=before['attributes']['notes']
-          new=notes
-          for old,repl in SWAPS:
-              assert new.count(old)==1, 'Expected exactly one match, nothing changed: '+old[:40]
-              new=new.replace(old,repl)
-          print('NOTES_LENGTH before=%d after=%d' % (len(notes.encode()),len(new.encode())))
-          assert len(new.encode())<=4000, 'Over the 4000 limit, nothing changed'
-          payload=json.dumps({'data':{'type':'appStoreReviewDetails','id':before['id'],'attributes':{'notes':new}}}).encode()
-          req=urllib.request.Request('https://api.appstoreconnect.apple.com/v1/appStoreReviewDetails/'+before['id'],data=payload,method='PATCH',
-              headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
-          try:
-              with urllib.request.urlopen(req,timeout=30) as response: print('PATCH_HTTP=%d' % response.status)
-          except urllib.error.HTTPError as e:
-              errors=json.load(e).get('errors',[])
-              sys.exit('Apple refused HTTP %d: %s' % (e.code, [(x.get('code'),x.get('title')) for x in errors]))
-          print('NOTES_MATCH_AFTER=%s' % (detail()['attributes']['notes']==new))
-          after=get('apps/'+app_id+'/appStoreVersions',{'filter[platform]':'IOS','limit':20})['data']
-          print('STATE_AFTER='+str([v['attributes'].get('appVersionState') for v in after if v['id']==version[0]['id']]))
+          output=[]
+          for version in versions:
+              attrs=version['attributes']
+              result={'version':attrs.get('versionString'),'state':attrs.get('appVersionState') or attrs.get('appStoreState')}
+              build=get('appStoreVersions/'+version['id']+'/build')['data']
+              result['build']=build['attributes']['version'] if build else None
+              result['uploadedDate']=build['attributes'].get('uploadedDate') if build else None
+              output.append(result)
+          print('APPLE_REVIEW_RESULT='+json.dumps(output,sort_keys=True))
+          # TestFlight: Apple's own processing state, which the upload workflow does not wait for.
+          page=get('builds',{'filter[app]':app_id,'sort':'-uploadedDate','limit':6,'include':'preReleaseVersion,buildBetaDetail',
+              'fields[builds]':'version,uploadedDate,processingState,expired,preReleaseVersion,buildBetaDetail',
+              'fields[preReleaseVersions]':'version','fields[buildBetaDetails]':'internalBuildState,externalBuildState'})
+          linked={(item['type'],item['id']):item.get('attributes',{}) for item in page.get('included',[])}
+          def related(build,name):
+              ref=((build.get('relationships') or {}).get(name) or {}).get('data')
+              return linked.get((ref['type'],ref['id']),{}) if ref else {}
+          for build in page['data']:
+              attrs=build['attributes']
+              print('TESTFLIGHT_BUILD='+json.dumps({'version':related(build,'preReleaseVersion').get('version'),'build':attrs.get('version'),
+                  'uploaded':attrs.get('uploadedDate'),'processing':attrs.get('processingState'),'expired':attrs.get('expired'),
+                  'internal':related(build,'buildBetaDetail').get('internalBuildState')},sort_keys=True))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
+              summary.write('Read-only App Store Connect evidence\n\n```json\n'+json.dumps(output,indent=2)+'\n```\n')
           PY
