@@ -14,8 +14,9 @@ const DATA = [
   { icon: personCircleOutline, label: "Perfil y plan", text: "Solo el contexto necesario para responderte." },
   { icon: pulseOutline, label: "Bienestar sincronizado", text: "Si sincronizas Apple Health, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta." },
 ] as const;
-// En Android la sincronización pasa por Health Connect y sube los mismos cuatro datos.
-const SYNCED_ANDROID = "Si sincronizas Health Connect, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta.";
+// Android no ofrece Health Connect en esta versión, pero la cuenta puede tener
+// estos datos (por ejemplo, de otro dispositivo) y Vita puede usarlos.
+const SYNCED_ANDROID = "Vita puede usar los pasos, la distancia, la energía activa y el sueño registrados en tu cuenta para personalizar la respuesta.";
 
 const PROVIDERS = [
   { icon: hardwareChipOutline, name: "Anthropic, PBC", text: "Modelos Claude para texto y análisis" },
