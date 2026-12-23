@@ -135,3 +135,7 @@ GoogleService-Info.plist
 # Capturas: ya cubiertas por `**/screenshots/` (arriba) → quedan locales.
 ios/DerivedData-agent/
 SETUP_LOG.md
+
+# Llaves de firma Android (nunca en el repo)
+*.jks
+*.keystore
