@@ -1,0 +1,138 @@
+/* Reportar una respuesta de Vita: acción bajo la respuesta y hoja del reporte. */
+ion-button.vita-report-action {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  --padding-start: 6px;
+  --padding-end: 10px;
+  --border-radius: var(--ui-radius-pill);
+  --color: var(--ui-text-secondary);
+  --background-activated: var(--ui-primary-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+ion-button.vita-report-action ion-icon {
+  margin-inline: 0 5px;
+  font-size: 16px;
+}
+ion-button.vita-report-action.ion-focused {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -4px;
+  border-radius: var(--ui-radius-pill);
+}
+.vita-report-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+}
+.vita-report-done:focus { outline: none; }
+.vita-report-done ion-icon {
+  flex: none;
+  font-size: 16px;
+  color: var(--ui-success);
+}
+
+/* Pie de la respuesta: hora o estado, y la acción. */
+.vita-msg-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.vita-msg-foot .vita-msg-meta { margin-top: 0; }
+
+ion-modal.patient-sheet.modal-sheet.vita-report-sheet {
+  --height: auto;
+  --max-height: calc(100% - var(--app-safe-top) - var(--ui-space-3));
+  --background: var(--ui-surface);
+}
+/* Con teclado, la hoja crece hacia abajo y el formulario se desplaza sobre él. */
+html.kb-open ion-modal.vita-report-sheet { top: 0; height: 100%; max-height: none; }
+.patient-sheet.vita-report-sheet .patient-sheet-head { background: var(--ui-surface); }
+.vita-report {
+  --vita-report-keyboard: calc(100vh - var(--app-viewport-height, 100vh));
+  display: block;
+  overflow-y: auto;
+  padding: 0 var(--ui-space-5) calc(max(var(--app-safe-bottom), var(--vita-report-keyboard)) + var(--ui-space-4));
+  color: var(--ui-text);
+}
+.vita-report-label {
+  margin: 0 0 var(--ui-space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.vita-report-quote {
+  max-height: 8.5rem;
+  margin-bottom: var(--ui-space-4);
+  padding: var(--ui-space-3);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-sunken);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.vita-report-quote p { margin: 0; }
+.vita-report-quote:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.vita-report ion-radio.vita-report-reason {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  --color: var(--ui-border-strong);
+  --color-checked: var(--ui-primary);
+  font-size: 1rem;
+}
+.vita-report ion-radio.vita-report-reason::part(label) { white-space: normal; }
+.vita-report ion-textarea.vita-report-comment {
+  margin-top: var(--ui-space-3);
+  --background: var(--ui-surface);
+  --color: var(--ui-text);
+  --border-color: var(--ui-border-strong);
+  --border-radius: var(--ui-radius-md);
+  --highlight-color-focused: var(--ui-primary);
+  font-size: 1rem;
+}
+.vita-report-privacy {
+  margin: var(--ui-space-3) 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ui-text-secondary);
+}
+.vita-report ion-note.vita-report-error {
+  display: block;
+  margin-bottom: var(--ui-space-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ui-danger);
+}
+.vita-report ion-button.vita-report-send {
+  min-height: 48px;
+  margin: 0;
+  --border-radius: var(--ui-radius-pill);
+  --background: var(--ui-primary);
+  --background-activated: var(--ui-primary-pressed);
+  --color: var(--ui-on-primary);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Desactivado legible en claro y oscuro (el estilo global asume fondo claro). */
+.vita-report ion-button.vita-report-send.button-disabled {
+  opacity: 1;
+}
+.vita-report ion-button.vita-report-send.button-disabled::part(native) {
+  background: var(--ui-surface-sunken);
+  color: var(--ui-text-secondary);
+}
+.vita-report ion-button.vita-report-send ion-spinner { margin-inline-end: 8px; }
+
+/* En la llamada, bajo la transcripción. */
+.vc-center .vita-report-action,
+.vc-center .vita-report-done { margin-top: -8px; }

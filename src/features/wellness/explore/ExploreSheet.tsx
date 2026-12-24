@@ -247,7 +247,7 @@ export function ExploreSheet({
       <IonContent className="xp-content">
         <div className="xp-inner">
           <header className="xp-header">
-            <p>{t("Todo lo que puedes hacer en Agentic Wellness")}</p>
+            <p>{t("Todo lo que puedes hacer en Vita by Antares")}</p>
           </header>
 
           <IonSearchbar

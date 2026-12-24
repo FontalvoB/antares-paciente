@@ -122,7 +122,7 @@ it.each(["es", "en"])("muestra la marca vigente en todos los textos de consentim
   );
 
   expect(container.textContent).not.toMatch(/COPP-ADRESD/i);
-  expect(screen.getAllByText(/Agentic Wellness AI/)).toHaveLength(5);
+  expect(screen.getAllByText(/Vita by Antares/)).toHaveLength(5);
 });
 
 it("no bloquea el formulario en desarrollo; el muro se exige en producción", () => {
@@ -175,4 +175,27 @@ it("muestra la medición del piloto y la desactiva al borrar los datos locales",
   expect(within(screen.getByRole("alertdialog")).getByText(/descartarán los avisos que aún no se enviaron/)).toBeTruthy();
   fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Borrar datos" }));
   expect(mocks.clearPilot).toHaveBeenCalledWith("jwt-owner");
+});
+
+it.each(["es", "en"])("en Android no muestra el permiso de Apple Health ni nombra Apple (%s)", (lang) => {
+  mocks.lang = lang;
+  mocks.pilot = true;
+  mocks.token = "e30.eyJzdWIiOiJqd3Qtb3duZXIifQ.sig";
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 503 }));
+  vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+  vi.spyOn(Capacitor, "getPlatform").mockReturnValue("android");
+  const { container } = render(<WellnessPrivacy />);
+  expect(container.textContent).not.toMatch(/Apple/);
+  // Quedan los datos sensibles, las notificaciones y la medición del piloto.
+  expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+  expect(screen.getByRole("heading", { name: lang === "en" ? "Pilot measurement (optional)" : "Medición del piloto (opcional)" })).toBeTruthy();
+});
+
+it("en iPhone conserva el permiso de Apple Health", () => {
+  vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+  vi.spyOn(Capacitor, "getPlatform").mockReturnValue("ios");
+  render(<WellnessPrivacy />);
+  expect(screen.getByRole("heading", { name: "Apple Health" })).toBeTruthy();
+  expect(screen.getByRole("checkbox", { name: "Acepto conectar Apple Health para ver mi actividad y progreso." })).toBeTruthy();
+  expect(screen.getAllByRole("checkbox")).toHaveLength(3);
 });

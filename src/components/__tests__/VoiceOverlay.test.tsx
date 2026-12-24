@@ -1,8 +1,10 @@
 import { onVitaPanelRequest } from "../../features/wellness/vita/panel-store";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { readVitaVoiceOrigin } from "../../services/chat/vita-origin";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOverlay } from "../VoiceOverlay";
+import { resetVitaReports, useVitaReportTarget } from "../../features/wellness/vita/report-store";
+import { VoiceQuotaExceededError } from "../../utils/voiceApi";
 import { consentFailure, requireLegalConsent, verifyLegalConsent, withdrawLegalConsent } from "../../utils/legalConsents";
 
 vi.mock("../../features/wellness/vita/VitaEntry", () => ({
@@ -117,6 +119,20 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     act(() => callbacks.onMessage({ role: "agent", source: "ai", message: "Texto final", event_id: 7 }));
     expect(screen.queryByText("Audio")).toBeNull();
     expect(mocks.app.upsertVoiceMessage.mock.calls.at(-1)![0].text).toBe("Texto final");
+  });
+
+  it("la última respuesta de Vita se puede reportar, también tras interrumpirla", async () => {
+    render(<VoiceOverlay />);
+    await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
+    const callbacks = mocks.callbacks;
+    act(() => callbacks.onMessage({ role: "user", source: "user", message: "Pregunta", event_id: 1 }));
+    expect(screen.queryByRole("button", { name: "Reportar la última respuesta de Vita" })).toBeNull();
+    act(() => callbacks.onMessage({ role: "agent", source: "ai", message: "Respuesta hablada", event_id: 2 }));
+    act(() => callbacks.onInterruption({ event_id: 3 }));
+    fireEvent.click(screen.getByRole("button", { name: "Reportar la última respuesta de Vita" }));
+    const { result } = renderHook(() => useVitaReportTarget());
+    expect(result.current).toMatchObject({ text: "Respuesta hablada", source: "voice" });
+    act(resetVitaReports);
   });
 
   it.each([["sin tarjeta", false, 1], ["con una tarjeta esperando", true, 0]])(
@@ -363,6 +379,29 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     }
   });
 
+  it.each([true, false])("sin minutos de voz explica el límite y ofrece solo el chat (reconocimiento %s)", async supported => {
+    mocks.speech.supported = supported;
+    vi.clearAllMocks();
+    mocks.session.mockRejectedValue(new VoiceQuotaExceededError());
+    const openChat = vi.fn();
+    const unsubscribe = onVitaPanelRequest(openChat);
+    try {
+      render(<VoiceOverlay />);
+      expect(await screen.findByText(/^Ya usaste tus minutos de voz de este mes\./)).toBeTruthy();
+      expect(mocks.session).toHaveBeenCalledOnce();
+      expect(mocks.eleven.startSession).not.toHaveBeenCalled();
+      expect(mocks.app.showToast).not.toHaveBeenCalled();
+      expect(mocks.app.closeVoice).not.toHaveBeenCalled();
+      expect(screen.queryByText("Revisar y usar voz del dispositivo")).toBeNull();
+      fireEvent.click(screen.getByText("Usar chat de texto"));
+      expect(mocks.app.closeVoice).toHaveBeenCalled();
+      expect(openChat).toHaveBeenCalledTimes(1);
+      expect(mocks.speech.startListening).not.toHaveBeenCalled();
+    } finally {
+      unsubscribe();
+    }
+  });
+
   it("ofrece Web Speech solo tras una elección explícita y autorización separada de voz y chat", async () => {
     mocks.session.mockResolvedValue(null);
     render(<VoiceOverlay />);
@@ -385,7 +424,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     fireEvent.click(await screen.findByText("Revisar y usar voz del dispositivo"));
     await waitFor(() => expect(mocks.speech.startListening).toHaveBeenCalled());
     expect(container.querySelector(".vc-vita-scene")).toBeNull();
-    expect(screen.getByText("Agentic Wellness AI")).toBeTruthy();
+    expect(screen.getByText("Vita by Antares")).toBeTruthy();
     expect(screen.getByText("Escuchando…")).toBeTruthy();
     const pearl = () => container.querySelector<HTMLElement>(".vc-orb .vita-pearl-voice");
     expect(pearl()?.dataset.expression).toBe("listening");

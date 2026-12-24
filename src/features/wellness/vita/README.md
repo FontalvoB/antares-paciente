@@ -33,8 +33,14 @@ consentimiento de datos sensibles (`module="privacy"`, sin resumen).
   handoff en `.ai-coord/KAN167.md`).
 - **Lista permitida** (`context.ts`): solo claves de dominio conocidas, con validación de
   valor (números acotados, banderas y vocabularios cerrados). Lo demás se descarta.
-- **Feedback de respuestas**: no se muestra en el panel, porque
+- **Calificación de respuestas**: no se muestra en el panel, porque
   `POST /api/v1/chat/feedback` exige el `threadId` en el cuerpo.
+- **Reporte de respuestas** (política de contenido con IA de Google Play): cada respuesta
+  de Vita lleva «Reportar» (`VitaReportAction`) en el panel, los turnos de voz, la voz
+  rápida y la llamada. `VitaReportHost`, montado una vez en `App`, abre la hoja y envía
+  `POST /api/v1/chat/reports` con `executionId`, `reason`, `comment`, `replyText` y
+  `source`, sin usuario ni hilo. El `executionId` y la marca de «reportada» viven solo en
+  memoria; una respuesta restaurada del historial se reporta con `executionId: null`.
 
 ## Comportamiento
 

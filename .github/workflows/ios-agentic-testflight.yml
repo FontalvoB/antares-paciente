@@ -1,8 +1,8 @@
-name: Agentic Wellness AI · iOS TestFlight
+name: Vita by Antares · iOS TestFlight
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
     paths-ignore:
       - "docs/**"
       - "**.md"
@@ -27,7 +27,7 @@ on:
 # Un push nuevo reemplaza al build pendiente; las ejecuciones manuales no se
 # cancelan entre sí.
 concurrency:
-  group: ios-agentic-testflight-dev
+  group: ios-agentic-testflight
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
@@ -78,6 +78,8 @@ jobs:
       - name: Build web de producción (vite)
         run: npm run build
         env:
+          # main = producción (el build que se envía a revisión); dev = stack aislado erp-dev.
+          VITE_GATEWAY_BASE_URL: ${{ github.ref_name == 'main' && 'https://erp.agenticwellness.ai' || 'https://erp-dev.agenticwellness.ai' }}
           VITE_CHAT_NUTRITION_ENABLED: "true"
           VITE_VITA_PILOT_ENABLED: "true"
           # AWA-170: solo una ejecución manual del build piloto muestra el opt-in de analítica.
@@ -85,9 +87,11 @@ jobs:
 
       - name: Verificar el destino de TestFlight
         id: destination
+        env:
+          LANE: ${{ github.ref_name == 'main' && 'agentic' || 'agentic-dev' }}
         run: |
           set -euo pipefail
-          node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json ai.agenticwellness.app agentic
+          node scripts/check-ios-upload-destination.mjs dist/ios-release-target.json ai.agenticwellness.app "$LANE"
           echo "upload_allowed=true" >> "$GITHUB_OUTPUT"
 
       - name: Comprobar el perfil de distribución de Agentic
@@ -147,7 +151,7 @@ jobs:
           bundle exec fastlane ios signing
 
   testflight:
-    name: Agentic Wellness AI → TestFlight
+    name: Vita by Antares → TestFlight
     needs: [build, provision-signing]
     if: >-
       !cancelled() && needs.build.result == 'success' &&
@@ -240,7 +244,7 @@ jobs:
           # App Store Connect termina, sin retener el runner ni la cola.
           WAIT_FOR_PROCESSING: "false"
           SKIP_UPLOAD: ${{ inputs.skip_upload }}
-          RELEASE_LANE: agentic
+          RELEASE_LANE: ${{ github.ref_name == 'main' && 'agentic' || 'agentic-dev' }}
         run: |
           set -euo pipefail
           if [ "$SKIP_UPLOAD" = "true" ]; then

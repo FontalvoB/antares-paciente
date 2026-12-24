@@ -59,6 +59,8 @@ ion-modal.patient-sheet.hm2-shortcuts { --max-height: 42rem; }
 .patient-sheet .hm2-shortcuts-more ion-list,
 .patient-sheet .hm2-shortcuts-grid {
   background: var(--ui-surface);
+  /* La hoja es del lienzo blanco: el filete agrupa cada bloque. */
+  border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   padding: var(--ui-space-2) var(--ui-space-3);
 }

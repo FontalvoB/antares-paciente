@@ -1,10 +1,10 @@
 {
-  "name": "Agentic Wellness AI",
-  "short_name": "Agentic Wellness",
+  "name": "Vita by Antares",
+  "short_name": "Vita",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f4fa",
-  "theme_color": "#f5f4fa",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "/brand/perla-iris/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/brand/perla-iris/icon-512.png", "sizes": "512x512", "type": "image/png" },

@@ -32179,7 +32179,7 @@ ion-alert.ht-confirm-alert { --background: var(--wh); --max-width: min(360px, 90
 }
 
 /* ==========================================================================
-   Agentic Wellness AI — marca perla-iris (orbe) y agente de voz.
+   Vita by Antares — marca perla-iris (orbe) y agente de voz.
    Va al final para ganar a los bloques heredados de CoppAddresd.
    ========================================================================== */
 
@@ -32201,10 +32201,7 @@ ion-alert.ht-confirm-alert { --background: var(--wh); --max-width: min(360px, 90
   --perla-box: clamp(136px, 42vw, 184px);
 }
 .auth-splash {
-  background:
-    radial-gradient(ellipse at 30% 38%, color-mix(in srgb, var(--aw-iris-glow) 30%, transparent), transparent 55%),
-    radial-gradient(ellipse at 80% 90%, color-mix(in srgb, var(--aw-aqua) 22%, transparent), transparent 45%),
-    var(--aw-canvas);
+  background: var(--ui-canvas);
 }
 .auth-splash ion-spinner {
   color: var(--aw-iris);
@@ -32394,7 +32391,7 @@ ion-input.vc-input input,
 
 /* ==========================================================================
    ACCESO · PERLA VIVA (2026-12) — la orbe "Orbe A · Burbuja" sin rostro
-   preside el acceso sobre el lienzo lavanda. Todo cuelga de `.auth-perla`
+   preside el acceso sobre el lienzo blanco. Todo cuelga de `.auth-perla`
    (LoginPage y el splash de arranque/sesión `AuthSplash`, que comparten
    `AuthBurbujaBrand`): restablecer contraseña y el resto de cabeceras
    conservan `BrandWordmark`. Los colores del formulario se limitan al panel
@@ -32402,19 +32399,10 @@ ion-input.vc-input input,
    receta y solo heredan el lienzo y la marca compacta.
    ========================================================================== */
 
+/* Lienzo blanco liso, continuo con el splash nativo: el único brillo es el de
+   la propia Burbuja (`.auth-burbuja-aura`). */
 .screen.auth.auth-perla {
-  background:
-    radial-gradient(
-      90% 42% at 50% 4%,
-      color-mix(in srgb, var(--aw-iris-glow) 22%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      70% 34% at 92% 26%,
-      color-mix(in srgb, var(--aw-aqua) 14%, transparent),
-      transparent 72%
-    ),
-    linear-gradient(180deg, var(--aw-surface-2) 0%, var(--aw-canvas) 100%);
+  background: var(--ui-canvas);
   color: var(--aw-ink);
 }
 
@@ -32528,11 +32516,42 @@ ion-input.vc-input input,
   }
 }
 
+/* Vita con rostro en el héroe del acceso (`LoginVitaPearl`): ocupa la misma
+   caja que la Burbuja, que queda de respaldo. El lienzo de Inicio dibuja el
+   cuerpo con radio 0,3 del lado y centro al 48 %: a 166,67 % de la caja y
+   subido un 30 %, el cuerpo mide `--orb` y queda centrado como la esfera. */
+.auth-burbuja-live {
+  position: absolute;
+  inset: 0;
+}
+
+.auth-burbuja .vita-pearl-home .vita-pearl-canvas {
+  top: -30%;
+  left: -33.333%;
+  width: 166.667%;
+  height: 166.667%;
+}
+
 .auth-burbuja-name {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
+  color: var(--aw-muted);
+}
+
+/* Lockup del héroe: nombre del producto y, debajo, el descriptor. */
+.auth-burbuja-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.auth-burbuja-descriptor {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
   color: var(--aw-muted);
 }
 
@@ -32593,7 +32612,9 @@ ion-input.vc-input input,
   --background: var(--aw-surface);
   --color: var(--aw-ink);
   --placeholder-color: var(--aw-muted);
-  border-color: var(--aw-line);
+  /* Campo blanco sobre lienzo blanco: el borde de control (≥ 3:1, WCAG 1.4.11)
+     es lo que lo delimita. */
+  border-color: var(--ui-border-strong);
   background: var(--aw-surface);
   box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--aw-deep) 30%, transparent);
 }
@@ -32785,6 +32806,10 @@ ion-input.vc-input input,
     --orb-lift: 4px;
     gap: 9px;
     margin: 6px 0 10px;
+  }
+  /* Sin desplazamiento en 568 px: el descriptor cede su línea. */
+  .auth-burbuja-descriptor {
+    display: none;
   }
   .auth-burbuja-brand.is-compact {
     --orb: 38px;

@@ -16,9 +16,8 @@
      borde). Este colchón deja que la CTA y "Cerrar sesión" suban por encima.
      Solo aplica con `.sos-quick-access` presente; la membresía no lo muestra. */
   --legal-sos-clearance: 176px;
-  background:
-    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow, #9b83f3) 16%, transparent), transparent 62%),
-    linear-gradient(180deg, var(--aw-canvas, #f5f4fa), var(--aw-canvas, #f5f4fa));
+  /* Lienzo blanco liso, como el acceso que lo precede. */
+  background: var(--aw-canvas, #ffffff);
   padding: 20px max(16px, env(safe-area-inset-right, 0px))
     calc(28px + env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));

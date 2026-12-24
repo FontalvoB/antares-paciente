@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { IonCheckbox } from "@ionic/react";
 import { useI18n } from "../../../i18n/I18nContext";
 import { getAccessToken } from "../../../utils/authApi";
@@ -9,7 +10,7 @@ import {
 import "./wellness-privacy.css";
 
 const TITLE = "Medición del piloto (opcional)";
-const LEAD = "Si aceptas, la app enviará al servidor de Agentic Wellness AI avisos asociados a tu cuenta, solo para medir el piloto.";
+const LEAD = "Si aceptas, la app enviará al servidor de Vita by Antares avisos asociados a tu cuenta, solo para medir el piloto.";
 const SENT_TITLE = "Enviamos avisos sobre";
 const SENT = [
   "Cuándo empezaste y terminaste tu registro",
@@ -19,6 +20,8 @@ const SENT = [
   "Sincronización con Apple Health",
   "Consultas a Vita y uso de SOS",
 ] as const;
+// Los avisos de sincronización solo existen para Apple Health (iPhone).
+const APPLE_SYNC = "Sincronización con Apple Health";
 const SENT_DETAIL = "Cada aviso lleva la hora y, a veces, una categoría, como el tipo de medición o cómo la registraste. La hora en que empezaste tu registro solo se envía si aceptas antes de terminarlo.";
 const NEVER_TITLE = "Nunca enviamos";
 const NEVER = "Tus respuestas, los valores de tus mediciones, el texto de tus mensajes, tu ubicación, tus contactos, tu nombre, tu correo, tu teléfono ni tu dirección.";
@@ -57,6 +60,7 @@ function OwnerConsent({ owner, context, headingLevel }: {
   const accepted = hasPilotAnalyticsConsent(owner);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const Subheading = headingLevel === 2 ? "h3" : "h4";
+  const sent = Capacitor.getPlatform() === "android" ? SENT.filter((item) => item !== APPLE_SYNC) : SENT;
 
   return (
     <section className="wellness-privacy-card pilot-analytics-consent" aria-labelledby={`${id}-title`}>
@@ -67,7 +71,7 @@ function OwnerConsent({ owner, context, headingLevel }: {
           <p>{t(LEAD)}</p>
           <div className="pilot-analytics-group">
             <Subheading>{t(SENT_TITLE)}</Subheading>
-            <ul>{SENT.map((item) => <li key={item}>{t(item)}</li>)}</ul>
+            <ul>{sent.map((item) => <li key={item}>{t(item)}</li>)}</ul>
             <p>{t(SENT_DETAIL)}</p>
           </div>
           <div className="pilot-analytics-group" data-tone="never">

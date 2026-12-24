@@ -287,7 +287,7 @@ export function profileName(
   profile: { displayName: string; isSystem?: boolean },
   t: (key: string) => string,
 ): string {
-  return profile.isSystem ? t('Equipo Agentic Wellness AI') : profile.displayName
+  return profile.isSystem ? t('Equipo Vita by Antares') : profile.displayName
 }
 
 // ---------- Fragmentos ----------

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Capacitor } from "@capacitor/core";
 import { IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
 import {
   chatbubbleEllipsesOutline, cloudOutline, hardwareChipOutline, imageOutline,
@@ -13,6 +14,9 @@ const DATA = [
   { icon: personCircleOutline, label: "Perfil y plan", text: "Solo el contexto necesario para responderte." },
   { icon: pulseOutline, label: "Bienestar sincronizado", text: "Si sincronizas Apple Health, Vita puede usar pasos, distancia, energía activa y sueño para personalizar la respuesta." },
 ] as const;
+// Android no ofrece Health Connect en esta versión, pero la cuenta puede tener
+// estos datos (por ejemplo, de otro dispositivo) y Vita puede usarlos.
+const SYNCED_ANDROID = "Vita puede usar los pasos, la distancia, la energía activa y el sueño registrados en tu cuenta para personalizar la respuesta.";
 
 const PROVIDERS = [
   { icon: hardwareChipOutline, name: "Anthropic, PBC", text: "Modelos Claude para texto y análisis" },
@@ -32,6 +36,7 @@ function DetailSection({ id, title, icon, children }: { id: string; title: strin
 
 export function AiDisclosureDetails() {
   const { t } = useI18n();
+  const android = Capacitor.getPlatform() === "android";
   return (
     <>
       <DetailSection id="ai-data" title={t("Qué datos se envían")} icon={layersOutline}>
@@ -39,7 +44,10 @@ export function AiDisclosureDetails() {
           {DATA.map((item) => (
             <IonItem key={item.label}>
               <span slot="start" className="ai-detail-icon"><IonIcon icon={item.icon} aria-hidden="true" /></span>
-              <IonLabel className="ion-text-wrap"><h3>{t(item.label)}</h3><p>{t(item.text)}</p></IonLabel>
+              <IonLabel className="ion-text-wrap">
+                <h3>{t(item.label)}</h3>
+                <p>{t(android && item.label === "Bienestar sincronizado" ? SYNCED_ANDROID : item.text)}</p>
+              </IonLabel>
             </IonItem>
           ))}
         </IonList>
@@ -47,7 +55,7 @@ export function AiDisclosureDetails() {
       </DetailSection>
 
       <DetailSection id="ai-providers" title={t("A quién se envían")} icon={cloudOutline}>
-        <p>{t("Estos proveedores procesan los datos por cuenta de Agentic Wellness AI.")}</p>
+        <p>{t("Estos proveedores procesan los datos por cuenta de Vita by Antares.")}</p>
         <IonList lines="none" className="ai-provider-list">
           {PROVIDERS.map((provider) => (
             <IonItem key={provider.name}>

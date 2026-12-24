@@ -73,7 +73,7 @@ afterEach(() => {
   wellnessOnboardingService.clearDraft();
 });
 
-describe("onboarding Agentic Wellness (KAN-136)", () => {
+describe("onboarding Vita by Antares (KAN-136)", () => {
   it("empieza por el correo y explica el cambio sin cédula", () => {
     render(<OnboardingPage />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Email");

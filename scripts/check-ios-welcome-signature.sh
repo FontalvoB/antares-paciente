@@ -12,4 +12,4 @@ test "$(/usr/libexec/PlistBuddy -c 'Print :application-identifier' "$tempdir/ent
 domains=$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' "$tempdir/entitlements.plist")
 grep -Eq '^[[:space:]]*applinks:agenticwellness\.ai[[:space:]]*$' <<< "$domains"
 grep -Eq '^[[:space:]]*applinks:www\.agenticwellness\.ai[[:space:]]*$' <<< "$domains"
-echo 'Firma y dominios Agentic Wellness verificados en el IPA.'
+echo 'Firma y dominios de Vita by Antares verificados en el IPA.'

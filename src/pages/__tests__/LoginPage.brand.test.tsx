@@ -23,6 +23,7 @@ vi.mock("../../components/BrandWordmark", () => ({
   BrandWordmark: () => <div data-testid="legacy-wordmark" />,
 }));
 vi.mock("framer-motion", () => ({
+  useReducedMotion: () => false,
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
   motion: { div: ({ children, className }: { children: ReactNode; className?: string }) => <div className={className}>{children}</div> },
 }));
@@ -56,7 +57,8 @@ describe("acceso Perla Viva", () => {
     expect(img!.getAttribute("src")).toMatch(/pearl-home/);
     expect(img!.getAttribute("alt")).toBe("");
     expect(img!.closest("[aria-hidden='true']")).toBeTruthy();
-    expect(screen.getByText("Agentic Wellness AI")).toBeTruthy();
+    expect(screen.getByText("Vita by Antares")).toBeTruthy();
+    expect(screen.getByText("Agentic Wellness AI").className).toBe("auth-burbuja-descriptor");
     // Ni la Perla con ojos de BrandWordmark ni su subrayado anterior.
     expect(screen.queryByTestId("legacy-wordmark")).toBeNull();
     expect(container.querySelector(".perla-orb, .auth-underline")).toBeNull();

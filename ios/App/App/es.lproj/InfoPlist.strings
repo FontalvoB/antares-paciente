@@ -1,11 +1,12 @@
 /* Conserva los propósitos de uso del Info.plist para la localización española. */
-"NSBluetoothAlwaysUsageDescription" = "Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.";
-"NSBluetoothPeripheralUsageDescription" = "Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.";
-"NSCameraUsageDescription" = "Agentic Wellness AI usa la cámara para analizar tus comidas y leer etiquetas de medicamentos.";
-"NSHealthShareUsageDescription" = "Agentic Wellness AI lee de Salud, solo con tu permiso, tu frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa para mostrarlos en Vitales y en tu progreso y, si aceptas la privacidad de IA, para que Vita personalice sus respuestas. Es solo lectura, puedes desactivarlo cuando quieras y no vendemos estos datos ni los usamos para publicidad.";
-"NSHealthUpdateUsageDescription" = "Agentic Wellness AI usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.";
-"NSLocationWhenInUseUsageDescription" = "Agentic Wellness AI usa tu ubicación para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.";
+"NSBluetoothAlwaysUsageDescription" = "Vita by Antares usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.";
+"NSBluetoothPeripheralUsageDescription" = "Vita by Antares usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.";
+"NSCameraUsageDescription" = "Vita by Antares usa la cámara para analizar tus comidas y leer etiquetas de medicamentos.";
+"NSHealthShareUsageDescription" = "Vita by Antares lee de Salud, solo con tu permiso, tu frecuencia cardíaca, presión arterial, oxígeno en sangre, pasos, sueño, peso, temperatura y glucosa para mostrarlos en Vitales y en tu progreso y, si aceptas la privacidad de IA, para que Vita personalice sus respuestas. Es solo lectura, puedes desactivarlo cuando quieras y no vendemos estos datos ni los usamos para publicidad.";
+"NSHealthUpdateUsageDescription" = "Vita by Antares usa Salud solo para mostrarte tu progreso de bienestar. El acceso de esta versión es de solo lectura.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Vita by Antares usa tu ubicación solo mientras usas la app, para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS. No la seguimos en segundo plano.";
+"NSLocationWhenInUseUsageDescription" = "Vita by Antares usa tu ubicación para mostrar en Inicio dónde estás, identificar el número de emergencias del país y compartirla con tu contacto si activas SOS.";
 "NSSpeechRecognitionUsageDescription" = "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.";
 "NSMicrophoneUsageDescription" = "El micrófono permite hablar con Vita y detectar “Hey Vita” mientras usas la app.";
-"NSPhotoLibraryAddUsageDescription" = "Agentic Wellness AI guarda las fotos de tus comidas para tu registro nutricional.";
-"NSPhotoLibraryUsageDescription" = "Agentic Wellness AI accede a tus fotos para analizar tus comidas.";
+"NSPhotoLibraryAddUsageDescription" = "Vita by Antares guarda las fotos de tus comidas para tu registro nutricional.";
+"NSPhotoLibraryUsageDescription" = "Vita by Antares accede a tus fotos para analizar tus comidas.";

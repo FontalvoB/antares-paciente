@@ -244,7 +244,7 @@ describe("ProfilePage v5.1", () => {
       "Visualización del perfil",
       "Calendario de citas",
       "Fuentes y referencias médicas",
-      "Equipo Agentic Wellness AI",
+      "Equipo Vita by Antares",
       "Medicamentos y suplementos",
       "Privacidad en la Liga",
       "Accesorio y datos de bienestar",

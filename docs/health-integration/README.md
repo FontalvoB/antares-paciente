@@ -35,7 +35,7 @@ detrás de feature flag (`src/utils/features.ts`).
 | D7  | **El registro manual siempre es una salida válida**, visible en todos los estados.                                                             | El accesorio es opcional; no bloquear el programa por no tener accesorio o no autorizar.                               |
 | D8  | **No nombrar modelos de hardware** (H59/R88) ni hablar de "medir" o "conectar por Bluetooth" en la UI de 1.0.                                  | 1.0 no se conecta a hardware; nombrar el anillo reabre 1.4.1.                                                          |
 | D9  | **"Apple Health" / "app Salud"** en la UI; nunca "HealthKit" visible para el usuario.                                                          | Guías de marca de Apple; HealthKit es el framework, no el producto.                                                    |
-| D10 | **Datos de Apple Health/Health Connect no se envían a la IA** en 1.0 salvo que el aviso de IA lo declare explícitamente.                       | 5.1.2(i) y 5.1.3: compartir datos de salud con terceros (proveedores de IA) exige divulgación y permiso específicos.   |
+| D10 | **Datos de Apple Health/Health Connect no se envían a la IA** en 1.0 salvo que el aviso de IA lo declare explícitamente. Hoy el aviso declara pasos, distancia, energía activa y sueño. | 5.1.2(i) y 5.1.3: compartir datos de salud con terceros (proveedores de IA) exige divulgación y permiso específicos.   |
 | D11 | Tokens del design system existente (`--wellness-*`, `--brand-*`, `--grad-brand-v`); sin dark mode (no existe en la app).                       | Consistencia visual; AGENTS.md.                                                                                        |
 | D12 | Nombre de la marca en copy: **Copp Adresd**.                                                                                                   | Coherente con la ficha de App Store.                                                                                   |
 
@@ -52,6 +52,6 @@ la app también contiene su alias `ViewPermissionUsageActivity` con
 
 1. API real del plugin para disponibilidad, permisos, lectura agregada y origen del dato (`[[CONFIRMAR]]` en UX-FLOW §3).
 2. Si las muestras leídas se envían al backend (p. ej. vía `metrics-outbox`) y con qué deduplicación.
-3. Si el chat IA recibe métricas del accesorio como contexto.
+3. Si el chat IA recibe métricas del accesorio como contexto. **Revisado (23-12-2026):** el aviso declara pasos, distancia, energía activa y sueño; hoy solo puede llegar el total de pasos del día, por la lectura de pantalla en voz (APP-REVIEW-HEALTH §2).
 4. Nombre del feature flag para la entrada nueva (p. ej. `HEALTH_SYNC_ENABLED`) y su relación con `WEARABLE_ENABLED`.
 5. Si la app del fabricante del anillo del programa escribe en Apple Health / Health Connect (ver riesgos en APP-REVIEW-HEALTH §8).

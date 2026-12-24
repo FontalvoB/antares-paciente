@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   IonAlert,
@@ -446,7 +446,7 @@ export function TestsPage() {
               <IonIcon slot="icon-only" icon={arrowBackOutline} />
             </IonButton>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="kicker">{t("Agentic Wellness AI · PERFIL DE SALUD")}</div>
+              <div className="kicker">{t("Vita by Antares · PERFIL DE SALUD")}</div>
               <div className="h2">
                 {openId !== null ? (
                   t(displayedTitle || theme.kicker)
@@ -474,14 +474,7 @@ export function TestsPage() {
               </div>
               <IonProgressBar
                 className="pb"
-                style={
-                  {
-                    marginTop: 8,
-                    "--background": "var(--g1)",
-                    "--progress-background":
-                      "linear-gradient(90deg,var(--teal),var(--cyan))",
-                  } as CSSProperties
-                }
+                style={{ marginTop: 8 }}
                 value={pct / 100}
               />
             </>

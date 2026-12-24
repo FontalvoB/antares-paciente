@@ -1,8 +1,10 @@
 /* Inicio Perla Viva. Referencia: 01 · Inicio, marco de 375 × 812. */
 .app-shell .screen.hm2-screen, .hm2-screen {
   --hm2-gutter: clamp(16px, 5cqw, 22px);
-  --hm2-card-fill: rgba(255, 255, 255, 0.82);
-  --hm2-card-border: rgba(255, 255, 255, 0.9);
+  /* Sobre el lienzo blanco el vidrio no se distingue: superficie sólida y filete
+     de --ui-border (como en oscuro), más la sombra, separan cada tarjeta. */
+  --hm2-card-fill: var(--ui-surface);
+  --hm2-card-border: var(--ui-border);
   --hm2-shadow: 0 2px 4px rgba(28, 26, 58, 0.05), 0 12px 28px rgba(58, 47, 138, 0.08);
   --hm2-water: var(--ui-data-water);
   --hm2-streak-ink: #b4530f;
@@ -10,16 +12,11 @@
   color: var(--aw-ink);
 }
 .hm2-screen::before { display: none; }
-/* Fondo: tres halos difuminados del frame (violeta, aqua y menta). Los pinta
-   el marco de la app, en coordenadas de pantalla completa, para que sigan bajo
-   la barra de estado igual que en el frame. */
+/* Fondo: el lienzo blanco de la app, liso bajo la barra de estado y el
+   indicador de inicio (sin halos), continuo con el splash nativo. Lo pinta el
+   marco de la app, en coordenadas de pantalla completa. */
 .app-shell:has(.patient-layout[data-patient-screen="home"]:not(.patient-peek)) {
-  /* Export exacto del lienzo del frame (fondo y tres halos con su desenfoque). */
-  /* Bajo el indicador de inicio sigue el velo de la barra flotante (paint2 del frame). */
-  background:
-    linear-gradient(0deg, rgba(240, 244, 250, 0.97) var(--app-safe-bottom), rgba(240, 244, 250, 0) var(--app-safe-bottom)),
-    url("../../../assets/home-v2/home-background.svg") center / 100% 100% no-repeat,
-    var(--aw-canvas);
+  background: var(--ui-canvas);
 }
 .patient-stage:has(> .patient-layout[data-patient-screen="home"]:not(.patient-peek)),
 .patient-layout[data-patient-screen="home"]:not(.patient-peek) .patient-screen,
@@ -252,6 +249,11 @@
   --background-activated-opacity: .06;
   --color: var(--ui-text);
   --border-radius: var(--ui-radius-lg);
+  /* Blanco sobre blanco: el filete y la sombra de tarjeta marcan el botón. */
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--ui-border);
+  --box-shadow: var(--ui-shadow-card);
   --padding-start: var(--ui-space-3);
   --padding-end: var(--ui-space-3);
   --padding-top: var(--ui-space-2);
@@ -379,7 +381,7 @@
   70%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--ui-primary) 0%, transparent); }
 }
 .hm2-goal::part(native):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
-.hm2-goal-loading { display: grid; align-content: center; gap: 6px; box-sizing: border-box; min-height: 7.5rem; padding: var(--ui-space-3); border-radius: var(--ui-radius-lg); background: var(--ui-surface); }
+.hm2-goal-loading { display: grid; align-content: center; gap: 6px; box-sizing: border-box; min-height: 7.5rem; padding: var(--ui-space-3); border-radius: var(--ui-radius-lg); border: 1px solid var(--ui-border); background: var(--ui-surface); }
 .hm2-goal-skeleton-label { width: 40%; height: .75rem; margin: 0; }
 .hm2-goal-skeleton-value { width: 30%; height: 1.5rem; margin: 0; }
 /* ---- Burbuja de cómic de Vita ---- */
@@ -637,7 +639,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   /* Todas las filas miden lo que la más alta: un nombre en dos líneas no desalinea la rejilla. */
   grid-auto-rows: 1fr;
-  /* Sin contenedor común: las tarjetas se separan solas, 4 pt entre ellas. */
+  /* Sin contenedor común: 4 px entre columnas; el aire que se ve lo completa la tarjeta, más angosta. */
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -685,17 +687,19 @@
 /* La tarjeta (EXPLORA-CLEAN): blanca, la misma superficie que «Tu progreso» y el resto de Inicio,
    y más pequeña que la columna para que la rejilla respire. El color lo pone el objeto perlado, no
    el fondo: con doce tintes distintos la sección se veía recargada. En oscuro, --hm2-card-* pasan
-   a la superficie y el borde del tema (patient-layout.css). Mide lo que la columna, nunca lo que el
-   texto: con texto grande crece el nombre, no la tarjeta. */
+   a la superficie y el borde del tema (patient-layout.css). Mide la columna menos 15 px: con los 4 px
+   de la rejilla quedan 19 px entre tarjetas en todos los iPhone. Todo en px, nunca en rem: en iOS el
+   rem sigue al tamaño de texto del sistema, y ahí crece el nombre, no la tarjeta. El tope de 115 px
+   solo actúa en pantallas más anchas que cualquier iPhone. */
 .hm2-module-card {
   display: grid;
   place-items: center;
-  inline-size: min(92%, 6.5rem);
+  inline-size: min(100% - 15px, 115px);
   aspect-ratio: 1;
   border-radius: var(--ui-radius-md);
   background: var(--hm2-card-fill);
   border: 1px solid var(--hm2-card-border);
-  /* Sombra corta y leve: despega el blanco del fondo lavanda sin el halo grande de las tarjetas. */
+  /* Sombra corta y leve: con el filete, despega el blanco del lienzo sin el halo grande de las tarjetas. */
   box-shadow: 0 1px 2px rgba(28, 26, 58, 0.05), 0 6px 16px rgba(58, 47, 138, 0.07);
   overflow: hidden;
 }
@@ -1167,7 +1171,8 @@ ion-modal.hm2-remaining {
   --height: min(75%, 566px);
   --width: min(100%, 460px);
   --border-radius: 28px 28px 0 0;
-  --background: var(--aw-surface-2);
+  /* Misma hoja blanca que el resto de Inicio. */
+  --background: var(--ui-canvas);
   --backdrop-opacity: .32;
   --handle-color: var(--aw-line-strong);
 }

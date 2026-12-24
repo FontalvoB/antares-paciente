@@ -97,7 +97,7 @@ export function NewChatModal({
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="com-row-name">{f.displayName}</div>
-                    <div className="com-row-sub">{f.bio?.trim() || t('Miembro Agentic Wellness AI')}</div>
+                    <div className="com-row-sub">{f.bio?.trim() || t('Miembro de Vita by Antares')}</div>
                   </div>
                 </div>
               </div>

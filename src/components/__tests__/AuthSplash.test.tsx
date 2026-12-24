@@ -24,7 +24,8 @@ describe("AuthSplash", () => {
     expect(img!.getAttribute("src")).toMatch(/pearl-home/);
     expect(img!.getAttribute("alt")).toBe("");
     expect(img!.closest("[aria-hidden='true']")).toBeTruthy();
-    expect(screen.getByText("Agentic Wellness AI")).toBeTruthy();
+    expect(screen.getByText("Vita by Antares")).toBeTruthy();
+    expect(screen.getByText("Agentic Wellness AI").className).toBe("auth-burbuja-descriptor");
     expect(screen.getByTestId("spinner").dataset.name).toBe("crescent");
     expect(screen.queryByTestId("legacy-wordmark")).toBeNull();
     expect(container.querySelector(".perla-orb, .auth-logo")).toBeNull();

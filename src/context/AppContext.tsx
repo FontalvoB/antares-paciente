@@ -173,7 +173,7 @@ interface AppState {
   backToLogin: () => void;
   finishOnboarding: (user: UserProfile) => void;
   /**
-   * Cierra el onboarding de Agentic Wellness (KAN-136): guarda el perfil y
+   * Cierra el onboarding de Vita by Antares (KAN-136): guarda el perfil y
    * entra directo al Home nuevo, sin la bateria de tests del programa viejo.
    */
   finishWellnessOnboarding: (user: UserProfile) => void;
@@ -352,8 +352,8 @@ function createWelcomeMessage(
     // que el paciente tiene seleccionado (consistencia con chat/voz).
     text:
       lang === "en"
-        ? `Hi${firstName ? ` ${firstName}` : ""} 👋 I'm your Agentic Wellness AI health agent. How can I help you today?`
-        : `Hola${firstName ? ` ${firstName}` : ""} 👋 Soy tu agente de salud Agentic Wellness AI. ¿En qué te puedo ayudar hoy?`,
+        ? `Hi${firstName ? ` ${firstName}` : ""} 👋 I'm Vita, your wellness assistant from Antares. How can I help you today?`
+        : `Hola${firstName ? ` ${firstName}` : ""} 👋 Soy Vita, tu asistente de bienestar de Antares. ¿En qué te puedo ayudar hoy?`,
     time: nowLabel(lang),
   };
 }
@@ -468,7 +468,7 @@ export function AppProvider({
     createWelcomeMessage(defaultUser.nombre, lang),
   ]);
   const [wearableConnected, setWatchConnected] = useState(false);
-  const [wearableName, setWatchName] = useState("Agentic Wellness AI Wearable");
+  const [wearableName, setWatchName] = useState("Vita by Antares Wearable");
   // TODO: Remove after full migration — legacy in-memory program state
   const [program, setProgram] = useState<ProgramDay>({
     podcast: false,
@@ -566,7 +566,7 @@ export function AppProvider({
     setSosActive(false);
     setToast(null);
     setWatchConnected(false);
-    setWatchName("Agentic Wellness AI Wearable");
+    setWatchName("Vita by Antares Wearable");
     setPointsToday(0);
     setPointsTotal(0);
     setProgram({

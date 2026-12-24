@@ -34,37 +34,8 @@
   [data-patient-screen="wellness-points"]
 ) > .patient-screen { background: var(--aw-canvas); }
 
-/* Suplementos: lienzo lavanda de Explorar con sus luces iris, aqua y menta. */
-.app-shell:has(.patient-layout:not(.patient-peek):is(
-  [data-patient-screen="wellness-supplements"],
-  [data-patient-screen="wellness-supplements-new"]
-)),
-.patient-layout:is(
-  [data-patient-screen="wellness-supplements"],
-  [data-patient-screen="wellness-supplements-new"]
-),
-.patient-layout:is(
-  [data-patient-screen="wellness-supplements"],
-  [data-patient-screen="wellness-supplements-new"]
-) > .patient-screen {
-  background:
-    radial-gradient(120% 60% at 100% 0%, rgba(196, 181, 253, 0.55) 0%, rgba(196, 181, 253, 0) 60%),
-    radial-gradient(90% 50% at 0% 55%, rgba(165, 243, 252, 0.35) 0%, rgba(165, 243, 252, 0) 65%),
-    radial-gradient(90% 45% at 100% 100%, rgba(187, 247, 208, 0.35) 0%, rgba(187, 247, 208, 0) 65%),
-    #f5f4fa;
-  background-attachment: fixed;
-}
-
-/* Contacto de emergencia: luces suaves iris y aqua arriba. */
-.app-shell:has(.patient-layout:not(.patient-peek)[data-patient-screen="wellness-emergency"]),
-.patient-layout[data-patient-screen="wellness-emergency"],
-.patient-layout[data-patient-screen="wellness-emergency"] > .patient-screen {
-  background:
-    radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--aw-iris-glow) 16%, transparent) 0%, transparent 60%),
-    radial-gradient(90% 50% at 0% 8%, color-mix(in srgb, var(--aw-aqua) 12%, transparent) 0%, transparent 65%),
-    var(--aw-canvas);
-  background-attachment: fixed;
-}
+/* Suplementos y Contacto de emergencia usan el mismo lienzo blanco liso que
+   Inicio (sin halos), con la regla común de arriba. */
 
 .screen.hm2-page {
   --hm2-gutter: clamp(16px, 5cqw, 22px);

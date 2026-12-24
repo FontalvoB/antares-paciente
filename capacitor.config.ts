@@ -2,8 +2,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 import manifest from "./package.json";
 
 const config: CapacitorConfig = {
-  appId: "com.coppadresd.app",
-  appName: "Agentic Wellness AI",
+  appId: "ai.agenticwellness.app",
+  appName: "Vita",
   webDir: "dist",
   server: {
     // Dev: sin server.url → Capacitor carga el bundle local (webDir). En
@@ -25,8 +25,8 @@ const config: CapacitorConfig = {
   // @capacitor/camera) y galería (selector de fotos de comidas).
   // Se aplican en `npm run sync`.
   ios: {
-    // El plugin oficial solo se usa en Android. Su inicializador de iOS toma
-    // el delegado de notificaciones, que aquí pertenece al router de Capacitor.
+    // Sin el plugin oficial de salud: su inicializador de iOS toma el delegado
+    // de notificaciones, que aquí pertenece al router de Capacitor.
     includePlugins: Object.keys(manifest.dependencies).filter(name => name !== "@capacitor/health-fitness"),
     infoPlist: {
       // Permisos de Bluetooth: sin estas claves iOS mata la app al primer
@@ -35,21 +35,27 @@ const config: CapacitorConfig = {
       // ios/App/App/Info.plist, que sí sobrevive a `cap sync`. Se dejan aquí
       // como documentación/por si una versión futura del CLI sí las aplica.
       NSBluetoothAlwaysUsageDescription:
-        "Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
+        "Vita by Antares usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSBluetoothPeripheralUsageDescription:
-        "Agentic Wellness AI usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
+        "Vita by Antares usa Bluetooth para conectar sensores compatibles, como pulsómetros, bandas y relojes, y leer tus signos vitales.",
       NSCameraUsageDescription:
-        "Agentic Wellness AI usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.",
+        "Vita by Antares usa la cámara para consultas de telemedicina, análisis de comidas y lectura de etiquetas de medicamentos.",
       NSSpeechRecognitionUsageDescription: "Reconocemos “Hey Vita” en el dispositivo para activar la conversación por voz.",
       NSMicrophoneUsageDescription:
         "El micrófono permite hablar con Vita, detectar “Hey Vita” dentro de la app y realizar teleconsultas.",
       NSPhotoLibraryUsageDescription:
-        "Agentic Wellness AI accede a tus fotos para analizar tus comidas.",
+        "Vita by Antares accede a tus fotos para analizar tus comidas.",
       NSPhotoLibraryAddUsageDescription:
-        "Agentic Wellness AI guarda las fotos de tus comidas para tu registro nutricional.",
+        "Vita by Antares guarda las fotos de tus comidas para tu registro nutricional.",
     },
   },
   android: {
+    // Android no usa Health Connect: ninguna pantalla accesible lo conecta. El
+    // plugin oficial añade permisos, pantallas y servicios de salud, así que no
+    // se incluye. Al reactivarlo, restaurar también los permisos del manifiesto:
+    // si healthfitness.config.json no declara ninguno, su hook añade TODOS los
+    // de lectura y escritura.
+    includePlugins: Object.keys(manifest.dependencies).filter(name => name !== "@capacitor/health-fitness"),
     permissions: [
       "android.permission.CAMERA",
       "android.permission.RECORD_AUDIO",
