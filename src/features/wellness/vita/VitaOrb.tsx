@@ -4,7 +4,7 @@
  * Dos estados: orbe flotante (por defecto) y pestaña compacta minimizada que
  * sigue visible en el borde y vuelve a orbe al tocarla. Encima del orbe puede
  * aparecer el aviso proactivo diario. La entrada usa Framer Motion y respeta
- * `prefers-reduced-motion`. La presencia de Vita es la orbe perla-iris
+ * `prefers-reduced-motion`. La presencia de Vita es el Bubble Buddy
  * (parpadeo y flotación propios de `PerlaOrb`).
  */
 import type { Ref } from "react";

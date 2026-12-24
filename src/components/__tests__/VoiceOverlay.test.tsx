@@ -318,7 +318,7 @@ describe("VoiceOverlay: regresión de controles y degradación", () => {
     await waitFor(() => expect(mocks.eleven.startSession).toHaveBeenCalled());
     const scene = container.querySelector<HTMLElement>(".vc-vita-scene")!;
     expect(scene.dataset.voicePhase).toBe("listening");
-    expect(scene.querySelector(".vc-burbuja img")?.getAttribute("src")).toContain("pearl-home");
+    expect(scene.querySelector(".vc-burbuja img")?.getAttribute("src")).toContain("vita-home");
 
     mocks.eleven.isMuted = true;
     mocks.eleven.isSpeaking = true;

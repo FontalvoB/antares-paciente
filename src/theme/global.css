@@ -25545,7 +25545,7 @@ formularios y lógica de guardado conservan su comportamiento. */
   top: -5px;
 }
 
-/* Banner "Personaliza tu avatar": la orbe perla-iris de Vita. Cabe entera en
+/* Banner "Personaliza tu avatar": Vita. Cabe entera en
    la tarjeta (min-height 78 px): a 96 px el banner la recortaba arriba y abajo. */
 .pf-avatar-orb {
   width: 70px;
@@ -32179,7 +32179,7 @@ ion-alert.ht-confirm-alert { --background: var(--wh); --max-width: min(360px, 90
 }
 
 /* ==========================================================================
-   Vita by Antares — marca perla-iris (orbe) y agente de voz.
+   Vita by Antares — marca Vita (Bubble Buddy) y agente de voz.
    Va al final para ganar a los bloques heredados de CoppAddresd.
    ========================================================================== */
 
@@ -32410,7 +32410,7 @@ ion-input.vc-input input,
 
 /* `--orb` es el diámetro VISIBLE de la esfera (no de la caja del PNG): la caja
    `.auth-burbuja` mide exactamente la esfera y la imagen se desborda alrededor
-   (halo y sombra de contacto). `pearl-home.webp` (318×359) trae la esfera en
+   (halo y sombra de contacto). `vita-home.webp` (318×359, a 2x) trae a Vita en
    x 60–215 / y 101–256: 156 px de diámetro, centro en 43,24 % / 49,72 %. */
 .auth-burbuja-brand {
   --orb: 96px;

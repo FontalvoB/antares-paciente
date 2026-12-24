@@ -1,4 +1,4 @@
-import pearl from "../../assets/home-v2/pearl-home.webp";
+import pearl from "../../assets/vita/vita-home.webp";
 import { VitaPearl } from "./vita-pearl/VitaPearl";
 import { voicePhaseExpression } from "./vita-pearl/voice-expression";
 import type { VoicePhase } from "../VoiceOrb";

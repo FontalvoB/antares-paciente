@@ -27,7 +27,7 @@ const STATE: Record<VoicePhase, PerlaState> = {
 };
 
 /**
- * Presencia de Vita en la llamada: la orbe perla-iris reacciona a la fase
+ * Presencia de Vita en la llamada: el Bubble Buddy reacciona a la fase
  * (escucha, piensa, habla) y al volumen real de cada lado de la conversación.
  * Sustituye al orbe WebGL azul heredado de CoppAddresd.
  */

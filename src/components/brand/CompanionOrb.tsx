@@ -4,7 +4,7 @@ import { useMotionPrefs } from "../../hooks/useMotionPrefs";
 import { readVitaCallLevel, useVitaCallPresence } from "../../features/wellness/vita/call-presence";
 import { VitaPearl, type VitaPearlHandle } from "./vita-pearl/VitaPearl";
 import { voicePhaseExpression } from "./vita-pearl/voice-expression";
-import pearlSrc from "../../assets/home-v2/pearl-home.webp";
+import pearlSrc from "../../assets/vita/vita-home.webp";
 import "./companion-orb.css";
 
 export const VITA_PROGRESS = "vita-progress";

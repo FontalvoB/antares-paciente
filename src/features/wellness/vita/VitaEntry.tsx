@@ -57,7 +57,7 @@ import {
   trashOutline,
   appsOutline,
 } from "ionicons/icons";
-import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
+import pearlSrc from "../../../assets/vita/vita-home.webp";
 import { VitaPearl, type VitaPearlExpression } from "../../../components/brand/vita-pearl/VitaPearl";
 import { useMotionPrefs } from "../../../hooks/useMotionPrefs";
 import { ChatRichText } from "../../../components/ChatRichText";

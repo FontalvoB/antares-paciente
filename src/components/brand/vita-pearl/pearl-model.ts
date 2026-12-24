@@ -53,7 +53,7 @@ export const PEARL_STATES: Record<PearlStateName, PearlStateDef> = {
   rest: {
     face: 0, breathAmp: 0.03, breathPer: 5.2, wob: 1, stir: 0.18, halo: 0.22, flat: 0.16, sy: 1,
     eyeOpen: 1, eyeSmile: 0, mouthSmile: 0.1, mouthW: 0.2, gazeX: 0, gazeY: 0, tilt: 0,
-    pig: [[262, 70, 83], [205, 70, 85], [322, 58, 87], [168, 45, 84]], haloC: [265, 70, 72],
+    pig: [[210, 95, 82], [276, 88, 85], [155, 85, 82], [312, 95, 89]], haloC: [268, 80, 76],
   },
   // Conectando: sin rostro (aún no hay nadie al otro lado), la materia se reúne.
   connecting: {
@@ -71,7 +71,7 @@ export const PEARL_STATES: Record<PearlStateName, PearlStateDef> = {
   peek: {
     face: 0.86, breathAmp: 0.024, breathPer: 4.6, wob: 1.05, stir: 0.22, halo: 0.26, flat: 0.15, sy: 1.02,
     eyeOpen: 1, eyeSmile: 0.3, mouthSmile: 0.3, mouthW: 0.16, gazeX: 0, gazeY: -0.08, tilt: 0,
-    pig: [[262, 70, 83], [205, 70, 85], [322, 58, 87], [168, 45, 84]], haloC: [265, 70, 72], oneShot: 2.3,
+    pig: [[210, 95, 82], [276, 88, 85], [155, 85, 82], [312, 95, 89]], haloC: [268, 80, 76], oneShot: 2.3,
   },
   listening: {
     face: 1, breathAmp: 0.026, breathPer: 4.2, wob: 0.75, stir: 0.26, halo: 0.42, flat: 0.15, sy: 1.03,

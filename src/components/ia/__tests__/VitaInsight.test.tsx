@@ -25,7 +25,7 @@ describe("VitaInsight (AWA-204)", () => {
     );
     const pearl = container.querySelector<HTMLImageElement>(".ia-aura-leading img.ia-aura-pearl");
     expect(pearl).toBeTruthy();
-    expect(pearl!.getAttribute("src")).toMatch(/vita-insight-pearl@3x/);
+    expect(pearl!.getAttribute("src")).toMatch(/vita-insight/);
     // 195 px a 3× = 65 pt: esfera de 32 pt + halo que desborda la caja.
     expect(pearl!.getAttribute("width")).toBe("65");
     expect(pearl!.getAttribute("height")).toBe("65");

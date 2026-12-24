@@ -62,7 +62,7 @@ describe("VitaPearl", () => {
     vi.unstubAllGlobals();
   });
 
-  const fallback = <img className="pearl-fallback" src="pearl-home.webp" alt="" />;
+  const fallback = <img className="pearl-fallback" src="vita-home.webp" alt="" />;
 
   it("el shell pinta solo al cambiar de expresión, sin bucle de JavaScript", () => {
     const view = (expression: "rest" | "listening", reducedMotion = false) =>
