@@ -23,12 +23,17 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
         </provider>
+
+        <!-- Servicio en primer plano de @capacitor-community/bluetooth-le: solo lo usan los wearables, apagados en 1.0
+             (VITE_WEARABLE_ENABLED=false). Google Play exige declararlo con video si queda en el manifiesto. -->
+        <service android:name="com.capacitorjs.community.plugins.bluetoothle.BleBackgroundService" tools:node="remove"/>
     </application>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"/>
     <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" tools:node="remove"/>
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.CAMERA"/>
