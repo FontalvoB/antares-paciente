@@ -207,6 +207,7 @@ const ChatPearl = memo(function ChatPearl({ expression, reducedMotion, tone }: {
   return (
     <VitaPearl
       variant="home"
+      ambient
       expression={expression}
       reducedMotion={reducedMotion}
       tone={tone}

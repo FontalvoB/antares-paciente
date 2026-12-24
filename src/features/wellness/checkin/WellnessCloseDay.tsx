@@ -527,6 +527,7 @@ export function WellnessCloseDay() {
                   <VitaPearl
                     key={record?.status === "conflict" ? "conflict" : "saved"}
                     variant="home"
+                    ambient
                     expression="rest"
                     reducedMotion={reducedMotion}
                     claimCelebration={claimCelebration}
