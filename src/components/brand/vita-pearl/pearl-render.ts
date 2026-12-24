@@ -41,6 +41,18 @@ type Ctx = CanvasRenderingContext2D;
 
 const RIM = [[200, 90, 80], [285, 85, 82], [330, 85, 84], [45, 90, 84], [165, 75, 78], [200, 90, 80]] as const;
 const AMPS = [0, 0, 0.032, 0.022, 0.014, 0.008];
+/** Silueta de Bubble Buddy: radio cada 15°, en sentido horario desde la derecha, medido sobre su arte. */
+const OUTLINE = [
+  0.99, 1.023, 1.036, 1.006, 0.96, 0.955, 0.965, 0.985, 1.015, 1.036, 1.036, 1.019,
+  0.99, 0.948, 0.914, 0.897, 0.893, 0.895, 0.895, 0.893, 0.891, 0.897, 0.914, 0.952,
+];
+/** Interpola la silueta con Catmull-Rom para que no se noten los 24 puntos medidos. */
+function outline(angle: number): number {
+  const at = (((angle / (Math.PI * 2)) * 24) % 24 + 24) % 24;
+  const i = Math.floor(at), f = at - i;
+  const [a, b, c, d] = [i + 23, i, i + 1, i + 2].map((k) => OUTLINE[k % 24]);
+  return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+}
 const INK = "rgba(42,30,78,.86)";
 
 const hsla = (c: Hsl, a: number) =>
@@ -60,7 +72,7 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
   const circle = pts.map((_, i) => {
     const angle = i * 2 * Math.PI / count;
     const y = Math.sin(angle);
-    return { angle, x: Math.cos(angle), y, base: y > 0 ? y ** 5 : 0, voice: Math.cos(2 * angle) };
+    return { angle, x: Math.cos(angle), y, body: outline(angle), base: y > 0 ? y ** 5 : 0, voice: Math.cos(2 * angle) };
   });
   const amplitude = new Float64Array(AMPS.length);
   const phase = new Float64Array(AMPS.length);
@@ -81,8 +93,8 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       phase[k] = rm ? k : t * (0.18 + k * 0.05);
     }
     for (let i = 0; i < count; i++) {
-      const { angle, x, y, base, voice } = circle[i];
-      let r = 1;
+      const { angle, x, y, body, base, voice } = circle[i];
+      let r = body;
       for (let k = 2; k <= 5; k++) r += amplitude[k] * Math.sin(k * angle + phase[k]);
       if (!rm) {
         if (think) r += think * 0.04 * Math.sin(3 * angle - m.t * 1.1);
@@ -322,8 +334,8 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       tracePath(ctx, 1, 0, 0);
       const base = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.4, R * 0.05, cx, cy, R * 1.15);
       base.addColorStop(0, "#fdfcff");
-      base.addColorStop(0.55, "#efeafc");
-      base.addColorStop(1, dark ? "#c6b8f0" : "#d2c6f1");
+      base.addColorStop(0.55, "#f3e8ff");
+      base.addColorStop(1, "#cdb2fb");
       ctx.fillStyle = base;
       ctx.fill();
       ctx.clip();
@@ -332,13 +344,13 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       const stirBoost = m.state === "thinking" ? 1 : 0;
       for (let p = 0; p < 4; p++) {
         const ang = tt * (0.35 + p * 0.09) * (p % 2 ? -1 : 1) * (1 + stirBoost * 0.6) + p * 1.57;
-        const rad = R * (0.34 + 0.14 * Math.sin(tt * 0.5 + p * 2.1));
+        const rad = R * (0.46 + 0.1 * Math.sin(tt * 0.5 + p * 2.1));
         const px = cx + Math.cos(ang) * rad * G.sx;
         const py = cy + Math.sin(ang) * rad * 0.85 * G.sy;
         const pr = R * (0.62 + 0.12 * Math.sin(tt * 0.7 + p));
         const pg = ctx.createRadialGradient(px, py, 0, px, py, pr);
-        pg.addColorStop(0, hsla(m.pig[p], 0.72));
-        pg.addColorStop(0.55, hsla(m.pig[p], 0.32));
+        pg.addColorStop(0, hsla(m.pig[p], 0.95));
+        pg.addColorStop(0.55, hsla(m.pig[p], 0.5));
         pg.addColorStop(1, hsla(m.pig[p], 0));
         ctx.fillStyle = pg;
         ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
@@ -364,16 +376,16 @@ export function createPearlRenderer(layout: PearlLayout): PearlRenderer {
       if (fv > 0) {
         const fc = tf(c.gazeX * 0.2, -0.1 + c.gazeY * 0.16);
         const fg = ctx.createRadialGradient(fc[0], fc[1], 0, fc[0], fc[1], R * 0.62);
-        fg.addColorStop(0, `rgba(255,255,255,${(0.42 * fv).toFixed(3)})`);
+        fg.addColorStop(0, `rgba(255,255,255,${(0.24 * fv).toFixed(3)})`);
         fg.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = fg;
         ctx.fillRect(fc[0] - R * 0.62, fc[1] - R * 0.62, R * 1.24, R * 1.24);
       }
       // Sombreado de volumen
       const vg = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.3, R * 0.35, cx, cy + R * 0.05, R * 1.12);
-      vg.addColorStop(0, "rgba(40,24,90,0)");
-      vg.addColorStop(0.75, "rgba(40,24,90,.05)");
-      vg.addColorStop(1, dark ? "rgba(30,18,70,.32)" : "rgba(40,24,90,.24)");
+      vg.addColorStop(0, "rgba(132,72,232,0)");
+      vg.addColorStop(0.75, "rgba(132,72,232,.05)");
+      vg.addColorStop(1, dark ? "rgba(92,48,190,.32)" : "rgba(132,72,232,.18)");
       ctx.fillStyle = vg;
       ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
       // Borde iridiscente (mitad interior del trazo, por el recorte)

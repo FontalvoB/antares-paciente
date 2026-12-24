@@ -35,7 +35,7 @@ import {
   type MedicationProductType,
 } from "../../../utils/medicationsApi";
 import { success } from "../../../services/haptics";
-import pearlSrc from "../../../assets/vita/vita-insight-pearl@3x.png";
+import pearlSrc from "../../../assets/vita/vita-insight.webp";
 import "./supplements.css";
 
 /**

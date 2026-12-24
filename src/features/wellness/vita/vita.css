@@ -146,7 +146,7 @@ html.kb-open .vita-dock {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* La orbe perla-iris es el agente: flota sola sobre un halo suave que la
+/* El Bubble Buddy es el agente: flota sola sobre un halo suave que la
    separa del contenido sin convertirla en un botón genérico. */
 .vita-orb {
   position: relative;

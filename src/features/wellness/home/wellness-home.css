@@ -517,7 +517,7 @@ ion-toast.wellness-reminder-toast { --button-color: var(--wh-home-white); }
   }
 }
 
-/* Saludo: la orbe perla-iris es Vita (sustituye a la esfera CSS genérica). */
+/* Saludo: el Bubble Buddy es Vita (sustituye a la esfera CSS genérica). */
 .wh-orb-button .wh-orb-perla {
   --perla-box: 88px;
 }

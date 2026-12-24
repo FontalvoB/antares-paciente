@@ -52,7 +52,7 @@ import {
   type ProtocolStepId,
 } from "../state/wellness-home-store";
 import { VitaEntry, useVitaPanel } from "../vita";
-import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
+import pearlSrc from "../../../assets/vita/vita-home.webp";
 import { PROTOCOL_STEP_CONTENT } from "./protocol-content";
 import { MoodFace, stepColor, type Mood } from "./step-visuals";
 import { StepRing } from "./StepRing";

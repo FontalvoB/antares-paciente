@@ -21,7 +21,7 @@ describe("AuthSplash", () => {
     expect(brand).toBeTruthy();
     expect(brand!.classList.contains("is-compact")).toBe(false);
     const img = container.querySelector<HTMLImageElement>("img.auth-burbuja-img");
-    expect(img!.getAttribute("src")).toMatch(/pearl-home/);
+    expect(img!.getAttribute("src")).toMatch(/vita-home/);
     expect(img!.getAttribute("alt")).toBe("");
     expect(img!.closest("[aria-hidden='true']")).toBeTruthy();
     expect(screen.getByText("Vita by Antares")).toBeTruthy();

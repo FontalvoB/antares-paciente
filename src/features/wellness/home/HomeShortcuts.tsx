@@ -1,7 +1,7 @@
 import { PatientSheet } from "../../../components/shell/PatientSheet";
 import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList } from "@ionic/react";
 import { chevronForward, flagOutline, lockClosedOutline, clipboardOutline, notificationsOutline } from "ionicons/icons";
-import pearlSrc from "../../../assets/home-v2/pearl-home.webp";
+import pearlSrc from "../../../assets/vita/vita-home.webp";
 import tasksArt from "../../../assets/explore/cuestionarios.webp";
 import vitalsArt from "../../../assets/explore/vitals.webp";
 import { useI18n } from "../../../i18n/I18nContext";

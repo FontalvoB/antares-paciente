@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { IonButton, IonIcon } from "@ionic/react";
 import { motion } from "framer-motion";
 import { sparkles } from "ionicons/icons";
-import pearlSrc from "../../assets/vita/vita-insight-pearl@3x.png";
+import pearlSrc from "../../assets/vita/vita-insight.webp";
 import { pearlBreathKeyframes, pearlBreathTransition } from "../../design/motion";
 import { useMotionPrefs } from "../../hooks/useMotionPrefs";
 import "./ia-native.css";
 
 /**
  * Tarjeta aura de Vita (AWA-204): relleno lavanda con borde degradado
- * perla-iris y, a la izquierda, la orbe de Vita (Nutrición) o el destello
+ * de Vita y, a la izquierda, Vita (Nutrición) o el destello
  * (Vita). La orbe es el export del nodo original de Figma (80:1188, "Orbe A ·
  * Burbuja", 32 pt) a 3×: la esfera ocupa 32 pt y el halo desborda su caja. Acciones opcionales en píldora: principal en iris y secundaria clara.
  *

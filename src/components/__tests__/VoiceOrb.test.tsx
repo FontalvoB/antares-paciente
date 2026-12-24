@@ -2,8 +2,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceOrb } from "../VoiceOrb";
 
-// Orbe perla-iris de la llamada: fases, volumen por turno y ciclo de vida.
-describe("VoiceOrb perla-iris: fases, volumen y ciclo de vida", () => {
+// Vita (Bubble Buddy) de la llamada: fases, volumen por turno y ciclo de vida.
+describe("VoiceOrb: fases, volumen y ciclo de vida", () => {
   const frames = new Map<number, FrameRequestCallback>();
   let media: MediaQueryList;
   const orb = (container: HTMLElement) =>

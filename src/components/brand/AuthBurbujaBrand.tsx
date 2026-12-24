@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { BRAND_DESCRIPTOR, BRAND_NAME } from "../../utils/brand";
-import burbujaSrc from "../../assets/home-v2/pearl-home.webp";
+import burbujaSrc from "../../assets/vita/vita-home.webp";
 
 /**
- * Burbuja estática sin rostro que flota despacio. Es el arte por defecto de la
+ * Vita estática (Bubble Buddy) que flota despacio. Es el arte por defecto de la
  * marca y el respaldo de la Perla Viva del acceso mientras carga, sin Canvas 2D
  * o si el lienzo falla.
  */
@@ -25,11 +25,9 @@ export function AuthBurbujaArt() {
 }
 
 /**
- * Marca del acceso: la orbe "Orbe A · Burbuja" (Perla Viva) sin rostro, con el
- * nombre del producto y, en la versión héroe, el descriptor. Usa `pearl-home.webp`, el mismo motivo que el export de
- * Figma del insight (`vita-insight-pearl@3x.png`) pero a mayor resolución
- * (esfera de 156 px frente a 95 px), para que el héroe crezca sin verse
- * borroso. La esfera ocupa x 60–215 y y 101–256 de 318×359; el CSS
+ * Marca del acceso: Vita (Bubble Buddy) con el nombre del producto y, en la
+ * versión héroe, el descriptor. Usa `vita-home.webp` (636×718), que la coloca
+ * con el centro en 43,24 % / 49,72 % y su halo alrededor; el CSS
  * (`.auth-burbuja-*` en `global.css`) la recentra y la hace flotar despacio,
  * sin animación con `prefers-reduced-motion`.
  *

@@ -3,10 +3,9 @@ import type { CSSProperties } from "react";
 import "./perla-orb.css";
 
 /**
- * Orbe perla-iris: la presencia de Vita y la marca Vita by Antares.
+ * Vita, el Bubble Buddy: su presencia en la app y la marca Vita by Antares.
  *
- * Misma composición que la orbe del ERP (`coppaddresd-front/.../brand-orb.tsx`):
- * un cuerpo claro y difuminado con nubes de color y, encima, capas de ojos
+ * Un cuerpo iridiscente con su sonrisa y, encima, capas de ojos
  * apiladas en el mismo encuadre que permiten parpadear y cambiar la mirada sin
  * vídeo ni WebGL. Sin anillo.
  *
@@ -234,7 +233,7 @@ export function PerlaOrb({
       <span className="perla-frame">
         <img
           className="perla-base"
-          src={`${BASE}/hero-800.webp`}
+          src={`${BASE}/vita-800.webp`}
           alt=""
           width={800}
           height={800}
@@ -267,9 +266,6 @@ export function PerlaOrb({
             ))}
           </span>
         )}
-        {/* Volumen (aw-ux-base): terminador, caída de borde, rebote y
-            especular sobre la ilustración plana para que se lea como esfera. */}
-        <span className="perla-volume" aria-hidden="true" />
       </span>
     </span>
   );

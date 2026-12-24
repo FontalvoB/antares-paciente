@@ -1,5 +1,5 @@
 import certificateSerif from "../../assets/CertificateSerif.ttf";
-import coppLogo from "../../assets/LogoIndividual.png";
+import { PERLA_MARK_SRC } from "../../components/brand/assets";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
@@ -53,7 +53,7 @@ export async function renderAchievementCard(
   ctx.strokeStyle = 'rgba(0,91,73,.035)'; ctx.lineWidth = 1;
   for (let i=0;i<4;i++) {ctx.beginPath();ctx.arc(540,h/2,300+i*24,0,Math.PI*2);ctx.stroke()}
   const logo = await new Promise<HTMLImageElement>((resolve,reject)=>{
-    const image = new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Brand logo unavailable'));image.src=coppLogo;
+    const image = new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Brand logo unavailable'));image.src=PERLA_MARK_SRC;
   });
   ctx.drawImage(logo,490,offset+88,100,100);
   ctx.textAlign='center';ctx.fillStyle=green;ctx.font='700 24px Inter, sans-serif';ctx.fillText('Vita by Antares',540,offset+209);
